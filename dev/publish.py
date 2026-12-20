@@ -10,11 +10,22 @@ Authorization header and is never printed.
 
 The portal description is README.md from after its title down to the "---" line, which is why the
 README's image links are absolute.
+
+Textures are compressed into the zip only; the repo keeps the sprites as factorio-art made them.
+Each PNG ships as the smallest of: the original; re-saved at full compression with invisible
+pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 90 or better (needs
+pngquant, and is skipped for any image it can't keep at that quality). Vanilla ships palette
+PNGs too. The upload uses curl when it is installed, since the portal can be slow to read it.
 """
 import argparse
+import io
 import json
 import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 import uuid
@@ -31,21 +42,64 @@ LICENSE = "default_gnugplv3"
 TAGS = ["environment", "power", "transportation"]
 
 
+def lossless_png(path):
+    """The PNG re-saved at full compression with fully transparent pixels made black, or None."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    im = Image.open(path)
+    mode = im.mode
+    if mode in ("RGBA", "LA"):
+        rgba = im.convert("RGBA")
+        visible = rgba.getchannel("A").point(lambda a: 255 if a else 0)
+        im = Image.composite(rgba, Image.new("RGBA", rgba.size, (0, 0, 0, 0)), visible).convert(mode)
+    out = io.BytesIO()
+    im.save(out, "PNG", optimize=True, compress_level=9)
+    return out.getvalue()
+
+
+def palette_png(path):
+    """pngquant's 256-colour version at quality 90 or better, or None."""
+    pngquant = shutil.which("pngquant")
+    if not pngquant:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "out.png"
+        result = subprocess.run([pngquant, "--quality=90-100", "--speed=1", "--strip", "--force",
+                                 "--output", str(out), str(path)], capture_output=True)
+        return out.read_bytes() if result.returncode == 0 and out.exists() else None
+
+
+def smallest_png(path):
+    candidates = [path.read_bytes(), lossless_png(path), palette_png(path)]
+    return min((c for c in candidates if c), key=len)
+
+
 def build_zip(info):
     top = f"{info['name']}_{info['version']}"
     DIST.mkdir(exist_ok=True)
     out = DIST / f"{top}.zip"
     files = sorted(p for p in MOD.rglob("*") if p.is_file())
+    before = after = 0
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for p in files:
-            z.write(p, f"{top}/{p.relative_to(MOD).as_posix()}")
+            name = f"{top}/{p.relative_to(MOD).as_posix()}"
+            if p.suffix.lower() == ".png":
+                data = smallest_png(p)
+                before += p.stat().st_size
+                after += len(data)
+                z.writestr(name, data)
+            else:
+                z.write(p, name)
+    print(f"textures:    {before / 1e6:.1f} MB in the repo, {after / 1e6:.1f} MB in the zip")
     return out, len(files)
 
 
 def portal_description():
-    text = (REPO / "README.md").read_text(encoding="utf-8")
-    body = text.split("\n", 1)[1]  # drop the "# Solarpunk" title: the portal shows its own
-    return body.split("\n---\n", 1)[0].strip() + "\n"
+    text = (REPO / "README.md").read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    text = re.sub(r"^# .*\n", "", text, count=1, flags=re.M)  # the portal shows its own title
+    return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
 def multipart(fields, file=None):
@@ -61,7 +115,7 @@ def multipart(fields, file=None):
     return b"".join(parts), f"multipart/form-data; boundary={boundary}"
 
 
-def request(url, fields=None, file=None, key=None):
+def request(url, fields=None, file=None, key=None, timeout=300):
     headers = {"User-Agent": "solarpunk-publish-script"}
     data = None
     if fields is not None or file is not None:
@@ -70,7 +124,7 @@ def request(url, fields=None, file=None, key=None):
         headers["Authorization"] = f"Bearer {key}"
     req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
     try:
-        with urllib.request.urlopen(req, timeout=300) as response:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
             return response.status, json.loads(response.read() or b"{}")
     except urllib.error.HTTPError as error:
         body = error.read()
@@ -78,6 +132,29 @@ def request(url, fields=None, file=None, key=None):
             return error.code, json.loads(body)
         except ValueError:
             return error.code, {"error": "HTTP", "message": body[:300].decode(errors="replace")}
+
+
+def upload(url, fields, archive):
+    """Sends the zip to the portal's one-time upload URL (no key needed there). curl if possible."""
+    curl = shutil.which("curl")
+    if not curl:
+        return request(url, fields, archive, timeout=1800)
+    with tempfile.TemporaryDirectory() as tmp:
+        args = [curl, "-sS", "--max-time", "1800", "-A", "solarpunk-publish-script", "-w", "\n%{http_code}"]
+        for name, value in fields:
+            if name == "description":  # long markdown: read from a file
+                text = Path(tmp) / "description.md"
+                text.write_text(value, encoding="utf-8")
+                args += ["-F", f"description=<{text}"]
+            else:
+                args += ["--form-string", f"{name}={value}"]
+        args += ["-F", f"file=@{archive};type=application/zip", url]
+        result = subprocess.run(args, capture_output=True, text=True)
+    body, _, code = result.stdout.rpartition("\n")
+    try:
+        return int(code or 0), json.loads(body or "{}")
+    except ValueError:
+        return int(code or 0) if code.isdigit() else 0, {"error": "curl", "message": (result.stderr or body)[:300]}
 
 
 def main():
@@ -115,12 +192,12 @@ def main():
         if "upload_url" not in reply:
             sys.exit(f"init_publish failed ({status}): {reply}")
         fields = [("description", description), ("category", CATEGORY), ("license", LICENSE), ("source_url", SOURCE_URL)]
-        status, reply = request(reply["upload_url"], fields, archive)
+        status, reply = upload(reply["upload_url"], fields, archive)
     else:
         status, reply = request(f"{PORTAL}/api/v2/mods/releases/init_upload", [("mod", name)], key=key)
         if "upload_url" not in reply:
             sys.exit(f"init_upload failed ({status}): {reply}")
-        status, reply = request(reply["upload_url"], [], archive)
+        status, reply = upload(reply["upload_url"], [], archive)
     if not reply.get("success"):
         sys.exit(f"upload failed ({status}): {reply}")
     print(f"uploaded: {PORTAL}/mod/{name}")
