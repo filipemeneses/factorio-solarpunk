@@ -26,6 +26,41 @@ Pick your favourite colours without losing any absorption.
 
 **Unlock** · Available from the start
 
+## Gravel path
+
+![A gravel path laid two tiles wide across garden grass, its ragged edge spilling chips onto the lawn](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/garden-paths.png)
+
+Walk and drive through your gardens on gravel. Its edge runs ragged and spills chips onto the
+ground beside it.
+
+![1 stone yields 2 gravel path in 0.5 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-garden-paths.png)
+
+| Path | Walking speed | Vehicle friction | Absorbs pollution |
+|---|---|---|---|
+| Gravel path | +20% | 1.3 | – |
+| *Stone path* | +30% | 1.1 | – |
+| *Concrete* | +40% | 0.8 | – |
+
+Lower vehicle friction is faster driving.
+
+**Unlock** · Available from the start
+
+## Overgrown concrete
+
+![Concrete and refined concrete, each going over to mould, moss and grass on its right two thirds while the left stays plain](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/overgrown-concrete.png)
+
+Let the floor of your base go green: concrete and refined concrete with mould in the seams and
+grass coming up through the cracks. Each joins its plain floor seamlessly.
+
+![Each recipe takes 1 s. 10 concrete + 2 garden grass yield 10 overgrown concrete. 10 refined concrete + 1 garden grass yield 10 overgrown refined concrete.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-overgrown-concrete.png)
+
+| Floor | Walking speed | Vehicle friction | Absorbs pollution |
+|---|---|---|---|
+| Overgrown concrete | as concrete | as concrete | **a quarter of grass** |
+| Overgrown refined concrete | as refined concrete | as refined concrete | **an eighth of grass** |
+
+**Unlock** · Concrete
+
 ## Lamp-post pole
 
 ![Two lamp-post poles by a stone path, from day through night, their amber lanterns lighting the ground](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/lamp-post-pole.gif)
@@ -213,7 +248,8 @@ the working factory and a six-second day on the lamp-post path, then closes its 
 The original PNG frames stay in the profile's `script-output` folder.
 
 `art/preview/make_previews.py` leaves both captures untouched. It rebuilds the remaining item
-previews and `solarpunk/thumbnail.png` using the mod's sprites and the game's stone path. It
+previews and `solarpunk/thumbnail.png` using the mod's sprites and the game's stone path and
+concrete. It
 needs Python with Pillow and numpy, ffmpeg, and optionally ImageMagick to shrink the GIFs. Set
 `FACTORIO_DATA` if the game is not in the Steam folder.
 

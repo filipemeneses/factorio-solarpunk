@@ -13,6 +13,8 @@ for (const section of locale.split(/^\[/m)) {
     for (const [, id, name] of section.matchAll(/^(solarpunk-[\w-]+)=(.+)$/gm)) names.set(id, name);
 }
 const gardens = ['garden-grass', 'flower-meadow', 'cottage-garden', 'flower-garden', 'flower-carpet'];
+const paths = ['gravel-path'];
+const overgrown = ['overgrown-concrete', 'overgrown-refined-concrete'];
 
 async function icon(name) {
     const source = name.startsWith('solarpunk-')
@@ -116,10 +118,12 @@ async function render(file, rows) {
 
 async function main() {
     await render('garden-tiles', gardens.map(id => raw.recipe['solarpunk-' + id]));
+    await render('garden-paths', paths.map(id => raw.recipe['solarpunk-' + id]));
+    await render('overgrown-concrete', overgrown.map(id => raw.recipe['solarpunk-' + id]));
     for (const recipe of Object.values(raw.recipe)) {
         if (!recipe.name.startsWith('solarpunk-')) continue;
         const id = recipe.name.slice(10);
-        if (!gardens.includes(id)) await render(id, [recipe]);
+        if (![...gardens, ...paths, ...overgrown].includes(id)) await render(id, [recipe]);
     }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

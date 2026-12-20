@@ -3,6 +3,7 @@
 
 -- Base game. One file per feature under prototypes/base/.
 require("prototypes.base.garden-tiles")
+require("prototypes.base.garden-paths")
 require("prototypes.base.lamp-post-pole")
 require("prototypes.base.wind-pole")
 require("prototypes.base.solar-furnace")
