@@ -37,6 +37,7 @@ takes no side.
 | 2026-12-19 | **Custom art from the start**, not tinted vanilla. Asset list in [art/README.md](art/README.md). |
 | 2026-12-20 | **Art style: Factorio's own industrial look, mixed with solarpunk. No Art Nouveau.** Everything should look like something the engineer could build with Nauvis tech. Ornate Art Nouveau would read as alien technology. See [art/README.md](art/README.md#style). |
 | 2026-12-20 | **The windpump stays out of the mod.** Its art lives on in the factorio-art repo only. |
+| 2026-12-20 | **Four art pieces join the mod as working buildings:** lamp-post pole, wind pole, solar furnace and solar rover. Stats and recipes are placeholders, and each unlocks with the vanilla technology of the thing it extends. The lamp-post lantern is the pole's own light (no hidden lamp, no power draw). The solar furnace and rover need no fuel; the furnace rests at night. |
 | 2026-12-20 | **Leave the main menu alone: no theme song, menu music or menu scenes.** Changing the main menu takes something away from vanilla instead of adding to it, which is overhaul territory. A theme track was generated and then dropped. |
 
 ### Non-goals
@@ -55,8 +56,12 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 |---|---|---|---|
 | Seed bomb capsule | 💡 | Throw it to plant a small grove | Capsule whose action creates tree entities at random offsets |
 | Garden tiles, five tiers of rising variety: garden grass, flower meadow, cottage garden, flower garden, flower carpet | 🚧 | Floor you can lay down that absorbs pollution and looks solarpunk. All five tiers are in the mod. Placeholder recipes, enabled from the start: tier 1 from wood, each later tier from ten of the tier before plus one wood | `TilePrototype.absorptions_per_second`, `walking_speed_modifier`, `ambient_sounds` |
+| Lamp-post pole | 🚧 | A timber electric pole with medium-pole reach and a warm lantern that lights the ground at night. In the mod. Placeholder recipe (4 wood, 1 small lamp, 2 copper cable), unlocked by Electric energy distribution 1 | `ElectricPolePrototype.light` and `active_picture`, both drawn only into the light map, while the pole is wired to a network. No script and no power draw |
+| Wind pole | 🚧 | A big electric pole with a small rotor that adds up to 30 kW, rising and falling with the wind. In the mod. Placeholder recipe (1 big electric pole, 5 gears, 10 copper cable), unlocked by Electric energy distribution 1 | `scripts/wind-pole.lua` places a hidden `electric-energy-interface` (the rotor, which draws the animation) on each pole and sets its output every second from one shared wind: three slow sine waves, no random numbers. Space Age compat adds a `pressure` condition, so none on platforms |
+| Solar furnace | 🚧 | A 3×3 furnace that smelts by daylight at steel-furnace speed, with no fuel and no pollution, and rests at night. In the mod. Placeholder recipe (20 stone brick, 8 steel, 10 copper, 5 gears), unlocked by Solar energy | Void energy source. `scripts/solar-furnace.lua` checks each surface once a second; at `darkness` 0.5 and above it sets `disabled_by_script` and a "Waiting for sunlight" `custom_status` |
+| Solar rover | 🚧 | An open-frame buggy that never needs fuel. Slower than the car (100 kW against 150 kW), 40 trunk slots, no gun. In the mod. Placeholder recipe (10 steel, 10 gears, 10 circuits, 2 solar panels), unlocked by Solar energy | A car with a void energy source. Electric-motor sounds are provisional picks (candidate 1 of each) |
 | Planter box / living wall | 💡 | A building that cleans the air when given water | Crafting machine with negative pollution emissions |
-| Wind turbine (2 tiers) | 💡 | Renewable power that varies over time | Electric energy interface with output set by script on `on_nth_tick`. `surface_conditions` on `pressure` |
+| Wind turbine (2 tiers) | 💡 | Renewable power that varies over time | Electric energy interface with output set by script on `on_nth_tick`, as the wind pole does. `surface_conditions` on `pressure`, set in the Space Age compat |
 | Biogas digester | 💡 | Wood scraps and fish become fuel gas | Recipe plus a new fluid that burns in vanilla generators |
 | Rainwater collector | 💡 | Water away from lakes, for inland builds | Small fluid producer |
 
@@ -67,7 +72,7 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 | Birdsong and ambience | 💡 | Gardens sound alive | `TilePrototype.ambient_sounds` |
 | Blooming | 💡 | Gardens grow from seedling to full bloom over time | Tile swap with `LuaSurface.set_tiles` on a slow `on_nth_tick` |
 | Trees you plant never wither (setting) | 💡 | They stay green even in pollution | Same idea as the No Dead Trees mod |
-| Warm light at night | 💡 | Lanterns in warm colours, fireflies over gardens | `LampPrototype.light`, particles or decoratives |
+| Warm light at night | 🚧 | Lanterns in warm colours, fireflies over gardens. The lamp-post pole is the first lantern | `LampPrototype.light`, particles or decoratives |
 | Garden journal | 💡 | Celebrates trees planted, flowers grown and renewable MW. Never shows harm done | Small GUI and counters in `storage` |
 | Hopeful writing | 💡 | Tech text and Tips & Tricks entries with demo scenes | `TipsAndTricksItem.simulation` |
 | Achievements about making things | 💡 | Plant 1,000 trees, reach 100 MW of wind and solar, and similar | Built-in achievement types, or `LuaPlayer.unlock_achievement` |
@@ -106,13 +111,15 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 ## Technical notes (checked against the 2.1.25 data files and API docs)
 
 - Surface properties are defined in **base**. `pressure` defaults to 1000, the same as Nauvis.
-  Space Age values: Vulcanus 4000, Gleba 2000, Fulgora 800, Aquilo 300, space platforms 0. So
-  `surface_conditions` work without Space Age too.
+  Space Age values: Vulcanus 4000, Gleba 2000, Fulgora 800, Aquilo 300, space platforms 0.
+  `surface_conditions` themselves need Space Age, though: base refuses to load an entity that has
+  them ("Surface conditions require space-travel"). Set them in `prototypes/compat/space-age.lua`.
 - Tiles absorb pollution through `absorptions_per_second`. Trees emit or absorb it through
   `emissions_per_second`.
 - Runtime code uses the engine's `__core__/lualib/event_handler`. Each file in `scripts/` returns
   a library table with any of `on_init`, `on_load`, `on_configuration_changed`, `events` and
-  `on_nth_tick`.
+  `on_nth_tick`. `scripts/built.lua` maps every build event (players, robots, platforms, script
+  raised, revive, clone) to one handler.
 - 2.1 has a headless test runner (`--test-save` / `--test-scenario` plus `script.finish_test`).
   `dev/run.ps1 -Mode smoke` uses it.
 

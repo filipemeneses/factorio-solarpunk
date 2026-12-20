@@ -4,5 +4,9 @@ Date: 2026-12-19
   Features:
     - Garden grass: a placeable tile, a tended lawn sown with daisies, buttercups and clover.
     - Four richer garden tiers: flower meadow, cottage garden, flower garden and flower carpet.
+    - Lamp-post pole: a timber electric pole whose amber lantern lights the ground at night.
+    - Wind pole: a big electric pole with a wind rotor that adds up to 30 kW, rising and falling with the wind.
+    - Solar furnace: smelts by daylight with no fuel and no smoke, and rests at night.
+    - Solar rover: an open-frame buggy that never needs fuel.
   Info:
     - Initial scaffold: info.json, optional Space Age and Recycler hooks, empty runtime.

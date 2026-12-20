@@ -3,6 +3,10 @@
 
 -- Base game. One file per feature under prototypes/base/.
 require("prototypes.base.garden-tiles")
+require("prototypes.base.lamp-post-pole")
+require("prototypes.base.wind-pole")
+require("prototypes.base.solar-furnace")
+require("prototypes.base.solar-rover")
 
 if mods["recycler"] then
   require("prototypes.compat.recycler")

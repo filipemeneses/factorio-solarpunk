@@ -30,9 +30,12 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 | Seed bomb | Seed bomb capsule | Icon, thrown sprite, small burst | Low | 💡 | |
 | Planter box (2×2) | Planter box | Building, working-state detail, shadow | Low–medium | 💡 | Planned style-test piece |
 | Rainwater collector | Rainwater collector | Building, shadow | Low | 💡 | |
-| Lanterns | Warm light at night | Lamp sprite, light layer | Low | 💡 | Warm amber light |
+| Lamp-post pole | Warm light at night | Pole, shadow, lantern glow | Low | 🚧 | **In the mod**, from `examples/lamp-post-pole`. Timber pole with a caged amber lantern. Not yet seen in game |
+| Wind pole | Wind pole | Pole in 4 directions, shadow, 24-frame rotor and its shadow, water reflection, 4 remnants | Medium | 🚧 | **In the mod**, from `examples/wind-pole`. Vanilla big pole's colours with four helical steel blades. Not yet seen in game |
+| Solar furnace | Solar furnace | Kiln, 64-frame lens animation, shadow, fire glow, ground light | Medium | 🚧 | **In the mod**, from `mods/fa-solar-furnace`. Stone kiln under a sun-tracking Fresnel lens. Not yet seen in game |
+| Solar rover | Solar rover | 64 directions, player-colour mask, shadow, glow, 4 electric-motor sounds | Medium | 🚧 | **In the mod**, from `mods/fa-solar-rover`. Open-frame buggy with a glass canopy and a seedling crate. Sounds are provisional picks. Not yet seen in game |
 | Biogas digester | Biogas digester | Dome, working animation, glow | Medium | 💡 | |
-| Wind turbine | Wind turbine | Tower, animated rotor, animated shadow | **High** | 💡 | The showcase piece. Do it once the style is settled. The pressure condition keeps it off Aquilo, so it needs no frozen variant |
+| Wind turbine | Wind turbine | Tower, animated rotor, animated shadow | **High** | 🚧 | The showcase piece. Do it once the style is settled. The pressure condition keeps it off Aquilo, so it needs no frozen variant |
 | Living wall | Planter box / living wall | Full set of wall connection pieces (~10+) | **High** | 💡 | Candidate to move after the MVP |
 | Icons | All of the above | ~15 item and technology icons | Low each | 💡 | Many of them, so budget time |
 
