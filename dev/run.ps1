@@ -16,6 +16,7 @@
     play       start the game normally with this profile
     dump-data  write data.raw to dev/profiles/<setup>/script-output/data-raw-dump.json and exit
     smoke      create a fresh map, run it headless for -Ticks ticks, fail on any script error
+    planter    test irrigation and pollution absorption in a fresh scenario
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode smoke
@@ -24,7 +25,7 @@ param(
   [ValidateSet('base', 'recycler', 'space-age')]
   [string]$Setup = 'space-age',
 
-  [ValidateSet('play', 'dump-data', 'smoke')]
+  [ValidateSet('play', 'dump-data', 'smoke', 'planter')]
   [string]$Mode = 'play',
 
   [int]$Ticks = 600,
@@ -82,6 +83,15 @@ function Show-LogErrors {
 }
 
 switch ($Mode) {
+  'planter' {
+    $scenario = Join-Path $profileDir 'scenarios\planter'
+    New-Item -ItemType Directory -Force $scenario | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot 'scenarios\planter\control.lua') $scenario
+    & $Factorio @common --test-scenario planter --test-ticks 1500 | Out-Null
+    if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "Planter test failed. Log: $log" }
+    Write-Host "OK: '$Setup' passed the planter irrigation test."
+  }
+
   'play' {
     Start-Process -FilePath $Factorio -ArgumentList @('-c', "`"$config`"")
     Write-Host "Started Factorio with the '$Setup' profile."

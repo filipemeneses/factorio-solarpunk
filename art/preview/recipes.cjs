@@ -123,7 +123,7 @@ async function main() {
         await render(file, ids.map(id => raw.recipe['solarpunk-' + id]));
     }
     for (const recipe of Object.values(raw.recipe)) {
-        if (!recipe.name.startsWith('solarpunk-')) continue;
+        if (recipe.hidden || !recipe.name.startsWith('solarpunk-')) continue;
         const id = recipe.name.slice(10);
         if (!grouped.has(id)) await render(id, [recipe]);
     }

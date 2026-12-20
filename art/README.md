@@ -28,8 +28,8 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 |---|---|---|---|---|---|
 | Garden tiles, 5 tiers of rising variety | Garden tiles | One tile sheet per tier, in vanilla's layout | Medium | 🚧 | Made with the factorio-art soil kit, which reuses vanilla's transition masks. **All five tiers are in the mod**, from `examples/garden-grass`, `flower-meadow`, `cottage-garden`, `flower-garden` and `flower-carpet`. Known issues: a faint 4-tile rhythm in the cottage garden, and a faint greyer strip along the flower carpet's 4-tile seams at 1:1 (hard to find at default zoom). Not yet seen in game |
 | Seed bomb | Seed bomb capsule | Icon, thrown sprite, small burst | Low | 💡 | |
-| Planter box (2×2) | Planter box | Building, working-state detail, shadow | Low–medium | 💡 | Planned style-test piece |
-| Rainwater collector | Rainwater collector | Building, shadow | Low | 💡 | |
+| Planter box (2×2) | Planter box | Building, sprinkler animation, shadow, icon | Low–medium | 🚧 | **In the mod**, adapted from factorio-art `examples/planter-box` with weathered cedar, bolted steel corners and a copper irrigation pipe. Captured in game on garden grass. |
+| Rainwater collector | Rainwater collector | Building, shadow, icon | Low | 🚧 | **In the mod**. Weathered copper panels, a bolted steel rim and a drain grate above a tank with a sight glass, handwheel and climbing plants. |
 | Lamp-post pole | Warm light at night | Pole, shadow, lantern glow | Low | 🚧 | **In the mod**, from `examples/lamp-post-pole`. Timber pole with a caged amber lantern. Not yet seen in game |
 | Wind pole | Wind pole | Pole in 4 directions, shadow, 24-frame rotor and its shadow, water reflection, 4 remnants | Medium | 🚧 | **In the mod**, from `examples/wind-pole`. Vanilla big pole's colours with four helical steel blades. Not yet seen in game |
 | Solar furnace | Solar furnace | Kiln, 64-frame lens animation, shadow, fire glow, ground light | Medium | 🚧 | **In the mod**, from `mods/fa-solar-furnace`. Stone kiln under a sun-tracking Fresnel lens. Not yet seen in game |

@@ -11,7 +11,7 @@ are, and nothing judges how you play: no penalties, guilt meters or moral scores
 **Work in progress.** Everything shown here is in the mod, but recipes and numbers are
 placeholders and the art is still being tuned, so expect changes between versions.
 
-*The factory and lamp-post GIFs were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, planter box, rainwater collector and lamp-post GIFs were captured in Factorio. The other item previews use the mod's sprites.*
 
 ## Garden tiles
 
@@ -25,6 +25,44 @@ All five tiers absorb pollution at the same rate as vanilla Nauvis grass (`grass
 Pick your favourite colours without losing any absorption.
 
 **Unlock** · Available from the start
+
+## Planter box
+
+![Two planter boxes sharing water on garden grass, with copper sprinklers watering the flowers](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/planter-box.gif)
+
+Run a water pipe to a row of planter boxes and connect them to the electric grid.
+Adjacent boxes share water through taps on all four sides. The sprinklers run even
+in clean air. When the water or power runs out, pollution absorption stops.
+
+![8 wood + 4 stone bricks + 2 pipes + 2 electronic circuits → 1 planter box (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-planter-box.png)
+
+| Per planter box | While irrigating |
+|---|---|
+| Pollution absorbed | 1/min |
+| Water use | 2/s |
+| Power draw | 15 kW |
+| Footprint | 2×2 |
+
+**Unlock** · Automation 2. In Space Age, planter boxes cannot be built on space platforms or Aquilo.
+
+## Rainwater collector
+
+![One copper rainwater collector supplies five planter boxes as their sprinklers water the flowers](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/rainwater-collector.gif)
+
+Place a collector beside a row of five planter boxes to water them far from a lake.
+The copper funnel collects water at a steady rate, day and night. Each side has a tap
+that connects directly to a planter or a pipe. Only the planters need electricity.
+
+![6 iron plates + 4 copper plates + 2 pipes + 4 stone bricks → 1 rainwater collector (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-rainwater-collector.png)
+
+| Per collector | Output and requirements |
+|---|---|
+| Water production | 10/s |
+| Power draw | 0 kW |
+| Pollution | None |
+| Footprint | 2×2 |
+
+**Unlock** · Automation 2. In Space Age, the collector works on Nauvis and Gleba.
 
 ## Lamp-post pole
 
@@ -131,7 +169,7 @@ until the sun is back.
 
 ## Coming next
 
-Seed bombs, planter boxes, biogas, rainwater collectors, birdsong and
+Seed bombs, biogas, birdsong and
 gardens that bloom over time. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
@@ -225,6 +263,14 @@ Play with a profile:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup space-age
+```
+
+Test the Automation 2 unlocks, shared irrigation and pollution absorption with powered,
+dry and unpowered beds. The same scenario checks that a collector feeds five beds and
+that a second collector fills a pipe without electricity.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode planter
 ```
 
 Dump `data.raw` to check prototypes:

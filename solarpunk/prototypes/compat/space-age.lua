@@ -16,3 +16,15 @@ for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-wind-turbine-2"}) do
     {property = "pressure", min = 400},
   }
 end
+
+-- The open beds need an atmosphere and cannot survive Aquilo's cold.
+data.raw["assembling-machine"]["solarpunk-planter-box"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
+-- Among the vanilla planets, only Nauvis and Gleba have rainwater to collect.
+data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditions =
+{
+  {property = "pressure", min = 1000, max = 2000},
+}

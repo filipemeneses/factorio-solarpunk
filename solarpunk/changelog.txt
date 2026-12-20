@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.5
+Date: 2026-12-20
+  Features:
+    - Planter box: connect adjacent beds to share water. Each powered bed uses 2 water/s and 15 kW to absorb 1 pollution/min.
+    - Rainwater collector: supply five planter boxes inland with 10 water/s, day and night, without electricity.
+    - Both recipes unlock with Automation 2. In Space Age, collectors work on Nauvis and Gleba. Planter boxes need at least 400 hPa of pressure.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.4
 Date: 2026-12-20
   Bugfixes:
