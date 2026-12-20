@@ -1,3 +1,5 @@
+![Solarpunk in reclaimed steel with solar panels, ferns and a spinning fan](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk.gif)
+
 # Solarpunk
 
 ![A smelting row of solar furnaces fed by belts and inserters, wind poles turning on the power line, lamp-posts along a stone road and the solar rover driving past, all on garden tiles](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
@@ -120,7 +122,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode dump-data
 
 ### Previews
 
-`art/preview/make_previews.py` rebuilds every preview above and `solarpunk/thumbnail.png` from the
+`art/preview/make_previews.py` rebuilds the sprite previews and `solarpunk/thumbnail.png` from the
 mod's sprites, with vanilla belts, inserters and stone path read from the game's data folder. It
 needs Python with Pillow and numpy, ffmpeg, and optionally ImageMagick to shrink the GIFs. Set
 `FACTORIO_DATA` if the game is not in the Steam folder.
