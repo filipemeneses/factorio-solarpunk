@@ -114,6 +114,9 @@ def sheet(entity, layer):
 WIND_POLE = {k: sheet("wind-pole", k) for k in ("base", "shadow", "anim", "anim-shadow")}
 FURNACE = {k: sheet("solar-furnace", k) for k in ("base", "anim", "shadow", "glow", "service", "fire")}
 ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
+TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow", "glow")}
+           for t in ("wind-turbine", "wind-turbine-2")}
+TURBINE_FRAMES = 30  # one rotor loop, a third of a turn
 
 # Wire points in tiles from the pole's position (the prototypes' connection_points, copper only).
 WIND_POLE_WIRE = {"wire": (0.0, -203 / 64), "shadow": (272.4 / 64, 16.7 / 64)}  # direction 0
@@ -325,6 +328,17 @@ def rover(canvas, pos, direction, layer="body"):
         canvas.sprite(ROVER["glow"], direction, pos, "add")
 
 
+def wind_turbine(canvas, tier, pos, frame, layer="body"):
+    sheets = TURBINE[tier]
+    if layer == "shadow":
+        canvas.sprite(sheets["shadow"], 0, pos, "shadow")
+        canvas.sprite(sheets["anim-shadow"], frame % TURBINE_FRAMES, pos, "shadow")
+    elif layer == "body":
+        canvas.sprite(sheets["base"], 0, pos)
+        canvas.sprite(sheets["anim"], frame % TURBINE_FRAMES, pos)
+        canvas.sprite(sheets["glow"], 0, pos, "add")
+
+
 # --- output ------------------------------------------------------------------------------------
 
 def write_gif(frames, path, fps):
@@ -418,6 +432,45 @@ def rover_scene():
     write_gif(frames, HERE / "solar-rover.gif", "50/3")
 
 
+def turbine_scene(tier, size, pos, fps, seed):
+    """One rotor loop on a grass pad; the long afternoon shadow is cut at the right edge."""
+    W, H, PPT = *size, 48
+    canvas = Canvas(W, H, PPT)
+    plan = [("garden-grass", cells(canvas, True)), ("cottage-garden", cells(canvas))]
+    plan[1][1][-2:, :] = True
+    floor = ground(canvas, plan, seed=seed)
+    frames = []
+    for i in range(TURBINE_FRAMES):
+        canvas.rgb = floor.copy()
+        canvas.shadow[:] = 0
+        wind_turbine(canvas, tier, pos, i, "shadow")
+        canvas.apply_shadows()
+        wind_turbine(canvas, tier, pos, i)
+        frames.append(canvas.finish())
+    write_gif(frames, HERE / f"{tier}.gif", fps)
+
+
+def turbine_tech_icons():
+    """256x256 technology icons: the turbine without its shadow, fitted to the square."""
+    for tier, frame in (("wind-turbine", 0), ("wind-turbine-2", 0)):
+        sheets = TURBINE[tier]
+        big = Image.new("RGBA", (1600, 1600))
+        for sheet_, index in ((sheets["base"], 0), (sheets["anim"], frame)):
+            im = Image.fromarray((sheet_.frame(index, 64) * 255 + 0.5).astype(np.uint8), "RGBA")
+            x = 800 + sheet_.shift[0] * 64 - im.width / 2
+            y = 800 + sheet_.shift[1] * 64 - im.height / 2
+            big.alpha_composite(im, (round(x), round(y)))
+        big = big.crop(big.getbbox())
+        k = 240 / max(big.size)
+        big = big.convert("RGBa").resize((round(big.width * k), round(big.height * k)), Image.LANCZOS).convert("RGBA")
+        icon = Image.new("RGBA", (256, 256))
+        icon.alpha_composite(big, ((256 - big.width) // 2, (256 - big.height) // 2))
+        path = GFX / "technology" / f"{tier}.png"
+        path.parent.mkdir(exist_ok=True)
+        icon.save(path, optimize=True)
+        print(f"{path.relative_to(HERE.parents[1])}: {path.stat().st_size / 1e3:.0f} kB")
+
+
 def thumbnail():
     """The mod's 144x144 thumbnail: a working solar furnace on a flower carpet."""
     canvas = Canvas(5, 5, 64)
@@ -438,6 +491,9 @@ SCENES = {
     "wind-pole": wind_pole_scene,
     "solar-furnace": furnace_scene,
     "rover": rover_scene,
+    "wind-turbine": lambda: turbine_scene("wind-turbine", (11, 10), (3.5, 7.5), 30, 21),
+    "wind-turbine-2": lambda: turbine_scene("wind-turbine-2", (13, 14), (5, 11), 24, 23),
+    "turbine-tech": turbine_tech_icons,
     "thumbnail": thumbnail,
 }
 

@@ -2,7 +2,7 @@
 
 # Solarpunk
 
-![A smelting row of solar furnaces fed by belts and inserters, wind poles turning on the power line, lamp-posts along a stone road and the solar rover driving past, all on garden tiles](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A smelting row of solar furnaces fed by belts and inserters, wind poles turning on the power line, lamp-posts along a stone road with the solar rover driving past, and both wind turbines in a field below, all on garden tiles](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 A hopeful, green layer for Nauvis: gardens, wind and sun. A Vanilla+ mod for Factorio 2.1 that
 works with or without Space Age. It adds to vanilla and never replaces it. Biters stay as they
@@ -63,6 +63,29 @@ can't place it on space platforms.
 
 **Unlock** · Electric energy distribution 1
 
+## Wind turbines
+
+![Wind turbine: three stayed blades turning on a riveted steel tower over a 3×3 pad overgrown with grass](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine.gif) ![Wind turbine 2: broad whale-fin blades turning on a tall cast concrete tower over a 4×4 pad with a transformer and kiosk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine-2.gif)
+
+Generate power day and night from the wind. Both tiers follow the same wind as the wind pole,
+which drifts over a few minutes between a calm, at a tenth of their rating, and a strong wind,
+at their full rating. Wind turbine stands on 3×3, the solar panel's grid, so it drops into a
+solar field. Wind turbine 2 is taller, on 4×4, with whale-fin blades. They need air, so you
+can't build them on space platforms or on Aquilo.
+
+![Each recipe takes 10 s. 20 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 concrete → 1 wind turbine. 30 steel plates + 20 iron gear wheels + 4 electric engine units + 5 advanced circuits + 40 concrete → 1 wind turbine 2](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-turbines.png)
+
+| Power plant | Wind turbine | Wind turbine 2 | Solar panel |
+|---|---|---|---|
+| Generation | **30–300 kW** with the wind | **100 kW–1 MW** with the wind | 0–60 kW with the sun |
+| Average | **165 kW** | **550 kW** | 42 kW |
+| At night | Same as by day | Same as by day | 0 kW |
+| Footprint | 3×3 | 4×4 | 3×3 |
+| Fuel and pollution | None | None | None |
+
+**Unlock** · Wind turbine, after Electric energy distribution 1 and Concrete · Wind turbine 2, after
+Wind turbine, Electric energy distribution 2 and Electric engine
+
 ## Solar furnace
 
 ![A stone kiln under a tilted Fresnel lens that tracks the sun, its mouth glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
@@ -108,7 +131,7 @@ until the sun is back.
 
 ## Coming next
 
-A two-tier wind turbine, seed bombs, planter boxes, biogas, rainwater collectors, birdsong and
+Seed bombs, planter boxes, biogas, rainwater collectors, birdsong and
 gardens that bloom over time. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 

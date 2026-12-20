@@ -22,8 +22,9 @@ local function prepare(s)
       elseif y < 6 and x >= 18 then tile = "flower-carpet"
       elseif y < 2 or y >= 14 then
         tile = "flower-meadow"
-        if y >= 15 and x >= 9 and x < 16 then tile = "flower-garden" end
-        if y >= 15 and x >= 22 and x < 28 then tile = "flower-carpet" end
+        if y >= 15 and y < 20 and x >= 9 and x < 16 then tile = "flower-garden" end
+        if y >= 16 and y < 21 and x >= 17 and x < 23 then tile = "flower-carpet" end
+        if y >= 15 and x >= 25 and x < 40 then tile = "garden-grass" end -- the wind field
       elseif y >= 7 and y < 11 then
         tile = x >= 10 and x < 20 and "flower-garden" or "cottage-garden"
       elseif y == 12 or y == 13 then tile = "stone-path" end
@@ -48,7 +49,7 @@ local function prepare(s)
   place(s,"electric-energy-interface",60,4)
   -- Off-camera power distribution for the inserters.
   local stations = {}
-  for x=-9,23,16 do stations[#stations+1] = wire(x,-2,"substation") end
+  for x=-9,39,16 do stations[#stations+1] = wire(x,-2,"substation") end
   -- Route the three copper lines independently, with one tie between each.
   for _,row in ipairs{stations,towers,posts} do
     for _,connector in ipairs(row) do connector.disconnect_all() end
@@ -56,12 +57,18 @@ local function prepare(s)
   end
   assert(towers[1].connect_to(stations[1]))
   assert(towers[1].connect_to(posts[1]))
+  -- Both wind turbines in a field below the road, fed into the lamp-post line.
+  place(s,"solarpunk-wind-turbine",27.5,18.5)
+  place(s,"solarpunk-wind-turbine-2",35,19)
+  local farm = wire(31.5,18.5,"solarpunk-lamp-post-pole")
+  farm.disconnect_all()
+  assert(farm.connect_to(posts[#posts]))
   place(s,"electric-energy-interface",-11,-2)
   for x=-30,62 do
     local belt = place(s,"transport-belt",x+0.5,6.5,defines.direction.west)
     for i=0,3 do belt.get_transport_line(2).insert_at(i/4,"iron-ore") end
   end
-  for x=3.5,15.5,4 do
+  for x=3.5,31.5,4 do
     place(s,"solarpunk-solar-furnace",x,3.5)
     place(s,"inserter",x-1,5.5,defines.direction.south)
     place(s,"inserter",x+1,5.5,defines.direction.north)
@@ -88,7 +95,8 @@ script.on_event(defines.events.on_tick,function(event)
   if t >= 0 and t < 192 then
     storage.rover.speed = 36/192
     if t%2 == 0 then
-      game.take_screenshot{surface=s,position={15,8.5},resolution={960,540},zoom=1,
+      -- 40 x 22.5 tiles: room for the tall turbines below the road.
+      game.take_screenshot{surface=s,position={20,11.3},resolution={960,540},zoom=0.75,anti_alias=true,
         show_gui=false,path=string.format("factory%03d.png",t/2)}
     end
   elseif t == 192 then

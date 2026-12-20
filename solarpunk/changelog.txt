@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.3
+  Features:
+    - Wind turbine: a three-bladed turbine on a riveted steel tower, on 3x3. It generates 30 to 300 kW day and night, rising and falling with the same wind as the wind pole. It has its own technology after Electric energy distribution 1 and Concrete.
+    - Wind turbine 2: a taller turbine on a cast concrete tower with whale-fin blades, on 4x4. It generates 100 kW to 1 MW. It has its own technology after Wind turbine, Electric energy distribution 2 and Electric engine.
+    - With Space Age, wind turbines need at least 400 hPa of pressure: not in space or on Aquilo.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.2
 Date: 2026-12-20
   Changes:

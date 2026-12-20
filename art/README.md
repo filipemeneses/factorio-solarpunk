@@ -35,7 +35,7 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 | Solar furnace | Solar furnace | Kiln, 64-frame lens animation, shadow, fire glow, ground light | Medium | 🚧 | **In the mod**, from `mods/fa-solar-furnace`. Stone kiln under a sun-tracking Fresnel lens. Not yet seen in game |
 | Solar rover | Solar rover | 64 directions, player-colour mask, shadow, glow, 4 electric-motor sounds | Medium | 🚧 | **In the mod**, from `mods/fa-solar-rover`. Open-frame buggy with a glass canopy, a seedling crate and eight wired battery cells between the wheels. Its 256 px technology icon is built from the packed sheets by `examples/solar-rover/battery/make_sheets.py`. Sounds are provisional picks. Not yet seen in game |
 | Biogas digester | Biogas digester | Dome, working animation, glow | Medium | 💡 | |
-| Wind turbine | Wind turbine | Tower, animated rotor, animated shadow | **High** | 🚧 | The showcase piece. Do it once the style is settled. The pressure condition keeps it off Aquilo, so it needs no frozen variant |
+| Wind turbine | Wind turbine, Wind turbine 2 | Tower, animated rotor, animated shadow | **High** | 🚧 | Both tiers are in the mod and in the factory capture. The art is on factorio-art branch `claude/wind-turbine-93c95d`. The pressure condition keeps them off Aquilo, so they need no frozen variant |
 | Living wall | Planter box / living wall | Full set of wall connection pieces (~10+) | **High** | 💡 | Candidate to move after the MVP |
 | Icons | All of the above | ~15 item and technology icons | Low each | 💡 | Many of them, so budget time |
 

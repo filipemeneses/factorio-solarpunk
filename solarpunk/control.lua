@@ -7,4 +7,5 @@ handler.add_libraries({
   require("scripts.wind-pole"),
   require("scripts.solar-furnace"),
   require("scripts.solar-rover"),
+  require("scripts.wind-turbine"),
 })

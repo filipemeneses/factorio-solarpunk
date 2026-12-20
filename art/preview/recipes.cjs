@@ -114,12 +114,18 @@ async function render(file, rows) {
     fs.writeFileSync(path.join(__dirname, 'recipe-' + file + '.png'), canvas.toBuffer('image/png'));
 }
 
+// Families of tiers share one panel, one row each.
+const families = { 'garden-tiles': gardens, 'wind-turbines': ['wind-turbine', 'wind-turbine-2'] };
+
 async function main() {
-    await render('garden-tiles', gardens.map(id => raw.recipe['solarpunk-' + id]));
+    const grouped = new Set(Object.values(families).flat());
+    for (const [file, ids] of Object.entries(families)) {
+        await render(file, ids.map(id => raw.recipe['solarpunk-' + id]));
+    }
     for (const recipe of Object.values(raw.recipe)) {
         if (!recipe.name.startsWith('solarpunk-')) continue;
         const id = recipe.name.slice(10);
-        if (!gardens.includes(id)) await render(id, [recipe]);
+        if (!grouped.has(id)) await render(id, [recipe]);
     }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
