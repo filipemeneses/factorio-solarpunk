@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.6
+Date: 2026-12-20
+  Graphics:
+    - The solar rover now shows your player colour on the hood and all four fenders, with chipped paint and rust along the edges.
+    - Added matching front fenders, black rubber tyres and blue solar cells. Updated the item and technology icons.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.5
 Date: 2026-12-20
   Features:
