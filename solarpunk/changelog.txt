@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.7
+Date: 2026-12-20
   Features:
     - Solar kiln: a small 2x2 solar furnace, the stone kiln under a sun-tracking lens. It smelts at the stone furnace's speed by daylight, with no fuel and no smoke, and unlocks early with Lamp.
     - Gravel path: a garden path of loose gravel, 2 tiles from 1 stone and available from the start. It speeds walking by 20% and its ragged edge spills chips onto the ground beside it.

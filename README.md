@@ -152,7 +152,6 @@ Both turbines generate power day and night. Like the wind pole, they drift betwe
 
 ![A solar rover drives past four solar furnaces and three solar kilns smelting iron ore](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar.gif)
 
-
 Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
 Both smelt by daylight with no fuel and no smoke. Smelting pauses after dark and resumes when
 sunlight returns. With Space Age you can build them on every planet, but not on space platforms,
@@ -230,7 +229,7 @@ Seed bombs, biogas, birdsong and
 gardens that bloom over time. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
-*The factory, chapter close-ups, planter box, rainwater collector and lamp-post GIFs were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, chapter close-ups, planter box, rainwater collector and lamp-post GIFs and the frozen furnaces on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
 
