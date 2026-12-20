@@ -1,0 +1,9 @@
+{
+  "name": "solarpunk-tests",
+  "version": "0.0.1",
+  "title": "Solarpunk tests",
+  "author": "Pseudonimo",
+  "factorio_version": "2.1",
+  "description": "Headless tests for Solarpunk, run by dev/run.ps1 -Mode test. Not for players.",
+  "dependencies": ["solarpunk"]
+}

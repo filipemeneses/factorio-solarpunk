@@ -16,18 +16,25 @@
     play       start the game normally with this profile
     dump-data  write data.raw to dev/profiles/<setup>/script-output/data-raw-dump.json and exit
     smoke      create a fresh map, run it headless for -Ticks ticks, fail on any script error
+    test       create a fresh map with the test mod (dev/tests) and run the headless test named
+               by -Test; fails unless the test reports PASS within -Ticks ticks
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode smoke
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test sunflower-tracker
 #>
 param(
   [ValidateSet('base', 'recycler', 'space-age')]
   [string]$Setup = 'space-age',
 
-  [ValidateSet('play', 'dump-data', 'smoke')]
+  [ValidateSet('play', 'dump-data', 'smoke', 'test')]
   [string]$Mode = 'play',
 
-  [int]$Ticks = 600,
+  [int]$Ticks = $(if ($Mode -eq 'test') { 6000 } else { 600 }),
+
+  [string]$Test = 'sunflower-tracker',
 
   [string]$Factorio = $(if ($env:FACTORIO_EXE) { $env:FACTORIO_EXE } else { 'D:\SteamLibrary\steamapps\common\Factorio\bin\x64\factorio.exe' })
 )
@@ -52,6 +59,13 @@ if (-not (Test-Path $link)) {
   New-Item -ItemType Junction -Path $link -Target (Join-Path $repo 'solarpunk') | Out-Null
 }
 
+# The test mod is linked too, but only enabled in test mode.
+$testMod = 'solarpunk-tests'
+$testLink = Join-Path $modsDir $testMod
+if (-not (Test-Path $testLink)) {
+  New-Item -ItemType Junction -Path $testLink -Target (Join-Path $PSScriptRoot 'tests') | Out-Null
+}
+
 # Which built-in mods are on in each setup.
 $spaceAge = $Setup -eq 'space-age'
 $recycler = $Setup -ne 'base'
@@ -62,7 +76,8 @@ $modList = @{
     @{ name = 'quality';        enabled = $spaceAge },
     @{ name = 'recycler';       enabled = $recycler },
     @{ name = 'space-age';      enabled = $spaceAge },
-    @{ name = $modName;         enabled = $true }
+    @{ name = $modName;         enabled = $true },
+    @{ name = $testMod;         enabled = $Mode -eq 'test' }
   )
 }
 [IO.File]::WriteAllText((Join-Path $modsDir 'mod-list.json'), ($modList | ConvertTo-Json -Depth 3), $utf8)
@@ -105,5 +120,25 @@ switch ($Mode) {
     if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "Smoke test failed (exit $LASTEXITCODE). Log: $log" }
 
     Write-Host "OK: '$Setup' loaded, created a map and ran $Ticks ticks without errors."
+  }
+
+  'test' {
+    $save = Join-Path $profileDir 'saves\test.zip'
+    New-Item -ItemType Directory -Force (Split-Path $save) | Out-Null
+    if (Test-Path $save) { Remove-Item $save }
+
+    & $Factorio @common --create $save | Out-Null
+    if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "Map creation failed (exit $LASTEXITCODE). Log: $log" }
+
+    & $Factorio @common --test-save $save --test-ticks $Ticks --test-arg $Test | Out-Null
+    $exit = $LASTEXITCODE
+    $lines = @(Select-String -Path $log -Pattern 'TEST: ' | ForEach-Object { $_.Line -replace '^.*TEST: ', '' })
+    $lines | ForEach-Object { Write-Host $_ }
+    # --test-ticks ends a test that never finished with exit code 0, so look for its PASS line too.
+    if ($exit -ne 0 -or -not ($lines -match "^PASS $Test ")) {
+      Show-LogErrors
+      throw "Test '$Test' failed on '$Setup' (exit $exit). Log: $log"
+    }
+    Write-Host "OK: test '$Test' passed on '$Setup'."
   }
 }
