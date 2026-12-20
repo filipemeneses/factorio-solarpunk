@@ -18,6 +18,16 @@ All five tiers absorb as much pollution as vanilla Nauvis grass (`grass-1`). Pic
 
 **Unlock** · Available from the start
 
+### Seed bomb
+
+![A seed bomb scatters leaves and pollen on Nauvis. Small puffs of dust mark the seeds planted in Space Age.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/seed-bomb.gif)
+
+Throw a seed bomb on Nauvis to plant a grove of 5–10 trees within five tiles of impact. Water, buildings and existing trees leave less room for the grove, so you may get fewer trees in tight spaces.
+
+With Space Age enabled, the bomb plants seedlings on suitable soil. They take 10 minutes to grow. Without Space Age, the trees appear fully grown.
+
+Available from the start. Craft one in 2 seconds with 2 wood and 5 garden grass.
+
 ### Gravel path
 
 ![A gravel path laid two tiles wide across garden grass, its ragged edge spilling chips onto the lawn](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/garden-paths.png)
@@ -225,7 +235,7 @@ The hood and all four fenders take on your player colour. The blue solar cells a
 
 ## Coming next
 
-Seed bombs, biogas, birdsong and
+Biogas, birdsong and
 gardens that bloom over time. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 

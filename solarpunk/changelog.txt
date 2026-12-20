@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.8
+Date: 2026-12-20
+  Features:
+    - Throw a seed bomb to plant up to 10 trees on Nauvis. Craft one from 2 wood and 5 garden grass from the start.
+    - With Space Age, small puffs of dust mark each planted seed. Trees grow over 10 minutes. Without Space Age, trees appear fully grown.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.7
 Date: 2026-12-20
   Features:

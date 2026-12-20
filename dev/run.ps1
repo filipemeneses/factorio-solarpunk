@@ -17,6 +17,7 @@
     dump-data  write data.raw to dev/profiles/<setup>/script-output/data-raw-dump.json and exit
     smoke      create a fresh map, run it headless for -Ticks ticks, fail on any script error
     planter    test irrigation and pollution absorption in a fresh scenario
+    seed-bomb  test grove placement in a fresh scenario
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode smoke
@@ -25,7 +26,7 @@ param(
   [ValidateSet('base', 'recycler', 'space-age')]
   [string]$Setup = 'space-age',
 
-  [ValidateSet('play', 'dump-data', 'smoke', 'planter')]
+  [ValidateSet('play', 'dump-data', 'smoke', 'planter', 'seed-bomb')]
   [string]$Mode = 'play',
 
   [int]$Ticks = 600,
@@ -41,7 +42,8 @@ if (-not (Test-Path $Factorio)) {
 
 $repo = Split-Path -Parent $PSScriptRoot
 $modName = (Get-Content (Join-Path $repo 'solarpunk\info.json') -Raw | ConvertFrom-Json).name
-$profileDir = Join-Path $PSScriptRoot "profiles\$Setup"
+$profileName = if ($Mode -eq 'seed-bomb') { "seed-bomb-$Setup" } else { $Setup }
+$profileDir = Join-Path $PSScriptRoot "profiles\$profileName"
 $modsDir = Join-Path $profileDir 'mods'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -83,6 +85,15 @@ function Show-LogErrors {
 }
 
 switch ($Mode) {
+  'seed-bomb' {
+    $scenario = Join-Path $profileDir 'scenarios\seed-bomb'
+    New-Item -ItemType Directory -Force $scenario | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot 'scenarios\seed-bomb\control.lua') $scenario
+    & $Factorio @common --test-scenario seed-bomb --test-ticks 180 | Out-Null
+    if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "Seed bomb test failed. Log: $log" }
+    Write-Host "OK: '$Setup' passed the seed bomb test."
+  }
+
   'planter' {
     $scenario = Join-Path $profileDir 'scenarios\planter'
     New-Item -ItemType Directory -Force $scenario | Out-Null

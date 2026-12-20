@@ -43,3 +43,16 @@ end
 
 data.raw["furnace"]["solarpunk-solar-furnace"].surface_conditions = sunlit_conditions()
 data.raw["furnace"]["solarpunk-solar-kiln"].surface_conditions = sunlit_conditions()
+
+data.raw.capsule["solarpunk-seed-bomb"].localised_description = {"item-description.solarpunk-seed-bomb-seedlings"}
+
+-- A brief puff of loose soil marks each mound as the pollen disperses.
+local dust = table.deepcopy(data.raw["trivial-smoke"]["small-dust-particle-smoke"].animation)
+dust.tint = {1, 0.82, 0.55, 0.95}
+dust.scale = 0.95
+dust.animation_speed = 0.4
+data:extend({{
+  type = "explosion", name = "solarpunk-seed-dust",
+  flags = {"not-on-map"}, hidden = true,
+  animations = {dust}, render_layer = "higher-object-above",
+}})
