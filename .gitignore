@@ -6,3 +6,6 @@ dev/profiles/
 
 # release zips built by dev/publish.py
 dist/
+
+# @napi-rs/canvas for art/preview/recipes.cjs
+node_modules/

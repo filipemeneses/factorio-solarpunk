@@ -11,55 +11,94 @@ are, and nothing judges how you play: no penalties, guilt meters or moral scores
 **Work in progress.** Everything shown here is in the mod, but recipes and numbers are
 placeholders and the art is still being tuned, so expect changes between versions.
 
-*The previews are put together from the mod's own sprites, not captured in the game.*
+*The factory and lamp-post GIFs were captured in Factorio. The other item previews use the mod's sprites.*
 
 ## Garden tiles
 
 ![The five garden tiers side by side: garden grass, flower meadow, cottage garden, flower garden and flower carpet](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/garden-tiles.png)
 
-Floors you lay down like landfill. They absorb pollution like vanilla's best grass. Each tier is
-made from ten of the tier before, plus one wood.
+Lay a lawn along your paths or grow a carpet of flowers. Each upgrade costs **1 wood per 10 tiles**.
 
-| Tier | Tile | Looks like |
-|---|---|---|
-| 1 | Garden grass | A tended lawn with daisies, buttercups and clover |
-| 2 | Flower meadow | Longer grass, thick with wildflowers |
-| 3 | Cottage garden | Beds of lupins, foxgloves and cosmos among herbs and ferns |
-| 4 | Flower garden | Bigger, denser beds over a lawn starred with tiny blossoms |
-| 5 | Flower carpet | Only flowers, in drifts gathered by colour |
+![Each recipe takes 0.5 s. 1 wood yields 10 garden grass. Combine 10 tiles of the preceding tier with 1 wood to make 10 flower meadow, then 10 cottage garden, then 10 flower garden, then 10 flower carpet.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-garden-tiles.png)
+
+All five tiers absorb pollution at the same rate as vanilla Nauvis grass (`grass-1`).
+Pick your favourite colours without losing any absorption.
+
+**Unlock** · Available from the start
 
 ## Lamp-post pole
 
 ![Two lamp-post poles by a stone path, from day through night, their amber lanterns lighting the ground](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/lamp-post-pole.gif)
 
-A timber pole with a caged amber lantern. It wires like a medium electric pole and lights the
-ground around it at night. The lantern needs no power of its own.
-Unlocked by **Electric energy distribution 1**.
+Wire this timber pole into your network and its amber lantern lights the path at night.
+
+![4 wood + 1 lamp + 2 copper cables → 1 lamp-post pole (0.5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-lamp-post-pole.png)
+
+| At night | Lamp-post pole | Medium electric pole + lamp |
+|---|---|---|
+| Power draw | **0 kW** | 5 kW |
+| Wire reach | 9 tiles | 9 tiles |
+| Supply area | 7×7 | 7×7 |
+| Ground space | **1 tile** | 2 tiles |
+
+**Unlock** · Electric energy distribution 1
 
 ## Wind pole
 
 ![A wind pole: a lattice tower carrying a power line, with a helical rotor turning on top](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-pole.gif)
 
-A big electric pole with a small wind rotor on top. It carries power just as far and adds up to
-30 kW of its own, rising and falling with the wind. Not on space platforms, where there is no
-air to turn it.
-Unlocked by **Electric energy distribution 1**.
+Generate power along a long-distance line, even at night. The rotor needs air, so you
+can't place it on space platforms.
+
+![1 big electric pole + 5 iron gear wheels + 10 copper cables → 1 wind pole (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-pole.png)
+
+| Power line | Wind pole | Big electric pole |
+|---|---|---|
+| Generation | **3–30 kW** with the wind | 0 kW |
+| Power draw | 0 kW | 0 kW |
+| Wire reach | 32 tiles | 32 tiles |
+| Supply area | 4×4 | 4×4 |
+
+**Unlock** · Electric energy distribution 1
 
 ## Solar furnace
 
 ![A stone kiln under a tilted Fresnel lens that tracks the sun, its mouth glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
 
-A 3×3 stone kiln under a sun-tracking lens. By day it smelts as fast as a steel furnace, with no
-fuel and no smoke. At night it rests, waiting for sunlight.
-Unlocked by **Solar energy**.
+A sun-tracking lens heats this smokeless kiln. Smelting pauses after dark and resumes
+when sunlight returns.
+
+![20 stone bricks + 8 steel plates + 10 copper plates + 5 iron gear wheels → 1 solar furnace (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-furnace.png)
+
+| Smelting | Solar furnace | Steel furnace |
+|---|---|---|
+| Operating power | **0 kW grid draw**, no fuel | 90 kW from fuel |
+| Crafting speed | 2 | 2 |
+| Working hours | Daylight only | Day and night |
+| Footprint | 3×3 | 2×2 |
+
+The solar kiln keeps the steel furnace's 90 kW rating but runs entirely on sunlight.
+
+**Unlock** · Solar energy
 
 ## Solar rover
 
 ![The solar rover, an open-frame buggy under a glass solar canopy, turning through all its directions](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-rover.gif)
 
-An open-frame buggy under a solar shade, in your player colour. Slower than the car, with a
-smaller cargo bed and no gun, but it never needs fuel.
-Unlocked by **Solar energy**.
+Explore in an open-frame buggy in your player colour. It's slower than the car, but
+you can drive through the night without stopping for fuel.
+
+![10 steel plates + 10 iron gear wheels + 10 electronic circuits + 2 solar panels → 1 solar rover (4 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-rover.png)
+
+| On the road | Solar rover | Car |
+|---|---|---|
+| Motor rating | **100 kW** | 150 kW |
+| Grid draw | 0 kW | 0 kW |
+| Fuel | **None** | Burner fuel |
+| Cargo slots | 40 | 80 |
+| Weapon | Unarmed | Machine gun |
+
+**Unlock** · Solar energy
 
 ## Coming next
 
@@ -71,12 +110,57 @@ gardens that bloom over time. The plan and the reasons behind it are in
 
 ## Developing
 
+### Item showcase template
+
+Copy this block above **Coming next**. Use an absolute preview URL on `main`. For a family
+of tiers, list each recipe in preview order and share the fields that apply to every tier.
+Check quantities and unlocks in `prototypes/base/`, runtime limits in `scripts/` and vanilla
+values in the base profile's `data-raw-dump.json`. Use 0 kW for zero draw and N/A when
+power doesn't apply.
+
+```markdown
+## Item name
+
+![Describe the item in use](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/item-name.gif)
+
+Explain what the player can do with it and when it works.
+
+![2 ingredient A + 1 ingredient B → 1 item name (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-item-name.png)
+
+| Feature | Item name | Vanilla counterpart |
+|---|---|---|
+| Power draw | **X kW** | Y kW |
+| Practical difference | Item value | Vanilla value |
+
+**Unlock** · Technology name or available from the start
+```
+
+Give generation and motor rating their own rows where relevant. For items without
+a vanilla counterpart, drop the last column and keep the item's stats.
+
+### Recipe panels
+
+`art/preview/recipes.cjs` lays out the game's and the mod's icons using the recipes in the base
+profile's data dump, so refresh the dump first (see **Test profiles**). It writes only the
+recipe PNGs. From the repository root, with Node.js:
+
+```powershell
+npm install --no-save @napi-rs/canvas
+```
+
+```powershell
+node art\preview\recipes.cjs
+```
+
+Set `FACTORIO_DATA` if the game is not in the Steam folder. Keep the ingredients, yield and
+crafting time in each image's alt text.
+
 ### Layout
 
 ```
 DESIGN.md                    philosophy, decisions, feature list, conventions
 art/README.md                art style and asset list (art is made in the factorio-art repo)
-art/preview/                 the README's previews and make_previews.py, which builds them
+art/preview/                 README previews: capture.py (in game), make_previews.py (sprites), recipes.cjs
 solarpunk/                   the mod itself (this folder is what ships)
   info.json                  base >= 2.1; optional recycler and space-age
   thumbnail.png              the mod portal and in-game mod list picture
@@ -122,8 +206,14 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode dump-data
 
 ### Previews
 
-`art/preview/make_previews.py` rebuilds the sprite previews and `solarpunk/thumbnail.png` from the
-mod's sprites, with vanilla belts, inserters and stone path read from the game's data folder. It
+Run `python art\preview\capture.py` on Windows with the Factorio 2.1 graphical client and
+ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path in
+`dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
+the working factory and a six-second day on the lamp-post path, then closes its client.
+The original PNG frames stay in the profile's `script-output` folder.
+
+`art/preview/make_previews.py` leaves both captures untouched. It rebuilds the remaining item
+previews and `solarpunk/thumbnail.png` using the mod's sprites and the game's stone path. It
 needs Python with Pillow and numpy, ffmpeg, and optionally ImageMagick to shrink the GIFs. Set
 `FACTORIO_DATA` if the game is not in the Steam folder.
 

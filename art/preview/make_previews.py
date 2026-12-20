@@ -1,15 +1,9 @@
-"""Builds the README and mod-portal previews from the mod's own sprites.
-
-Writes art/preview/*.gif, art/preview/garden-tiles.png and solarpunk/thumbnail.png. Nothing is
-rendered in the game: each frame is put together the way Factorio layers sprites (ground tiles,
-belts, shadows, objects by row, arms and rotors, wires, then night light), so the result is close
-to the game but is not a screenshot. Belts, inserters and stone path are vanilla sprites, read
-from the game's data folder.
+"""Build sprite previews and the mod thumbnail. For gameplay GIFs use capture.py.
 
 Needs Pillow, numpy and ffmpeg on PATH. Set FACTORIO_DATA if the game is not in the Steam folder.
 
     python art/preview/make_previews.py                 # everything
-    python art/preview/make_previews.py factory rover   # names: see SCENES at the bottom
+    python art/preview/make_previews.py wind-pole rover   # names: see SCENES at the bottom
 """
 import math
 import os
@@ -33,8 +27,6 @@ BASE = DATA / "base" / "graphics"
 PLAYER_COLOUR = (0.869, 0.5, 0.13)  # the default player orange, for the rover's mask
 SHADOW = 0.5  # how much a shadow darkens the ground
 COPPER = (0.78, 0.47, 0.27)
-NIGHT_AMBIENT = np.array([0.11, 0.13, 0.22], np.float32)
-FULL_DARK = 0.85  # Nauvis at midnight
 
 # Garden tiers in draw order (their tile layers), with the mod's {2x2, 4x4} probabilities.
 GARDEN = {
@@ -119,38 +111,18 @@ def sheet(entity, layer):
     return Sheet.lua(ENTITY / f"solarpunk-{entity}" / f"solarpunk-{entity}-{layer}")
 
 
-LAMP_POST = {k: sheet("lamp-post-pole", k) for k in ("base", "shadow", "glow")}
 WIND_POLE = {k: sheet("wind-pole", k) for k in ("base", "shadow", "anim", "anim-shadow")}
 FURNACE = {k: sheet("solar-furnace", k) for k in ("base", "anim", "shadow", "glow", "service", "fire")}
 ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
 
-BELT = Sheet([BASE / "entity/transport-belt/transport-belt.png"], 128, 128, line_length=16)
-BELT_ROW = {"east": 0, "west": 1}
-INSERTER_PLATFORM = Sheet([BASE / "entity/inserter/inserter-platform.png"], 105, 79,
-                          shift=(1.5 / 32, 6.5 / 32), line_length=4)
-HAND_BASE = image(BASE / "entity/inserter/inserter-hand-base.png")
-HAND_OPEN = image(BASE / "entity/inserter/inserter-hand-open.png")
-HAND_CLOSED = image(BASE / "entity/inserter/inserter-hand-closed.png")
-
-
-def icon(name, size_tiles):
-    """A vanilla item icon (the 64 px mip level) drawn size_tiles wide, as items on belts are."""
-    return Sheet([BASE / f"icons/{name}.png"], 64, 64, scale=size_tiles * 32 / 64)
-
-
-ORE = icon("iron-ore", 0.42)
-PLATE = icon("iron-plate", 0.42)
-
 # Wire points in tiles from the pole's position (the prototypes' connection_points, copper only).
-LAMP_POST_WIRE = {"wire": (0.0, -3.057), "shadow": (3.796, 0.006)}
 WIND_POLE_WIRE = {"wire": (0.0, -203 / 64), "shadow": (272.4 / 64, 16.7 / 64)}  # direction 0
-LAMP_LIGHT = {"shift": (-0.29, 0.15), "size": 28, "intensity": 0.8, "colour": (1.0, 0.76, 0.46)}
 
 
 # --- canvas ------------------------------------------------------------------------------------
 
 class Canvas:
-    """One frame: colour, a shadow mask and (at night) a light map, in pixels; positions in tiles."""
+    """One frame: colour and a shadow mask, in pixels; positions in tiles."""
 
     def __init__(self, width, height, ppt, origin=(0.0, 0.0)):
         self.ppt = ppt
@@ -159,7 +131,6 @@ class Canvas:
         self.W, self.H = round(width * ppt), round(height * ppt)
         self.rgb = np.zeros((self.H, self.W, 3), np.float32)
         self.shadow = np.zeros((self.H, self.W), np.float32)
-        self.light = np.zeros((self.H, self.W, 3), np.float32)
 
     def px(self, x, y):
         return (x - self.ox) * self.ppt, (y - self.oy) * self.ppt
@@ -187,8 +158,6 @@ class Canvas:
             self.rgb[sy, sx] += colour * alpha * gain
         elif mode == "shadow":
             np.maximum(self.shadow[sy, sx], s[..., 3], out=self.shadow[sy, sx])
-        elif mode == "light":
-            self.light[sy, sx] += colour * alpha * gain
 
     def sprite(self, sheet_, frame, pos, mode="alpha", **kw):
         x, y = pos
@@ -198,21 +167,8 @@ class Canvas:
         mask = self.shadow if extra is None else np.maximum(self.shadow, extra)
         self.rgb *= 1 - SHADOW * mask[..., None]
 
-    def add_light(self, pos, size, intensity, colour):
-        """A basic light: a soft pool whose reach grows with the prototype's size."""
-        cx, cy = self.px(*pos)
-        ys, xs = np.mgrid[0:self.H, 0:self.W]
-        r = np.hypot(xs - cx, ys - cy) / self.ppt
-        falloff = intensity * np.exp(-(r / (size * 0.11)) ** 2)
-        self.light += falloff[..., None] * np.array(colour, np.float32)
-
-    def finish(self, darkness=0.0):
-        rgb = self.rgb
-        if darkness > 0:
-            t = darkness / FULL_DARK
-            lit = (1 - t * (1 - NIGHT_AMBIENT)) + t * self.light
-            rgb = rgb * np.clip(lit, 0, 1)
-        return (np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8)
+    def finish(self):
+        return (np.clip(self.rgb, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
 def smoothstep(a, b, x):
@@ -334,51 +290,6 @@ def paint_wires(canvas, mask):
     canvas.rgb = np.array(COPPER, np.float32) * a + canvas.rgb * (1 - a)
 
 
-def stretched(im, a_px, b_px, top_at_a):
-    """The inserter hand pictures, stretched from a to b and turned to point along it."""
-    length = max(2, int(round(math.dist(a_px, b_px))))
-    width = max(1, int(round(im.width * length / im.height)))
-    part = resized(im, (width, length))
-    vx, vy = (b_px[0] - a_px[0], b_px[1] - a_px[1]) if top_at_a else (a_px[0] - b_px[0], a_px[1] - b_px[1])
-    angle = 90 - math.degrees(math.atan2(vy, vx))
-    part = part.convert("RGBa").rotate(angle, resample=Image.BICUBIC, expand=True).convert("RGBA")
-    return to_array(part), ((a_px[0] + b_px[0]) / 2, (a_px[1] + b_px[1]) / 2)
-
-
-def swing(phase):
-    """Inserter arm, 0 at the pick-up and 1 at the drop, with short pauses at both ends."""
-    phase %= 1.0
-    if phase < 0.08:
-        return 0.0, False
-    if phase < 0.46:
-        t = (phase - 0.08) / 0.38
-        return t * t * (3 - 2 * t), True
-    if phase < 0.54:
-        return 1.0, False
-    if phase < 0.92:
-        t = (phase - 0.54) / 0.38
-        return 1 - t * t * (3 - 2 * t), False
-    return 0.0, False
-
-
-def inserter_arm(canvas, pos, phase, carrying, reverse=False):
-    """A vanilla inserter that picks up 1 tile south and drops 1.2 tiles north (reverse: north to
-    south). The arm turns through the east side."""
-    s, loaded = swing(phase)
-    angle = math.radians(-90 + 180 * s if reverse else 90 - 180 * s)  # screen angle
-    reach = 1.0 + 0.2 * s
-    shoulder = (pos[0], pos[1] - 0.25)
-    tip = (pos[0] + reach * math.cos(angle), pos[1] + reach * math.sin(angle) - 0.3)
-    elbow = ((shoulder[0] + tip[0]) / 2, (shoulder[1] + tip[1]) / 2 - 0.45)
-    S, E, T = canvas.px(*shoulder), canvas.px(*elbow), canvas.px(*tip)
-    base, c1 = stretched(HAND_BASE, S, E, top_at_a=True)
-    hand, c2 = stretched(HAND_CLOSED if loaded else HAND_OPEN, E, T, top_at_a=False)
-    canvas.paint(base, ((c1[0] / canvas.ppt) + canvas.ox, (c1[1] / canvas.ppt) + canvas.oy))
-    canvas.paint(hand, ((c2[0] / canvas.ppt) + canvas.ox, (c2[1] / canvas.ppt) + canvas.oy))
-    if loaded:
-        canvas.sprite(carrying, 0, tip)
-
-
 def wind_pole(canvas, pos, frame, direction=0, layer="body"):
     if layer == "shadow":
         canvas.sprite(WIND_POLE["shadow"], direction, pos, "shadow")
@@ -392,18 +303,6 @@ def wind_pole(canvas, pos, frame, direction=0, layer="body"):
             canvas.paint(to_array(resized(clamp, size)), (pos[0], pos[1] - 196.5 / 64))
     elif layer == "rotor":
         canvas.sprite(WIND_POLE["anim"], frame % 24, pos)
-
-
-def lamp_post(canvas, pos, layer="body", lit=False):
-    if layer == "shadow":
-        canvas.sprite(LAMP_POST["shadow"], 0, pos, "shadow")
-    elif layer == "body":
-        canvas.sprite(LAMP_POST["base"], 0, pos)
-    elif layer == "light" and lit:
-        canvas.sprite(LAMP_POST["glow"], 0, pos, "light", gain=2.0)
-        x, y = pos
-        canvas.add_light((x + LAMP_LIGHT["shift"][0], y + LAMP_LIGHT["shift"][1]),
-                         LAMP_LIGHT["size"], LAMP_LIGHT["intensity"], LAMP_LIGHT["colour"])
 
 
 def furnace(canvas, pos, frame, layer="body", working=True):
@@ -424,24 +323,6 @@ def rover(canvas, pos, direction, layer="body"):
         canvas.sprite(ROVER["main"], direction, pos)
         canvas.sprite(ROVER["mask"], direction, pos, tint=PLAYER_COLOUR)
         canvas.sprite(ROVER["glow"], direction, pos, "add")
-
-
-def belt(canvas, y, x0, x1, heading, frame):
-    row = BELT_ROW[heading]
-    for x in range(x0, x1):
-        canvas.sprite(BELT, row * 16 + frame % 16, (x + 0.5, y))
-
-
-def belt_items(canvas, y, x0, x1, heading, item, lanes, spacing, offset, pattern):
-    """Items on both or one lane, moving offset tiles; pattern[k % len] says if slot k has one."""
-    sign = 1 if heading == "east" else -1
-    first = math.floor((x0 - 1 - sign * offset) / spacing)
-    for k in range(first, first + int((x1 - x0 + 2) / spacing) + 2):
-        x = k * spacing + sign * offset
-        if x0 - 0.5 <= x <= x1 + 0.5:
-            for lane in lanes:
-                if pattern[(k + lane * 7) % len(pattern)]:
-                    canvas.sprite(item, 0, (x, y + (lane - 0.5) * 0.46))
 
 
 # --- output ------------------------------------------------------------------------------------
@@ -466,79 +347,6 @@ def write_gif(frames, path, fps):
 
 # --- scenes ------------------------------------------------------------------------------------
 
-def factory():
-    """16:9 at the game's default zoom: a smelting row of solar furnaces fed by belts and
-    inserters, wind poles carrying the power line, lamp-posts along a stone road, the rover
-    driving past, and every garden tier."""
-    W, H, PPT, N = 30, 16.875, 32, 96
-    canvas = Canvas(W, H, PPT)
-    plan = {name: cells(canvas) for name in [*GARDEN, "stone-path"]}
-    plan["garden-grass"][:] = True
-    plan["flower-meadow"][0:2, 0:18] = True
-    plan["flower-carpet"][0:6, 18:30] = True
-    plan["cottage-garden"][7:11, 0:10] = True
-    plan["cottage-garden"][7:11, 20:30] = True
-    plan["flower-garden"][7:11, 10:20] = True
-    plan["flower-meadow"][14:17, :] = True
-    plan["flower-garden"][15:17, 9:16] = True
-    plan["flower-carpet"][15:17, 22:28] = True
-    plan["stone-path"][12:14, :] = True
-    floor = ground(canvas, list(plan.items()), seed=7)
-
-    furnaces = [(3.5 + 4 * i, 3.5) for i in range(4)]
-    feeders = [(x - 1, 5.5) for x, _ in furnaces]  # ore from the belt's north lane
-    takers = [(x + 1, 5.5) for x, _ in furnaces]  # plates onto its south lane
-    poles = [(5, 9), (15, 9), (25, 9)]
-    posts = [(2.5 + 6 * i, 11.5) for i in range(5)]
-    wind_wire, wind_shadow = wires(canvas, list(zip([(-5, 9)] + poles, poles + [(35, 9)])), WIND_POLE_WIRE)
-    post_wire, post_shadow = wires(canvas, list(zip([(-3.5, 11.5)] + posts, posts + [(32.5, 11.5)])), LAMP_POST_WIRE)
-    tie = wires(canvas, [((14.5, 11.5), (15, 9))],
-                lambda p: LAMP_POST_WIRE if p == (14.5, 11.5) else WIND_POLE_WIRE)
-    wire_all = np.maximum.reduce([wind_wire, post_wire, tie[0]])
-    shadow_static = np.maximum.reduce([wind_shadow, post_shadow, tie[1]])
-
-    rng = random.Random(3)
-    ore_pattern = [rng.random() < 0.85 for _ in range(20)]
-    plate_pattern = [rng.random() < 0.6 for _ in range(12)]
-
-    frames = []
-    for i in range(N):
-        canvas.rgb = floor.copy()
-        canvas.shadow = shadow_static.copy()
-        offset = 6 * i / N  # a yellow belt moves 6 tiles in the loop (1/16 tile every 2 ticks)
-        belt(canvas, 6.5, 0, W, "west", 2 * i)
-        belt_items(canvas, 6.5, 0, W, "west", ORE, (0,), 0.3, offset, ore_pattern)
-        belt_items(canvas, 6.5, 0, W, "west", PLATE, (1,), 0.5, offset, plate_pattern)
-        rover_pos = (-3 + 36 * i / N, 13.0)
-        for p in poles:
-            wind_pole(canvas, p, i + 5 * p[0], layer="shadow")
-        for p in posts:
-            lamp_post(canvas, p, "shadow")
-        for p in furnaces:
-            furnace(canvas, p, i, "shadow")
-        rover(canvas, rover_pos, 16, "shadow")
-        canvas.apply_shadows()
-
-        frame_furnace = int(i * 64 / N)
-        objects = [(p[1], lambda p=p: furnace(canvas, p, frame_furnace + int(p[0]))) for p in furnaces]
-        objects += [(p[1], lambda p=p: canvas.sprite(INSERTER_PLATFORM, 0, p)) for p in feeders]
-        objects += [(p[1], lambda p=p: canvas.sprite(INSERTER_PLATFORM, 2, p)) for p in takers]
-        objects += [(p[1], lambda p=p: wind_pole(canvas, p, i)) for p in poles]
-        objects += [(p[1], lambda p=p: lamp_post(canvas, p)) for p in posts]
-        objects += [(rover_pos[1], lambda: rover(canvas, rover_pos, 16))]
-        for _, draw in sorted(objects, key=lambda o: o[0]):
-            draw()
-        above = [(p[1], lambda p=p, k=k: inserter_arm(canvas, p, i / 48 + k * 0.27, ORE)) for k, p in enumerate(feeders)]
-        above += [(p[1], lambda p=p, k=k: inserter_arm(canvas, p, i / 48 + k * 0.27 + 0.5, PLATE, reverse=True))
-                  for k, p in enumerate(takers)]
-        above += [(p[1], lambda p=p: wind_pole(canvas, p, i + 5 * p[0], layer="rotor")) for p in poles]
-        for _, draw in sorted(above, key=lambda o: o[0]):
-            draw()
-        paint_wires(canvas, wire_all)
-        frames.append(canvas.finish())
-    write_gif(frames, HERE / "factory.gif", 25)
-
-
 def garden_tiles():
     """The five tiers side by side, 4x4 tiles each at full sprite resolution."""
     panels = []
@@ -553,43 +361,6 @@ def garden_tiles():
     path = HERE / "garden-tiles.png"
     strip.save(path, optimize=True)
     print(f"{path.relative_to(HERE.parents[1])}: {path.stat().st_size / 1e6:.1f} MB")
-
-
-def lamp_post_scene():
-    """Two lamp-posts by a stone path, from day through a night and back."""
-    W, H, PPT, N = 10, 5, 64, 72
-    canvas = Canvas(W, H, PPT)
-    plan = [("garden-grass", cells(canvas, True)), ("flower-meadow", cells(canvas)), ("stone-path", cells(canvas))]
-    plan[1][1][0:2, :] = True
-    plan[2][1][4:5, :] = True
-    floor = ground(canvas, plan, seed=5)
-    posts = [(2.5, 3.5), (7.5, 3.5)]
-    wire, wire_shadow = wires(canvas, [((-2.5, 3.5), posts[0]), (posts[0], posts[1]), (posts[1], (12.5, 3.5))], LAMP_POST_WIRE)
-
-    def darkness(i):
-        if i < 14 or i >= 60:
-            return 0.0
-        if i < 26:
-            return FULL_DARK * (i - 14) / 12
-        if i < 48:
-            return FULL_DARK
-        return FULL_DARK * (60 - i) / 12
-
-    frames = []
-    for i in range(N):
-        canvas.rgb = floor.copy()
-        canvas.shadow = wire_shadow.copy()
-        canvas.light[:] = 0
-        for p in posts:
-            lamp_post(canvas, p, "shadow")
-        canvas.apply_shadows()
-        for p in posts:
-            lamp_post(canvas, p)
-        paint_wires(canvas, wire)
-        for p in posts:
-            lamp_post(canvas, p, "light", lit=True)
-        frames.append(canvas.finish(darkness(i)))
-    write_gif(frames, HERE / "lamp-post-pole.gif", "100/7")
 
 
 def wind_pole_scene():
@@ -663,9 +434,7 @@ def thumbnail():
 
 
 SCENES = {
-    "factory": factory,
     "garden-tiles": garden_tiles,
-    "lamp-post-pole": lamp_post_scene,
     "wind-pole": wind_pole_scene,
     "solar-furnace": furnace_scene,
     "rover": rover_scene,
