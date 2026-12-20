@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.7
+  Features:
+    - Solar kiln: a small 2x2 solar furnace, the stone kiln under a sun-tracking lens. It smelts at the stone furnace's speed by daylight, with no fuel and no smoke, and unlocks early with Lamp.
+    - Gravel path: a garden path of loose gravel, 2 tiles from 1 stone and available from the start. It speeds walking by 20% and its ragged edge spills chips onto the ground beside it.
+    - Overgrown concrete and overgrown refined concrete: concrete floors with mould in the seams and grass in the cracks. They walk and drive like their plain floors, join them seamlessly and absorb some pollution. They unlock with Concrete.
+  Changes:
+    - Solar furnace: rebuilt in reclaimed steel, as an old storage tank cut down and patched with salvaged plate, under the same lens, in the electric furnace's colours with a studded door. While it smelts its opening glows orange round a yellow-hot grate, as the electric furnace's does, and lights the door round it. It keeps its size and speed and now takes two modules (no beacons). Its recipe takes 10 steel plates instead of 8, and 10 stone bricks instead of 20. Furnaces already built keep working.
+    - Solar kiln and solar furnace: with Space Age they freeze on Aquilo unless heated, as the electric furnace does, and snow and icicles cover them until heat reaches them.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.6
 Date: 2026-12-20
   Graphics:

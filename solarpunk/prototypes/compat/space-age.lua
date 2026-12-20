@@ -28,3 +28,18 @@ data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditio
 {
   {property = "pressure", min = 1000, max = 2000},
 }
+
+-- Sun-powered buildings run without fuel, so they need some sunlight: every planet of Space Age
+-- has it, down to Aquilo's 1%, where they also freeze unless heated (their heating_energy, set in
+-- prototypes/base/solar-furnace.lua). Like vanilla furnaces they also need air (pressure), which
+-- keeps them off space platforms. Planned sun-powered machines should use the same rule.
+local function sunlit_conditions()
+  return
+  {
+    {property = "solar-power", min = 1},
+    {property = "pressure", min = 10},
+  }
+end
+
+data.raw["furnace"]["solarpunk-solar-furnace"].surface_conditions = sunlit_conditions()
+data.raw["furnace"]["solarpunk-solar-kiln"].surface_conditions = sunlit_conditions()

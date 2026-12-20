@@ -1,68 +1,144 @@
--- Solar furnace: a stone kiln under a sun-tracking Fresnel lens. It smelts by daylight with no
--- fuel and no smoke, and rests at night.
+-- Solar furnaces: they smelt by daylight with no fuel and no smoke, and rest at night. Two tiers,
+-- like vanilla's stone and steel furnaces:
 --
--- A 3x3 furnace with a void energy source: no fuel slot and no pollution. scripts/solar-furnace.lua
--- pauses it while the surface is dark. As fast as a steel furnace while the sun is up.
+-- * Solar kiln (2x2): a stone kiln under a sun-tracking Fresnel lens, at crafting speed 1. Cheap
+--   and early: it unlocks with Lamp, the first red-science technology with a lens in it.
+-- * Solar furnace (3x3): a cut-down steel tank, patched with salvaged plate, under the same lens.
+--   Its working glow and the light on its body follow vanilla's electric furnace.
+--   Crafting speed 2 and two module slots, like the electric furnace, but no beacons. It unlocks
+--   with Solar energy. It kept its prototype name and size when it was rebuilt in steel, so
+--   furnaces already placed in a save stay as they are.
 --
--- Art: factorio-art mods/fa-solar-furnace (graphics.lua there, copied with its paths renamed).
+-- Each is a copy of a vanilla furnace with a void energy source: no fuel slot and no pollution.
+-- scripts/solar-furnace.lua pauses them while the surface is dark. With Space Age they freeze on
+-- Aquilo unless heated, like vanilla's electric furnace: snow and icicles cover them (their packed
+-- frozen_patch) and they stop until heat reaches them.
+--
+-- Art: factorio-art examples/solar-kiln and examples/solar-furnace-steel (the packed sheets from
+-- mods/fa-solar-kiln and mods/fa-solar-furnace-steel, copied with their paths renamed).
 
 local unlock = require("prototypes.unlock")
-local graphics = require("__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-graphics")
 
-local name = "solarpunk-solar-furnace"
-local icon = "__solarpunk__/graphics/icons/solar-furnace.png"
-
--- The focused sunlight lights the ground in front of the mouth while it works.
-for _, visualisation in pairs(graphics.working_visualisations or {}) do
-  visualisation.effect = "flicker"
-  visualisation.light = {{intensity = 0.9, size = 3.2, shift = {0.018, 2.050}, color = {1, 0.5, 0.15}}}
-  break
+-- The focused sunlight lights the ground in front of the mouth while it works: the first working
+-- visualisation flickers and carries the light. `body_light`, a sheet of the fire's light on the
+-- furnace's own body (art/make_furnace_light.py), is drawn as glow in the same visualisation, so the
+-- body catches the light by day as well and flickers with the fire, as on vanilla's electric furnace.
+local function light_the_mouth(graphics, light, body_light)
+  for _, visualisation in pairs(graphics.working_visualisations or {}) do
+    visualisation.effect = "flicker"
+    visualisation.light = light
+    if body_light then
+      visualisation.animation = {layers = {visualisation.animation, util.sprite_load(body_light,
+        {scale = 0.5, priority = "high", repeat_count = 64, draw_as_glow = true, blend_mode = "additive"})}}
+    end
+    break
+  end
+  return graphics
 end
 
-local furnace = table.deepcopy(data.raw["furnace"]["steel-furnace"])
-furnace.name = name
-furnace.icon = icon
-furnace.icon_size = 64
-furnace.icons = nil
-furnace.minable = {mining_time = 0.3, result = name}
-furnace.next_upgrade = nil
-furnace.fast_replaceable_group = nil -- 3x3, so it can't replace the 2x2 furnaces
-furnace.collision_box = {{-1.2, -1.2}, {1.2, 1.2}}
-furnace.selection_box = {{-1.5, -1.5}, {1.5, 1.5}}
-furnace.drawing_box_vertical_extension = 1.5
-furnace.graphics_set = graphics
-furnace.graphics_set_flipped = nil
-furnace.water_reflection = nil
-furnace.circuit_connector = nil -- placed for the 2x2 steel furnace
-furnace.circuit_wire_max_distance = nil
-furnace.crafting_categories = {"smelting"}
-furnace.crafting_speed = 2
-furnace.energy_source = {type = "void"}
+-- A vanilla furnace turned into a sun-powered one.
+local function solar_furnace(spec)
+  local furnace = table.deepcopy(data.raw["furnace"][spec.copy])
+  furnace.name = spec.name
+  furnace.icon = spec.icon
+  furnace.icon_size = 64
+  furnace.icons = nil
+  furnace.minable = {mining_time = 0.3, result = spec.name}
+  furnace.next_upgrade = nil
+  furnace.fast_replaceable_group = "furnace" -- swaps with vanilla furnaces of the same size
+  furnace.graphics_set = light_the_mouth(require(spec.graphics), spec.light, spec.body_light)
+  furnace.graphics_set_flipped = nil
+  furnace.water_reflection = nil
+  furnace.circuit_connector = nil -- vanilla's is placed for its own sprite
+  furnace.circuit_wire_max_distance = nil
+  furnace.crafting_categories = {"smelting"}
+  furnace.crafting_speed = spec.crafting_speed
+  furnace.energy_source = {type = "void"}
+  for key, value in pairs(spec.overrides or {}) do furnace[key] = value end
+  if feature_flags["freezing"] then -- Space Age: without the feature the game rejects heating_energy
+    furnace.heating_energy = spec.heating_energy
+  end
 
-local item = table.deepcopy(data.raw["item"]["steel-furnace"])
-item.name = name
-item.icon = icon
-item.icon_size = 64
-item.icons = nil
-item.place_result = name
-item.order = item.order .. "-s[" .. name .. "]"
+  local item = table.deepcopy(data.raw["item"][spec.copy])
+  item.name = spec.name
+  item.icon = spec.icon
+  item.icon_size = 64
+  item.icons = nil
+  item.place_result = spec.name
+  item.order = item.order .. "-s[" .. spec.name .. "]"
 
--- Placeholder recipe (DESIGN.md): brick kiln, steel frame, copper mirror, gears for the tracking.
-local recipe =
+  local recipe =
+  {
+    type = "recipe",
+    name = spec.name,
+    enabled = false,
+    energy_required = spec.energy_required,
+    ingredients = spec.ingredients,
+    results = {{type = "item", name = spec.name, amount = 1}},
+  }
+
+  data:extend({furnace, item, recipe})
+  unlock(spec.technology, spec.name)
+end
+
+-- Placeholder recipes (DESIGN.md).
+solar_furnace
 {
-  type = "recipe",
-  name = name,
-  enabled = false,
+  name = "solarpunk-solar-kiln",
+  copy = "stone-furnace",
+  icon = "__solarpunk__/graphics/icons/solar-kiln.png",
+  graphics = "__solarpunk__/graphics/entity/solarpunk-solar-kiln/solarpunk-solar-kiln-graphics",
+  light = {{intensity = 0.9, size = 2.1, shift = {0.012, 1.366}, color = {1, 0.5, 0.15}}},
+  crafting_speed = 1,
+  heating_energy = "50kW", -- on Aquilo; vanilla's 2x2 machines would take this, by their size
+  overrides =
+  {
+    drawing_box_vertical_extension = 1,
+  },
+  -- brick kiln, iron frame, copper for the lens's mount, gears for the tracking
+  energy_required = 2,
+  ingredients =
+  {
+    {type = "item", name = "stone-brick", amount = 10},
+    {type = "item", name = "iron-plate", amount = 5},
+    {type = "item", name = "copper-plate", amount = 5},
+    {type = "item", name = "iron-gear-wheel", amount = 2},
+  },
+  technology = "lamp",
+}
+
+solar_furnace
+{
+  name = "solarpunk-solar-furnace",
+  copy = "steel-furnace",
+  icon = "__solarpunk__/graphics/icons/solar-furnace.png",
+  graphics = "__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-graphics",
+  light = {{intensity = 0.9, size = 3.2, shift = {0, 1.999}, color = {1, 0.5, 0.15}}},
+  body_light = "__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-light",
+  crafting_speed = 2,
+  heating_energy = "100kW", -- on Aquilo, as vanilla's electric furnace
+  overrides =
+  {
+    collision_box = {{-1.2, -1.2}, {1.2, 1.2}},
+    selection_box = {{-1.5, -1.5}, {1.5, 1.5}},
+    drawing_box_vertical_extension = 1.5,
+    corpse = "electric-furnace-remnants", -- the 3x3 metal furnace's
+    dying_explosion = "electric-furnace-explosion",
+    -- two module slots like the electric furnace's; beacons don't reach it
+    module_slots = 2,
+    allowed_effects = {"consumption", "speed", "productivity", "pollution", "quality"},
+    effect_receiver = {uses_module_effects = true, uses_beacon_effects = false, uses_surface_effects = true},
+    icon_draw_specification = {shift = {0, -0.1}},
+    icons_positioning = {{inventory_index = defines.inventory.crafter_modules, shift = {0, 0.8}}},
+  },
+  -- salvaged steel, a brick lining, copper for the lens's mount, gears for the tracking
   energy_required = 5,
   ingredients =
   {
-    {type = "item", name = "stone-brick", amount = 20},
-    {type = "item", name = "steel-plate", amount = 8},
+    {type = "item", name = "steel-plate", amount = 10},
+    {type = "item", name = "stone-brick", amount = 10},
     {type = "item", name = "copper-plate", amount = 10},
     {type = "item", name = "iron-gear-wheel", amount = 5},
   },
-  results = {{type = "item", name = name, amount = 1}},
+  technology = "solar-energy",
 }
-
-data:extend({furnace, item, recipe})
-unlock("solar-energy", name)

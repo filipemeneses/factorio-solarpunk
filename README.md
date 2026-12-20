@@ -1,6 +1,6 @@
 ![Solarpunk in reclaimed steel with solar panels, ferns and a spinning fan](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk.gif)
 
-![A solar rover drives down an overgrown concrete road past working solar furnaces, wind poles and lamp-posts. A gravel path runs between ten planter boxes watered by two rainwater collectors, beside the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A solar rover drives down an overgrown concrete road past working solar furnaces and solar kilns, wind poles and lamp-posts. A gravel path runs between ten planter boxes watered by two rainwater collectors, beside the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 ## Green underfoot
 
@@ -150,24 +150,55 @@ Both turbines generate power day and night. Like the wind pole, they drift betwe
 
 ## Powered by sunlight
 
-![A solar rover drives past five solar furnaces smelting iron ore](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar.gif)
+![A solar rover drives past four solar furnaces and three solar kilns smelting iron ore](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar.gif)
+
+
+Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
+Both smelt by daylight with no fuel and no smoke. Smelting pauses after dark and resumes when
+sunlight returns. With Space Age you can build them on every planet, but not on space platforms,
+since they need air. On Aquilo they freeze unless heated, like vanilla's electric furnace, and
+snow and icicles cover them until heat reaches them: the kiln needs 50 kW of heat, the furnace
+100 kW.
+
+![Unheated on Aquilo, in game: vanilla's electric furnace, then the solar kiln and the solar furnace, frozen, their lenses glazed with ice](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnaces-aquilo.png)
+
+### Solar kiln
+
+![A small stone kiln under a tilted Fresnel lens that tracks the sun, its mouth glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-kiln.gif)
+
+A sun-tracking lens heats this smokeless stone kiln. It's cheap and arrives early, with the
+first red-science technologies.
+
+![10 stone bricks + 5 iron plates + 5 copper plates + 2 iron gear wheels → 1 solar kiln (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-kiln.png)
+
+| Smelting | Solar kiln | Stone furnace |
+|---|---|---|
+| Energy | **Sunlight**, no fuel | 90 kW from fuel |
+| Pollution | **None** | 2/m |
+| Crafting speed | 1 | 1 |
+| Working hours | Daylight only | Day and night |
+| Footprint | 2×2 | 2×2 |
+
+**Unlock** · Lamp
 
 ### Solar furnace
 
-A sun-tracking lens heats this smokeless kiln. Smelting pauses after dark and resumes when sunlight returns.
+![An old steel tank in worn blue-grey, cut down and patched with salvaged plate, under a tilted Fresnel lens that tracks the sun, its studded firebox glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
 
-![A stone kiln under a tilted Fresnel lens that tracks the sun, its mouth glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
+An old storage tank, cut down and patched with salvaged plate, under the same lens. It wears the
+electric furnace's worn blue-grey, with a studded door and riveted girders like its own. It smelts
+twice as fast as the solar kiln and takes two modules.
 
-| Smelting | Solar furnace | Steel furnace |
+![10 steel plates + 10 stone bricks + 10 copper plates + 5 iron gear wheels → 1 solar furnace (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-furnace.png)
+
+| Smelting | Solar furnace | Electric furnace |
 |---|---|---|
-| Operating power | **0 kW grid draw**, no fuel | 90 kW from fuel |
+| Energy | **Sunlight**, no fuel or grid | 180 kW from the grid |
+| Pollution | **None** | 1/m |
 | Crafting speed | 2 | 2 |
+| Module slots | 2, no beacons | 2 |
 | Working hours | Daylight only | Day and night |
-| Footprint | 3×3 | 2×2 |
-
-The solar kiln keeps the steel furnace's 90 kW rating but runs entirely on sunlight.
-
-![20 stone bricks + 8 steel plates + 10 copper plates + 5 iron gear wheels → 1 solar furnace (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-furnace.png)
+| Footprint | 3×3 | 3×3 |
 
 **Unlock** · Solar energy
 

@@ -87,7 +87,7 @@ local function prepare(s)
       end
     end
   end
-  for _,pos in ipairs{{0,4},{25,4},{27,3},{31,2},{34,4},{37,3},{39,5},
+  for _,pos in ipairs{{0,4},{25,1},{27,3},{31,2},{34,4},{37,3},{39,5},
                       {1,19},{2,22},{23,23},{24,21},{39,22}} do
     s.create_entity{name="tree-01",position=pos,force="neutral"}
   end
@@ -96,10 +96,16 @@ local function prepare(s)
     local belt = place(s,"transport-belt",x+0.5,6.5,defines.direction.west)
     for i=0,3 do belt.get_transport_line(2).insert_at(i/4,"iron-ore") end
   end
-  for x=3.5,19.5,4 do
+  for x=3.5,15.5,4 do
     place(s,"solarpunk-solar-furnace",x,3.5)
     place(s,"inserter",x-1,5.5,defines.direction.south)
     place(s,"inserter",x+1,5.5,defines.direction.north)
+  end
+  -- The small solar kilns carry the row on.
+  for x=19,25,3 do
+    place(s,"solarpunk-solar-kiln",x,4)
+    place(s,"inserter",x-0.5,5.5,defines.direction.south)
+    place(s,"inserter",x+0.5,5.5,defines.direction.north)
   end
 end
 
@@ -133,7 +139,7 @@ script.on_event(defines.events.on_tick,function(event)
   elseif t == 192 then
     assert(storage.rover.position.x > 41)
     log("Rover x "..storage.rover.position.x)
-    for _,f in pairs(s.find_entities_filtered{name="solarpunk-solar-furnace"}) do
+    for _,f in pairs(s.find_entities_filtered{name={"solarpunk-solar-furnace","solarpunk-solar-kiln"}}) do
       assert(f.products_finished > 0)
       log("Furnace plates "..f.products_finished)
     end
