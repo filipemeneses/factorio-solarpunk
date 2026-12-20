@@ -1,0 +1,51 @@
+-- Overgrown concrete's decals. The tiles bind them (prototypes/base/garden-paths.lua), so the game
+-- scatters them over a tile as it is built. They lie on the floor as decoratives, though, and a floor
+-- laid over the tile, or the tile mined, would leave them behind (only water clears them): this
+-- clears them wherever the tile they belong to has gone.
+
+local DECALS = {
+  ["solarpunk-overgrown-concrete"] = "solarpunk-overgrown-concrete-decal",
+  ["solarpunk-overgrown-refined-concrete"] = "solarpunk-overgrown-refined-concrete-decal",
+}
+
+-- Clears our decals whose centres lie on these tile positions, but those of the tile now there.
+local function clear(surface, positions)
+  for _, p in pairs(positions) do
+    local keep = DECALS[surface.get_tile(p.x, p.y).name]
+    for _, decal in pairs(DECALS) do
+      if decal ~= keep then
+        surface.destroy_decoratives{area = {{p.x, p.y}, {p.x + 1, p.y + 1}}, name = decal}
+      end
+    end
+  end
+end
+
+-- For the built and mined events: the positions where one of our tiles was.
+local function where_ours_was(event)
+  local surface = game.surfaces[event.surface_index]
+  if not surface then return end
+  local positions = {}
+  for _, t in pairs(event.tiles) do
+    if DECALS[t.old_tile.name] then positions[#positions + 1] = t.position end
+  end
+  if positions[1] then clear(surface, positions) end
+end
+
+-- Another mod's set_tiles: the old tiles are not known, so every position is checked.
+local function set_by_script(event)
+  local surface = game.surfaces[event.surface_index]
+  if not surface then return end
+  local positions = {}
+  for _, t in pairs(event.tiles) do positions[#positions + 1] = t.position end
+  clear(surface, positions)
+end
+
+return {
+  events = {
+    [defines.events.on_player_built_tile] = where_ours_was,
+    [defines.events.on_robot_built_tile] = where_ours_was,
+    [defines.events.on_player_mined_tile] = where_ours_was,
+    [defines.events.on_robot_mined_tile] = where_ours_was,
+    [defines.events.script_raised_set_tiles] = set_by_script,
+  },
+}

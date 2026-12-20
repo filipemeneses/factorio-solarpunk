@@ -13,6 +13,8 @@ for (const section of locale.split(/^\[/m)) {
     for (const [, id, name] of section.matchAll(/^(solarpunk-[\w-]+)=(.+)$/gm)) names.set(id, name);
 }
 const gardens = ['garden-grass', 'flower-meadow', 'cottage-garden', 'flower-garden', 'flower-carpet'];
+const paths = ['gravel-path'];
+const overgrown = ['overgrown-concrete', 'overgrown-refined-concrete'];
 
 async function icon(name) {
     const source = name.startsWith('solarpunk-')
@@ -129,7 +131,7 @@ async function render(file, rows) {
 }
 
 // Families of tiers share one panel.
-const families = { 'garden-tiles': gardens, 'wind-turbines': ['wind-turbine', 'wind-turbine-2'] };
+const families = { 'garden-tiles': gardens, 'garden-paths': paths, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'wind-turbine-2'] };
 
 async function main() {
     const grouped = new Set(Object.values(families).flat());

@@ -5,6 +5,7 @@
 require("prototypes.base.garden-tiles")
 require("prototypes.base.planter-box")
 require("prototypes.base.rainwater-collector")
+require("prototypes.base.garden-paths")
 require("prototypes.base.lamp-post-pole")
 require("prototypes.base.wind-pole")
 require("prototypes.base.wind-turbine")

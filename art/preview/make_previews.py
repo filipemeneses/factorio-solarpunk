@@ -43,6 +43,21 @@ GARDEN = {
     "flower-carpet": (1.0, 1.0),
 }
 
+# Garden paths, with the same probabilities, and those that draw their own edge (EDGED).
+PATHS = {
+    "gravel-path": (0.7, 0.85),
+}
+EDGED = {"gravel-path"}
+# Overgrown concretes: the vanilla floor's own material with the mod's decals scattered over it, and
+# the decals a tile gets on average (the prototype's target_count per 32 x 32 chunk).
+OVERGROWN = {"overgrown-concrete": ("concrete", 900 / 1024),
+             "overgrown-refined-concrete": ("refined-concrete", 500 / 1024)}
+HARD_EDGE = {"stone-path"} | EDGED
+# Where each shape's rows sit on an edge sheet, and how many sprites a row holds (the mod's
+# prototypes/base/garden-paths.lua reads them the same way).
+EDGE_ROWS = {"inner_corner": (0, 8), "outer_corner": (256, 8), "side": (512, 16),
+             "u_transition": (768, 4), "o_transition": (1024, 4)}
+
 
 # --- sprites -----------------------------------------------------------------------------------
 
@@ -203,6 +218,13 @@ def tile_variant(name, size, index, ppt):
     return _variants[key]
 
 
+def material(name, cols, rows, ppt):
+    """The game's material texture for a vanilla floor (its first 8 x 8-tile texture, as world
+    tiles 0 to 7 draw it), cols x rows tiles."""
+    crop = image(BASE / f"terrain/concrete/{name}.png").crop((0, 0, cols * 64, rows * 64))
+    return to_array(resized(crop, (cols * ppt, rows * ppt)))[..., :3]
+
+
 def variant_count(name, size):
     if name == "stone-path":
         return image(BASE / f"terrain/stone-path/stone-path-{size}.png").width // (64 * size)
@@ -214,7 +236,7 @@ def lay_tiles(canvas, name, cells, rng):
     rows, cols = cells.shape
     layer = np.zeros((rows * canvas.ppt, cols * canvas.ppt, 3), np.float32)
     free = cells.copy()
-    p2, p4 = GARDEN.get(name, (0.8, 0.8))
+    p2, p4 = GARDEN.get(name) or PATHS.get(name) or (0.8, 0.8)
     for size, chance in ((4, p4), (2, p2), (1, 1.0)):
         for ty in range(0, rows - size + 1, size):
             for tx in range(0, cols - size + 1, size):
@@ -229,14 +251,14 @@ def lay_tiles(canvas, name, cells, rng):
 def ground(canvas, plan, seed=1):
     """plan: list of (tile name, boolean cell array over the canvas's whole-tile grid), drawn in
     order. Garden tiers blend into what is below with a soft, ragged edge, like the game's grass
-    transitions; stone path keeps a hard edge."""
+    transitions; stone path keeps a hard edge, and the paths draw their own."""
     rng = random.Random(seed)
     nrng = np.random.default_rng(seed)
     p = canvas.ppt
     for name, cells in plan:
         if not cells.any():
             continue
-        soft = name != "stone-path"
+        soft = name not in HARD_EDGE
         draw = cells
         if soft:  # one tile more around the bed, for the edge to fade into
             draw = cells.copy()
@@ -253,7 +275,63 @@ def ground(canvas, plan, seed=1):
             noise = np.asarray(noise, np.float32)[:canvas.H, :canvas.W] / 255 - 0.5
             mask = smoothstep(0.3, 0.7, np.asarray(blurred, np.float32) / 255 + 0.45 * noise)
         canvas.rgb = layer * mask[..., None] + canvas.rgb * (1 - mask[..., None])
+        if name in EDGED:
+            draw_edges(canvas, name, cells, rng)
     return canvas.rgb.copy()
+
+
+def turn(d, k):
+    """A neighbour offset a quarter turn clockwise k times (y down: north becomes east)."""
+    dx, dy = d
+    for _ in range(k % 4):
+        dx, dy = -dy, dx
+    return dx, dy
+
+
+def edge_sprites(path, x, y):
+    """The edge sprites the game draws in a cell beside a path: [(shape, direction)]. Facing path
+    sides take a side each; a corner the path only touches diagonally takes an outer corner."""
+    c = [(x + dx, y + dy) in path for dx, dy in (turn((0, -1), k) for k in range(4))]
+    n = sum(c)
+    if n == 4:
+        return [("o_transition", 0)]
+    if n == 3:
+        return [("u_transition", (c.index(False) + 2) % 4)]
+    out = []
+    pair = [k for k in range(4) if c[k] and c[(k + 1) % 4]]
+    if n == 2 and pair:
+        out.append(("inner_corner", pair[0]))
+    else:
+        out += [("side", k) for k in range(4) if c[k]]
+    for k in range(4):
+        dx, dy = turn((1, -1), k)
+        if not c[k] and not c[(k + 1) % 4] and (x + dx, y + dy) in path:
+            out.append(("outer_corner", k))
+    return out
+
+
+def draw_edges(canvas, name, cells, rng):
+    """Draws the path's own edge in every cell beside it, as the game does: the path's texture
+    through the sprite's mask, the overlay over it (64 px a tile)."""
+    over = to_array(image(GFX / f"terrain/{name}-edge.png"))
+    mask = to_array(Image.open(GFX / f"terrain/{name}-edge-mask.png").convert("L"))
+    p = canvas.ppt
+    path = {(int(x), int(y)) for y, x in zip(*np.nonzero(cells))}
+    rows, cols = cells.shape
+    for y in range(rows):
+        for x in range(cols):
+            if (x, y) in path:
+                continue
+            for shape, d in edge_sprites(path, x, y):
+                y0, count = EDGE_ROWS[shape]
+                sx, sy = rng.randrange(count) * 64, y0 + d * 64
+                region = canvas.rgb[y * p:(y + 1) * p, x * p:(x + 1) * p]
+                h, w = region.shape[:2]
+                m = mask[sy:sy + h, sx:sx + w, None]
+                tex = tile_variant(name, 1, rng.randrange(16), p)[:h, :w]
+                o = over[sy:sy + h, sx:sx + w]
+                region[:] = region * (1 - m) + tex * m
+                region[:] = region * (1 - o[..., 3:]) + o[..., :3] * o[..., 3:]
 
 
 def cells(canvas, fill=False):
@@ -383,6 +461,66 @@ def garden_tiles():
     print(f"{path.relative_to(HERE.parents[1])}: {path.stat().st_size / 1e6:.1f} MB")
 
 
+def garden_paths():
+    """The paths side by side, each two tiles wide across a lawn of garden grass four tiles deep, as
+    a path is usually laid: mostly 1x1 variants, so tile edges show if anything does."""
+    panels = []
+    width = max(4, 8 // len(PATHS))
+    for k, name in enumerate(PATHS):
+        canvas = Canvas(width, 4, 64)
+        path = cells(canvas)
+        path[1:3, :] = True
+        floor = ground(canvas, [("garden-grass", cells(canvas, True)), (name, path)], seed=21 + k)
+        panels.append(Image.fromarray(np.clip(floor * 255 + 0.5, 0, 255).astype(np.uint8)))
+    gap = 12
+    side = width * 64
+    strip = Image.new("RGBA", (len(panels) * side + (len(panels) - 1) * gap, 256), (0, 0, 0, 0))
+    for k, panel in enumerate(panels):
+        strip.paste(panel, (k * (side + gap), 0))
+    path = HERE / "garden-paths.png"
+    strip.save(path, optimize=True)
+    print(f"{path.relative_to(HERE.parents[1])}: {path.stat().st_size / 1e6:.1f} MB")
+
+
+def scatter_decals(canvas, name, cells, per_tile, rng):
+    """The tile's decals (graphics/terrain/NAME-decal.png, a row of tile-sized sprites) over the
+    canvas, as the game scatters a tile's bound decoratives: each centred anywhere on a tile of the
+    cells, about per_tile a tile."""
+    sheet = to_array(image(GFX / f"terrain/{name}-decal.png"))
+    p = canvas.ppt
+    decals = [to_array(resized(Image.fromarray((sheet[:, i * 64:(i + 1) * 64] * 255).astype(np.uint8)), (p, p)))
+              for i in range(sheet.shape[1] // 64)]
+    for ty, tx in zip(*np.nonzero(cells)):
+        for _ in range(np.random.default_rng(rng.randrange(1 << 30)).poisson(per_tile)):
+            d = decals[rng.randrange(len(decals))]
+            x0, y0 = int((tx + rng.random()) * p - p / 2), int((ty + rng.random()) * p - p / 2)
+            xa, ya, xb, yb = max(x0, 0), max(y0, 0), min(x0 + p, canvas.W), min(y0 + p, canvas.H)
+            src = d[ya - y0:yb - y0, xa - x0:xb - x0]
+            region = canvas.rgb[ya:yb, xa:xb]
+            region[:] = region * (1 - src[..., 3:]) + src[..., :3] * src[..., 3:]
+
+
+def overgrown_concrete():
+    """Each overgrown concrete beside the vanilla floor it merges with: the floor alone on the left,
+    the same material with the mod's decals scattered over it on the right, as the game draws them."""
+    panels = []
+    for k, (name, (floor, per_tile)) in enumerate(OVERGROWN.items()):
+        canvas = Canvas(6, 4, 64)
+        canvas.rgb = material(floor, 6, 4, 64)
+        grown = cells(canvas)
+        grown[:, 2:] = True
+        grown[0, 1] = grown[3, 1] = True
+        scatter_decals(canvas, name, grown, per_tile, random.Random(31 + k))
+        panels.append(Image.fromarray(np.clip(canvas.rgb * 255 + 0.5, 0, 255).astype(np.uint8)))
+    gap = 12
+    strip = Image.new("RGBA", (2 * 384 + gap, 256), (0, 0, 0, 0))
+    for k, panel in enumerate(panels):
+        strip.paste(panel, (k * (384 + gap), 0))
+    path = HERE / "overgrown-concrete.png"
+    strip.save(path, optimize=True)
+    print(f"{path.relative_to(HERE.parents[1])}: {path.stat().st_size / 1e6:.1f} MB")
+
+
 def wind_pole_scene():
     W, H, PPT, N = 6, 8, 64, 24
     canvas = Canvas(W, H, PPT)
@@ -506,6 +644,8 @@ def thumbnail():
 
 SCENES = {
     "garden-tiles": garden_tiles,
+    "garden-paths": garden_paths,
+    "overgrown-concrete": overgrown_concrete,
     "wind-pole": wind_pole_scene,
     "solar-furnace": furnace_scene,
     "rover": rover_scene,
