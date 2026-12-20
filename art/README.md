@@ -26,7 +26,7 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 
 | Asset | Feature | Pieces | Effort | Status | Notes |
 |---|---|---|---|---|---|
-| Garden tiles, 3 tiers of rising variety | Garden tiles | One tile sheet per tier, in vanilla's layout | Medium | 🚧 | Made with the factorio-art soil kit, which reuses vanilla's transition masks. **Tier 1, garden grass, is in the mod** (from `examples/garden-grass`). Tiers 2 and 3 are being made |
+| Garden tiles, 5 tiers of rising variety | Garden tiles | One tile sheet per tier, in vanilla's layout | Medium | 🚧 | Made with the factorio-art soil kit, which reuses vanilla's transition masks. **All five tiers are in the mod**, from `examples/garden-grass`, `flower-meadow`, `cottage-garden`, `flower-garden` and `flower-carpet`. Known issues: a faint 4-tile rhythm in the cottage garden, and a faint greyer strip along the flower carpet's 4-tile seams at 1:1 (hard to find at default zoom). Not yet seen in game |
 | Seed bomb | Seed bomb capsule | Icon, thrown sprite, small burst | Low | 💡 | |
 | Planter box (2×2) | Planter box | Building, working-state detail, shadow | Low–medium | 💡 | Planned style-test piece |
 | Rainwater collector | Rainwater collector | Building, shadow | Low | 💡 | |

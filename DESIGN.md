@@ -54,7 +54,7 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 | Feature | Status | What it does | Implementation notes |
 |---|---|---|---|
 | Seed bomb capsule | 💡 | Throw it to plant a small grove | Capsule whose action creates tree entities at random offsets |
-| Garden tiles, in tiers of rising variety: garden grass (tier 1), then two richer tiers | 🚧 | Floor you can lay down that absorbs pollution and looks solarpunk. Garden grass is in the mod, with its recipe enabled from the start as a placeholder | `TilePrototype.absorptions_per_second`, `walking_speed_modifier`, `ambient_sounds` |
+| Garden tiles, five tiers of rising variety: garden grass, flower meadow, cottage garden, flower garden, flower carpet | 🚧 | Floor you can lay down that absorbs pollution and looks solarpunk. All five tiers are in the mod. Placeholder recipes, enabled from the start: tier 1 from wood, each later tier from ten of the tier before plus one wood | `TilePrototype.absorptions_per_second`, `walking_speed_modifier`, `ambient_sounds` |
 | Planter box / living wall | 💡 | A building that cleans the air when given water | Crafting machine with negative pollution emissions |
 | Wind turbine (2 tiers) | 💡 | Renewable power that varies over time | Electric energy interface with output set by script on `on_nth_tick`. `surface_conditions` on `pressure` |
 | Biogas digester | 💡 | Wood scraps and fish become fuel gas | Recipe plus a new fluid that burns in vanilla generators |
