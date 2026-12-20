@@ -24,7 +24,13 @@ ENTITY = GFX / "entity"
 DATA = Path(os.environ.get("FACTORIO_DATA", r"D:\SteamLibrary\steamapps\common\Factorio\data"))
 BASE = DATA / "base" / "graphics"
 
-PLAYER_COLOUR = (0.869, 0.5, 0.13)  # the default player orange, for the rover's mask
+# Factorio player presets, in preview order: orange, cyan, purple, pink.
+ROVER_COLOURS = np.array([
+    (0.869, 0.500, 0.130),
+    (0.275, 0.755, 0.712),
+    (0.485, 0.111, 0.659),
+    (0.929, 0.386, 0.514),
+])
 SHADOW = 0.5  # how much a shadow darkens the ground
 COPPER = (0.78, 0.47, 0.27)
 
@@ -319,12 +325,12 @@ def furnace(canvas, pos, frame, layer="body", working=True):
             canvas.sprite(FURNACE["fire"], frame % 64, pos, "add")
 
 
-def rover(canvas, pos, direction, layer="body"):
+def rover(canvas, pos, direction, layer="body", tint=None):
     if layer == "shadow":
         canvas.sprite(ROVER["shadow"], direction, pos, "shadow")
     elif layer == "body":
         canvas.sprite(ROVER["main"], direction, pos)
-        canvas.sprite(ROVER["mask"], direction, pos, tint=PLAYER_COLOUR)
+        canvas.sprite(ROVER["mask"], direction, pos, tint=tint)
         canvas.sprite(ROVER["glow"], direction, pos, "add")
 
 
@@ -427,8 +433,20 @@ def rover_scene():
         canvas.shadow[:] = 0
         rover(canvas, pos, i, "shadow")
         canvas.apply_shadows()
-        rover(canvas, pos, i)
-        frames.append(canvas.finish())
+        # Hold each preset, then blend into the next, including across the loop.
+        span = N // len(ROVER_COLOURS)
+        index, phase = divmod(i, span)
+        start = ROVER_COLOURS[index]
+        end = ROVER_COLOURS[(index + 1) % len(ROVER_COLOURS)]
+        tint = start + (end - start) * smoothstep(span - 6, span, phase)
+        rover(canvas, pos, i, tint=tint)
+        # The in-game mask covers only small accents. Show the selected colour alongside.
+        frame = Image.fromarray(canvas.finish())
+        draw = ImageDraw.Draw(frame)
+        draw.rounded_rectangle((8, 222, 129, 247), radius=4, fill="#242324", outline="#454545")
+        draw.rectangle((14, 228, 27, 241), fill=tuple(np.rint(tint * 255).astype(int)))
+        draw.text((34, 226), "Player colour", fill="white", font_size=14)
+        frames.append(np.asarray(frame))
     write_gif(frames, HERE / "solar-rover.gif", "50/3")
 
 

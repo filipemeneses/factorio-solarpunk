@@ -146,7 +146,9 @@ The solar kiln keeps the steel furnace's 90 kW rating but runs entirely on sunli
 
 Drive through a full Nauvis night on a single charge. The canopy recharges eight battery cells by day and the fuel bar shows the charge. When the battery runs flat, the rover keeps moving at half speed until sunrise.
 
-![The solar rover, an open-frame buggy under a glass solar canopy with wired battery cells between its wheels, turning through all its directions](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-rover.gif)
+**Artwork preview.** The updated rover wears your player colour on the hood and all four fenders. The blue solar cells and rusty edges stay the same as the preview cycles through four colours. Version 0.0.5 uses the earlier artwork.
+
+![A rotating solar rover with black tyres and a blue solar canopy. The hood and fenders change from orange to cyan, purple and pink.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-rover.gif)
 
 | On the road | Solar rover | Car |
 |---|---|---|
