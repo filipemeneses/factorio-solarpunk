@@ -2,7 +2,7 @@
 
 # Solarpunk
 
-![A smelting row of solar furnaces fed by belts and inserters, wind poles turning on the power line, lamp-posts along a stone road and the solar rover driving past, all on garden tiles](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A smelting row of solar furnaces and solar kilns fed by belts and inserters, wind poles turning on the power line, lamp-posts along a stone road and the solar rover driving past, all on garden tiles](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 A hopeful, green layer for Nauvis: gardens, wind and sun. A Vanilla+ mod for Factorio 2.1 that
 works with or without Space Age. It adds to vanilla and never replaces it. Biters stay as they
@@ -63,23 +63,50 @@ can't place it on space platforms.
 
 **Unlock** · Electric energy distribution 1
 
-## Solar furnace
+## Solar kiln and solar furnace
 
-![A stone kiln under a tilted Fresnel lens that tracks the sun, its mouth glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
+Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
+Both smelt by daylight with no fuel and no smoke. Smelting pauses after dark and resumes when
+sunlight returns. With Space Age they need at least half of Nauvis's sunlight, plus air: you can
+build them on Nauvis, Vulcanus and Gleba, but not on Fulgora, Aquilo or space platforms.
 
-A sun-tracking lens heats this smokeless kiln. Smelting pauses after dark and resumes
-when sunlight returns.
+### Solar kiln
 
-![20 stone bricks + 8 steel plates + 10 copper plates + 5 iron gear wheels → 1 solar furnace (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-furnace.png)
+![A small stone kiln under a tilted Fresnel lens that tracks the sun, its mouth glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-kiln.gif)
 
-| Smelting | Solar furnace | Steel furnace |
+A sun-tracking lens heats this smokeless stone kiln. It's cheap and arrives early, with the
+first red-science technologies.
+
+![10 stone bricks + 5 iron plates + 5 copper plates + 2 iron gear wheels → 1 solar kiln (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-kiln.png)
+
+| Smelting | Solar kiln | Stone furnace |
 |---|---|---|
-| Operating power | **0 kW grid draw**, no fuel | 90 kW from fuel |
-| Crafting speed | 2 | 2 |
+| Energy | **Sunlight**, no fuel | 90 kW from fuel |
+| Pollution | **None** | 2/m |
+| Crafting speed | 1 | 1 |
 | Working hours | Daylight only | Day and night |
-| Footprint | 3×3 | 2×2 |
+| Footprint | 2×2 | 2×2 |
 
-The solar kiln keeps the steel furnace's 90 kW rating but runs entirely on sunlight.
+**Unlock** · Lamp
+
+### Solar furnace
+
+![An old steel tank in worn blue-grey, cut down and patched with salvaged plate, under a tilted Fresnel lens that tracks the sun, its studded firebox glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
+
+An old storage tank, cut down and patched with salvaged plate, under the same lens. It wears the
+electric furnace's worn blue-grey, with a studded door and riveted girders like its own. It smelts
+twice as fast as the solar kiln and takes two modules.
+
+![10 steel plates + 10 stone bricks + 10 copper plates + 5 iron gear wheels → 1 solar furnace (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-furnace.png)
+
+| Smelting | Solar furnace | Electric furnace |
+|---|---|---|
+| Energy | **Sunlight**, no fuel or grid | 180 kW from the grid |
+| Pollution | **None** | 1/m |
+| Crafting speed | 2 | 2 |
+| Module slots | 2, no beacons | 2 |
+| Working hours | Daylight only | Day and night |
+| Footprint | 3×3 | 3×3 |
 
 **Unlock** · Solar energy
 

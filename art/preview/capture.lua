@@ -66,6 +66,12 @@ local function prepare(s)
     place(s,"inserter",x-1,5.5,defines.direction.south)
     place(s,"inserter",x+1,5.5,defines.direction.north)
   end
+  -- The small solar kilns carry the row on.
+  for x=19,25,3 do
+    place(s,"solarpunk-solar-kiln",x,4)
+    place(s,"inserter",x-0.5,5.5,defines.direction.south)
+    place(s,"inserter",x+0.5,5.5,defines.direction.north)
+  end
 end
 
 script.on_event(defines.events.on_player_created,function(event)
@@ -94,7 +100,7 @@ script.on_event(defines.events.on_tick,function(event)
   elseif t == 192 then
     assert(storage.rover.position.x > 32)
     log("Rover x "..storage.rover.position.x)
-    for _,f in pairs(s.find_entities_filtered{name="solarpunk-solar-furnace"}) do
+    for _,f in pairs(s.find_entities_filtered{name={"solarpunk-solar-furnace","solarpunk-solar-kiln"}}) do
       assert(f.products_finished > 0)
       log("Furnace plates "..f.products_finished)
     end

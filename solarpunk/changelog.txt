@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.3
+Date: 2026-12-20
+  Features:
+    - Solar kiln: a small 2x2 solar furnace, the stone kiln under a sun-tracking lens. It smelts at the stone furnace's speed by daylight, with no fuel and no smoke, and unlocks early with Lamp.
+  Changes:
+    - Solar furnace: rebuilt in reclaimed steel, as an old storage tank cut down and patched with salvaged plate, under the same lens, in the electric furnace's colours with a studded door. While it smelts its opening glows orange round a yellow-hot grate, as the electric furnace's does, and lights the door round it. It keeps its size and speed and now takes two modules (no beacons). Its recipe takes 10 steel plates instead of 8, and 10 stone bricks instead of 20. Furnaces already built keep working.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.2
 Date: 2026-12-20
   Changes:

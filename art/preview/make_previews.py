@@ -112,7 +112,22 @@ def sheet(entity, layer):
 
 
 WIND_POLE = {k: sheet("wind-pole", k) for k in ("base", "shadow", "anim", "anim-shadow")}
-FURNACE = {k: sheet("solar-furnace", k) for k in ("base", "anim", "shadow", "glow", "service", "fire")}
+FURNACE_LAYERS = ("base", "anim", "shadow", "glow", "service")
+FURNACE = {k: sheet("solar-furnace", k) for k in FURNACE_LAYERS + ("light",)}  # glows, lights its body
+KILN = {k: sheet("solar-kiln", k) for k in FURNACE_LAYERS + ("fire",)}       # flames over its embers
+
+
+def flicker_gains(n=64, seed=5):
+    """A looping stand-in for the game's `flicker` effect on a furnace's glow: its brightness
+    wavers between about 0.75 and 1, a little differently every frame, and frame n leads into 0."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / n
+    wave = sum(a * np.sin(2 * np.pi * (k * t + rng.random())) for k, a in ((3, 1), (7, .7), (13, .5), (19, .35)))
+    wave = (wave - wave.min()) / (wave.max() - wave.min())
+    return 0.75 + 0.25 * wave
+
+
+FLICKER = flicker_gains()
 ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
 
 # Wire points in tiles from the pole's position (the prototypes' connection_points, copper only).
@@ -305,15 +320,20 @@ def wind_pole(canvas, pos, frame, direction=0, layer="body"):
         canvas.sprite(WIND_POLE["anim"], frame % 24, pos)
 
 
-def furnace(canvas, pos, frame, layer="body", working=True):
+def furnace(canvas, pos, frame, layer="body", working=True, sheets=FURNACE):
+    """The 3x3 solar furnace, or with sheets=KILN the 2x2 solar kiln."""
     if layer == "shadow":
-        canvas.sprite(FURNACE["shadow"], 0, pos, "shadow")
+        canvas.sprite(sheets["shadow"], 0, pos, "shadow")
     elif layer == "body":
-        canvas.sprite(FURNACE["base"], 0, pos)
-        canvas.sprite(FURNACE["anim"], frame % 64, pos)
+        canvas.sprite(sheets["base"], 0, pos)
+        canvas.sprite(sheets["anim"], frame % 64, pos)
         if working:
-            canvas.sprite(FURNACE["glow"], 0, pos, "add")
-            canvas.sprite(FURNACE["fire"], frame % 64, pos, "add")
+            if "fire" in sheets:
+                canvas.sprite(sheets["glow"], 0, pos, "add")
+                canvas.sprite(sheets["fire"], frame % 64, pos, "add")
+            else:       # a glow and its light on the body, flickering together as the game draws them
+                canvas.sprite(sheets["glow"], 0, pos, "add", gain=FLICKER[frame % 64])
+                canvas.sprite(sheets["light"], 0, pos, "add", gain=FLICKER[frame % 64])
 
 
 def rover(canvas, pos, direction, layer="body"):
@@ -402,6 +422,24 @@ def furnace_scene():
     write_gif(frames, HERE / "solar-furnace.gif", 20)
 
 
+def kiln_scene():
+    W, H, PPT, N = 4, 4.5, 64, 64
+    canvas = Canvas(W, H, PPT)
+    plan = [("garden-grass", cells(canvas, True)), ("flower-garden", cells(canvas))]
+    plan[1][1][3:5, :] = True
+    floor = ground(canvas, plan, seed=23)
+    pos = (2.0, 2.9)
+    frames = []
+    for i in range(N):
+        canvas.rgb = floor.copy()
+        canvas.shadow[:] = 0
+        furnace(canvas, pos, i, "shadow", sheets=KILN)
+        canvas.apply_shadows()
+        furnace(canvas, pos, i, sheets=KILN)
+        frames.append(canvas.finish())
+    write_gif(frames, HERE / "solar-kiln.gif", 20)
+
+
 def rover_scene():
     W, H, PPT, N = 5, 4, 64, 64
     canvas = Canvas(W, H, PPT)
@@ -437,6 +475,7 @@ SCENES = {
     "garden-tiles": garden_tiles,
     "wind-pole": wind_pole_scene,
     "solar-furnace": furnace_scene,
+    "solar-kiln": kiln_scene,
     "rover": rover_scene,
     "thumbnail": thumbnail,
 }
