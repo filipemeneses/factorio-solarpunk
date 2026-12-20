@@ -4,8 +4,21 @@ The mod uses **custom art from the start** (decided 2026-12-19). This folder is 
 and source files (Blender scenes, paint files), which don't ship with the mod. Exported sprites
 go in `solarpunk/graphics/`.
 
-The art direction (palette, motifs, readability rules) is still being brainstormed. See
-[DESIGN.md](../DESIGN.md) for the features these assets belong to.
+See [DESIGN.md](../DESIGN.md) for the features these assets belong to.
+
+## Style
+
+**Factorio's own industrial look, mixed with solarpunk. No Art Nouveau** (decided 2026-12-20).
+
+- **Start from Factorio:** practical, engineered shapes that look buildable with Nauvis tech.
+  Riveted plates, flanges, bolts, pipes, hinges and lattice steel. Wear, soot and repairs, and
+  vanilla's materials and value range.
+- **Solarpunk comes from purpose and materials, not ornament:** solar glass, wind and sun
+  machinery, plants growing on and around working structures, clean glows, patched and
+  maintained parts.
+- **Avoid** ornamental curves, whiplash lines, swan necks, filigree and anything that would need
+  alien technology to make. A curve has to have an engineering reason.
+- **Readability:** keep structures not green, so they read on grass. Greenery is an accent.
 
 ## MVP assets
 
@@ -46,6 +59,5 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 
 - Who makes the art? Options: Blender 3D for buildings, 2D painting for tiles, decoratives and
   icons, kitbashing free assets, or commissioning an artist.
-- Should solarpunk pieces **contrast** with vanilla or **blend in** with green accents?
-- Which **signature motif** repeats on every building? For example a sun disk or sunflower,
-  leaf-vein stained glass, copper vine filigree, or a small bird.
+- Which **signature motif** repeats on every building? It has to fit the Factorio style, for
+  example a stencilled sun emblem, a standard solar-glass panel, or a planter bolted to the frame.

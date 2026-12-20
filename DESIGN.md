@@ -35,6 +35,9 @@ takes no side.
 | 2026-12-19 | **Biters stay vanilla.** No changes to biter behaviour, expansion or evolution. |
 | 2026-12-19 | **Optimistic philosophy with moral freedom** (see above). |
 | 2026-12-19 | **Custom art from the start**, not tinted vanilla. Asset list in [art/README.md](art/README.md). |
+| 2026-12-20 | **Art style: Factorio's own industrial look, mixed with solarpunk. No Art Nouveau.** Everything should look like something the engineer could build with Nauvis tech. Ornate Art Nouveau would read as alien technology. See [art/README.md](art/README.md#style). |
+| 2026-12-20 | **The windpump stays out of the mod.** Its art lives on in the factorio-art repo only. |
+| 2026-12-20 | **Leave the main menu alone: no theme song, menu music or menu scenes.** Changing the main menu takes something away from vanilla instead of adding to it, which is overhaul territory. A theme track was generated and then dropped. |
 
 ### Non-goals
 
@@ -67,7 +70,6 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 | Warm light at night | 💡 | Lanterns in warm colours, fireflies over gardens | `LampPrototype.light`, particles or decoratives |
 | Garden journal | 💡 | Celebrates trees planted, flowers grown and renewable MW. Never shows harm done | Small GUI and counters in `storage` |
 | Hopeful writing | 💡 | Tech text and Tips & Tricks entries with demo scenes | `TipsAndTricksItem.simulation` |
-| Main-menu scenes | 💡 | The title screen shows a lush solarpunk factory | `UtilityConstants.main_menu_simulations` |
 | Achievements about making things | 💡 | Plant 1,000 trees, reach 100 MW of wind and solar, and similar | Built-in achievement types, or `LuaPlayer.unlock_achievement` |
 
 ### Recycler layer (`? recycler`)
