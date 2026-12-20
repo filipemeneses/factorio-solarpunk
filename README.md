@@ -6,8 +6,10 @@ A hopeful, green layer for Nauvis: gardens, wind and sun. A Vanilla+ mod for Fac
 works with or without Space Age. It adds to vanilla and never replaces it. Biters stay as they
 are, and nothing judges how you play: no penalties, guilt meters or moral scores.
 
-*The previews are put together from the mod's own sprites, not captured in the game. Recipes and
-numbers are placeholders while the mod takes shape.*
+**Work in progress.** Everything shown here is in the mod, but recipes and numbers are
+placeholders and the art is still being tuned, so expect changes between versions.
+
+*The previews are put together from the mod's own sprites, not captured in the game.*
 
 ## Garden tiles
 

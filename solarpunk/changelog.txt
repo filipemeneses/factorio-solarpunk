@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.1
-Date: 2026-12-19
+Date: 2026-12-20
   Features:
     - Garden grass: a placeable tile, a tended lawn sown with daisies, buttercups and clover.
     - Four richer garden tiers: flower meadow, cottage garden, flower garden and flower carpet.
@@ -9,4 +9,4 @@ Date: 2026-12-19
     - Solar furnace: smelts by daylight with no fuel and no smoke, and rests at night.
     - Solar rover: an open-frame buggy that never needs fuel.
   Info:
-    - Initial scaffold: info.json, optional Space Age and Recycler hooks, empty runtime.
+    - First public release, as a work in progress: recipes and numbers are placeholders, and the art is still being tuned.

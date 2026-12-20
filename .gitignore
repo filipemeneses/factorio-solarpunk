@@ -3,3 +3,6 @@ dev/profiles/
 
 # Packaged mod zips
 *.zip
+
+# release zips built by dev/publish.py
+dist/
