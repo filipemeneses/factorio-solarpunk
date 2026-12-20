@@ -7,6 +7,7 @@ or without Space Age. Read [DESIGN.md](DESIGN.md) for the philosophy, decisions 
 
 ```
 DESIGN.md                    philosophy, decisions, feature list, conventions
+art/README.md                MVP art asset list, order and requirements (art sources live in art/)
 solarpunk/                   the mod itself (this folder is what ships)
   info.json                  base >= 2.1; optional recycler and space-age
   data.lua                   base prototypes, then compat behind mods[] checks

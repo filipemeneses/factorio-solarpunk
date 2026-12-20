@@ -34,6 +34,7 @@ takes no side.
 | 2026-12-19 | **Base + Space Age.** The mod runs on base 2.1 alone. Space Age and Recycler are optional dependencies that unlock extra content. |
 | 2026-12-19 | **Biters stay vanilla.** No changes to biter behaviour, expansion or evolution. |
 | 2026-12-19 | **Optimistic philosophy with moral freedom** (see above). |
+| 2026-12-19 | **Custom art from the start**, not tinted vanilla. Asset list in [art/README.md](art/README.md). |
 
 ### Non-goals
 
@@ -50,7 +51,7 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 | Feature | Status | What it does | Implementation notes |
 |---|---|---|---|
 | Seed bomb capsule | 💡 | Throw it to plant a small grove | Capsule whose action creates tree entities at random offsets |
-| Garden tiles: moss path, flower bed, clover lawn | 💡 | Floor you can lay down that absorbs pollution and looks solarpunk | `TilePrototype.absorptions_per_second`, `walking_speed_modifier`, `ambient_sounds` |
+| Garden tiles, in tiers of rising variety: garden grass (tier 1), then two richer tiers | 🚧 | Floor you can lay down that absorbs pollution and looks solarpunk. Garden grass is in the mod, with its recipe enabled from the start as a placeholder | `TilePrototype.absorptions_per_second`, `walking_speed_modifier`, `ambient_sounds` |
 | Planter box / living wall | 💡 | A building that cleans the air when given water | Crafting machine with negative pollution emissions |
 | Wind turbine (2 tiers) | 💡 | Renewable power that varies over time | Electric energy interface with output set by script on `on_nth_tick`. `surface_conditions` on `pressure` |
 | Biogas digester | 💡 | Wood scraps and fish become fuel gas | Recipe plus a new fluid that burns in vanilla generators |
@@ -124,7 +125,8 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 
 ## Open questions
 
-- **Art:** tinted vanilla sprites first, or custom art from the start?
+- **Art:** who makes it, whether it contrasts with vanilla or blends in, and the signature motif.
+  See [art/README.md](art/README.md).
 - **Name:** `solarpunk` is a working name. 2.1's `migrates_from` in info.json allows renaming
   after release, but renaming before the first release is simpler.
 - **Balance:** recipe costs and power numbers for every MVP feature.
