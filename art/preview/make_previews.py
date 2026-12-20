@@ -143,7 +143,7 @@ PLATE = icon("iron-plate", 0.42)
 
 # Wire points in tiles from the pole's position (the prototypes' connection_points, copper only).
 LAMP_POST_WIRE = {"wire": (0.0, -3.057), "shadow": (3.796, 0.006)}
-WIND_POLE_WIRE = {"wire": (0.0, -244.8 / 64), "shadow": (273.2 / 64, -24.4 / 64)}  # direction 0
+WIND_POLE_WIRE = {"wire": (0.0, -203 / 64), "shadow": (272.4 / 64, 16.7 / 64)}  # direction 0
 LAMP_LIGHT = {"shift": (-0.29, 0.15), "size": 28, "intensity": 0.8, "colour": (1.0, 0.76, 0.46)}
 
 
@@ -385,6 +385,11 @@ def wind_pole(canvas, pos, frame, direction=0, layer="body"):
         canvas.sprite(WIND_POLE["anim-shadow"], frame % 24, pos, "shadow")
     elif layer == "body":
         canvas.sprite(WIND_POLE["base"], direction, pos)
+        if direction in (0, 2):
+            # Front insulator from prototypes/base/wind-pole.lua.
+            clamp = image(WIND_POLE["base"].files[0]).crop((300, 85, 314, 102))
+            size = (round(14 * canvas.ppt / 64), round(17 * canvas.ppt / 64))
+            canvas.paint(to_array(resized(clamp, size)), (pos[0], pos[1] - 196.5 / 64))
     elif layer == "rotor":
         canvas.sprite(WIND_POLE["anim"], frame % 24, pos)
 

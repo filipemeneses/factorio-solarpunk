@@ -27,6 +27,33 @@ pole.next_upgrade = nil
 pole.corpse = name .. "-remnants"
 pole.pictures = graphics.pictures
 pole.connection_points = graphics.connection_points
+-- The rotor hides the rear clamp in views 0 (copper) and 2 (green). Show a
+-- clamp on the front of the crossarm in those views. Reuse the exposed
+-- insulator from view 1 and transparent pixels for the two diagonal views.
+local base = pole.pictures.layers[1]
+-- Frame offsets are relative to the direction's column in the sheet.
+local function clamp(direction)
+  return {x = 300 - direction * 14, y = 85, width = 14, height = 17}
+end
+local blank = {x = 0, y = 0, width = 14, height = 17}
+table.insert(pole.pictures.layers, {
+  filename = base.filename,
+  width = 14,
+  height = 17,
+  scale = base.scale,
+  direction_count = 4,
+  frames = {clamp(0), blank, clamp(2), blank},
+  shift = util.by_pixel_hr(0, -196.5),
+})
+-- The cap is 6.5 HR pixels above the crop centre. Project its shadow
+-- with the same offset as the other crossarm insulators.
+local function use_front_clamp(points, color)
+  points.wire[color] = util.by_pixel_hr(0, -203)
+  points.shadow[color] = util.by_pixel_hr(272.4, 16.7)
+end
+use_front_clamp(pole.connection_points[1], "copper")
+use_front_clamp(pole.connection_points[3], "green")
+
 pole.water_reflection = graphics.water_reflection
 pole.drawing_box_vertical_extension = 4.2
 
