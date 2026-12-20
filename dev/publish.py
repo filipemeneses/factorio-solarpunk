@@ -8,6 +8,10 @@ variable, with the usages "ModPortal: Publish Mods" (first release), "ModPortal:
 (later releases) and "ModPortal: Edit Mods" (description, tags). The key is only sent in the
 Authorization header and is never printed.
 
+Everything comes from the last commit (HEAD), never from the working tree: commit the version
+bump and changelog first. Other work in progress in the checkout stays out of the release, and the
+script lists any uncommitted changes under solarpunk/ that it leaves out.
+
 The portal description is README.md from after its title down to the "---" line, which is why the
 README's image links are absolute.
 
@@ -42,13 +46,22 @@ LICENSE = "default_gnugplv3"
 TAGS = ["environment", "power", "transportation"]
 
 
-def lossless_png(path):
+def git(*args, text=True):
+    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=text, check=True).stdout
+
+
+def committed(path):
+    """A file's bytes as committed in HEAD."""
+    return git("show", f"HEAD:{path}", text=False)
+
+
+def lossless_png(data):
     """The PNG re-saved at full compression with fully transparent pixels made black, or None."""
     try:
         from PIL import Image
     except ImportError:
         return None
-    im = Image.open(path)
+    im = Image.open(io.BytesIO(data))
     mode = im.mode
     if mode in ("RGBA", "LA"):
         rgba = im.convert("RGBA")
@@ -59,20 +72,22 @@ def lossless_png(path):
     return out.getvalue()
 
 
-def palette_png(path):
+def palette_png(data):
     """pngquant's 256-colour version at quality 90 or better, or None."""
     pngquant = shutil.which("pngquant")
     if not pngquant:
         return None
     with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "in.png"
+        path.write_bytes(data)
         out = Path(tmp) / "out.png"
         result = subprocess.run([pngquant, "--quality=90-100", "--speed=1", "--strip", "--force",
                                  "--output", str(out), str(path)], capture_output=True)
         return out.read_bytes() if result.returncode == 0 and out.exists() else None
 
 
-def smallest_png(path):
-    candidates = [path.read_bytes(), lossless_png(path), palette_png(path)]
+def smallest_png(data):
+    candidates = [data, lossless_png(data), palette_png(data)]
     return min((c for c in candidates if c), key=len)
 
 
@@ -80,24 +95,23 @@ def build_zip(info):
     top = f"{info['name']}_{info['version']}"
     DIST.mkdir(exist_ok=True)
     out = DIST / f"{top}.zip"
-    files = sorted(p for p in MOD.rglob("*") if p.is_file())
+    files = sorted(filter(None, git("ls-tree", "-r", "--name-only", "HEAD", "--", MOD.name).split("\n")))
     before = after = 0
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for p in files:
-            name = f"{top}/{p.relative_to(MOD).as_posix()}"
-            if p.suffix.lower() == ".png":
-                data = smallest_png(p)
-                before += p.stat().st_size
+        for path in files:
+            name = f"{top}/{path[len(MOD.name) + 1:]}"
+            data = committed(path)
+            if path.lower().endswith(".png"):
+                before += len(data)
+                data = smallest_png(data)
                 after += len(data)
-                z.writestr(name, data)
-            else:
-                z.write(p, name)
+            z.writestr(name, data)
     print(f"textures:    {before / 1e6:.1f} MB in the repo, {after / 1e6:.1f} MB in the zip")
     return out, len(files)
 
 
 def portal_description():
-    text = (REPO / "README.md").read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    text = committed("README.md").decode("utf-8").replace("\r\n", "\n").split("\n---\n", 1)[0]
     text = re.sub(r"^# .*\n", "", text, count=1, flags=re.M)  # the portal shows its own title
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
@@ -162,8 +176,13 @@ def main():
     parser.add_argument("--publish", action="store_true", help="upload to the mod portal")
     args = parser.parse_args()
 
-    info = json.loads((MOD / "info.json").read_text(encoding="utf-8"))
+    info = json.loads(committed(f"{MOD.name}/info.json"))
     name, version = info["name"], info["version"]
+    left_out = git("status", "--porcelain", "--untracked-files=all", "--", MOD.name).splitlines()
+    if left_out:
+        print(f"Left out of the zip, not committed ({len(left_out)}):")
+        for line in left_out:
+            print("   ", line)
     archive, count = build_zip(info)
     description = portal_description()
     status, existing = request(f"{PORTAL}/api/mods/{name}")
