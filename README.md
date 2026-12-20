@@ -2,7 +2,7 @@
 
 # Solarpunk
 
-![A smelting row of solar furnaces fed by belts and inserters, wind poles turning on the power line, lamp-posts along a stone road with the solar rover driving past, and both wind turbines in a field below, all on garden tiles](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A solar rover passes a row of working solar furnaces, wind poles and lamp-posts. Two rainwater collectors water ten planter boxes beside the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 A hopeful, green layer for Nauvis: gardens, wind and sun. A Vanilla+ mod for Factorio 2.1 that
 works with or without Space Age. It adds to vanilla and never replaces it. Biters stay as they

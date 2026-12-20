@@ -22,8 +22,10 @@ local function prepare(s)
       elseif y < 6 and x >= 18 then tile = "flower-carpet"
       elseif y < 2 or y >= 14 then
         tile = "flower-meadow"
-        if y >= 15 and y < 20 and x >= 9 and x < 16 then tile = "flower-garden" end
-        if y >= 16 and y < 21 and x >= 17 and x < 23 then tile = "flower-carpet" end
+        if y >= 15 and y < 21 and x >= 2 and x < 22 then
+          tile = x < 12 and "flower-garden" or "flower-carpet"
+        end
+        if y >= 14 and x >= 11 and x < 13 then tile = "stone-path" end
         if y >= 15 and x >= 25 and x < 40 then tile = "garden-grass" end -- the wind field
       elseif y >= 7 and y < 11 then
         tile = x >= 10 and x < 20 and "flower-garden" or "cottage-garden"
@@ -63,6 +65,23 @@ local function prepare(s)
   local farm = wire(31.5,18.5,"solarpunk-lamp-post-pole")
   farm.disconnect_all()
   assert(farm.connect_to(posts[#posts]))
+  -- Mirror two irrigated plots across the path. Feed them from below the frame.
+  local garden = wire(12,25,"substation")
+  garden.disconnect_all()
+  place(s,"electric-energy-interface",12,28)
+  storage.beds = {}
+  for _,side in ipairs{-1,1} do
+    for col=0,2 do
+      local x = 12 + side*(3+2*col)
+      for _,y in ipairs{17,19} do
+        if col == 0 and y == 17 then
+          place(s,"solarpunk-rainwater-collector",x,y)
+        else
+          storage.beds[#storage.beds+1] = place(s,"solarpunk-planter-box",x,y)
+        end
+      end
+    end
+  end
   place(s,"electric-energy-interface",-11,-2)
   for x=-30,62 do
     local belt = place(s,"transport-belt",x+0.5,6.5,defines.direction.west)
@@ -88,6 +107,9 @@ script.on_event(defines.events.on_tick,function(event)
   local s = storage.scene
   local t = event.tick - storage.start - 720
   if t == 0 then
+    for _,bed in ipairs(storage.beds) do
+      assert(bed.products_finished > 0, "Dry planter in the factory preview")
+    end
     storage.rover = place(s,"solarpunk-solar-rover",-3,13,defines.direction.east)
     storage.rover.orientation = 0.25
     storage.rover.color = {0.869,0.5,0.13}
