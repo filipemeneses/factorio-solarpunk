@@ -1,0 +1,109 @@
+<#
+.SYNOPSIS
+  Runs Factorio against the mod in an isolated test profile.
+
+.DESCRIPTION
+  Each setup gets its own write-data folder under dev/profiles/<setup>, with its own mods,
+  saves and logs, so your normal Factorio install and mods folder are never touched.
+  The mod folder is linked into the profile with a directory junction, so edits are live.
+
+  Setups:
+    base       base game only (space-age, quality, elevated-rails and recycler off)
+    recycler   base game + the built-in recycler mod
+    space-age  Space Age with all its built-in mods
+
+  Modes:
+    play       start the game normally with this profile
+    dump-data  write data.raw to dev/profiles/<setup>/script-output/data-raw-dump.json and exit
+    smoke      create a fresh map, run it headless for -Ticks ticks, fail on any script error
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode smoke
+#>
+param(
+  [ValidateSet('base', 'recycler', 'space-age')]
+  [string]$Setup = 'space-age',
+
+  [ValidateSet('play', 'dump-data', 'smoke')]
+  [string]$Mode = 'play',
+
+  [int]$Ticks = 600,
+
+  [string]$Factorio = $(if ($env:FACTORIO_EXE) { $env:FACTORIO_EXE } else { 'D:\SteamLibrary\steamapps\common\Factorio\bin\x64\factorio.exe' })
+)
+
+$ErrorActionPreference = 'Stop'
+
+if (-not (Test-Path $Factorio)) {
+  throw "Factorio not found at '$Factorio'. Pass -Factorio <path to factorio.exe> or set FACTORIO_EXE."
+}
+
+$repo = Split-Path -Parent $PSScriptRoot
+$modName = (Get-Content (Join-Path $repo 'solarpunk\info.json') -Raw | ConvertFrom-Json).name
+$profileDir = Join-Path $PSScriptRoot "profiles\$Setup"
+$modsDir = Join-Path $profileDir 'mods'
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+
+New-Item -ItemType Directory -Force $modsDir | Out-Null
+
+# Link the mod source into the profile so edits show up without copying.
+$link = Join-Path $modsDir $modName
+if (-not (Test-Path $link)) {
+  New-Item -ItemType Junction -Path $link -Target (Join-Path $repo 'solarpunk') | Out-Null
+}
+
+# Which built-in mods are on in each setup.
+$spaceAge = $Setup -eq 'space-age'
+$recycler = $Setup -ne 'base'
+$modList = @{
+  mods = @(
+    @{ name = 'base';           enabled = $true },
+    @{ name = 'elevated-rails'; enabled = $spaceAge },
+    @{ name = 'quality';        enabled = $spaceAge },
+    @{ name = 'recycler';       enabled = $recycler },
+    @{ name = 'space-age';      enabled = $spaceAge },
+    @{ name = $modName;         enabled = $true }
+  )
+}
+[IO.File]::WriteAllText((Join-Path $modsDir 'mod-list.json'), ($modList | ConvertTo-Json -Depth 3), $utf8)
+
+# Point write-data at the profile folder; read-data stays the game's own data folder.
+$config = Join-Path $profileDir 'config.ini'
+$writeData = $profileDir -replace '\\', '/'
+[IO.File]::WriteAllText($config, "[path]`r`nread-data=__PATH__executable__/../../data`r`nwrite-data=$writeData`r`n", $utf8)
+
+$common = @('-c', $config, '--disable-audio')
+$log = Join-Path $profileDir 'factorio-current.log'
+
+function Show-LogErrors {
+  if (Test-Path $log) {
+    Select-String -Path $log -Pattern 'Error|error:|failed' | Select-Object -Last 20 | ForEach-Object { $_.Line }
+  }
+}
+
+switch ($Mode) {
+  'play' {
+    Start-Process -FilePath $Factorio -ArgumentList @('-c', "`"$config`"")
+    Write-Host "Started Factorio with the '$Setup' profile."
+  }
+
+  'dump-data' {
+    & $Factorio @common --dump-data | Out-Null
+    if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "dump-data failed (exit $LASTEXITCODE). Log: $log" }
+    Write-Host "OK: $(Join-Path $profileDir 'script-output\data-raw-dump.json')"
+  }
+
+  'smoke' {
+    $save = Join-Path $profileDir 'saves\smoke.zip'
+    New-Item -ItemType Directory -Force (Split-Path $save) | Out-Null
+    if (Test-Path $save) { Remove-Item $save }
+
+    & $Factorio @common --create $save | Out-Null
+    if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "Map creation failed (exit $LASTEXITCODE). Log: $log" }
+
+    & $Factorio @common --test-save $save --test-ticks $Ticks | Out-Null
+    if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "Smoke test failed (exit $LASTEXITCODE). Log: $log" }
+
+    Write-Host "OK: '$Setup' loaded, created a map and ran $Ticks ticks without errors."
+  }
+}

@@ -1,0 +1,5 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.0.1
+Date: 2026-12-19
+  Info:
+    - Initial scaffold: info.json, optional Space Age and Recycler hooks, empty runtime.

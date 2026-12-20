@@ -1,0 +1,149 @@
+# Solarpunk — design
+
+> Working title. Internal mod name: `solarpunk`. Prototype prefix: `solarpunk-`.
+
+A Vanilla+ mod that gives Nauvis a hopeful, green, solarpunk layer: gardens, wind and sun,
+repair and reuse. It runs on Factorio 2.1, with or without Space Age.
+
+## Philosophy
+
+**The mod makes the world more hopeful, and it never tells the player they are doing it wrong.**
+It adds more ways to build and more beauty, and the player decides what kind of engineer to be.
+Fighting biters, avoiding them, or playing in vanilla peaceful mode is the player's call. The mod
+takes no side.
+
+### Pillars
+
+| Pillar | Design rule |
+|---|---|
+| **1. Hope, not guilt** | No new penalties, guilt meters or "damage done" stats. Every feedback loop is positive: things grow, bloom and light up. |
+| **2. Every path is valid** | The vanilla path keeps working exactly as it does now. Solarpunk options are sidegrades with their own appeal, never mandatory. There is no moral score and no good or evil labels. |
+| **3. Beauty is the reward** | Green building pays off mostly in how it looks and sounds, not in output numbers. |
+| **4. Technology and nature together** | Buildings carry greenery, power is renewable and charming, and gardens are part of the factory. |
+| **5. Care and repair** | Things last, get repaired and feed back into production, and nothing is wasted. |
+
+### The test for any new idea
+
+> Does it add beauty, hope or a new option, without taking anything away from players who ignore it?
+
+## Decisions
+
+| Date | Decision |
+|---|---|
+| 2026-12-19 | **Scope: Vanilla+ layer.** Add to vanilla chains, never replace them. Roughly 10–15 entities and 8–12 techs. |
+| 2026-12-19 | **Base + Space Age.** The mod runs on base 2.1 alone. Space Age and Recycler are optional dependencies that unlock extra content. |
+| 2026-12-19 | **Biters stay vanilla.** No changes to biter behaviour, expansion or evolution. |
+| 2026-12-19 | **Optimistic philosophy with moral freedom** (see above). |
+
+### Non-goals
+
+- Changing biters, adding pollution penalties, or adding any moral scoring.
+- Changing or removing vanilla recipes and technologies.
+- New planets or a full overhaul.
+
+## Features
+
+Status: 💡 idea · 🚧 in progress · ✅ done
+
+### Base game (MVP)
+
+| Feature | Status | What it does | Implementation notes |
+|---|---|---|---|
+| Seed bomb capsule | 💡 | Throw it to plant a small grove | Capsule whose action creates tree entities at random offsets |
+| Garden tiles: moss path, flower bed, clover lawn | 💡 | Floor you can lay down that absorbs pollution and looks solarpunk | `TilePrototype.absorptions_per_second`, `walking_speed_modifier`, `ambient_sounds` |
+| Planter box / living wall | 💡 | A building that cleans the air when given water | Crafting machine with negative pollution emissions |
+| Wind turbine (2 tiers) | 💡 | Renewable power that varies over time | Electric energy interface with output set by script on `on_nth_tick`. `surface_conditions` on `pressure` |
+| Biogas digester | 💡 | Wood scraps and fish become fuel gas | Recipe plus a new fluid that burns in vanilla generators |
+| Rainwater collector | 💡 | Water away from lakes, for inland builds | Small fluid producer |
+
+### Optimism layer (base)
+
+| Feature | Status | What it does | Implementation notes |
+|---|---|---|---|
+| Birdsong and ambience | 💡 | Gardens sound alive | `TilePrototype.ambient_sounds` |
+| Blooming | 💡 | Gardens grow from seedling to full bloom over time | Tile swap with `LuaSurface.set_tiles` on a slow `on_nth_tick` |
+| Trees you plant never wither (setting) | 💡 | They stay green even in pollution | Same idea as the No Dead Trees mod |
+| Warm light at night | 💡 | Lanterns in warm colours, fireflies over gardens | `LampPrototype.light`, particles or decoratives |
+| Garden journal | 💡 | Celebrates trees planted, flowers grown and renewable MW. Never shows harm done | Small GUI and counters in `storage` |
+| Hopeful writing | 💡 | Tech text and Tips & Tricks entries with demo scenes | `TipsAndTricksItem.simulation` |
+| Main-menu scenes | 💡 | The title screen shows a lush solarpunk factory | `UtilityConstants.main_menu_simulations` |
+| Achievements about making things | 💡 | Plant 1,000 trees, reach 100 MW of wind and solar, and similar | Built-in achievement types, or `LuaPlayer.unlock_achievement` |
+
+### Recycler layer (`? recycler`)
+
+| Feature | Status | What it does |
+|---|---|---|
+| Repair and reuse recipes | 💡 | Worn-out solarpunk buildings recycle back into most of their parts |
+
+### Space Age layer (`? space-age`)
+
+| Feature | Status | What it does |
+|---|---|---|
+| Reforestation at scale | 💡 | Agricultural tower and tree seeds feed the green features |
+| Gleba biochamber products | 💡 | Better compost and bioplastic planters |
+| Spoilage as biogas feedstock | 💡 | Gives spoilage a gentle use on Nauvis |
+| Agricultural-science techs | 💡 | Later solarpunk tiers need agricultural science |
+
+### MVP build order
+
+1. Garden tiles (proves tiles, items, recipes and tech)
+2. Seed bomb capsule
+3. Wind turbine (first script, `on_nth_tick`)
+4. Planter box / living wall
+5. Biogas digester and rainwater collector
+6. Birdsong, then blooming
+
+## Compatibility
+
+- **Factorio:** 2.1 (developed against 2.1.25).
+- **Required:** `base >= 2.1.0`.
+- **Optional:** `space-age`, `recycler`. In 2.1, Recycler is its own built-in mod and depends only on base.
+- **Later:** Alien Biomes. Its tile names differ from vanilla, so any tile checks must handle both.
+
+## Technical notes (checked against the 2.1.25 data files and API docs)
+
+- Surface properties are defined in **base**. `pressure` defaults to 1000, the same as Nauvis.
+  Space Age values: Vulcanus 4000, Gleba 2000, Fulgora 800, Aquilo 300, space platforms 0. So
+  `surface_conditions` work without Space Age too.
+- Tiles absorb pollution through `absorptions_per_second`. Trees emit or absorb it through
+  `emissions_per_second`.
+- Runtime code uses the engine's `__core__/lualib/event_handler`. Each file in `scripts/` returns
+  a library table with any of `on_init`, `on_load`, `on_configuration_changed`, `events` and
+  `on_nth_tick`.
+- 2.1 has a headless test runner (`--test-save` / `--test-scenario` plus `script.finish_test`).
+  `dev/run.ps1 -Mode smoke` uses it.
+
+## Code conventions
+
+- Base files must never reference Space Age or Recycler prototypes. Anything optional goes in
+  `prototypes/compat/<mod>.lua`, loaded behind `if mods["<mod>"]`. At runtime, check
+  `script.active_mods`.
+- Prefix every prototype name with `solarpunk-`.
+- Never use `on_tick`. Use `on_nth_tick` and do work in batches.
+- Don't change vanilla prototypes, apart from adding to them where a feature clearly needs it.
+
+## Open questions
+
+- **Art:** tinted vanilla sprites first, or custom art from the start?
+- **Name:** `solarpunk` is a working name. 2.1's `migrates_from` in info.json allows renaming
+  after release, but renaming before the first release is simpler.
+- **Balance:** recipe costs and power numbers for every MVP feature.
+- **Thumbnail:** the mod portal needs a 144×144 `thumbnail.png`.
+
+## Inspiration (existing mods, Dec 2026)
+
+None of these is solarpunk as a whole; each is a reference for one mechanic.
+
+- Trees: [No Dead Trees](https://mods.factorio.com/mod/NoDeadTrees),
+  [Tree Healing](https://mods.factorio.com/mod/tree-healing),
+  [Tree Regrowth & Saplings](https://mods.factorio.com/mod/TreeRegrow),
+  [Diversitree](https://mods.factorio.com/mod/Diversitree),
+  [Native Forest Cultivation](https://mods.factorio.com/mod/native-forest-cultivation)
+- Power: [Wind Turbines relaunched](https://mods.factorio.com/mod/Wind-Turbines-relaunched),
+  [K2 Wind Turbine fork](https://mods.factorio.com/mod/k2-wind-turbine-zars-fork),
+  [Better Ecology](https://mods.factorio.com/mod/better-ecology)
+- Farming: [Early Agriculture](https://mods.factorio.com/mod/early-agriculture),
+  [Nauvis Bioengineering](https://mods.factorio.com/mod/nauvis-bioengineering),
+  [GZ Ecology](https://mods.factorio.com/mod/gz-ecology)
+- Overhauls and planets: [Lignumis](https://mods.factorio.com/mod/lignumis),
+  [Planetaris: Tellus](https://mods.factorio.com/mod/planetaris-tellus)

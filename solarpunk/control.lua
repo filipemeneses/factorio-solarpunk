@@ -1,0 +1,8 @@
+-- Runtime entry point. Each feature lives in scripts/ as an event_handler library: a table with
+-- any of on_init, on_load, on_configuration_changed, events and on_nth_tick.
+-- Check optional mods with script.active_mods["space-age"] / ["recycler"].
+local handler = require("__core__/lualib/event_handler")
+
+handler.add_libraries({
+  -- require("scripts.wind-turbine"),
+})

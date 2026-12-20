@@ -1,0 +1,2 @@
+-- Recycler extras (loaded only when the built-in recycler mod is on):
+-- repair and reuse recipes for solarpunk buildings.

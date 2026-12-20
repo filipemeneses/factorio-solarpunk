@@ -1,0 +1,13 @@
+{
+  "name": "solarpunk",
+  "version": "0.0.1",
+  "title": "Solarpunk",
+  "author": "TBD",
+  "factorio_version": "2.1",
+  "description": "A hopeful, green layer for Nauvis: gardens, wind and sun, repair and reuse. Every path stays open. Works with or without Space Age.",
+  "dependencies": [
+    "base >= 2.1.0",
+    "? recycler >= 2.1.0",
+    "? space-age >= 2.1.0"
+  ]
+}

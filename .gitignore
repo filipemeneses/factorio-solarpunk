@@ -1,0 +1,5 @@
+# Local Factorio test profiles created by dev/run.ps1
+dev/profiles/
+
+# Packaged mod zips
+*.zip

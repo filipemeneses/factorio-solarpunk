@@ -1,0 +1,2 @@
+-- Space Age extras (loaded only when space-age is on): reforestation with the agricultural
+-- tower, Gleba biochamber products, spoilage as biogas feedstock, agricultural-science techs.
