@@ -36,4 +36,9 @@ graphics.working_visualisations =
   },
 }
 
+-- Space Age, on Aquilo: drawn over it while it is frozen (snow, frost and icicles); its animation
+-- goes back to the first frame, the one the patch was rendered from.
+graphics.frozen_patch = layer("solarpunk-solar-furnace-frozen", { })
+graphics.reset_animation_when_frozen = true
+
 return graphics

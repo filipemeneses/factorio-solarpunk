@@ -67,8 +67,12 @@ can't place it on space platforms.
 
 Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
 Both smelt by daylight with no fuel and no smoke. Smelting pauses after dark and resumes when
-sunlight returns. With Space Age they need at least half of Nauvis's sunlight, plus air: you can
-build them on Nauvis, Vulcanus and Gleba, but not on Fulgora, Aquilo or space platforms.
+sunlight returns. With Space Age you can build them on every planet, but not on space platforms,
+since they need air. On Aquilo they freeze unless heated, like vanilla's electric furnace, and
+snow and icicles cover them until heat reaches them: the kiln needs 50 kW of heat, the furnace
+100 kW.
+
+![Unheated on Aquilo, in game: vanilla's electric furnace, then the solar kiln and the solar furnace, frozen, their lenses glazed with ice](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnaces-aquilo.png)
 
 ### Solar kiln
 

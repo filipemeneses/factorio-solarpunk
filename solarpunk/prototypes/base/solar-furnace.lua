@@ -10,7 +10,9 @@
 --   furnaces already placed in a save stay as they are.
 --
 -- Each is a copy of a vanilla furnace with a void energy source: no fuel slot and no pollution.
--- scripts/solar-furnace.lua pauses them while the surface is dark.
+-- scripts/solar-furnace.lua pauses them while the surface is dark. With Space Age they freeze on
+-- Aquilo unless heated, like vanilla's electric furnace: snow and icicles cover them (their packed
+-- frozen_patch) and they stop until heat reaches them.
 --
 -- Art: factorio-art examples/solar-kiln and examples/solar-furnace-steel (the packed sheets from
 -- mods/fa-solar-kiln and mods/fa-solar-furnace-steel, copied with their paths renamed).
@@ -53,6 +55,9 @@ local function solar_furnace(spec)
   furnace.crafting_speed = spec.crafting_speed
   furnace.energy_source = {type = "void"}
   for key, value in pairs(spec.overrides or {}) do furnace[key] = value end
+  if feature_flags["freezing"] then -- Space Age: without the feature the game rejects heating_energy
+    furnace.heating_energy = spec.heating_energy
+  end
 
   local item = table.deepcopy(data.raw["item"][spec.copy])
   item.name = spec.name
@@ -85,6 +90,7 @@ solar_furnace
   graphics = "__solarpunk__/graphics/entity/solarpunk-solar-kiln/solarpunk-solar-kiln-graphics",
   light = {{intensity = 0.9, size = 2.1, shift = {0.012, 1.366}, color = {1, 0.5, 0.15}}},
   crafting_speed = 1,
+  heating_energy = "50kW", -- on Aquilo; vanilla's 2x2 machines would take this, by their size
   overrides =
   {
     drawing_box_vertical_extension = 1,
@@ -110,6 +116,7 @@ solar_furnace
   light = {{intensity = 0.9, size = 3.2, shift = {0, 1.999}, color = {1, 0.5, 0.15}}},
   body_light = "__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-light",
   crafting_speed = 2,
+  heating_energy = "100kW", -- on Aquilo, as vanilla's electric furnace
   overrides =
   {
     collision_box = {{-1.2, -1.2}, {1.2, 1.2}},
