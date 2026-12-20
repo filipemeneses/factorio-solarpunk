@@ -28,15 +28,17 @@ Pick your favourite colours without losing any absorption.
 
 ## Lamp-post pole
 
-![Two lamp-post poles by a stone path, from day through night, their amber lanterns lighting the ground](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/lamp-post-pole.gif)
+![Two lamp-post poles by a stone path, from day through night, their LED floodlights lighting the ground](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/lamp-post-pole.gif)
 
-Wire this timber pole into your network and its amber lantern lights the path at night.
+Wire this timber pole into your network and its LED floodlight lights the path at night, as
+brightly as a vanilla lamp.
 
 ![4 wood + 1 lamp + 2 copper cables → 1 lamp-post pole (0.5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-lamp-post-pole.png)
 
 | At night | Lamp-post pole | Medium electric pole + lamp |
 |---|---|---|
 | Power draw | **0 kW** | 5 kW |
+| Light | as bright as a lamp | lamp |
 | Wire reach | 9 tiles | 9 tiles |
 | Supply area | 7×7 | 7×7 |
 | Ground space | **1 tile** | 2 tiles |

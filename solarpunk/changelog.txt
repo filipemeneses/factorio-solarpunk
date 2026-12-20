@@ -1,4 +1,8 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.2
+  Changes:
+    - Lamp-post pole: an LED floodlight in a sheet-metal hood replaces the amber lantern. It is as bright as a vanilla small lamp, and leaves grow up from the foot of the pole.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.1
 Date: 2026-12-20
   Features:

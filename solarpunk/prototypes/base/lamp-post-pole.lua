@@ -1,7 +1,7 @@
--- Lamp-post pole: a timber pole with a caged amber lantern. It wires like a medium electric pole and
--- lights the ground around it at night.
+-- Lamp-post pole: a timber pole with an LED floodlight in a sheet-metal hood. It wires like a medium
+-- electric pole and lights the ground around it at night, as brightly as a vanilla small lamp.
 --
--- The lantern is the pole's own light (ElectricPolePrototype.light and active_picture), which the
+-- The floodlight is the pole's own light (ElectricPolePrototype.light and active_picture), which the
 -- game draws while the pole is wired to any network. So there is no hidden lamp, no script, and it
 -- draws no power. Both are drawn only into the light map, which shows nothing by day.
 --
@@ -12,7 +12,7 @@ local unlock = require("prototypes.unlock")
 local name = "solarpunk-lamp-post-pole"
 local gfx = "__solarpunk__/graphics/entity/" .. name .. "/" .. name
 local icon = "__solarpunk__/graphics/icons/lamp-post-pole.png"
-local warm = {1.0, 0.76, 0.46}
+local led_white = {1.0, 0.95, 0.88} -- neutral LED white, a touch warmer than the small lamp's
 
 local function sheet(suffix, extra)
   extra = extra or {}
@@ -46,7 +46,8 @@ pole.connection_points =
   },
 }
 pole.active_picture = sheet("-glow", {draw_as_light = true, blend_mode = "additive"})
-pole.light = {type = "basic", intensity = 0.8, size = 28, color = warm, shift = {-0.29, 0.15}}
+-- The small lamp's intensity and size; the shift puts the light on the ground under the floodlight.
+pole.light = {type = "basic", intensity = 0.9, size = 40, color = led_white, shift = {-0.30, 0.167}}
 
 local item = table.deepcopy(data.raw["item"]["medium-electric-pole"])
 item.name = name
