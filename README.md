@@ -2,39 +2,37 @@
 
 # Solarpunk
 
+**A greener way to grow your factory.**
+
+Factorio 2.1 · Vanilla+ · Space Age optional
+
 ![A solar rover passes a row of working solar furnaces, wind poles and lamp-posts. Two rainwater collectors water ten planter boxes beside the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
-A hopeful, green layer for Nauvis: gardens, wind and sun. A Vanilla+ mod for Factorio 2.1 that
-works with or without Space Age. It adds to vanilla and never replaces it. Biters stay as they
-are, and nothing judges how you play: no penalties, guilt meters or moral scores.
+Drive a solar rover down a flower-lined road, smelt iron in the sun and keep your gardens watered far from the nearest lake. Solarpunk adds to vanilla without changing biters or penalising how you build.
 
-**Work in progress.** Everything shown here is in the mod, but recipes and numbers are
-placeholders and the art is still being tuned, so expect changes between versions.
+**Work in progress.** Everything shown here is playable. Recipes, balance and artwork may change between versions.
 
-*The factory, planter box, rainwater collector and lamp-post GIFs were captured in Factorio. The other item previews use the mod's sprites.*
+## Bring Nauvis to life
 
-## Garden tiles
+![Two rainwater collectors irrigate flower beds on either side of a garden path](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/gardens.gif)
+
+### Garden tiles
+
+Start with 1 wood for 10 grass tiles. Add 1 wood to 10 tiles of any tier to craft 10 of the next tier.
 
 ![The five garden tiers side by side: garden grass, flower meadow, cottage garden, flower garden and flower carpet](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/garden-tiles.png)
 
-Lay a lawn along your paths or grow a carpet of flowers. Each upgrade costs **1 wood per 10 tiles**.
+All five tiers absorb as much pollution as vanilla Nauvis grass (`grass-1`). Pick the colours you like.
 
 ![Each recipe takes 0.5 s. 1 wood yields 10 garden grass. Combine 10 tiles of the preceding tier with 1 wood to make 10 flower meadow, then 10 cottage garden, then 10 flower garden, then 10 flower carpet.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-garden-tiles.png)
 
-All five tiers absorb pollution at the same rate as vanilla Nauvis grass (`grass-1`).
-Pick your favourite colours without losing any absorption.
-
 **Unlock** · Available from the start
 
-## Planter box
+### Planter box
+
+Run a water pipe to a row of planter boxes and connect them to the electric grid. Adjacent boxes share water through taps on all four sides. The sprinklers run even in clean air. When the water or power runs out, pollution absorption stops.
 
 ![Two planter boxes sharing water on garden grass, with copper sprinklers watering the flowers](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/planter-box.gif)
-
-Run a water pipe to a row of planter boxes and connect them to the electric grid.
-Adjacent boxes share water through taps on all four sides. The sprinklers run even
-in clean air. When the water or power runs out, pollution absorption stops.
-
-![8 wood + 4 stone bricks + 2 pipes + 2 electronic circuits → 1 planter box (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-planter-box.png)
 
 | Per planter box | While irrigating |
 |---|---|
@@ -43,17 +41,15 @@ in clean air. When the water or power runs out, pollution absorption stops.
 | Power draw | 15 kW |
 | Footprint | 2×2 |
 
+![8 wood + 4 stone bricks + 2 pipes + 2 electronic circuits → 1 planter box (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-planter-box.png)
+
 **Unlock** · Automation 2. In Space Age, planter boxes cannot be built on space platforms or Aquilo.
 
-## Rainwater collector
+### Rainwater collector
+
+One collector supplies **five planter boxes** day and night. Connect any side directly to a planter or pipe. Only the planters need power.
 
 ![One copper rainwater collector supplies five planter boxes as their sprinklers water the flowers](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/rainwater-collector.gif)
-
-Place a collector beside a row of five planter boxes to water them far from a lake.
-The copper funnel collects water at a steady rate, day and night. Each side has a tap
-that connects directly to a planter or a pipe. Only the planters need electricity.
-
-![6 iron plates + 4 copper plates + 2 pipes + 4 stone bricks → 1 rainwater collector (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-rainwater-collector.png)
 
 | Per collector | Output and requirements |
 |---|---|
@@ -62,16 +58,19 @@ that connects directly to a planter or a pipe. Only the planters need electricit
 | Pollution | None |
 | Footprint | 2×2 |
 
+![6 iron plates + 4 copper plates + 2 pipes + 4 stone bricks → 1 rainwater collector (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-rainwater-collector.png)
+
 **Unlock** · Automation 2. In Space Age, the collector works on Nauvis and Gleba.
 
-## Lamp-post pole
+## Harness the wind
+
+![Two sizes of wind turbine turn beside the lamp-lined road](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind.gif)
+
+### Lamp-post pole
+
+Wire this timber pole into your network and its LED floodlight lights the path at night, as brightly as a vanilla lamp.
 
 ![Two lamp-post poles by a stone path, from day through night, their LED floodlights lighting the ground](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/lamp-post-pole.gif)
-
-Wire this timber pole into your network and its LED floodlight lights the path at night, as
-brightly as a vanilla lamp.
-
-![4 wood + 1 lamp + 2 copper cables → 1 lamp-post pole (0.5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-lamp-post-pole.png)
 
 | At night | Lamp-post pole | Medium electric pole + lamp |
 |---|---|---|
@@ -81,16 +80,15 @@ brightly as a vanilla lamp.
 | Supply area | 7×7 | 7×7 |
 | Ground space | **1 tile** | 2 tiles |
 
+![4 wood + 1 lamp + 2 copper cables → 1 lamp-post pole (0.5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-lamp-post-pole.png)
+
 **Unlock** · Electric energy distribution 1
 
-## Wind pole
+### Wind pole
+
+Generate power along a long-distance line, even at night. The rotor needs air, so you can't place it on space platforms.
 
 ![A wind pole: a lattice tower carrying a power line, with a helical rotor turning on top](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-pole.gif)
-
-Generate power along a long-distance line, even at night. The rotor needs air, so you
-can't place it on space platforms.
-
-![1 big electric pole + 5 iron gear wheels + 10 copper cables → 1 wind pole (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-pole.png)
 
 | Power line | Wind pole | Big electric pole |
 |---|---|---|
@@ -99,19 +97,15 @@ can't place it on space platforms.
 | Wire reach | 32 tiles | 32 tiles |
 | Supply area | 4×4 | 4×4 |
 
+![1 big electric pole + 5 iron gear wheels + 10 copper cables → 1 wind pole (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-pole.png)
+
 **Unlock** · Electric energy distribution 1
 
-## Wind turbines
+### Wind turbines
+
+Both turbines generate power day and night. Like the wind pole, they drift between 10% and 100% output as the wind changes over several minutes. The smaller turbine fits a solar panel's 3×3 footprint. Neither turbine works on space platforms or Aquilo.
 
 ![Wind turbine: three stayed blades turning on a riveted steel tower over a 3×3 pad overgrown with grass](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine.gif) ![Wind turbine 2: broad whale-fin blades turning on a tall cast concrete tower over a 4×4 pad with a transformer and kiosk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine-2.gif)
-
-Generate power day and night from the wind. Both tiers follow the same wind as the wind pole,
-which drifts over a few minutes between a calm, at a tenth of their rating, and a strong wind,
-at their full rating. Wind turbine stands on 3×3, the solar panel's grid, so it drops into a
-solar field. Wind turbine 2 is taller, on 4×4, with whale-fin blades. They need air, so you
-can't build them on space platforms or on Aquilo.
-
-![Each recipe takes 10 s. 20 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 concrete → 1 wind turbine. 30 steel plates + 20 iron gear wheels + 4 electric engine units + 5 advanced circuits + 40 concrete → 1 wind turbine 2](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-turbines.png)
 
 | Power plant | Wind turbine | Wind turbine 2 | Solar panel |
 |---|---|---|---|
@@ -121,17 +115,19 @@ can't build them on space platforms or on Aquilo.
 | Footprint | 3×3 | 4×4 | 3×3 |
 | Fuel and pollution | None | None | None |
 
-**Unlock** · Wind turbine, after Electric energy distribution 1 and Concrete · Wind turbine 2, after
-Wind turbine, Electric energy distribution 2 and Electric engine
+![Each recipe takes 10 s. 20 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 concrete → 1 wind turbine. 30 steel plates + 20 iron gear wheels + 4 electric engine units + 5 advanced circuits + 40 concrete → 1 wind turbine 2](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-turbines.png)
 
-## Solar furnace
+**Unlock** · Wind turbine, after Electric energy distribution 1 and Concrete · Wind turbine 2, after Wind turbine, Electric energy distribution 2 and Electric engine
+
+## Powered by sunlight
+
+![A solar rover drives past five solar furnaces smelting iron ore](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar.gif)
+
+### Solar furnace
+
+A sun-tracking lens heats this smokeless kiln. Smelting pauses after dark and resumes when sunlight returns.
 
 ![A stone kiln under a tilted Fresnel lens that tracks the sun, its mouth glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
-
-A sun-tracking lens heats this smokeless kiln. Smelting pauses after dark and resumes
-when sunlight returns.
-
-![20 stone bricks + 8 steel plates + 10 copper plates + 5 iron gear wheels → 1 solar furnace (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-furnace.png)
 
 | Smelting | Solar furnace | Steel furnace |
 |---|---|---|
@@ -142,18 +138,15 @@ when sunlight returns.
 
 The solar kiln keeps the steel furnace's 90 kW rating but runs entirely on sunlight.
 
+![20 stone bricks + 8 steel plates + 10 copper plates + 5 iron gear wheels → 1 solar furnace (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-furnace.png)
+
 **Unlock** · Solar energy
 
-## Solar rover
+### Solar rover
+
+Drive through a full Nauvis night on a single charge. The canopy recharges eight battery cells by day and the fuel bar shows the charge. When the battery runs flat, the rover keeps moving at half speed until sunrise.
 
 ![The solar rover, an open-frame buggy under a glass solar canopy with wired battery cells between its wheels, turning through all its directions](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-rover.gif)
-
-Explore in an open-frame buggy in your player colour. Its canopy charges eight battery cells
-between the wheels by day, so it never needs fuel, and the fuel bar shows the charge. A full
-charge lasts a Nauvis night of driving. If it runs flat, the rover carries on at half speed
-until the sun is back.
-
-![5 steel plates + 1 solar panel + 8 batteries + 8 electric engine units → 1 solar rover (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-rover.png)
 
 | On the road | Solar rover | Car |
 |---|---|---|
@@ -165,6 +158,8 @@ until the sun is back.
 | Cargo slots | 40 | 80 |
 | Weapon | Unarmed | Machine gun |
 
+![5 steel plates + 1 solar panel + 8 batteries + 8 electric engine units → 1 solar rover (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-rover.png)
+
 **Unlock** · Solar rover, after Solar energy, Battery and Electric engine
 
 ## Coming next
@@ -173,31 +168,33 @@ Seed bombs, biogas, birdsong and
 gardens that bloom over time. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
+*The factory, chapter close-ups, planter box, rainwater collector and lamp-post GIFs were captured in Factorio. The other item previews use the mod's sprites.*
+
 ---
 
 ## Developing
 
 ### Item showcase template
 
-Copy this block above **Coming next**. Use an absolute preview URL on `main`. For a family
+Copy this block into the relevant chapter. Use an absolute preview URL on `main`. For a family
 of tiers, list each recipe in preview order and share the fields that apply to every tier.
 Check quantities and unlocks in `prototypes/base/`, runtime limits in `scripts/` and vanilla
 values in the base profile's `data-raw-dump.json`. Use 0 kW for zero draw and N/A when
 power doesn't apply.
 
 ```markdown
-## Item name
-
-![Describe the item in use](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/item-name.gif)
+### Item name
 
 Explain what the player can do with it and when it works.
 
-![2 ingredient A + 1 ingredient B → 1 item name (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-item-name.png)
+![Describe the item in use](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/item-name.gif)
 
 | Feature | Item name | Vanilla counterpart |
 |---|---|---|
 | Power draw | **X kW** | Y kW |
 | Practical difference | Item value | Vanilla value |
+
+![2 ingredient A + 1 ingredient B → 1 item name (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-item-name.png)
 
 **Unlock** · Technology name or available from the start
 ```
@@ -285,9 +282,10 @@ Run `python art\preview\capture.py` on Windows with the Factorio 2.1 graphical c
 ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path in
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
 the working factory and a six-second day on the lamp-post path, then closes its client.
+The three chapter GIFs use crops of the factory frames at 15 fps.
 The original PNG frames stay in the profile's `script-output` folder.
 
-`art/preview/make_previews.py` leaves both captures untouched. It rebuilds the remaining item
+`art/preview/make_previews.py` leaves these captures untouched. It rebuilds the remaining item
 previews and `solarpunk/thumbnail.png` using the mod's sprites and the game's stone path. It
 needs Python with Pillow and numpy, ffmpeg, and optionally ImageMagick to shrink the GIFs. Set
 `FACTORIO_DATA` if the game is not in the Steam folder.

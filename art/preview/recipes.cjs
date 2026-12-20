@@ -83,38 +83,52 @@ function slot(ctx, x, y, image, count) {
 }
 
 async function render(file, rows) {
-    const width = Math.max(308, ...rows.map(r => equationWidth(r) + 20));
-    const canvas = createCanvas(width, rowHeight * rows.length);
+    // Align the five upgrades with the tile swatches above the panel.
+    const horizontal = file === 'garden-tiles';
+    const columns = horizontal ? rows.length : 1;
+    const cellWidth = horizontal ? 182 : Math.max(308, ...rows.map(r => equationWidth(r) + 20));
+    const width = cellWidth * columns;
+    const canvas = createCanvas(width, rowHeight * rows.length / columns);
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#242324';
     ctx.fillRect(0, 0, width, canvas.height);
     ctx.font = '14px Arial, sans-serif';
     for (const [index, recipe] of rows.entries()) {
-        const top = index * rowHeight;
+        const top = Math.floor(index / columns) * rowHeight;
+        ctx.save();
+        ctx.translate((index % columns) * cellWidth, top);
         ctx.fillStyle = '#141414';
-        ctx.fillRect(0, top, width, 2);
+        ctx.fillRect(0, 0, cellWidth, 2);
+        if (horizontal) ctx.fillRect(0, 0, 2, rowHeight);
         ctx.fillStyle = '#3e3e3e';
-        ctx.fillRect(0, top + rowHeight - 2, width, 2);
+        ctx.fillRect(0, rowHeight - 2, cellWidth, 2);
         ctx.fillStyle = '#c1c1c1';
-        ctx.textAlign = 'left';
-        ctx.fillText(rows.length === 1 ? 'Recipe' : names.get(recipe.name), 4, top + 17);
+        const time = recipe.energy_required ?? 0.5;
+        const title = rows.length === 1 ? 'Recipe' : names.get(recipe.name);
+        ctx.fillText(horizontal ? title + '  (' + time + ' s)' : title, 4, 17);
         ctx.textAlign = 'center';
-        let x = (width - equationWidth(recipe)) / 2;
-        const y = top + 29;
-        slot(ctx, x, y, null, recipe.energy_required ?? 0.5);
-        for (const input of recipe.ingredients) {
-            ctx.fillText('+', x + slotSize + plusGap / 2, y + 24);
-            x += slotSize + plusGap;
-            slot(ctx, x, y, await icon(input.name), input.amount);
+        const gap = horizontal ? 16 : plusGap;
+        const arrow = horizontal ? 22 : arrowGap;
+        const inputs = horizontal ? recipe.ingredients : [{ amount: time }, ...recipe.ingredients];
+        const span = inputs.length * (slotSize + gap) - gap + arrow + slotSize;
+        let x = (cellWidth - span) / 2;
+        const y = 29;
+        for (const [i, input] of inputs.entries()) {
+            if (i) {
+                ctx.fillText('+', x + slotSize + gap / 2, y + 24);
+                x += slotSize + gap;
+            }
+            slot(ctx, x, y, input.name ? await icon(input.name) : null, input.amount);
         }
-        ctx.fillText('→', x + slotSize + arrowGap / 2, y + 24);
+        ctx.fillText('→', x + slotSize + arrow / 2, y + 24);
         const [output] = recipe.results;
-        slot(ctx, x + slotSize + arrowGap, y, await icon(output.name), output.amount);
+        slot(ctx, x + slotSize + arrow, y, await icon(output.name), output.amount);
+        ctx.restore();
     }
     fs.writeFileSync(path.join(__dirname, 'recipe-' + file + '.png'), canvas.toBuffer('image/png'));
 }
 
-// Families of tiers share one panel, one row each.
+// Families of tiers share one panel.
 const families = { 'garden-tiles': gardens, 'wind-turbines': ['wind-turbine', 'wind-turbine-2'] };
 
 async function main() {

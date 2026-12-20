@@ -1,4 +1,4 @@
-"""Capture both gameplay previews with the local Windows client and ffmpeg."""
+"""Capture gameplay previews with the local Windows client and ffmpeg."""
 import json
 import os
 from pathlib import Path
@@ -63,7 +63,7 @@ enable-blueprint-storage-cloud-sync=false
             client.wait()
 
 
-def encode(prefix, filename, count, fps, size):
+def encode(prefix, filename, count, fps, size, crop=None):
     for i in range(count):
         path = frames / f"{prefix}{i:03}.png"
         with path.open("rb") as image:
@@ -74,15 +74,27 @@ def encode(prefix, filename, count, fps, size):
     # One palette keeps stationary pixels stable between frames.
     filters = ("split[a][b];[a]palettegen[p];"
                "[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle")
+    if crop:
+        filters = f"crop={crop},fps=15," + filters
     subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-y", "-framerate", str(fps),
                     "-i", frames / f"{prefix}%03d.png", "-vf", filters,
-                    "-loop", "0", "-final_delay", str(round(100 / fps)), frames / filename], check=True)
+                    "-loop", "0", "-final_delay", str(round(100 / (15 if crop else fps))), frames / filename], check=True)
+
+
+# Chapter details from the 960x540 factory frames, in width:height:x:y order.
+details = {
+    "gardens.gif": "576:196:0:344",
+    "wind.gif": "544:340:416:184",
+    "solar.gif": "576:344:0:0",
+}
 
 
 def build_gifs():
     encode("factory", "factory.gif", 96, 30, (960, 540))
     encode("lamp", "lamp-post-pole.gif", 36, 6, (768, 384))
-    for name in ("factory.gif", "lamp-post-pole.gif"):
+    for name, crop in details.items():
+        encode("factory", name, 96, 30, (960, 540), crop)
+    for name in ("factory.gif", "lamp-post-pole.gif", *details):
         (frames / name).replace(HERE / name)
         print(HERE / name)
 

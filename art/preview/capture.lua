@@ -19,17 +19,17 @@ local function prepare(s)
         if y < 2 then tile = "flower-meadow" end
         if y >= 4 and y <= 5 then tile = "stone-path" end
         if y >= 9 then tile = "cottage-garden" end
-      elseif y < 6 and x >= 18 then tile = "flower-carpet"
-      elseif y < 2 or y >= 14 then
-        tile = "flower-meadow"
-        if y >= 15 and y < 21 and x >= 2 and x < 22 then
-          tile = x < 12 and "flower-garden" or "flower-carpet"
-        end
-        if y >= 14 and x >= 11 and x < 13 then tile = "stone-path" end
-        if y >= 15 and x >= 25 and x < 40 then tile = "garden-grass" end -- the wind field
-      elseif y >= 7 and y < 11 then
-        tile = x >= 10 and x < 20 and "flower-garden" or "cottage-garden"
-      elseif y == 12 or y == 13 then tile = "stone-path" end
+      elseif y == 12 or y == 13 or (y >= 14 and x >= 11 and x < 13) then
+        tile = "stone-path"
+      elseif y == 10 or y == 11 or y == 14 or y == 15 or (y > 14 and (x == 10 or x == 13)) then
+        tile = "flower-carpet"
+      elseif y < 7 then
+        tile = x >= 23 and "flower-garden" or "flower-meadow"
+      elseif y < 11 then
+        tile = x >= 10 and x < 23 and "flower-garden" or "cottage-garden"
+      elseif x < 23 then
+        tile = x < 11 and "flower-garden" or "cottage-garden"
+      end
       tiles[#tiles+1] = {name=tile == "stone-path" and tile or "solarpunk-"..tile,position={x,y}}
     end
   end
@@ -65,29 +65,33 @@ local function prepare(s)
   local farm = wire(31.5,18.5,"solarpunk-lamp-post-pole")
   farm.disconnect_all()
   assert(farm.connect_to(posts[#posts]))
-  -- Mirror two irrigated plots across the path. Feed them from below the frame.
+  -- A U-shaped border and a staggered kitchen garden share off-camera power.
   local garden = wire(12,25,"substation")
   garden.disconnect_all()
   place(s,"electric-energy-interface",12,28)
   storage.beds = {}
-  for _,side in ipairs{-1,1} do
-    for col=0,2 do
-      local x = 12 + side*(3+2*col)
-      for _,y in ipairs{17,19} do
-        if col == 0 and y == 17 then
-          place(s,"solarpunk-rainwater-collector",x,y)
-        else
-          storage.beds[#storage.beds+1] = place(s,"solarpunk-planter-box",x,y)
-        end
+  for _,plot in ipairs{
+    {{9,17},{7,17},{5,17},{5,19},{5,21},{7,21}},
+    {{17,19},{15,19},{15,17},{17,17},{19,19},{21,19}}
+  } do
+    for i,pos in ipairs(plot) do
+      if i == 1 then
+        place(s,"solarpunk-rainwater-collector",pos[1],pos[2])
+      else
+        storage.beds[#storage.beds+1] = place(s,"solarpunk-planter-box",pos[1],pos[2])
       end
     end
+  end
+  for _,pos in ipairs{{0,4},{25,4},{27,3},{31,2},{34,4},{37,3},{39,5},
+                      {1,19},{2,22},{23,23},{24,21},{39,22}} do
+    s.create_entity{name="tree-01",position=pos,force="neutral"}
   end
   place(s,"electric-energy-interface",-11,-2)
   for x=-30,62 do
     local belt = place(s,"transport-belt",x+0.5,6.5,defines.direction.west)
     for i=0,3 do belt.get_transport_line(2).insert_at(i/4,"iron-ore") end
   end
-  for x=3.5,31.5,4 do
+  for x=3.5,19.5,4 do
     place(s,"solarpunk-solar-furnace",x,3.5)
     place(s,"inserter",x-1,5.5,defines.direction.south)
     place(s,"inserter",x+1,5.5,defines.direction.north)
@@ -115,14 +119,14 @@ script.on_event(defines.events.on_tick,function(event)
     storage.rover.color = {0.869,0.5,0.13}
   end
   if t >= 0 and t < 192 then
-    storage.rover.speed = 36/192
+    storage.rover.speed = 46/192
     if t%2 == 0 then
       -- 40 x 22.5 tiles: room for the tall turbines below the road.
       game.take_screenshot{surface=s,position={20,11.3},resolution={960,540},zoom=0.75,anti_alias=true,
         show_gui=false,path=string.format("factory%03d.png",t/2)}
     end
   elseif t == 192 then
-    assert(storage.rover.position.x > 32)
+    assert(storage.rover.position.x > 41)
     log("Rover x "..storage.rover.position.x)
     for _,f in pairs(s.find_entities_filtered{name="solarpunk-solar-furnace"}) do
       assert(f.products_finished > 0)
