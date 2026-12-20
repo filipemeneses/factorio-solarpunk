@@ -85,22 +85,26 @@ The solar kiln keeps the steel furnace's 90 kW rating but runs entirely on sunli
 
 ## Solar rover
 
-![The solar rover, an open-frame buggy under a glass solar canopy, turning through all its directions](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-rover.gif)
+![The solar rover, an open-frame buggy under a glass solar canopy with wired battery cells between its wheels, turning through all its directions](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-rover.gif)
 
-Explore in an open-frame buggy in your player colour. It's slower than the car, but
-you can drive through the night without stopping for fuel.
+Explore in an open-frame buggy in your player colour. Its canopy charges eight battery cells
+between the wheels by day, so it never needs fuel, and the fuel bar shows the charge. A full
+charge lasts a Nauvis night of driving. If it runs flat, the rover carries on at half speed
+until the sun is back.
 
-![10 steel plates + 10 iron gear wheels + 10 electronic circuits + 2 solar panels → 1 solar rover (4 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-rover.png)
+![5 steel plates + 1 solar panel + 8 batteries + 8 electric engine units → 1 solar rover (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-rover.png)
 
 | On the road | Solar rover | Car |
 |---|---|---|
 | Motor rating | **100 kW** | 150 kW |
 | Grid draw | 0 kW | 0 kW |
-| Fuel | **None** | Burner fuel |
+| Fuel | **None**: a 12 MJ battery, charged by sunlight | Burner fuel |
+| Charging | Up to 200 kW in full sun | N/A |
+| When empty | Half speed until the sun is back | Stops |
 | Cargo slots | 40 | 80 |
 | Weapon | Unarmed | Machine gun |
 
-**Unlock** · Solar energy
+**Unlock** · Solar rover, after Solar energy, Battery and Electric engine
 
 ## Coming next
 
