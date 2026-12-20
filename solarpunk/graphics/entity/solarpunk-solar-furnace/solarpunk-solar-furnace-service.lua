@@ -1,7 +1,8 @@
 return
 {
   width = 178,
-  height = 142,
-  shift = util.by_pixel( 0.5, 11.5),
+  -- Stop above the baked plate shadows on the chute.
+  height = 120,
+  shift = util.by_pixel( 0.5, 6.0),
   line_length = 1,
 }

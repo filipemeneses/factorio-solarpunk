@@ -1,7 +1,8 @@
 return
 {
   width = 144,
-  height = 252,
-  shift = util.by_pixel( -1.5, -20.0),
+  -- Keep the lens reflections above the separately animated fire.
+  height = 208,
+  shift = util.by_pixel( -1.5, -31.0),
   line_length = 1,
 }

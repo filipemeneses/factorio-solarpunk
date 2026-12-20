@@ -121,7 +121,7 @@ def sheet(entity, layer):
 
 LAMP_POST = {k: sheet("lamp-post-pole", k) for k in ("base", "shadow", "glow")}
 WIND_POLE = {k: sheet("wind-pole", k) for k in ("base", "shadow", "anim", "anim-shadow")}
-FURNACE = {k: sheet("solar-furnace", k) for k in ("base", "anim", "shadow", "glow", "service")}
+FURNACE = {k: sheet("solar-furnace", k) for k in ("base", "anim", "shadow", "glow", "service", "fire")}
 ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
 
 BELT = Sheet([BASE / "entity/transport-belt/transport-belt.png"], 128, 128, line_length=16)
@@ -409,6 +409,7 @@ def furnace(canvas, pos, frame, layer="body", working=True):
         canvas.sprite(FURNACE["anim"], frame % 64, pos)
         if working:
             canvas.sprite(FURNACE["glow"], 0, pos, "add")
+            canvas.sprite(FURNACE["fire"], frame % 64, pos, "add")
 
 
 def rover(canvas, pos, direction, layer="body"):
