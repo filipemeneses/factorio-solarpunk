@@ -1,20 +1,10 @@
 ![Solarpunk in reclaimed steel with solar panels, ferns and a spinning fan](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk.gif)
 
-# Solarpunk
+![A solar rover drives down an overgrown concrete road past working solar furnaces, wind poles and lamp-posts. A gravel path runs between ten planter boxes watered by two rainwater collectors, beside the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
-**A greener way to grow your factory.**
+## Green underfoot
 
-Factorio 2.1 · Vanilla+ · Space Age optional
-
-![A solar rover passes a row of working solar furnaces, wind poles and lamp-posts. Two rainwater collectors water ten planter boxes beside the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
-
-Drive a solar rover down a flower-lined road, smelt iron in the sun and keep your gardens watered far from the nearest lake. Solarpunk adds to vanilla without changing biters or penalising how you build.
-
-**Work in progress.** Everything shown here is playable. Recipes, balance and artwork may change between versions.
-
-## Bring Nauvis to life
-
-![Two rainwater collectors irrigate flower beds on either side of a garden path](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/gardens.gif)
+![A solar rover drives down an overgrown concrete road, past lamp-posts on a mossy refined concrete pavement and a gravel path leading into the gardens](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles.gif)
 
 ### Garden tiles
 
@@ -62,6 +52,10 @@ grass coming up through the cracks. Each joins its plain floor seamlessly.
 | Overgrown refined concrete | as refined concrete | as refined concrete | **an eighth of grass** |
 
 **Unlock** · Concrete
+
+## Bring Nauvis to life
+
+![Two rainwater collectors irrigate flower beds on either side of a gravel path](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/gardens.gif)
 
 ### Planter box
 
@@ -319,7 +313,7 @@ Run `python art\preview\capture.py` on Windows with the Factorio 2.1 graphical c
 ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path in
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
 the working factory and a six-second day on the lamp-post path, then closes its client.
-The three chapter GIFs use crops of the factory frames at 15 fps.
+The four chapter GIFs use crops of the factory frames at 15 fps.
 The original PNG frames stay in the profile's `script-output` folder.
 
 `art/preview/make_previews.py` leaves both captures untouched. It rebuilds the remaining item

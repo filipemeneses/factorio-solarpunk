@@ -12,8 +12,8 @@ Everything comes from the last commit (HEAD), never from the working tree: commi
 bump and changelog first. Other work in progress in the checkout stays out of the release, and the
 script lists any uncommitted changes under solarpunk/ that it leaves out.
 
-The portal description is README.md from after its title down to the "---" line, which is why the
-README's image links are absolute.
+The portal description is README.md down to its "---" line (the portal shows the title itself),
+which is why the README's image links are absolute.
 
 Textures are compressed into the zip only; the repo keeps the sprites as factorio-art made them.
 Each PNG ships as the smallest of: the original; re-saved at full compression with invisible

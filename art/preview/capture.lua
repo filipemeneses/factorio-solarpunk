@@ -19,9 +19,14 @@ local function prepare(s)
         if y < 2 then tile = "flower-meadow" end
         if y >= 4 and y <= 5 then tile = "stone-path" end
         if y >= 9 then tile = "cottage-garden" end
-      elseif y == 12 or y == 13 or (y >= 14 and x >= 11 and x < 13) then
-        tile = "stone-path"
-      elseif y == 10 or y == 11 or y == 14 or y == 15 or (y > 14 and (x == 10 or x == 13)) then
+      elseif y == 12 or y == 13 then
+        -- The road the rover drives, with a one-tile pavement for the lamp-posts on its north side.
+        tile = "overgrown-concrete"
+      elseif y == 11 then
+        tile = "overgrown-refined-concrete"
+      elseif y >= 14 and x >= 11 and x < 13 then
+        tile = "gravel-path"
+      elseif y == 10 or y == 14 or y == 15 or (y > 14 and (x == 10 or x == 13)) then
         tile = "flower-carpet"
       elseif y < 7 then
         tile = x >= 23 and "flower-garden" or "flower-meadow"
