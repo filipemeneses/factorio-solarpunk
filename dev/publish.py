@@ -2,6 +2,7 @@
 
     python dev/publish.py              # build dist/<name>_<version>.zip and show what would be sent
     python dev/publish.py --publish    # then publish it (first release) or upload a new release
+    python dev/publish.py --details    # only update the portal page: no zip, no new release
 
 Uploading needs an API key from https://factorio.com/profile in the FACTORIO_API_KEY environment
 variable, with the usages "ModPortal: Publish Mods" (first release), "ModPortal: Upload Mods"
@@ -171,13 +172,36 @@ def upload(url, fields, archive):
         return int(code or 0) if code.isdigit() else 0, {"error": "curl", "message": (result.stderr or body)[:300]}
 
 
+def api_key():
+    key = os.environ.get("FACTORIO_API_KEY")
+    if not key:
+        sys.exit("Set FACTORIO_API_KEY to an API key from https://factorio.com/profile first.")
+    return key
+
+
+def update_details(info, key):
+    details = [("mod", info["name"]), ("title", info["title"]), ("summary", info["description"]),
+               ("description", portal_description()), ("source_url", SOURCE_URL)] + [("tags", t) for t in TAGS]
+    status, reply = request(f"{PORTAL}/api/v2/mods/edit_details", details, key=key)
+    if reply.get("success"):
+        print("details updated: title, summary, description, tags, source")
+        return True
+    print(f"details not updated ({status}): {reply}. The key may lack 'ModPortal: Edit Mods'.")
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--publish", action="store_true", help="upload to the mod portal")
+    parser.add_argument("--details", action="store_true", help="only update the portal page")
     args = parser.parse_args()
 
     info = json.loads(committed(f"{MOD.name}/info.json"))
     name, version = info["name"], info["version"]
+    if args.details:
+        if not update_details(info, api_key()):
+            sys.exit(1)
+        return
     left_out = git("status", "--porcelain", "--untracked-files=all", "--", MOD.name).splitlines()
     if left_out:
         print(f"Left out of the zip, not committed ({len(left_out)}):")
@@ -202,9 +226,7 @@ def main():
         print("Dry run: nothing uploaded. Add --publish to upload.")
         return
 
-    key = os.environ.get("FACTORIO_API_KEY")
-    if not key:
-        sys.exit("Set FACTORIO_API_KEY to an API key from https://factorio.com/profile first.")
+    key = api_key()
 
     if is_new:
         status, reply = request(f"{PORTAL}/api/v2/mods/init_publish", [("mod", name)], key=key)
@@ -221,13 +243,7 @@ def main():
         sys.exit(f"upload failed ({status}): {reply}")
     print(f"uploaded: {PORTAL}/mod/{name}")
 
-    details = [("mod", name), ("title", info["title"]), ("summary", info["description"]),
-               ("description", description), ("source_url", SOURCE_URL)] + [("tags", t) for t in TAGS]
-    status, reply = request(f"{PORTAL}/api/v2/mods/edit_details", details, key=key)
-    if reply.get("success"):
-        print("details updated: title, summary, description, tags, source")
-    else:
-        print(f"details not updated ({status}): {reply}. The key may lack 'ModPortal: Edit Mods'.")
+    update_details(info, key)
 
 
 if __name__ == "__main__":

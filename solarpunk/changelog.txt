@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.11
+Date: 2026-12-21
+  Graphics:
+    - Redrew all 19 item icons to sit beside the game's own: the same angle, light, contrast and worn edges, and shapes that read at inventory size.
+    - Garden tiers are easier to tell apart: daisies, red poppies, purple lupins, roses, then a carpet of blossom.
+    - The solar rover's icon faces the same way as the car and tank, in the same golden orange.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.10
+Date: 2026-12-21
+  Features:
+    - Sunflower tracker: ten glass petals on a bolted cone, which open at first light and fold shut at night. You can walk under them. The glass gathers low sunlight from every side: up to 60 kW like a solar panel, but at full power from first light to last, so it averages about 90% of its peak over a clear day against a solar panel's 70%. Other trackers within 3 tiles shade it: to the east in the morning, to the west in the evening. Packed tight, it is no better than a solar panel. Unlocked with Solar energy; the recipe is a placeholder.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.9
 Date: 2026-12-20
   Features:

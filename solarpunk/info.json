@@ -1,10 +1,10 @@
 {
   "name": "solarpunk",
-  "version": "0.0.9",
+  "version": "0.0.11",
   "title": "Solarpunk (WIP)",
   "author": "Pseudonimo",
   "factorio_version": "2.1",
-  "description": "Work in progress. A hopeful, green layer for Nauvis: seed bombs, five tiers of garden tiles, a gravel path, overgrown concrete, planter boxes, rainwater collectors, a lamp-post pole, a wind pole, two wind turbines, a solar kiln, a solar furnace and a solar rover. Vanilla+, with or without Space Age. Recipes and numbers are placeholders and the art is still being tuned.",
+  "description": "Work in progress. A hopeful, green layer for Nauvis: seed bombs, five tiers of garden tiles, a gravel path, overgrown concrete, planter boxes, rainwater collectors, a lamp-post pole, a wind pole, two wind turbines, a solar kiln, a solar furnace, a solar rover and a sunflower tracker. Vanilla+, with or without Space Age. Recipes and numbers are placeholders and the art is still being tuned.",
   "dependencies": [
     "base >= 2.1.0",
     "? recycler >= 2.1.0",

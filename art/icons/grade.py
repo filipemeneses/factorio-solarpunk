@@ -1,0 +1,60 @@
+"""Size, grade and pack the renders of icon_studio.py into 120 x 64 icons with mipmaps.
+
+    python art/icons/grade.py RENDER_DIR OUT_DIR
+
+Buildings are graded softer than tiles: they carry more detail. Those in SHADOW stand on a soft dark
+shadow, as vanilla's car and small poles do.
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+BLACK, WHITE, GAMMA = .015, .93, .98     # levels; vanilla's icons run from near black to about 200-215
+SHARPEN = {64: 70, 32: 60, 16: 40, 8: 0}
+BUILDINGS = {"planter-box", "rainwater-collector", "lamp-post-pole", "wind-pole", "wind-turbine", "wind-turbine-2",
+             "solar-kiln", "solar-furnace", "sunflower-tracker", "solar-rover"}
+SHADOW = {"lamp-post-pole", "wind-pole", "solar-rover"}
+
+
+def resize(a, w, h):
+    return np.stack([np.asarray(Image.fromarray(a[..., i]).resize((w, h), Image.LANCZOS)) for i in range(4)], -1)
+
+
+def main(src, out):
+    Path(out).mkdir(parents=True, exist_ok=True)
+    for p in sorted(Path(src).glob("*.png")):
+        building = p.stem in BUILDINGS
+        black, white, sharp = (.05, .87, .65) if building else (BLACK, WHITE, 1)
+        a = np.asarray(Image.open(p).convert("RGBA")).astype(np.float32) / 255
+        ys, xs = np.where(a[..., 3] > .5)
+        a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+        a[..., :3] = np.clip((a[..., :3] - black) / (white - black), 0, 1) ** GAMMA
+        a[..., :3] *= a[..., 3:]                     # premultiplied, so edges take no dark fringe
+        k = (61 if building else 60) / max(a.shape[:2])
+        sheet, x = Image.new("RGBA", (120, 64)), 0
+        for s in (64, 32, 16, 8):
+            h, w = (max(1, round(n * k * s / 64)) for n in a.shape[:2])
+            b = np.clip(resize(a, w, h), 0, 1)
+            pad = np.pad(b, ((2, 2), (2, 2), (0, 0)))    # the edge's own colour, carried past the outline
+            soft = sum(pad[y:y + h, c:c + w] for y in range(5) for c in range(5))
+            rgb = np.clip(b[..., :3] + soft[..., :3] / np.maximum(soft[..., 3:], 1e-3) * (1 - b[..., 3:]), 0, 1)
+            im = Image.fromarray((rgb * 255 + .5).astype(np.uint8)).filter(ImageFilter.UnsharpMask(1, round(SHARPEN[s] * sharp), 0))
+            im.putalpha(Image.fromarray((b[..., 3] * 255 + .5).astype(np.uint8)))
+            cell = Image.new("RGBA", (s, s))
+            cell.paste(im, ((s - w) // 2, (s - h) // 2))
+            if p.stem in SHADOW:
+                dark = Image.new("L", (s, s))
+                dark.paste(cell.getchannel("A"), (round(s / 32), round(s / 32)))
+                dark = dark.filter(ImageFilter.GaussianBlur(s / 22)).point(lambda v: v * .6)
+                under = Image.new("RGBA", (s, s))
+                under.putalpha(dark)
+                cell = Image.alpha_composite(under, cell)
+            sheet.paste(cell, (x, 0))
+            x += s
+        sheet.save(Path(out) / p.name)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:3])

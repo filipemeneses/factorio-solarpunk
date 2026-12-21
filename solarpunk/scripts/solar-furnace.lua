@@ -4,22 +4,18 @@
 -- of "Disabled by script".
 
 local built = require("scripts.built")
+local sunlight = require("scripts.sunlight")
 
 local FURNACES = {"solarpunk-solar-kiln", "solarpunk-solar-furnace"}
 local IS_FURNACE = {}
 for _, name in pairs(FURNACES) do IS_FURNACE[name] = true end
 local UPDATE_TICKS = 60
-local DARK = 0.5 -- surface darkness from which the lens gathers too little light
 
 local waiting =
 {
   diode = defines.entity_status_diode.yellow,
   label = {"solarpunk.waiting-for-sunlight"},
 }
-
-local function is_sunny(surface)
-  return surface.always_day or surface.darkness < DARK
-end
 
 local function apply(furnace, sunny)
   furnace.disabled_by_script = not sunny
@@ -33,7 +29,7 @@ local function add(furnace)
   storage.sunny = storage.sunny or {}
   storage.furnaces[index] = storage.furnaces[index] or {}
   storage.furnaces[index][furnace.unit_number] = furnace
-  if storage.sunny[index] == nil then storage.sunny[index] = is_sunny(furnace.surface) end
+  if storage.sunny[index] == nil then storage.sunny[index] = sunlight.is_sunny(furnace.surface) end
   apply(furnace, storage.sunny[index])
 end
 
@@ -64,7 +60,7 @@ lib.on_nth_tick =
         storage.furnaces[index] = nil
         storage.sunny[index] = nil
       else
-        local sunny = is_sunny(surface)
+        local sunny = sunlight.is_sunny(surface)
         if sunny ~= storage.sunny[index] then
           storage.sunny[index] = sunny
           for unit, furnace in pairs(furnaces) do

@@ -14,4 +14,5 @@ handler.add_libraries({
   require("scripts.garden-growth"),
   require("scripts.rainwater-collector"),
   require("scripts.restoration-port"),
+  require("scripts.sunflower-tracker"),
 })
