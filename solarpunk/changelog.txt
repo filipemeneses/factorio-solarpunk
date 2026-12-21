@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.9
-Date: ????
+Date: 2026-12-20
   Features:
     - Gardens grow. Lay garden grass and, where the air is clean, it turns by itself into flower meadow, cottage garden, flower garden and at last flower carpet, in patches that spread. Each tier takes longer than the last: about half an hour to a meadow, about 13 hours to a carpet. Above 60 pollution in the chunk, where trees start to lose leaves, a garden waits. It never shrinks back.
     - New map setting, Garden growth speed: 1 is normal, and 0 keeps every garden as it is.
