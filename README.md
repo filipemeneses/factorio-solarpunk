@@ -86,9 +86,11 @@ Run a water pipe to a row of planter boxes and connect them to the electric grid
 
 ### Rainwater collector
 
-One collector supplies **five planter boxes** day and night. Connect any side directly to a planter or pipe. Only the planters need power.
+A small supply of water far from any lake, day and night, without power. Connect a pipe to any side.
+The gauge on the front fills to the water level, like a storage tank's. One collector makes enough
+water for an assembling machine 2 to make concrete.
 
-![One copper rainwater collector supplies five planter boxes as their sprinklers water the flowers](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/rainwater-collector.gif)
+![A copper rainwater collector fills a storage tank through a pipe, and the tank feeds an assembling machine making concrete. The gauges on the collector and the tank show the same water level.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/rainwater-collector.gif)
 
 | Per collector | Output and requirements |
 |---|---|
@@ -352,11 +354,13 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode dump-data
 Run `python art\preview\capture.py` on Windows with the Factorio 2.1 graphical client and
 ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path in
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
-the working factory and a six-second day on the lamp-post path, then closes its client.
+the working factory, a six-second day on the lamp-post path and a rainwater collector filling
+a storage tank, then closes its client. Add GIF names to rebuild only those, for example
+`python art\preview\capture.py rainwater-collector.gif`.
 The four chapter GIFs use crops of the factory frames at 15 fps.
 The original PNG frames stay in the profile's `script-output` folder.
 
-`art/preview/make_previews.py` leaves both captures untouched. It rebuilds the remaining item
+`art/preview/make_previews.py` leaves these captures untouched. It rebuilds the remaining item
 previews and `solarpunk/thumbnail.png` using the mod's sprites and the game's stone path and
 concrete. It
 needs Python with Pillow and numpy, ffmpeg, and optionally ImageMagick to shrink the GIFs. Set

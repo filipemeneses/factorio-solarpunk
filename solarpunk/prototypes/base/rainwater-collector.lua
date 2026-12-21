@@ -56,12 +56,26 @@ data:extend({
         },
       },
     },
+    icon_draw_specification = {shift = {0, -0.8}}, -- on the funnel: Alt mode leaves the gauge in view
+    -- The gauge follows the vanilla storage tank's: its empty glass is the tank's window_background.
+    integration_patch =
+    {
+      filename = "__base__/graphics/entity/storage-tank/window-background.png",
+      priority = "extra-high",
+      width = 34,
+      height = 48,
+      scale = 0.5,
+      shift = {0, 0.25},
+    },
+    integration_patch_render_layer = "lower-object-above-shadow",
     graphics_set =
     {
       animation = {layers =
       {
-        {filename = path .. "shadow.png", width = 256, height = 256, scale = 0.5, draw_as_shadow = true},
-        {filename = path .. "collector.png", width = 144, height = 192, scale = 0.5, shift = {0, -0.375}},
+        {filename = path .. "shadow.png", width = 232, height = 104, scale = 0.5, shift = {0.71875, 0.265625}, draw_as_shadow = true},
+        -- The gauge's window is see-through: the empty glass (integration_patch) and the water
+        -- (scripts/rainwater-collector.lua) are drawn behind it.
+        {filename = path .. "collector.png", width = 142, height = 176, scale = 0.5, shift = {0, -0.3125}},
       }},
     },
   },
@@ -88,6 +102,30 @@ data:extend({
       {type = "item", name = "stone-brick", amount = 4},
     },
     results = {{type = "item", name = name, amount = 1}},
+  },
+})
+-- The water in the gauge, drawn to the real level by scripts/rainwater-collector.lua: the storage
+-- tank's fluid_background, and light streaks that rise while water flows.
+data:extend({
+  {
+    type = "sprite",
+    name = "solarpunk-rainwater-gauge-water",
+    filename = "__base__/graphics/entity/storage-tank/fluid-background.png",
+    priority = "extra-high",
+    width = 32,
+    height = 15,
+  },
+  {
+    type = "animation",
+    name = "solarpunk-rainwater-gauge-flow",
+    filename = path .. "flow.png",
+    priority = "extra-high",
+    width = 20,
+    height = 32,
+    frame_count = 32,
+    line_length = 8,
+    scale = 0.5,
+    animation_speed = 32 / 120, -- the streaks rise the window in 2 s, about the pace of the storage tank's
   },
 })
 unlock("automation-2", name)

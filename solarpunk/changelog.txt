@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.9
+Date: ????
+  Changes:
+    - Rainwater collector: its gauge is now a window like the storage tank's and fills to the real water level. The building is redrawn around it. Collectors already built get the new gauge.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.8
 Date: 2026-12-20
   Features:
