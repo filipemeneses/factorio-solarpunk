@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.12
+Date: 2026-12-21
+  Features:
+    - Restoration port: give it water and power, and its drones turn the desert back into grassland. They water and plant 110x110 tiles, the area a roboport builds in: sand turns to soil, and soil to grass with a few trees. A full desert takes about 50 minutes and up to 8.3 water/s, which one rainwater collector can supply. When the land is restored the port rests, and the green stays when you move it on. Water, floors, gardens, ore, cliffs and buildings are left alone.
+    - The drones belong to the port and never join a robot network. They come up out of its hatch, spray their spot, then refill and recharge at the port.
+    - New technology, Land restoration, after Robotics. In Space Age the port works on Nauvis. The recipe is a placeholder.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.11
 Date: 2026-12-21
   Graphics:
