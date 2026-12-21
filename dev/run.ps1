@@ -40,6 +40,9 @@ param(
 
   [string]$Test = 'sunflower-tracker',
 
+  # Added to the profile folder's name, so runs of the same setup can go side by side.
+  [string]$ProfileSuffix = '',
+
   [string]$Factorio = $(if ($env:FACTORIO_EXE) { $env:FACTORIO_EXE } else { 'D:\SteamLibrary\steamapps\common\Factorio\bin\x64\factorio.exe' })
 )
 
@@ -52,6 +55,7 @@ if (-not (Test-Path $Factorio)) {
 $repo = Split-Path -Parent $PSScriptRoot
 $modName = (Get-Content (Join-Path $repo 'solarpunk\info.json') -Raw | ConvertFrom-Json).name
 $profileName = if ($Mode -eq 'seed-bomb') { "seed-bomb-$Setup" } else { $Setup }
+if ($ProfileSuffix) { $profileName += "-$ProfileSuffix" }
 $profileDir = Join-Path $PSScriptRoot "profiles\$profileName"
 $modsDir = Join-Path $profileDir 'mods'
 $utf8 = New-Object System.Text.UTF8Encoding($false)

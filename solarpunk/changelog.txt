@@ -1,5 +1,5 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.0.16
+Version: 0.0.17
 Date: ????
   Features:
     - Biogas digester: an old brick pit under a floating steel drum. It turns wood (20 biogas each) and raw fish (50) into gas at 3 biogas/s, on 30 kW and with no pollution, and takes both from one mixed belt. With Space Age it digests spoilage too (5). The drum rises as the pipes and tanks joined to it fill.
@@ -12,6 +12,14 @@ Date: ????
     - The Solar locomotive technology has a brighter picture, in line with the other train technologies.
   Locale:
     - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.16
+Date: 2026-12-21
+  Bugfixes:
+    - The solar locomotive tilts with the track on rail ramps, and its wheels stay under it. The body used to stay level and come away from them. It also makes the elevated track's sounds, as other trains do.
+    - A destroyed charging post leaves its own wreck, not a medium electric pole's.
+  Locale:
+    - The name of the charging post's wreck comes in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.15
 Date: 2026-12-21

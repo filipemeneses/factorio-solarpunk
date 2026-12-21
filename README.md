@@ -572,6 +572,14 @@ Test the three levels of electric traction, on the move, plugged in and flat:
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test electric-traction
 ```
 
+Test the solar locomotive on a rail ramp, and that its ramp pictures are complete:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup space-age -Mode test -Test rail-ramp
+```
+
+`-ProfileSuffix <word>` gives a run its own profile folder, so several can go side by side.
+
 Test the scripts that work in batches: wind machines, rainwater gauges and floor decals:
 
 ```powershell
