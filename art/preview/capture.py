@@ -76,7 +76,7 @@ enable-blueprint-storage-cloud-sync=false
             client.wait()
 
 
-def encode(prefix, filename, count, fps, size, crop=None, width=None):
+def encode(prefix, filename, count, fps, size, crop=None, width=None, keep=None):
     count = count or len(list(frames.glob(f"{prefix}???.png")))
     for i in range(count):
         path = frames / f"{prefix}{i:03}.png"
@@ -91,6 +91,9 @@ def encode(prefix, filename, count, fps, size, crop=None, width=None):
     if width:  # the light changes every pixel of these frames: smaller and coarser, for a smaller file
         filters = (f"scale={width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];"
                    "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle")
+    if keep:  # small colours the grass would crowd out: count this area as much as the whole frame
+        filters = (f"scale={width}:-1:flags=lanczos,split=3[a][b][c];[c]crop={keep},scale={width}:338:flags=neighbor[k];"
+                   "[a][k]vstack,palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle")
     if crop:
         filters = f"crop={crop},fps=15," + filters
     subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-y", "-framerate", str(fps),
@@ -107,14 +110,14 @@ details = {
 }
 # The mod portal's text column. It left-aligns images and ignores HTML, so margins centre the GIF.
 PAGE_WIDTH = 1094
-# Frame prefix, frame count (None: all there are), frames per second, frame size, optional crop and optional GIF width.
+# Frame prefix, frame count (None: all there are), frames per second, frame size, optional crop, GIF width and area whose colours to keep.
 gifs = {
     "factory.gif": ("factory", 96, 30, (960, 540)),
     "lamp-post-pole.gif": ("lamp", 36, 6, (768, 384)),
     "rainwater-collector.gif": ("collector", 60, 30, (1008, 384)),
     "sunflower-tracker.gif": ("tracker", 128, 12, (704, 352), None, 560),
     "restoration-port.gif": ("port", 240, 15, (704, 352), None, 640),
-    "solar-locomotive.gif": ("train", None, 15, (1040, 440), None, 800),
+    "solar-locomotive.gif": ("train", None, 15, (1040, 440), None, 800, "60:125:310:40"),
     **{name: ("factory", 96, 30, (960, 540), crop) for name, crop in details.items()},
 }
 
