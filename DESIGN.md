@@ -96,7 +96,8 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 | Birdsong and ambience | 💡 | Gardens sound alive | `TilePrototype.ambient_sounds` |
 | Blooming | 🚧 | Gardens grow from seedling to full bloom over time | In the mod: see Garden tiles |
 | Trees you plant never wither (setting) | 💡 | They stay green even in pollution | Same idea as the No Dead Trees mod |
-| Warm light at night | 🚧 | Lanterns in warm colours, fireflies over gardens. The lamp-post pole is the first lantern | `LampPrototype.light`, particles or decoratives |
+| Warm light at night | 🚧 | Lanterns in warm colours, fireflies over gardens. The lamp-post pole is the first lantern | `LampPrototype.light`. Fireflies: see Ambient life |
+| Ambient life (setting) | 🚧 | Butterflies and bees over flower carpet in clean air by day, fireflies over gardens and round lamp-posts and planter boxes at night, songbirds on wind poles that scatter from trains and cars and return. No effect on the game | `scripts/ambient-life.lua`, all drawn with `rendering`: no entities. Insect flight is baked into 240-frame sheets, so the script only places and fades clips. Each view tries 8 random spots every 30 ticks, so cost doesn't grow with the base. Birds sit by the pole's picture, which the script works out from the wires. Nauvis's air pressure (1000) only. Tests: `ambient-life`, `ambient-birds` |
 | Garden journal | 💡 | Celebrates trees planted, flowers grown and renewable MW. Never shows harm done | Small GUI and counters in `storage` |
 | Hopeful writing | 💡 | Tech text and Tips & Tricks entries with demo scenes | `TipsAndTricksItem.simulation` |
 | Achievements about making things | 💡 | Plant 1,000 trees, reach 100 MW of wind and solar, and similar | Built-in achievement types, or `LuaPlayer.unlock_achievement` |

@@ -18,4 +18,5 @@ handler.add_libraries({
   require("scripts.sunflower-tracker"),
   require("scripts.biogas-digester"),
   require("scripts.fertilizer"),
+  require("scripts.ambient-life"),
 })

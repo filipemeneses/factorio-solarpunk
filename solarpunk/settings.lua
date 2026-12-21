@@ -13,4 +13,10 @@ data:extend({
     setting_type = "runtime-global",
     default_value = false,
   },
+  {
+    type = "bool-setting",
+    name = "solarpunk-ambient-life",
+    setting_type = "runtime-global",
+    default_value = true,
+  },
 })

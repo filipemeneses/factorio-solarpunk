@@ -380,6 +380,29 @@ where trees start to lose their leaves. Footprint: 2×2.
 
 **Unlock** · Automation 2. In Space Age, planter boxes cannot be built on space platforms or Aquilo.
 
+### Ambient life
+
+A garden draws visitors, and so do your wind poles. They are only there to look at: they cost no
+power, touch no pollution, and can't be selected, shot or blueprinted.
+
+**Butterflies and bees** drift over flower carpet, the last tier of the garden, by day. They stay away where
+the air is too dirty for gardens to grow, above 60 pollution.
+
+![An orange, a blue and a white butterfly and two bees wander over a flower carpet](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/butterflies.gif)
+
+**Fireflies** blink over every garden tile at night, and round lamp-post poles and planter boxes.
+
+![Fireflies glow and fade over a garden at night, by a planter box and a lit lamp-post](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/fireflies.gif)
+
+**Songbirds** perch on wind poles in small flocks. A passing train, car or solar rover puts them to flight, and they
+return about a minute later. They leave at dusk and are back in the morning.
+
+![Four songbirds on a wind pole scatter as a solar rover drives past, then fly back and perch again](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/songbirds.gif)
+
+- **Where** · Nauvis. Space platforms and the other planets of Space Age stay as they are.
+- **Large bases** · Creatures appear only near players, in limited numbers.
+- **Switch them off** with *Ambient life* (Mod settings, Map).
+
 ## Terraform
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-rainwater-collector.png) Rainwater collector
@@ -520,12 +543,12 @@ solarpunk/                   the mod itself (this folder is what ships)
   thumbnail.png              the mod portal and in-game mod list picture
   data.lua                   base prototypes, then compat behind mods[] checks
   control.lua                runtime, using the engine's event_handler libraries
-  settings.lua               map settings (garden growth speed)
+  settings.lua               map settings (garden growth speed, restored land, ambient life)
   migrations/                keeps entities of older saves whose prototypes changed
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, solar locomotive charging)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, solar locomotive charging, ambient life)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
@@ -618,6 +641,13 @@ Test the three levels of electric traction, on the move, plugged in and flat:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test electric-traction
+```
+
+Test the butterflies, bees and fireflies, or the songbirds (`-Test ambient-birds`). With `-Setup space-age` the
+first also checks that a space platform gets none:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test ambient-life -Ticks 60000
 ```
 
 Test the scripts that work in batches: wind machines, rainwater gauges and floor decals:

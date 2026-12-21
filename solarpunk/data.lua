@@ -17,6 +17,7 @@ require("prototypes.base.charging-post")
 require("prototypes.base.restoration-port")
 require("prototypes.base.sunflower-tracker")
 require("prototypes.base.biogas")
+require("prototypes.base.ambient-life")
 
 if mods["recycler"] then
   require("prototypes.compat.recycler")

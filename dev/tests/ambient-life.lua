@@ -1,0 +1,284 @@
+-- Ambient life: butterflies and bees by day over gardens in full bloom and clean air, fireflies at night
+-- over gardens and by lanterns, songbirds on wind poles that fly from a passing rover and come back.
+-- Headless runs have no players, so the mod's "watch" stands in for one.
+
+return function(say, expect, lab_surface)
+  local A = {}
+  local POLE = "solarpunk-wind-pole"
+
+  local function watch(position) remote.call("solarpunk-ambient-life", "watch", position and A.surface.name, position) end
+
+  -- What is drawn now, by the start of its name.
+  local function drawn(prefix)
+    local found = {}
+    for _, object in pairs(rendering.get_all_objects("solarpunk")) do
+      if object.type == "animation" and object.animation:find("solarpunk-" .. prefix, 1, true) == 1 then found[#found + 1] = object end
+    end
+    return found
+  end
+  local function insects() return #drawn("butterfly") + #drawn("bee") end
+  local function perched() return #drawn("bird-perched") end
+  local function flying() return #drawn("bird-flying") / 2 end -- each with its shadow
+
+  local function lay(name, x0, y0, x1, y1)
+    local tiles = {}
+    for x = x0, x1 - 1 do for y = y0, y1 - 1 do tiles[#tiles + 1] = {name = name, position = {x, y}} end end
+    A.surface.set_tiles(tiles, true, false, true, true)
+  end
+  local function build(name, x, y)
+    return assert(A.surface.create_entity{name = name, position = {x, y}, force = "player", raise_built = true}, name)
+  end
+  local function on(names, object)
+    local p = object.target.position
+    return names[A.surface.get_tile(p.x, p.y).name] or false
+  end
+  -- Looks at check() every `every` ticks until it is true, for `most` ticks.
+  local function wait_for(label, most, every, check)
+    local since
+    return function()
+      since = since or game.tick
+      if check() then since = nil return 1 end
+      if game.tick - since >= most then expect(false, label) since = nil return 1 end
+      return every, true
+    end
+  end
+
+  local garden = {
+    function()
+      A.surface = lab_surface("ambient")
+      lay("solarpunk-flower-carpet", -40, -24, 0, 24)
+      lay("solarpunk-garden-grass", 0, -24, 12, 24)
+      A.lamp = build("solarpunk-lamp-post-pole", 24.5, 0.5)
+      A.entities = A.surface.count_entities_filtered{}
+      watch{0, 0}
+      return 1500
+    end,
+    function()
+      local n = insects()
+      expect(n >= 5 and n <= 12, "a few butterflies and bees by day", n)
+      expect(#drawn("fireflies") == 0, "no fireflies by day")
+      for _, kind in pairs({"butterfly", "bee"}) do
+        for _, object in pairs(drawn(kind)) do
+          expect(on({["solarpunk-flower-carpet"] = true}, object), kind, "only over full bloom")
+          expect(object.time_to_live > 0, kind, "leaves again")
+        end
+      end
+      expect(A.surface.count_entities_filtered{} == A.entities, "no entities made")
+      say("by day", #drawn("butterfly"), "butterflies", #drawn("bee"), "bees")
+      for x = -3, 1 do for y = -2, 2 do A.surface.pollute({x * 32, y * 32}, 100000) end end
+      return 2000 -- the last ones may stay 1920 ticks
+    end,
+    function()
+      expect(A.surface.get_pollution{-20, 0} > 60, "dirty air")
+      expect(insects() == 0, "none in dirty air", insects())
+      A.surface.clear_pollution()
+      A.surface.daytime = 0.5
+      return 3000
+    end,
+    function()
+      local fireflies, by_lamp = drawn("fireflies"), 0
+      expect(insects() == 0, "no butterflies at night")
+      expect(#fireflies >= 15 and #fireflies <= 44, "fireflies at night", #fireflies)
+      for _, object in pairs(fireflies) do
+        local p = object.target.position
+        if A.surface.get_tile(p.x, p.y).name:find("^lab") then -- the garden grows meanwhile, so any other tile is one
+          expect((p.x - 24.5) ^ 2 + (p.y - 0.5) ^ 2 < 4 ^ 2, "fireflies off the garden keep to the lamp-post", p.x, p.y)
+          by_lamp = by_lamp + 1
+        end
+      end
+      say("at night", #fireflies, "fireflies", by_lamp, "by the lamp-post")
+      lay("lab-dark-1", -40, -24, 12, 24)
+      return 3200
+    end,
+    wait_for("fireflies by a lamp-post alone", 3000, 60, function()
+      local n = #drawn("fireflies")
+      return n > 0 and n < 8
+    end),
+    function()
+      A.lamp.destroy()
+      build("solarpunk-planter-box", 24, 0)
+      return 3200
+    end,
+    wait_for("fireflies by a planter box", 3000, 60, function() return #drawn("fireflies") > 0 end),
+    function()
+      -- Another planet's air: nothing, garden or not.
+      lay("solarpunk-flower-carpet", -40, -24, 12, 24)
+      A.surface.set_property("pressure", 4000)
+      return 3200
+    end,
+    function()
+      expect(#drawn("fireflies") == 0, "no fireflies in another planet's air")
+      A.surface.daytime = 0
+      return 1000
+    end,
+    function()
+      expect(insects() == 0, "no butterflies in another planet's air")
+      A.surface.set_property("pressure", 1000)
+      return 1000
+    end,
+    function()
+      expect(insects() > 0, "back in Nauvis's air")
+      remote.call("solarpunk-ambient-life", "switch", false)
+      expect(insects() == 0, "gone at once when switched off")
+      return 600
+    end,
+    function()
+      expect(insects() == 0, "none while switched off")
+      remote.call("solarpunk-ambient-life", "switch", true)
+      return 1000
+    end,
+    function()
+      expect(insects() > 0, "back when switched on")
+      rendering.clear("solarpunk") -- another mod or a command may do this
+      return 2500
+    end,
+    function()
+      expect(insects() > 0, "new ones after a clear")
+      watch(nil)
+      return 2000
+    end,
+    function()
+      expect(insects() == 0, "nothing where nobody looks", insects())
+      if not script.active_mods["space-age"] then return 1 end
+      local platform = game.forces.player.create_space_platform{
+        name = "test", planet = "nauvis", starter_pack = "space-platform-starter-pack",
+      }
+      platform.apply_starter_pack()
+      A.surface = platform.surface
+      A.surface.set_property("pressure", 1000) -- the platform itself must be what keeps life away
+      lay("solarpunk-flower-carpet", -20, -20, 20, 20)
+      expect(A.surface.count_tiles_filtered{name = "solarpunk-flower-carpet"} > 1000, "a garden in space")
+      watch{0, 0}
+      return 1000
+    end,
+    function()
+      expect(insects() + #drawn("fireflies") == 0, "nothing on a space platform")
+      return 1
+    end,
+  }
+
+  local birds = {
+    function()
+      A.surface = lab_surface("ambient-birds")
+      A.poles = {}
+      for i = 0, 11 do A.poles[i + 1] = build(POLE, -44 + i * 8, i % 2 * 24 - 12) end
+      A.entities = A.surface.count_entities_filtered{}
+      watch{0, 0}
+      return 600 -- those in view fly in, those out of it are there already
+    end,
+    function()
+      A.before = perched()
+      expect(A.before >= 2 and A.before <= 24, "birds sit on poles", A.before)
+      expect(A.surface.count_entities_filtered{} == A.entities, "no entities made")
+      local inventory = game.create_inventory(1)
+      inventory.insert{name = "blueprint"}
+      inventory[1].create_blueprint{surface = A.surface, force = "player", area = {{-60, -40}, {60, 40}}}
+      for _, entity in pairs(inventory[1].get_blueprint_entities()) do
+        expect(entity.name == POLE, "only poles in the blueprint", entity.name)
+      end
+      inventory.destroy()
+      -- A rover beside a pole with birds: at rest it scares nobody. (When it moves, it creeps: only one flock is near.)
+      local bird = drawn("bird-perched")[1].target.position
+      A.pole = A.surface.find_entities_filtered{name = POLE, position = bird, radius = 5}[1]
+      A.rover = build("solarpunk-solar-rover", A.pole.position.x + 3, A.pole.position.y)
+      A.rover.orientation = 0
+      return 200
+    end,
+    function()
+      expect(perched() == A.before and flying() == 0, "a parked rover scares nobody", perched(), flying())
+      A.rover.speed = 0.03
+      return 25
+    end,
+    function()
+      A.away = flying()
+      expect(A.away >= 2 and A.away <= 4, "a passing rover puts a flock to flight", A.away)
+      expect(perched() == A.before - A.away, "only that flock", perched())
+      return 170
+    end,
+    function()
+      expect(flying() == 0, "out of sight", flying())
+      A.rover.destroy()
+      return 1900
+    end,
+    function()
+      expect(perched() == A.before - A.away, "not back yet", perched())
+      return 1
+    end,
+    wait_for("they fly in again", 4000, 10, function() return flying() > 0 end),
+    function() return 260 end,
+    function()
+      A.after = perched()
+      expect(A.after > A.before - A.away and flying() == 0, "and sit again", A.after, flying())
+      say("perched", A.before, "scared", A.away, "back to", A.after)
+      return 1
+    end,
+    -- A flock that is scared on its way in turns back, and nothing stays behind.
+    function()
+      A.rover = build("solarpunk-solar-rover", A.pole.position.x + 3, A.pole.position.y)
+      A.rover.orientation = 0
+      A.rover.speed = 0.03
+      return 200
+    end,
+    function() A.rover.destroy() return 1 end,
+    wait_for("another return", 6000, 10, function() return flying() > 0 end),
+    function() return 80 end,
+    function()
+      A.sitting = perched()
+      A.rover = build("solarpunk-solar-rover", A.pole.position.x + 3, A.pole.position.y)
+      A.rover.orientation = 0
+      A.rover.speed = 0.03
+      return 170
+    end,
+    function()
+      expect(flying() == 0 and perched() == A.sitting, "turned back", flying(), perched())
+      A.rover.destroy()
+      -- Birds leave a pole that goes.
+      local bird = drawn("bird-perched")[1].target.position
+      A.sitting = perched()
+      A.surface.find_entities_filtered{name = POLE, position = bird, radius = 5}[1].destroy()
+      return 25
+    end,
+    function()
+      expect(flying() >= 2 and perched() == A.sitting - flying(), "a lost pole's birds fly off", flying(), perched())
+      A.surface.daytime = 0.5
+      return 200
+    end,
+    function()
+      expect(perched() + flying() == 0, "gone at night", perched(), flying())
+      return 6000
+    end,
+    function()
+      expect(perched() + flying() == 0, "all night", perched(), flying())
+      A.surface.daytime = 0
+      return 400
+    end,
+    function()
+      expect(perched() > 0, "back in the morning", perched())
+      -- A train standing beside their pole, then rolling by.
+      local bird = drawn("bird-perched")[1].target.position
+      local pole = A.surface.find_entities_filtered{name = POLE, position = bird, radius = 5}[1].position
+      local x = math.floor((pole.x + 3) / 2) * 2 + 1
+      local y = math.floor(pole.y / 2) * 2 + 1
+      for i = -8, 8 do build("straight-rail", x, y + i * 2) end
+      A.train = build("locomotive", x, y)
+      return 100
+    end,
+    function()
+      A.sitting = perched()
+      expect(A.train and A.sitting > 0 and flying() == 0, "a standing train scares nobody", A.sitting, flying())
+      A.train.train.speed = 0.05
+      return 25
+    end,
+    function()
+      expect(flying() >= 2 and perched() == A.sitting - flying(), "a passing train puts a flock to flight", flying(), perched())
+      watch(nil)
+      return 8000
+    end,
+    function()
+      expect(#drawn("bird") == 0, "nothing where nobody looks", #drawn("bird"))
+      return 1
+    end,
+  }
+
+  return {["ambient-life"] = garden, ["ambient-birds"] = birds}
+end

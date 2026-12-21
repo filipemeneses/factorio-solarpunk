@@ -651,6 +651,125 @@ def wind_pole_scene():
     write_gif(frames, HERE / "wind-pole.gif", 25)
 
 
+AMBIENT = GFX / "ambient"
+
+
+def ambient_sheet(name):
+    """A sheet of the ambient life, with the frame size and shift its sheets.lua gives."""
+    text = (AMBIENT / "sheets.lua").read_text(encoding="utf-8")
+    line = re.search(rf'^  \["{name}"\] = (.+)$', text, re.M)[1]
+    w, h, length = (int(re.search(rf"\b{key} = (\d+)", line)[1]) for key in ("width", "height", "line_length"))
+    return Sheet([AMBIENT / f"{name}.png"], w, h, tuple(map(float, re.search(r"shift = {([-\d.]+), ([-\d.]+)}", line).groups())), length)
+
+
+def butterflies_scene():
+    """Three butterflies and two bees over a flower carpet, each on the path baked into its sheet."""
+    W, H, PPT, N = 8, 5, 64, 240
+    canvas = Canvas(W, H, PPT)
+    floor = ground(canvas, [("flower-carpet", cells(canvas, True))], seed=5)
+    flock = [(ambient_sheet(name), ambient_sheet(name + "-shadow"), pos, start) for name, pos, start in (
+        ("butterfly-orange", (2.6, 2.2), 0), ("butterfly-blue", (4.6, 4.1), 90), ("butterfly-white", (7.0, 2.4), 170),
+        ("bee", (4.3, 1.5), 30), ("bee", (1.5, 4.0), 150))]
+    frames = []
+    for i in range(0, N, 2):  # the game shows 30 pictures a second; every other one keeps the file small
+        canvas.rgb, canvas.shadow[:] = floor.copy(), 0
+        for _, shadow, pos, start in flock:
+            canvas.sprite(shadow, (i + start) % N, pos, "shadow")
+        canvas.apply_shadows()
+        for body, _, pos, start in flock:
+            canvas.sprite(body, (i + start) % N, pos)
+        frames.append(canvas.finish())
+    write_gif(frames, HERE / "butterflies.gif", 15)
+
+
+def fireflies_scene():
+    """A garden at night: fireflies over the flowers, by a lamp-post and a planter box."""
+    W, H, PPT, N = 10, 6, 64, 192
+    canvas = Canvas(W, H, PPT)
+    plan = [("garden-grass", cells(canvas, True)), ("flower-garden", cells(canvas))]
+    plan[1][1][:, :5] = True
+    canvas.rgb = ground(canvas, plan, seed=14)
+    folder, post, box = ENTITY / "solarpunk-planter-box", (7.5, 4.6), (3.2, 4.2)
+    lamp = {k: sheet("lamp-post-pole", k) for k in ("base", "shadow")}
+    canvas.sprite(lamp["shadow"], 0, post, "shadow")
+    canvas.sprite(Sheet([folder / "shadow-green.png"], 256, 256), 0, box, "shadow")
+    canvas.apply_shadows()
+    canvas.sprite(Sheet([folder / "planter-green.png"], 144, 144), 0, box)
+    canvas.sprite(lamp["base"], 0, post)
+    # Night, and the lamp-post's warm pool of light.
+    yy, xx = np.mgrid[0:canvas.H, 0:canvas.W] / PPT
+    pool = np.exp(-((xx - post[0]) ** 2 + (yy - post[1] + .6) ** 2) / (2 * 1.9 ** 2))[..., None]
+    night = canvas.rgb * (np.array([.22, .26, .38]) + pool * np.array([.58, .46, .24]))
+    swarms = [(ambient_sheet(f"fireflies-{k}"), pos, start) for k, pos, start in (
+        (1, (1.9, 2.0), 0), (2, (4.9, 1.7), 60), (1, (4.3, 4.9), 110), (2, (7.9, 4.4), 150), (1, (8.4, 1.9), 40))]
+    frames = []
+    for i in range(0, N, 2):
+        canvas.rgb = night.astype(np.float32).copy()
+        for swarm, pos, start in swarms:
+            canvas.sprite(swarm, (i + start) % N, pos, "add", gain=1.3)
+        frames.append(canvas.finish())
+    write_gif(frames, HERE / "fireflies.gif", 7.5)
+
+
+def songbirds_scene():
+    """Songbirds on a wind pole fly off as a rover passes, and come back. Their flight is the mod's, in
+    scripts/ambient-life.lua."""
+    W, H, PPT, FPS = 10, 7.5, 64, 15
+    canvas = Canvas(W, H, PPT)
+    path = cells(canvas)
+    path[5:, :] = True
+    floor = ground(canvas, [("garden-grass", cells(canvas, True)), ("gravel-path", path)], seed=8)
+    pole = (4.6, 5.1)
+    points = {"wire": (46.7 / 64, -211.8 / 64), "shadow": (319.9 / 64, 8.6 / 64)}  # direction 2
+    wire, wire_shadow = wires(canvas, [((-25, 5.1), pole), (pole, (35, 5.1))], points)
+    perched, flying, shade = (ambient_sheet(n) for n in ("bird-perched", "bird-flying", "bird-flying-shadow"))
+    # Spot on the pole (tiles from its position), way it faces, and angle, reach and bend of its flight.
+    birds = [((33 / 64, -186 / 64), 0, -2.5, 12, 1.5), ((-14 / 64, -160 / 64), 1, -2.9, 13, -1.5),
+             ((15 / 64, -160 / 64), 2, -1.9, 12, 2.0), ((19 / 64, -186 / 64), 1, -2.2, 13, -1.0)]
+    idle = [0] * 9 + [1] * 5 + [0] * 7 + [2] * 5 + [0] * 4 + [6] + [0] * 6 + [4] * 2 + [5] + [4] + [5] + [4] * 2 + [0] * 5
+    leave, back, flight, total = 38, 104, 40, 165
+
+    def place(bird, u):
+        (x, y), _, angle, far, bend = bird
+        dx, dy = math.cos(angle), math.sin(angle)
+        go, side, climb = far * u * (.35 + .65 * u), bend * math.sin(math.pi * u), 3.5 * (1 - (1 - u) ** 2)
+        return pole[0] + x + dx * go - dy * side, pole[1] + y + dy * go + dx * side, climb
+
+    frames = []
+    for i in range(total):
+        canvas.rgb, canvas.shadow = floor.copy(), wire_shadow.copy()
+        wind_pole(canvas, pole, i * 2, 2, "shadow")
+        car = (-3 + (i - 14) * .3, 6.6)
+        rover(canvas, car, 16, "shadow")
+        sitting, wing = [], []
+        for k, bird in enumerate(birds):
+            out, home = (i - leave - k) / flight, (i - back - 6 * k) / flight
+            u = out if out < 1 else 1 - home
+            if out <= 0 or home >= 1:
+                sitting.append((k, bird))
+            elif u < 1:
+                x, y, climb = place(bird, u)
+                ax, ay, ac = place(bird, u + (.02 if out < 1 else -.02))
+                heading = round(math.atan2(ax - x, (y + climb) - (ay + ac)) / (2 * math.pi) * 16) % 16
+                flap = (i * 2 + k * 5) % 32
+                frame = heading * 9 + (flap % 8 if flap < 24 else 8)
+                wing.append((frame, (x, y)))
+                height = 3 + climb
+                if climb > .8:
+                    canvas.sprite(shade, frame, (x + 1.114 * height, y + height - .1 * height), "shadow")
+        canvas.apply_shadows()
+        wind_pole(canvas, pole, i * 2, 2)
+        wind_pole(canvas, pole, i * 2, layer="rotor")
+        for k, ((x, y), facing, *_) in sitting:
+            canvas.sprite(perched, facing * 8 + idle[(i // 2 + 13 * k) % len(idle)], (pole[0] + x, pole[1] + y))
+        paint_wires(canvas, wire)
+        rover(canvas, car, 16, tint=ROVER_COLOURS[0])
+        for frame, pos in wing:
+            canvas.sprite(flying, frame, pos)
+        frames.append(canvas.finish())
+    write_gif(frames, HERE / "songbirds.gif", FPS)
+
+
 def furnace_scene():
     W, H, PPT, N = 5, 5.5, 64, 64
     canvas = Canvas(W, H, PPT)
@@ -783,6 +902,9 @@ SCENES = {
     "garden-paths": garden_paths,
     "overgrown-concrete": overgrown_concrete,
     "wind-pole": wind_pole_scene,
+    "butterflies": butterflies_scene,
+    "fireflies": fireflies_scene,
+    "songbirds": songbirds_scene,
     "solar-furnace": furnace_scene,
     "solar-kiln": kiln_scene,
     "rover": rover_scene,
