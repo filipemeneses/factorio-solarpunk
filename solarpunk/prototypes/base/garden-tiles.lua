@@ -20,9 +20,41 @@ local function variants(sheet, p2, p4)
   }
 end
 
+-- Birdsong, set up as vanilla sets up the daytime critters in its trees: heard zoomed in, silent
+-- after dark (darkness_threshold). Each tier brings one bird of its own, and a richer tier's bird
+-- sings a little more often, so a garden gains voices as it grows. pause is the mean gap in seconds.
+-- At least 25 tiles (5x5) of the tier must be near for its bird to sing.
+-- Calls from art/sound/make_birdsong.py.
+local function birdsong(bird, pause)
+  local calls = {}
+  for i = 1, 3 do
+    calls[i] = {
+      filename = "__solarpunk__/sound/garden-bird-" .. bird .. "-" .. i .. ".ogg",
+      min_volume = 0.18,
+      max_volume = 0.32, -- vanilla's critters, levelled the same, play at 0.35
+      min_speed = 0.95,
+      max_speed = 1.04,
+    }
+  end
+  return {
+    sound = {
+      variations = calls,
+      advanced_volume_control = {
+        fades = {fade_in = {curve_type = "S-curve", from = {0.5, 0}, to = {1.5, 100}}},
+        darkness_threshold = -0.3,
+      },
+    },
+    radius = 10,
+    min_entity_count = 25,
+    max_entity_count = 30,
+    entity_to_sound_ratio = 0.05,
+    average_pause_seconds = pause,
+  }
+end
+
 -- Defines the tile, its item and, if it can be crafted, its recipe.
 -- def: name, art (file stem under graphics/), peer (vanilla tile), layer, map_color, order,
--- probability = {p2, p4} for the variant sizes, recipe (optional).
+-- probability = {p2, p4} for the variant sizes, birdsong, recipe (optional).
 local function garden_tile(def)
   local peer = data.raw.tile[def.peer]
   local landfill = data.raw.tile["landfill"]
@@ -44,6 +76,7 @@ local function garden_tile(def)
       transitions_between_transitions = copy(peer.transitions_between_transitions),
       walking_sound = copy(peer.walking_sound),
       driving_sound = copy(peer.driving_sound),
+      ambient_sounds = def.birdsong,
       map_color = def.map_color,
       scorch_mark_color = copy(peer.scorch_mark_color),
       absorptions_per_second = copy(peer.absorptions_per_second),
@@ -101,6 +134,7 @@ garden_tile({
   layer = 66,
   map_color = {55, 57, 13},
   order = "a[garden-grass]",
+  birdsong = birdsong("chirp", 40),
   probability = {0.7, 0.5},
   recipe = {energy = 0.5, count = 10, ingredients = {{type = "item", name = "wood", amount = 1}}},
 })
@@ -113,6 +147,7 @@ garden_tile({
   layer = 67,
   map_color = {55, 58, 15},
   order = "b[flower-meadow]",
+  birdsong = birdsong("tit", 34),
   probability = {0.7, 0.85},
 })
 
@@ -124,6 +159,7 @@ garden_tile({
   layer = 68,
   map_color = {55, 58, 16},
   order = "c[cottage-garden]",
+  birdsong = birdsong("warbler", 28),
   probability = {0.7, 0.85},
 })
 
@@ -135,6 +171,7 @@ garden_tile({
   layer = 69,
   map_color = {59, 62, 21},
   order = "d[flower-garden]",
+  birdsong = birdsong("robin", 22),
   probability = {0.7, 0.85},
 })
 
@@ -146,5 +183,6 @@ garden_tile({
   layer = 71,
   map_color = {60, 61, 32},
   order = "e[flower-carpet]",
+  birdsong = birdsong("blackbird", 18),
   probability = {1, 1},
 })

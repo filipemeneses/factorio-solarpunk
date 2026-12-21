@@ -303,6 +303,8 @@ a few spots and spread, tier by tier, until the lawn is a flower carpet.
 - **Clean air** is up to 60 pollution in the chunk, the level where trees start to lose their
   leaves. Above it a garden waits, and it never shrinks back.
 - **Move your flowers.** A mined tile gives back its own tier, to lay wherever you like.
+- **Birds move in.** By day they sing now and then over a garden of 25 tiles or more, a different
+  bird for each tier.
 - **Set the pace** with *Garden growth speed* (Mod settings, Map), or set it to 0 to keep every garden
   as it is.
 
@@ -401,7 +403,7 @@ return about a minute later. They leave at dusk and are back in the morning.
 
 - **Where** · Nauvis. Space platforms and the other planets of Space Age stay as they are.
 - **Large bases** · Creatures appear only near players, in limited numbers.
-- **Switch them off** with *Ambient life* (Mod settings, Map).
+- **Switch them off** with *Ambient life* (Mod settings, Map). The birdsong over gardens is part of the tiles and stays.
 
 ## Terraform
 
@@ -477,7 +479,7 @@ Available from the start. Craft one in 2 seconds with 2 wood and 5 garden grass.
 
 ## Coming next
 
-Birdsong. The plan and the reasons behind it are in
+What comes next, and the reasons behind it, is in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
 *The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*

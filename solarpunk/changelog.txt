@@ -1,10 +1,12 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.0.20
+Version: 0.0.21
 Date: ????
   Features:
     - Ambient life: butterflies and bees drift over flower carpet in clean air by day, and fireflies blink over gardens, lamp-post poles and planter boxes at night. They are only there to look at.
     - Small flocks of songbirds perch on wind poles. They scatter when a train, car or solar rover passes, and return later.
-    - New map setting, Ambient life, on by default, to switch them all off. They live on Nauvis, not on space platforms or the other planets.
+    - New map setting, Ambient life, on by default, to switch the creatures off. They live on Nauvis, not on space platforms or the other planets.
+  Sounds:
+    - Birds sing over gardens by day, softly and now and then, and rest at night. Each of the five garden tiers brings its own bird, and richer tiers sing a little more often. A patch of 25 tiles is enough.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
