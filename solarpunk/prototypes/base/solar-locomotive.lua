@@ -7,7 +7,7 @@
 -- multipliers (a locomotive has no effectivity_modifier).
 --
 -- Art: factorio-art examples/solar-locomotive, written by examples/charging-post/export_sprites.py.
--- 64 directions for now (vanilla has 256). The game draws the wheels.
+-- 256 directions, as vanilla has. The game draws the wheels.
 
 local name = "solarpunk-solar-locomotive"
 local dir = "__solarpunk__/graphics/entity/" .. name .. "/" .. name
@@ -27,9 +27,10 @@ local function lifted(shift) return {shift[1], shift[2] - LIFT} end
 local function rotated(kind, extra)
   local sheet = table.deepcopy(gfx[kind])
   if kind ~= "shadow" then sheet.shift = lifted(sheet.shift) end
-  sheet.filename = dir .. "-" .. kind .. ".png"
-  sheet.direction_count = 64
-  sheet.scale = 0.5
+  sheet.filenames = {}
+  for i = 1, sheet.files do sheet.filenames[i] = dir .. "-" .. kind .. "-" .. i .. ".png" end
+  sheet.files = nil
+  sheet.direction_count = 256
   sheet.priority = "very-low"
   sheet.allow_low_quality_rotation = true
   sheet.usage = "train"
