@@ -8,7 +8,8 @@
 -- hover, so they are not robots and never join a robot network.
 --
 -- The pool is the game's own water: the port's picture has a hole there, and the script lays a water
--- tile under it. The empty basin is a picture over the hole, which fades as the port fills.
+-- tiles under it, but for the pool's rounded corners, which are painted. The empty basin is a picture
+-- over the hole, which fades as the port fills.
 --
 -- Art: factorio-art examples/restoration-port and examples/restoration-drone (make_renders.py, then
 -- make_sheets.py). The sheets' rows are the drone's 16 directions, clockwise from north.
@@ -163,7 +164,7 @@ pool.localised_name = {"tile-name.water"}
 pool.collision_mask = table.deepcopy(data.raw["tile"]["stone-path"].collision_mask)
 pool.fluid, pool.autoplace, pool.default_cover_tile, pool.ambient_sounds = nil, nil, nil, nil
 pool.hidden, pool.hidden_in_factoriopedia = true, true
-pool.layer_group, pool.layer = "top", 255 -- above all ground, so none creeps over the pool's edge
+pool.layer_group, pool.layer = "ground-artificial", 110 -- above all ground and floors, so none creeps over the pool's edge
 data:extend({pool})
 
 local ICON = "__solarpunk__/graphics/icons/restoration-port.png"

@@ -60,7 +60,7 @@ local at_seconds =
 -- Without water the port must stop. Then the water is turned on.
 at_seconds[40] = function()
   local port = storage.port
-  assert(count({{-2, -2}, {2, 2}}, PORT .. "-pool") == 12, "the game's water lies in the pool")
+  assert(count({{-2, -2}, {2, 2}}, PORT .. "-pool") == 6, "the game's water lies in the pool")
   assert(port.products_finished == 8, "200 water is 8 flights, not " .. port.products_finished)
   assert(count(LAND, SOIL) > 100, "desert turned to soil")
   assert(count(LAND, DESERT) > 2500, "and no more than 8 drones could reach")
@@ -100,7 +100,7 @@ script.on_nth_tick(60, function(event)
   elseif storage.other and storage.other.disabled_by_script then
     assert(count({{-30, -30}, {-10, -10}}, DESERT) == 0 and count(LAND, SOIL) == 0, "another port finishes the job")
     -- The first port was lifted with its pool: the ground is back, and grass like the land around it.
-    assert(count({{-190, -190}, {190, 190}}, PORT .. "-pool") == 12, "a port takes its pool along")
+    assert(count({{-190, -190}, {190, 190}}, PORT .. "-pool") == 6, "a port takes its pool along")
     assert(count({{-2, -2}, {2, 2}}, GRASS) == 16, "the ground under a lifted port is restored too")
     log("PASS restoration at second " .. second)
     script.finish_test()

@@ -110,11 +110,12 @@ end
 local function lay_pool(entity)
   local surface, center = entity.surface, entity.position
   local ground, tiles = {}, {}
-  for x = -2, 1 do
-    for y = -2, 0 do -- the front row is lawn
+  for y = -2, -1 do
+    for x = -2, 1 do
       local position = {x = math.floor(center.x) + x, y = math.floor(center.y) + y}
       local tile = surface.get_tile(position)
-      if tile.valid and tile.name ~= POOL then
+      -- The two back corners would stick out from under the round port: water is painted there.
+      if (y == -1 or x == -1 or x == 0) and tile.valid and tile.name ~= POOL then
         ground[#ground + 1] = {name = tile.name, position = position, hidden = tile.hidden_tile, below = tile.double_hidden_tile}
         tiles[#tiles + 1] = {name = POOL, position = position}
       end
