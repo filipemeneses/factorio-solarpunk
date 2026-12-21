@@ -173,6 +173,33 @@ local function short_day(s,start)
   s.freeze_daytime = false
 end
 
+-- A restoration port in bare desert, far east of the trackers, fed by a rainwater collector. The
+-- land beyond is desert too, so its drones keep to the middle.
+local DESERT = {x=402,y=0}
+local function prepare_port(s)
+  storage.walker.destroy() -- still walking east, and by now in this desert
+  s.freeze_daytime = true
+  s.daytime = 0
+  s.request_to_generate_chunks({DESERT.x,DESERT.y}, 2)
+  s.force_generate_chunk_requests()
+  local area = {{DESERT.x-32,DESERT.y-32},{DESERT.x+32,DESERT.y+32}}
+  for _,e in pairs(s.find_entities_filtered{area=area,force="neutral"}) do e.destroy() end
+  s.destroy_decoratives{area=area}
+  local tiles = {}
+  for x=DESERT.x-32,DESERT.x+31 do
+    for y=DESERT.y-32,DESERT.y+31 do tiles[#tiles+1] = {name="sand-1",position={x,y}} end
+  end
+  s.set_tiles(tiles,true)
+  local collector = place(s,"solarpunk-rainwater-collector",DESERT.x-7,DESERT.y)
+  for x=-5.5,-2.5 do place(s,"pipe",DESERT.x+x,DESERT.y-0.5) end
+  storage.port = place(s,"solarpunk-restoration-port",DESERT.x,DESERT.y)
+  collector.insert_fluid{name="water",amount=300}
+  storage.port.insert_fluid{name="water",amount=100}
+  -- Power from below the frame.
+  place(s,"substation",DESERT.x,DESERT.y+9)
+  place(s,"electric-energy-interface",DESERT.x+3,DESERT.y+9)
+end
+
 script.on_event(defines.events.on_player_created,function(event)
   local player = game.get_player(event.player_index)
   player.set_controller{type=defines.controllers.spectator}
@@ -252,6 +279,18 @@ script.on_event(defines.events.on_tick,function(event)
         end
       end
     elseif d == DAY+10 then
+      prepare_port(s)
+      storage.fold = nil
+      storage.dig = event.tick
+    end
+  elseif storage.dig then
+    -- From the first drone in the hatch to the first grass.
+    local d = event.tick-storage.dig-150
+    if d >= 0 and d < 1200 and d%5 == 0 then
+      game.take_screenshot{surface=s,position={DESERT.x-1.5,DESERT.y-0.75},resolution={704,352},zoom=1.25,
+        anti_alias=true,daytime=0,show_gui=false,path=string.format("port%03d.png",d/5)}
+    elseif d == 1210 then
+      assert(storage.port.products_finished > 4, "The restoration port sends no drones")
       game.tick_paused = true
       log("Capture complete")
     end

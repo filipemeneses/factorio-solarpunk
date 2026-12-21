@@ -586,9 +586,50 @@ def sunflower_tracker(rng, k):
     return 0, 30
 
 
+def restoration_port(rng, k):
+    """A round pool with the spiral hatch in front, two charging arms, and a drone over it, dripping."""
+    r, z = 1.25, .55
+    k.cyl("blue", (0, 0, 0), (0, 0, z), r, colour=(.8, .85, .9))
+    for h in (.06, .34):
+        k.ring("rust", (0, 0, h), r + .01, .05)
+    k.ring("rust", (0, 0, z), r - .02, .10)
+    n = 40                                       # water with a few broad glints
+    u, v = np.meshgrid(np.linspace(0, 1, 14), np.linspace(0, math.tau, n + 1), indexing="ij")
+    x, y = (u * np.cos(v) * (r - .06)).ravel(), (u * np.sin(v) * (r - .06)).ravel()
+    wave = np.sin(x * 5 + np.sin(y * 4) * 1.3) * np.sin(y * 7 + x * 2)
+    c = np.where(wave[:, None] > .55, lin("#7fdcea"), np.array(lin("#1c7f98")) * (1 + .25 * wave[:, None]))
+    k["glow"].add(np.stack([x, y, np.full_like(x, z)], -1),
+                  [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(13) for j in range(n)], c)
+    at = Vector((0, -.86, 0))                     # the hatch tower and its five blades
+    k.cyl("blue", at, at + Z * .86, .66, .62)
+    k.cyl("pale", at + Z * .84, at + Z * .98, .72, .68)
+    k.cyl("dark", at + Z * .97, at + Z * .985, .52)
+    k.ring("rust", at + Z * .99, .52, .055)
+    for b in range(5):
+        a = math.tau * b / 5
+        k.tube("steel", [at + Vector((math.cos(a + s * 1.25) * s * .5, math.sin(a + s * 1.25) * s * .5, 1.0)) for s in np.linspace(.08, 1, 9)], .05, (1.25, 1.2, 1.1), 8)
+    for s in (-1, 1):                             # charging arms with copper tips
+        k.box("steel", (s * 1.32, .12, .35), (.30, .42, .7))
+        k.tube("blue", [(s * 1.34, .12, .6), (s * 1.52, .12, 1.15), (s * 1.30, .06, 1.6)], .10)
+        k.tube("copper", [(s * 1.30, .06, 1.6), (s * 1.06, 0, 1.68)], .085)
+    d = Vector((0, .22, 1.42))                    # the drone
+    k.cyl("glow", d, d + Z * .10, .42, .50, colour=lin("#2f8cc4"))
+    k.cyl("glow", d + Z * .10, d + Z * .30, .50, .52, colour=lin("#3ba0dc"))
+    k.cyl("pale", d + Z * .30, d + Z * .74, .57, .60)
+    k.ring("rust", d + Z * .30, .555, .045)
+    k.cyl("dark", d + Z * .73, d + Z * .76, .50)
+    k.ring("steel", d + Z * .77, .50, .06)
+    for b in range(7):
+        a = math.tau * b / 7
+        k.box("steel", d + Vector((math.cos(a) * .27, math.sin(a) * .27, .79)), (.40, .13, .03), rot("Z", math.degrees(a)) @ rot("X", 24), (1.2, 1.2, 1.2))
+    k.ball("steel", d + Z * .80, .10)
+    k.ball("glow", d + Vector((0, -.60, .52)), .085, lin("#7cf04a"))
+    return 0, 42
+
+
 ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collector, lamp_post_pole, wind_pole, wind_turbine,
                                                    wind_turbine_2, solar_kiln, solar_furnace, solar_rover,
-                                                   sunflower_tracker)}
+                                                   sunflower_tracker, restoration_port)}
 
 
 def frame_up(scene, elev):

@@ -265,6 +265,32 @@ water for an assembling machine 2 to make concrete.
 
 **Unlock** · Automation 2. In Space Age, the collector works on Nauvis and Gleba.
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-restoration-port.png) Restoration port
+
+Turn the desert back into grassland. Give the port water and power, and its drones fly out over the
+sand, water it and plant it. Sand turns to soil, and soil to grass with a few trees.
+
+![In a desert, a rainwater collector fills the round pool of a restoration port. Drones come up out of its hatch, water the sand from a sprinkler beneath them, and refill and recharge at the port, while soil and then grass spread around it.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/restoration-port.gif)
+
+| Per port | Output and requirements |
+|---|---|
+| Land it restores | 110×110 tiles, the area a roboport builds in |
+| Time for a full desert | About 50 minutes, starting in the middle |
+| Water | Up to 8.3/s: one rainwater collector is enough |
+| Power draw | 200 kW while its drones work |
+| Pollution | None |
+| Footprint | 4×4, with a pipe on the west and the east |
+
+- **It stays green.** When the land is restored the port rests and uses no water. Move it on to the
+  next desert, and the grass and trees stay.
+- **It keeps to bare desert and soil.** Water, floors, gardens, ore, cliffs and buildings stay as they
+  are. Under a floor the ground is restored too, so you find grass when you lift it.
+- **Its drones come with it.** They never join your robot network.
+
+![10 flying robot frames + 20 steel plates + 10 pipes + 20 garden grass → 1 restoration port (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-restoration-port.png)
+
+**Unlock** · Land restoration, after Robotics. In Space Age, the port works on Nauvis.
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-seed-bomb.png) Seed bomb
 
 ![A seed bomb scatters leaves and pollen on Nauvis. Small puffs of dust mark the seeds planted in Space Age.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/seed-bomb.gif)
@@ -280,7 +306,7 @@ Available from the start. Craft one in 2 seconds with 2 wood and 5 garden grass.
 Biogas and birdsong. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
-*The factory, rainwater collector, sunflower tracker and lamp-post GIFs and the frozen furnaces on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, rainwater collector, restoration port, sunflower tracker and lamp-post GIFs and the frozen furnaces on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
 
@@ -348,7 +374,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/en/solarpunk.cfg
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
@@ -389,6 +415,12 @@ Test that gardens grow in clean air and wait in dirty air:
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode gardens
 ```
 
+Test that restoration ports turn a desert to grass, then rest (about 20 minutes of game, sped up):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode restoration
+```
+
 Test the sunflower tracker's power and shading, or its petals, walking under it and replacing it
 (`-Test sunflower-petals`):
 
@@ -408,7 +440,8 @@ Run `python art\preview\capture.py` on Windows with the Factorio 2.1 graphical c
 ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path in
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
 the working factory, a six-second day on the lamp-post path, a rainwater collector filling
-a storage tank and a short day over two sunflower trackers, then closes its client. Add GIF names to rebuild only those, for example
+a storage tank, a short day over two sunflower trackers and a restoration port in a desert, then closes
+its client. Add GIF names to rebuild only those, for example
 `python art\preview\capture.py rainwater-collector.gif`.
 `factory.gif` gets transparent margins to centre it on the mod portal, which ignores HTML.
 It also crops four 15 fps close-ups from the factory frames, which this page doesn't show.

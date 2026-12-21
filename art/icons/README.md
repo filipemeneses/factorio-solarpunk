@@ -55,4 +55,5 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Seed bomb:** clay, seeds and crossed twine, with a sprout.
 - **Solar kiln and furnace:** stone with a pale frame, against a steel tank with a copper frame and a grate.
 - **Wind turbines:** slim blades on steel legs, against broad blades on a stout concrete tower.
+- **Restoration port:** the roboport's hatch and arms round a blue pool, with a drone over it.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
