@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.9
+Date: ????
+  Features:
+    - Gardens grow. Lay garden grass and, where the air is clean, it turns by itself into flower meadow, cottage garden, flower garden and at last flower carpet, in patches that spread. Each tier takes longer than the last: about half an hour to a meadow, about 13 hours to a carpet. Above 60 pollution in the chunk, where trees start to lose leaves, a garden waits. It never shrinks back.
+    - New map setting, Garden growth speed: 1 is normal, and 0 keeps every garden as it is.
+  Changes:
+    - Garden tiles: only garden grass can be crafted now. The four richer tiers come from growing. Mining a grown tile still gives back its own tier, so you can move your flowers. Tiles and items you already have are kept, and laid tiles grow on from the tier they are.
+    - Planter box: no more pipes, water or power. It is a raised flower bed that absorbs 0.5 pollution/min (it was 1). Where pollution passes 60 it wilts and dries out over 2 minutes, and it greens again by itself when the air clears. Its recipe takes 8 wood and 4 stone bricks. Boxes in your saves and blueprints are kept.
+    - Rainwater collector: planter boxes no longer need its water. It still gives 10 water/s to any pipe.
+  Graphics:
+    - New planter box sprites without pipes and sprinklers, in three looks: green, wilting and dry.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.8
 Date: 2026-12-20
   Features:

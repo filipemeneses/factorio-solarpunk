@@ -1,6 +1,6 @@
 ![Solarpunk in reclaimed steel with solar panels, ferns and a spinning fan](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk.gif)
 
-![A solar rover drives down an overgrown concrete road past working solar furnaces and solar kilns, wind poles and lamp-posts. A gravel path runs between ten planter boxes watered by two rainwater collectors, beside the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A solar rover drives down an overgrown concrete road past working solar furnaces and solar kilns, wind poles and lamp-posts. A gravel path runs between flowering planter boxes, beside a rainwater collector filling a storage tank and the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 ## Green underfoot
 
@@ -8,13 +8,30 @@
 
 ### Garden tiles
 
-Start with 1 wood for 10 grass tiles. Add 1 wood to 10 tiles of any tier to craft 10 of the next tier.
+Lay garden grass, 10 tiles from 1 wood, and let it grow. Where the air is clean, flowers come up in
+a few spots and spread, tier by tier, until the lawn is a flower carpet.
+
+![A lawn of garden grass grows into flower meadow, cottage garden, flower garden and at last flower carpet, in patches that spread](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/garden-growth.gif)
 
 ![The five garden tiers side by side: garden grass, flower meadow, cottage garden, flower garden and flower carpet](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/garden-tiles.png)
 
-All five tiers absorb as much pollution as vanilla Nauvis grass (`grass-1`). Pick the colours you like.
+| Tier | How you get it | A 16×16 lawn is mostly this after |
+|---|---|---|
+| Garden grass | **Craft it** | – |
+| Flower meadow | Grows from garden grass | ½ hour |
+| Cottage garden | Grows from flower meadow | 2 hours |
+| Flower garden | Grows from cottage garden | 5 hours |
+| Flower carpet | Grows from flower garden | 13 hours |
 
-![Each recipe takes 0.5 s. 1 wood yields 10 garden grass. Combine 10 tiles of the preceding tier with 1 wood to make 10 flower meadow, then 10 cottage garden, then 10 flower garden, then 10 flower carpet.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-garden-tiles.png)
+- **Clean air** is up to 60 pollution in the chunk, the level where trees start to lose their
+  leaves. Above it a garden waits, and it never shrinks back.
+- **Move your flowers.** A mined tile gives back its own tier, to lay wherever you like.
+- **Set the pace** with *Garden growth speed* (Mod settings, Map), or set it to 0 to keep every garden
+  as it is.
+
+All five tiers absorb as much pollution as vanilla Nauvis grass (`grass-1`).
+
+![1 wood yields 10 garden grass in 0.5 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-garden-tiles.png)
 
 **Unlock** · Available from the start
 
@@ -65,28 +82,31 @@ grass coming up through the cracks. Each joins its plain floor seamlessly.
 
 ## Bring Nauvis to life
 
-![Two rainwater collectors irrigate flower beds on either side of a gravel path](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/gardens.gif)
+![Planter boxes in flower on either side of a gravel path, and a rainwater collector filling a storage tank](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/gardens.gif)
 
 ### Planter box
 
-Run a water pipe to a row of planter boxes and connect them to the electric grid. Adjacent boxes share water through taps on all four sides. The sprinklers run even in clean air. When the water or power runs out, pollution absorption stops.
+A raised flower bed for any corner of the base. It needs no water and no power, and it cleans a
+little air. Too much pollution dries it out: it wilts, then withers. It greens again by itself
+when the air clears.
 
-![Two planter boxes sharing water on garden grass, with copper sprinklers watering the flowers](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/planter-box.gif)
+![Two planter boxes on a lawn wilt, dry out and turn green again](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/planter-box.gif)
 
-| Per planter box | While irrigating |
-|---|---|
-| Pollution absorbed | 1/min |
-| Water use | 2/s |
-| Power draw | 15 kW |
-| Footprint | 2×2 |
+| Planter box | Green | Wilting | Dry |
+|---|---|---|---|
+| Pollution absorbed | **0.5/min** | 0.25/min | 0 |
+| Seen in | Clean air | After about 1 minute above 60 pollution | After 2 minutes above 60 pollution |
 
-![8 wood + 4 stone bricks + 2 pipes + 2 electronic circuits → 1 planter box (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-planter-box.png)
+A dry box is green again about 2 minutes after its chunk drops back to 60 pollution, the level
+where trees start to lose their leaves. Footprint: 2×2.
+
+![8 wood + 4 stone bricks → 1 planter box (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-planter-box.png)
 
 **Unlock** · Automation 2. In Space Age, planter boxes cannot be built on space platforms or Aquilo.
 
 ### Rainwater collector
 
-One collector supplies **five planter boxes** day and night. Connect any side directly to a planter or pipe. Only the planters need power.
+A small supply of water far from any lake, day and night, without power. Connect a pipe to any side.
 
 ![One copper rainwater collector supplies five planter boxes as their sprinklers water the flowers](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/rainwater-collector.gif)
 
@@ -235,11 +255,10 @@ The hood and all four fenders take on your player colour. The blue solar cells a
 
 ## Coming next
 
-Biogas, birdsong and
-gardens that bloom over time. The plan and the reasons behind it are in
+Biogas and birdsong. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
-*The factory, chapter close-ups, planter box, rainwater collector and lamp-post GIFs and the frozen furnaces on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, chapter close-ups, rainwater collector and lamp-post GIFs and the frozen furnaces on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
 
@@ -301,10 +320,12 @@ solarpunk/                   the mod itself (this folder is what ships)
   thumbnail.png              the mod portal and in-game mod list picture
   data.lua                   base prototypes, then compat behind mods[] checks
   control.lua                runtime, using the engine's event_handler libraries
+  settings.lua               map settings (garden growth speed)
+  migrations/                keeps entities of older saves whose prototypes changed
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/en/solarpunk.cfg
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
@@ -333,12 +354,16 @@ Play with a profile:
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup space-age
 ```
 
-Test the Automation 2 unlocks, shared irrigation and pollution absorption with powered,
-dry and unpowered beds. The same scenario checks that a collector feeds five beds and
-that a second collector fills a pipe without electricity.
+Test that planter boxes absorb pollution, dry out above 60 and recover:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode planter
+```
+
+Test that gardens grow in clean air and wait in dirty air:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode gardens
 ```
 
 Dump `data.raw` to check prototypes:

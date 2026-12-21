@@ -16,7 +16,8 @@
     play       start the game normally with this profile
     dump-data  write data.raw to dev/profiles/<setup>/script-output/data-raw-dump.json and exit
     smoke      create a fresh map, run it headless for -Ticks ticks, fail on any script error
-    planter    test irrigation and pollution absorption in a fresh scenario
+    planter    test planter boxes: absorbing, drying out and recovering (dev/scenarios/planter)
+    gardens    test garden tiles growing in clean air (dev/scenarios/gardens)
     seed-bomb  test grove placement in a fresh scenario
 
 .EXAMPLE
@@ -26,7 +27,7 @@ param(
   [ValidateSet('base', 'recycler', 'space-age')]
   [string]$Setup = 'space-age',
 
-  [ValidateSet('play', 'dump-data', 'smoke', 'planter', 'seed-bomb')]
+  [ValidateSet('play', 'dump-data', 'smoke', 'planter', 'gardens', 'seed-bomb')]
   [string]$Mode = 'play',
 
   [int]$Ticks = 600,
@@ -94,13 +95,16 @@ switch ($Mode) {
     Write-Host "OK: '$Setup' passed the seed bomb test."
   }
 
-  'planter' {
-    $scenario = Join-Path $profileDir 'scenarios\planter'
+  { $_ -in 'planter', 'gardens' } {
+    $scenario = Join-Path $profileDir "scenarios\$Mode"
     New-Item -ItemType Directory -Force $scenario | Out-Null
-    Copy-Item (Join-Path $PSScriptRoot 'scenarios\planter\control.lua') $scenario
-    & $Factorio @common --test-scenario planter --test-ticks 1500 | Out-Null
-    if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "Planter test failed. Log: $log" }
-    Write-Host "OK: '$Setup' passed the planter irrigation test."
+    Copy-Item (Join-Path $PSScriptRoot "scenarios\$Mode\control.lua") $scenario
+    & $Factorio @common --test-scenario $Mode --test-ticks 100000 | Out-Null
+    # Running out of ticks also exits 0, so ask for the scenario's own word.
+    if ($LASTEXITCODE -ne 0 -or -not (Select-String -Path $log -Pattern "PASS $Mode" -SimpleMatch -Quiet)) {
+      Show-LogErrors; throw "The $Mode test failed. Log: $log"
+    }
+    Write-Host "OK: '$Setup' passed the $Mode test."
   }
 
   'play' {

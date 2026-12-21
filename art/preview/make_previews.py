@@ -481,6 +481,83 @@ def garden_tiles():
     print(f"{path.relative_to(HERE.parents[1])}: {path.stat().st_size / 1e6:.1f} MB")
 
 
+def growth(rows, cols, rng):
+    """A lawn's tiers as it grows for hours in clean air: yields (hours, tier of every tile, from 0).
+    The rule and its times are the mod's, in scripts/garden-growth.lua."""
+    text = (MOD / "scripts/garden-growth.lua").read_text(encoding="utf-8")
+    alone, beside = (np.array([float(x) for x in re.search(rf"^local {key} = {{(.+)}}", text, re.M)[1].split(",")]
+                              + [np.inf]) for key in ("ALONE", "BESIDE"))
+    grid, step, t = np.zeros((rows + 2, cols + 2), int), 20, 0
+    grid[0] = grid[-1] = grid[:, 0] = grid[:, -1] = -1
+    while True:
+        yield t / 3600, grid[1:-1, 1:-1].copy()
+        tier = grid[1:-1, 1:-1]
+        richer = sum((side > tier).astype(int) for side in
+                     (grid[:-2, 1:-1], grid[2:, 1:-1], grid[1:-1, :-2], grid[1:-1, 2:]))
+        rate = 1 / alone[tier] + richer / beside[tier]
+        grid[1:-1, 1:-1] = tier + (rng.random(tier.shape) < 1 - np.exp(-rate * step))
+        t += step
+
+
+def garden_growth():
+    """A lawn in clean air over a day, sped up more and more as each tier takes longer than the last."""
+    W, H, PPT, FPS = 12, 6, 48, 8
+    canvas = Canvas(W, H, PPT)
+    # Each tier's look over the whole lawn is laid once, so a tile changes only when it grows.
+    looks = [ground(canvas, [(name, cells(canvas, True))], seed=31 + k) for k, name in enumerate(GARDEN)]
+    edges = np.random.default_rng(3).random((H * 3 + 3, W * 3 + 3)).astype(np.float32)
+    edges = np.asarray(Image.fromarray((edges * 255).astype(np.uint8)).resize((W * PPT, H * PPT), Image.BICUBIC),
+                       np.float32) / 255 - 0.5
+    hours = list(np.geomspace(0.12, 20, 46))
+    frames, lawn = [], growth(H, W, np.random.default_rng(8))
+    for hour, tier in lawn:
+        if hour < hours[0]:
+            continue
+        hours.pop(0)
+        rgb = looks[0].copy()
+        for k in range(1, len(looks)):
+            mask = np.pad((tier >= k).astype(np.float32), 1, mode="edge")
+            mask = np.kron(mask, np.ones((PPT, PPT), np.float32))
+            blurred = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(PPT * 0.3))
+            blurred = np.asarray(blurred, np.float32)[PPT:-PPT, PPT:-PPT] / 255
+            mask = smoothstep(0.3, 0.7, blurred + 0.45 * edges * (blurred > 0) * (blurred < 1))[..., None]
+            rgb = looks[k] * mask + rgb * (1 - mask)
+        canvas.rgb = rgb
+        frames.append(canvas.finish())
+        if not hours:
+            break
+    first, last = frames[0], frames[-1]
+    write_gif([first] * FPS + frames + [last] * (FPS * 2), HERE / "garden-growth.gif", FPS)
+
+
+def planter_scene():
+    """Two planter boxes on a lawn drying out as the air gets dirty, then greening again."""
+    W, H, PPT, FPS = 7.5, 3.75, 64, 10
+    canvas = Canvas(W, H, PPT)
+    plan = [("garden-grass", cells(canvas, True)), ("flower-meadow", cells(canvas))]
+    plan[1][1][:2, :] = True
+    floor = ground(canvas, plan, seed=27)
+    folder = ENTITY / "solarpunk-planter-box"
+    shots = []
+    for look in ("green", "wilting", "dry"):
+        body, shadow = Sheet([folder / f"planter-{look}.png"], 144, 144), Sheet([folder / f"shadow-{look}.png"], 256, 256)
+        canvas.rgb, canvas.shadow[:] = floor.copy(), 0
+        for x in (2.5, 5):
+            canvas.sprite(shadow, 0, (x, 2.1), "shadow")
+        canvas.apply_shadows()
+        for x in (2.5, 5):
+            canvas.sprite(body, 0, (x, 2.1))
+        shots.append(canvas.rgb.copy())
+    frames = []
+    for a, b in ((0, 1), (1, 2), (2, 1), (1, 0)):
+        canvas.rgb = shots[a]
+        frames += [canvas.finish()] * (14 if a != 1 else 9)
+        for i in range(1, 4):  # a short fade reads as wilting, not as a swapped sprite
+            canvas.rgb = shots[a] * (1 - i / 4) + shots[b] * (i / 4)
+            frames.append(canvas.finish())
+    write_gif(frames, HERE / "planter-box.gif", FPS)
+
+
 def garden_paths():
     """The paths side by side, each two tiles wide across a lawn of garden grass four tiles deep, as
     a path is usually laid: mostly 1x1 variants, so tile edges show if anything does."""
@@ -682,6 +759,8 @@ def thumbnail():
 
 SCENES = {
     "garden-tiles": garden_tiles,
+    "garden-growth": garden_growth,
+    "planter-box": planter_scene,
     "garden-paths": garden_paths,
     "overgrown-concrete": overgrown_concrete,
     "wind-pole": wind_pole_scene,

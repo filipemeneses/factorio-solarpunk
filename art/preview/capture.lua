@@ -70,25 +70,17 @@ local function prepare(s)
   local farm = wire(31.5,18.5,"solarpunk-lamp-post-pole")
   farm.disconnect_all()
   assert(farm.connect_to(posts[#posts]))
-  -- A U-shaped border and a staggered kitchen garden share off-camera power.
-  local garden = wire(12,25,"substation")
-  garden.disconnect_all()
-  place(s,"electric-energy-interface",12,28)
+  -- Planter boxes on both sides of the path: a U-shaped border, and a row over a rainwater
+  -- collector that fills a storage tank.
   storage.beds = {}
-  for _,plot in ipairs{
-    {{9,17},{7,17},{5,17},{5,19},{5,21},{7,21}},
-    {{17,19},{15,19},{15,17},{17,17},{19,19},{21,19}}
-  } do
-    for i,pos in ipairs(plot) do
-      if i == 1 then
-        place(s,"solarpunk-rainwater-collector",pos[1],pos[2])
-      else
-        storage.beds[#storage.beds+1] = place(s,"solarpunk-planter-box",pos[1],pos[2])
-      end
-    end
+  for _,pos in ipairs{{9,17},{7,17},{5,17},{5,19},{5,21},{7,21},{9,21},{15,17},{17,17},{19,17},{21,17}} do
+    storage.beds[#storage.beds+1] = place(s,"solarpunk-planter-box",pos[1],pos[2])
   end
+  place(s,"solarpunk-rainwater-collector",15,20)
+  for x=16.5,19.5 do place(s,"pipe",x,19.5) end
+  storage.tank = place(s,"storage-tank",21.5,20.5)
   for _,pos in ipairs{{0,4},{25,1},{27,3},{31,2},{34,4},{37,3},{39,5},
-                      {1,19},{2,22},{23,23},{24,21},{39,22}} do
+                      {1,19},{2,22},{25,22},{39,22}} do
     s.create_entity{name="tree-01",position=pos,force="neutral"}
   end
   place(s,"electric-energy-interface",-11,-2)
@@ -123,8 +115,9 @@ script.on_event(defines.events.on_tick,function(event)
   local t = event.tick - storage.start - 720
   if t == 0 then
     for _,bed in ipairs(storage.beds) do
-      assert(bed.products_finished > 0, "Dry planter in the factory preview")
+      assert(bed.graphics_variation == 1, "A planter box dried out in the factory preview")
     end
+    assert(storage.tank.get_fluid_count("water") > 0, "The collector fills no tank")
     storage.rover = place(s,"solarpunk-solar-rover",-3,13,defines.direction.east)
     storage.rover.orientation = 0.25
     storage.rover.color = {0.869,0.5,0.13}

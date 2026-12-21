@@ -18,7 +18,7 @@ for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-wind-turbine-2"}) do
 end
 
 -- The open beds need an atmosphere and cannot survive Aquilo's cold.
-data.raw["assembling-machine"]["solarpunk-planter-box"].surface_conditions =
+data.raw["simple-entity-with-owner"]["solarpunk-planter-box"].surface_conditions =
 {
   {property = "pressure", min = 400},
 }

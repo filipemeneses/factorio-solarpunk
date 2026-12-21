@@ -1,30 +1,23 @@
--- Four taps on one water manifold let neighbouring beds share a supply.
+-- Planter box: a raised bed that cleans a little air and needs nothing: no water, no power.
+-- Where the air is too dirty for vanilla trees it dries out, and it recovers when the air clears.
+-- scripts/planter-box.lua does both, and picks the look (green, wilting or dry) from `pictures`.
+-- Art comes from factorio-art, examples/planter-box.
 local unlock = require("prototypes.unlock")
 local name = "solarpunk-planter-box"
-local irrigation = "solarpunk-irrigation"
 local icon = "__solarpunk__/graphics/icons/planter-box.png"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
 
+local function look(stem)
+  return {layers =
+  {
+    {filename = path .. "shadow-" .. stem .. ".png", width = 256, height = 256, scale = 0.5, draw_as_shadow = true},
+    {filename = path .. "planter-" .. stem .. ".png", width = 144, height = 144, scale = 0.5},
+  }}
+end
+
 data:extend({
-  {type = "recipe-category", name = irrigation},
   {
-    type = "recipe",
-    name = irrigation,
-    categories = {irrigation},
-    icon = icon,
-    icon_size = 64,
-    subgroup = "production-machine",
-    hidden = true,
-    hide_from_player_crafting = true,
-    allow_productivity = false,
-    allow_quality = false,
-    auto_recycle = false,
-    energy_required = 1,
-    ingredients = {{type = "fluid", name = "water", amount = 2}},
-    results = {},
-  },
-  {
-    type = "assembling-machine",
+    type = "simple-entity-with-owner",
     name = name,
     icon = icon,
     icon_size = 64,
@@ -34,61 +27,43 @@ data:extend({
     dying_explosion = "medium-explosion",
     collision_box = {{-0.85, -0.85}, {0.85, 0.85}},
     selection_box = {{-1, -1}, {1, 1}},
-    crafting_categories = {irrigation},
+    render_layer = "object",
+    random_variation_on_create = false,
+    pictures = {look("green"), look("wilting"), look("dry")},
+    custom_tooltip_fields =
+    {
+      {name = {"solarpunk.absorbs-pollution"}, value = {"solarpunk.per-minute", "0.5"}},
+    },
+  },
+  -- Up to 0.0.8 the planter box was an irrigated assembling machine, and an entity can't change type.
+  -- migrations/solarpunk-0.0.9.json gives those boxes this name, so that saves keep them, and
+  -- scripts/planter-box.lua turns each into the box above as the save loads.
+  {
+    type = "assembling-machine",
+    name = name .. "-irrigated",
+    localised_name = {"entity-name." .. name},
+    icon = icon,
+    icon_size = 64,
+    hidden = true,
+    flags = {"placeable-neutral", "player-creation", "not-rotatable"},
+    minable = {mining_time = 0.3, result = name},
+    placeable_by = {item = name, count = 1},
+    max_health = 200,
+    collision_box = {{-0.85, -0.85}, {0.85, 0.85}},
+    selection_box = {{-1, -1}, {1, 1}},
+    crafting_categories = {"crafting"},
     crafting_speed = 1,
-    fixed_recipe = irrigation,
-    effect_receiver = {uses_beacon_effects = false},
-    energy_usage = "15kW",
-    energy_source =
-    {
-      type = "electric",
-      usage_priority = "secondary-input",
-      drain = "0W",
-      emissions_per_minute = {pollution = -1},
-    },
-    fluid_boxes =
-    {
-      {
-        production_type = "input",
-        filter = "water",
-        volume = 100,
-        pipe_covers = pipecoverspictures(),
-        pipe_connections =
-        {
-          {direction = defines.direction.north, position = {-0.5, -0.5}},
-          {direction = defines.direction.east, position = {0.5, -0.5}},
-          {direction = defines.direction.south, position = {-0.5, 0.5}},
-          {direction = defines.direction.west, position = {-0.5, -0.5}},
-        },
-      },
-    },
-    graphics_set =
-    {
-      animation = {layers =
-      {
-        {filename = path .. "shadow.png", width = 256, height = 256, scale = 0.5, draw_as_shadow = true},
-        {filename = path .. "planter.png", width = 144, height = 144, scale = 0.5},
-      }},
-      working_visualisations =
-      {
-        {
-          animation =
-          {
-            filename = path .. "water.png",
-            width = 80, height = 40, scale = 0.5, shift = {0, -0.18},
-            frame_count = 24, line_length = 6, animation_speed = 0.4,
-          },
-        },
-      },
-    },
+    energy_usage = "1W",
+    energy_source = {type = "void"},
+    graphics_set = {animation = look("green")},
   },
   {
     type = "item",
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "production-machine",
-    order = "z[solarpunk-planter-box]",
+    subgroup = "terrain",
+    order = "c[landfill]-t[solarpunk-planter-box]",
     place_result = name,
     stack_size = 50,
   },
@@ -101,8 +76,6 @@ data:extend({
     {
       {type = "item", name = "wood", amount = 8},
       {type = "item", name = "stone-brick", amount = 4},
-      {type = "item", name = "pipe", amount = 2},
-      {type = "item", name = "electronic-circuit", amount = 2},
     },
     results = {{type = "item", name = name, amount = 1}},
   },
