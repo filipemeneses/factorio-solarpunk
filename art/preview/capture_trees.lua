@@ -78,18 +78,24 @@ script.on_event(defines.events.on_tick, function(event)
   if not storage.start then return end
   local s, t = game.surfaces[1], event.tick - storage.start
   if script.active_mods["space-age"] then
-    if t == 9000 then
-      local count = 0
-      for _, kinds in pairs(storage.player.get_alerts{}) do
-        for kind, alerts in pairs(kinds) do count = count + #alerts; log("ALERT kind " .. kind .. " x" .. #alerts) end
-      end
-      log("Alerts " .. count .. ", seeded " .. tostring(storage.port.get_recipe().name))
+    -- First out of seeds, then full of wood.
+    local function check(kind)
+      local seen = {}
+      for _, kinds in pairs(storage.player.get_alerts{}) do for _, alerts in pairs(kinds) do
+        for _, alert in pairs(alerts) do seen[#seen + 1] = alert.icon and alert.icon.name or "?" end
+      end end
+      log("Alerts for " .. kind .. ": " .. table.concat(seen, ", "))
       storage.player.opened = storage.port
-    elseif t == 9010 then
-      shot(s, "trees-alert.png", 0, 0, {1280, 800}, 1, true)
-    elseif t == 9020 then
-      log("Capture complete")
     end
+    if t == 9000 then check("seeds")
+    elseif t == 9010 then shot(s, "trees-alert-seeds.png", 0, 0, {1280, 800}, 1, true)
+    elseif t == 9020 then
+      storage.player.opened = nil
+      storage.port.get_output_inventory().insert{name = "wood", count = 90}
+      storage.port.insert{name = "tree-seed", count = 10}
+    elseif t == 11000 then check("wood")
+    elseif t == 11010 then shot(s, "trees-alert.png", 0, 0, {1280, 800}, 1, true)
+    elseif t == 11020 then log("Capture complete") end
     return
   end
   local b = t - 60

@@ -1,7 +1,7 @@
 """Capture the dead tree previews with the local Windows client and ffmpeg, as capture.py does.
 
 python art/preview/capture_trees.py            both GIFs
-python art/preview/capture_trees.py alert      a still of the port's alert in Space Age, to look at only
+python art/preview/capture_trees.py alert      stills of the port's two alerts in Space Age, to look at only
 """
 import shutil
 import sys

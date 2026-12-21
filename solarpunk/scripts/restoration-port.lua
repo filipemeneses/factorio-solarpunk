@@ -642,8 +642,8 @@ local function has_room(port, flights)
 end
 
 local ALERTS = {
-  seeds = {icon = {type = "item", name = SEED}, message = {"solarpunk.port-needs-seeds"}},
-  wood = {icon = {type = "item", name = WOOD}, message = {"solarpunk.port-full-of-wood-alert"}},
+  seeds = {icon = {type = "virtual", name = "solarpunk-no-tree-seeds"}, message = {"solarpunk.port-needs-seeds"}},
+  wood = {icon = {type = "virtual", name = "solarpunk-no-room-for-wood"}, message = {"solarpunk.port-full-of-wood-alert"}},
 }
 local function alert(port, tick)
   if tick - port.short_since < ALERT_AFTER or (tick - port.short_since) % ALERT_TICKS ~= 0 then return end
@@ -788,32 +788,31 @@ local function restore(flight, share)
   end
 end
 
--- Replaces the dead trees of a flight's spot. Without Space Age the same kind of tree grows back, fully
--- grown, and the old one is used up. With it a seedling is planted, the wood goes into the port and
--- seeds that found no dead tree go back.
+-- Replaces one dead tree of a flight's spot: they come one after another, which looks better and spreads
+-- the work. Without Space Age the same kind of tree grows back, fully grown, and the old one is used up.
+-- With it a seedling is planted, the wood goes into the port, and seeds that found no dead tree go back.
 local function replant(flight, all)
   local surface, port = game.surfaces[flight.surface], all.ports[flight.home]
   port = port and port.entity.valid and port or nil
-  local seeds, wood, left = needs_seeds(), 0, flight.trees
-  for _, tree in pairs(trees_to_replace(surface, flight.position)) do
-    if left == 0 then break end
-    left = left - 1
-    local position = tree.position
-    local name = seeds and "tree-plant" or dead_trees.is_bare(tree) and dead_trees.random_living() or tree.name
-    for _, product in pairs(tree.prototype.mineable_properties.products or {}) do
-      if product.name == WOOD then wood = wood + (product.amount or product.amount_min or 0) end
-    end
-    tree.destroy{raise_destroy = true}
-    surface.create_entity{name = name, position = position, force = "neutral", raise_built = true}
-    if seeds then surface.create_entity{name = "solarpunk-seed-dust", position = position} end
+  local seeds, tree = needs_seeds(), trees_to_replace(surface, flight.position)[1]
+  if not tree then
+    if seeds and port then return_seeds(port, flight.trees) end
+    flight.trees = nil
+    return
   end
-  flight.trees = nil
-  if not (seeds and port) then return end
-  if left > 0 then return_seeds(port, left) end
-  if wood > 0 then
+  local position, wood = tree.position, 0
+  local name = seeds and "tree-plant" or dead_trees.is_bare(tree) and dead_trees.random_living() or tree.name
+  for _, product in pairs(tree.prototype.mineable_properties.products or {}) do
+    if product.name == WOOD then wood = wood + (product.amount or product.amount_min or 0) end
+  end
+  tree.destroy{raise_destroy = true}
+  surface.create_entity{name = name, position = position, force = "neutral", raise_built = true}
+  if seeds then surface.create_entity{name = "solarpunk-seed-dust", position = position} end
+  if seeds and port and wood >= 1 then
     wood = port.entity.get_output_inventory().insert{name = WOOD, count = math.floor(wood)}
     if wood > 0 then port.entity.force.get_item_production_statistics(surface).on_flow(WOOD, wood) end
   end
+  flight.trees = flight.trees > 1 and flight.trees - 1 or nil
 end
 
 -- Drops thrown from the head in three slowly turning jets, ever further out as the ground changes.
@@ -877,7 +876,7 @@ local function update_flight(flight, all, tick)
     draw(DRONE .. "-mist", surface, flight.position, 99, "smoke")
   end
   if ticks >= 0 and ticks < WATER_TICKS then spray(flight, ticks) end
-  if flight.trees and ticks >= WATER_TICKS / 2 then replant(flight, all) end
+  if flight.trees and ticks >= WATER_TICKS / 2 and tick % UPDATE_TICKS == 0 then replant(flight, all) end
   if ticks >= 0 and not flight.restored and (tick % UPDATE_TICKS == 0 or ticks >= WATER_TICKS) then
     local share = math.min(1, ticks / WATER_TICKS)
     restore(flight, share)
