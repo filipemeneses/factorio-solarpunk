@@ -1,0 +1,152 @@
+-- Charging post: a medium electric pole that also charges solar locomotives. One that stands with a
+-- socket inside the post's supply area gets its cable (scripts/solar-locomotive.lua).
+--
+-- A pole has no energy source of its own, so a hidden interface on the same spot draws the power:
+-- its buffer refills at POWER from the network, and the script moves what is in it to the train.
+-- With no train the buffer stays full and nothing is drawn.
+--
+-- Art: factorio-art examples/charging-post (export_sprites.py).
+
+local name = "solarpunk-charging-post"
+local dir = "__solarpunk__/graphics/entity/" .. name .. "/" .. name
+local gfx = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
+local icon = "__solarpunk__/graphics/icons/charging-post.png"
+
+local POWER = "1MW"
+
+local function picture(kind, extra)
+  local sheet = table.deepcopy(gfx[kind])
+  sheet.line_length = nil
+  sheet.filename = dir .. "-" .. kind .. ".png"
+  sheet.scale = 0.5
+  for k, v in pairs(extra or {}) do sheet[k] = v end
+  return sheet
+end
+
+local post = table.deepcopy(data.raw["electric-pole"]["medium-electric-pole"])
+post.name = name
+post.icon = icon
+post.icon_size = 64
+post.icons = nil
+post.minable = {mining_time = 0.2, result = name}
+post.next_upgrade = nil
+post.fast_replaceable_group = nil
+post.water_reflection = nil
+post.drawing_box_vertical_extension = 2
+post.pictures =
+{
+  layers =
+  {
+    picture("base", {direction_count = 1, priority = "extra-high"}),
+    picture("shadow", {direction_count = 1, draw_as_shadow = true}),
+  },
+}
+-- The insulators, and where their shadows fall (tiles, y down).
+post.connection_points =
+{
+  {
+    wire = {copper = {0.30, -2.227}, red = {-0.30, -2.227}, green = {-0.22, -2.05}},
+    shadow = {copper = {2.70, -0.23}, red = {2.10, -0.23}, green = {2.10, -0.20}},
+  },
+}
+
+local power =
+{
+  type = "electric-energy-interface",
+  name = name .. "-power",
+  localised_name = {"entity-name." .. name},
+  icon = icon,
+  icon_size = 64,
+  hidden = true,
+  hidden_in_factoriopedia = true,
+  flags = {"placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable", "not-repairable", "hide-alt-info"},
+  selectable_in_game = false,
+  max_health = 100,
+  collision_box = {{-0.1, -0.1}, {0.1, 0.1}},
+  collision_mask = {layers = {}},
+  energy_source =
+  {
+    type = "electric",
+    usage_priority = "secondary-input",
+    -- the script empties it every 10 ticks, so this never runs full while charging
+    buffer_capacity = "200kJ",
+    input_flow_limit = POWER,
+    output_flow_limit = "0W",
+  },
+  energy_usage = "0W",
+}
+
+-- The hum of charging. The interface is always on, so its sound would never stop; this stands on the
+-- post only while power flows to a train.
+local hum =
+{
+  type = "simple-entity",
+  name = name .. "-hum",
+  localised_name = {"entity-name." .. name},
+  icon = icon,
+  icon_size = 64,
+  hidden = true,
+  hidden_in_factoriopedia = true,
+  flags = {"placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable", "not-repairable", "hide-alt-info"},
+  selectable_in_game = false,
+  collision_box = {{-0.1, -0.1}, {0.1, 0.1}},
+  collision_mask = {layers = {}},
+  picture = util.empty_sprite(),
+  working_sound =
+  {
+    sound = {filename = "__solarpunk__/sound/charging-post-charging.ogg", volume = 0.6, audible_distance_modifier = 0.5},
+    fade_in_ticks = 20,
+    fade_out_ticks = 20,
+    max_sounds_per_prototype = 3,
+  },
+}
+
+local function click(kind, volume)
+  return
+  {
+    type = "sound",
+    name = name .. "-" .. kind,
+    category = "environment",
+    filename = "__solarpunk__/sound/charging-post-" .. kind .. ".ogg",
+    volume = volume,
+    audible_distance_modifier = 0.6,
+    aggregation = {max_count = 3, remove = true},
+  }
+end
+
+local item = table.deepcopy(data.raw["item"]["medium-electric-pole"])
+item.name = name
+item.icon = icon
+item.icon_size = 64
+item.icons = nil
+item.place_result = name
+item.order = "a[energy]-b[medium-electric-pole]-t[" .. name .. "]"
+
+-- Placeholder recipe (DESIGN.md).
+local recipe =
+{
+  type = "recipe",
+  name = name,
+  enabled = false,
+  energy_required = 0.5,
+  ingredients =
+  {
+    {type = "item", name = "medium-electric-pole", amount = 1},
+    {type = "item", name = "plastic-bar", amount = 5},
+    {type = "item", name = "copper-cable", amount = 10},
+    {type = "item", name = "electronic-circuit", amount = 5},
+  },
+  results = {{type = "item", name = name, amount = 1}},
+}
+
+data:extend({post, power, hum, item, recipe, click("plug", 0.5), click("unplug", 0.5)})
+
+-- Script-drawn parts: the cable on its hook, and the gauge with 1 to 4 bars lit.
+data:extend({picture("cable", {type = "sprite", name = name .. "-cable"})})
+for i = 1, 4 do
+  local sheet = gfx.gauge
+  data:extend({picture("gauge", {
+    type = "sprite", name = name .. "-gauge-" .. i, blend_mode = "additive", draw_as_glow = true, tint = {0.35, 0.9, 0.3},
+    x = (i - 1) % sheet.line_length * sheet.width, y = math.floor((i - 1) / sheet.line_length) * sheet.height,
+  })})
+end
