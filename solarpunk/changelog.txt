@@ -1,8 +1,15 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.20
-Date: ????
+Date: 2026-12-21
+  Features:
+    - Seed bombs bring dead trees back to life. Every dead tree within 5 tiles gets its leaves back or becomes a living tree, and new ones are planted only if there were fewer than 5 to 10.
+    - Restoration ports replace dead trees once no bare ground is left, also in dirty air. Without Space Age this costs only water. With Space Age it starts with Tree seeding: each tree takes a tree seed, and the old wood is stored in the port. Inserters bring the seeds and take the wood.
+    - A port that runs out of seeds, or has no room for wood, leaves the dead trees standing, goes on restoring bare ground and shows an alert.
   Changes:
     - A charging post's cable now swings from its hook to the train and back, instead of appearing in place. Charging starts when the plug lands, about half a second later, and a departing train never waits for the cable.
+    - With Space Age, seed bombs now unlock with Tree seeding and take 5 tree seeds and 5 garden grass. Saves that haven't researched it lose the recipe until then, but keep the bombs they have. Without Space Age nothing changes.
+  Locale:
+    - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-21

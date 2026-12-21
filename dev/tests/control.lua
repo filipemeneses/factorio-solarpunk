@@ -1213,6 +1213,7 @@ local tests =
 }
 for name, steps in pairs(require("biogas")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("rail-ramp")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("replanting")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 
