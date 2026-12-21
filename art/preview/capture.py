@@ -96,6 +96,8 @@ details = {
     "wind.gif": "544:340:416:184",
     "solar.gif": "912:344:0:0",
 }
+# The mod portal's text column. It left-aligns images and ignores HTML, so margins centre the GIF.
+PAGE_WIDTH = 1094
 # Frame prefix, frame count, frames per second, frame size, optional crop and optional GIF width.
 gifs = {
     "factory.gif": ("factory", 96, 30, (960, 540)),
@@ -106,10 +108,37 @@ gifs = {
 }
 
 
+def center_gif(path, width):
+    """Widen the GIF's canvas to width with transparent margins, without re-encoding it."""
+    data = bytearray(path.read_bytes())
+    margin = (width - int.from_bytes(data[6:8], "little")) // 2
+    data[6:8] = width.to_bytes(2, "little")
+
+    def table(flags):  # bytes in a colour table
+        return 3 << (flags & 7) + 1 if flags & 0x80 else 0
+
+    def skip_blocks(i):
+        while data[i]:
+            i += data[i] + 1
+        return i + 1
+
+    i = 13 + table(data[10])
+    while data[i] != 0x3B:
+        if data[i] == 0x21:  # extension
+            i = skip_blocks(i + 2)
+        else:  # image: move it right by the margin
+            left = int.from_bytes(data[i + 1:i + 3], "little") + margin
+            data[i + 1:i + 3] = left.to_bytes(2, "little")
+            i = skip_blocks(i + 11 + table(data[i + 9]))
+    path.write_bytes(data)
+
+
 def build_gifs(names):
     for name in names:
         prefix, *args = gifs[name]
         encode(prefix, name, *args)
+        if name == "factory.gif":
+            center_gif(frames / name, PAGE_WIDTH)
     for name in names:
         (frames / name).replace(HERE / name)
         print(HERE / name)

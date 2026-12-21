@@ -768,7 +768,14 @@ def thumbnail():
     print(f"{path.relative_to(HERE.parents[1])}: {path.stat().st_size / 1e3:.0f} kB")
 
 
+def header_icons():
+    """The 32x32 level of each item icon, for the README's headers."""
+    for path in sorted((GFX / "icons").glob("*.png")):
+        Image.open(path).crop((64, 0, 96, 32)).save(HERE / f"icon-{path.name}", optimize=True)
+
+
 SCENES = {
+    "header-icons": header_icons,
     "garden-tiles": garden_tiles,
     "garden-growth": garden_growth,
     "planter-box": planter_scene,
