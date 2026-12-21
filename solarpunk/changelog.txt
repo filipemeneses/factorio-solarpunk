@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.10
-Date: ????
+Date: 2026-12-21
   Features:
     - Sunflower tracker: ten glass petals on a bolted cone, which open at first light and fold shut at night. You can walk under them. The glass gathers low sunlight from every side: up to 60 kW like a solar panel, but at full power from first light to last, so it averages about 90% of its peak over a clear day against a solar panel's 70%. Other trackers within 3 tiles shade it: to the east in the morning, to the west in the evening. Packed tight, it is no better than a solar panel. Unlocked with Solar energy; the recipe is a placeholder.
 ---------------------------------------------------------------------------------------------------
