@@ -229,7 +229,8 @@ def update_gallery(mod, key):
     names = sorted(n for n in git("ls-tree", "--name-only", "HEAD", f"{GALLERY}/").split("\n") if n.endswith(".png"))
     if not names:
         sys.exit(f"No PNG is committed in {GALLERY}.")
-    status, page = request(f"{PORTAL}/api/mods/{mod}/full")
+    # The portal caches this reply for 15 minutes; a new query string gets the current one.
+    status, page = request(f"{PORTAL}/api/mods/{mod}/full?t={int(time.time())}")
     if status != 200:
         sys.exit(f"could not read the mod's page ({status}): {page}")
     shown = [image["id"] for image in page.get("images") or []]
