@@ -129,3 +129,9 @@ digester.surface_conditions = {{property = "pressure", min = 10}}
 generator.surface_conditions = {{property = "pressure", min = 10}}
 digester.fluid_boxes[1].pipe_covers_frozen = frozen_covers
 generator.fluid_box.pipe_covers_frozen = frozen_covers
+
+-- Nauvis's wild bees live where its trees do.
+data.raw["container"]["solarpunk-beehive"].surface_conditions =
+{
+  {property = "pressure", min = 1000, max = 1000},
+}
