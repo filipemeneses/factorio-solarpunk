@@ -3,11 +3,11 @@
 -- and biters out of its cone. When a tracker goes, mined or destroyed, its parts go with it.
 --
 -- Power: a solar panel gets the share s of full sun that scripts/sunlight.lua works out. A
--- tracker gets full sun from first light to last, after a short soft start (SOFT_START), unless
--- other trackers shade it: in the morning one up to REACH tiles to its east, in the evening one up
--- to REACH tiles to its west. Each free tile gives back a third of the extra, so a tracker packed
--- in gives what a solar panel does. Only trackers shade, and only those whose rows overlap its
--- own: neighbours to the north and south never do.
+-- tracker's glass gathers low sunlight, so it gets full sun from first light to last, after a short
+-- soft start (SOFT_START), unless other trackers shade it: in the morning one up to REACH tiles to
+-- its east, in the evening one up to REACH tiles to its west. Each free tile gives back a third of
+-- the extra, so a tracker packed in gives what a solar panel does. Only trackers shade, and only
+-- those whose rows overlap its own: neighbours to the north and south never do.
 --
 -- Petals: they open at first light and fold at last light, all trackers on a surface together.
 -- They only follow the power, and never change it. The game plays the fold on its own clock, so it
