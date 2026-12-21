@@ -43,6 +43,19 @@ data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions 
   {property = "pressure", min = 1000, max = 1000},
 }
 
+-- Here the port replaces dead trees too, for tree seeds (scripts/restoration-port.lua). The script gives
+-- it one of two recipes: water alone for bare ground, water and a seed for dead trees. Both have a slot
+-- for the old trees' wood, which the script puts there when a tree is felled: no craft ever makes any.
+local flight = data.raw["recipe"]["solarpunk-restoration-flight"]
+flight.results = {{type = "item", name = "wood", amount = 1, independent_probability = 0}}
+flight.main_product = ""
+local replanting = table.deepcopy(flight)
+replanting.name = "solarpunk-replanting-flight"
+table.insert(replanting.ingredients, {type = "item", name = "tree-seed", amount = 1})
+replanting.overload_multiplier = 10
+data:extend({replanting})
+data.raw["assembling-machine"]["solarpunk-restoration-port"].fixed_recipe = nil
+
 -- Sun-powered buildings run without fuel, so they need some sunlight: every planet of Space Age
 -- has it, down to Aquilo's 1%, where they also freeze unless heated (their heating_energy, set in
 -- prototypes/base/solar-furnace.lua). Like vanilla furnaces they also need air (pressure), which
@@ -58,6 +71,19 @@ end
 data.raw["furnace"]["solarpunk-solar-furnace"].surface_conditions = sunlit_conditions()
 data.raw["furnace"]["solarpunk-solar-kiln"].surface_conditions = sunlit_conditions()
 
+-- Here a seed bomb is made of tree seeds, and comes with them: after Gleba.
+local bomb = data.raw["recipe"]["solarpunk-seed-bomb"]
+bomb.ingredients =
+{
+  {type = "item", name = "tree-seed", amount = 5},
+  {type = "item", name = "solarpunk-garden-grass", amount = 5},
+}
+local seeding = data.raw["technology"]["tree-seeding"]
+if seeding then -- another mod may have removed it: then the bomb stays available from the start
+  bomb.enabled = false
+  seeding.effects = seeding.effects or {}
+  table.insert(seeding.effects, {type = "unlock-recipe", recipe = "solarpunk-seed-bomb"})
+end
 data.raw.capsule["solarpunk-seed-bomb"].localised_description = {"item-description.solarpunk-seed-bomb-seedlings"}
 
 -- A brief puff of loose soil marks each mound as the pollen disperses.
