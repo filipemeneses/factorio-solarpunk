@@ -3,10 +3,11 @@
     python dev/publish.py              # build dist/<name>_<version>.zip and show what would be sent
     python dev/publish.py --publish    # then publish it (first release) or upload a new release
     python dev/publish.py --details    # only update the portal page: no zip, no new release
+    python dev/publish.py --gallery    # only the slideshow: upload art/preview/gallery, in name order
 
 Uploading needs an API key from https://factorio.com/profile in the FACTORIO_API_KEY environment
 variable, with the usages "ModPortal: Publish Mods" (first release), "ModPortal: Upload Mods"
-(later releases) and "ModPortal: Edit Mods" (description, tags). The key is only sent in the
+(later releases) and "ModPortal: Edit Mods" (description, tags, slideshow). The key is only sent in the
 Authorization header and is never printed.
 
 Everything comes from the last commit (HEAD), never from the working tree: commit the version
@@ -16,6 +17,10 @@ script lists any uncommitted changes under solarpunk/ that it leaves out.
 The portal description is README.md down to its "---" line (the portal shows the title itself),
 which is why the README's image links are absolute.
 
+The slideshow becomes exactly the PNGs of art/preview/gallery: images already on the page are not
+sent again, and others are taken off it. The slides are built by examples/solarpunk-gallery in the
+factorio-art repo.
+
 Textures are compressed into the zip only; the repo keeps the sprites as factorio-art made them.
 Each PNG ships as the smallest of: the original; re-saved at full compression with invisible
 pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 90 or better (needs
@@ -23,6 +28,7 @@ pngquant, and is skipped for any image it can't keep at that quality). Vanilla s
 PNGs too. The upload uses curl when it is installed, since the portal can be slow to read it.
 """
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -31,10 +37,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import uuid
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -45,6 +53,7 @@ SOURCE_URL = "https://github.com/filipemeneses/factorio-solarpunk"
 CATEGORY = "content"
 LICENSE = "default_gnugplv3"
 TAGS = ["environment", "power", "transportation"]
+GALLERY = "art/preview/gallery"
 
 
 def git(*args, text=True):
@@ -190,14 +199,74 @@ def update_details(info, key):
     return False
 
 
+def add_image(mod, path, key):
+    """Uploads one image to the mod and returns its id. It shows only once update_gallery lists it."""
+    reply = {}
+    for attempt in range(3):
+        time.sleep(attempt * 10)
+        status, reply = request(f"{PORTAL}/api/v2/mods/images/add", [("mod", mod)], key=key)
+        if "upload_url" not in reply:
+            if status in (400, 401, 403, 404):
+                break  # trying again won't help
+            continue
+        # The one-time URL needs no key.
+        result = subprocess.run(["curl", "-sS", "--max-time", "1800", "-A", "solarpunk-publish-script",
+                                 "-F", f"image=@{path.as_posix()};type=image/png", reply["upload_url"]],
+                                capture_output=True, text=True)
+        try:
+            reply = json.loads(result.stdout or "{}")
+        except ValueError:
+            reply = {"error": "HTTP", "message": result.stdout[:300]}
+        if "id" in reply:
+            print(f"uploaded:    {path.name}", flush=True)
+            return reply["id"]
+        reply = reply or {"error": "curl", "message": result.stderr[:300]}
+    raise RuntimeError(f"{path.name}: {reply.get('error')}: {reply.get('message')}")
+
+
+def update_gallery(mod, key):
+    """Makes the mod's slideshow the committed PNGs of GALLERY, in name order."""
+    names = sorted(n for n in git("ls-tree", "--name-only", "HEAD", f"{GALLERY}/").split("\n") if n.endswith(".png"))
+    if not names:
+        sys.exit(f"No PNG is committed in {GALLERY}.")
+    status, page = request(f"{PORTAL}/api/mods/{mod}/full")
+    if status != 200:
+        sys.exit(f"could not read the mod's page ({status}): {page}")
+    shown = [image["id"] for image in page.get("images") or []]
+    slides = {name: committed(name) for name in names}
+    ids = {name: sha for name, data in slides.items() if (sha := hashlib.sha1(data).hexdigest()) in shown}
+    missing = [name for name in names if name not in ids]
+    print(f"slideshow:   {len(names)} slides, {len(missing)} to upload "
+          f"({sum(len(slides[n]) for n in missing) / 1e6:.1f} MB)", flush=True)
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
+        paths = {}
+        for name in missing:
+            paths[name] = Path(tmp) / Path(name).name
+            paths[name].write_bytes(slides[name])
+        jobs = {name: pool.submit(add_image, mod, path, key) for name, path in paths.items()}
+        failed = [str(job.exception()) for job in jobs.values() if job.exception()]
+        if failed:
+            sys.exit("slideshow not changed. Failed: " + "; ".join(failed))
+        ids.update({name: job.result() for name, job in jobs.items()})
+    order = [ids[name] for name in names]
+    status, reply = request(f"{PORTAL}/api/v2/mods/images/edit", [("mod", mod), ("images", ",".join(order))], key=key)
+    if not reply.get("success"):
+        sys.exit(f"slideshow not updated ({status}): {reply}")
+    print(f"slideshow updated: {len(order)} slides, {len(set(shown) - set(order))} old images taken off. {PORTAL}/mod/{mod}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--publish", action="store_true", help="upload to the mod portal")
     parser.add_argument("--details", action="store_true", help="only update the portal page")
+    parser.add_argument("--gallery", action="store_true", help="only update the portal page's slideshow")
     args = parser.parse_args()
 
     info = json.loads(committed(f"{MOD.name}/info.json"))
     name, version = info["name"], info["version"]
+    if args.gallery:
+        update_gallery(name, api_key())
+        return
     if args.details:
         if not update_details(info, api_key()):
             sys.exit(1)
