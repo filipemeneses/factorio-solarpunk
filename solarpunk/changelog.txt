@@ -1,11 +1,13 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.18
-Date: ????
+Date: 2026-12-21
   Features:
     - Biogas digester: an old brick pit under a floating steel drum. It turns wood (20 biogas each) and raw fish (50) into gas at 3 biogas/s, on 30 kW and with no pollution, and takes both from one mixed belt. With Space Age it digests spoilage too (5). The drum rises as the pipes and tanks joined to it fill.
     - Biogas generator: a gas engine that makes 600 kW from 6 biogas/s, the output of two digesters, with only 2 pollution/min and a faint haze from its exhaust. Gas passes through it, so generators can stand in a row.
     - Fertilizer: the digester makes about 1 for every 50 biogas. Throw it at a garden and a 16x16 plot gets 10 minutes of growth in 3 to 4. A bag that would do nothing where it lands comes back to you. The digester keeps at most 50, so a full slot never stops the gas.
     - New technology, Biogas, after Fluid handling. With Space Age both buildings work on every planet but not on space platforms. On Aquilo they freeze unless heated: 100 kW for the digester, 50 kW for the generator. The recipes are placeholders.
+  Optimizations:
+    - Gardens that take up fertilizer cost half the script time.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------

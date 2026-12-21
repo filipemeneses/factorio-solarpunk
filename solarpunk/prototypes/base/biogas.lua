@@ -23,6 +23,7 @@ local function sheets(name, frames, speed)
     extra.priority = "high"
     extra.scale = 0.5
     extra.animation_speed = speed
+    extra.allow_forced_downscale = (extra.frame_count or 1) > 1 -- as vanilla's big animations: weak GPUs may halve them
     if not (extra.frame_count or extra.variation_count) then extra.repeat_count = frames end
     return util.sprite_load(path .. sheet, extra)
   end
@@ -52,7 +53,7 @@ local function remnants(name, size, subgroup, order, animation)
   }
 end
 
--- The digester's four pictures, by the suffix of their sheets.
+-- The digester's four pictures, by the suffix of their sheets. All four share one stirrer.
 local ways = {north = "", east = "-east", south = "-south", west = "-west"}
 
 data:extend({
@@ -81,7 +82,7 @@ for direction, way in pairs(ways) do
   {
     pit(way .. "-shadow", {frame_count = 1, repeat_count = 16, draw_as_shadow = true}),
     pit(way .. "-base", {}),
-    pit(way .. "-anim", {frame_count = 16}),
+    pit("-anim", {frame_count = 16}),
     -- The drum at its lowest, for previews and ghosts. scripts/biogas-digester.lua draws the drum's
     -- real height over it, with the two animations below: frame 1 is empty, frame 16 full.
     pit(way .. "-empty", {}),
@@ -242,7 +243,7 @@ local function engine_picture(way)
     animation = {layers =
     {
       engine(way .. "-base", {}),
-      engine(way .. "-anim", {frame_count = 32}),
+      engine("-anim", {frame_count = 32}), -- the flywheel looks the same in both
       engine(way .. "-shadow", {draw_as_shadow = true}),
     }},
     frozen_patch = freezes and engine(way .. "-frozen", {}) or nil,

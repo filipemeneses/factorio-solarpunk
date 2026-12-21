@@ -83,17 +83,27 @@ local function visit(record)
   end
   if not growing[1] then return false end
 
-  local grown = {}
+  -- The chance to rise in one pass, by tier and by how many sides touch a richer tile.
+  local chance = {}
+  for tier = 1, TOP - 1 do
+    chance[tier] = {}
+    for sides = 0, 4 do
+      chance[tier][sides] = 1 - math.exp(-(1 / ALONE[tier] + sides / BESIDE[tier]) * seconds / passes)
+    end
+  end
+
+  local random, grown = math.random, {}
   for _ = 1, passes do
     local risen = {}
     for _, at in pairs(growing) do
       local tier = grid[at]
       if tier < TOP then
-        local rate = 1 / ALONE[tier]
-        for _, side in pairs({-W, W, -1, 1}) do
-          if (grid[at + side] or 0) > tier then rate = rate + 1 / BESIDE[tier] end
-        end
-        if math.random() < 1 - math.exp(-rate * seconds / passes) then risen[at] = tier + 1 end
+        local sides = 0
+        if (grid[at - W] or 0) > tier then sides = sides + 1 end
+        if (grid[at + W] or 0) > tier then sides = sides + 1 end
+        if (grid[at - 1] or 0) > tier then sides = sides + 1 end
+        if (grid[at + 1] or 0) > tier then sides = sides + 1 end
+        if random() < chance[tier][sides] then risen[at] = tier + 1 end
       end
     end
     for at, tier in pairs(risen) do

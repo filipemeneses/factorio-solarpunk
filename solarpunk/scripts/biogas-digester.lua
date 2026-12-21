@@ -22,6 +22,8 @@ local UPDATE_TICKS = 15
 local PER_UPDATE = 50 -- digesters looked at per update, so 200 a second
 local LEVELS = 16
 local HELD = 50 -- fertilizer: half a stack
+-- Without Space Age nothing freezes or spoils, so there is less to look at.
+local FREEZES, SPOILS = script.feature_flags.freezing, script.feature_flags.spoiling
 local WAYS = {[defines.direction.north] = "", [defines.direction.east] = "-east",
               [defines.direction.south] = "-south", [defines.direction.west] = "-west"}
 
@@ -94,7 +96,7 @@ local function visit(record)
   local digester = record.digester
   if not digester.valid then return false end
   unmirror(digester)
-  local frozen, level = digester.frozen, record.level
+  local frozen, level = FREEZES and digester.frozen, record.level
   local wanted = frozen and level or wanted_level(digester)
   if wanted ~= level then record.level = level + (wanted > level and 1 or -1) end
   if digester.direction ~= record.direction or frozen ~= (record.frost ~= nil)
@@ -111,7 +113,7 @@ local function visit(record)
     if slot.name ~= FERTILIZER then set_aside(digester, slot)
     elseif slot.count > HELD then slot.count = HELD end
   end
-  digest_trash(digester)
+  if SPOILS then digest_trash(digester) end
 end
 
 local function rebuild()

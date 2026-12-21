@@ -7,7 +7,7 @@ The art kit packs the pit and its stirrer (`base`, `anim`) apart from the drum, 
 prototype draws the digester whole, with its drum at the bottom (`empty`), and
 scripts/biogas-digester.lua draws the drum's real height over that. Each picture of a height must
 therefore also hide `empty`: wherever that shows, this puts the pit back under the drum. The stirrer
-keeps turning, so its pixels are left out. A bit of the hose hangs over open ground, where there is
+keeps turning, so its pixels are left out; it looks the same from every side, so one sheet serves all. A bit of the hose hangs over open ground, where there is
 no pit to put back, so `empty` goes without it: only previews and ghosts miss those few pixels.
 Prints how far the result is from the real picture. Needs numpy and Pillow.
 """
@@ -83,5 +83,7 @@ for way in ("", "-east", "-south", "-west"):
          re.sub(r"line_length = \d+", "line_length = 1", level.text))
     save(merged, f"{way}-level", level.text)
     for sheet, layer in ((base, "base"), (anim, "anim"), (shadow, "shadow")):
+        if layer == "anim" and way:
+            continue
         save(sheet.pixels, f"{way}-{layer}", sheet.text)
     print(f"{NAME}{way}: at most {worst} pixels a frame off by more than a tenth")
