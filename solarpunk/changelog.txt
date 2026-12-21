@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.15
+Date: 2026-12-21
+  Features:
+    - Solar locomotive: a battery train in moulded plastic that burns no fuel. Its solar roof and its brakes make a charge last longer. It pulls away more slowly than a locomotive, and with a flat battery it crawls on to the next stop. It takes on your player colour.
+    - Charging post: a medium electric pole that plugs into a solar locomotive stopped with its rear end in the supply area, and charges it with up to 1 MW from the network.
+    - New technology, Solar locomotive, after Railway, Solar energy, Electric engine, Battery and Advanced circuit. The recipes are placeholders.
+  Sounds:
+    - Electric sounds for the solar locomotive and the charging post.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.14
 Date: 2026-12-21
   Locale:

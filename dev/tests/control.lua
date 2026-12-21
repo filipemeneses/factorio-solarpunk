@@ -797,6 +797,9 @@ local energy_steps =
     expect(L.k > 1000, "the motor spends at least the braking constant", L.k)
     expect(back / spent < 0.34 and back / spent > 0.25, "braking gives back a third", back / spent)
     expect(L.solar.time < 1.35 * L.coal.time, "not much slower than a locomotive", L.solar.time / L.coal.time)
+    return 1
+  end,
+}
 
 -- Batches: wind machines, gauges and floor decals, whose scripts work through a few at a time -------
 

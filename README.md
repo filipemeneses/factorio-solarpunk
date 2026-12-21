@@ -106,6 +106,52 @@ The hood and all four fenders take on your player colour. The blue solar cells a
 
 **Unlock** · Solar rover, after Solar energy, Battery and Electric engine
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-solar-locomotive.png) Solar locomotive
+
+A battery train in moulded plastic that burns no fuel. Stand a charging post beside a station and the
+train plugs itself in at every stop. The posts do most of the work: the solar roof and the brakes,
+which return a third of what they take, make each charge last longer.
+
+It trades some speed for that. It pulls away more slowly than a locomotive, and a 960-tile trip with
+three wagons takes 32 seconds instead of 27. If the battery runs flat, the train crawls on to its next
+stop instead of stranding you.
+
+![A red solar locomotive pulls a cargo wagon into a station. A cable from the teal charging post plugs into its roof, green lights blink while it charges, and the train drives on.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotive.gif)
+
+| On the rails | Solar locomotive | Locomotive |
+|---|---|---|
+| Motor rating | **400 kW** | 600 kW |
+| Top speed | 259 km/h | 259 km/h |
+| Speed after 10 seconds, with three wagons | **93 km/h** | 137 km/h |
+| Fuel | **None**: a 40 MJ battery | Burner fuel |
+| Charging | Up to 1 MW at a charging post, 20 kW from the roof in full sun | N/A |
+| Range on a full charge | About four 960-tile trips with three wagons | Depends on the fuel |
+| When empty | Crawls to the next post | Stops |
+
+The whole body takes on your player colour or the colour you give the train.
+
+![Yellow, blue and green solar locomotives on two tracks. The green one is plugged into a charging post.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotives.png)
+
+![20 electric engine units + 20 batteries + 10 advanced circuits + 2 solar panels → 1 solar locomotive (4 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-locomotive.png)
+
+**Unlock** · Solar locomotive, after Railway, Solar energy, Electric engine, Battery and Advanced circuit
+
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-charging-post.png) Charging post
+
+A medium electric pole that also charges trains. It plugs into a solar locomotive that stops with its
+rear end inside the post's supply area. An empty battery fills in 40 seconds, and a regular stop takes
+about 10. The gauge shows the train's charge and blinks while it fills. Posts don't reach trains up on
+elevated rails.
+
+| Power pole | Charging post | Medium electric pole |
+|---|---|---|
+| Supply area | 7×7 | 7×7 |
+| Grid draw | **Up to 1 MW** while a train charges | 0 kW |
+
+![1 medium electric pole + 5 plastic bars + 10 copper cables + 5 electronic circuits → 1 charging post (0.5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-charging-post.png)
+
+**Unlock** · Solar locomotive
+
 ## Production
 
 Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
@@ -374,7 +420,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, solar locomotive charging)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
@@ -428,6 +474,13 @@ Test the sunflower tracker's power and shading, or its petals, walking under it 
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test sunflower-tracker
 ```
 
+Test the solar locomotive and its charging posts, or its energy use on a long trip
+(`-Test solar-locomotive-energy`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test solar-locomotive -Ticks 14000
+```
+
 Test the scripts that work in batches: wind machines, rainwater gauges and floor decals:
 
 ```powershell
@@ -447,7 +500,7 @@ ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
 the working factory, a six-second day on the lamp-post path, a rainwater collector filling
 a storage tank, a short day over two sunflower trackers and a restoration port in a desert, then closes
-its client. Add GIF names to rebuild only those, for example
+its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post. Add GIF names to rebuild only those, for example
 `python art\preview\capture.py rainwater-collector.gif`.
 `factory.gif` gets transparent margins to centre it on the mod portal, which ignores HTML.
 It also crops four 15 fps close-ups from the factory frames, which this page doesn't show.
