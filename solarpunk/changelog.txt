@@ -1,4 +1,19 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.14
+Date: 2026-12-21
+  Locale:
+    - Translated into German, French, Spanish, Brazilian Portuguese, Russian, Simplified Chinese, Japanese, Korean and Polish. The drafts are machine translated and then reviewed, so corrections from native speakers are welcome.
+  Bugfixes:
+    - The remnants of the wind turbines, wind pole and sunflower tracker show their own names instead of those of vanilla buildings.
+    - The Wind turbine 2 technology shows its own description instead of the first turbine's.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.13
+Date: 2026-12-21
+  Optimizations:
+    - Big builds stutter far less: wind turbines, wind poles, rainwater gauges and sunflower trackers update a few at a time instead of all in one tick.
+    - Restoration ports take about a fifth of the script time, as each drone looks at a tile once instead of ten times.
+    - Smaller textures for the wind turbines' rotors and the largest moving shadows. On weak graphics cards the game may also halve the mod's big animations, as it does vanilla's.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.12
 Date: 2026-12-21
   Features:

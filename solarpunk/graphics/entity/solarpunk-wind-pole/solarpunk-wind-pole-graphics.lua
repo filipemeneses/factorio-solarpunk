@@ -10,7 +10,8 @@ local path = "__solarpunk__/graphics/entity/solarpunk-wind-pole/"
 
 local function layer(file, extra)
   extra.priority = extra.priority or "high"
-  extra.scale = 0.5
+  extra.scale = require(path .. file).scale or 0.5 -- sheets shrunk by art/shrink_sheets.py say so
+  extra.allow_forced_downscale = (extra.frame_count or 1) > 1 -- as vanilla's big animations: weak GPUs may halve them
   return util.sprite_load(path .. file, extra)
 end
 

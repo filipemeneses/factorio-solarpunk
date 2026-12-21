@@ -108,8 +108,9 @@ class Sheet:
         suffixes = re.findall(r'"(-\d+\.png)"', text)
         files = [str(base) + s for s in suffixes] if suffixes else [str(base) + ".png"]
         per_file = re.search(r"lines_per_file\s*=\s*(\d+)", text)
+        scale = re.search(r"\bscale\s*=\s*([\d.]+)", text)  # only on sheets art/shrink_sheets.py shrank
         return cls(files, number("width"), number("height"), (sx / 32, sy / 32), number("line_length"),
-                   int(per_file[1]) if per_file else None)
+                   int(per_file[1]) if per_file else None, float(scale[1]) if scale else 0.5)
 
     def size_px(self, ppt):
         return (max(1, round(self.width * self.scale * ppt / 32)),

@@ -11,6 +11,7 @@
 -- the last. (Only past a few hundred chunks of garden is a round long enough to slow it a little.)
 
 local clean_air_limit = require("scripts.clean-air")
+local own_tiles = require("scripts.own-tiles")
 local queue = require("scripts.queue")
 
 local TIERS = {
@@ -77,8 +78,8 @@ local function visit(record)
       grown[#grown + 1] = {name = TIERS[tier + 1], position = {left + x - 1, top + (at - x) / W - 1}}
     end
   end
-  -- No tile correction (garden tiles border anything), and nothing standing on the garden moves.
-  if grown[1] then surface.set_tiles(grown, false, false, false, true) end
+  -- No tile correction: garden tiles border anything.
+  if grown[1] then own_tiles.set(surface, grown, false) end
 end
 
 -- Finds the gardens in the world: when the mod is added or changed.

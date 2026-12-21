@@ -797,6 +797,92 @@ local energy_steps =
     expect(L.k > 1000, "the motor spends at least the braking constant", L.k)
     expect(back / spent < 0.34 and back / spent > 0.25, "braking gives back a third", back / spent)
     expect(L.solar.time < 1.35 * L.coal.time, "not much slower than a locomotive", L.solar.time / L.coal.time)
+
+-- Batches: wind machines, gauges and floor decals, whose scripts work through a few at a time -------
+
+local TURBINE, TURBINE_2 = "solarpunk-wind-turbine", "solarpunk-wind-turbine-2"
+local ROTOR = "solarpunk-wind-pole-rotor"
+local COLLECTOR = "solarpunk-rainwater-collector"
+
+-- What share of its rating each machine of a kind gives, lowest and highest.
+local function shares(name)
+  local low, high, peak = math.huge, -math.huge, prototypes.entity[name].get_max_energy_production()
+  for _, entity in pairs(T.surface.find_entities_filtered{name = name}) do
+    local share = entity.power_production / peak
+    low, high = math.min(low, share), math.max(high, share)
+  end
+  return low, high
+end
+
+-- Every machine has followed the wind in the last second: all are close, and none kept its old output.
+local function check_wind(label)
+  local lows, highs = {}, {}
+  for i, name in pairs{TURBINE, TURBINE_2, ROTOR} do lows[i], highs[i] = shares(name) end
+  local low, high = math.min(table.unpack(lows)), math.max(table.unpack(highs))
+  expect(low >= 0.1 - 1e-9 and high <= 1 and high - low < 0.03, label, "wind shares", low, "to", high)
+  return low
+end
+
+local function gauges()
+  local shown, all = 0, rendering.get_all_objects("solarpunk")
+  for _, object in pairs(all) do
+    if object.visible then shown = shown + 1 end
+  end
+  return #all, shown
+end
+
+local batch_steps =
+{
+  function()
+    T.surface = lab_surface("batch-test")
+    local function build(name, x, y)
+      return T.surface.create_entity{name = name, position = {x, y}, force = "player", raise_built = true}
+    end
+    for i = 0, 19 do
+      build(TURBINE, -90 + i * 6, -60)
+      build(TURBINE_2, -90 + i * 6, -50)
+      T["pole" .. i] = build("solarpunk-wind-pole", -90 + i * 6, -40)
+    end
+    -- More than two updates' worth of collectors.
+    for i = 0, 119 do T["rain" .. i] = build(COLLECTOR, -90 + i % 20 * 4, i / 20 - i / 20 % 1 + 4 * math.floor(i / 20)) end
+    expect(T.surface.count_entities_filtered{name = ROTOR} == 20, "a rotor each")
+    expect(gauges() == 240, "gauges", gauges())
+    script.raise_script_built{entity = T.pole0} -- told twice about one pole and one collector
+    script.raise_script_built{entity = T.rain0}
+    expect(T.surface.count_entities_filtered{name = ROTOR} == 20 and gauges() == 240, "built twice")
+    T.wind = check_wind("built")
+    return 900
+  end,
+  function()
+    local wind = check_wind("after 15 seconds")
+    expect(math.abs(wind - T.wind) > 0.02, "the wind changed", T.wind, wind)
+    local all, shown = gauges()
+    expect(shown == all, "every gauge shows water", shown, "of", all)
+    -- Emptied collectors, lost poles, and gauges another mod wiped.
+    for i = 0, 119 do T["rain" .. i].clear_fluid(1) end
+    for i = 0, 9 do T["pole" .. i].destroy() end
+    for i = 10, 19 do T["rain" .. i].destroy() end
+    rendering.clear("solarpunk")
+    return 70
+  end,
+  function()
+    expect(T.surface.count_entities_filtered{name = ROTOR} == 10, "a lost pole takes its rotor")
+    expect(gauges() == 220, "gauges drawn again", gauges())
+    check_wind("after losses")
+    -- Overgrown concrete's decals go when another mod lays a floor over them.
+    local tiles = {}
+    for x = 40, 49 do for y = 40, 49 do tiles[#tiles + 1] = {name = "solarpunk-overgrown-concrete", position = {x, y}} end end
+    T.surface.set_tiles(tiles, true, false, true, true)
+    local decals = {}
+    for i, tile in pairs(tiles) do
+      decals[i] = {name = "solarpunk-overgrown-concrete-decal", position = tile.position, amount = 1}
+      tile.name = "stone-path"
+    end
+    T.surface.create_decoratives{check_collision = false, decoratives = decals}
+    local find = {name = "solarpunk-overgrown-concrete-decal", area = {{40, 40}, {50, 50}}}
+    expect(#T.surface.find_decoratives_filtered(find) > 0, "decals to clear")
+    T.surface.set_tiles(tiles, true, false, false, true)
+    expect(#T.surface.find_decoratives_filtered(find) == 0, "decals left", #T.surface.find_decoratives_filtered(find))
     return 1
   end,
 }
@@ -805,6 +891,7 @@ local tests =
 {
   ["solar-locomotive"] = loco_steps,
   ["solar-locomotive-energy"] = energy_steps,
+  ["batches"] = batch_steps,
   ["sunflower-tracker"] = tracker_steps,
   ["sunflower-petals"] = petal_steps,
 }
