@@ -7,4 +7,10 @@ data:extend({
     minimum_value = 0,
     maximum_value = 100,
   },
+  {
+    type = "bool-setting",
+    name = "solarpunk-restored-land-needs-port",
+    setting_type = "runtime-global",
+    default_value = false,
+  },
 })

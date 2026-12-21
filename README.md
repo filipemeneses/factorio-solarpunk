@@ -344,6 +344,10 @@ sand, water it and plant it. Sand turns to soil, and soil to grass with a few tr
 
 - **It stays green.** When the land is restored the port rests and uses no water. Move it on to the
   next desert, and the grass and trees stay.
+- **Or make it need its port.** Turn on the map setting *Restored land needs its port*, off by default,
+  and the desert slowly returns to land no port stands over. Nothing changes for the first hour. Then
+  it creeps in from the outside, grass to soil to sand, and takes about 10 hours for a full area. Put a
+  port back to stop it. Trees, floors and gardens stay, and so does land restored before version 0.0.17.
 - **It keeps to bare desert and soil.** Water, floors, gardens, ore, cliffs and buildings stay as they
   are. Under a floor the ground is restored too, so you find grass when you lift it.
 - **Its drones come with it.** They never join your robot network.
@@ -480,6 +484,13 @@ Test that restoration ports turn a desert to grass, then rest (about 20 minutes 
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode restoration
+```
+
+Test that the desert returns, slowly, when restored land needs its port (about 3 hours of game, sped up;
+it has its own profile, so it can run beside the others):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode restoration-fade
 ```
 
 Test the sunflower tracker's power and shading, or its petals, walking under it and replacing it
