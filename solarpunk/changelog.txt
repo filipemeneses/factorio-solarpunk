@@ -1,4 +1,8 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.10
+  Sounds:
+    - Birds sing over gardens by day, softly and now and then, and rest at night. Each of the five garden tiers brings its own bird, and richer tiers sing a little more often. A patch of 25 tiles is enough.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.9
 Date: 2026-12-20
   Features:

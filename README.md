@@ -26,6 +26,8 @@ a few spots and spread, tier by tier, until the lawn is a flower carpet.
 - **Clean air** is up to 60 pollution in the chunk, the level where trees start to lose their
   leaves. Above it a garden waits, and it never shrinks back.
 - **Move your flowers.** A mined tile gives back its own tier, to lay wherever you like.
+- **Birds move in.** By day they sing now and then over a garden of 25 tiles or more, a different
+  bird for each tier.
 - **Set the pace** with *Garden growth speed* (Mod settings, Map), or set it to 0 to keep every garden
   as it is.
 
