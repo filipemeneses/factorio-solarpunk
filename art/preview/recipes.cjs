@@ -12,7 +12,8 @@ for (const section of locale.split(/^\[/m)) {
     if (!/^(item|entity)-name\]/.test(section)) continue;
     for (const [, id, name] of section.matchAll(/^(solarpunk-[\w-]+)=(.+)$/gm)) names.set(id, name);
 }
-const gardens = ['garden-grass', 'flower-meadow', 'cottage-garden', 'flower-garden', 'flower-carpet'];
+// Only garden grass has a recipe: the other tiers grow from it.
+const gardens = ['garden-grass'];
 const paths = ['gravel-path'];
 const overgrown = ['overgrown-concrete', 'overgrown-refined-concrete'];
 
@@ -85,46 +86,38 @@ function slot(ctx, x, y, image, count) {
 }
 
 async function render(file, rows) {
-    // Align the five upgrades with the tile swatches above the panel.
-    const horizontal = file === 'garden-tiles';
-    const columns = horizontal ? rows.length : 1;
-    const cellWidth = horizontal ? 182 : Math.max(308, ...rows.map(r => equationWidth(r) + 20));
-    const width = cellWidth * columns;
-    const canvas = createCanvas(width, rowHeight * rows.length / columns);
+    const width = Math.max(308, ...rows.map(r => equationWidth(r) + 20));
+    const canvas = createCanvas(width, rowHeight * rows.length);
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#242324';
     ctx.fillRect(0, 0, width, canvas.height);
     ctx.font = '14px Arial, sans-serif';
     for (const [index, recipe] of rows.entries()) {
-        const top = Math.floor(index / columns) * rowHeight;
         ctx.save();
-        ctx.translate((index % columns) * cellWidth, top);
+        ctx.translate(0, index * rowHeight);
         ctx.fillStyle = '#141414';
-        ctx.fillRect(0, 0, cellWidth, 2);
-        if (horizontal) ctx.fillRect(0, 0, 2, rowHeight);
+        ctx.fillRect(0, 0, width, 2);
         ctx.fillStyle = '#3e3e3e';
-        ctx.fillRect(0, rowHeight - 2, cellWidth, 2);
+        ctx.fillRect(0, rowHeight - 2, width, 2);
         ctx.fillStyle = '#c1c1c1';
         const time = recipe.energy_required ?? 0.5;
         const title = rows.length === 1 ? 'Recipe' : names.get(recipe.name);
-        ctx.fillText(horizontal ? title + '  (' + time + ' s)' : title, 4, 17);
+        ctx.fillText(title, 4, 17);
         ctx.textAlign = 'center';
-        const gap = horizontal ? 16 : plusGap;
-        const arrow = horizontal ? 22 : arrowGap;
-        const inputs = horizontal ? recipe.ingredients : [{ amount: time }, ...recipe.ingredients];
-        const span = inputs.length * (slotSize + gap) - gap + arrow + slotSize;
-        let x = (cellWidth - span) / 2;
+        const inputs = [{ amount: time }, ...recipe.ingredients];
+        const span = inputs.length * (slotSize + plusGap) - plusGap + arrowGap + slotSize;
+        let x = (width - span) / 2;
         const y = 29;
         for (const [i, input] of inputs.entries()) {
             if (i) {
-                ctx.fillText('+', x + slotSize + gap / 2, y + 24);
-                x += slotSize + gap;
+                ctx.fillText('+', x + slotSize + plusGap / 2, y + 24);
+                x += slotSize + plusGap;
             }
             slot(ctx, x, y, input.name ? await icon(input.name) : null, input.amount);
         }
-        ctx.fillText('→', x + slotSize + arrow / 2, y + 24);
+        ctx.fillText('→', x + slotSize + arrowGap / 2, y + 24);
         const [output] = recipe.results;
-        slot(ctx, x + slotSize + arrow, y, await icon(output.name), output.amount);
+        slot(ctx, x + slotSize + arrowGap, y, await icon(output.name), output.amount);
         ctx.restore();
     }
     fs.writeFileSync(path.join(__dirname, 'recipe-' + file + '.png'), canvas.toBuffer('image/png'));
