@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.17
+Date: 2026-12-21
+  Features:
+    - Electric traction: three levels of research that make every solar locomotive you own quicker, up to twice the acceleration and 15% more top speed. A quicker train also uses less charge for the same trip.
+    - New map setting, Restored land needs its port, off by default. When it is on, the desert slowly returns to restored land that no restoration port stands over: nothing changes for an hour, then it creeps in from the outside and takes back a full area in about 10 hours. Trees, floors and gardens stay. Land restored before this version stays green.
+  Changes:
+    - A solar locomotive of higher quality has a higher top speed, as a locomotive does.
+    - The Solar locomotive technology has a brighter picture, in line with the other train technologies.
+  Bugfixes:
+    - A restoration port with more desert just beyond its reach now comes to rest when its land is done. It used to keep flying and using water and power.
+    - The ground under floors in a restored area always turns to grass. Some of it could stay soil.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.16
 Date: 2026-12-21
   Bugfixes:
