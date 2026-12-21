@@ -376,7 +376,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/unlock.lua      adds a recipe to a vanilla technology
   scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones)
   graphics/, sound/          sprites, icons, terrain and sounds
-  locale/en/solarpunk.cfg
+  locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
 ```
 
