@@ -481,6 +481,14 @@ Test the solar locomotive and its charging posts, or its energy use on a long tr
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test solar-locomotive -Ticks 14000
 ```
 
+Test the solar locomotive on a rail ramp, and that its ramp pictures are complete:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup space-age -Mode test -Test rail-ramp
+```
+
+`-ProfileSuffix <word>` gives a run its own profile folder, so several can go side by side.
+
 Test the scripts that work in batches: wind machines, rainwater gauges and floor decals:
 
 ```powershell

@@ -5,7 +5,7 @@
 -- its buffer refills at POWER from the network, and the script moves what is in it to the train.
 -- With no train the buffer stays full and nothing is drawn.
 --
--- Art: factorio-art examples/charging-post (export_sprites.py).
+-- Art: factorio-art examples/charging-post (export_sprites.py, and make_wreck.py for the remnants).
 
 local name = "solarpunk-charging-post"
 local dir = "__solarpunk__/graphics/entity/" .. name .. "/" .. name
@@ -29,6 +29,7 @@ post.icon = icon
 post.icon_size = 64
 post.icons = nil
 post.minable = {mining_time = 0.2, result = name}
+post.corpse = name .. "-remnants"
 post.next_upgrade = nil
 post.fast_replaceable_group = nil
 post.water_reflection = nil
@@ -49,6 +50,21 @@ post.connection_points =
     shadow = {copper = {2.70, -0.23}, red = {2.10, -0.23}, green = {2.10, -0.20}},
   },
 }
+
+local remnants = table.deepcopy(data.raw["corpse"]["medium-electric-pole-remnants"])
+remnants.name = name .. "-remnants"
+remnants.localised_name = {"entity-name." .. remnants.name} -- the copy carries the vanilla pole's
+remnants.icon = icon
+remnants.icon_size = 64
+remnants.icons = nil
+remnants.order = remnants.order .. "-t[" .. name .. "]"
+local wreck = require(dir .. "-remnants-graphics")
+wreck.filename = dir .. "-remnants.png"
+wreck.line_length = 1
+wreck.direction_count = 1
+wreck.scale = 0.5
+remnants.animation = make_rotated_animation_variations_from_sheet(4, wreck) -- the game picks one
+remnants.animation_overlay = nil -- vanilla's standing broken pole; ours is all on one sheet
 
 local power =
 {
@@ -139,7 +155,7 @@ local recipe =
   results = {{type = "item", name = name, amount = 1}},
 }
 
-data:extend({post, power, hum, item, recipe, click("plug", 0.5), click("unplug", 0.5)})
+data:extend({post, remnants, power, hum, item, recipe, click("plug", 0.5), click("unplug", 0.5)})
 
 -- Script-drawn parts: the cable on its hook, and the gauge with 1 to 4 bars lit.
 data:extend({picture("cable", {type = "sprite", name = name .. "-cable"})})

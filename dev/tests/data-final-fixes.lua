@@ -1,0 +1,36 @@
+-- Checks of the art, which a headless run never loads and a script can't read. A failure stops the game
+-- from loading, which fails the test.
+
+-- Rolling stock on rail ramps: without its own sloped pictures and wheels a train stays level there and
+-- comes away from its wheels. Vanilla's are 160 frames, 1.25 degrees apart.
+if mods["elevated-rails"] then
+  local FRAMES, STEP = 160, 1.25
+
+  local function check_sheet(sheet, label)
+    assert(sheet, label .. " is missing")
+    if sheet.layers then
+      for i, layer in ipairs(sheet.layers) do check_sheet(layer, label .. " layer " .. i) end
+      return
+    end
+    assert(sheet.direction_count == FRAMES, label .. " has " .. tostring(sheet.direction_count) .. " frames")
+    local room = #(sheet.filenames or {}) * (sheet.line_length or 0) * (sheet.lines_per_file or 0)
+    assert(room >= FRAMES, label .. " has room for only " .. room .. " frames")
+  end
+
+  local function check_pictures(train, key)
+    local pictures, label = train[key], train.name .. " " .. key
+    if not pictures then return end
+    check_sheet(pictures.sloped, label .. ".sloped")
+    assert(pictures.slope_angle_between_frames == STEP, label .. " has the wrong angle between frames")
+  end
+
+  for _, kind in pairs({"locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon"}) do
+    for name, train in pairs(data.raw[kind] or {}) do
+      if name:find("^solarpunk%-") then
+        for _, key in pairs({"pictures", "front_light_pictures", "wheels"}) do check_pictures(train, key) end
+        assert(train.elevated_rail_sound, name .. " has no elevated_rail_sound")
+        assert(train.drive_over_elevated_tie_trigger, name .. " has no drive_over_elevated_tie_trigger")
+      end
+    end
+  end
+end
