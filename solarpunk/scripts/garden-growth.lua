@@ -15,6 +15,7 @@
 -- air the rest waits in the soil, as growth does.
 
 local clean_air_limit = require("scripts.clean-air")
+local own_tiles = require("scripts.own-tiles")
 local queue = require("scripts.queue")
 
 local TIERS = {
@@ -101,8 +102,8 @@ local function visit(record)
       grown[#grown + 1] = {name = TIERS[tier], position = {left + x - 1, top + (at - x) / W - 1}}
     end
   end
-  -- No tile correction (garden tiles border anything), and nothing standing on the garden moves.
-  if grown[1] then surface.set_tiles(grown, false, false, false, true) end
+  -- No tile correction: garden tiles border anything.
+  if grown[1] then own_tiles.set(surface, grown, false) end
 end
 
 -- Fertilizer for the plot at a position. Returns nothing when the plot takes it, or why it would do

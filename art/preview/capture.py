@@ -1,7 +1,7 @@
 """Capture gameplay previews with the local Windows client and ffmpeg.
 
 python capture.py            every GIF below
-python capture.py NAME.gif   one capture, but only the named GIFs are rebuilt
+python capture.py NAME.gif   only the captures these GIFs need, and only they are rebuilt
 """
 import json
 import os
@@ -20,10 +20,18 @@ scenario = profile / "scenarios/preview"
 frames = profile / "script-output"
 
 
-def capture():
+# Each capture: its script, the frames it writes, and the last of them.
+CAPTURES = {
+    "capture.lua": (("factory???.png", "lamp???.png", "collector???.png", "tracker???.png", "port???.png"), "port239.png"),
+    "capture_train.lua": (("train???.png",), "solar-locomotives.png"),
+}
+
+
+def capture(script):
+    patterns, last = CAPTURES[script]
     scenario.mkdir(parents=True, exist_ok=True)
     mods.mkdir(exist_ok=True)
-    shutil.copyfile(HERE / "capture.lua", scenario / "control.lua")
+    shutil.copyfile(HERE / script, scenario / "control.lua")
     if not (mods / "solarpunk").exists():
         subprocess.run(["cmd", "/c", "mklink", "/J", mods / "solarpunk", ROOT / "solarpunk"], check=True)
     (mods / "mod-list.json").write_text(json.dumps({"mods": [
@@ -39,7 +47,7 @@ full-screen=false
 autosave-interval=0
 enable-blueprint-storage-cloud-sync=false
 """)
-    for pattern in ("factory???.png", "lamp???.png", "collector???.png", "tracker???.png"):
+    for pattern in (*patterns, last):
         for path in frames.glob(pattern):
             path.unlink()
     (profile / "steam_appid.txt").write_text("427520")
@@ -54,7 +62,7 @@ enable-blueprint-storage-cloud-sync=false
                 raise RuntimeError(f"Factorio exited early ({client.returncode})")
             if log.exists() and log.stat().st_mtime >= config.stat().st_mtime:
                 tail = log.read_text(errors="replace")[-2000:]
-                if "Capture complete" in tail and (frames / "tracker127.png").exists():
+                if "Capture complete" in tail and (frames / last).exists():
                     print(tail)
                     time.sleep(2)
                     break
@@ -68,7 +76,8 @@ enable-blueprint-storage-cloud-sync=false
             client.wait()
 
 
-def encode(prefix, filename, count, fps, size, crop=None, width=None):
+def encode(prefix, filename, count, fps, size, crop=None, width=None, keep=None):
+    count = count or len(list(frames.glob(f"{prefix}???.png")))
     for i in range(count):
         path = frames / f"{prefix}{i:03}.png"
         with path.open("rb") as image:
@@ -82,6 +91,9 @@ def encode(prefix, filename, count, fps, size, crop=None, width=None):
     if width:  # the light changes every pixel of these frames: smaller and coarser, for a smaller file
         filters = (f"scale={width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];"
                    "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle")
+    if keep:  # small colours the grass would crowd out: count this area as much as the whole frame
+        filters = (f"scale={width}:-1:flags=lanczos,split=3[a][b][c];[c]crop={keep},scale={width}:338:flags=neighbor[k];"
+                   "[a][k]vstack,palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle")
     if crop:
         filters = f"crop={crop},fps=15," + filters
     subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-y", "-framerate", str(fps),
@@ -98,12 +110,14 @@ details = {
 }
 # The mod portal's text column. It left-aligns images and ignores HTML, so margins centre the GIF.
 PAGE_WIDTH = 1094
-# Frame prefix, frame count, frames per second, frame size, optional crop and optional GIF width.
+# Frame prefix, frame count (None: all there are), frames per second, frame size, optional crop, GIF width and area whose colours to keep.
 gifs = {
     "factory.gif": ("factory", 96, 30, (960, 540)),
     "lamp-post-pole.gif": ("lamp", 36, 6, (768, 384)),
     "rainwater-collector.gif": ("collector", 60, 30, (1008, 384)),
     "sunflower-tracker.gif": ("tracker", 128, 12, (704, 352), None, 560),
+    "restoration-port.gif": ("port", 240, 15, (704, 352), None, 640),
+    "solar-locomotive.gif": ("train", None, 15, (1040, 440), None, 800, "60:125:310:40"),
     **{name: ("factory", 96, 30, (960, 540), crop) for name, crop in details.items()},
 }
 
@@ -149,5 +163,10 @@ if __name__ == "__main__":
     unknown = [name for name in wanted if name not in gifs]
     if unknown:
         sys.exit(f"Unknown GIF: {', '.join(unknown)}. Choose from {', '.join(gifs)}.")
-    capture()
+    train = "solar-locomotive.gif" in wanted
+    if wanted != ["solar-locomotive.gif"]:
+        capture("capture.lua")
+    if train:
+        capture("capture_train.lua")
+        shutil.copyfile(frames / "solar-locomotives.png", HERE / "solar-locomotives.png")
     build_gifs(wanted)

@@ -59,6 +59,7 @@ pole.drawing_box_vertical_extension = 4.2
 
 local remnants = table.deepcopy(data.raw["corpse"]["big-electric-pole-remnants"])
 remnants.name = name .. "-remnants"
+remnants.localised_name = {"entity-name." .. remnants.name} -- the copy carries the vanilla pole's
 remnants.icon = icon
 remnants.icon_size = 64
 remnants.icons = nil

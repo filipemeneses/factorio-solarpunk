@@ -18,6 +18,7 @@
     smoke      create a fresh map, run it headless for -Ticks ticks, fail on any script error
     planter    test planter boxes: absorbing, drying out and recovering (dev/scenarios/planter)
     gardens    test garden tiles growing in clean air (dev/scenarios/gardens)
+    restoration  test restoration ports greening a desert (dev/scenarios/restoration)
     seed-bomb  test grove placement in a fresh scenario
     test       create a fresh map with the test mod (dev/tests) and run the headless test named
                by -Test; fails unless the test reports PASS within -Ticks ticks
@@ -32,7 +33,7 @@ param(
   [ValidateSet('base', 'recycler', 'space-age')]
   [string]$Setup = 'space-age',
 
-  [ValidateSet('play', 'dump-data', 'smoke', 'planter', 'gardens', 'seed-bomb', 'test')]
+  [ValidateSet('play', 'dump-data', 'smoke', 'planter', 'gardens', 'restoration', 'seed-bomb', 'test')]
   [string]$Mode = 'play',
 
   [int]$Ticks = $(if ($Mode -eq 'test') { 6000 } else { 600 }),
@@ -110,7 +111,7 @@ switch ($Mode) {
     Write-Host "OK: '$Setup' passed the seed bomb test."
   }
 
-  { $_ -in 'planter', 'gardens' } {
+  { $_ -in 'planter', 'gardens', 'restoration' } {
     $scenario = Join-Path $profileDir "scenarios\$Mode"
     New-Item -ItemType Directory -Force $scenario | Out-Null
     Copy-Item (Join-Path $PSScriptRoot "scenarios\$Mode\control.lua") $scenario

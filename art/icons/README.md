@@ -50,7 +50,7 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Keep it calm.** No leaves outside the planter and tracker: they turn to noise at 32 px. Pure white stays under
   about 5% of the icon, and buildings are sharpened less than tiles (`grade.py`).
 - **Mold and grass:** new buildings get a touch: a green stain or two and at most two small tufts at the foot.
-- **Shadow:** only the lamp-post pole, wind pole and rover have the soft dark one that vanilla's car and small poles have.
+- **Shadow:** only the lamp-post pole, wind pole, charging post and rover have the soft dark one that vanilla's car and small poles have.
 
 ## Telling them apart
 
@@ -68,4 +68,7 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Biogas digester:** a khaki steel drum like the storage tank's, told apart by its cream band, black hose, and the dark
   slurry inside a pale ring. Its rust stays brown: orange is the rainwater collector's copper.
 - **Biogas generator:** the only wheel lying flat, in the only copper ring.
+- **Restoration port:** the roboport's hatch and arms round a blue pool, with a drone over it.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
+- **Solar locomotive:** a smooth moulded nose with a dark windscreen and blue cells on the roof, against the diesel's open grille.
+- **Charging post:** a green drum with four lit bars, copper arms and an orange plug.

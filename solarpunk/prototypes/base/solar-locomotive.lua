@@ -1,0 +1,232 @@
+-- Solar locomotive: a moulded-plastic electric locomotive with a solar roof and a battery. The roof
+-- only slows the drain; the battery fills at a charging post (charging-post.lua) while it stands at
+-- a stop. Two thirds of a locomotive's power, no fuel and no smoke. scripts/solar-locomotive.lua.
+--
+-- A locomotive takes only burner or void energy, so like the solar rover its motor burns a hidden
+-- charge item. A second item, burnt when the battery is flat, slows it to a crawl through its fuel
+-- multipliers (a locomotive has no effectivity_modifier).
+--
+-- Art: factorio-art examples/solar-locomotive, written by examples/charging-post/export_sprites.py.
+-- 256 directions, as vanilla has. The game draws the wheels.
+
+local name = "solarpunk-solar-locomotive"
+local dir = "__solarpunk__/graphics/entity/" .. name .. "/" .. name
+local gfx = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
+local icon = "__solarpunk__/graphics/icons/solar-locomotive.png"
+local sound = "__solarpunk__/sound/solar-locomotive-"
+
+-- The battery's capacity: the script reads it back from the item, so change it only here.
+local CAPACITY = "40MJ"
+local FLAT = 0.25 -- of its acceleration and top speed, when the battery is flat
+
+-- The body rides this many tiles higher than it was rendered, to show the game's wheels under it.
+-- The script's LIFT is the same number.
+local LIFT = 0.2
+local function lifted(shift) return {shift[1], shift[2] - LIFT} end
+
+local function rotated(kind, extra)
+  local sheet = table.deepcopy(gfx[kind] or require(dir .. "-" .. kind .. "-graphics"))
+  if kind ~= "shadow" then sheet.shift = lifted(sheet.shift) end
+  sheet.filenames = {}
+  for i = 1, sheet.files do sheet.filenames[i] = dir .. "-" .. kind .. "-" .. i .. ".png" end
+  sheet.files = nil
+  sheet.direction_count = 256
+  sheet.priority = "very-low"
+  sheet.allow_low_quality_rotation = true
+  sheet.usage = "train"
+  for k, v in pairs(extra or {}) do sheet[k] = v end
+  return sheet
+end
+
+local train = table.deepcopy(data.raw["locomotive"]["locomotive"])
+train.name = name
+train.icon = icon
+train.icon_size = 64
+train.icons = nil
+train.minable = {mining_time = 0.5, result = name}
+train.max_power = "400kW" -- the locomotive has 600kW
+-- The game only counts the front carriage's drag. The rounded nose makes up for the smaller motor: it
+-- pulls away more slowly than a locomotive and cruises about as fast (measured: dev/tests).
+train.air_resistance = 0.0045 -- the locomotive has 0.0075
+train.factoriopedia_simulation = nil
+train.energy_source =
+{
+  type = "burner",
+  fuel_categories = {"solarpunk-sunlight"},
+  fuel_inventory_size = 0, -- nothing to load: only the script's charge burns here
+  hide_from_stats = true,
+}
+train.icons_positioning = nil
+train.pictures =
+{
+  rotated =
+  {
+    layers =
+    {
+      rotated("body"),
+      rotated("mask", {flags = {"mask"}, apply_runtime_tint = true, tint_as_overlay = true}),
+      rotated("shadow", {flags = {"shadow"}, draw_as_shadow = true}),
+    },
+  },
+}
+-- The lit headlamps and what they light on the nose. A glow, as a light only shows the dark bulb under it.
+-- The beams ahead are the locomotive's.
+train.front_light_pictures =
+{
+  rotated = {layers = {rotated("headlights", {blend_mode = "additive", draw_as_glow = true})}},
+}
+train.corpse = name .. "-remnants"
+-- The locomotive's own sounds with electric ones in their place, at the same levels: motors under load,
+-- the hum of standing still, start and stop. The wheels stay, as steel on rail is the same. On top runs
+-- the motor whine, whose pitch climbs with speed. The game works out both as
+-- multiplier * (1 + tiles per tick - offset), and a pitch never drops below 1 (measured), so the
+-- whine is recorded at its lowest.
+local working = train.working_sound
+local driving, idle = working.main_sounds[1], working.main_sounds[2]
+driving.sound.filename = sound .. "driving.ogg"
+driving.sound.volume = 0.45 -- the locomotive has 0.7: the whine carries this train
+idle.sound.filename = sound .. "idle.ogg"
+local whine = table.deepcopy(driving)
+whine.sound.filename = sound .. "whine.ogg"
+whine.sound.volume = 0.85
+whine.activity_to_volume_modifiers = {multiplier = 1.6, offset = 0.84, maximum = 1} -- a quarter at first, full at 100 km/h
+whine.activity_to_speed_modifiers = {multiplier = 2.4, offset = 0.583, maximum = 4} -- 1 + 2.4 * speed
+table.insert(working.main_sounds, whine)
+working.activate_sound = {filename = sound .. "start.ogg", volume = 0.4}
+working.deactivate_sound = {filename = sound .. "stop.ogg", volume = 0.4}
+-- As it comes to rest: the motors settling, for the hiss of compressed air. The braking itself is heard
+-- in the whine falling with the speed.
+for _, effect in pairs(train.stop_trigger) do
+  if effect.type == "play-sound" and effect.sound.filename then
+    effect.sound = table.deepcopy(effect.sound)
+    effect.sound.filename = sound .. "brake.ogg"
+    effect.sound.volume = 0.5
+  end
+end
+
+local item = table.deepcopy(data.raw["item-with-entity-data"]["locomotive"])
+item.name = name
+item.icon = icon
+item.icon_size = 64
+item.icons = nil
+item.place_result = name
+item.order = item.order .. "-s[" .. name .. "]"
+
+local function charge_item(suffix, multiplier)
+  return
+  {
+    type = "item",
+    name = name .. suffix,
+    icon = "__base__/graphics/icons/battery.png",
+    icon_size = 64,
+    hidden = true,
+    hidden_in_factoriopedia = true,
+    fuel_categories = {"solarpunk-sunlight"},
+    fuel_value = CAPACITY,
+    fuel_acceleration_multiplier = multiplier,
+    fuel_top_speed_multiplier = multiplier,
+    stack_size = 1,
+    subgroup = "other",
+    order = "s[" .. name .. suffix .. "]",
+  }
+end
+
+-- The locomotive's recipe, with electric engines for engines, advanced circuits for electronic ones,
+-- and the batteries and panels on the model for the steel.
+local recipe =
+{
+  type = "recipe",
+  name = name,
+  enabled = false,
+  energy_required = 4,
+  ingredients =
+  {
+    {type = "item", name = "electric-engine-unit", amount = 20},
+    {type = "item", name = "battery", amount = 20},
+    {type = "item", name = "advanced-circuit", amount = 10},
+    {type = "item", name = "solar-panel", amount = 2},
+  },
+  results = {{type = "item", name = name, amount = 1}},
+}
+
+local prerequisites = {}
+for _, tech in pairs({"railway", "solar-energy", "electric-engine", "battery", "advanced-circuit"}) do
+  if data.raw["technology"][tech] then table.insert(prerequisites, tech) end
+end
+local technology =
+{
+  type = "technology",
+  name = name,
+  icon = "__solarpunk__/graphics/technology/solar-locomotive.png",
+  icon_size = 256,
+  effects =
+  {
+    {type = "unlock-recipe", recipe = name},
+    {type = "unlock-recipe", recipe = "solarpunk-charging-post"},
+  },
+  prerequisites = prerequisites,
+  unit =
+  {
+    count = 150,
+    ingredients =
+    {
+      {"automation-science-pack", 1},
+      {"logistic-science-pack", 1},
+      {"chemical-science-pack", 1},
+    },
+    time = 30,
+  },
+}
+
+-- The wreck, in 8 directions with its shadow baked in, as the locomotive's.
+local remnants = table.deepcopy(data.raw["corpse"]["locomotive-remnants"])
+local wreck_dir = "__solarpunk__/graphics/entity/" .. name .. "/remnants/" .. name .. "-remnants"
+local wreck = require(wreck_dir .. "-graphics")
+local function wreck_layer(kind, extra)
+  local layer = table.deepcopy(wreck[kind])
+  layer.filename = wreck_dir .. "-" .. kind .. ".png"
+  layer.direction_count = 8
+  layer.scale = 0.5
+  for k, v in pairs(extra or {}) do layer[k] = v end
+  return layer
+end
+remnants.name = name .. "-remnants"
+remnants.icon = icon
+remnants.icon_size = 64
+remnants.icons = nil
+remnants.order = remnants.order .. "-s[" .. name .. "]"
+remnants.animation =
+{
+  layers =
+  {
+    wreck_layer("base"),
+    wreck_layer("mask", {priority = "low", apply_runtime_tint = true, tint_as_overlay = true}),
+  },
+}
+
+data:extend({train, remnants, item, charge_item("-charge", 1), charge_item("-flat", FLAT), recipe, technology})
+
+-- What the script draws over a parked train: the plug in its socket, and the lit charge lights.
+-- One sprite for each of 8 directions, clockwise from north.
+local function overlays(kind, key, extra)
+  local sheet = gfx[key]
+  for i = 0, 7 do
+    local sprite =
+    {
+      type = "sprite",
+      name = name .. "-" .. kind .. "-" .. i,
+      filename = dir .. "-" .. kind .. ".png",
+      width = sheet.width,
+      height = sheet.height,
+      x = i % sheet.line_length * sheet.width,
+      y = math.floor(i / sheet.line_length) * sheet.height,
+      shift = lifted(sheet.shift),
+      scale = 0.5,
+    }
+    for k, v in pairs(extra or {}) do sprite[k] = v end
+    data:extend({sprite})
+  end
+end
+overlays("plug-l", "plug_l")
+overlays("plug-r", "plug_r")
+overlays("lights", "lights", {blend_mode = "additive", draw_as_glow = true, tint = {0.35, 0.9, 0.3}})

@@ -156,6 +156,52 @@ The hood and all four fenders take on your player colour. The blue solar cells a
 
 **Unlock** · Solar rover, after Solar energy, Battery and Electric engine
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-solar-locomotive.png) Solar locomotive
+
+A battery train in moulded plastic that burns no fuel. Stand a charging post beside a station and the
+train plugs itself in at every stop. The posts do most of the work: the solar roof and the brakes,
+which return a third of what they take, make each charge last longer.
+
+It trades some speed for that. It pulls away more slowly than a locomotive, and a 960-tile trip with
+three wagons takes 32 seconds instead of 27. If the battery runs flat, the train crawls on to its next
+stop instead of stranding you.
+
+![A red solar locomotive pulls a cargo wagon into a station. A cable from the teal charging post plugs into its roof, green lights blink while it charges, and the train drives on.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotive.gif)
+
+| On the rails | Solar locomotive | Locomotive |
+|---|---|---|
+| Motor rating | **400 kW** | 600 kW |
+| Top speed | 259 km/h | 259 km/h |
+| Speed after 10 seconds, with three wagons | **93 km/h** | 137 km/h |
+| Fuel | **None**: a 40 MJ battery | Burner fuel |
+| Charging | Up to 1 MW at a charging post, 20 kW from the roof in full sun | N/A |
+| Range on a full charge | About four 960-tile trips with three wagons | Depends on the fuel |
+| When empty | Crawls to the next post | Stops |
+
+The whole body takes on your player colour or the colour you give the train.
+
+![Yellow, blue and green solar locomotives on two tracks. The green one is plugged into a charging post.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotives.png)
+
+![20 electric engine units + 20 batteries + 10 advanced circuits + 2 solar panels → 1 solar locomotive (4 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-locomotive.png)
+
+**Unlock** · Solar locomotive, after Railway, Solar energy, Electric engine, Battery and Advanced circuit
+
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-charging-post.png) Charging post
+
+A medium electric pole that also charges trains. It plugs into a solar locomotive that stops with its
+rear end inside the post's supply area. An empty battery fills in 40 seconds, and a regular stop takes
+about 10. The gauge shows the train's charge and blinks while it fills. Posts don't reach trains up on
+elevated rails.
+
+| Power pole | Charging post | Medium electric pole |
+|---|---|---|
+| Supply area | 7×7 | 7×7 |
+| Grid draw | **Up to 1 MW** while a train charges | 0 kW |
+
+![1 medium electric pole + 5 plastic bars + 10 copper cables + 5 electronic circuits → 1 charging post (0.5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-charging-post.png)
+
+**Unlock** · Solar locomotive
+
 ## Production
 
 Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
@@ -328,6 +374,32 @@ water for an assembling machine 2 to make concrete.
 
 **Unlock** · Automation 2. In Space Age, the collector works on Nauvis and Gleba.
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-restoration-port.png) Restoration port
+
+Turn the desert back into grassland. Give the port water and power, and its drones fly out over the
+sand, water it and plant it. Sand turns to soil, and soil to grass with a few trees.
+
+![In a desert, a rainwater collector fills the round pool of a restoration port. Drones come up out of its hatch, water the sand from a sprinkler beneath them, and refill and recharge at the port, while soil and then grass spread around it.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/restoration-port.gif)
+
+| Per port | Output and requirements |
+|---|---|
+| Land it restores | 110×110 tiles, the area a roboport builds in |
+| Time for a full desert | About 50 minutes, starting in the middle |
+| Water | Up to 8.3/s: one rainwater collector is enough |
+| Power draw | 200 kW while its drones work |
+| Pollution | None |
+| Footprint | 4×4, with a pipe on the west and the east |
+
+- **It stays green.** When the land is restored the port rests and uses no water. Move it on to the
+  next desert, and the grass and trees stay.
+- **It keeps to bare desert and soil.** Water, floors, gardens, ore, cliffs and buildings stay as they
+  are. Under a floor the ground is restored too, so you find grass when you lift it.
+- **Its drones come with it.** They never join your robot network.
+
+![10 flying robot frames + 20 steel plates + 10 pipes + 20 garden grass → 1 restoration port (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-restoration-port.png)
+
+**Unlock** · Land restoration, after Robotics. In Space Age, the port works on Nauvis.
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-seed-bomb.png) Seed bomb
 
 ![A seed bomb scatters leaves and pollen on Nauvis. Small puffs of dust mark the seeds planted in Space Age.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/seed-bomb.gif)
@@ -343,7 +415,7 @@ Available from the start. Craft one in 2 seconds with 2 wood and 5 garden grass.
 Birdsong. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
-*The factory, rainwater collector, sunflower tracker and lamp-post GIFs and the frozen furnaces on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
 
@@ -411,9 +483,9 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, solar locomotive charging)
   graphics/, sound/          sprites, icons, terrain and sounds
-  locale/en/solarpunk.cfg
+  locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
 ```
 
@@ -452,6 +524,12 @@ Test that gardens grow in clean air and wait in dirty air:
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode gardens
 ```
 
+Test that restoration ports turn a desert to grass, then rest (about 20 minutes of game, sped up):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode restoration
+```
+
 Test the sunflower tracker's power and shading, or its petals, walking under it and replacing it
 (`-Test sunflower-petals`):
 
@@ -466,6 +544,19 @@ Test the biogas chain, fertilizer (`-Test fertilizer`), or both buildings on Aqu
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test biogas -Ticks 90000
 ```
 
+Test the solar locomotive and its charging posts, or its energy use on a long trip
+(`-Test solar-locomotive-energy`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test solar-locomotive -Ticks 14000
+```
+
+Test the scripts that work in batches: wind machines, rainwater gauges and floor decals:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test batches
+```
+
 Dump `data.raw` to check prototypes:
 
 ```powershell
@@ -478,7 +569,8 @@ Run `python art\preview\capture.py` on Windows with the Factorio 2.1 graphical c
 ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path in
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
 the working factory, a six-second day on the lamp-post path, a rainwater collector filling
-a storage tank and a short day over two sunflower trackers, then closes its client. Add GIF names to rebuild only those, for example
+a storage tank, a short day over two sunflower trackers and a restoration port in a desert, then closes
+its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post. Add GIF names to rebuild only those, for example
 `python art\preview\capture.py rainwater-collector.gif`.
 `factory.gif` gets transparent margins to centre it on the mod portal, which ignores HTML.
 It also crops four 15 fps close-ups from the factory frames, which this page doesn't show.
@@ -496,6 +588,9 @@ needs Python with Pillow and numpy, ffmpeg, and optionally ImageMagick to shrink
 ```powershell
 python art\preview\make_previews.py
 ```
+
+After copying new art from factorio-art, run `python art\shrink_sheets.py`: it stores the wind
+turbines' rotors and the largest moving shadows smaller, to save video memory.
 
 The images link to GitHub's raw files on `main`, so the text above the line also works pasted
 into the mod portal's description. They show once they are pushed.

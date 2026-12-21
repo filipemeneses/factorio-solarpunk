@@ -518,8 +518,383 @@ local petal_steps =
   end,
 }
 
+-- Solar locomotive and charging post --------------------------------------------------------------
+
+local LOCO = "solarpunk-solar-locomotive"
+local POST = "solarpunk-charging-post"
+local FULL = 40e6
+local L = {}
+
+local function burner_charge(loco) return loco.burner.remaining_burning_fuel end
+
+local function rails(surface, y, from, to)
+  for x = from, to, 2 do
+    surface.create_entity{name = "straight-rail", position = {x, y}, direction = defines.direction.east, force = "player"}
+  end
+end
+
+local function locomotive(x, y, direction)
+  return L.surface.create_entity{
+    name = LOCO, position = {x, y}, direction = direction or defines.direction.east, force = "player", raise_built = true,
+  }
+end
+
+local function post(x, y)
+  return L.surface.create_entity{name = POST, position = {x, y}, force = "player", raise_built = true}
+end
+
+local function hums() return L.surface.count_entities_filtered{name = POST .. "-hum"} end
+local function interface(p) return L.surface.find_entity(POST .. "-power", p.position) end
+
+-- Script-drawn objects of the mod on the test surface, and how many of them are cable lines.
+local function drawn()
+  local all, lines = 0, 0
+  for _, object in pairs(rendering.get_all_objects("solarpunk")) do
+    if object.surface == L.surface then
+      all = all + 1
+      if object.type == "line" then lines = lines + 1 end
+    end
+  end
+  return all, lines
+end
+local LINES = 54 -- one cable: 3 strokes of 18 pieces
+
+local function source(x, y, watts)
+  local s = L.surface.create_entity{name = "electric-energy-interface", position = {x, y}, force = "player"}
+  s.power_production = watts / 60
+  s.electric_buffer_size = watts / 60
+  return s
+end
+
+local loco_steps =
+{
+  function()
+    L.surface = lab_surface("solar-locomotive")
+    L.surface.daytime = 0.5 -- midnight: only the post charges
+    rails(L.surface, 1, -101, 101)
+    rails(L.surface, 41, -101, 101)
+    -- A parked train facing east: its sockets are 2.7 tiles west of its middle.
+    L.a = locomotive(0, 1)
+    expect(L.a, "locomotive placed")
+    expect(near(burner_charge(L.a), FULL * 0.10), "a new battery holds 10%", burner_charge(L.a))
+    L.near = post(-2.5, 3.5)
+    L.far = post(5.5, 3.5) -- its area starts at x = 2: the nose of the train, not its sockets
+    L.source = source(-2, 6, 5e6)
+    return 120
+  end,
+
+  function()
+    local _, lines = drawn()
+    expect(lines == LINES, "one cable drawn", lines)
+    expect(interface(L.near), "the post has its interface")
+    L.before, L.tick = burner_charge(L.a), game.tick
+    return 600
+  end,
+
+  function()
+    local watts = (burner_charge(L.a) - L.before) * 60 / (game.tick - L.tick)
+    say("charging at", watts / 1e6, "MW")
+    expect(math.abs(watts - 1e6) < 0.03e6, "charges at 1 MW", watts)
+    expect(L.far and interface(L.far).energy == 200e3, "a free post draws nothing", interface(L.far).energy)
+    -- Take the power away.
+    L.source.destroy()
+    return 60
+  end,
+
+  function()
+    L.before = burner_charge(L.a)
+    return 300
+  end,
+
+  function()
+    expect(near(burner_charge(L.a), L.before), "no power, no charge", burner_charge(L.a) - L.before)
+    -- The sun alone.
+    L.surface.daytime = 0
+    return 30
+  end,
+
+  function()
+    L.before = burner_charge(L.a)
+    return 600
+  end,
+
+  function()
+    local watts = (burner_charge(L.a) - L.before) / 10
+    say("the roof gives", watts / 1e3, "kW")
+    expect(math.abs(watts - 20e3) < 500, "the roof gives 20 kW", watts)
+    L.surface.daytime = 0.5
+    L.source = source(-2, 6, 5e6)
+    L.a.burner.remaining_burning_fuel = FULL - 1e6
+    return 180
+  end,
+
+  function()
+    expect(near(burner_charge(L.a), FULL), "fills up and stops", burner_charge(L.a))
+    expect(hums() == 0, "a full train ends the hum", hums())
+    expect(interface(L.near).energy == 200e3, "a full train draws nothing", interface(L.near).energy)
+    -- Drain it, so the post is humming when it goes.
+    L.a.burner.remaining_burning_fuel = 20e6
+    return 30
+  end,
+
+  function()
+    expect(hums() == 1, "charging hums", hums())
+    -- Losing the post takes the cable and the hidden interface with it.
+    L.near.destroy()
+    return 30
+  end,
+
+  function()
+    local all, lines = drawn()
+    expect(lines == 0 and all == 1, "the cable goes with the post", all, lines) -- the far post's hung cable
+    expect(hums() == 0, "and the hum", hums())
+    expect(L.surface.count_entities_filtered{name = POST .. "-power"} == 1, "and so does its interface")
+    L.a.destroy()
+    -- A schedule between two stops with a post at each, starting from the west.
+    L.stops = {}
+    for i, x in ipairs{-40, 60} do
+      local stop = L.surface.create_entity{
+        name = "train-stop", position = {x, 43}, direction = defines.direction.east, force = "player",
+      }
+      stop.backer_name = "S" .. i
+      L.stops[i] = stop
+      L["post" .. i] = post(x - 5.5, 43.5)
+      source(x - 5, 47, 5e6)
+    end
+    L.b = locomotive(-60, 41)
+    L.c = L.surface.create_entity{
+      name = LOCO, position = {-67, 41}, direction = defines.direction.west, force = "player", raise_built = true,
+    }
+    expect(L.b.train == L.c.train, "a train with a locomotive at each end")
+    L.b.burner.remaining_burning_fuel = FULL / 2
+    L.c.burner.remaining_burning_fuel = FULL / 2
+    local wait = {{type = "time", ticks = 300, compare_type = "and"}}
+    L.b.train.schedule = {current = 1, records = {{station = "S1", wait_conditions = wait}, {station = "S2", wait_conditions = wait}}}
+    L.b.train.manual_mode = false
+    L.seen, L.arrivals, L.crossed = {}, 0, 0
+    return 1
+  end,
+
+  function()
+    -- Watch every tick of the trip: a moving train is never plugged in.
+    L.watch = (L.watch or 0) + 1
+    local train = L.b.train
+    local _, lines = drawn()
+    if train.speed ~= 0 and lines > 0 then L.crossed = L.crossed + 1 end
+    if train.station and lines > 0 then L.seen[train.station.backer_name] = lines end
+    if not (L.seen.S1 and L.seen.S2) and L.watch < 3000 then return 1, true end
+    expect(L.seen.S1 == LINES and L.seen.S2 == LINES, "plugged in at both stops", L.seen.S1, L.seen.S2, train.state, train.speed)
+    expect(L.crossed == 0, "ticks moving while plugged in", L.crossed)
+    say("the round took", L.watch, "ticks")
+    L.b.train.manual_mode = true
+    return 30
+  end,
+
+  function()
+    L.b.destroy() L.c.destroy()
+    -- A flat battery: how fast it goes, against a charged one, on the same track.
+    L.d = locomotive(-90, 41)
+    L.surface.create_entity{name = "straight-rail", position = {103, 41}, direction = defines.direction.east, force = "player"}
+    L.d.burner.remaining_burning_fuel = 0
+    return 11
+  end,
+
+  function()
+    expect(L.d.burner.currently_burning.name.name == LOCO .. "-flat", "burns the reserve", L.d.burner.currently_burning.name.name)
+    say("top speed: flat", L.d.train.max_forward_speed)
+    L.flat_speed = L.d.train.max_forward_speed
+    L.d.train.schedule = {current = 1, records = {{station = "S1", wait_conditions = {{type = "time", ticks = 6000}}}}}
+    L.d.train.manual_mode = false
+    L.watch = 0
+    return 1
+  end,
+
+  function()
+    L.watch = L.watch + 1
+    if not L.d.train.station and L.watch < 3000 then return 1, true end
+    expect(L.d.train.station, "a flat train still reaches its post", L.d.position.x)
+    say("50 tiles on a flat battery took", L.watch, "ticks")
+    return 400
+  end,
+
+  function()
+    expect(burner_charge(L.d) > FULL * 0.10, "and charges there", burner_charge(L.d))
+    expect(L.d.burner.currently_burning.name.name == LOCO .. "-charge", "the crawl ends")
+    expect(L.flat_speed < 0.4 * L.d.train.max_forward_speed, "flat is slow", L.flat_speed, L.d.train.max_forward_speed)
+    say("top speed: charged", L.d.train.max_forward_speed)
+    -- Destroying a plugged-in locomotive clears its cable.
+    L.d.destroy()
+    return 30
+  end,
+
+  function()
+    local _, lines = drawn()
+    expect(lines == 0, "no cable is left behind", lines)
+    return 1
+  end,
+}
+
+-- The solar locomotive against the game's own, each with three wagons, over 960 tiles; and what the
+-- motor's energy does to a train, to check the script's braking constant.
+local function line_up(name, y)
+  rails(L.surface, y, -499, 499)
+  local stop = L.surface.create_entity{name = "train-stop", position = {480, y + 2}, direction = defines.direction.east, force = "player"}
+  stop.backer_name = "E" .. y
+  local loco = L.surface.create_entity{name = name, position = {-470, y}, direction = defines.direction.east, force = "player", raise_built = true}
+  for i = 1, 3 do
+    L.surface.create_entity{name = "cargo-wagon", position = {-470 - 7 * i, y}, direction = defines.direction.east, force = "player"}
+  end
+  return {loco = loco, station = stop.backer_name, top = 0}
+end
+
+local energy_steps =
+{
+  function()
+    L.surface = lab_surface("energy")
+    L.surface.request_to_generate_chunks({0, 0}, 16)
+    L.surface.force_generate_chunk_requests()
+    L.surface.daytime = 0.5
+    L.solar, L.coal = line_up(LOCO, 1), line_up("locomotive", 21)
+    L.coal.loco.insert{name = "coal", count = 50}
+    return 20
+  end,
+  function()
+    L.solar.loco.burner.remaining_burning_fuel = FULL * 0.9
+    return 10
+  end,
+  function()
+    for _, r in pairs{L.solar, L.coal} do
+      local train = r.loco.train
+      expect(#train.carriages == 4, "carriages", #train.carriages)
+      train.schedule = {current = 1, records = {{station = r.station, wait_conditions = {{type = "time", ticks = 60000}}}}}
+      train.manual_mode = false
+    end
+    L.start, L.t0, L.low = burner_charge(L.solar.loco), game.tick, FULL
+    return 60
+  end,
+  function()
+    local train, used = L.solar.loco.train, L.start - burner_charge(L.solar.loco)
+    L.k = used / (train.weight * train.speed)
+    say("after 1 s: used", used, "J, speed", train.speed, "J per weight*speed", L.k, "(friction included)")
+    return 1
+  end,
+  function()
+    local t = game.tick - L.t0
+    for _, r in pairs{L.solar, L.coal} do
+      local train = r.loco.train
+      r.top = math.max(r.top, train.speed)
+      if t % 600 == 0 and not train.station then say(r.loco.name, "at", t / 60, "s: speed", train.speed, "x", r.loco.position.x) end
+      if train.station and not r.time then r.time = t end
+    end
+    L.low = math.min(L.low, burner_charge(L.solar.loco))
+    if not (L.solar.time and L.coal.time) and t < 8000 then return 1, true end
+    local weight = L.solar.loco.train.weight
+    local back = burner_charge(L.solar.loco) - L.low
+    local spent = 1000 * weight * L.solar.top
+    say("960 tiles, 3 wagons: solar", L.solar.time, "ticks, top", L.solar.top, "; coal", L.coal.time, "ticks, top", L.coal.top)
+    say("used", (L.start - burner_charge(L.solar.loco)) / 1e6, "MJ; braking gave back", back / 1e6, "MJ,", back / spent, "of the energy in its speed")
+    expect(L.solar.time and L.coal.time, "both arrived")
+    expect(L.k > 1000, "the motor spends at least the braking constant", L.k)
+    expect(back / spent < 0.34 and back / spent > 0.25, "braking gives back a third", back / spent)
+    expect(L.solar.time < 1.35 * L.coal.time, "not much slower than a locomotive", L.solar.time / L.coal.time)
+    return 1
+  end,
+}
+
+-- Batches: wind machines, gauges and floor decals, whose scripts work through a few at a time -------
+
+local TURBINE, TURBINE_2 = "solarpunk-wind-turbine", "solarpunk-wind-turbine-2"
+local ROTOR = "solarpunk-wind-pole-rotor"
+local COLLECTOR = "solarpunk-rainwater-collector"
+
+-- What share of its rating each machine of a kind gives, lowest and highest.
+local function shares(name)
+  local low, high, peak = math.huge, -math.huge, prototypes.entity[name].get_max_energy_production()
+  for _, entity in pairs(T.surface.find_entities_filtered{name = name}) do
+    local share = entity.power_production / peak
+    low, high = math.min(low, share), math.max(high, share)
+  end
+  return low, high
+end
+
+-- Every machine has followed the wind in the last second: all are close, and none kept its old output.
+local function check_wind(label)
+  local lows, highs = {}, {}
+  for i, name in pairs{TURBINE, TURBINE_2, ROTOR} do lows[i], highs[i] = shares(name) end
+  local low, high = math.min(table.unpack(lows)), math.max(table.unpack(highs))
+  expect(low >= 0.1 - 1e-9 and high <= 1 and high - low < 0.03, label, "wind shares", low, "to", high)
+  return low
+end
+
+local function gauges()
+  local shown, all = 0, rendering.get_all_objects("solarpunk")
+  for _, object in pairs(all) do
+    if object.visible then shown = shown + 1 end
+  end
+  return #all, shown
+end
+
+local batch_steps =
+{
+  function()
+    T.surface = lab_surface("batch-test")
+    local function build(name, x, y)
+      return T.surface.create_entity{name = name, position = {x, y}, force = "player", raise_built = true}
+    end
+    for i = 0, 19 do
+      build(TURBINE, -90 + i * 6, -60)
+      build(TURBINE_2, -90 + i * 6, -50)
+      T["pole" .. i] = build("solarpunk-wind-pole", -90 + i * 6, -40)
+    end
+    -- More than two updates' worth of collectors.
+    for i = 0, 119 do T["rain" .. i] = build(COLLECTOR, -90 + i % 20 * 4, i / 20 - i / 20 % 1 + 4 * math.floor(i / 20)) end
+    expect(T.surface.count_entities_filtered{name = ROTOR} == 20, "a rotor each")
+    expect(gauges() == 240, "gauges", gauges())
+    script.raise_script_built{entity = T.pole0} -- told twice about one pole and one collector
+    script.raise_script_built{entity = T.rain0}
+    expect(T.surface.count_entities_filtered{name = ROTOR} == 20 and gauges() == 240, "built twice")
+    T.wind = check_wind("built")
+    return 900
+  end,
+  function()
+    local wind = check_wind("after 15 seconds")
+    expect(math.abs(wind - T.wind) > 0.02, "the wind changed", T.wind, wind)
+    local all, shown = gauges()
+    expect(shown == all, "every gauge shows water", shown, "of", all)
+    -- Emptied collectors, lost poles, and gauges another mod wiped.
+    for i = 0, 119 do T["rain" .. i].clear_fluid(1) end
+    for i = 0, 9 do T["pole" .. i].destroy() end
+    for i = 10, 19 do T["rain" .. i].destroy() end
+    rendering.clear("solarpunk")
+    return 70
+  end,
+  function()
+    expect(T.surface.count_entities_filtered{name = ROTOR} == 10, "a lost pole takes its rotor")
+    expect(gauges() == 220, "gauges drawn again", gauges())
+    check_wind("after losses")
+    -- Overgrown concrete's decals go when another mod lays a floor over them.
+    local tiles = {}
+    for x = 40, 49 do for y = 40, 49 do tiles[#tiles + 1] = {name = "solarpunk-overgrown-concrete", position = {x, y}} end end
+    T.surface.set_tiles(tiles, true, false, true, true)
+    local decals = {}
+    for i, tile in pairs(tiles) do
+      decals[i] = {name = "solarpunk-overgrown-concrete-decal", position = tile.position, amount = 1}
+      tile.name = "stone-path"
+    end
+    T.surface.create_decoratives{check_collision = false, decoratives = decals}
+    local find = {name = "solarpunk-overgrown-concrete-decal", area = {{40, 40}, {50, 50}}}
+    expect(#T.surface.find_decoratives_filtered(find) > 0, "decals to clear")
+    T.surface.set_tiles(tiles, true, false, false, true)
+    expect(#T.surface.find_decoratives_filtered(find) == 0, "decals left", #T.surface.find_decoratives_filtered(find))
+    return 1
+  end,
+}
+
 local tests =
 {
+  ["solar-locomotive"] = loco_steps,
+  ["solar-locomotive-energy"] = energy_steps,
+  ["batches"] = batch_steps,
   ["sunflower-tracker"] = tracker_steps,
   ["sunflower-petals"] = petal_steps,
 }
