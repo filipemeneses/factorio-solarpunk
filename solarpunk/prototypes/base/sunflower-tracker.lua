@@ -73,6 +73,7 @@ local cone =
 
 local remnants = table.deepcopy(data.raw["corpse"]["solar-panel-remnants"])
 remnants.name = name .. "-remnants"
+remnants.localised_name = {"entity-name." .. remnants.name} -- the copy carries the solar panel's
 remnants.icon = icon
 remnants.icon_size = 64
 remnants.icons = nil

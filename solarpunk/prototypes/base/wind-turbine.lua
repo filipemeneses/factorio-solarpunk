@@ -49,6 +49,7 @@ local function turbine(spec)
 
   local wreck = table.deepcopy(data.raw["corpse"]["solar-panel-remnants"])
   wreck.name = name .. "-remnants"
+  wreck.localised_name = {"entity-name." .. wreck.name} -- the copy carries the solar panel's
   wreck.icon, wreck.icon_size, wreck.icons = icon, 64, nil
   wreck.animation = remnants.animation
   wreck.animation_overlay = nil
@@ -74,6 +75,7 @@ local function turbine(spec)
   {
     type = "technology",
     name = name,
+    localised_description = {"technology-description." .. name}, -- or tier 2 shows tier 1's
     icon = "__solarpunk__/graphics/technology/" .. name:sub(11) .. ".png",
     icon_size = 256,
     effects = {{type = "unlock-recipe", recipe = name}},
