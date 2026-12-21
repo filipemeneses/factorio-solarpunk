@@ -344,7 +344,7 @@ data:extend({
     energy_required = 5,
     ingredients =
     {
-      {type = "item", name = "engine-unit", amount = 8},
+      {type = "item", name = "engine-unit", amount = 4},
       {type = "item", name = "steel-plate", amount = 10},
       {type = "item", name = "pipe", amount = 5},
       {type = "item", name = "electronic-circuit", amount = 5},

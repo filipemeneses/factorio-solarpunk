@@ -123,7 +123,7 @@ power, and it burns less when you need less. The gas passes through it, so gener
 | Water | **None** | 3/s |
 | Footprint | 3×3 | 3×5 |
 
-![8 engine units + 10 steel plates + 5 pipes + 5 electronic circuits → 1 biogas generator (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-biogas-generator.png)
+![4 engine units + 10 steel plates + 5 pipes + 5 electronic circuits → 1 biogas generator (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-biogas-generator.png)
 
 **Unlock** · Biogas
 
