@@ -6,7 +6,9 @@
 -- a little, so the first grass shows near the port within a minute, long before the second round. When
 -- nothing is left it rests, uses no water, and looks round now and then for new bare ground (land
 -- just explored, or a floor just lifted). Only bare Nauvis ground is ever changed, by name, so
--- water, floors, gardens, ore, cliffs and buildings stay as they are. The green stays for good.
+-- water, floors, gardens, ore, cliffs and buildings stay as they are. The green stays for good, unless
+-- the map setting "Restored land needs its port" is on: then the desert slowly returns to land that no
+-- port stands over.
 --
 -- The rest is for the eye. A drone comes up out of the hatch, or sets off from a charging arm when the
 -- hatch is in use. Over its spot it rises, lowers its sprinkler head and waters. Back at the port it
@@ -20,13 +22,16 @@ local NAME = "solarpunk-restoration-port"
 local DRONE = "solarpunk-restoration-drone"
 local HOME = DRONE .. "-home"
 local POOL = NAME .. "-pool"
+local NEEDS_PORT = "solarpunk-restored-land-needs-port"
 
 local DESERT = {"sand-1", "sand-2", "sand-3", "red-desert-0", "red-desert-1", "red-desert-2", "red-desert-3"}
 local SOIL = {"dry-dirt", "dirt-1", "dirt-2", "dirt-3", "dirt-4", "dirt-5", "dirt-6", "dirt-7"}
+-- Saves keep a tile's old ground as its place in BARE: only ever add names at the end of SOIL.
 local STAGE, BARE = {}, {}
 for stage, names in pairs({DESERT, SOIL}) do
   for _, name in pairs(names) do STAGE[name] = stage; BARE[#BARE + 1] = name end
 end
+local GRASS = {["grass-1"] = true, ["grass-2"] = true, ["grass-3"] = true, ["grass-4"] = true}
 -- Vanilla's marks of sand and mud, cleared from ground that has turned to grass.
 local DESERT_DECALS = {"red-desert-decal", "sand-decal", "sand-dune-decal", "cracked-mud-decal", "light-mud-decal"}
 local TUFTS = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-bush-mini", "brown-hairy-grass"}
@@ -36,8 +41,11 @@ local UPDATE_TICKS = 10
 local DRONE_TICKS = 5 -- drones are looked at more often: a clip must hand over to a flight in time
 local SPOT = 5 -- the area is a grid of spots this many tiles apart
 local SPOTS = 22 -- a side: 110 tiles, a radius of 55 as in the prototype
+local RADIUS = SPOT * SPOTS / 2
 local NEED = 3 -- how far from its middle a spot is checked for bare ground: just its own square
-local REACH = 3.6 -- how far a drone always reaches: past NEED, so no spot is flown to twice for nothing
+-- How far a drone always reaches: past every tile the check above sees. It counts a tile that only touches
+-- its circle, up to 3 by 2 tiles away (3.606); missing one there would keep the port flying for ever.
+local REACH = 3.7
 local RAGGED = 1.2 -- how much further a drone reaches in places, so the edges look natural
 local SPEED = 0.15 -- tiles per tick
 local WATER_TICKS = 90
@@ -62,6 +70,12 @@ local REST_TICKS = 60 -- a resting port looks at one spot this often
 local LOST_TICKS = 3600 -- a drone not heard of for this long (its chunk was deleted) is forgotten
 local TUFT_CHANCE = 0.12
 local GROVE_CHANCE, LONE_CHANCE = 0.45, 0.02 -- that a visit plants a tree, in a grove and in the open
+
+-- How the desert returns. A full area takes a port 50 minutes, and is lost in 11 hours.
+local LEFT_TICKS = 60 * 60 * 60 -- nothing changes for this long after a port is gone
+local FADE_TICKS = 70 * 60 -- how long one spot takes to dry out; one starts when the last is done
+local FADE_LAG = 40 -- a spot dries to soil this many spots before it is desert again
+local FADE_UPDATE = 300
 
 local restored = {diode = defines.entity_status_diode.green, label = {"solarpunk.land-restored"}}
 
@@ -90,6 +104,15 @@ local function next_tile(name, x, y)
   return dry > 0.7 and "grass-4" or dry > 0.5 and "grass-3" or dry > -0.4 and "grass-1" or "grass-2"
 end
 
+-- Whether a port stands over this place: |dx| and |dy| up to `radius` tiles from one.
+local function is_covered(ports, surface_index, x, y, radius)
+  for _, port in pairs(ports) do
+    if port.surface == surface_index and math.abs(x - port.position.x) <= radius
+      and math.abs(y - port.position.y) <= radius then return true end
+  end
+  return false
+end
+
 local function key(surface_index, position)
   return surface_index .. ":" .. math.floor(position.x * 16 + 0.5) .. ":" .. math.floor(position.y * 16 + 0.5)
 end
@@ -99,12 +122,48 @@ local function heading(from, to)
   return math.floor(math.atan2(to.x - from.x, from.y - to.y) / (2 * math.pi) * 16 + 0.5) % 16
 end
 
--- storage.restoration = {ports = {[unit_number] = port}, flights = {[key] = flight}, guests = {guest}}
+-- storage.restoration = {ports = {[unit_number] = port}, flights = {[key] = flight}, guests = {guest},
+--   was = {[surface_index] = {[cell] = string}}, fades = {[unit_number of the port that left] = fade}}
 -- A flight is a drone on its way out or watering, a guest one on its way home or at a port.
 local function state()
   storage.restoration = storage.restoration or {ports = {}, flights = {}}
-  storage.restoration.guests = storage.restoration.guests or {}
-  return storage.restoration
+  local all = storage.restoration
+  all.guests, all.was, all.fades = all.guests or {}, all.was or {}, all.fades or {}
+  return all
+end
+
+-- What restored land was before. One string for each 8x8 cell of the map, with a letter for each tile:
+-- this takes far less room in a save than a table of tiles.
+local CELL, EMPTY = 8, ("."):rep(64)
+local LETTER = {}
+for i, name in ipairs(BARE) do LETTER[name] = string.char(64 + i) end
+
+local function in_cell(x, y)
+  local cx, cy = math.floor(x / CELL), math.floor(y / CELL)
+  return (cx + 131072) * 262144 + cy + 131072, (y - cy * CELL) * CELL + x - cx * CELL + 1
+end
+
+local function old_ground(surface_index, x, y)
+  local cells = storage.restoration.was[surface_index]
+  if not cells then return end
+  local cell, at = in_cell(x, y)
+  return cells[cell] and BARE[cells[cell]:byte(at) - 64]
+end
+
+-- `name` nil forgets the tile.
+local function set_old_ground(surface_index, x, y, name)
+  local was = storage.restoration.was
+  was[surface_index] = was[surface_index] or {}
+  local cells, cell, at = was[surface_index], in_cell(x, y)
+  local letters = cells[cell] or EMPTY
+  letters = letters:sub(1, at - 1) .. (LETTER[name] or ".") .. letters:sub(at + 1)
+  cells[cell] = letters ~= EMPTY and letters or nil
+end
+
+-- Called before each step of a tile towards grass. Soil may be our own first step, so it never replaces
+-- an answer; desert is never ours.
+local function remember(surface_index, x, y, name)
+  if STAGE[name] == 1 or not old_ground(surface_index, x, y) then set_old_ground(surface_index, x, y, name) end
 end
 
 -- Lays the pool's water under a port, and remembers the ground that was there.
@@ -136,6 +195,7 @@ local function lift_pool(port)
     local p = tile.position
     if surface.get_tile(p).name == POOL then
       local function restored_tile(name)
+        if name and STAGE[name] and port.launched > port.first then remember(port.surface, p.x, p.y, name) end
         while name and STAGE[name] and port.launched > port.first do name = next_tile(name, p.x, p.y) end
         return name
       end
@@ -150,6 +210,126 @@ local function lift_pool(port)
       if tile.below then surface.set_double_hidden_tile(tile.position, tile.below) end
     end
   end
+end
+
+-- The tiles a drone over `center` reaches, nearest first: each with `share`, how far the water must
+-- have spread, up to 1, to get there.
+local function tiles_reached(center)
+  local tiles, far = {}, REACH + RAGGED
+  for x = math.floor(center.x - far), math.floor(center.x + far) do
+    for y = math.floor(center.y - far), math.floor(center.y + far) do
+      local distance = math.sqrt((x + 0.5 - center.x) ^ 2 + (y + 0.5 - center.y) ^ 2)
+      local share = distance / (REACH + RAGGED * math.max(0, patches(x * 4, y * 4, 3)))
+      if share <= 1 then tiles[#tiles + 1] = {x = x, y = y, share = share} end
+    end
+  end
+  table.sort(tiles, function(a, b)
+    if a.share ~= b.share then return a.share < b.share end
+    if a.x ~= b.x then return a.x < b.x end
+    return a.y < b.y
+  end)
+  return tiles
+end
+
+-- Land no port stands over any more. Its spots are listed from the outside inwards, only those with
+-- land that was restored. The list is made whether or not the setting is on, and waits until it is.
+local function leave_land(all, unit_number, port)
+  if not game.surfaces[port.surface] then return end
+  local coming = {} -- drones still on their way plant their spot after the port is gone
+  for _, flight in pairs(all.flights) do
+    if flight.home == unit_number then coming[key(flight.surface, flight.position)] = true end
+  end
+  local todo = {}
+  for i = #spots, 1, -1 do
+    local center = {x = port.position.x + spots[i].x, y = port.position.y + spots[i].y}
+    local found = coming[key(port.surface, center)]
+    if not found then
+      for x = math.floor(center.x - SPOT / 2), math.floor(center.x + SPOT / 2) do
+        for y = math.floor(center.y - SPOT / 2), math.floor(center.y + SPOT / 2) do
+          if old_ground(port.surface, x, y) and not is_covered(all.ports, port.surface, x + 0.5, y + 0.5, RADIUS) then
+            found = true
+            break
+          end
+        end
+        if found then break end
+      end
+    end
+    if found then todo[#todo + 1] = i end
+  end
+  if todo[1] then
+    all.fades[unit_number] = {surface = port.surface, position = port.position, todo = todo, at = 1, ticks = 0, wait = LEFT_TICKS}
+  end
+end
+
+-- A new port takes over the land within its reach: if it leaves too, the wait starts again.
+local function keep_land(all, port)
+  local ports, radius = {port}, RADIUS - SPOT / 2
+  for id, fade in pairs(all.fades) do
+    local todo = {}
+    -- Spots that are done stay counted, so the rest keeps its place.
+    for n, i in ipairs(fade.todo) do
+      todo[n] = i ~= 0 and is_covered(ports, fade.surface, fade.position.x + spots[i].x, fade.position.y + spots[i].y, radius) and 0 or i
+    end
+    fade.todo = todo
+    local left = false
+    for n = math.max(1, fade.at - FADE_LAG), #todo do left = left or todo[n] ~= 0 end
+    if not left then all.fades[id] = nil end
+  end
+end
+
+-- One step back towards the desert for a tile: from grass to soil when `drying`, else to what it was.
+-- Returns nil if there is nothing to do.
+local function faded(name, old, drying, x, y)
+  if drying then return GRASS[name] and (STAGE[old] == 2 and old or next_tile(old, x, y)) or nil end
+  return (GRASS[name] or STAGE[name] == 2) and old or nil
+end
+
+-- Fades the tiles of one spot between two shares of its reach. Floors, gardens and trees stay, and the
+-- ground under floors fades with the rest.
+local function fade_spot(all, fade, n, from, to, drying)
+  local spot = spots[fade.todo[n] or 0]
+  if not spot then return end
+  local surface, tiles = game.surfaces[fade.surface], {}
+  local center = {x = fade.position.x + spot.x, y = fade.position.y + spot.y}
+  for _, place in ipairs(tiles_reached(center)) do
+    local x, y = place.x, place.y
+    if place.share > to then break end
+    local old = place.share > from and old_ground(fade.surface, x, y)
+    if old and not is_covered(all.ports, fade.surface, x + 0.5, y + 0.5, RADIUS) then
+      local tile = surface.get_tile(x, y)
+      if tile.valid then
+        local name, hidden = faded(tile.name, old, drying, x, y), tile.hidden_tile
+        if name then
+          tiles[#tiles + 1] = {name = name, position = {x = x, y = y}}
+        elseif hidden and faded(hidden, old, drying, x, y) then
+          surface.set_hidden_tile({x, y}, faded(hidden, old, drying, x, y))
+        end
+      end
+      if not drying then set_old_ground(fade.surface, x, y, nil) end
+    end
+  end
+  if not tiles[1] then return end
+  own_tiles.set(surface, tiles, true)
+  for _, tile in pairs(tiles) do surface.destroy_decoratives{position = tile.position, name = TUFTS} end
+end
+
+-- Returns whether there is more to come.
+local function update_fade(all, fade)
+  if not game.surfaces[fade.surface] then return false end
+  if fade.wait > 0 then
+    fade.wait = fade.wait - FADE_UPDATE
+    return true
+  end
+  -- Spots another port has taken over cost no time.
+  while fade.ticks == 0 and fade.todo[fade.at] == 0 and (fade.todo[fade.at - FADE_LAG] or 0) == 0 do fade.at = fade.at + 1 end
+  if fade.at > #fade.todo + FADE_LAG then return false end
+  local from = fade.ticks == 0 and -1 or fade.ticks / FADE_TICKS
+  fade.ticks = fade.ticks + FADE_UPDATE
+  local to = fade.ticks / FADE_TICKS
+  fade_spot(all, fade, fade.at, from, to, true)
+  fade_spot(all, fade, fade.at - FADE_LAG, from, to, false)
+  if fade.ticks >= FADE_TICKS then fade.at, fade.ticks = fade.at + 1, 0 end
+  return true
 end
 
 local function add(entity)
@@ -172,6 +352,7 @@ local function add(entity)
     ground = lay_pool(entity),
     dry = 1, wet = -DRY_TICKS, -- how empty the pool looks, 1 to 0; when the port last had water
   }
+  keep_land(state(), ports[entity.unit_number])
 end
 
 local function remove(event)
@@ -179,7 +360,9 @@ local function remove(event)
   local port = all and all.ports[event.useful_id]
   if not port or port.entity.valid then return end
   all.ports[event.useful_id] = nil
+  state() -- a save from before land was remembered
   lift_pool(port)
+  leave_land(all, event.useful_id, port)
 end
 
 local function draw(name, surface, target, ticks, layer)
@@ -356,25 +539,6 @@ local function plant(surface, position, grass)
   if surface.can_place_entity(tree) then surface.create_entity(tree) end
 end
 
--- The tiles a drone over `center` reaches, nearest first: each with `share`, how far the water must
--- have spread, up to 1, to get there.
-local function tiles_reached(center)
-  local tiles, far = {}, REACH + RAGGED
-  for x = math.floor(center.x - far), math.floor(center.x + far) do
-    for y = math.floor(center.y - far), math.floor(center.y + far) do
-      local distance = math.sqrt((x + 0.5 - center.x) ^ 2 + (y + 0.5 - center.y) ^ 2)
-      local share = distance / (REACH + RAGGED * math.max(0, patches(x * 4, y * 4, 3)))
-      if share <= 1 then tiles[#tiles + 1] = {x = x, y = y, share = share} end
-    end
-  end
-  table.sort(tiles, function(a, b)
-    if a.share ~= b.share then return a.share < b.share end
-    if a.x ~= b.x then return a.x < b.x end
-    return a.y < b.y
-  end)
-  return tiles
-end
-
 -- Moves the bare tiles the water has newly reached one step on, ground under floors included.
 -- `share` is how far it has spread, up to 1. The list is made once a flight and each tile is looked
 -- at once, when its turn comes, so it moves one step a visit.
@@ -382,6 +546,7 @@ local function restore(flight, share)
   local surface, center = game.surfaces[flight.surface], flight.position
   flight.reach = flight.reach or tiles_reached(center)
   local reach, at = flight.reach, flight.at or 1
+  state() -- a save from before land was remembered
   local tiles, grass = {}, {}
   while reach[at] and reach[at].share <= share do
     local x, y = reach[at].x, reach[at].y
@@ -389,12 +554,18 @@ local function restore(flight, share)
     if tile.valid then
       local name = tile.name
       if STAGE[name] then
+        remember(flight.surface, x, y, name)
         local change = {name = next_tile(name, x, y), position = {x = x, y = y}}
         tiles[#tiles + 1] = change
         if STAGE[name] == 2 then grass[#grass + 1] = change end
       else
         local hidden = tile.hidden_tile
-        if STAGE[hidden] then surface.set_hidden_tile({x, y}, next_tile(hidden, x, y)) end
+        if STAGE[hidden] then
+          remember(flight.surface, x, y, hidden)
+          -- All the way at once: no drone comes back for ground nobody sees.
+          while STAGE[hidden] do hidden = next_tile(hidden, x, y) end
+          surface.set_hidden_tile({x, y}, hidden)
+        end
       end
     end
     at = at + 1
@@ -579,11 +750,20 @@ local events = built.events(function(entity)
 end)
 events[defines.events.on_script_trigger_effect] = on_effect
 events[defines.events.on_object_destroyed] = remove
+events[defines.events.on_surface_deleted] = function(event)
+  if storage.restoration then state().was[event.surface_index] = nil end
+end
 
 return {
   on_init = find_ports,
   on_configuration_changed = find_ports,
   events = events,
+  -- For scenarios and other mods, which can't change our setting themselves.
+  add_remote_interface = function()
+    remote.add_interface("solarpunk-restoration", {
+      set_land_needs_port = function(on) settings.global[NEEDS_PORT] = {value = on} end,
+    })
+  end,
   on_nth_tick =
   {
     [DRONE_TICKS] = function(event)
@@ -601,6 +781,13 @@ return {
       if not all then return end
       for _, port in pairs(all.ports) do
         if port.entity.valid then update_port(port, all, event.tick) end
+      end
+    end,
+    [FADE_UPDATE] = function()
+      local all = storage.restoration
+      if not (all and all.fades and next(all.fades) and settings.global[NEEDS_PORT].value) then return end
+      for id, fade in pairs(all.fades) do
+        if not update_fade(all, fade) then all.fades[id] = nil end
       end
     end,
   },
