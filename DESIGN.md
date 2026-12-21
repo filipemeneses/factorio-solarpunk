@@ -47,6 +47,7 @@ takes no side.
 | 2026-12-20 | **The planter box is decoration that reacts to the air.** It lost its pipes, water and power. It absorbs a little pollution, dries out in dirty air and always recovers by itself. This is the one place where pollution shows on something of ours: it follows how vanilla trees wither, costs the player nothing and has no meter or warning. |
 | 2026-12-20 | **One rule for clean air: up to the pollution where vanilla trees start to lose leaves** (60, read from the map's settings). Planter boxes and gardens share it, so players can read it off the trees. |
 | 2026-12-20 | **The rainwater collector stays, as a water source.** It used to feed the planter boxes. It now gives a trickle of water to any pipe inland. |
+| 2026-12-20 | **The rainwater collector stays a crafting machine; a script draws its gauge.** The engine draws fluid windows only for storage tanks and pipes. As a storage tank the collector would get that window, but a script would have to make its water, and changing its type deletes every collector in existing saves (tested in 2.1.25). |
 | 2026-12-20 | **Leave the main menu alone: no theme song, menu music or menu scenes.** Changing the main menu takes something away from vanilla instead of adding to it, which is overhaul territory. A theme track was generated and then dropped. |
 
 ### Non-goals
@@ -76,7 +77,7 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 | Living wall | 💡 | A planted wall that cleans the air when given water | Explore connected wall sections after the planter box |
 | Wind turbine (2 tiers) | 🚧 | Renewable power that varies over time. In the mod: Wind turbine (3×3, 30–300 kW) and Wind turbine 2 (4×4, 100 kW–1 MW), each with its own technology. Placeholder recipes | Electric energy interface whose `power_production` `scripts/wind-turbine.lua` sets every second from the shared wind in `scripts/wind.lua`. `surface_conditions` pressure ≥ 400 in the Space Age compat: off Aquilo and out of space |
 | Biogas digester | 💡 | Wood scraps and fish become fuel gas | Recipe plus a new fluid that burns in vanilla generators |
-| Rainwater collector | 🚧 | A 2×2 copper funnel after Automation 2. A small supply of water inland, without electricity. | Fixed recipe produces 10 water/s, averaging rainfall over time. Space Age requires pressure between 1000 and 2000 hPa. |
+| Rainwater collector | 🚧 | A 2×2 copper funnel after Automation 2. A small supply of water inland, without electricity. | Fixed recipe produces 10 water/s, averaging rainfall over time. The gauge is the storage tank's window: the sprite is see-through there, `integration_patch` draws the tank's empty glass behind it, and `scripts/rainwater-collector.lua` draws the water to the real level every 10 ticks in the layers just below buildings. Space Age requires pressure between 1000 and 2000 hPa. |
 
 ### Optimism layer (base)
 

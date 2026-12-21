@@ -12,4 +12,5 @@ handler.add_libraries({
   require("scripts.overgrown-concrete"),
   require("scripts.planter-box"),
   require("scripts.garden-growth"),
+  require("scripts.rainwater-collector"),
 })

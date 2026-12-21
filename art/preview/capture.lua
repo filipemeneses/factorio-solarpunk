@@ -101,11 +101,44 @@ local function prepare(s)
   end
 end
 
+-- A collector fills a storage tank that supplies an assembling machine making concrete, far east of
+-- the other scenes. Pipes join the collector and the tank, so both gauges show the same level.
+local ROW = {x=202,y=0}
+local function prepare_collector(s)
+  s.request_to_generate_chunks({ROW.x+6,ROW.y}, 2)
+  s.force_generate_chunk_requests()
+  local area = {{ROW.x-20,ROW.y-20},{ROW.x+34,ROW.y+20}}
+  for _,e in pairs(s.find_entities_filtered{area=area,force="neutral"}) do e.destroy() end
+  s.destroy_decoratives{area=area}
+  local tiles = {}
+  for x=ROW.x-20,ROW.x+33 do
+    for y=ROW.y-20,ROW.y+19 do tiles[#tiles+1] = {name="solarpunk-garden-grass",position={x,y}} end
+  end
+  s.set_tiles(tiles,true)
+  storage.collector = place(s,"solarpunk-rainwater-collector",ROW.x,ROW.y)
+  for x=1.5,2.5 do place(s,"pipe",ROW.x+x,ROW.y-0.5) end
+  storage.reservoir = place(s,"storage-tank",ROW.x+4.5,ROW.y+0.5)
+  for x=6.5,7.5 do place(s,"pipe",ROW.x+x,ROW.y+1.5) end
+  -- Concrete takes 7.5 water/s here, less than the collector makes.
+  local mixer = place(s,"assembling-machine-2",ROW.x+9.5,ROW.y+1.5,defines.direction.west)
+  mixer.force.recipes["concrete"].enabled = true
+  mixer.set_recipe("concrete")
+  mixer.direction = defines.direction.west
+  mixer.insert{name="stone-brick",count=50}
+  mixer.insert{name="iron-ore",count=10}
+  storage.mixer = mixer
+  -- Power from below the frame.
+  place(s,"substation",ROW.x+6,ROW.y+9)
+  place(s,"electric-energy-interface",ROW.x+9,ROW.y+9)
+  storage.collector.insert_fluid{name="water",amount=storage.collector.get_fluid_segment_capacity(1)*0.65}
+end
+
 script.on_event(defines.events.on_player_created,function(event)
   local player = game.get_player(event.player_index)
   player.set_controller{type=defines.controllers.spectator}
   storage.scene = game.create_surface("preview",{seed=712})
   prepare(storage.scene)
+  prepare_collector(storage.scene)
   storage.start = game.tick
 end)
 
@@ -145,7 +178,16 @@ script.on_event(defines.events.on_tick,function(event)
     -- Wide enough that the night frames show dark ground beyond both pools of light.
     game.take_screenshot{surface=s,position={90.5,3},resolution={768,384},zoom=0.6,anti_alias=true,
       daytime=s.daytime,show_gui=false,path=string.format("lamp%03d.png",i)}
-  elseif t == 570 then
+  elseif t >= 560 and t < 680 and t%2 == 0 then
+    -- Two seconds, over which the water in the collector's gauge loops.
+    if t == 560 then
+      assert(storage.mixer.products_finished > 0, "No concrete in the collector preview")
+      log(string.format("Collector %.1f/100, tank %.0f/25000",storage.collector.get_fluid_count("water"),
+        storage.reservoir.get_fluid_count("water")))
+    end
+    game.take_screenshot{surface=s,position={ROW.x+5.1,ROW.y+0.5},resolution={1008,384},zoom=2.25,anti_alias=true,
+      daytime=0,show_gui=false,path=string.format("collector%03d.png",(t-560)/2)}
+  elseif t == 690 then
     game.tick_paused = true
     log("Capture complete")
   end
