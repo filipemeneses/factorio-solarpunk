@@ -1,6 +1,6 @@
 ![Solarpunk in reclaimed steel with solar panels, ferns and a spinning fan](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk.gif)
 
-![A solar rover drives down an overgrown concrete road past working solar furnaces and solar kilns, wind poles and lamp-posts. A gravel path runs between flowering planter boxes, beside a rainwater collector filling a storage tank and the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A solar rover drives down an overgrown concrete road past working solar furnaces and solar kilns, two sunflower trackers with open glass petals, wind poles and lamp-posts. A gravel path runs between flowering planter boxes, beside a rainwater collector filling a storage tank and the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 ## Green underfoot
 
@@ -182,7 +182,7 @@ Both turbines generate power day and night. Like the wind pole, they drift betwe
 
 ## Powered by sunlight
 
-![A solar rover drives past four solar furnaces and three solar kilns smelting iron ore](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar.gif)
+![A solar rover drives past four solar furnaces and three solar kilns smelting iron ore, and two sunflower trackers](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar.gif)
 
 Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
 Both smelt by daylight with no fuel and no smoke. Smelting pauses after dark and resumes when
@@ -233,6 +233,31 @@ twice as fast as the solar kiln and takes two modules.
 
 **Unlock** · Solar energy
 
+### Sunflower tracker
+
+![Two sunflower trackers through a day: an engineer walks under their open glass petals, which fold shut as night falls and open again in the morning](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/sunflower-tracker.gif)
+
+Ten glass petals open at first light and fold shut at night. The glass gathers low sunlight from
+every side, so a tracker gives full power from first light to last, while a solar panel fades in
+the morning and the evening. You can walk under the petals: only the cone stands in your way.
+
+Give it room. Another tracker within 3 tiles to the east shades it in the morning, and one within 3
+tiles to the west shades it in the evening. Packed tight, trackers make no more than solar panels.
+
+| Power plant | Sunflower tracker | Solar panel |
+|---|---|---|
+| Generation | 0–60 kW with the sun | 0–60 kW with the sun |
+| Average, with room | **53 kW** | 42 kW |
+| Average, packed tight | 42 kW | 42 kW |
+| At night | 0 kW | 0 kW |
+| Free tiles for full power | 3 to the east and 3 to the west | None |
+| Footprint | 3×3, open to walk under | 3×3 |
+
+![1 solar panel + 4 steel plates + 5 iron gear wheels + 2 electronic circuits → 1 sunflower tracker (10 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-sunflower-tracker.png)
+
+**Unlock** · Solar energy. In Space Age, trackers work on every planet but not on space platforms. They
+don't freeze on Aquilo, like solar panels.
+
 ### Solar rover
 
 Drive through a full Nauvis night on a single charge. The canopy recharges eight battery cells by day and the fuel bar shows the charge. When the battery runs flat, the rover keeps moving at half speed until sunrise.
@@ -260,7 +285,7 @@ The hood and all four fenders take on your player colour. The blue solar cells a
 Biogas and birdsong. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
-*The factory, chapter close-ups, rainwater collector and lamp-post GIFs and the frozen furnaces on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, chapter close-ups, rainwater collector, sunflower tracker and lamp-post GIFs and the frozen furnaces on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
 
@@ -327,7 +352,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/en/solarpunk.cfg
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
@@ -368,6 +393,13 @@ Test that gardens grow in clean air and wait in dirty air:
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode gardens
 ```
 
+Test the sunflower tracker's power and shading, or its petals, walking under it and replacing it
+(`-Test sunflower-petals`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test sunflower-tracker
+```
+
 Dump `data.raw` to check prototypes:
 
 ```powershell
@@ -379,8 +411,8 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode dump-data
 Run `python art\preview\capture.py` on Windows with the Factorio 2.1 graphical client and
 ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path in
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
-the working factory, a six-second day on the lamp-post path and a rainwater collector filling
-a storage tank, then closes its client. Add GIF names to rebuild only those, for example
+the working factory, a six-second day on the lamp-post path, a rainwater collector filling
+a storage tank and a short day over two sunflower trackers, then closes its client. Add GIF names to rebuild only those, for example
 `python art\preview\capture.py rainwater-collector.gif`.
 The four chapter GIFs use crops of the factory frames at 15 fps.
 The original PNG frames stay in the profile's `script-output` folder.

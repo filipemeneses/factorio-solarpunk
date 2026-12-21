@@ -39,7 +39,7 @@ full-screen=false
 autosave-interval=0
 enable-blueprint-storage-cloud-sync=false
 """)
-    for pattern in ("factory???.png", "lamp???.png", "collector???.png"):
+    for pattern in ("factory???.png", "lamp???.png", "collector???.png", "tracker???.png"):
         for path in frames.glob(pattern):
             path.unlink()
     (profile / "steam_appid.txt").write_text("427520")
@@ -54,7 +54,7 @@ enable-blueprint-storage-cloud-sync=false
                 raise RuntimeError(f"Factorio exited early ({client.returncode})")
             if log.exists() and log.stat().st_mtime >= config.stat().st_mtime:
                 tail = log.read_text(errors="replace")[-2000:]
-                if "Capture complete" in tail and (frames / "collector059.png").exists():
+                if "Capture complete" in tail and (frames / "tracker127.png").exists():
                     print(tail)
                     time.sleep(2)
                     break
@@ -68,7 +68,7 @@ enable-blueprint-storage-cloud-sync=false
             client.wait()
 
 
-def encode(prefix, filename, count, fps, size, crop=None):
+def encode(prefix, filename, count, fps, size, crop=None, width=None):
     for i in range(count):
         path = frames / f"{prefix}{i:03}.png"
         with path.open("rb") as image:
@@ -79,6 +79,9 @@ def encode(prefix, filename, count, fps, size, crop=None):
     # One palette keeps stationary pixels stable between frames.
     filters = ("split[a][b];[a]palettegen[p];"
                "[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle")
+    if width:  # the light changes every pixel of these frames: smaller and coarser, for a smaller file
+        filters = (f"scale={width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];"
+                   "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle")
     if crop:
         filters = f"crop={crop},fps=15," + filters
     subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-y", "-framerate", str(fps),
@@ -91,13 +94,14 @@ details = {
     "tiles.gif": "576:226:0:203",
     "gardens.gif": "576:196:0:344",
     "wind.gif": "544:340:416:184",
-    "solar.gif": "648:344:0:0",
+    "solar.gif": "912:344:0:0",
 }
-# Frame prefix, frame count, frames per second, frame size and optional crop.
+# Frame prefix, frame count, frames per second, frame size, optional crop and optional GIF width.
 gifs = {
     "factory.gif": ("factory", 96, 30, (960, 540)),
     "lamp-post-pole.gif": ("lamp", 36, 6, (768, 384)),
     "rainwater-collector.gif": ("collector", 60, 30, (1008, 384)),
+    "sunflower-tracker.gif": ("tracker", 128, 12, (704, 352), None, 560),
     **{name: ("factory", 96, 30, (960, 540), crop) for name, crop in details.items()},
 }
 

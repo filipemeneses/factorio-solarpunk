@@ -153,6 +153,7 @@ ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
 TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow", "glow")}
            for t in ("wind-turbine", "wind-turbine-2")}
 TURBINE_FRAMES = 30  # one rotor loop, a third of a turn
+TRACKER = {k: sheet("sunflower-tracker", k) for k in ("base", "anim", "shadow", "anim-shadow")}
 
 # Wire points in tiles from the pole's position (the prototypes' connection_points, copper only).
 WIND_POLE_WIRE = {"wire": (0.0, -203 / 64), "shadow": (272.4 / 64, 16.7 / 64)}  # direction 0
@@ -421,6 +422,16 @@ def furnace(canvas, pos, frame, layer="body", working=True, sheets=FURNACE):
             else:       # a glow and its light on the body, flickering together as the game draws them
                 canvas.sprite(sheets["glow"], 0, pos, "add", gain=FLICKER[frame % 64])
                 canvas.sprite(sheets["light"], 0, pos, "add", gain=FLICKER[frame % 64])
+
+
+def sunflower_tracker(canvas, pos, frame, layer="body"):
+    """Frames 0-31 are the open petals' sway, 32-47 the fold (47 is the night's still)."""
+    if layer == "shadow":
+        canvas.sprite(TRACKER["shadow"], 0, pos, "shadow")
+        canvas.sprite(TRACKER["anim-shadow"], frame, pos, "shadow")
+    elif layer == "body":
+        canvas.sprite(TRACKER["base"], 0, pos)
+        canvas.sprite(TRACKER["anim"], frame, pos)
 
 
 def rover(canvas, pos, direction, layer="body", tint=None):
@@ -743,14 +754,14 @@ def turbine_tech_icons():
 
 
 def thumbnail():
-    """The mod's 144x144 thumbnail: a working solar furnace on a flower carpet."""
-    canvas = Canvas(5, 5, 64)
+    """The mod's 144x144 thumbnail: a sunflower tracker with its petals open on a flower carpet."""
+    canvas = Canvas(4, 4, 72)
     floor = ground(canvas, [("flower-carpet", cells(canvas, True))], seed=19)
     canvas.rgb = floor.copy()
-    pos = (2.3, 3.0)
-    furnace(canvas, pos, 20, "shadow")
+    pos = (1.9, 2.55)
+    sunflower_tracker(canvas, pos, 14, "shadow")
     canvas.apply_shadows()
-    furnace(canvas, pos, 20)
+    sunflower_tracker(canvas, pos, 14)
     im = Image.fromarray(canvas.finish()).resize((144, 144), Image.LANCZOS)
     path = MOD / "thumbnail.png"
     im.save(path, optimize=True)

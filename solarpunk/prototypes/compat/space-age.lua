@@ -9,7 +9,8 @@ data.raw["electric-pole"]["solarpunk-wind-pole"].surface_conditions =
 }
 
 -- The sunflower tracker lives by a planet's day and night: it can't be built on space platforms,
--- which have no gravity.
+-- which have no gravity. It never freezes on Aquilo, like solar panels: the game can't freeze its
+-- entity types, even with a heating_energy.
 data.raw["simple-entity-with-owner"]["solarpunk-sunflower-tracker"].surface_conditions =
 {
   {property = "gravity", min = 0.1},
