@@ -14,6 +14,7 @@
 -- water, under a picture of the empty basin that fades as the port fills.
 
 local built = require("scripts.built")
+local own_tiles = require("scripts.own-tiles")
 
 local NAME = "solarpunk-restoration-port"
 local DRONE = "solarpunk-restoration-drone"
@@ -355,37 +356,52 @@ local function plant(surface, position, grass)
   if surface.can_place_entity(tree) then surface.create_entity(tree) end
 end
 
--- Moves the bare tiles within the drone's reach one step on, ground under floors included.
--- `share` is how far the water has spread, up to 1.
-local function restore(flight, share)
-  local surface, center = game.surfaces[flight.surface], flight.position
-  local done = flight.done
-  local tiles, grass = {}, {}
-  -- Each tile moves one step a visit, however many times the spreading water passes it.
-  local function reached(position)
-    local x, y = position.x, position.y
-    local distance = math.sqrt((x + 0.5 - center.x) ^ 2 + (y + 0.5 - center.y) ^ 2)
-    local id = x .. ":" .. y
-    if done[id] or distance > (REACH + RAGGED * math.max(0, patches(x * 4, y * 4, 3))) * share then return false end
-    done[id] = true
-    return true
-  end
-  local search = {position = center, radius = REACH + RAGGED, name = BARE}
-  for _, tile in pairs(surface.find_tiles_filtered(search)) do
-    local p = tile.position
-    if reached(p) then
-      local change = {name = next_tile(tile.name, p.x, p.y), position = p}
-      tiles[#tiles + 1] = change
-      if STAGE[tile.name] == 2 then grass[#grass + 1] = change end
+-- The tiles a drone over `center` reaches, nearest first: each with `share`, how far the water must
+-- have spread, up to 1, to get there.
+local function tiles_reached(center)
+  local tiles, far = {}, REACH + RAGGED
+  for x = math.floor(center.x - far), math.floor(center.x + far) do
+    for y = math.floor(center.y - far), math.floor(center.y + far) do
+      local distance = math.sqrt((x + 0.5 - center.x) ^ 2 + (y + 0.5 - center.y) ^ 2)
+      local share = distance / (REACH + RAGGED * math.max(0, patches(x * 4, y * 4, 3)))
+      if share <= 1 then tiles[#tiles + 1] = {x = x, y = y, share = share} end
     end
   end
-  for _, tile in pairs(surface.find_tiles_filtered{position = center, radius = REACH, has_hidden_tile = true}) do
-    local p, hidden = tile.position, tile.hidden_tile
-    if STAGE[hidden] and reached(p) then surface.set_hidden_tile(p, next_tile(hidden, p.x, p.y)) end
+  table.sort(tiles, function(a, b)
+    if a.share ~= b.share then return a.share < b.share end
+    if a.x ~= b.x then return a.x < b.x end
+    return a.y < b.y
+  end)
+  return tiles
+end
+
+-- Moves the bare tiles the water has newly reached one step on, ground under floors included.
+-- `share` is how far it has spread, up to 1. The list is made once a flight and each tile is looked
+-- at once, when its turn comes, so it moves one step a visit.
+local function restore(flight, share)
+  local surface, center = game.surfaces[flight.surface], flight.position
+  flight.reach = flight.reach or tiles_reached(center)
+  local reach, at = flight.reach, flight.at or 1
+  local tiles, grass = {}, {}
+  while reach[at] and reach[at].share <= share do
+    local x, y = reach[at].x, reach[at].y
+    local tile = surface.get_tile(x, y)
+    if tile.valid then
+      local name = tile.name
+      if STAGE[name] then
+        local change = {name = next_tile(name, x, y), position = {x = x, y = y}}
+        tiles[#tiles + 1] = change
+        if STAGE[name] == 2 then grass[#grass + 1] = change end
+      else
+        local hidden = tile.hidden_tile
+        if STAGE[hidden] then surface.set_hidden_tile({x, y}, next_tile(hidden, x, y)) end
+      end
+    end
+    at = at + 1
   end
+  flight.at = at
   if not tiles[1] then return end
-  -- Nothing standing or lying on the ground moves.
-  surface.set_tiles(tiles, true, false, false, true)
+  own_tiles.set(surface, tiles, true)
   if grass[1] then
     for _, tile in pairs(grass) do
       surface.destroy_decoratives{position = tile.position, name = DESERT_DECALS}
@@ -419,7 +435,7 @@ end
 local function arrive(event)
   local flight = state().flights[key(event.surface_index, event.target_position)]
   if not flight or flight.arrived then return end
-  flight.arrived, flight.done = event.tick, {}
+  flight.arrived = event.tick
   show(flight, "watering", flight.position, WATERING_TICKS + 8)
 end
 

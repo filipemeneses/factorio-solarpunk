@@ -16,8 +16,8 @@
 --
 -- Updates: gaps are worked out when a tracker is built or removed, for it and its neighbours on
 -- both sides, through a dirty set. Once a second each surface's targets are worked out (power for
--- each gap, time of day); when they change, its trackers are swept with a budget per pass, writing
--- only what changed. By day and at night nothing changes, so nothing is written. The petals can't
+-- each gap, time of day); when they change, its trackers are swept, a slice every SLICE_TICKS,
+-- writing only what changed. By day and at night nothing changes, so nothing is written. The petals can't
 -- wait for a budget, as a late start would skip into the fold; they take one write per tracker at
 -- first and last light, and another once they have moved.
 
@@ -29,11 +29,12 @@ local TRACKER = "solarpunk-sunflower-tracker"
 local POWER = "solarpunk-sunflower-tracker-power"
 local CONE = "solarpunk-sunflower-tracker-cone"
 local UPDATE_TICKS = 60
+local SLICE_TICKS = 10
 local SOFT_START = 0.05    -- full sun once a solar panel gets 5%, so the grid sees no step
 local REACH = 3            -- tiles: how far a tracker's shade reaches; free tiles for full sun
 local SIZE = 3             -- tiles: a tracker's width
-local SWEEP_BUDGET = 1000  -- trackers per surface updated in one pass
-local DIRTY_BUDGET = 200   -- trackers whose gaps are worked out in one pass
+local SWEEP_BUDGET = 200   -- trackers per surface updated in one slice
+local DIRTY_BUDGET = 40    -- trackers whose gaps are worked out in one slice
 local BUFFER = 10000       -- joules: the interface's buffer in the prototype
 local LOOPS = #art.variation.idle
 local PETAL_TICKS = art.IDLE_TICKS / LOOPS -- the idle loops start this far apart
@@ -389,12 +390,16 @@ end
 
 lib.on_nth_tick =
 {
-  [UPDATE_TICKS] = function()
+  [SLICE_TICKS] = function(event)
     if not storage.trackers then return end
     process_dirty(DIRTY_BUDGET)
+    local new_second = event.tick % UPDATE_TICKS == 0
     for index, units in pairs(storage.surfaces) do
       if next(units) then
-        sweep(index, units)
+        -- A sweep under way goes on; a new one can only start with the second.
+        if new_second or (storage.sweeps[index] and storage.sweeps[index].queue) then
+          sweep(index, units)
+        end
       else
         forget(index)
       end

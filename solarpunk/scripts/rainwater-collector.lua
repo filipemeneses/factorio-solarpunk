@@ -2,12 +2,15 @@
 -- water level. The engine draws fluid windows only for storage tanks and pipes, and a collector is a
 -- crafting machine (a fixed recipe makes its water), so this script draws the water behind the
 -- see-through glass in the collector's sprite, in render layers just below buildings: a fill in the
--- water's colour, and light streaks that rise while water flows.
+-- water's colour, and light streaks that rise while water flows. A few gauges take their turn at
+-- each update: the first PER_UPDATE collectors move every time, and a big field a little slower.
 
 local built = require("scripts.built")
+local queue = require("scripts.queue")
 
 local NAME = "solarpunk-rainwater-collector"
 local UPDATE_TICKS = 10
+local PER_UPDATE = 50 -- gauges looked at per update, so 300 a second
 -- The window in the sprite, in tiles from the collector's centre. It is the tank's size.
 local WIDTH, BOTTOM, HEIGHT = 0.3125, 0.5, 0.5
 local STEPS = 32 -- the window's height in pixels: the level moves one pixel at a time
@@ -42,46 +45,65 @@ local function update(gauge)
   if flowing ~= gauge.flowing then set_flowing(gauge, flowing) end
 end
 
--- storage.rainwater_gauges[unit_number] = gauge. The render objects vanish with their collector.
-local function add(collector)
-  local water = prototypes.fluid["water"]
-  local gauge =
+local function erase(gauge)
+  for _, part in pairs{gauge.water, gauge.flow} do
+    if part.valid then part.destroy() end
+  end
+end
+
+-- Draws a gauge's water and streaks, empty: update() then sets the level. The render objects vanish
+-- with their collector.
+local function draw(gauge)
+  local collector, water = gauge.collector, prototypes.fluid["water"]
+  gauge.step, gauge.flowing = 0, true
+  gauge.water = rendering.draw_sprite
   {
-    collector = collector,
-    capacity = collector.get_fluid_capacity(1),
-    step = 0,
-    flowing = true,
-    water = rendering.draw_sprite
-    {
-      sprite = "solarpunk-rainwater-gauge-water",
-      tint = water.base_color,
-      surface = collector.surface,
-      target = collector,
-      sprite_width = WIDTH,
-      render_layer = "lower-object-overlay",
-      visible = false,
-    },
-    flow = rendering.draw_animation
-    {
-      animation = "solarpunk-rainwater-gauge-flow",
-      tint = water.flow_color,
-      surface = collector.surface,
-      target = collector,
-      sprite_width = WIDTH,
-      render_layer = "object-under",
-      visible = false,
-    },
+    sprite = "solarpunk-rainwater-gauge-water",
+    tint = water.base_color,
+    surface = collector.surface,
+    target = collector,
+    sprite_width = WIDTH,
+    render_layer = "lower-object-overlay",
+    visible = false,
   }
-  storage.rainwater_gauges[collector.unit_number] = gauge
+  gauge.flow = rendering.draw_animation
+  {
+    animation = "solarpunk-rainwater-gauge-flow",
+    tint = water.flow_color,
+    surface = collector.surface,
+    target = collector,
+    sprite_width = WIDTH,
+    render_layer = "object-under",
+    visible = false,
+  }
+end
+
+-- storage.rainwater: a queue of gauges, by the collector's unit number
+local function add(collector)
+  local gauges, unit = storage.rainwater, collector.unit_number
+  if gauges.index[unit] then return end
+  local gauge = {collector = collector, capacity = collector.get_fluid_capacity(1)}
+  draw(gauge)
+  queue.add(gauges, unit, gauge)
+  update(gauge)
+end
+
+local function visit(gauge)
+  if not gauge.collector.valid then return false end
+  if not (gauge.water.valid and gauge.flow.valid) then -- another mod or a command cleared them
+    erase(gauge)
+    draw(gauge)
+  end
   update(gauge)
 end
 
 local function rebuild()
-  for _, gauge in pairs(storage.rainwater_gauges or {}) do
-    gauge.water.destroy()
-    gauge.flow.destroy()
+  local old = storage.rainwater_gauges or {} -- up to 0.0.12
+  for _, gauge in pairs(storage.rainwater and storage.rainwater.list or old) do
+    erase(gauge)
   end
-  storage.rainwater_gauges = {}
+  storage.rainwater_gauges = nil
+  storage.rainwater = queue.new()
   for _, surface in pairs(game.surfaces) do
     for _, collector in pairs(surface.find_entities_filtered{name = NAME}) do add(collector) end
   end
@@ -94,22 +116,14 @@ lib.on_configuration_changed = rebuild
 
 lib.events = built.events(function(entity)
   if entity.name ~= NAME then return end
-  if storage.rainwater_gauges then add(entity) else rebuild() end
+  if storage.rainwater then add(entity) else rebuild() end
 end)
 
 lib.on_nth_tick =
 {
   [UPDATE_TICKS] = function()
-    if not storage.rainwater_gauges then return rebuild() end
-    for unit, gauge in pairs(storage.rainwater_gauges) do
-      if not gauge.collector.valid then
-        storage.rainwater_gauges[unit] = nil
-      elseif gauge.water.valid and gauge.flow.valid then
-        update(gauge)
-      else
-        return rebuild() -- another mod or a command cleared the render objects
-      end
-    end
+    if not storage.rainwater then return rebuild() end
+    queue.step(storage.rainwater, PER_UPDATE, visit)
   end,
 }
 

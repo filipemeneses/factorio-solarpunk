@@ -428,6 +428,12 @@ Test the sunflower tracker's power and shading, or its petals, walking under it 
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test sunflower-tracker
 ```
 
+Test the scripts that work in batches: wind machines, rainwater gauges and floor decals:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test batches
+```
+
 Dump `data.raw` to check prototypes:
 
 ```powershell
@@ -456,6 +462,9 @@ needs Python with Pillow and numpy, ffmpeg, and optionally ImageMagick to shrink
 ```powershell
 python art\preview\make_previews.py
 ```
+
+After copying new art from factorio-art, run `python art\shrink_sheets.py`: it stores the wind
+turbines' rotors and the largest moving shadows smaller, to save video memory.
 
 The images link to GitHub's raw files on `main`, so the text above the line also works pasted
 into the mod portal's description. They show once they are pushed.

@@ -3,6 +3,8 @@
 -- laid over the tile, or the tile mined, would leave them behind (only water clears them): this
 -- clears them wherever the tile they belong to has gone.
 
+local own_tiles = require("scripts.own-tiles")
+
 local DECALS = {
   ["solarpunk-overgrown-concrete"] = "solarpunk-overgrown-concrete-decal",
   ["solarpunk-overgrown-refined-concrete"] = "solarpunk-overgrown-refined-concrete-decal",
@@ -31,8 +33,10 @@ local function where_ours_was(event)
   if positions[1] then clear(surface, positions) end
 end
 
--- Another mod's set_tiles: the old tiles are not known, so every position is checked.
+-- Another mod's set_tiles: the old tiles are not known, so every position is checked. Our own changes
+-- are only ever to ground without our decals.
 local function set_by_script(event)
+  if own_tiles.changing then return end
   local surface = game.surfaces[event.surface_index]
   if not surface then return end
   local positions = {}

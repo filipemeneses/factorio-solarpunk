@@ -22,6 +22,9 @@ local function remove(q, i)
   q.list[#q.list] = nil
 end
 
+-- How many records to visit per step for a whole round to take `steps` steps.
+function queue.share(q, steps) return math.ceil(#q.list / steps) end
+
 -- Calls visit(record) for the next `count` records at most. A visit that returns false drops its record.
 function queue.step(q, count, visit)
   for _ = 1, math.min(count, #q.list) do
