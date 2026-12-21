@@ -233,6 +233,56 @@ data:extend({
   digest("raw-fish", "__base__/graphics/icons/fish.png", 50),
 })
 
+-- Refining: a chemical plant makes petroleum gas of the output of two digesters, for plastic, sulfur and
+-- the rest. Six biogas to one, since 20 petroleum gas makes a solid fuel of 12 MJ, and 120 biogas burn as
+-- much: the detour through solid fuel gains nothing.
+data:extend({
+  {
+    type = "recipe",
+    name = "solarpunk-petroleum-gas-from-biogas",
+    icons =
+    {
+      {icon = "__base__/graphics/icons/fluid/petroleum-gas.png", icon_size = 64},
+      {icon = icons .. "biogas.png", icon_size = 64, scale = 0.25, shift = {-8, -8}},
+    },
+    categories = {"chemistry"},
+    subgroup = "fluid-recipes",
+    order = "z[solarpunk-biogas]-z[petroleum-gas]",
+    enabled = false,
+    allow_productivity = true, -- as cracking
+    allow_decomposition = false, -- raw material totals keep counting petroleum gas as such
+    auto_recycle = false,
+    energy_required = 5,
+    ingredients = {{type = "fluid", name = fluid, amount = 30}},
+    results = {{type = "fluid", name = "petroleum-gas", amount = 5}},
+    main_product = "",
+    crafting_machine_tint =
+    {
+      primary = {0.79, 0.83, 0.42}, -- biogas
+      secondary = {0.768, 0.631, 0.768}, -- vanilla's petroleum gas
+      tertiary = {0.93, 0.95, 0.72},
+      quaternary = {0.564, 0.364, 0.564},
+    },
+  },
+  {
+    type = "technology",
+    name = "solarpunk-biogas-refining",
+    icons =
+    {
+      {icon = "__solarpunk__/graphics/technology/biogas.png", icon_size = 256},
+      {icon = "__base__/graphics/icons/fluid/petroleum-gas.png", icon_size = 64, scale = 0.8, shift = {38, 38}},
+    },
+    effects = {{type = "unlock-recipe", recipe = "solarpunk-petroleum-gas-from-biogas"}},
+    prerequisites = {fluid, "oil-processing"},
+    unit =
+    {
+      count = 100,
+      ingredients = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}},
+      time = 30,
+    },
+  },
+})
+
 -- Generator -----------------------------------------------------------------------------------------
 
 local engine = sheets(generator, 32, 0.3)

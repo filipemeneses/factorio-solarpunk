@@ -106,6 +106,13 @@ return function(say, expect, lab_surface)
       local technology = game.forces.player.technologies["solarpunk-biogas"]
       expect(not game.forces.player.recipes[DIGESTER].enabled, "locked before the technology")
       technology.researched = true
+      local refining, recipe = game.forces.player.technologies["solarpunk-biogas-refining"], "solarpunk-petroleum-gas-from-biogas"
+      expect(refining.prerequisites["oil-processing"] and refining.prerequisites["solarpunk-biogas"], "refining comes after both")
+      expect(not game.forces.player.recipes[recipe].enabled, "refining locked before its technology")
+      refining.researched = true
+      B.plant = put("chemical-plant", 40.5, -49.5)
+      B.plant.set_recipe(recipe)
+      B.plant.insert_fluid{name = GAS, amount = 60}
       game.map_settings.pollution.enabled = true
       game.map_settings.pollution.diffusion_ratio, game.map_settings.pollution.ageing = 0, 0
       for x = -90, 90, 15 do for y = -53, 52, 15 do
@@ -136,6 +143,9 @@ return function(say, expect, lab_surface)
       if game.tick - B.start < 3700 then return 1, true end
       for item in pairs(B.loads) do expect(B[item], item, "finished") end
       expect(fertilizer(B.rates["raw-fish"]) == 3, "a fertilizer from every fish")
+      local refined = B.plant.get_fluid_count("petroleum-gas")
+      expect(B.plant.products_finished == 2 and refined == 10, "60 biogas make 10 petroleum gas:", B.plant.products_finished, refined)
+      say("refining: 60 biogas ->", refined, "petroleum gas")
       return 1
     end,
 

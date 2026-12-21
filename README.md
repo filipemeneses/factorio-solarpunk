@@ -127,8 +127,18 @@ power, and it burns less when you need less. The gas passes through it, so gener
 
 **Unlock** · Biogas
 
-With Space Age you can build both on every planet, but not on space platforms, since the gas needs air
-to burn. On Aquilo they freeze unless heated: the digester needs 100 kW of heat, the generator 50 kW.
+#### Petroleum gas from biogas
+
+A chemical plant can clean biogas until it stands in for petroleum gas, so wood and fish can become
+plastic and sulfur. One plant takes the output of two digesters. Six biogas make one petroleum gas:
+solid fuel made this way holds just the energy the biogas had.
+
+![30 biogas → 5 petroleum gas (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-petroleum-gas-from-biogas.png)
+
+**Unlock** · Biogas refining, after Biogas and Oil processing
+
+With Space Age you can build the digester and the generator on every planet, but not on space
+platforms, since the gas needs air to burn. On Aquilo they freeze unless heated: the digester needs 100 kW of heat, the generator 50 kW.
 
 ![Unheated on Aquilo, in game: vanilla's steam engine, then two biogas digesters and a biogas generator, frozen](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-aquilo.png)
 

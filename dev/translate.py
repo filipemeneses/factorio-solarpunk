@@ -35,6 +35,7 @@ GLOSSARY = [("entity-name", k) for k in (
 GLOSSARY += [("item-name", k) for k in ("concrete", "refined-concrete", "battery", "speed-module")]
 GLOSSARY += [("tile-name", k) for k in ("water", "grass-1", "dirt-1", "sand-1", "stone-path", "concrete")]
 GLOSSARY += [("entity-description", k) for k in ("steam-turbine", "solar-panel", "roboport", "beacon")]
+GLOSSARY += [("fluid-name", "petroleum-gas"), ("technology-name", "oil-processing"), ("recipe-name", "solid-fuel-from-petroleum-gas")]
 GLOSSARY += [("space-location-name", "nauvis"), ("airborne-pollutant-name", "pollution"), ("item-description", "concrete")]
 
 PROMPT = """Translate the interface text of a Factorio mod from English to {language}.

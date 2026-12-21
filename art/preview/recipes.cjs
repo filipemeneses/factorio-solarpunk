@@ -22,7 +22,7 @@ const overgrown = ['overgrown-concrete', 'overgrown-refined-concrete'];
 async function icon(name) {
     const source = name.startsWith('solarpunk-')
         ? path.join(root, 'solarpunk/graphics/icons', name.slice(10) + '.png')
-        : path.join(data, 'base/graphics/icons', (name === 'raw-fish' ? 'fish' : name) + '.png');
+        : path.join(data, 'base/graphics/icons', (name === 'petroleum-gas' ? 'fluid/' : '') + (name === 'raw-fish' ? 'fish' : name) + '.png');
     return loadImage(source);
 }
 

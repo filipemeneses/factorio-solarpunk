@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.19
+Date: ????
+  Features:
+    - Petroleum gas from biogas: a chemical plant turns 30 biogas into 5 petroleum gas, for plastic and sulfur from wood and fish. One plant takes the output of two digesters.
+    - New technology, Biogas refining, after Biogas and Oil processing.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.18
 Date: 2026-12-21
   Features:
