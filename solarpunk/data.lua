@@ -12,6 +12,7 @@ require("prototypes.base.wind-pole")
 require("prototypes.base.wind-turbine")
 require("prototypes.base.solar-furnace")
 require("prototypes.base.solar-rover")
+require("prototypes.base.sunflower-tracker")
 
 if mods["recycler"] then
   require("prototypes.compat.recycler")

@@ -46,7 +46,7 @@ local function prepare(s)
     return place(s,name,x,y).get_wire_connector(defines.wire_connector_id.pole_copper,true)
   end
   local towers, posts = {}, {}
-  for _,x in ipairs{-5,6,18,28,38} do towers[#towers+1] = wire(x,9,"solarpunk-wind-pole") end
+  for _,x in ipairs{-5,6,18,28,39} do towers[#towers+1] = wire(x,9,"solarpunk-wind-pole") end
   for x=-3.5,32.5,6 do posts[#posts+1] = wire(x,11.5,"solarpunk-lamp-post-pole") end
   -- Two lamp-posts on the path, fed by poles far outside the shot so it shows where the light ends.
   local path = {wire(62.5,3.5,"medium-electric-pole"), wire(86.5,3.5,"solarpunk-lamp-post-pole"),
@@ -79,7 +79,9 @@ local function prepare(s)
   place(s,"solarpunk-rainwater-collector",15,20)
   for x=16.5,19.5 do place(s,"pipe",x,19.5) end
   storage.tank = place(s,"storage-tank",21.5,20.5)
-  for _,pos in ipairs{{0,4},{25,1},{27,3},{31,2},{34,4},{37,3},{39,5},
+  -- Sunflower trackers end the row, 3 free tiles apart so that neither shades the other.
+  for x=30.5,36.5,6 do place(s,"solarpunk-sunflower-tracker",x,3.5) end
+  for _,pos in ipairs{{0,4},{27.5,3},{33.5,1.5},{39.5,3},
                       {1,19},{2,22},{25,22},{39,22}} do
     s.create_entity{name="tree-01",position=pos,force="neutral"}
   end
@@ -133,12 +135,51 @@ local function prepare_collector(s)
   storage.collector.insert_fluid{name="water",amount=storage.collector.get_fluid_segment_capacity(1)*0.65}
 end
 
+-- Two sunflower trackers through a short day, far east of the collector: a player walks under the
+-- petals, they fold as it gets dark, and they open again in the morning.
+local FIELD = {x=302,y=0}
+local DAY = 640 -- ticks: two of the periods of 320 on which the petals can start to move
+local function prepare_trackers(s)
+  s.request_to_generate_chunks({FIELD.x,FIELD.y}, 2)
+  s.force_generate_chunk_requests()
+  local area = {{FIELD.x-20,FIELD.y-20},{FIELD.x+20,FIELD.y+20}}
+  for _,e in pairs(s.find_entities_filtered{area=area,force="neutral"}) do e.destroy() end
+  s.destroy_decoratives{area=area}
+  local tiles = {}
+  for x=FIELD.x-20,FIELD.x+19 do
+    for y=FIELD.y-20,FIELD.y+19 do
+      tiles[#tiles+1] = {name=y >= FIELD.y+2 and "solarpunk-flower-meadow" or "solarpunk-garden-grass",position={x,y}}
+    end
+  end
+  s.set_tiles(tiles,true)
+  storage.trackers = {}
+  for _,x in ipairs{-3.5,2.5} do
+    storage.trackers[#storage.trackers+1] = place(s,"solarpunk-sunflower-tracker",FIELD.x+x,FIELD.y+0.5)
+  end
+  storage.walker = place(s,"character",FIELD.x-9,FIELD.y+1.6)
+end
+
+-- Starts a day of DAY ticks in which the petals begin to fold at tick `start`, a multiple of 320,
+-- and to open half a day later. The light fades while they fold and comes back while they open.
+local function short_day(s,start)
+  local function at(ticks) return 0.3+ticks/DAY end
+  s.ticks_per_day = DAY
+  -- One by one, from the last: the game wants dusk < evening < morning < dawn after each.
+  s.dawn = at(370)
+  s.morning = at(310)
+  s.evening = at(90)
+  s.dusk = at(20)
+  s.daytime = at(game.tick-start)%1
+  s.freeze_daytime = false
+end
+
 script.on_event(defines.events.on_player_created,function(event)
   local player = game.get_player(event.player_index)
   player.set_controller{type=defines.controllers.spectator}
   storage.scene = game.create_surface("preview",{seed=712})
   prepare(storage.scene)
   prepare_collector(storage.scene)
+  prepare_trackers(storage.scene)
   storage.start = game.tick
 end)
 
@@ -188,7 +229,31 @@ script.on_event(defines.events.on_tick,function(event)
     game.take_screenshot{surface=s,position={ROW.x+5.1,ROW.y+0.5},resolution={1008,384},zoom=2.25,anti_alias=true,
       daytime=0,show_gui=false,path=string.format("collector%03d.png",(t-560)/2)}
   elseif t == 690 then
-    game.tick_paused = true
-    log("Capture complete")
+    -- The next multiple of 320 that is at least a second away.
+    storage.fold = math.ceil((event.tick+60)/320)*320
+    short_day(s,storage.fold)
+  elseif storage.fold then
+    -- One whole day, from the morning after: open, folded for the night, open again. The last
+    -- trackers go back to their idle sway 200 ticks after they begin to open.
+    local d = event.tick-storage.fold-DAY/2-210
+    if d >= 0 and d < DAY then
+      if d >= 20 and d < 130 then
+        storage.walker.walking_state = {walking=true,direction=defines.direction.east}
+      end
+      if d%5 == 0 then
+        game.take_screenshot{surface=s,position={FIELD.x-0.5,FIELD.y-0.25},resolution={704,352},zoom=2,
+          anti_alias=true,daytime=s.daytime,show_gui=false,path=string.format("tracker%03d.png",d/5)}
+      end
+      for _,tracker in ipairs(storage.trackers) do
+        if d == 0 or d == DAY-5 then
+          assert(tracker.graphics_variation <= 4, "The sunflower trackers are not open by day")
+        elseif d == 400 then
+          assert(tracker.graphics_variation == 6, "The sunflower trackers are not folded at night")
+        end
+      end
+    elseif d == DAY+10 then
+      game.tick_paused = true
+      log("Capture complete")
+    end
   end
 end)
