@@ -730,6 +730,23 @@ local loco_steps =
   function()
     local _, lines = drawn()
     expect(lines == 0, "no cable is left behind", lines)
+    -- A post that is shot down leaves its own wreck, and nothing hidden.
+    L.wrecked = post(-80, 60)
+    return 30
+  end,
+
+  function()
+    L.at = L.wrecked.position
+    expect(interface(L.wrecked), "the post to wreck has its interface")
+    L.wrecked.die()
+    return 30
+  end,
+
+  function()
+    local area = {{L.at.x - 2, L.at.y - 2}, {L.at.x + 2, L.at.y + 2}}
+    local corpses = L.surface.find_entities_filtered{type = "corpse", area = area}
+    expect(#corpses == 1 and corpses[1].name == POST .. "-remnants", "leaves its own wreck", #corpses, corpses[1] and corpses[1].name)
+    expect(not L.surface.find_entity(POST .. "-power", L.at), "and no hidden interface")
     return 1
   end,
 }
@@ -899,6 +916,7 @@ local tests =
   ["sunflower-petals"] = petal_steps,
 }
 for name, steps in pairs(require("biogas")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("rail-ramp")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 

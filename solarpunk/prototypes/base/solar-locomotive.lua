@@ -7,7 +7,8 @@
 -- multipliers (a locomotive has no effectivity_modifier).
 --
 -- Art: factorio-art examples/solar-locomotive, written by examples/charging-post/export_sprites.py.
--- 256 directions, as vanilla has. The game draws the wheels.
+-- 256 directions, as vanilla has, and with Elevated Rails 160 more for ramps. The game draws the wheels;
+-- prototypes/compat/elevated-rails.lua gives them their ramp pictures.
 
 local name = "solarpunk-solar-locomotive"
 local dir = "__solarpunk__/graphics/entity/" .. name .. "/" .. name
@@ -24,15 +25,16 @@ local FLAT = 0.25 -- of its acceleration and top speed, when the battery is flat
 local LIFT = 0.2
 local function lifted(shift) return {shift[1], shift[2] - LIFT} end
 
-local function rotated(kind, extra)
-  local sheet = table.deepcopy(gfx[kind] or require(dir .. "-" .. kind .. "-graphics"))
+local function rotated(kind, extra, sheets)
+  local sheet = table.deepcopy((sheets or gfx)[kind] or require(dir .. "-" .. kind .. "-graphics"))
   if kind ~= "shadow" then sheet.shift = lifted(sheet.shift) end
   sheet.filenames = {}
-  for i = 1, sheet.files do sheet.filenames[i] = dir .. "-" .. kind .. "-" .. i .. ".png" end
+  local file = dir .. (sheets and "-sloped-" or "-") .. kind .. "-"
+  for i = 1, sheet.files do sheet.filenames[i] = file .. i .. ".png" end
+  sheet.direction_count = sheet.files * sheet.line_length * sheet.lines_per_file
   sheet.files = nil
-  sheet.direction_count = 256
   sheet.priority = "very-low"
-  sheet.allow_low_quality_rotation = true
+  sheet.allow_low_quality_rotation = not sheets
   sheet.usage = "train"
   for k, v in pairs(extra or {}) do sheet[k] = v end
   return sheet
@@ -57,24 +59,33 @@ train.energy_source =
   hide_from_stats = true,
 }
 train.icons_positioning = nil
-train.pictures =
-{
-  rotated =
+local function body(sheets)
+  return
   {
     layers =
     {
-      rotated("body"),
-      rotated("mask", {flags = {"mask"}, apply_runtime_tint = true, tint_as_overlay = true}),
-      rotated("shadow", {flags = {"shadow"}, draw_as_shadow = true}),
+      rotated("body", nil, sheets),
+      rotated("mask", {flags = {"mask"}, apply_runtime_tint = true, tint_as_overlay = true}, sheets),
+      rotated("shadow", {flags = {"shadow"}, draw_as_shadow = true}, sheets),
     },
-  },
-}
+  }
+end
+train.pictures = {rotated = body()}
 -- The lit headlamps and what they light on the nose. A glow, as a light only shows the dark bulb under it.
 -- The beams ahead are the locomotive's.
-train.front_light_pictures =
-{
-  rotated = {layers = {rotated("headlights", {blend_mode = "additive", draw_as_glow = true})}},
-}
+local function headlights(sheets)
+  return {layers = {rotated("headlights", {blend_mode = "additive", draw_as_glow = true}, sheets)}}
+end
+train.front_light_pictures = {rotated = headlights()}
+-- On ramps: 40 frames each for north, east, south and west, from 25 degrees nose up to 25 nose down,
+-- as vanilla's. Without them the body stays level and comes away from its wheels.
+if mods["elevated-rails"] then
+  local sloped = require(dir .. "-sloped-graphics")
+  for key, pictures in pairs({pictures = body, front_light_pictures = headlights}) do
+    train[key].sloped = pictures(sloped)
+    train[key].slope_angle_between_frames = 1.25
+  end
+end
 train.corpse = name .. "-remnants"
 -- The locomotive's own sounds with electric ones in their place, at the same levels: motors under load,
 -- the hum of standing still, start and stop. The wheels stay, as steel on rail is the same. On top runs
