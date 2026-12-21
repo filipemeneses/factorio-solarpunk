@@ -9,6 +9,7 @@ Date: ????
     - Electric traction: three levels of research that make every solar locomotive you own quicker, up to twice the acceleration and 15% more top speed. A quicker train also uses less charge for the same trip.
   Changes:
     - A solar locomotive of higher quality has a higher top speed, as a locomotive does.
+    - The Solar locomotive technology has a brighter picture, in line with the other train technologies.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
