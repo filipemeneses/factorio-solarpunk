@@ -25,7 +25,7 @@ local LIFT = 0.2
 local function lifted(shift) return {shift[1], shift[2] - LIFT} end
 
 local function rotated(kind, extra)
-  local sheet = table.deepcopy(gfx[kind])
+  local sheet = table.deepcopy(gfx[kind] or require(dir .. "-" .. kind .. "-graphics"))
   if kind ~= "shadow" then sheet.shift = lifted(sheet.shift) end
   sheet.filenames = {}
   for i = 1, sheet.files do sheet.filenames[i] = dir .. "-" .. kind .. "-" .. i .. ".png" end
@@ -69,7 +69,13 @@ train.pictures =
     },
   },
 }
-train.front_light_pictures = nil
+-- The lit headlamps and what they light on the nose. A glow, as a light only shows the dark bulb under it.
+-- The beams ahead are the locomotive's.
+train.front_light_pictures =
+{
+  rotated = {layers = {rotated("headlights", {blend_mode = "additive", draw_as_glow = true})}},
+}
+train.corpse = name .. "-remnants"
 -- The locomotive's own sounds with electric ones in their place, at the same levels: motors under load,
 -- the hum of standing still, start and stop. The wheels stay, as steel on rail is the same. On top runs
 -- the motor whine, whose pitch climbs with speed. The game works out both as
@@ -174,7 +180,33 @@ local technology =
   },
 }
 
-data:extend({train, item, charge_item("-charge", 1), charge_item("-flat", FLAT), recipe, technology})
+-- The wreck, in 8 directions with its shadow baked in, as the locomotive's.
+local remnants = table.deepcopy(data.raw["corpse"]["locomotive-remnants"])
+local wreck_dir = "__solarpunk__/graphics/entity/" .. name .. "/remnants/" .. name .. "-remnants"
+local wreck = require(wreck_dir .. "-graphics")
+local function wreck_layer(kind, extra)
+  local layer = table.deepcopy(wreck[kind])
+  layer.filename = wreck_dir .. "-" .. kind .. ".png"
+  layer.direction_count = 8
+  layer.scale = 0.5
+  for k, v in pairs(extra or {}) do layer[k] = v end
+  return layer
+end
+remnants.name = name .. "-remnants"
+remnants.icon = icon
+remnants.icon_size = 64
+remnants.icons = nil
+remnants.order = remnants.order .. "-s[" .. name .. "]"
+remnants.animation =
+{
+  layers =
+  {
+    wreck_layer("base"),
+    wreck_layer("mask", {priority = "low", apply_runtime_tint = true, tint_as_overlay = true}),
+  },
+}
+
+data:extend({train, remnants, item, charge_item("-charge", 1), charge_item("-flat", FLAT), recipe, technology})
 
 -- What the script draws over a parked train: the plug in its socket, and the lit charge lights.
 -- One sprite for each of 8 directions, clockwise from north.

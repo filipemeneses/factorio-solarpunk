@@ -14,8 +14,8 @@ from PIL import Image, ImageFilter
 BLACK, WHITE, GAMMA = .015, .93, .98     # levels; vanilla's icons run from near black to about 200-215
 SHARPEN = {64: 70, 32: 60, 16: 40, 8: 0}
 BUILDINGS = {"planter-box", "rainwater-collector", "lamp-post-pole", "wind-pole", "wind-turbine", "wind-turbine-2",
-             "solar-kiln", "solar-furnace", "sunflower-tracker", "solar-rover", "restoration-port"}
-SHADOW = {"lamp-post-pole", "wind-pole", "solar-rover"}
+             "solar-kiln", "solar-furnace", "sunflower-tracker", "solar-rover", "restoration-port", "solar-locomotive", "charging-post"}
+SHADOW = {"lamp-post-pole", "wind-pole", "solar-rover", "charging-post"}
 
 
 def resize(a, w, h):
