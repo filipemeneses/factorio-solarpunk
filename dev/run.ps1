@@ -16,6 +16,9 @@
     play       start the game normally with this profile
     dump-data  write data.raw to dev/profiles/<setup>/script-output/data-raw-dump.json and exit
     smoke      create a fresh map, run it headless for -Ticks ticks, fail on any script error
+    planter    test planter boxes: absorbing, drying out and recovering (dev/scenarios/planter)
+    gardens    test garden tiles growing in clean air (dev/scenarios/gardens)
+    seed-bomb  test grove placement in a fresh scenario
     test       create a fresh map with the test mod (dev/tests) and run the headless test named
                by -Test; fails unless the test reports PASS within -Ticks ticks
 
@@ -29,7 +32,7 @@ param(
   [ValidateSet('base', 'recycler', 'space-age')]
   [string]$Setup = 'space-age',
 
-  [ValidateSet('play', 'dump-data', 'smoke', 'test')]
+  [ValidateSet('play', 'dump-data', 'smoke', 'planter', 'gardens', 'seed-bomb', 'test')]
   [string]$Mode = 'play',
 
   [int]$Ticks = $(if ($Mode -eq 'test') { 6000 } else { 600 }),
@@ -47,7 +50,8 @@ if (-not (Test-Path $Factorio)) {
 
 $repo = Split-Path -Parent $PSScriptRoot
 $modName = (Get-Content (Join-Path $repo 'solarpunk\info.json') -Raw | ConvertFrom-Json).name
-$profileDir = Join-Path $PSScriptRoot "profiles\$Setup"
+$profileName = if ($Mode -eq 'seed-bomb') { "seed-bomb-$Setup" } else { $Setup }
+$profileDir = Join-Path $PSScriptRoot "profiles\$profileName"
 $modsDir = Join-Path $profileDir 'mods'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -97,6 +101,27 @@ function Show-LogErrors {
 }
 
 switch ($Mode) {
+  'seed-bomb' {
+    $scenario = Join-Path $profileDir 'scenarios\seed-bomb'
+    New-Item -ItemType Directory -Force $scenario | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot 'scenarios\seed-bomb\control.lua') $scenario
+    & $Factorio @common --test-scenario seed-bomb --test-ticks 180 | Out-Null
+    if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "Seed bomb test failed. Log: $log" }
+    Write-Host "OK: '$Setup' passed the seed bomb test."
+  }
+
+  { $_ -in 'planter', 'gardens' } {
+    $scenario = Join-Path $profileDir "scenarios\$Mode"
+    New-Item -ItemType Directory -Force $scenario | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot "scenarios\$Mode\control.lua") $scenario
+    & $Factorio @common --test-scenario $Mode --test-ticks 100000 | Out-Null
+    # Running out of ticks also exits 0, so ask for the scenario's own word.
+    if ($LASTEXITCODE -ne 0 -or -not (Select-String -Path $log -Pattern "PASS $Mode" -SimpleMatch -Quiet)) {
+      Show-LogErrors; throw "The $Mode test failed. Log: $log"
+    }
+    Write-Host "OK: '$Setup' passed the $Mode test."
+  }
+
   'play' {
     Start-Process -FilePath $Factorio -ArgumentList @('-c', "`"$config`"")
     Write-Host "Started Factorio with the '$Setup' profile."

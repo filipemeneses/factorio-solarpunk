@@ -4,8 +4,14 @@
 local handler = require("__core__/lualib/event_handler")
 
 handler.add_libraries({
+  require("scripts.seed-bomb"),
   require("scripts.wind-pole"),
   require("scripts.solar-furnace"),
   require("scripts.solar-rover"),
+  require("scripts.wind-turbine"),
+  require("scripts.overgrown-concrete"),
+  require("scripts.planter-box"),
+  require("scripts.garden-growth"),
+  require("scripts.rainwater-collector"),
   require("scripts.sunflower-tracker"),
 })

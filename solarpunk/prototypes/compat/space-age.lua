@@ -14,3 +14,52 @@ data.raw["simple-entity-with-owner"]["solarpunk-sunflower-tracker"].surface_cond
 {
   {property = "gravity", min = 0.1},
 }
+
+-- The wind turbines need air too, and more of it: 400 hPa keeps them out of space and off Aquilo
+-- (300 hPa), so they need no frozen art. Nauvis has 1000, Fulgora 800, Gleba 2000, Vulcanus 4000.
+for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-wind-turbine-2"}) do
+  data.raw["electric-energy-interface"][name].surface_conditions =
+  {
+    {property = "pressure", min = 400},
+  }
+end
+
+-- The open beds need an atmosphere and cannot survive Aquilo's cold.
+data.raw["simple-entity-with-owner"]["solarpunk-planter-box"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
+-- Among the vanilla planets, only Nauvis and Gleba have rainwater to collect.
+data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditions =
+{
+  {property = "pressure", min = 1000, max = 2000},
+}
+
+-- Sun-powered buildings run without fuel, so they need some sunlight: every planet of Space Age
+-- has it, down to Aquilo's 1%, where they also freeze unless heated (their heating_energy, set in
+-- prototypes/base/solar-furnace.lua). Like vanilla furnaces they also need air (pressure), which
+-- keeps them off space platforms. Planned sun-powered machines should use the same rule.
+local function sunlit_conditions()
+  return
+  {
+    {property = "solar-power", min = 1},
+    {property = "pressure", min = 10},
+  }
+end
+
+data.raw["furnace"]["solarpunk-solar-furnace"].surface_conditions = sunlit_conditions()
+data.raw["furnace"]["solarpunk-solar-kiln"].surface_conditions = sunlit_conditions()
+
+data.raw.capsule["solarpunk-seed-bomb"].localised_description = {"item-description.solarpunk-seed-bomb-seedlings"}
+
+-- A brief puff of loose soil marks each mound as the pollen disperses.
+local dust = table.deepcopy(data.raw["trivial-smoke"]["small-dust-particle-smoke"].animation)
+dust.tint = {1, 0.82, 0.55, 0.95}
+dust.scale = 0.95
+dust.animation_speed = 0.4
+data:extend({{
+  type = "explosion", name = "solarpunk-seed-dust",
+  flags = {"not-on-map"}, hidden = true,
+  animations = {dust}, render_layer = "higher-object-above",
+}})

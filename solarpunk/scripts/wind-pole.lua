@@ -1,26 +1,14 @@
 -- Wind pole rotors. Each wind pole gets a hidden generator, its rotor, at the pole's position (see
 -- prototypes/base/wind-pole.lua). When the pole goes, mined or destroyed, the rotor goes with it.
 --
--- All rotors follow one shared wind that drifts between calm and full over a few minutes. It is a
--- function of the tick, with no random numbers, so it is the same for every player.
+-- All rotors follow the shared wind in scripts/wind.lua.
 
 local built = require("scripts.built")
+local wind = require("scripts.wind")
 
 local POLE = "solarpunk-wind-pole"
 local ROTOR = "solarpunk-wind-pole-rotor"
 local UPDATE_TICKS = 60
-local CALM = 0.1 -- the rotor never quite stops
-
--- Wind strength in [CALM, 1]: three slow waves of different lengths, so it never quite repeats.
-local function wind(tick)
-  local seconds = tick / 60
-  local w = 0.55
-    + 0.25 * math.sin(seconds * 2 * math.pi / 600)
-    + 0.15 * math.sin(seconds * 2 * math.pi / 217 + 1.3)
-    + 0.10 * math.sin(seconds * 2 * math.pi / 79 + 4.1)
-  return math.min(1, math.max(CALM, w))
-end
-
 local function max_production() -- joules per tick in full wind
   return prototypes.entity[ROTOR].get_max_energy_production()
 end

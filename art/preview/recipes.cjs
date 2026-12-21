@@ -12,7 +12,10 @@ for (const section of locale.split(/^\[/m)) {
     if (!/^(item|entity)-name\]/.test(section)) continue;
     for (const [, id, name] of section.matchAll(/^(solarpunk-[\w-]+)=(.+)$/gm)) names.set(id, name);
 }
-const gardens = ['garden-grass', 'flower-meadow', 'cottage-garden', 'flower-garden', 'flower-carpet'];
+// Only garden grass has a recipe: the other tiers grow from it.
+const gardens = ['garden-grass'];
+const paths = ['gravel-path'];
+const overgrown = ['overgrown-concrete', 'overgrown-refined-concrete'];
 
 async function icon(name) {
     const source = name.startsWith('solarpunk-')
@@ -90,36 +93,48 @@ async function render(file, rows) {
     ctx.fillRect(0, 0, width, canvas.height);
     ctx.font = '14px Arial, sans-serif';
     for (const [index, recipe] of rows.entries()) {
-        const top = index * rowHeight;
+        ctx.save();
+        ctx.translate(0, index * rowHeight);
         ctx.fillStyle = '#141414';
-        ctx.fillRect(0, top, width, 2);
+        ctx.fillRect(0, 0, width, 2);
         ctx.fillStyle = '#3e3e3e';
-        ctx.fillRect(0, top + rowHeight - 2, width, 2);
+        ctx.fillRect(0, rowHeight - 2, width, 2);
         ctx.fillStyle = '#c1c1c1';
-        ctx.textAlign = 'left';
-        ctx.fillText(rows.length === 1 ? 'Recipe' : names.get(recipe.name), 4, top + 17);
+        const time = recipe.energy_required ?? 0.5;
+        const title = rows.length === 1 ? 'Recipe' : names.get(recipe.name);
+        ctx.fillText(title, 4, 17);
         ctx.textAlign = 'center';
-        let x = (width - equationWidth(recipe)) / 2;
-        const y = top + 29;
-        slot(ctx, x, y, null, recipe.energy_required ?? 0.5);
-        for (const input of recipe.ingredients) {
-            ctx.fillText('+', x + slotSize + plusGap / 2, y + 24);
-            x += slotSize + plusGap;
-            slot(ctx, x, y, await icon(input.name), input.amount);
+        const inputs = [{ amount: time }, ...recipe.ingredients];
+        const span = inputs.length * (slotSize + plusGap) - plusGap + arrowGap + slotSize;
+        let x = (width - span) / 2;
+        const y = 29;
+        for (const [i, input] of inputs.entries()) {
+            if (i) {
+                ctx.fillText('+', x + slotSize + plusGap / 2, y + 24);
+                x += slotSize + plusGap;
+            }
+            slot(ctx, x, y, input.name ? await icon(input.name) : null, input.amount);
         }
         ctx.fillText('→', x + slotSize + arrowGap / 2, y + 24);
         const [output] = recipe.results;
         slot(ctx, x + slotSize + arrowGap, y, await icon(output.name), output.amount);
+        ctx.restore();
     }
     fs.writeFileSync(path.join(__dirname, 'recipe-' + file + '.png'), canvas.toBuffer('image/png'));
 }
 
+// Families of tiers share one panel.
+const families = { 'garden-tiles': gardens, 'garden-paths': paths, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'wind-turbine-2'] };
+
 async function main() {
-    await render('garden-tiles', gardens.map(id => raw.recipe['solarpunk-' + id]));
+    const grouped = new Set(Object.values(families).flat());
+    for (const [file, ids] of Object.entries(families)) {
+        await render(file, ids.map(id => raw.recipe['solarpunk-' + id]));
+    }
     for (const recipe of Object.values(raw.recipe)) {
-        if (!recipe.name.startsWith('solarpunk-')) continue;
+        if (recipe.hidden || !recipe.name.startsWith('solarpunk-')) continue;
         const id = recipe.name.slice(10);
-        if (!gardens.includes(id)) await render(id, [recipe]);
+        if (!grouped.has(id)) await render(id, [recipe]);
     }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

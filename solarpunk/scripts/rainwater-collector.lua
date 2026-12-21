@@ -1,0 +1,116 @@
+-- The rainwater collector's gauge: a window like the vanilla storage tank's that fills to the real
+-- water level. The engine draws fluid windows only for storage tanks and pipes, and a collector is a
+-- crafting machine (a fixed recipe makes its water), so this script draws the water behind the
+-- see-through glass in the collector's sprite, in render layers just below buildings: a fill in the
+-- water's colour, and light streaks that rise while water flows.
+
+local built = require("scripts.built")
+
+local NAME = "solarpunk-rainwater-collector"
+local UPDATE_TICKS = 10
+-- The window in the sprite, in tiles from the collector's centre. It is the tank's size.
+local WIDTH, BOTTOM, HEIGHT = 0.3125, 0.5, 0.5
+local STEPS = 32 -- the window's height in pixels: the level moves one pixel at a time
+local STREAK_SPEED = 32 / 120 -- animation_speed of solarpunk-rainwater-gauge-flow, in frames per tick
+local STREAK_FRAMES = 32
+
+-- Start or stop the streaks without a jump: go on from the frame shown now.
+local function set_flowing(gauge, flowing)
+  local moved = game.tick * STREAK_SPEED
+  local frame = gauge.flow.animation_offset + (gauge.flowing and moved or 0)
+  gauge.flowing = flowing
+  gauge.flow.animation_speed = flowing and 1 or 0
+  gauge.flow.animation_offset = (frame - (flowing and moved or 0)) % STREAK_FRAMES
+end
+
+local function update(gauge)
+  local collector = gauge.collector
+  local step = math.floor(collector.get_fluid_count() / gauge.capacity * STEPS + 0.5)
+  if step ~= gauge.step then
+    gauge.step = step
+    local height = step / STEPS * HEIGHT
+    for _, part in pairs{gauge.water, gauge.flow} do
+      part.visible = step > 0
+      if step > 0 then
+        part.sprite_height = height
+        part.target = {entity = collector, offset = {0, BOTTOM - height / 2}}
+      end
+    end
+  end
+  -- A full collector stops making water, so its streaks rest.
+  local flowing = collector.status == defines.entity_status.working
+  if flowing ~= gauge.flowing then set_flowing(gauge, flowing) end
+end
+
+-- storage.rainwater_gauges[unit_number] = gauge. The render objects vanish with their collector.
+local function add(collector)
+  local water = prototypes.fluid["water"]
+  local gauge =
+  {
+    collector = collector,
+    capacity = collector.get_fluid_capacity(1),
+    step = 0,
+    flowing = true,
+    water = rendering.draw_sprite
+    {
+      sprite = "solarpunk-rainwater-gauge-water",
+      tint = water.base_color,
+      surface = collector.surface,
+      target = collector,
+      sprite_width = WIDTH,
+      render_layer = "lower-object-overlay",
+      visible = false,
+    },
+    flow = rendering.draw_animation
+    {
+      animation = "solarpunk-rainwater-gauge-flow",
+      tint = water.flow_color,
+      surface = collector.surface,
+      target = collector,
+      sprite_width = WIDTH,
+      render_layer = "object-under",
+      visible = false,
+    },
+  }
+  storage.rainwater_gauges[collector.unit_number] = gauge
+  update(gauge)
+end
+
+local function rebuild()
+  for _, gauge in pairs(storage.rainwater_gauges or {}) do
+    gauge.water.destroy()
+    gauge.flow.destroy()
+  end
+  storage.rainwater_gauges = {}
+  for _, surface in pairs(game.surfaces) do
+    for _, collector in pairs(surface.find_entities_filtered{name = NAME}) do add(collector) end
+  end
+end
+
+local lib = {}
+
+lib.on_init = rebuild
+lib.on_configuration_changed = rebuild
+
+lib.events = built.events(function(entity)
+  if entity.name ~= NAME then return end
+  if storage.rainwater_gauges then add(entity) else rebuild() end
+end)
+
+lib.on_nth_tick =
+{
+  [UPDATE_TICKS] = function()
+    if not storage.rainwater_gauges then return rebuild() end
+    for unit, gauge in pairs(storage.rainwater_gauges) do
+      if not gauge.collector.valid then
+        storage.rainwater_gauges[unit] = nil
+      elseif gauge.water.valid and gauge.flow.valid then
+        update(gauge)
+      else
+        return rebuild() -- another mod or a command cleared the render objects
+      end
+    end
+  end,
+}
+
+return lib

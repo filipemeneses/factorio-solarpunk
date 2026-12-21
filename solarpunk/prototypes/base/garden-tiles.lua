@@ -20,9 +20,9 @@ local function variants(sheet, p2, p4)
   }
 end
 
--- Defines the tile, its item and its recipe.
+-- Defines the tile, its item and, if it can be crafted, its recipe.
 -- def: name, art (file stem under graphics/), peer (vanilla tile), layer, map_color, order,
--- probability = {p2, p4} for the variant sizes, recipe.
+-- probability = {p2, p4} for the variant sizes, recipe (optional).
 local function garden_tile(def)
   local peer = data.raw.tile[def.peer]
   local landfill = data.raw.tile["landfill"]
@@ -69,6 +69,9 @@ local function garden_tile(def)
         condition = {layers = {water_tile = true}},
       },
     },
+  })
+  if not def.recipe then return end
+  data:extend({
     {
       type = "recipe",
       name = def.name,
@@ -86,14 +89,9 @@ end
 -- garden never ties with another ground tile, even when placed on another planet. A higher tier
 -- draws its edge over a lower one, and gardens draw over landfill (60). Paths and concrete are
 -- in the artificial layer group, so they always draw over gardens.
--- Recipes are placeholders until the garden technology exists: tier 1 from wood, and each later
--- tier from ten of the tier before it plus one wood.
-local function upgrade(from)
-  return {energy = 0.5, count = 10, ingredients = {
-    {type = "item", name = from, amount = 10},
-    {type = "item", name = "wood", amount = 1},
-  }}
-end
+-- Only tier 1 has a recipe, a placeholder until the garden technology exists. The other tiers grow
+-- from it in clean air (scripts/garden-growth.lua). Mining a grown tile gives its own item, so
+-- flowers can be moved.
 
 -- Tier 1: Nauvis' greenest grass (grass-1), kept like a lawn and sown with daisies, buttercups and clover.
 garden_tile({
@@ -116,7 +114,6 @@ garden_tile({
   map_color = {55, 58, 15},
   order = "b[flower-meadow]",
   probability = {0.7, 0.85},
-  recipe = upgrade("solarpunk-garden-grass"),
 })
 
 -- Tier 3: a tended lawn with planted beds of lupins, foxgloves and cosmos, herbs and ferns.
@@ -128,7 +125,6 @@ garden_tile({
   map_color = {55, 58, 16},
   order = "c[cottage-garden]",
   probability = {0.7, 0.85},
-  recipe = upgrade("solarpunk-flower-meadow"),
 })
 
 -- Tier 4: the cottage garden's beds, bigger and denser, over a lawn starred with tiny blossoms.
@@ -140,7 +136,6 @@ garden_tile({
   map_color = {59, 62, 21},
   order = "d[flower-garden]",
   probability = {0.7, 0.85},
-  recipe = upgrade("solarpunk-cottage-garden"),
 })
 
 -- Tier 5: only flowers, no lawn left, with drifts of blossom gathered by colour.
@@ -152,5 +147,4 @@ garden_tile({
   map_color = {60, 61, 32},
   order = "e[flower-carpet]",
   probability = {1, 1},
-  recipe = upgrade("solarpunk-flower-garden"),
 })

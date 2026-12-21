@@ -1,9 +1,14 @@
-"""Capture both gameplay previews with the local Windows client and ffmpeg."""
+"""Capture gameplay previews with the local Windows client and ffmpeg.
+
+python capture.py            every GIF below
+python capture.py NAME.gif   one capture, but only the named GIFs are rebuilt
+"""
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import time
 
 HERE = Path(__file__).resolve().parent
@@ -34,7 +39,7 @@ full-screen=false
 autosave-interval=0
 enable-blueprint-storage-cloud-sync=false
 """)
-    for pattern in ("factory???.png", "lamp???.png"):
+    for pattern in ("factory???.png", "lamp???.png", "collector???.png"):
         for path in frames.glob(pattern):
             path.unlink()
     (profile / "steam_appid.txt").write_text("427520")
@@ -49,7 +54,7 @@ enable-blueprint-storage-cloud-sync=false
                 raise RuntimeError(f"Factorio exited early ({client.returncode})")
             if log.exists() and log.stat().st_mtime >= config.stat().st_mtime:
                 tail = log.read_text(errors="replace")[-2000:]
-                if "Capture complete" in tail and (frames / "lamp035.png").exists():
+                if "Capture complete" in tail and (frames / "collector059.png").exists():
                     print(tail)
                     time.sleep(2)
                     break
@@ -63,7 +68,7 @@ enable-blueprint-storage-cloud-sync=false
             client.wait()
 
 
-def encode(prefix, filename, count, fps, size):
+def encode(prefix, filename, count, fps, size, crop=None):
     for i in range(count):
         path = frames / f"{prefix}{i:03}.png"
         with path.open("rb") as image:
@@ -74,19 +79,42 @@ def encode(prefix, filename, count, fps, size):
     # One palette keeps stationary pixels stable between frames.
     filters = ("split[a][b];[a]palettegen[p];"
                "[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle")
+    if crop:
+        filters = f"crop={crop},fps=15," + filters
     subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-y", "-framerate", str(fps),
                     "-i", frames / f"{prefix}%03d.png", "-vf", filters,
-                    "-loop", "0", "-final_delay", str(round(100 / fps)), frames / filename], check=True)
+                    "-loop", "0", "-final_delay", str(round(100 / (15 if crop else fps))), frames / filename], check=True)
 
 
-def build_gifs():
-    encode("factory", "factory.gif", 96, 30, (960, 540))
-    encode("lamp", "lamp-post-pole.gif", 36, 6, (768, 384))
-    for name in ("factory.gif", "lamp-post-pole.gif"):
+# Chapter details from the 960x540 factory frames, in width:height:x:y order.
+details = {
+    "tiles.gif": "576:226:0:203",
+    "gardens.gif": "576:196:0:344",
+    "wind.gif": "544:340:416:184",
+    "solar.gif": "648:344:0:0",
+}
+# Frame prefix, frame count, frames per second, frame size and optional crop.
+gifs = {
+    "factory.gif": ("factory", 96, 30, (960, 540)),
+    "lamp-post-pole.gif": ("lamp", 36, 6, (768, 384)),
+    "rainwater-collector.gif": ("collector", 60, 30, (1008, 384)),
+    **{name: ("factory", 96, 30, (960, 540), crop) for name, crop in details.items()},
+}
+
+
+def build_gifs(names):
+    for name in names:
+        prefix, *args = gifs[name]
+        encode(prefix, name, *args)
+    for name in names:
         (frames / name).replace(HERE / name)
         print(HERE / name)
 
 
 if __name__ == "__main__":
+    wanted = sys.argv[1:] or list(gifs)
+    unknown = [name for name in wanted if name not in gifs]
+    if unknown:
+        sys.exit(f"Unknown GIF: {', '.join(unknown)}. Choose from {', '.join(gifs)}.")
     capture()
-    build_gifs()
+    build_gifs(wanted)
