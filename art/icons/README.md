@@ -1,0 +1,58 @@
+# Item icons
+
+Every item icon is modelled for 64 px in one Blender studio, so they match vanilla's and each other.
+`icon_studio.py` makes the garden tiers, paths, overgrown concretes and seed bomb;
+`building_icons.py` makes the buildings and the rover.
+
+```
+blender -b --factory-startup --python art/icons/icon_studio.py -- RENDER_DIR [name ...]
+blender -b --factory-startup --python art/icons/building_icons.py -- RENDER_DIR [name ...]
+python art/icons/grade.py RENDER_DIR solarpunk/graphics/icons
+```
+
+`grade.py` needs numpy and Pillow. The whole set renders in well under a minute on a GPU.
+
+## Tiles and the seed bomb
+
+Measured from vanilla's landfill, concretes, Gleba soils and capsules (Factorio 2.1). Brightness is 0-255.
+
+| | Rule |
+|---|---|
+| Angle | Camera pitched 45°. Blocks turned 20°: a wide front, a narrow left side |
+| Block | Height 0.74 of the width, as concrete's. Longest side 60 px of 64 |
+| Light | Key from the upper left. Top brightest (vanilla concrete about 160), left side about half that, front darkest (about 45) |
+| Foot | Fronts darken toward the bottom. No cast shadow: vanilla's icons have none |
+| Rim | Convex edges painted pale. A weak cool rim light from the back right |
+| Range | Darkest 5% below about 35, brightest 5% about 185-235, mean about 75-120 |
+| Shape | 5-12 big forms, not hundreds of fine ones. Tops are quilted into about 3 x 3 cushions, like landfill |
+| Palette | Olive-yellow greens, warm grey stone, red-brown soil. One strong accent per icon |
+| Test | Judge at 32 px beside vanilla, not at full size |
+
+## Buildings
+
+Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few exaggerated parts.
+
+- **Redraw, don't shrink.** Shorten towers, thicken struts and enlarge the part that says what it does.
+- **Angle:** lower than the game's camera, 22-30° for tall things and 40-48° for wide ones, so fronts show.
+- **Vehicles** face the lower right, as the car and tank do: turned 44° from side-on, camera at 42°.
+- **Light:** the same upper-left key, brought round to the front, and the cool rim from the right.
+- **Surface:** pale worn edges, dark dirty corners, soot streaking down. Nothing clean but glass and blades.
+- **Accents:** fire, sunlit glass, copper or orange, one or two an icon. Fires glow bright.
+- **Fill the slot.** The longest side is 61 px. Vanilla's machines cover about 55-75% of the square and its poles
+  8-26%; ours cover about 50-65%, poles about 30%, and turbines about 25%, as far as three blades go.
+- **Keep it calm.** No leaves outside the planter and tracker: they turn to noise at 32 px. Pure white stays under
+  about 5% of the icon, and buildings are sharpened less than tiles (`grade.py`).
+- **Shadow:** only the lamp-post pole, wind pole and rover have the soft dark one that vanilla's car and small poles have.
+
+## Telling them apart
+
+- **Garden grass:** lawn first, three daisies.
+- **Flower meadow:** long grass, red poppies.
+- **Cottage garden:** purple lupin spires, the only tier that breaks upward.
+- **Flower garden:** big pink, red and cream roses.
+- **Flower carpet:** no lawn, each cushion a different colour.
+- **Overgrown concretes:** vanilla's own block shapes, taken over by moss.
+- **Seed bomb:** clay, seeds and crossed twine, with a sprout.
+- **Solar kiln and furnace:** stone with a pale frame, against a steel tank with a copper frame and a grate.
+- **Wind turbines:** slim blades on steel legs, against broad blades on a stout concrete tower.
+- **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.

@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.11
+Date: 2026-12-21
+  Graphics:
+    - Redrew all 19 item icons to sit beside the game's own: the same angle, light, contrast and worn edges, and shapes that read at inventory size.
+    - Garden tiers are easier to tell apart: daisies, red poppies, purple lupins, roses, then a carpet of blossom.
+    - The solar rover's icon faces the same way as the car and tank, in the same golden orange.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.10
 Date: 2026-12-21
   Features:
