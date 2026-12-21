@@ -4,7 +4,7 @@
 
 ## Green underfoot
 
-![A solar rover drives down an overgrown concrete road, past lamp-posts on a mossy refined concrete pavement and a gravel path leading into the gardens](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles.gif)
+![A solar rover drives down an overgrown concrete road, past lamp-posts on a mossy refined concrete pavement and a gravel path leading between planter boxes](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles.gif)
 
 ### Garden tiles
 
@@ -327,7 +327,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/en/solarpunk.cfg
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)

@@ -88,7 +88,7 @@ def encode(prefix, filename, count, fps, size, crop=None):
 
 # Chapter details from the 960x540 factory frames, in width:height:x:y order.
 details = {
-    "tiles.gif": "576:264:0:203",
+    "tiles.gif": "576:226:0:203",
     "gardens.gif": "576:196:0:344",
     "wind.gif": "544:340:416:184",
     "solar.gif": "648:344:0:0",
