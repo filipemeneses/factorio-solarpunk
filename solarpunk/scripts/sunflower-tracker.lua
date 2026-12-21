@@ -1,36 +1,54 @@
--- Sunflower trackers. Each tracker (prototypes/base/sunflower-tracker.lua) gets a hidden power
--- interface at its position, which makes all its power. When a tracker goes, mined or destroyed,
--- its interface goes with it.
+-- Sunflower trackers. Each tracker (prototypes/base/sunflower-tracker.lua) gets two hidden parts at
+-- its position: a power interface, which makes all its power, and an obstacle that keeps players
+-- and biters out of its cone. When a tracker goes, mined or destroyed, its parts go with it.
 --
 -- Power: a solar panel gets the share s of full sun that scripts/sunlight.lua works out. A
--- tracker faces the sun, so from first light to last it gets full sun, after a short soft start
--- (SOFT_START), unless other trackers shade it: in the morning one up to REACH tiles to its east,
--- in the evening one up to REACH tiles to its west. Each free tile gives back a third of the
--- extra, so a tracker packed in gives what a solar panel does. Only trackers shade, and only
--- those whose rows overlap its own: neighbours to the north and south never do.
+-- tracker gets full sun from first light to last, after a short soft start (SOFT_START), unless
+-- other trackers shade it: in the morning one up to REACH tiles to its east, in the evening one up
+-- to REACH tiles to its west. Each free tile gives back a third of the extra, so a tracker packed
+-- in gives what a solar panel does. Only trackers shade, and only those whose rows overlap its
+-- own: neighbours to the north and south never do.
 --
--- Head: all trackers on a surface face the same way. Between first and last light they turn from
--- east to west; at night they swing back east and wait there for sunrise.
+-- Petals: they open at first light and fold at last light, all trackers on a surface together.
+-- They only follow the power, and never change it. The game plays the fold on its own clock, so it
+-- can only start every art.PERIOD ticks: the petals move within half a period of first or last
+-- light. By day each tracker sways on one of a few loops, picked by its position.
 --
 -- Updates: gaps are worked out when a tracker is built or removed, for it and its neighbours on
 -- both sides, through a dirty set. Once a second each surface's targets are worked out (power for
--- each gap, head pose, time of day); when they change, its trackers are swept with a budget per
--- pass, writing only what changed. By day and at night nothing changes between head poses, so
--- nothing is written.
+-- each gap, time of day); when they change, its trackers are swept with a budget per pass, writing
+-- only what changed. By day and at night nothing changes, so nothing is written. The petals can't
+-- wait for a budget, as a late start would skip into the fold; they take one write per tracker at
+-- first and last light, and another once they have moved.
 
 local built = require("scripts.built")
 local sunlight = require("scripts.sunlight")
+local art = require("graphics.entity.solarpunk-sunflower-tracker.sunflower-tracker-frames")()
 
 local TRACKER = "solarpunk-sunflower-tracker"
 local POWER = "solarpunk-sunflower-tracker-power"
+local CONE = "solarpunk-sunflower-tracker-cone"
 local UPDATE_TICKS = 60
 local SOFT_START = 0.05    -- full sun once a solar panel gets 5%, so the grid sees no step
 local REACH = 3            -- tiles: how far a tracker's shade reaches; free tiles for full sun
 local SIZE = 3             -- tiles: a tracker's width
-local NIGHT_RETURN = 0.5   -- share of the night the head takes to swing back east
 local SWEEP_BUDGET = 1000  -- trackers per surface updated in one pass
 local DIRTY_BUDGET = 200   -- trackers whose gaps are worked out in one pass
 local BUFFER = 10000       -- joules: the interface's buffer in the prototype
+local LOOPS = #art.variation.idle
+local PETAL_TICKS = art.IDLE_TICKS / LOOPS -- the idle loops start this far apart
+
+-- The petals hold their end pose from art.FOLD_TICKS after they start moving until half a period
+-- after that. SETTLE is the moment in between when each idle loop passes its first frame, the
+-- fully open pose, so the loop takes over from the unfolding without a jump.
+local SETTLE = {}
+local SETTLED = 0 -- the last of them
+for loop = 1, LOOPS do
+  local ticks = art.PERIOD / 2 - (loop - 1) * PETAL_TICKS
+  if ticks < art.FOLD_TICKS then ticks = ticks + art.IDLE_TICKS end
+  SETTLE[loop] = ticks
+  SETTLED = math.max(SETTLED, ticks)
+end
 
 local waiting =
 {
@@ -44,59 +62,36 @@ local function sun_word(gap)
   return "shaded"
 end
 
-local frames_cache
-local function frames()
-  if not frames_cache then
-    local shared = prototypes.mod_data[TRACKER].data
-    frames_cache = {count = shared.frames, sweep = shared.sweep_frames}
-  end
-  return frames_cache
-end
-
 local peak_cache
 local function peak() -- joules per tick in full sun on Nauvis
   peak_cache = peak_cache or prototypes.entity[POWER].get_max_energy_production()
   return peak_cache
 end
 
--- The head's pose (0-based frame) at `daytime`: frames 0..sweep turn it from east to west between
--- first and last light. Then it swings back east through the remaining frames in the first part
--- of the night, and waits there.
-local function frame_at(surface, daytime)
-  local f = frames()
-  if surface.always_day then return math.floor(f.sweep / 2) end
-  local morning = surface.morning
-  local day = (surface.evening - morning) % 1 -- first light to last
-  local since = (daytime - morning) % 1
-  if since <= day then return math.floor(since / day * f.sweep + 0.5) end
-  local back = (since - day) / ((1 - day) * NIGHT_RETURN)
-  if back >= 1 then return 0 end
-  return (f.sweep + math.floor(back * (f.count - f.sweep) + 0.5)) % f.count
+-- The share of full sun on a surface `ticks` from now, and the time of day then.
+local function daylight_in(surface, ticks)
+  local daytime = surface.daytime
+  if not surface.freeze_daytime then daytime = (daytime + ticks / surface.ticks_per_day) % 1 end
+  return sunlight.daylight(surface, daytime)
 end
 
 -- What every tracker on a surface should do for the coming second: power for each gap on the
--- side the sun is low (levels[0..REACH], joules per tick), that side, the head's pose, and a key
--- that changes whenever any of them does.
+-- side the sun is low (levels[0..REACH], joules per tick), that side, and a key that changes
+-- whenever any of them does.
 local function targets(surface)
-  local daytime = surface.daytime
-  if not surface.freeze_daytime then
-    daytime = (daytime + UPDATE_TICKS / 2 / surface.ticks_per_day) % 1 -- the middle of the second
-  end
-  local s, time = sunlight.daylight(surface, daytime)
+  local s, time = daylight_in(surface, UPDATE_TICKS / 2) -- the middle of the second
   local full = s > 0 and math.min(1, s / SOFT_START) or 0
   local scale = peak() * sunlight.strength(surface)
   local levels = {}
   for gap = 0, REACH do
     levels[gap] = scale * (s + (full - s) * gap / REACH)
   end
-  local frame = frame_at(surface, daytime)
   return
   {
     levels = levels,
     side = (time == "morning" and "east") or (time == "evening" and "west") or nil,
     night = time == "night",
-    frame = frame,
-    key = string.format("%s %d %.17g %.17g", time, frame, levels[0], levels[REACH]),
+    key = string.format("%s %.17g %.17g", time, levels[0], levels[REACH]),
   }
 end
 
@@ -139,15 +134,41 @@ local function apply(record, target)
     power.power_production = production
     record.production = production
   end
-  if record.frame ~= target.frame then
-    record.entity.graphics_variation = target.frame + 1
-    record.frame = target.frame
-  end
   local key = target.night and "night" or record.sun
   if record.status ~= key then
     record.entity.custom_status = status(record, target.night)
     record.status = key
   end
+end
+
+-- A surface's petals: whether they are open, or opening, and the tick they began to move (nil once
+-- every tracker has settled).
+local function petals_on(surface)
+  local petals = storage.petals[surface.index]
+  if not petals then
+    petals = {open = daylight_in(surface, 0) > 0}
+    storage.petals[surface.index] = petals
+  end
+  return petals
+end
+
+-- The variation that trackers on an idle loop show at `tick`.
+local function variation_at(loop, petals, tick)
+  if petals.since and tick - petals.since < SETTLE[loop] then
+    return petals.open and art.variation.unfolding or art.variation.folding
+  end
+  return petals.open and art.variation.idle[loop] or art.variation.folded
+end
+
+local function show(record, variation)
+  record.entity.graphics_variation = variation
+  record.variation = variation
+end
+
+-- Which idle loop the tracker at (x, y) plays: neighbours seldom share one, however far apart a
+-- field sets them, so it doesn't glint as one.
+local function loop_at(x, y)
+  return (8 * math.floor(x) + 6 * math.floor(y)) % 23 % LOOPS + 1
 end
 
 -- Free tiles between the tracker at (x, y) and the nearest tracker on its east (dir 1) or west
@@ -180,6 +201,17 @@ local function set_gaps(record, surface)
   record.sun = sun_word(record.east) .. " " .. sun_word(record.west)
 end
 
+-- The cone moves any character in its way aside.
+local function add_cone(record)
+  local entity = record.entity
+  local cone = entity.surface.create_entity{
+    name = CONE, position = entity.position, force = entity.force,
+    create_build_effect_smoke = false, move_stuck_players = true,
+  }
+  if cone then cone.destructible = false end
+  record.cone = cone
+end
+
 local function add_power(record)
   local entity = record.entity
   local power = entity.surface.create_entity{
@@ -193,28 +225,32 @@ local function add_power(record)
   return true
 end
 
--- storage.trackers[unit_number] = {entity, power, surface, x, y, east, west, sun, ...last written}
+-- storage.trackers[unit_number] = {entity, power, cone, surface, x, y, loop, east, west, sun,
+--   ...last written}
 -- storage.surfaces[surface_index][unit_number] = true
 -- storage.sweeps[surface_index] = {done = key} or, mid-sweep, {key, queue, next}
+-- storage.petals[surface_index] = {open, since}
 -- storage.dirty[unit_number] = true: gaps to work out
 local function init()
   storage.trackers = storage.trackers or {}
   storage.surfaces = storage.surfaces or {}
   storage.sweeps = storage.sweeps or {}
+  storage.petals = storage.petals or {}
   storage.dirty = storage.dirty or {}
 end
 
 local function add(entity)
   init()
-  local known = storage.trackers[entity.unit_number]
-  if known and known.power.valid then return end -- built twice: keep its one interface
+  if storage.trackers[entity.unit_number] then return end -- built twice: keep its one set of parts
   local position = entity.position
   local record =
   {
     entity = entity, surface = entity.surface.index, x = position.x, y = position.y,
+    loop = loop_at(position.x, position.y),
     east = 0, west = 0, sun = "shaded shaded", -- worked out from the dirty set within a second
   }
   if not add_power(record) then return end
+  add_cone(record)
   local unit = entity.unit_number
   storage.trackers[unit] = record
   storage.surfaces[record.surface] = storage.surfaces[record.surface] or {}
@@ -222,6 +258,7 @@ local function add(entity)
   script.register_on_object_destroyed(entity)
   mark_neighbours(entity.surface, record.x, record.y)
   apply(record, targets_now(entity.surface))
+  show(record, variation_at(record.loop, petals_on(entity.surface), game.tick))
 end
 
 local function remove(unit)
@@ -231,7 +268,9 @@ local function remove(unit)
   storage.dirty[unit] = nil
   local units = storage.surfaces[record.surface]
   if units then units[unit] = nil end
-  if record.power and record.power.valid then record.power.destroy() end
+  for _, part in pairs{record.power, record.cone} do
+    if part.valid then part.destroy() end
+  end
   local surface = game.surfaces[record.surface]
   if surface then mark_neighbours(surface, record.x, record.y) end
 end
@@ -242,6 +281,7 @@ local function check(unit, record)
     remove(unit)
     return false
   end
+  if not (record.cone and record.cone.valid) then add_cone(record) end
   if not record.power.valid then return add_power(record) end
   return true
 end
@@ -263,11 +303,16 @@ local function process_dirty(budget)
   end
 end
 
+local function forget(index)
+  storage.surfaces[index] = nil
+  storage.sweeps[index] = nil
+  storage.petals[index] = nil
+end
+
 local function sweep(index, units)
   local surface = game.surfaces[index]
   if not surface then
-    storage.surfaces[index] = nil
-    storage.sweeps[index] = nil
+    forget(index)
     return
   end
   local state = storage.sweeps[index] or {}
@@ -294,12 +339,31 @@ local function sweep(index, units)
   end
 end
 
--- Matches every tracker with exactly one power interface: after a mod update, or when added to a
--- save.
+local function move_petals(index, petals, tick)
+  local surface = game.surfaces[index]
+  if not surface then return end -- the next sweep forgets it
+  if tick % art.PERIOD == 0 then
+    local open = daylight_in(surface, art.PERIOD / 2) > 0
+    if open ~= petals.open then petals.open, petals.since = open, tick end
+  end
+  if not petals.since then return end
+  local variations = {}
+  for loop = 1, LOOPS do variations[loop] = variation_at(loop, petals, tick) end
+  local trackers = storage.trackers
+  for unit in pairs(storage.surfaces[index] or {}) do
+    local record = trackers[unit]
+    local variation = variations[record.loop]
+    if record.variation ~= variation and record.entity.valid then show(record, variation) end
+  end
+  if tick - petals.since >= SETTLED then petals.since = nil end
+end
+
+-- Matches every tracker with exactly one of each part: after a mod update, or when added to a save.
 local function rebuild()
-  storage.trackers, storage.surfaces, storage.sweeps, storage.dirty = {}, {}, {}, {}
+  storage.trackers, storage.surfaces, storage.sweeps = {}, {}, {}
+  storage.petals, storage.dirty = {}, {}
   for _, surface in pairs(game.surfaces) do
-    for _, power in pairs(surface.find_entities_filtered{name = POWER}) do power.destroy() end
+    for _, part in pairs(surface.find_entities_filtered{name = {POWER, CONE}}) do part.destroy() end
     for _, tracker in pairs(surface.find_entities_filtered{name = TRACKER}) do add(tracker) end
   end
   process_dirty(math.huge)
@@ -313,8 +377,9 @@ lib.on_configuration_changed = rebuild
 lib.events = built.events(function(entity, event)
   if entity.name == TRACKER then
     add(entity)
-  elseif entity.name == POWER and event.name == defines.events.on_entity_cloned then
-    entity.destroy() -- the cloned tracker gets its own fresh interface
+  elseif event.name == defines.events.on_entity_cloned
+    and (entity.name == POWER or entity.name == CONE) then
+    entity.destroy() -- the cloned tracker gets its own fresh parts
   end
 end)
 
@@ -331,10 +396,12 @@ lib.on_nth_tick =
       if next(units) then
         sweep(index, units)
       else
-        storage.surfaces[index] = nil
-        storage.sweeps[index] = nil
+        forget(index)
       end
     end
+  end,
+  [PETAL_TICKS] = function(event)
+    for index, petals in pairs(storage.petals or {}) do move_petals(index, petals, event.tick) end
   end,
 }
 

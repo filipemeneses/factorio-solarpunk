@@ -5,6 +5,7 @@
 
 local TRACKER = "solarpunk-sunflower-tracker"
 local POWER = "solarpunk-sunflower-tracker-power"
+local CONE = "solarpunk-sunflower-tracker-cone"
 local SINK = "solarpunk-tests-sink"
 
 local function say(...)
@@ -86,10 +87,29 @@ local function check_all(label, gaps)
   end
 end
 
-local function check_frames(label, variation)
+-- Checks that every tracker's petals show one of the variations from `first` to `last`.
+local function check_petals(label, first, last)
   for _, entity in pairs(T.surface.find_entities_filtered{name = TRACKER}) do
-    expect(entity.graphics_variation == variation, label, "graphics_variation",
-      entity.graphics_variation, "want", variation, "at", serpent.line(entity.position))
+    local got = entity.graphics_variation
+    expect(got >= first and got <= last, label, "graphics_variation", got, "want", first, "to",
+      last, "at", serpent.line(entity.position))
+  end
+end
+local function check_idle(label) check_petals(label, 1, 4) end
+local function check_folding(label) check_petals(label, 5, 5) end
+local function check_folded(label) check_petals(label, 6, 6) end
+local function check_unfolding(label) check_petals(label, 7, 7) end
+
+-- Checks that each tracker has exactly one of each hidden part, and that no part is left over.
+local function check_parts(label)
+  local trackers = T.surface.find_entities_filtered{name = TRACKER}
+  for _, part in pairs{POWER, CONE} do
+    local count = T.surface.count_entities_filtered{name = part}
+    expect(count == #trackers, label, count, part, "want", #trackers)
+    for _, entity in pairs(trackers) do
+      expect(T.surface.find_entity(part, entity.position), label, "no", part, "at",
+        serpent.line(entity.position))
+    end
   end
 end
 
@@ -125,14 +145,13 @@ local tracker_steps =
       name = "small-electric-pole", position = {57.5, -2.5}, force = "player",
     }
     T.sink = T.surface.create_entity{name = SINK, position = {56.5, -2.5}, force = "player"}
-    -- A vanilla panel, to try fast replacing it.
-    T.V = T.surface.create_entity{name = "solar-panel", position = {80.5, 0.5}, force = "player"}
     -- A vanilla panel on its own network, to compare with a packed tracker.
     T.surface.create_entity{name = "solar-panel", position = {100.5, 0.5}, force = "player"}
     T.surface.create_entity{name = "small-electric-pole", position = {102.5, 0.5}, force = "player"}
     T.panel_sink = T.surface.create_entity{name = SINK, position = {102.5, 1.5}, force = "player"}
-    local count = #T.surface.find_entities_filtered{name = POWER}
-    expect(count == 18, "power interfaces", count, "want 18")
+    local count = T.surface.count_entities_filtered{name = TRACKER}
+    expect(count == 18, "trackers", count, "want 18")
+    check_parts("built")
     return 130
   end,
 
@@ -141,10 +160,6 @@ local tracker_steps =
     local network = T.pole.electric_network_id
     expect(K and K.electric_network_id ~= nil and K.electric_network_id == network,
       "corner tile connection", K and K.electric_network_id, network)
-    local replace = T.surface.can_fast_replace{
-      name = TRACKER, position = T.V.position, force = "player",
-    }
-    say("fast replace over a solar panel:", replace)
     local conditions = prototypes.entity[TRACKER].surface_conditions
     if script.active_mods["space-age"] then
       expect(conditions and conditions[1].property == "gravity" and conditions[1].min == 0.1,
@@ -152,41 +167,19 @@ local tracker_steps =
     else
       expect(conditions == nil, "no surface conditions without Space Age", serpent.line(conditions))
     end
-    -- Noon: everything at full power, heads up (frame 12).
+    -- Noon: everything at full power.
     check_all("noon", {A0 = 0, B0 = 0, G = 0, K = 0, M = 0})
-    check_frames("noon", 13)
+    check_idle("noon")
     expect(status_label(T.A0) == "solarpunk.tracker-status", "day status", status_label(T.A0))
-    -- Each frame of the day sweep goes to every tracker.
-    T.surface.daytime = T.surface.morning
-    return 70
-  end,
-
-  function()
-    check_frames("first light", 1)
-    T.surface.daytime = T.surface.evening - 1e-9
-    return 70
-  end,
-
-  function()
-    check_frames("last light", 25)
-    -- Early in the night the heads are on the way back east.
     local surface = T.surface
-    surface.daytime = surface.evening + (surface.morning - surface.evening) * 0.2
+    surface.daytime = (surface.evening + surface.morning) / 2
     return 70
   end,
 
   function()
-    check_frames("returning", 35)
     check_all("night", {A0 = 0, B3 = 3, G = 3})
     local label = status_label(T.A0)
     expect(label == "solarpunk.waiting-for-sunrise", "night status", label)
-    local surface = T.surface
-    surface.daytime = surface.evening + (surface.morning - surface.evening) * 0.8
-    return 70
-  end,
-
-  function()
-    check_frames("waiting east", 1)
     set_sun(0.2, "morning")
     return 70
   end,
@@ -235,7 +228,7 @@ local tracker_steps =
 
   function()
     expect(T.mined, "mined the middle tracker")
-    expect(power_of(T.M_position) == nil, "the mined tracker's interface is gone")
+    check_parts("middle mined")
     check_all("middle mined, morning", {L = 3, R = 3})
     set_sun(0.2, "evening")
     return 70
@@ -271,9 +264,264 @@ local tracker_steps =
   end,
 }
 
+-- Sunflower tracker: petals, walking and building ------------------------------------------------
+
+local PERIOD = 320 -- the petals start to move when the tick is a multiple of this
+
+-- Ticks until `after` ticks past the next start.
+local function to_start(after) return PERIOD - game.tick % PERIOD + after end
+
+-- Lets the clock run from `lead` ticks before the time of day `at`.
+local function run_clock(at, lead)
+  local surface = T.surface
+  surface.daytime = at - lead / surface.ticks_per_day
+  surface.freeze_daytime = false
+end
+
+-- Waits for the petals of T.A to show `variation`, then checks they began within half a period of
+-- the time of day `at`.
+local function wait_for_petals(label, variation, at)
+  if T.A.graphics_variation ~= variation then
+    T.waited = (T.waited or 0) + 1
+    if T.waited < 1200 then return 1, true end
+  end
+  local surface = T.surface
+  local late = (surface.daytime - at) * surface.ticks_per_day
+  expect(T.A.graphics_variation == variation and math.abs(late) <= PERIOD / 2 + 2, label,
+    "started", late, "ticks after")
+  say(label, "started", late, "ticks after")
+  T.waited = nil
+  surface.freeze_daytime = true
+  return 1
+end
+
+-- Walks a character from x to x (tiles from T.A) at y; T.walk collects how it went.
+local function walk(y, from, to)
+  if not T.walk then
+    T.walk = {tick = game.tick, aside = 0, inside = false}
+    T.man.teleport({T.A.position.x + from, T.A.position.y + y})
+  end
+  local dx, dy = T.man.position.x - T.A.position.x, T.man.position.y - T.A.position.y
+  T.walk.x = dx
+  T.walk.aside = math.max(T.walk.aside, math.abs(dy - y))
+  if math.abs(dx) < 0.5 and dy > -0.05 and dy < 0.75 then T.walk.inside = true end
+  if game.tick - T.walk.tick < 48 then
+    T.man.walking_state = {
+      walking = true, direction = to > from and defines.direction.east or defines.direction.west,
+    }
+    return 1, true
+  end
+  T.walked, T.walk = T.walk, nil
+  return 1
+end
+
+local petal_steps =
+{
+  function()
+    T.surface = lab_surface("petal-test")
+    for i = 0, 5 do
+      for j = 0, 5 do T[i .. "," .. j] = tracker(20.5 + 3 * i, 20.5 + 3 * j) end
+    end
+    T.A = tracker(0.5, 0.5)
+    check_idle("just built by day")
+    check_parts("built")
+    -- A packed field uses all four idle loops, and few neighbours share one.
+    local loops, shared = {}, 0
+    for i = 0, 5 do
+      for j = 0, 5 do
+        local loop = T[i .. "," .. j].graphics_variation
+        loops[loop] = true
+        if i > 0 and T[(i - 1) .. "," .. j].graphics_variation == loop then shared = shared + 1 end
+        if j > 0 and T[i .. "," .. (j - 1)].graphics_variation == loop then shared = shared + 1 end
+      end
+    end
+    expect(table_size(loops) == 4 and shared <= 12, "idle loops", serpent.line(loops), "with",
+      shared, "of 60 neighbours alike")
+    local surface = T.surface
+    surface.daytime = (surface.evening + surface.morning) / 2
+    return to_start(-1)
+  end,
+
+  -- Dusk: nothing until the game's clock is at the start of the fold, then every tracker at once.
+  function()
+    check_idle("before the fold")
+    return 2
+  end,
+  function()
+    check_folding("fold")
+    T.late = tracker(0.5, 10.5)
+    expect(T.late.graphics_variation == 5, "built in mid-fold", T.late.graphics_variation)
+    return 78
+  end,
+  function()
+    check_folding("petals still moving")
+    return 125
+  end,
+  function()
+    check_folded("night")
+    T.night = tracker(0.5, 15.5)
+    expect(T.night.graphics_variation == 6, "built at night", T.night.graphics_variation)
+    T.surface.daytime = 0
+    return to_start(1)
+  end,
+
+  -- Sunrise.
+  function()
+    check_unfolding("unfold")
+    return 78
+  end,
+  function()
+    check_unfolding("petals still moving")
+    return 125
+  end,
+  function()
+    check_idle("day again")
+    run_clock(T.surface.evening, 600)
+    return 1
+  end,
+
+  -- With the clock running, the petals move at last and first light.
+  function() return wait_for_petals("fold at last light", 5, T.surface.evening) end,
+  function()
+    run_clock(T.surface.morning, 600)
+    return 330
+  end,
+  function() return wait_for_petals("unfold at first light", 7, T.surface.morning) end,
+  function()
+    -- Always day: open, whatever the clock says.
+    T.surface.daytime = (T.surface.evening + T.surface.morning) / 2
+    T.surface.always_day = true
+    return 700
+  end,
+  function()
+    check_idle("always day")
+    T.surface.always_day = false
+    T.surface.daytime = 0
+
+    -- Clones bring no parts of their own.
+    T.clone = T.A.clone{position = {-9.5, 0.5}}
+    T.surface.clone_area{
+      source_area = {{-1, -1}, {2, 2}}, destination_area = {{-21, -1}, {-18, 2}},
+      clone_tiles = false, clone_decoratives = false,
+    }
+    expect(T.surface.find_entity(TRACKER, {-19.5, 0.5}), "cloned area")
+    check_parts("cloned")
+
+    -- Destroyed: a wreck, and no parts.
+    T.clone.die()
+    expect(T.surface.count_entities_filtered{name = TRACKER .. "-remnants"} == 1, "wreck")
+    return 2
+  end,
+  function()
+    check_parts("one destroyed")
+
+    -- Buildings and cars keep off the footprint, a second tracker fits beside it.
+    local surface = T.surface
+    local function fits(name, x, y)
+      return surface.can_place_entity{name = name, position = {x, y}, force = "player"}
+    end
+    expect(not fits("iron-chest", -0.5, -0.5), "a chest fits under the petals")
+    expect(not fits("transport-belt", 1.5, 1.5), "a belt fits under the petals")
+    expect(not fits("car", 0.5, -0.5), "a car fits under the petals")
+    expect(fits("iron-chest", 2.5, 0.5), "no chest fits beside a tracker")
+    expect(fits(TRACKER, 3.5, 0.5), "no tracker fits beside a tracker")
+
+    -- A tracker built over a player moves them out of the cone.
+    T.man = surface.create_entity{name = "character", position = {0.5, -20}, force = "player"}
+    expect(fits(TRACKER, 0.5, -20.5), "a player blocks a tracker")
+    tracker(0.5, -20.5)
+    local x, y = T.man.position.x - 0.5, T.man.position.y + 20.5
+    expect(not (math.abs(x) < 0.5 and y > -0.05 and y < 0.75), "still in the cone at", x, y)
+    return 1
+  end,
+
+  -- Walking: behind the cone, in front of it, and into it.
+  function() return walk(-0.75, -2.6, 2.6) end,
+  function()
+    expect(T.walked.x > 2.3 and T.walked.aside < 0.05, "behind the cone", serpent.line(T.walked))
+    return 1
+  end,
+  function() return walk(1.2, 2.6, -2.6) end,
+  function()
+    expect(T.walked.x < -2.3 and T.walked.aside < 0.05, "before the cone", serpent.line(T.walked))
+    return 1
+  end,
+  function() return walk(0.35, -2.6, 2.6) end,
+  function()
+    expect(T.walked.aside > 0.2 and not T.walked.inside, "into the cone", serpent.line(T.walked))
+
+    -- Fast replacing, both ways.
+    local surface = T.surface
+    surface.create_entity{name = "solar-panel", position = {60.5, 0.5}, force = "player"}
+    local function replaces(name, x, y)
+      return surface.can_fast_replace{name = name, position = {x, y}, force = "player"}
+    end
+    expect(replaces(TRACKER, 60.5, 0.5), "a tracker can't replace a solar panel")
+    expect(replaces("solar-panel", 0.5, 0.5), "a solar panel can't replace a tracker")
+    for _, swap in pairs{{TRACKER, 60.5}, {"solar-panel", 0.5}} do
+      local new = surface.create_entity{
+        name = swap[1], position = {swap[2], 0.5}, force = "player", fast_replace = true,
+        spill = false, raise_built = true,
+      }
+      expect(new and #surface.find_entities_filtered{
+        name = {TRACKER, "solar-panel"}, position = {swap[2], 0.5}} == 1, "replaced by", swap[1])
+    end
+    return 2
+  end,
+
+  -- A blueprint of nine trackers, taken from the field and built by robots.
+  function()
+    check_parts("replaced")
+    local surface = T.surface
+    local items = game.create_inventory(1)
+    items.insert("blueprint")
+    items[1].create_blueprint{
+      surface = surface, force = "player", area = {{19.5, 19.5}, {27.5, 27.5}},
+    }
+    local names = {}
+    for _, entity in pairs(items[1].get_blueprint_entities()) do
+      names[entity.name] = (names[entity.name] or 0) + 1
+    end
+    expect(names[TRACKER] == 9 and table_size(names) == 1, "blueprint", serpent.line(names))
+    items[1].build_blueprint{
+      surface = surface, force = "player", position = {-40.5, -40.5},
+      build_mode = defines.build_mode.forced,
+    }
+    items.destroy()
+    local ghosts = surface.count_entities_filtered{ghost_name = TRACKER}
+    expect(ghosts == 9, "ghosts", ghosts)
+    local port = surface.create_entity{name = "roboport", position = {-30, -40}, force = "player"}
+    port.energy = port.electric_buffer_size
+    port.insert{name = "construction-robot", count = 20}
+    surface.create_entity{
+      name = "electric-energy-interface", position = {-30, -36}, force = "player",
+    }
+    surface.create_entity{name = "substation", position = {-33, -36}, force = "player"}
+    surface.create_entity{
+      name = "passive-provider-chest", position = {-30.5, -43.5}, force = "player",
+    }.insert{name = TRACKER, count = 20}
+    T.waited = 0
+    return 60
+  end,
+  function()
+    T.waited = T.waited + 1
+    if T.surface.count_entities_filtered{ghost_name = TRACKER} > 0 and T.waited < 60 then
+      return 60, true
+    end
+    local count = T.surface.count_entities_filtered{
+      name = TRACKER, area = {{-46, -46}, {-35, -35}},
+    }
+    expect(count == 9, "robots built", count, "want 9")
+    check_parts("robots built")
+    check_idle("robots built")
+    return 1
+  end,
+}
+
 local tests =
 {
   ["sunflower-tracker"] = tracker_steps,
+  ["sunflower-petals"] = petal_steps,
 }
 
 -- Runner -----------------------------------------------------------------------------------------

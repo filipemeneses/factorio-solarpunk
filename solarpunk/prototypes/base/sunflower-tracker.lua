@@ -1,31 +1,33 @@
--- Sunflower tracker: a square solar panel head on a slewing post, with a few sunflowers at its
--- foot. It turns with the sun from east to west, so it gives full power from first light to last
--- where the sun is clear. 60 kW peak, like a solar panel.
+-- Sunflower tracker: ten glass petals on a tall cone, 60 kW peak like a solar panel. The petals
+-- open at first light, sway a little by day and fold shut at night, and a player can walk under
+-- them. Where no other tracker shades it, it gives full power from first light to last.
 --
--- The tracker is a simple-entity-with-owner: its head poses are graphics variations, which a
--- script can pick (a solar panel's can't: in 2.1.25 they read nil and ignore writes). A hidden
--- electric-energy-interface at the same position, with the tracker's 3x3 footprint, makes all its
--- power, so it joins a network wherever a pole's supply area reaches one of the tracker's tiles,
--- as a solar panel does. scripts/sunflower-tracker.lua sets both once a second.
+-- It takes three entities at one position, and scripts/sunflower-tracker.lua keeps them together:
+--   the tracker   a simple-entity-with-owner, whose petals are graphics variations a script can
+--                 pick (a solar panel's can't: in 2.1.25 they read nil and ignore writes).
+--                 It blocks buildings and cars, but not what walks.
+--   -power        a hidden electric-energy-interface with the same 3x3 footprint, which makes all
+--                 the power. It joins a network wherever a pole's supply area reaches one of the
+--                 tracker's tiles, as a solar panel does.
+--   -cone         a hidden obstacle that stops what walks at the foot of the cone.
 --
--- Art: placeholder (the vanilla solar panel in every pose) until factorio-art's
--- examples/sunflower-tracker lands.
+-- Art: factorio-art examples/sunflower-tracker (its -graphics.lua files and
+-- sunflower-tracker-frames.lua are copied as they are, but for the mod's name in their paths).
 
+local collision_mask_util = require("collision-mask-util")
 local unlock = require("prototypes.unlock")
 
 local name = "solarpunk-sunflower-tracker"
+local path = "__solarpunk__/graphics/entity/" .. name .. "/"
+local art = require(path .. "sunflower-tracker-frames")(require(path .. name .. "-graphics"))
 local vanilla = data.raw["solar-panel"]["solar-panel"]
-local icon = vanilla.icon -- placeholder
+local icon = "__solarpunk__/graphics/icons/sunflower-tracker.png"
 
--- Head poses, shared with the script through mod-data. Variations 1..sweep_frames + 1 turn the
--- head from east to west through the day; the rest swing it back east at night.
-local frames = 48
-local sweep_frames = 24
-
-local pictures = {}
-for i = 1, frames do
-  pictures[i] = table.deepcopy(vanilla.picture) -- placeholder: the same pose in every frame
-end
+local hidden_flags =
+{
+  "not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game",
+  "not-upgradable", "placeable-off-grid", "not-flammable", "hide-alt-info",
+}
 
 local tracker =
 {
@@ -37,15 +39,44 @@ local tracker =
   minable = {mining_time = 0.1, result = name},
   fast_replaceable_group = "solar-panel",
   max_health = vanilla.max_health,
-  corpse = vanilla.corpse,
+  corpse = name .. "-remnants",
   dying_explosion = vanilla.dying_explosion,
   collision_box = vanilla.collision_box,
+  -- As an underground pipe: it blocks buildings, belts and cars, but not characters or biters.
+  collision_mask = table.deepcopy(
+    collision_mask_util.get_mask(data.raw["pipe-to-ground"]["pipe-to-ground"])),
   selection_box = vanilla.selection_box,
+  drawing_box_vertical_extension = 1,
   damaged_trigger_effect = vanilla.damaged_trigger_effect,
   impact_category = vanilla.impact_category,
-  pictures = pictures,
-  random_variation_on_create = false, -- the script picks the pose
+  random_variation_on_create = false, -- the script picks the petals' pose
 }
+art.dress(tracker)
+
+local cone =
+{
+  type = "simple-entity-with-owner",
+  name = name .. "-cone",
+  localised_name = {"entity-name." .. name},
+  icon = icon,
+  icon_size = 64,
+  hidden = true,
+  flags = hidden_flags,
+  max_health = 100,
+  collision_box = {{-0.5, -0.05}, {0.5, 0.75}}, -- the art's cone stands south of the centre
+  -- The train layer stops characters, biters and cars. Buildings don't have it, so a solar panel
+  -- can still fast-replace a tracker, which the player layer would prevent.
+  collision_mask = {layers = {train = true}},
+  allow_copy_paste = false,
+  picture = util.empty_sprite(),
+}
+
+local remnants = table.deepcopy(data.raw["corpse"]["solar-panel-remnants"])
+remnants.name = name .. "-remnants"
+remnants.icon = icon
+remnants.icon_size = 64
+remnants.icons = nil
+remnants.animation = require(path .. name .. "-remnants-graphics").animation
 
 local power =
 {
@@ -55,11 +86,7 @@ local power =
   icon = icon,
   icon_size = 64,
   hidden = true,
-  flags =
-  {
-    "not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game",
-    "not-upgradable", "placeable-off-grid", "not-flammable", "hide-alt-info",
-  },
+  flags = hidden_flags,
   max_health = 100,
   collision_box = vanilla.collision_box,
   collision_mask = {layers = {}},
@@ -80,14 +107,6 @@ local power =
   energy_usage = "0kW",
 }
 
-local shared =
-{
-  type = "mod-data",
-  name = name,
-  data_type = "solarpunk.sunflower-tracker",
-  data = {frames = frames, sweep_frames = sweep_frames},
-}
-
 local item = table.deepcopy(data.raw["item"]["solar-panel"])
 item.name = name
 item.icon = icon
@@ -96,8 +115,8 @@ item.icons = nil
 item.place_result = name
 item.order = item.order .. "-s[" .. name .. "]"
 
--- Placeholder recipe: a solar panel, a steel post, gears for the slewing drive and circuits to
--- follow the sun.
+-- Placeholder recipe: a solar panel, steel for the cone, gears to fold the petals and circuits to
+-- tell them when.
 local recipe =
 {
   type = "recipe",
@@ -114,5 +133,5 @@ local recipe =
   results = {{type = "item", name = name, amount = 1}},
 }
 
-data:extend({tracker, power, shared, item, recipe})
+data:extend({tracker, power, cone, remnants, item, recipe})
 unlock("solar-energy", name)

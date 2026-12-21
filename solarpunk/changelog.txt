@@ -1,7 +1,7 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.2
   Features:
-    - Sunflower tracker: a square solar panel on a slewing post that follows the sun from east to west and swings back east at night. Up to 60 kW like a solar panel, but at full power from first light to last, so it averages about 90% of its peak over a clear day against a solar panel's 70%. Other trackers within 3 tiles shade it: to the east in the morning, to the west in the evening. Packed tight, it is no better than a solar panel. Unlocked with Solar energy; the recipe and art are placeholders.
+    - Sunflower tracker: ten glass petals on a bolted cone, which open at first light and fold shut at night. You can walk under them. Up to 60 kW like a solar panel, but at full power from first light to last, so it averages about 90% of its peak over a clear day against a solar panel's 70%. Other trackers within 3 tiles shade it: to the east in the morning, to the west in the evening. Packed tight, it is no better than a solar panel. Unlocked with Solar energy; the recipe is a placeholder.
   Changes:
     - Lamp-post pole: an LED floodlight in a sheet-metal hood replaces the amber lantern. It is as bright as a vanilla small lamp, and leaves grow up from the foot of the pole.
     - Solar rover: eight battery cells between its wheels, wired to a junction box behind the seats. The canopy charges them by day, and the fuel bar shows the charge. If they run flat at night, the rover carries on at reduced power until the sun is back. Its recipe takes 8 batteries and 8 electric engine units, and it has its own technology after Solar energy, Battery and Electric engine.

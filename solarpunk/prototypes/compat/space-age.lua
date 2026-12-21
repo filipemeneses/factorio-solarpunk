@@ -8,8 +8,8 @@ data.raw["electric-pole"]["solarpunk-wind-pole"].surface_conditions =
   {property = "pressure", min = 10},
 }
 
--- The sunflower tracker follows the sun across a planet's sky: it can't be built on space
--- platforms, which have no gravity.
+-- The sunflower tracker lives by a planet's day and night: it can't be built on space platforms,
+-- which have no gravity.
 data.raw["simple-entity-with-owner"]["solarpunk-sunflower-tracker"].surface_conditions =
 {
   {property = "gravity", min = 0.1},
