@@ -20,6 +20,17 @@ local sound = "__solarpunk__/sound/solar-locomotive-"
 local CAPACITY = "40MJ"
 local FLAT = 0.25 -- of its acceleration and top speed, when the battery is flat
 
+-- Electric traction, the research that improves every solar locomotive. A level is a better charge item
+-- for the motor to burn, as rocket fuel is for a locomotive. A quicker train takes less from the battery
+-- for the same trip, as its motor runs for less time (measured). The script finds the levels by the
+-- names of their items and technologies.
+local TRACTION =
+{
+  {acceleration = 1.25, top_speed = 1.05, count = 200, science = "chemical-science-pack"},
+  {acceleration = 1.5, top_speed = 1.10, count = 300, science = "production-science-pack"},
+  {acceleration = 2, top_speed = 1.15, count = 500, science = "utility-science-pack"},
+}
+
 -- The body rides this many tiles higher than it was rendered, to show the game's wheels under it.
 -- The script's LIFT is the same number.
 local LIFT = 0.2
@@ -50,6 +61,7 @@ train.max_power = "400kW" -- the locomotive has 600kW
 -- The game only counts the front carriage's drag. The rounded nose makes up for the smaller motor: it
 -- pulls away more slowly than a locomotive and cruises about as fast (measured: dev/tests).
 train.air_resistance = 0.0045 -- the locomotive has 0.0075
+train.quality_affects_max_speed = true -- as the quality mod gives the locomotive; power follows quality anyway
 train.factoriopedia_simulation = nil
 train.energy_source =
 {
@@ -123,19 +135,20 @@ item.icons = nil
 item.place_result = name
 item.order = item.order .. "-s[" .. name .. "]"
 
-local function charge_item(suffix, multiplier)
+local function charge_item(suffix, acceleration, top_speed, label)
   return
   {
     type = "item",
     name = name .. suffix,
+    localised_name = label and {"item-name." .. name .. label},
     icon = "__base__/graphics/icons/battery.png",
     icon_size = 64,
     hidden = true,
     hidden_in_factoriopedia = true,
     fuel_categories = {"solarpunk-sunlight"},
     fuel_value = CAPACITY,
-    fuel_acceleration_multiplier = multiplier,
-    fuel_top_speed_multiplier = multiplier,
+    fuel_acceleration_multiplier = acceleration,
+    fuel_top_speed_multiplier = top_speed,
     stack_size = 1,
     subgroup = "other",
     order = "s[" .. name .. suffix .. "]",
@@ -215,7 +228,45 @@ remnants.animation =
   },
 }
 
-data:extend({train, remnants, item, charge_item("-charge", 1), charge_item("-flat", FLAT), recipe, technology})
+data:extend({train, remnants, item, charge_item("-charge", 1, 1), charge_item("-flat", FLAT, FLAT), recipe, technology})
+
+-- What a level adds to the one before, as the technology screen words it.
+local function effect(key, overlay, gain)
+  return
+  {
+    type = "nothing",
+    icons =
+    {
+      {icon = icon, icon_size = 64},
+      {icon = "__core__/graphics/icons/technology/effect-constant/effect-constant-" .. overlay .. ".png", icon_size = 64},
+    },
+    effect_description = {"solarpunk." .. key, string.format("%.0f%%", gain * 100)},
+  }
+end
+
+local traction = "solarpunk-electric-traction-"
+local ingredients = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}}
+local before = {acceleration = 1, top_speed = 1}
+for i, level in ipairs(TRACTION) do
+  table.insert(ingredients, {level.science, 1})
+  data:extend({
+    charge_item("-charge-" .. i, level.acceleration, level.top_speed, "-charge"),
+    {
+      type = "technology",
+      name = traction .. i,
+      icons = util.technology_icon_constant_movement_speed("__solarpunk__/graphics/technology/solar-locomotive.png"),
+      effects =
+      {
+        effect("traction-acceleration", "speed", level.acceleration - before.acceleration),
+        effect("traction-top-speed", "movement-speed", level.top_speed - before.top_speed),
+      },
+      prerequisites = {i == 1 and name or traction .. i - 1, level.science},
+      unit = {count = level.count, ingredients = table.deepcopy(ingredients), time = 30},
+      upgrade = true,
+    },
+  })
+  before = level
+end
 
 -- What the script draws over a parked train: the plug in its socket, and the lit charge lights.
 -- One sprite for each of 8 directions, clockwise from north.

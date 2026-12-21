@@ -56,6 +56,7 @@ Rules:
   not moss, but "moulded plastic" is plastic shaped in a mould.
   In "Wind turbine 2" the 2 is a tier. "Charge" (solarpunk-charge-value) is the energy stored in
   a battery fuel item. A "solar kiln" and "solar furnace" are two different smelting buildings.
+  "Electric traction" is the railway term for driving a train by electric motors.
 - "Solarpunk" and "Vanilla+" stay as they are. "Space Age" is the expansion, by its official name.
 
 Official terms in the game (English = {language}):
