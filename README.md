@@ -176,7 +176,7 @@ It trades some speed for that. It pulls away more slowly than a locomotive, and 
 three wagons takes 32 seconds instead of 27. If the battery runs flat, the train crawls on to its next
 stop instead of stranding you.
 
-![A red solar locomotive pulls a cargo wagon into a station. A cable from the teal charging post plugs into its roof, green lights blink while it charges, and the train drives on.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotive.gif)
+![A red solar locomotive pulls a cargo wagon into a station. The cable of the teal charging post swings over and plugs into its roof, green lights blink while it charges, and the cable swings back as the train drives on.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotive.gif)
 
 | On the rails | Solar locomotive | Locomotive |
 |---|---|---|
@@ -452,6 +452,24 @@ sand, water it and plant it. Sand turns to soil, and soil to grass with a few tr
 
 **Unlock** · Land restoration, after Robotics. In Space Age, the port works on Nauvis.
 
+#### Dead trees
+
+When no bare ground is left, the drones turn to dead trees, up to five on each flight: the dry trunks of
+the desert, and trees that pollution has stripped or turned grey. A port beside a dirty factory keeps
+its forest alive, and a living tree absorbs ten times the pollution of a dead one.
+
+![A restoration port in a dead forest. Its drones fly out and the grey, bare trees give way to green ones until the whole forest is alive.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/restoration-port-trees.gif)
+
+| Per dead tree | Without Space Age | With Space Age |
+|---|---|---|
+| Starts | With the port | Once Tree seeding is researched |
+| Costs | Only water | Water and **1 tree seed** |
+| You get | A grown tree in its place | A seedling, grown in 10 minutes, and the old tree's **wood** in the port |
+
+Inserters bring the seeds and take the wood. Two wood make a seed, so the port can feed itself. If it
+runs out of seeds or fills up with wood, it leaves the dead trees standing, goes on with bare ground and
+shows an alert. A port that never had a seed raises no alert. Trees marked for removal are left alone.
+
 #### Option: let the desert come back
 
 Restored land stays green for good by default. If you want a world that pushes back, turn on **Restored
@@ -471,11 +489,18 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 
 ![A seed bomb scatters leaves and pollen on Nauvis. Small puffs of dust mark the seeds planted in Space Age.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/seed-bomb.gif)
 
-Throw a seed bomb on Nauvis to plant a grove of 5–10 trees within five tiles of impact. Water, buildings and existing trees leave less room for the grove, so you may get fewer trees in tight spaces.
+Throw a seed bomb on Nauvis to bring every dead tree within five tiles back to life. Withered trees get their leaves back, and dry trunks become living trees.
+
+![A seed bomb lands in a grove of bare, grey trees. Leaves burst out and every tree is green again.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/seed-bomb-dead-trees.gif)
+
+Where it finds fewer than 5–10 dead trees, it plants new ones to make up the number. Water, buildings and living trees leave less room, so you may get fewer in tight spaces.
 
 With Space Age enabled, the bomb plants seedlings on suitable soil. They take 10 minutes to grow. Without Space Age, the trees appear fully grown.
 
-Available from the start. Craft one in 2 seconds with 2 wood and 5 garden grass.
+| | Without Space Age | With Space Age |
+|---|---|---|
+| Unlock | From the start | Tree seeding |
+| Recipe (2 s) | 2 wood + 5 garden grass | 5 tree seeds + 5 garden grass |
 
 ## Coming next
 
@@ -629,6 +654,12 @@ Test the three levels of electric traction, on the move, plugged in and flat:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test electric-traction
+```
+
+Test the charging cable's swing to the train and back, and what cuts it short:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test charging-cable
 ```
 
 Test the solar locomotive on a rail ramp, and that its ramp pictures are complete:

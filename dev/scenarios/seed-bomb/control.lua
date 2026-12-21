@@ -11,7 +11,8 @@ script.on_init(function()
     end
   end
   s.set_tiles(tiles)
-  assert(game.forces.player.recipes[name].enabled)
+  -- With Space Age the bomb comes with tree seeds.
+  assert(game.forces.player.recipes[name].enabled == not script.active_mods["space-age"])
   storage.chest = assert(s.create_entity{name = "iron-chest", position = {12.5, 12.5}, force = "player"})
   storage.health = storage.chest.health
   storage.tree = assert(s.create_entity{name = "tree-01", position = {14, 12}})

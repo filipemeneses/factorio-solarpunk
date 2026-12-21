@@ -72,3 +72,8 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
 - **Solar locomotive:** a smooth moulded nose with a dark windscreen and blue cells on the roof, against the diesel's open grille.
 - **Charging post:** a green drum with four lit bars, copper arms and an orange plug.
+
+## Alerts
+
+`graphics/icons/alerts` holds the restoration port's two alert icons, flat triangles like the game's own. They are drawn by
+`examples/solarpunk-alerts/build.py` in the factorio-art repo.
