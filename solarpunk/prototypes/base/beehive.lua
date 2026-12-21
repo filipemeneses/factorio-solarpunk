@@ -1,6 +1,6 @@
 -- Beehive: an empty hive that a wild swarm moves into, once there are flowers in clean air near it. Its
 -- bees make honey and a little beeswax, and gardens round it bloom faster. scripts/beehive.lua does it all.
--- Art: stand-ins drawn by art/make_beehive_placeholder.cjs. All costs are placeholders.
+-- Art: factorio-art examples/beehive. All costs are placeholders.
 
 local unlock = require("prototypes.unlock")
 local hive = "solarpunk-beehive"
@@ -13,11 +13,16 @@ local function picture(boxes)
   return {filename = path .. "hive-" .. boxes .. ".png", width = 160, height = 224, scale = 0.5, shift = {0, -0.25}}
 end
 
+local function shadow(boxes)
+  return {filename = path .. "shadow-" .. boxes .. ".png", width = 256, height = 128, scale = 0.5, shift = {1, 0}, draw_as_shadow = true}
+end
+
 -- One box higher for each third of the honey store: the script draws these over the hive.
 for boxes = 2, 3 do
-  local taller = picture(boxes)
+  local taller, longer = picture(boxes), shadow(boxes)
   taller.type, taller.name = "sprite", hive .. "-" .. boxes
-  data:extend({taller})
+  longer.type, longer.name = "sprite", hive .. "-" .. boxes .. "-shadow"
+  data:extend({taller, longer})
 end
 
 -- Honey heals as much as one and a half fish, but slowly.
@@ -50,7 +55,7 @@ data:extend({
     impact_category = "wood",
     picture = {layers =
     {
-      {filename = path .. "shadow.png", width = 224, height = 128, scale = 0.5, shift = {0.6, 0.1}, draw_as_shadow = true},
+      shadow(1),
       picture(1),
     }},
   },

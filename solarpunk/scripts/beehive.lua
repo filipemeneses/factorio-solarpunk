@@ -87,10 +87,14 @@ local function show_boxes(record, honey)
   local boxes = math.min(3, 1 + math.floor(honey * 3 / STORE))
   if record.boxes == boxes and (boxes == 1 or record.stack and record.stack.valid) then return end
   if record.stack then record.stack.destroy() end
-  record.boxes, record.stack = boxes, nil
+  if record.shadow then record.shadow.destroy() end
+  record.boxes, record.stack, record.shadow = boxes, nil, nil
   if boxes > 1 then
-    record.stack = rendering.draw_sprite{
-      sprite = NAME .. "-" .. boxes, surface = record.hive.surface, target = record.hive, render_layer = "object"}
+    local function draw(sprite)
+      return rendering.draw_sprite{sprite = sprite, surface = record.hive.surface, target = record.hive, render_layer = "object"}
+    end
+    record.shadow = draw(NAME .. "-" .. boxes .. "-shadow")
+    record.stack = draw(NAME .. "-" .. boxes)
   end
 end
 
