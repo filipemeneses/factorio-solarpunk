@@ -82,6 +82,56 @@ Wire this timber pole into your network and its LED floodlight lights the path a
 
 **Unlock** · Electric energy distribution 1
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-biogas-digester.png) Biogas digester
+
+Turn spare wood and fish into gas: 3 biogas/s from a brick pit under a floating steel drum, day and
+night, with no smoke. The drum rises as the pipes and tanks joined to it fill, so you can read your
+stock at a glance.
+
+![A digester takes wood and fish from one belt. Its steel drum climbs as the storage tank beside it fills, and sinks as the tank empties.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-digester.gif)
+
+| Per digester | Output and requirements |
+|---|---|
+| Biogas | 3/s, enough for 300 kW |
+| Fertilizer | 1 for every 50 biogas, about 3.6/min |
+| Power draw | **30 kW** |
+| Pollution | None |
+| Footprint | 4×4, with one pipe that turns with it |
+
+![Wood makes 20 biogas in 6.7 s, with a 40% chance of a fertilizer. A raw fish makes 50 biogas and 1 fertilizer in 16.7 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-digestion.png)
+
+- **One belt will do.** It takes wood and fish in any order. With Space Age it takes spoilage too, 5
+  biogas each.
+- **The gas never waits for the fertilizer.** It keeps at most 50 and digs the rest back in.
+
+![10 steel plates + 20 stone bricks + 5 pipes + 5 iron gear wheels → 1 biogas digester (3 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-biogas-digester.png)
+
+**Unlock** · Biogas, after Fluid handling
+
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-biogas-generator.png) Biogas generator
+
+A one-cylinder gas engine turning a flat, copper-ringed flywheel. Two digesters run one at full
+power, and it burns less when you need less. The gas passes through it, so generators can stand in a row.
+
+![Two biogas digesters fill a tank that feeds a pair of generators. Their flywheels turn, a faint haze leaves the exhausts, and two assembling machines run on the power.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-generator.gif)
+
+| Generating | Biogas generator | Steam engine |
+|---|---|---|
+| Full power | 600 kW | 900 kW |
+| Runs on | 6 biogas/s | 30 steam/s from a boiler |
+| Pollution for 600 kW | **2/min** | 10/min, from its boiler |
+| Water | **None** | 3/s |
+| Footprint | 3×3 | 3×5 |
+
+![8 engine units + 10 steel plates + 5 pipes + 5 electronic circuits → 1 biogas generator (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-biogas-generator.png)
+
+**Unlock** · Biogas
+
+With Space Age you can build both on every planet, but not on space platforms, since the gas needs air
+to burn. On Aquilo they freeze unless heated: the digester needs 100 kW of heat, the generator 50 kW.
+
+![Unheated on Aquilo, in game: vanilla's steam engine, then two biogas digesters and a biogas generator, frozen](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-aquilo.png)
+
 ## Locomotion
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-solar-rover.png) Solar rover
@@ -189,6 +239,19 @@ All five tiers absorb as much pollution as vanilla Nauvis grass (`grass-1`).
 
 **Unlock** · Available from the start
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-fertilizer.png) Fertilizer
+
+Throw a bag at a garden and one 16×16 plot gets 10 minutes of growth in 3 to 4 minutes. It's a by-product
+of the biogas digester.
+
+![A bag of fertilizer lands on the left of two equal lawns. Minutes later the left one is dotted with flowers, the right one hardly.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/fertilizer.gif)
+
+- **Nothing is wasted.** A bag thrown where it would do nothing comes back to you: no garden, one in
+  full bloom, or air too dirty to grow in.
+- **It waits for clean air.** If pollution arrives before the bag is used up, the rest stays in the soil.
+
+**Unlock** · Biogas
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-gravel-path.png) Gravel path
 
 ![A gravel path laid two tiles wide across garden grass, its ragged edge spilling chips onto the lawn](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/garden-paths.png)
@@ -277,7 +340,7 @@ Available from the start. Craft one in 2 seconds with 2 wood and 5 garden grass.
 
 ## Coming next
 
-Biogas and birdsong. The plan and the reasons behind it are in
+Birdsong. The plan and the reasons behind it are in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
 *The factory, rainwater collector, sunflower tracker and lamp-post GIFs and the frozen furnaces on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
@@ -396,6 +459,13 @@ Test the sunflower tracker's power and shading, or its petals, walking under it 
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test sunflower-tracker
 ```
 
+Test the biogas chain, fertilizer (`-Test fertilizer`), or both buildings on Aquilo
+(`-Setup space-age -Test biogas-aquilo`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test biogas -Ticks 90000
+```
+
 Dump `data.raw` to check prototypes:
 
 ```powershell
@@ -413,6 +483,9 @@ a storage tank and a short day over two sunflower trackers, then closes its clie
 `factory.gif` gets transparent margins to centre it on the mod portal, which ignores HTML.
 It also crops four 15 fps close-ups from the factory frames, which this page doesn't show.
 The original PNG frames stay in the profile's `script-output` folder.
+
+`python art\preview\capture_biogas.py` films the digester, the generator and fertilizer the same way, and
+takes the picture of the frozen buildings on Aquilo in Space Age.
 
 `art/preview/make_previews.py` leaves these captures untouched. It rebuilds the remaining item
 previews and `solarpunk/thumbnail.png` using the mod's sprites and the game's stone path and

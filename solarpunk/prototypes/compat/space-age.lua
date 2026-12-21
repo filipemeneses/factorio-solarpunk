@@ -64,3 +64,27 @@ data:extend({{
   flags = {"not-on-map"}, hidden = true,
   animations = {dust}, render_layer = "higher-object-above",
 }})
+
+-- Spoilage makes biogas too.
+local digest = require("prototypes.base.biogas").digest
+data:extend({digest("spoilage", "__space-age__/graphics/icons/spoilage.png", 5)})
+table.insert(data.raw["technology"]["solarpunk-biogas"].effects, 4,
+  {type = "unlock-recipe", recipe = "solarpunk-biogas-from-spoilage"})
+-- A place for fish that spoil inside (scripts/biogas-digester.lua).
+data.raw["furnace"]["solarpunk-biogas-digester"].trash_inventory_size = 1
+-- Gas needs air to burn, so both buildings stay off space platforms, like the solar furnace. On Aquilo
+-- they freeze unless heated (their heating_energy, set in prototypes/base/biogas.lua), and so do the
+-- covers on their pipe ends, with vanilla's own pictures.
+local frozen_covers = {}
+for _, direction in pairs({"north", "east", "south", "west"}) do
+  frozen_covers[direction] =
+  {
+    filename = "__space-age__/graphics/entity/frozen/pipe-covers/pipe-cover-" .. direction .. ".png",
+    priority = "extra-high", width = 128, height = 128, scale = 0.5,
+  }
+end
+local digester, generator = data.raw["furnace"]["solarpunk-biogas-digester"], data.raw["generator"]["solarpunk-biogas-generator"]
+digester.surface_conditions = {{property = "pressure", min = 10}}
+generator.surface_conditions = {{property = "pressure", min = 10}}
+digester.fluid_boxes[1].pipe_covers_frozen = frozen_covers
+generator.fluid_box.pipe_covers_frozen = frozen_covers

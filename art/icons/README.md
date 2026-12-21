@@ -28,6 +28,13 @@ Measured from vanilla's landfill, concretes, Gleba soils and capsules (Factorio 
 | Palette | Olive-yellow greens, warm grey stone, red-brown soil. One strong accent per icon |
 | Test | Judge at 32 px beside vanilla, not at full size |
 
+## Fluids
+
+Vanilla draws liquids as drops and gases as molecules. Its molecules are 56-60 px wide, 41-43 px tall and cover 33-45% of
+the square, with no edge wear. They are lit brighter than items (mean about 100-145), but fall to near black at the
+lower right, and their hydrogens are pale grey. Round things use `turn_key`, which brings the key light to the front and
+dims the blue rim.
+
 ## Buildings
 
 Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few exaggerated parts.
@@ -42,6 +49,7 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
   8-26%; ours cover about 50-65%, poles about 30%, and turbines about 25%, as far as three blades go.
 - **Keep it calm.** No leaves outside the planter and tracker: they turn to noise at 32 px. Pure white stays under
   about 5% of the icon, and buildings are sharpened less than tiles (`grade.py`).
+- **Mold and grass:** new buildings get a touch: a green stain or two and at most two small tufts at the foot.
 - **Shadow:** only the lamp-post pole, wind pole and rover have the soft dark one that vanilla's car and small poles have.
 
 ## Telling them apart
@@ -55,4 +63,9 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Seed bomb:** clay, seeds and crossed twine, with a sprout.
 - **Solar kiln and furnace:** stone with a pale frame, against a steel tank with a copper frame and a grate.
 - **Wind turbines:** slim blades on steel legs, against broad blades on a stout concrete tower.
+- **Biogas:** a big round body in straw yellow-green, where petroleum gas is a black cross. No red atoms: those are sulfuric acid.
+- **Fertilizer:** an open sack with a blue patch. The sprout stays small and to one side, as the seed bomb has the big one.
+- **Biogas digester:** a khaki steel drum like the storage tank's, told apart by its cream band, black hose, and the dark
+  slurry inside a pale ring. Its rust stays brown: orange is the rainwater collector's copper.
+- **Biogas generator:** the only wheel lying flat, in the only copper ring.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.

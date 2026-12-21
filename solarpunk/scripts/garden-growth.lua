@@ -9,6 +9,10 @@
 -- The work goes by plots, the quarters of a chunk: one plot per update, and none more often than it
 -- needs. A plot grows as fast however often it comes up, as each visit makes up for the time since
 -- the last. (Only past a few hundred chunks of garden is a round long enough to slow it a little.)
+--
+-- Fertilizer (scripts/fertilizer.lua) gives a plot FEED seconds of growth on top of its own. The plot
+-- takes them up over about 200 seconds, not in one jump, so flowers still spread in patches. In dirty
+-- air the rest waits in the soil, as growth does.
 
 local clean_air_limit = require("scripts.clean-air")
 local queue = require("scripts.queue")
@@ -26,10 +30,16 @@ local BESIDE = {450, 1350, 4050, 12150}
 local PLOT = 16
 local UPDATE_TICKS = 10
 local VISIT_TICKS = 600
+local FEED = 600 -- seconds of growth in a bag of fertilizer
+local FEED_RATE = 3 -- seconds of it a plot takes up each second
+local FEED_PASS = 20 -- and grows by at a time, so what just bloomed spreads too
 local SPEED = "solarpunk-garden-growth-speed"
 
-local GROWS = {}
-for tier = 1, TOP - 1 do GROWS[TIERS[tier]] = true end
+local GROWS, GROWING = {}, {}
+for tier = 1, TOP - 1 do
+  GROWS[TIERS[tier]] = true
+  GROWING[tier] = TIERS[tier]
+end
 
 local function add_plot(surface_index, x, y)
   storage.gardens = storage.gardens or queue.new()
@@ -52,6 +62,13 @@ local function visit(record)
   record.tick = tick
   local left, top = record.x * PLOT, record.y * PLOT
   if seconds == 0 or surface.get_pollution({left, top}) > clean_air_limit() then return end
+  local passes = 1
+  if record.fed then
+    local taken = math.min(record.fed, FEED_RATE * seconds / speed)
+    record.fed = record.fed > taken and record.fed - taken or nil
+    seconds = seconds + taken * speed
+    passes = math.ceil(taken / FEED_PASS)
+  end
 
   local area = {{left - 1, top - 1}, {left + PLOT + 1, top + PLOT + 1}}
   local grid, growing = {}, {}
@@ -66,28 +83,47 @@ local function visit(record)
   if not growing[1] then return false end
 
   local grown = {}
-  for _, at in pairs(growing) do
-    local tier = grid[at]
-    local rate = 1 / ALONE[tier]
-    for _, side in pairs({-W, W, -1, 1}) do
-      if (grid[at + side] or 0) > tier then rate = rate + 1 / BESIDE[tier] end
+  for _ = 1, passes do
+    local risen = {}
+    for _, at in pairs(growing) do
+      local tier = grid[at]
+      if tier < TOP then
+        local rate = 1 / ALONE[tier]
+        for _, side in pairs({-W, W, -1, 1}) do
+          if (grid[at + side] or 0) > tier then rate = rate + 1 / BESIDE[tier] end
+        end
+        if math.random() < 1 - math.exp(-rate * seconds / passes) then risen[at] = tier + 1 end
+      end
     end
-    if math.random() < 1 - math.exp(-rate * seconds) then
+    for at, tier in pairs(risen) do
+      grid[at] = tier
       local x = at % W
-      grown[#grown + 1] = {name = TIERS[tier + 1], position = {left + x - 1, top + (at - x) / W - 1}}
+      grown[#grown + 1] = {name = TIERS[tier], position = {left + x - 1, top + (at - x) / W - 1}}
     end
   end
   -- No tile correction (garden tiles border anything), and nothing standing on the garden moves.
   if grown[1] then surface.set_tiles(grown, false, false, false, true) end
 end
 
+-- Fertilizer for the plot at a position. Returns nothing when the plot takes it, or why it would do
+-- nothing there: "no-garden", "full-bloom", "dirty-air" or "growth-off".
+local function feed(surface, position)
+  local x, y = math.floor(position.x / PLOT), math.floor(position.y / PLOT)
+  local area = {{x * PLOT, y * PLOT}, {(x + 1) * PLOT, (y + 1) * PLOT}}
+  local function has(tiles) return surface.count_tiles_filtered{area = area, name = tiles, limit = 1} > 0 end
+  if not has(GROWING) then return has(TIERS[TOP]) and "full-bloom" or "no-garden" end
+  if settings.global[SPEED].value == 0 then return "growth-off" end
+  if surface.get_pollution(area[1]) > clean_air_limit() then return "dirty-air" end
+  add_plot(surface.index, x, y)
+  local record = storage.gardens.list[storage.gardens.index[surface.index .. ":" .. x .. ":" .. y]]
+  record.fed = (record.fed or 0) + FEED
+end
+
 -- Finds the gardens in the world: when the mod is added or changed.
 local function find_gardens()
-  local names = {}
-  for name in pairs(GROWS) do names[#names + 1] = name end
   for _, surface in pairs(game.surfaces) do
     local seen = {}
-    for _, tile in pairs(surface.find_tiles_filtered{name = names}) do
+    for _, tile in pairs(surface.find_tiles_filtered{name = GROWING}) do
       local p = tile.position
       local x, y = math.floor(p.x / PLOT), math.floor(p.y / PLOT)
       local key = x .. ":" .. y
@@ -105,6 +141,7 @@ local function built_tiles(event)
 end
 
 return {
+  feed = feed,
   -- For scenarios and other mods, which can't change our setting themselves: 0 to 100, 1 is normal.
   add_remote_interface = function()
     remote.add_interface("solarpunk-gardens", {

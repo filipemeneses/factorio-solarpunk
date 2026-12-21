@@ -6,12 +6,14 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const data = process.env.FACTORIO_DATA || 'D:/SteamLibrary/steamapps/common/Factorio/data';
 const raw = JSON.parse(fs.readFileSync(path.join(root, 'dev/profiles/base/script-output/data-raw-dump.json')));
-const locale = fs.readFileSync(path.join(root, 'solarpunk/locale/en/solarpunk.cfg'), 'utf8');
+const english = path.join(root, 'solarpunk/locale/en');
+const locale = fs.readdirSync(english).map(file => fs.readFileSync(path.join(english, file), 'utf8')).join('\n');
 const names = new Map();
 for (const section of locale.split(/^\[/m)) {
     if (!/^(item|entity)-name\]/.test(section)) continue;
     for (const [, id, name] of section.matchAll(/^(solarpunk-[\w-]+)=(.+)$/gm)) names.set(id, name);
 }
+names.set('solarpunk-biogas-from-wood', 'From wood').set('solarpunk-biogas-from-raw-fish', 'From fish');
 // Only garden grass has a recipe: the other tiers grow from it.
 const gardens = ['garden-grass'];
 const paths = ['gravel-path'];
@@ -20,7 +22,7 @@ const overgrown = ['overgrown-concrete', 'overgrown-refined-concrete'];
 async function icon(name) {
     const source = name.startsWith('solarpunk-')
         ? path.join(root, 'solarpunk/graphics/icons', name.slice(10) + '.png')
-        : path.join(data, 'base/graphics/icons', name + '.png');
+        : path.join(data, 'base/graphics/icons', (name === 'raw-fish' ? 'fish' : name) + '.png');
     return loadImage(source);
 }
 
@@ -28,7 +30,7 @@ async function icon(name) {
 // Keep the Wiki's 40px slots and widen the row for four-ingredient recipes.
 const slotSize = 40, plusGap = 18, arrowGap = 32, rowHeight = 79;
 function equationWidth(recipe) {
-    return 2 * slotSize + arrowGap + recipe.ingredients.length * (slotSize + plusGap);
+    return slotSize + arrowGap + recipe.ingredients.length * (slotSize + plusGap) + recipe.results.length * (slotSize + plusGap) - plusGap;
 }
 
 function clock(ctx, x, y) {
@@ -100,12 +102,12 @@ async function render(file, rows) {
         ctx.fillStyle = '#3e3e3e';
         ctx.fillRect(0, rowHeight - 2, width, 2);
         ctx.fillStyle = '#c1c1c1';
-        const time = recipe.energy_required ?? 0.5;
-        const title = rows.length === 1 ? 'Recipe' : names.get(recipe.name);
+        const time = Math.round((recipe.energy_required ?? 0.5) * 10) / 10;
+        const title = rows.length === 1 ? 'Recipe' : names.get(recipe.name) ?? 'Recipe';
         ctx.fillText(title, 4, 17);
         ctx.textAlign = 'center';
         const inputs = [{ amount: time }, ...recipe.ingredients];
-        const span = inputs.length * (slotSize + plusGap) - plusGap + arrowGap + slotSize;
+        const span = (inputs.length + recipe.results.length) * (slotSize + plusGap) - 2 * plusGap + arrowGap;
         let x = (width - span) / 2;
         const y = 29;
         for (const [i, input] of inputs.entries()) {
@@ -116,15 +118,23 @@ async function render(file, rows) {
             slot(ctx, x, y, input.name ? await icon(input.name) : null, input.amount);
         }
         ctx.fillText('→', x + slotSize + arrowGap / 2, y + 24);
-        const [output] = recipe.results;
-        slot(ctx, x + slotSize + arrowGap, y, await icon(output.name), output.amount);
+        x += slotSize + arrowGap;
+        for (const [i, output] of recipe.results.entries()) {
+            if (i) {
+                ctx.fillText('+', x + slotSize + plusGap / 2, y + 24);
+                x += slotSize + plusGap;
+            }
+            const chance = output.independent_probability ?? 1;
+            slot(ctx, x, y, await icon(output.name), chance < 1 ? Math.round(chance * 100) + '%' : output.amount);
+        }
         ctx.restore();
     }
     fs.writeFileSync(path.join(__dirname, 'recipe-' + file + '.png'), canvas.toBuffer('image/png'));
 }
 
 // Families of tiers share one panel.
-const families = { 'garden-tiles': gardens, 'garden-paths': paths, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'wind-turbine-2'] };
+const digestion = ['biogas-from-wood', 'biogas-from-raw-fish'];
+const families = { digestion, 'garden-tiles': gardens, 'garden-paths': paths, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'wind-turbine-2'] };
 
 async function main() {
     const grouped = new Set(Object.values(families).flat());
@@ -132,7 +142,7 @@ async function main() {
         await render(file, ids.map(id => raw.recipe['solarpunk-' + id]));
     }
     for (const recipe of Object.values(raw.recipe)) {
-        if (recipe.hidden || !recipe.name.startsWith('solarpunk-')) continue;
+        if (recipe.hidden || !recipe.name.startsWith('solarpunk-') || recipe.name.endsWith('-barrel')) continue;
         const id = recipe.name.slice(10);
         if (!grouped.has(id)) await render(id, [recipe]);
     }

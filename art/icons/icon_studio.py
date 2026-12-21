@@ -1,4 +1,4 @@
-"""Item icons for the garden tiers, paths, overgrown concretes and the seed bomb.
+"""Item icons for the garden tiers, paths, overgrown concretes, seed bomb, biogas and fertilizer.
 
 One studio for all of them, so they share vanilla's angle, light and proportions (README.md here):
     blender -b --factory-startup --python art/icons/icon_studio.py -- OUT_DIR [name ...]
@@ -564,10 +564,147 @@ def seed_bomb(rng):
     st.build("sprout", material("leaf", "#d0d0d0", "#ffffff", 7, .55, bump=0, vcol=True, gloss=.3), False)
 
 
+def turn_key(to, rim=.5, fill=1.0):
+    """Bring the key light round to the front, for round things whose near side matters; dim the cool rim and the fill."""
+    key, cool, soft = (ob for ob in bpy.context.scene.objects if ob.type == "LIGHT")
+    soft.data.energy *= fill
+    bpy.context.scene.world.node_tree.nodes["Background"].inputs[1].default_value *= fill
+    key.rotation_euler = Vector(to).to_track_quat("Z", "Y").to_euler()
+    cool.data.energy *= rim
+
+
+def biogas(rng):
+    """Methane in the gas mark's yellow-green: petroleum gas's four hydrogens, but on a big round body, not a cross."""
+    C, R = Vector((0, 0, .5)), .5
+    turn_key((-.72, -.06, .70), .2, .35)
+    gas = material("gas", "#8f9242", "#999c4a", 22, .45, bump=.06, gloss=.45, cut=True)
+    pale = material("hydrogen", "#9b978f", "#a7a39a", 22, .45, bump=.06, gloss=.45, cut=True)
+    atoms = [(Vector((x, 0, 0)) + Vector((0, 1, 1)).normalized() * y + TO_CAMERA * z, r)
+             for x, y, z, r in ((-1.02, .32, -.35, .50), (.55, .86, -.62, .47), (-.58, -.70, .80, .56), (1.02, -.62, .28, .54))]
+    v, f = ball(6)
+    k = np.ones(len(v))
+    for d, _ in atoms:                               # the body swells a little to meet each atom
+        k += .10 * np.exp(-(np.arccos(np.clip(v @ np.array(d.normalized()), -1, 1)) / .42) ** 2)
+    m = Mesh()
+    m.add(v * k[:, None] * R + np.array(C), f)
+    m.build("body", gas, False)
+    m = Mesh()
+    for d, r in atoms:
+        m.add(v * R * r + np.array(C + d * R), f)
+    m.build("atoms", pale, False)
+
+
+def lift(mat, colour):
+    """Give a material's shadows a floor, so deep gaps stay this colour and don't grade to black."""
+    b = mat.node_tree.nodes["Principled BSDF"]
+    b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = (*lin(colour), 1), 1
+    return mat
+
+
+def crumbs(rng, m, spots, tones=("#33211a", "#452c20", "#583a2a", "#6e4c36")):
+    """Loose compost: torn, porous clods, never flat (bark) nor round (pellets)."""
+    for x, y, z, r in spots:
+        v, f = lump(rng, (0, 0, 0), (r, r * rng.uniform(.75, 1), r * rng.uniform(.7, 1)), .55, 2.1, 4)
+        c = np.array(lin(rng.choice(tones))) * rng.uniform(.85, 1.2)
+        q = frame([rng.gauss(0, 1) for _ in range(3)], rng.uniform(0, 6))
+        m.add(v @ q.T + np.array([x, y, z]), f, c)
+
+
+def fertilizer(rng):
+    """A patched sack tied with copper wire, heaped with dark crumbs."""
+    turn_key((-.52, -.38, .76), fill=1.3)
+    NT, NV = 300, 100
+    prof = [(.0, .30), (.02, .43), (.12, .545), (.28, .585), (.44, .53), (.55, .44), (.61, .41), (.67, .43), (.76, .47),
+            (.85, .50), (.89, .54), (.87, .585), (.83, .59)]         # height and radius, up to a rolled lip
+    zs, rs = np.array(prof).T
+    along = np.r_[0, np.cumsum(np.hypot(np.diff(zs), np.diff(rs)))]
+    t = np.linspace(0, along[-1], NV)
+    z, r = np.interp(t, along, zs), np.interp(t, along, rs)
+    for _ in range(6):                               # round the profile's corners
+        z[1:-1], r[1:-1] = (z[:-2] + 2 * z[1:-1] + z[2:]) / 4, (r[:-2] + 2 * r[1:-1] + r[2:]) / 4
+    a = np.linspace(0, math.tau, NT, False)
+    A, Zz = np.meshgrid(a, z)
+    Rr = np.repeat(r[:, None], NT, 1)
+    neck = np.exp(-((Zz - .61) / .15) ** 2)
+    frill = np.clip((np.arange(NV)[:, None] / NV - .62) / .38, 0, 1)
+    wave = .6 * np.sin(A * 9 + .6) + .4 * np.sin(A * 14 + 2)
+    pleat = np.cos(A * 17 + 1.5 * np.sin(A * 3))
+    Rr = Rr * (1 + .035 * neck * pleat + .07 * frill * wave) + .02 * np.sin(A * 2 + 1) * (Zz < .5)
+    Zz = Zz + .045 * frill * np.cos(A * 9 - .4)
+    cloth, denim = np.array(lin("#c9ab78")), np.array(lin("#3a5784"))
+    c = cloth * (1 + .38 * neck * pleat)[..., None]
+    pa, pz, pw, ph = math.radians(240), .29, .25, .17    # the patch: front left of the belly
+    u, w = (A - pa) * .57 / pw, (Zz - pz) / ph
+    inside = np.clip((1 - np.maximum(np.abs(u), np.abs(w))) * 9, 0, 1) * (np.arange(NV)[:, None] < NV * .6)
+    c = c * (1 - inside[..., None]) + denim * inside[..., None]
+    Rr = Rr + .014 * inside
+    P = np.stack([np.cos(A) * Rr, np.sin(A) * Rr, Zz], -1)
+    m = Mesh()
+    m.add(P.reshape(-1, 3), [(i * NT + j, i * NT + (j + 1) % NT, (i + 1) * NT + (j + 1) % NT, (i + 1) * NT + j)
+                             for i in range(NV - 1) for j in range(NT)], np.clip(c, 0, 1).reshape(-1, 3))
+    burlap = material("burlap", "#b4b4b4", "#ffffff", 13, .95, edge=.25, bump=.5, vcol=True, cut=True)
+    m.build("sack", lift(burlap, "#1e150e"), False)
+
+    def on(ang, h, out=.0):
+        i = int(np.argmin(np.abs(z - h)))
+        j = int(round(ang / math.tau * NT)) % NT
+        return Vector(P[i, j]) + Vector((math.cos(ang), math.sin(ang), 0)) * out
+
+    trim = Mesh()
+    for cu, cw, du, dw in ((-.6, 1, 0, 1), (0, 1, 0, 1), (.6, 1, 0, 1), (1, .5, 1, 0), (1, -.35, 1, 0)):    # stitches
+        tube(trim, [on(pa + (cu + du * q) * pw / .57, pz + (cw + dw * q) * ph, .02) for q in (-.24, .24)], .018, lin("#e6cf9c"))
+    trim.build("stitches", bloom(), False)
+    wire, copper = Mesh(), lin("#c27a3e")
+    for h in (.535, .610):
+        tube(wire, [Vector((math.cos(b), math.sin(b), 0)) * .475 + UP * (h + .010 * math.sin(b * 3 + h * 40))
+                    for b in np.linspace(0, math.tau, 80)], .033, copper, 10)
+    d = Vector((.42, -.90, 0))                       # its twisted ends
+    p = d * .51 + UP * .57
+    tube(wire, [p + UP * .07, p + d * .03, p - UP * .07], .05, copper, 10)
+    tube(wire, [p, p + d * .10 - UP * .05, p + d * .13 + Vector((.05, 0, -.17))], .032, copper, 10)
+    wire.build("wire", material("wire", "#c0c0c0", "#ffffff", 14, .4, edge=.08, bump=.1, vcol=True, gloss=.5), False)
+
+    heap, off = Mesh(), Vector((3, 8, 1))
+    v, f = ball(5)
+    heap.add(v * np.array([.47, .47, .25]) + np.array([0, 0, .74]), f, lin("#4e3526"))
+
+    def mound(x, y):
+        q = min(1, math.hypot(x, y) / .47)
+        return .79 + .42 * (1 - q ** 1.6) + .03 * noise.noise(Vector((x * 6, y * 6, 0)) + off)
+
+    spots = []
+    for n, lo, hi, reach in ((17, .075, .11, .36), (90, .040, .065, .43), (150, .020, .034, .45)):
+        for i in range(n):                           # a sunflower-seed spread: loose, with no bare side
+            b, q = i * 2.399963 + rng.uniform(-.5, .5), reach * math.sqrt((i + .5) / n)
+            x, y = math.cos(b) * q, math.sin(b) * q
+            k = rng.uniform(lo, hi)
+            spots.append((x, y, mound(x, y) + k * .25, k))
+    for n, lo, hi, w in ((9, .055, .085, .10), (22, .025, .045, .17)):    # the spill at its foot
+        for _ in range(n):
+            b, q = rng.uniform(0, math.tau), w * math.sqrt(rng.random())
+            k = rng.uniform(lo, hi)
+            spots.append((.60 + math.cos(b) * q * 1.2, -.33 + math.sin(b) * q, k * .6 + max(0, .09 - q * .8), k))
+    crumbs(rng, heap, spots)
+    compost = material("compost", "#8c8c8c", "#ffffff", 18, .9, bump=.8, vcol=True, gloss=.25)
+    heap.build("compost", lift(compost, "#23170f"), False)
+
+    st = Mesh()
+    for x, y, b, L in ((-.25, .06, .5, .16), (.13, -.22, -.35, .17), (-.13, -.20, 1.1, .14)):
+        d = Vector((math.cos(b), math.sin(b), .25)) * L
+        p = Vector((x, y, mound(x, y) + .13))
+        tube(st, [p - d / 2, p + d / 2], .017, lin("#d8b266"))
+    foot = Vector((.24, .02, mound(.24, .02)))
+    top = foot + Vector((.03, 0, .20))
+    tube(st, [foot, foot + Vector((.0, 0, .10)), top], .024, lin("#8fae48"))
+    leaf(st, top, (.86, .10, .50), (-.35, -.62, .70), .27, .105, "#34620f", "#a8d23e")
+    leaf(st, top, (-.66, -.05, .66), (.35, -.70, .62), .25, .10, "#34620f", "#a8d23e")
+    st.build("sprout", material("leaf", "#d0d0d0", "#ffffff", 7, .55, bump=0, vcol=True, gloss=.3), False)
+
+
 ICONS = {"garden-grass": garden_grass, "flower-meadow": flower_meadow, "cottage-garden": cottage_garden,
          "flower-garden": flower_garden, "flower-carpet": flower_carpet, "gravel-path": gravel_path,
          "overgrown-concrete": overgrown_concrete, "overgrown-refined-concrete": overgrown_refined,
-         "seed-bomb": seed_bomb}
+         "seed-bomb": seed_bomb, "biogas": biogas, "fertilizer": fertilizer}
 
 if __name__ == "__main__":
     out, *names = sys.argv[sys.argv.index("--") + 1:]
