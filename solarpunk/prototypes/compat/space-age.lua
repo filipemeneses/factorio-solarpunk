@@ -29,6 +29,12 @@ data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditio
   {property = "pressure", min = 1000, max = 2000},
 }
 
+-- The restoration port restores Nauvis's own ground, with trees that grow only there.
+data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions =
+{
+  {property = "pressure", min = 1000, max = 1000},
+}
+
 -- Sun-powered buildings run without fuel, so they need some sunlight: every planet of Space Age
 -- has it, down to Aquilo's 1%, where they also freeze unless heated (their heating_energy, set in
 -- prototypes/base/solar-furnace.lua). Like vanilla furnaces they also need air (pressure), which
