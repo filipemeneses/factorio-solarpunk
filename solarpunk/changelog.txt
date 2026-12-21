@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.20
+Date: ????
+  Changes:
+    - A charging post's cable now swings from its hook to the train and back, instead of appearing in place. Charging starts when the plug lands, about half a second later, and a departing train never waits for the cable.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-21
   Features:

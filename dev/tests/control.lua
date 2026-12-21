@@ -559,6 +559,23 @@ local function drawn()
 end
 local LINES = 54 -- one cable: 3 strokes of 18 pieces
 
+-- The lit charge lights of a train, which show only while a plug is in its socket.
+local function plugged(loco)
+  for _, object in pairs(rendering.get_all_objects("solarpunk")) do
+    if object.type == "sprite" and object.target.entity == loco then return true end
+  end
+  return false
+end
+
+-- Where the drawn plug is, or nothing when no cable is out.
+local function plug_at()
+  for _, object in pairs(rendering.get_all_objects("solarpunk")) do
+    if object.surface == L.surface and object.type == "sprite" and object.sprite:find(LOCO .. "-plug-", 1, true) then
+      return object.target.position
+    end
+  end
+end
+
 local function source(x, y, watts)
   local s = L.surface.create_entity{name = "electric-energy-interface", position = {x, y}, force = "player"}
   s.power_production = watts / 60
@@ -680,8 +697,8 @@ local loco_steps =
     L.watch = (L.watch or 0) + 1
     local train = L.b.train
     local _, lines = drawn()
-    if train.speed ~= 0 and lines > 0 then L.crossed = L.crossed + 1 end
-    if train.station and lines > 0 then L.seen[train.station.backer_name] = lines end
+    if train.speed ~= 0 and (plugged(L.b) or plugged(L.c)) then L.crossed = L.crossed + 1 end
+    if train.station and (plugged(L.b) or plugged(L.c)) then L.seen[train.station.backer_name] = lines end
     if not (L.seen.S1 and L.seen.S2) and L.watch < 3000 then return 1, true end
     expect(L.seen.S1 == LINES and L.seen.S2 == LINES, "plugged in at both stops", L.seen.S1, L.seen.S2, train.state, train.speed)
     expect(L.crossed == 0, "ticks moving while plugged in", L.crossed)
@@ -724,7 +741,7 @@ local loco_steps =
     say("top speed: charged", L.d.train.max_forward_speed)
     -- Destroying a plugged-in locomotive clears its cable.
     L.d.destroy()
-    return 30
+    return 60
   end,
 
   function()
@@ -747,6 +764,138 @@ local loco_steps =
     local corpses = L.surface.find_entities_filtered{type = "corpse", area = area}
     expect(#corpses == 1 and corpses[1].name == POST .. "-remnants", "leaves its own wreck", #corpses, corpses[1] and corpses[1].name)
     expect(not L.surface.find_entity(POST .. "-power", L.at), "and no hidden interface")
+    return 1
+  end,
+}
+
+-- The cable's swing: smooth both ways, no charge before the plug lands, and what cuts it short.
+local function wait_for_plug(state)
+  return function()
+    L.watch = (L.watch or 0) + 1
+    if (plug_at() ~= nil) ~= state and L.watch < 100 then return 1, true end
+    expect(L.watch < 100, state and "the cable goes out" or "the cable comes home")
+    L.watch, L.path = 0, {}
+    return 0
+  end
+end
+
+local function check_smooth(label, path)
+  local longest, total = 0, 0
+  for i = 2, #path do
+    local step = math.sqrt((path[i].x - path[i - 1].x) ^ 2 + (path[i].y - path[i - 1].y) ^ 2)
+    longest, total = math.max(longest, step), total + step
+  end
+  say(label, #path, "ticks,", total, "tiles, longest step", longest)
+  expect(#path > 15 and total > 0.5 and longest < 3 * total / #path, label, "is smooth", #path, total, longest)
+end
+
+local cable_steps =
+{
+  function()
+    L.surface = lab_surface("cable")
+    L.surface.daytime = 0.5
+    rails(L.surface, 1, -101, 101)
+    L.a = locomotive(0, 1)
+    L.near = post(-2.5, 3.5)
+    source(-2, 6, 5e6)
+    return 1
+  end,
+  wait_for_plug(true),
+  function()
+    L.path[#L.path + 1] = plug_at()
+    if not plugged(L.a) and #L.path < 100 then
+      expect(near(burner_charge(L.a), FULL * 0.10) and hums() == 0, "no charge on the way", #L.path)
+      return 1, true
+    end
+    check_smooth("the way out", L.path)
+    return 20
+  end,
+  function()
+    expect(burner_charge(L.a) > FULL * 0.10 and hums() == 1, "charges once plugged in", burner_charge(L.a))
+    -- Off it goes, by hand: the cable must let go and come home while the train rolls away.
+    L.a.train.speed = 0.2
+    L.socket, L.path, L.watch = plug_at(), {}, 0
+    return 1
+  end,
+  function()
+    L.watch = L.watch + 1
+    local at = plug_at()
+    if at and (at.x ~= L.socket.x or at.y ~= L.socket.y) then
+      L.path[#L.path + 1] = at
+      expect(not plugged(L.a) and hums() == 0, "lets go before it swings back")
+    end
+    if at and L.watch < 100 then return 1, true end
+    check_smooth("the way back", L.path)
+    local all, lines = drawn()
+    expect(all == 1 and lines == 0, "only the hung cable is left", all, lines)
+    -- A train that leaves while the plug is on its way.
+    L.a.destroy()
+    L.a = locomotive(0, 1)
+    return 1
+  end,
+  wait_for_plug(true),
+  function() return 15 end,
+  function()
+    expect(plug_at() and not plugged(L.a), "on its way")
+    L.a.train.speed = 0.2
+    return 0
+  end,
+  wait_for_plug(false),
+  function()
+    local all, lines = drawn()
+    expect(all == 1 and lines == 0 and near(burner_charge(L.a), FULL * 0.10), "turned back without charging", all, lines, burner_charge(L.a))
+    L.a.destroy()
+    L.a = locomotive(0, 1)
+    return 1
+  end,
+  -- A train that is gone while the plug is on its way.
+  wait_for_plug(true),
+  function() return 15 end,
+  function() L.a.destroy() return 0 end,
+  wait_for_plug(false),
+  function()
+    local all, lines = drawn()
+    expect(all == 1 and lines == 0, "turned back from a lost train", all, lines)
+    -- A post that is lost with its cable out, and one lost with its cable on the way back.
+    L.a = locomotive(0, 1)
+    return 1
+  end,
+  wait_for_plug(true),
+  function() return 15 end,
+  function() L.near.destroy() return 2 end,
+  function()
+    expect(drawn() == 0, "a lost post takes its swinging cable", drawn())
+    L.near = post(-2.5, 3.5)
+    return 90
+  end,
+  function()
+    expect(plugged(L.a), "a new post takes the train")
+    L.a.destroy()
+    return 20
+  end,
+  function()
+    expect(plug_at(), "on its way back")
+    L.near.die()
+    return 2
+  end,
+  function()
+    expect(drawn() == 0, "a wrecked post takes its returning cable", drawn())
+    -- Another mod wipes every drawing halfway.
+    L.near = post(-2.5, 3.5)
+    L.a = locomotive(0, 1)
+    return 1
+  end,
+  wait_for_plug(true),
+  function() return 10 end,
+  function() rendering.clear("solarpunk") return 60 end,
+  function()
+    expect(burner_charge(L.a) > FULL * 0.10, "charges all the same", burner_charge(L.a))
+    L.a.destroy()
+    return 60
+  end,
+  function()
+    local all, lines = drawn()
+    expect(all == 1 and lines == 0, "and hangs its cable again", all, lines)
     return 1
   end,
 }
@@ -930,7 +1079,7 @@ local traction_steps =
     L.a = locomotive(0, 121)
     post(-2.5, 123.5)
     source(-2, 126, 5e6)
-    return 60
+    return 90
   end,
   function()
     local _, lines = drawn()
@@ -1055,6 +1204,7 @@ local batch_steps =
 local tests =
 {
   ["solar-locomotive"] = loco_steps,
+  ["charging-cable"] = cable_steps,
   ["solar-locomotive-energy"] = energy_steps,
   ["electric-traction"] = traction_steps,
   ["batches"] = batch_steps,

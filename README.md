@@ -176,7 +176,7 @@ It trades some speed for that. It pulls away more slowly than a locomotive, and 
 three wagons takes 32 seconds instead of 27. If the battery runs flat, the train crawls on to its next
 stop instead of stranding you.
 
-![A red solar locomotive pulls a cargo wagon into a station. A cable from the teal charging post plugs into its roof, green lights blink while it charges, and the train drives on.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotive.gif)
+![A red solar locomotive pulls a cargo wagon into a station. The cable of the teal charging post swings over and plugs into its roof, green lights blink while it charges, and the cable swings back as the train drives on.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotive.gif)
 
 | On the rails | Solar locomotive | Locomotive |
 |---|---|---|
@@ -604,6 +604,12 @@ Test the three levels of electric traction, on the move, plugged in and flat:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test electric-traction
+```
+
+Test the charging cable's swing to the train and back, and what cuts it short:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test charging-cable
 ```
 
 Test the solar locomotive on a rail ramp, and that its ramp pictures are complete:
