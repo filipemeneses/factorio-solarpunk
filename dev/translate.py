@@ -58,6 +58,7 @@ Rules:
   a battery fuel item. A "solar kiln" and "solar furnace" are two different smelting buildings.
   A "biogas digester" is the tank of a biogas plant where wood and fish ferment. Its "drum" is the steel
   gas holder that floats and rises as gas collects. "Bag" is one item of fertilizer, thrown by hand.
+  "Electric traction" is the railway term for driving a train by electric motors.
 - "Solarpunk" and "Vanilla+" stay as they are. "Space Age" is the expansion, by its official name.
 
 Official terms in the game (English = {language}):

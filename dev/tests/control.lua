@@ -527,9 +527,9 @@ local L = {}
 
 local function burner_charge(loco) return loco.burner.remaining_burning_fuel end
 
-local function rails(surface, y, from, to)
+local function rails(surface, y, from, to, force)
   for x = from, to, 2 do
-    surface.create_entity{name = "straight-rail", position = {x, y}, direction = defines.direction.east, force = "player"}
+    surface.create_entity{name = "straight-rail", position = {x, y}, direction = defines.direction.east, force = force or "player"}
   end
 end
 
@@ -736,13 +736,14 @@ local loco_steps =
 
 -- The solar locomotive against the game's own, each with three wagons, over 960 tiles; and what the
 -- motor's energy does to a train, to check the script's braking constant.
-local function line_up(name, y)
-  rails(L.surface, y, -499, 499)
-  local stop = L.surface.create_entity{name = "train-stop", position = {480, y + 2}, direction = defines.direction.east, force = "player"}
+local function line_up(name, y, force)
+  force = force or "player"
+  rails(L.surface, y, -499, 499, force)
+  local stop = L.surface.create_entity{name = "train-stop", position = {480, y + 2}, direction = defines.direction.east, force = force}
   stop.backer_name = "E" .. y
-  local loco = L.surface.create_entity{name = name, position = {-470, y}, direction = defines.direction.east, force = "player", raise_built = true}
+  local loco = L.surface.create_entity{name = name, position = {-470, y}, direction = defines.direction.east, force = force, raise_built = true}
   for i = 1, 3 do
-    L.surface.create_entity{name = "cargo-wagon", position = {-470 - 7 * i, y}, direction = defines.direction.east, force = "player"}
+    L.surface.create_entity{name = "cargo-wagon", position = {-470 - 7 * i, y}, direction = defines.direction.east, force = force}
   end
   return {loco = loco, station = stop.backer_name, top = 0}
 end
@@ -797,6 +798,150 @@ local energy_steps =
     expect(L.k > 1000, "the motor spends at least the braking constant", L.k)
     expect(back / spent < 0.34 and back / spent > 0.25, "braking gives back a third", back / spent)
     expect(L.solar.time < 1.35 * L.coal.time, "not much slower than a locomotive", L.solar.time / L.coal.time)
+    return 1
+  end,
+}
+
+-- Electric traction: one force at each level, on the same 960-tile trip; then levels that come and go
+-- while a train moves, stands plugged in, or is flat.
+local TRACTION = "solarpunk-electric-traction-"
+local EXPECTED = {[0] = 32.1, 27.3, 24.3, 20.9} -- seconds, measured with a bare copy of the locomotive
+
+local function burning(loco) return loco.burner.currently_burning.name.name end
+local function research(force, level)
+  for i = 1, 3 do game.forces[force].technologies[TRACTION .. i].researched = i <= level end
+end
+local function go(r)
+  r.loco.train.schedule = {current = 1, records = {{station = r.station, wait_conditions = {{type = "time", ticks = 60000}}}}}
+  r.loco.train.manual_mode = false
+end
+
+local traction_steps =
+{
+  function()
+    L.surface = lab_surface("traction")
+    L.surface.request_to_generate_chunks({0, 0}, 16)
+    L.surface.force_generate_chunk_requests()
+    L.surface.daytime = 0.5
+    L.runs = {}
+    for level = 0, 3 do
+      local force = "level-" .. level
+      game.create_force(force)
+      L.runs[level] = line_up(LOCO, 1 + 20 * level, force)
+      expect(burning(L.runs[level].loco) == LOCO .. "-charge", "starts without traction", burning(L.runs[level].loco))
+      research(force, level)
+    end
+    return 20
+  end,
+  function()
+    for level, r in pairs(L.runs) do
+      local item = LOCO .. "-charge" .. (level > 0 and "-" .. level or "")
+      expect(burning(r.loco) == item, "each force burns its own level", level, burning(r.loco))
+      expect(near(burner_charge(r.loco), FULL * 0.10), "a new level keeps the charge", level, burner_charge(r.loco))
+      r.loco.burner.remaining_burning_fuel = FULL * 0.9
+      go(r)
+    end
+    L.t0 = game.tick
+    return 1
+  end,
+  function()
+    local open = false
+    for _, r in pairs(L.runs) do
+      local train = r.loco.train
+      r.top = math.max(r.top, train.speed)
+      if not r.time then
+        r.low = math.min(r.low or FULL, burner_charge(r.loco))
+        if train.station then r.time = game.tick - L.t0 else open = true end
+      end
+    end
+    if open and game.tick - L.t0 < 3000 then return 1, true end
+    for level, r in pairs(L.runs) do
+      local back = burner_charge(r.loco) - r.low
+      local motor = 1000 * r.loco.train.weight * r.top / prototypes.item[burning(r.loco)].fuel_acceleration_multiplier
+      say("level", level, "trip", (r.time or 0) / 60, "s, top", r.top * 216, "km/h, used", (FULL * 0.9 - burner_charge(r.loco)) / 1e6, "MJ, braking", back / motor)
+      expect(r.time and math.abs(r.time / 60 - EXPECTED[level]) < 0.5, "trip time", level, r.time)
+      expect(back / motor > 0.25 and back / motor < 0.34, "braking gives back a third", level, back / motor)
+    end
+    -- The next level while on the move.
+    L.r = line_up(LOCO, 101)
+    return 10
+  end,
+  function()
+    L.r.loco.burner.remaining_burning_fuel = FULL * 0.9
+    go(L.r)
+    return 300
+  end,
+  function()
+    local train = L.r.loco.train
+    L.before, L.max = burner_charge(L.r.loco), train.max_forward_speed
+    expect(train.speed > 0, "on the move")
+    research("player", 3)
+    return 10
+  end,
+  function()
+    local train = L.r.loco.train
+    expect(burning(L.r.loco) == LOCO .. "-charge-3", "the level comes in on the move", burning(L.r.loco))
+    expect(near(train.max_forward_speed, L.max * 1.15), "and the top speed", train.max_forward_speed / L.max)
+    expect(L.before - burner_charge(L.r.loco) < 0.1e6, "and the charge stays", L.before, burner_charge(L.r.loco))
+    -- Undone, one level at a time.
+    game.forces.player.technologies[TRACTION .. 3].researched = false
+    return 11
+  end,
+  function()
+    expect(burning(L.r.loco) == LOCO .. "-charge-2", "undone research steps down", burning(L.r.loco))
+    -- Flat: every level crawls alike, and comes back at its own.
+    L.r.loco.burner.remaining_burning_fuel = 0
+    return 11
+  end,
+  function()
+    expect(burning(L.r.loco) == LOCO .. "-flat", "flat", burning(L.r.loco))
+    expect(L.r.loco.custom_status, "shows it is flat")
+    research("player", 3)
+    return 11
+  end,
+  function()
+    expect(burning(L.r.loco) == LOCO .. "-flat", "a new level doesn't end the crawl", burning(L.r.loco))
+    L.r.loco.burner.remaining_burning_fuel = FULL * 0.2
+    return 11
+  end,
+  function()
+    expect(burning(L.r.loco) == LOCO .. "-charge-3", "back at its own level", burning(L.r.loco))
+    expect(not L.r.loco.custom_status, "and no longer flat")
+    -- Plugged in.
+    research("player", 0)
+    rails(L.surface, 121, -21, 21)
+    L.a = locomotive(0, 121)
+    post(-2.5, 123.5)
+    source(-2, 126, 5e6)
+    return 60
+  end,
+  function()
+    local _, lines = drawn()
+    expect(lines == LINES and burning(L.a) == LOCO .. "-charge", "charging without traction", lines, burning(L.a))
+    L.before = burner_charge(L.a)
+    research("player", 1)
+    return 600
+  end,
+  function()
+    local watts = (burner_charge(L.a) - L.before) / 10
+    expect(burning(L.a) == LOCO .. "-charge-1", "the level comes in while charging", burning(L.a))
+    expect(math.abs(watts - 1e6) < 0.03e6, "and the charging goes on", watts)
+    -- Built after the research.
+    rails(L.surface, 141, -21, 21)
+    L.b = locomotive(0, 141)
+    expect(burning(L.b) == LOCO .. "-charge-1", "built at its level", burning(L.b))
+    if script.active_mods.quality then
+      research("player", 3)
+      rails(L.surface, 161, -21, 21)
+      L.c = L.surface.create_entity{name = LOCO, position = {0, 161}, direction = defines.direction.east, force = "player", quality = "legendary", raise_built = true}
+    end
+    return 11
+  end,
+  function()
+    if L.c then
+      local ratio = L.c.train.max_forward_speed / L.b.train.max_forward_speed
+      expect(math.abs(ratio - 1.15) < 0.001, "legendary quality raises the top speed", ratio)
+    end
     return 1
   end,
 }
@@ -894,6 +1039,7 @@ local tests =
 {
   ["solar-locomotive"] = loco_steps,
   ["solar-locomotive-energy"] = energy_steps,
+  ["electric-traction"] = traction_steps,
   ["batches"] = batch_steps,
   ["sunflower-tracker"] = tracker_steps,
   ["sunflower-petals"] = petal_steps,

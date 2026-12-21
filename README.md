@@ -186,6 +186,21 @@ The whole body takes on your player colour or the colour you give the train.
 
 **Unlock** · Solar locomotive, after Railway, Solar energy, Electric engine, Battery and Advanced circuit
 
+#### Electric traction
+
+Three levels of research make every solar locomotive you own quicker, including trains already on the
+move. The battery stays the same size, but a quicker train takes less from it for the same trip.
+
+| Electric traction | None | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|---|
+| Acceleration | 1× | 1.25× | 1.5× | **2×** |
+| Top speed | 259 km/h | 272 km/h | 285 km/h | **298 km/h** |
+| 960-tile trip with three wagons | 32 s | 27 s | 24 s | **21 s** |
+| Battery used on that trip | 10.1 MJ | 7.9 MJ | 6.5 MJ | **4.8 MJ** |
+| Science packs | N/A | 200 red, green, blue | 300, plus purple | 500, plus yellow |
+
+A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 on nuclear fuel.
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-charging-post.png) Charging post
 
 A medium electric pole that also charges trains. It plugs into a solar locomotive that stops with its
@@ -549,6 +564,12 @@ Test the solar locomotive and its charging posts, or its energy use on a long tr
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test solar-locomotive -Ticks 14000
+```
+
+Test the three levels of electric traction, on the move, plugged in and flat:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test electric-traction
 ```
 
 Test the scripts that work in batches: wind machines, rainwater gauges and floor decals:

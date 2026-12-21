@@ -9,6 +9,9 @@
 -- A flat battery never strands a train: it is held at FLOOR and burns the "-flat" item, whose fuel
 -- multipliers bring it down to a crawl, until it is charged to FLAT_EXIT.
 --
+-- Electric traction research gives a force a better charge item, for more acceleration and top speed.
+-- Every update looks up the force's level, so undone research or merged forces need no events.
+--
 -- A post takes the nearest parked solar locomotive with a socket inside its supply area. One post
 -- charges one locomotive and one locomotive uses one post. Plugged in, the script draws the cable.
 
@@ -17,6 +20,7 @@ local sunlight = require("scripts.sunlight")
 
 local LOCO = "solarpunk-solar-locomotive"
 local CHARGE, FLAT = LOCO .. "-charge", LOCO .. "-flat"
+local TRACTION = "solarpunk-electric-traction-"
 local POST = "solarpunk-charging-post"
 local POWER = POST .. "-power"
 local HUM = POST .. "-hum"
@@ -68,7 +72,21 @@ local function charge_of(loco)
   return burner.currently_burning and burner.remaining_burning_fuel or 0
 end
 
--- Sets the charge, and whether the train crawls.
+-- The highest level of electric traction the force has researched, 0 for none.
+local function traction_of(force)
+  local technologies, level = force.technologies, 0
+  while true do
+    local technology = technologies[TRACTION .. level + 1]
+    if not (technology and technology.researched) then return level end
+    level = level + 1
+  end
+end
+
+local function charge_name(level)
+  return level > 0 and CHARGE .. "-" .. level or CHARGE
+end
+
+-- Sets the charge, and burns the item that goes with it: whether the train crawls, and its force's level.
 local function set_charge(record, joules)
   local full = capacity()
   joules = math.min(joules, full)
@@ -79,9 +97,10 @@ local function set_charge(record, joules)
     flat = false
   end
   local burner = record.entity.burner
-  local item = flat and FLAT or CHARGE
-  if flat ~= record.flat or not burner.currently_burning then
+  local item = flat and FLAT or charge_name(record.level or 0)
+  if item ~= record.item or not burner.currently_burning then
     burner.currently_burning = item
+    record.item = item
     record.entity.custom_status = flat and on_reserve or nil
     record.flat = flat
   end
@@ -103,7 +122,9 @@ local function recovered(record, train, speed)
   if not braking then return 0 end
   local locomotives = train.locomotives
   local share = #locomotives.front_movers + #locomotives.back_movers
-  return RECOVERY * JOULES * weight * (last - speed) / share
+  -- Better traction gains the same speed for less energy, so there is less to give back.
+  local traction = prototypes.item[charge_name(record.level)].fuel_acceleration_multiplier
+  return RECOVERY * JOULES / traction * weight * (last - speed) / share
 end
 
 -- Geometry -----------------------------------------------------------------------------------------
@@ -351,8 +372,9 @@ end
 local function add_locomotive(entity, new)
   local record = storage.solar_locomotives[entity.unit_number] or {entity = entity}
   storage.solar_locomotives[entity.unit_number] = record
+  record.level = traction_of(entity.force)
   if new or not entity.burner.currently_burning then
-    record.flat = nil
+    record.flat, record.item = nil, nil
     set_charge(record, capacity() * START)
   end
 end
@@ -390,7 +412,7 @@ end
 
 local function update(event)
   local locomotives, posts = storage.solar_locomotives, storage.charging_posts
-  local suns = {} -- per surface index, worked out once an update
+  local suns, levels = {}, {} -- per surface and force index, worked out once an update
   for unit, record in pairs(locomotives) do
     local loco = record.entity
     if not loco.valid then
@@ -402,6 +424,13 @@ local function update(event)
         sun = sunlight.daylight(surface) * sunlight.strength(surface)
         suns[surface.index] = sun
       end
+      local force = loco.force
+      local level = levels[force.index]
+      if not level then
+        level = traction_of(force)
+        levels[force.index] = level
+      end
+      record.level = level
       local train = loco.train
       local before = charge_of(loco)
       local after = before + SOLAR_POWER * sun * UPDATE_TICKS / 60 + recovered(record, train, math.abs(train.speed))
