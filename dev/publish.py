@@ -23,7 +23,7 @@ factorio-art repo.
 
 Textures are compressed into the zip only; the repo keeps the sprites as factorio-art made them.
 Each PNG ships as the smallest of: the original; re-saved at full compression with invisible
-pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 90 or better (needs
+pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 80 or better (needs
 pngquant, and is skipped for any image it can't keep at that quality). Vanilla ships palette
 PNGs too. The upload uses curl when it is installed, since the portal can be slow to read it.
 """
@@ -52,7 +52,7 @@ PORTAL = "https://mods.factorio.com"
 SOURCE_URL = "https://github.com/filipemeneses/factorio-solarpunk"
 CATEGORY = "content"
 LICENSE = "default_gnugplv3"
-TAGS = ["environment", "power", "transportation"]
+TAGS = ["environment", "power", "manufacturing", "fluids", "transportation"]
 GALLERY = "art/preview/gallery"
 
 
@@ -83,7 +83,9 @@ def lossless_png(data):
 
 
 def palette_png(data):
-    """pngquant's 256-colour version at quality 90 or better, or None."""
+    """pngquant's 256-colour version at quality 80 or better, or None. At 80 no difference shows at
+    twice the game's size, and the large animations and flower tiles shrink to about a third; at 90 most
+    of them were refused."""
     pngquant = shutil.which("pngquant")
     if not pngquant:
         return None
@@ -91,7 +93,7 @@ def palette_png(data):
         path = Path(tmp) / "in.png"
         path.write_bytes(data)
         out = Path(tmp) / "out.png"
-        result = subprocess.run([pngquant, "--quality=90-100", "--speed=1", "--strip", "--force",
+        result = subprocess.run([pngquant, "--quality=80-100", "--speed=1", "--strip", "--force",
                                  "--output", str(out), str(path)], capture_output=True)
         return out.read_bytes() if result.returncode == 0 and out.exists() else None
 
@@ -107,15 +109,17 @@ def build_zip(info):
     out = DIST / f"{top}.zip"
     files = sorted(filter(None, git("ls-tree", "-r", "--name-only", "HEAD", "--", MOD.name).split("\n")))
     before = after = 0
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for path in files:
-            name = f"{top}/{path[len(MOD.name) + 1:]}"
-            data = committed(path)
+
+    def pack(path):
+        data = committed(path)
+        return path, len(data), smallest_png(data) if path.lower().endswith(".png") else data
+
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, ThreadPoolExecutor(6) as pool:
+        for path, size, data in pool.map(pack, files):
             if path.lower().endswith(".png"):
-                before += len(data)
-                data = smallest_png(data)
+                before += size
                 after += len(data)
-            z.writestr(name, data)
+            z.writestr(f"{top}/{path[len(MOD.name) + 1:]}", data)
     print(f"textures:    {before / 1e6:.1f} MB in the repo, {after / 1e6:.1f} MB in the zip")
     return out, len(files)
 
