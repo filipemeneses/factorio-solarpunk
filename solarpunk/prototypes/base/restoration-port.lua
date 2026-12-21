@@ -1,54 +1,172 @@
--- Restoration port: a landing pad with its own small drones, which water and plant the desert within
+-- Restoration port: a landing pool with its own small drones, which water and plant the desert within
 -- 55 tiles (a roboport's construction area) until it is grassland. scripts/restoration-port.lua
--- picks the places and changes the ground.
+-- picks the places, changes the ground and moves the drones.
 --
 -- Vanilla's roboport can't take a fluid, so the port is a crafting machine with one fixed recipe
 -- that turns water into nothing: each craft is one drone taking off. That way the engine meters the
--- water, the power and the pace. The drones are projectiles, which the engine flies by itself; they
--- are not robots and never join a robot network.
+-- water, the power and the pace. The drones are projectiles while they fly, and animations while they
+-- hover, so they are not robots and never join a robot network.
 --
--- The art is a placeholder: vanilla's roboport and construction robot, tinted green.
+-- The pool is the game's own water: the port's picture has a hole there, and the script lays a water
+-- tile under it. The empty basin is a picture over the hole, which fades as the port fills.
+--
+-- Art: factorio-art examples/restoration-port and examples/restoration-drone (make_renders.py, then
+-- make_sheets.py). The sheets' rows are the drone's 16 directions, clockwise from north.
+local sounds = require("__base__.prototypes.entity.sounds")
+
 local name = "solarpunk-restoration-port"
 local flight = "solarpunk-restoration-flight"
 local drone = "solarpunk-restoration-drone"
-local roboport = "__base__/graphics/entity/roboport/"
-local robot = data.raw["construction-robot"]["construction-robot"]
-local TINT = {0.66, 1, 0.6}
 local RADIUS = 55 -- also in scripts/restoration-port.lua
+local HEIGHT = 1.5 -- the drones' flying height
+local SHADOW = {1, 0.1} -- and how far it throws their shadow, beyond the sheet's own shift
 
-local icons = {{icon = "__base__/graphics/icons/roboport.png", icon_size = 64, tint = TINT}}
+local GRAPHICS = "__solarpunk__/graphics/entity/"
+local sheets =
+{
+  [name] = require(GRAPHICS .. name .. "/sheets"),
+  [drone] = require(GRAPHICS .. drone .. "/sheets"),
+}
 
--- A copy of a vanilla animation in our tint, layers and all.
-local function tinted(animation)
-  local copy = table.deepcopy(animation)
-  for _, layer in pairs(copy.layers or {copy}) do layer.tint = TINT end
-  return copy
+-- A sheet as a sprite or animation layer. `more` overrides or adds keys; its shift is added.
+local function layer(entity, sheet, more)
+  local size = sheets[entity][sheet]
+  local made =
+  {
+    filename = GRAPHICS .. entity .. "/" .. sheet .. ".png",
+    width = size.width, height = size.height, line_length = size.line_length, scale = 0.5,
+    shift = {size.shift[1], size.shift[2]},
+  }
+  for key, value in pairs(more or {}) do
+    if key == "shift" then made.shift = {made.shift[1] + value[1], made.shift[2] + value[2]} else made[key] = value end
+  end
+  return made
 end
 
--- One leg of a flight, out or home. Only the way out does something where it lands.
-local function leg(suffix, animation, shadow, action)
+-- A drone in one direction (0 to 15): row `direction` of a sheet, at the height it flies at.
+local function facing(direction, sheet, more)
+  more.y = direction * sheets[drone][sheet].height
+  more.animation_speed = 0.5
+  return layer(drone, sheet, more)
+end
+
+-- first, last, and how often: {{1, 8}, {8, 8, 14}, {8, 1}}
+local function sequence(runs)
+  local frames = {}
+  for _, run in pairs(runs) do
+    for _ = 1, run[3] or 1 do
+      for frame = run[1], run[2], run[1] > run[2] and -1 or 1 do frames[#frames + 1] = frame end
+    end
+  end
+  return frames
+end
+
+-- One leg of a flight, out or home, or a short hop at the port. The script hears where it ends.
+local function leg(suffix)
   return {
     type = "projectile", name = drone .. suffix,
     localised_name = {"entity-name." .. drone},
     flags = {"not-on-map"}, hidden = true,
-    acceleration = 0, height = 1.5,
-    animation = tinted(animation), shadow = table.deepcopy(shadow),
-    action = action,
+    acceleration = 0, height = HEIGHT, rotatable = false, -- each direction has its own picture
+    animation = layer(drone, "fly", {frame_count = 4, direction_count = 16, animation_speed = 0.5}),
+    shadow = layer(drone, "fly-shadow", {direction_count = 16, frame_count = 1, repeat_count = 4, animation_speed = 0.5, shift = SHADOW, draw_as_shadow = true}),
+    action =
+    {
+      type = "direct",
+      action_delivery = {type = "instant", target_effects = {{type = "script", effect_id = drone .. suffix}}},
+    },
   }
 end
 
--- What a drone looks like while it hovers and waters: one direction of the vanilla robot, raised to
--- the height it flies at, over its shadow on the ground.
-local function hovering(animation, shadow)
-  local body, below = tinted(animation), table.deepcopy(shadow)
-  local layers = {below}
-  for _, layer in pairs(body.layers or {body}) do
-    layer.shift = {(layer.shift and layer.shift[1] or 0), (layer.shift and layer.shift[2] or 0) - 1.5}
-    layers[#layers + 1] = layer
+-- What a drone does in one place, drawn by the script. Frames last 2 ticks: the timings in
+-- scripts/restoration-port.lua follow these sequences.
+local clips = {}
+for direction = 0, 15 do
+  local up = {0, -HEIGHT}
+  -- Rises for 24 ticks as the sprinkler head comes down, waters for 96, and settles again.
+  local watering = sequence({{1, 12}, {13, 16, 12}, {12, 1}, {1, 1, 4}})
+  local shadow = sequence({{1, 12}, {12, 12, 48}, {12, 1}, {1, 1, 4}})
+  -- Waits 12 ticks for the hatch, comes out in 32, and hovers above it. The other way round to go in.
+  local out = sequence({{1, 1, 6}, {2, 17}, {18, 20}, {17, 20}})
+  local back = sequence({{17, 20}, {18, 19}, {17, 2}, {1, 1, 6}})
+  local function clip(suffix, layers)
+    clips[#clips + 1] = {type = "animation", name = drone .. suffix .. direction, layers = layers}
   end
-  for _, layer in pairs(layers) do layer.direction_count = nil end
-  return {type = "animation", name = drone .. "-hovering", layers = layers}
+  clip("-hovering-", {
+    facing(direction, "fly-shadow", {frame_count = 1, repeat_count = 4, shift = SHADOW, draw_as_shadow = true}),
+    facing(direction, "fly", {frame_count = 4, shift = up}),
+  })
+  clip("-watering-", {
+    facing(direction, "water-shadow", {frame_count = 12, frame_sequence = shadow, shift = SHADOW, draw_as_shadow = true}),
+    facing(direction, "water", {frame_count = 16, frame_sequence = watering, shift = up}),
+  })
+  clip("-leaving-", {facing(direction, "hatch", {frame_count = 20, frame_sequence = out})})
+  clip("-entering-", {facing(direction, "hatch", {frame_count = 20, frame_sequence = back})})
 end
+data:extend(clips)
+
+-- The port's moving parts: open or up in 16 ticks, stay, and back.
+local hatch = sequence({{1, 8}, {8, 8, 14}, {8, 1}})
+local tube = sequence({{1, 8}, {8, 8, 29}, {8, 1}})
+data:extend({
+  {
+    type = "animation", name = name .. "-hatch",
+    layers =
+    {
+      layer(name, "hatch", {frame_count = 8, frame_sequence = hatch, animation_speed = 0.5}),
+      layer(name, "hatch-light", {frame_count = 8, frame_sequence = hatch, animation_speed = 0.5, draw_as_glow = true, blend_mode = "additive"}),
+    },
+  },
+  layer(name, "tube", {type = "animation", name = name .. "-tube", frame_count = 8, frame_sequence = tube, animation_speed = 0.5}),
+  layer(name, "drained", {type = "sprite", name = name .. "-drained"}),
+})
+
+-- The blue sparks of a charging robot, vanilla's.
+local sparks = table.deepcopy(data.raw["roboport"]["roboport"].recharging_animation)
+sparks.type, sparks.name, sparks.shift = "animation", drone .. "-charging", {0, -HEIGHT}
+data:extend({sparks})
+
+-- The spray: drops that leave a tiny ring where they land, a breath of mist, and damp ground that dries.
+local WATER = GRAPHICS .. drone .. "/"
+local drops, takes = {}, {}
+for i = 0, 3 do drops[i + 1] = {filename = WATER .. "drop.png", width = 8, height = 12, x = i * 8, scale = 0.5} end
+for i = 1, 5 do takes[i] = {filename = "__solarpunk__/sound/restoration-drone-spray-" .. i .. ".ogg", volume = 0.24} end
+local few = {max_count = 3, remove = true, count_already_playing = true}
+data:extend({
+  {
+    type = "optimized-particle", name = drone .. "-drop",
+    life_time = 60, fade_away_duration = 1, vertical_acceleration = -0.01, -- also in the script
+    pictures = drops, render_layer = "smoke", render_layer_when_on_ground = "lower-object",
+    ended_on_ground_trigger_effect = {type = "create-trivial-smoke", smoke_name = drone .. "-splash"},
+  },
+  {
+    type = "trivial-smoke", name = drone .. "-splash",
+    duration = 16, fade_away_duration = 1, fade_in_duration = 0, spread_duration = 0, start_scale = 1, end_scale = 1,
+    cyclic = false, affected_by_wind = false, movement_slow_down_factor = 0, show_when_smoke_off = true,
+    render_layer = "lower-object", color = {1, 1, 1, 1},
+    animation = {filename = WATER .. "splash.png", width = 20, height = 14, frame_count = 8, line_length = 8, scale = 0.5, animation_speed = 0.5},
+  },
+  {type = "animation", name = drone .. "-mist", filename = WATER .. "mist.png", width = 128, height = 128, frame_count = 25, line_length = 5, scale = 2, animation_speed = 0.25},
+  {type = "animation", name = drone .. "-damp", filename = WATER .. "damp.png", width = 160, height = 160, frame_count = 40, line_length = 8, scale = 2, animation_speed = 1 / 6},
+  {type = "sound", name = drone .. "-spray", category = "environment", variations = takes, audible_distance_modifier = 0.5, aggregation = few},
+  {type = "sound", name = drone .. "-charge", category = "environment", variations = table.deepcopy(sounds.robot_charging.sound.variations), audible_distance_modifier = 0.5, aggregation = few},
+  {
+    type = "sound", name = name .. "-hatch", category = "environment", audible_distance_modifier = 0.5, aggregation = few,
+    filename = "__base__/sound/roboport-door.ogg", volume = 0.2,
+  },
+})
+
+-- The pool's water: vanilla's, but only to look at. You can build on it and nothing can be pumped from it.
+local pool = table.deepcopy(data.raw["tile"]["water"])
+pool.name = name .. "-pool"
+pool.localised_name = {"tile-name.water"}
+pool.collision_mask = table.deepcopy(data.raw["tile"]["stone-path"].collision_mask)
+pool.fluid, pool.autoplace, pool.default_cover_tile, pool.ambient_sounds = nil, nil, nil, nil
+pool.hidden, pool.hidden_in_factoriopedia = true, true
+pool.layer_group, pool.layer = "top", 255 -- above all ground, so none creeps over the pool's edge
+data:extend({pool})
+
+local ICON = "__solarpunk__/graphics/icons/restoration-port.png"
 
 data:extend({
   {type = "recipe-category", name = flight},
@@ -56,7 +174,7 @@ data:extend({
     type = "recipe",
     name = flight,
     categories = {flight},
-    icon = "__base__/graphics/icons/construction-robot.png",
+    icon = ICON,
     icon_size = 64,
     subgroup = "logistic-network",
     hidden = true,
@@ -71,11 +189,13 @@ data:extend({
   {
     type = "assembling-machine",
     name = name,
-    icons = icons,
+    icon = ICON,
+    icon_size = 64,
     flags = {"placeable-neutral", "player-creation", "not-rotatable"},
     minable = {mining_time = 0.3, result = name},
     max_health = 400,
-    dying_explosion = "medium-explosion",
+    corpse = "roboport-remnants",
+    dying_explosion = "roboport-explosion",
     collision_box = {{-1.7, -1.7}, {1.7, 1.7}},
     selection_box = {{-2, -2}, {2, 2}},
     crafting_categories = {flight},
@@ -91,12 +211,10 @@ data:extend({
         filter = "water",
         volume = 200,
         pipe_covers = pipecoverspictures(),
-        -- Water runs through to whatever is on the other sides.
+        -- Water runs through to whatever is on the other side.
         pipe_connections =
         {
-          {flow_direction = "input-output", direction = defines.direction.north, position = {-0.5, -1.5}},
           {flow_direction = "input-output", direction = defines.direction.east, position = {1.5, -0.5}},
-          {flow_direction = "input-output", direction = defines.direction.south, position = {-0.5, 1.5}},
           {flow_direction = "input-output", direction = defines.direction.west, position = {-1.5, -0.5}},
         },
       },
@@ -111,16 +229,17 @@ data:extend({
       },
       distance = RADIUS,
     },
+    drawing_box_vertical_extension = 0.6,
     graphics_set =
     {
       animation = {layers =
       {
-        {filename = roboport .. "roboport-shadow.png", width = 294, height = 201, scale = 0.5, shift = util.by_pixel(28.5, 9.25), draw_as_shadow = true},
-        {filename = roboport .. "roboport-base.png", width = 228, height = 277, scale = 0.5, shift = util.by_pixel(2, -2.25), tint = TINT},
-        {filename = roboport .. "roboport-base-patch.png", width = 138, height = 100, scale = 0.5, shift = util.by_pixel(1.5, -5), tint = TINT},
-        {filename = roboport .. "roboport-door-up.png", width = 97, height = 38, scale = 0.5, shift = util.by_pixel(-0.25, -39.5), tint = TINT},
-        {filename = roboport .. "roboport-door-down.png", width = 97, height = 41, scale = 0.5, shift = util.by_pixel(-0.25, -19.75), tint = TINT},
+        layer(name, "shadow", {draw_as_shadow = true}),
+        layer(name, "base"),
+        layer(name, "glow", {draw_as_glow = true, blend_mode = "additive"}),
       }},
+      frozen_patch = layer(name, "frozen"),
+      reset_animation_when_frozen = true,
     },
     impact_category = "metal",
     working_sound =
@@ -129,22 +248,13 @@ data:extend({
       max_sounds_per_prototype = 3,
     },
   },
-  leg("", robot.in_motion, robot.shadow_in_motion, {
-    type = "direct",
-    action_delivery = {type = "instant", target_effects = {{type = "script", effect_id = drone}}},
-  }),
-  leg("-home", robot.in_motion, robot.shadow_in_motion),
-  hovering(robot.idle, robot.shadow_idle),
-  -- The water it sprays: the seed bomb's pollen speck, in blue.
-  {
-    type = "optimized-particle", name = drone .. "-water",
-    life_time = 40, fade_away_duration = 15, movement_modifier = 0.97,
-    pictures = {{filename = "__solarpunk__/graphics/seed-bomb/pollen.png", size = 32, scale = 0.45, tint = {0.45, 0.75, 1, 0.9}}},
-  },
+  leg(""),
+  leg("-home"),
   {
     type = "item",
     name = name,
-    icons = icons,
+    icon = ICON,
+    icon_size = 64,
     subgroup = "logistic-network",
     order = "c[signal]-s[" .. name .. "]", -- after the roboport
     place_result = name,
@@ -168,7 +278,8 @@ data:extend({
   {
     type = "technology",
     name = name,
-    icons = {{icon = "__base__/graphics/technology/construction-robotics.png", icon_size = 256, tint = TINT}},
+    icon = "__solarpunk__/graphics/technology/restoration-port.png",
+    icon_size = 256,
     effects = {{type = "unlock-recipe", recipe = name}},
     -- A prerequisite another mod removed is left out rather than breaking the load.
     prerequisites = data.raw["technology"]["robotics"] and {"robotics"} or nil,
@@ -185,3 +296,7 @@ data:extend({
     },
   },
 })
+
+if feature_flags["freezing"] then -- Space Age: without the feature the game rejects heating_energy
+  data.raw["assembling-machine"][name].heating_energy = "200kW"
+end

@@ -39,7 +39,8 @@ full-screen=false
 autosave-interval=0
 enable-blueprint-storage-cloud-sync=false
 """)
-    for pattern in ("factory???.png", "lamp???.png", "collector???.png", "tracker???.png"):
+    for pattern in ("factory???.png", "lamp???.png", "collector???.png", "tracker???.png",
+                    "port???.png"):
         for path in frames.glob(pattern):
             path.unlink()
     (profile / "steam_appid.txt").write_text("427520")
@@ -54,7 +55,7 @@ enable-blueprint-storage-cloud-sync=false
                 raise RuntimeError(f"Factorio exited early ({client.returncode})")
             if log.exists() and log.stat().st_mtime >= config.stat().st_mtime:
                 tail = log.read_text(errors="replace")[-2000:]
-                if "Capture complete" in tail and (frames / "tracker127.png").exists():
+                if "Capture complete" in tail and (frames / "port239.png").exists():
                     print(tail)
                     time.sleep(2)
                     break
@@ -104,6 +105,7 @@ gifs = {
     "lamp-post-pole.gif": ("lamp", 36, 6, (768, 384)),
     "rainwater-collector.gif": ("collector", 60, 30, (1008, 384)),
     "sunflower-tracker.gif": ("tracker", 128, 12, (704, 352), None, 560),
+    "restoration-port.gif": ("port", 240, 15, (704, 352), None, 640),
     **{name: ("factory", 96, 30, (960, 540), crop) for name, crop in details.items()},
 }
 

@@ -7,11 +7,18 @@
 -- nothing is left it rests, uses no water, and looks round now and then for new bare ground (land
 -- just explored, or a floor just lifted). Only bare Nauvis ground is ever changed, by name, so
 -- water, floors, gardens, ore, cliffs and buildings stay as they are. The green stays for good.
+--
+-- The rest is for the eye. A drone comes up out of the hatch, or sets off from a charging arm when the
+-- hatch is in use. Over its spot it rises, lowers its sprinkler head and waters. Back at the port it
+-- refills at the tube, charges at an arm and goes down the hatch. In the pool lies the game's own
+-- water, under a picture of the empty basin that fades as the port fills.
 
 local built = require("scripts.built")
 
 local NAME = "solarpunk-restoration-port"
 local DRONE = "solarpunk-restoration-drone"
+local HOME = DRONE .. "-home"
+local POOL = NAME .. "-pool"
 
 local DESERT = {"sand-1", "sand-2", "sand-3", "red-desert-0", "red-desert-1", "red-desert-2", "red-desert-3"}
 local SOIL = {"dry-dirt", "dirt-1", "dirt-2", "dirt-3", "dirt-4", "dirt-5", "dirt-6", "dirt-7"}
@@ -25,13 +32,30 @@ local TUFTS = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "
 local TREES = {"tree-01", "tree-02", "tree-04", "tree-05"}
 
 local UPDATE_TICKS = 10
+local DRONE_TICKS = 5 -- drones are looked at more often: a clip must hand over to a flight in time
 local SPOT = 5 -- the area is a grid of spots this many tiles apart
 local SPOTS = 22 -- a side: 110 tiles, a radius of 55 as in the prototype
 local NEED = 3 -- how far from its middle a spot is checked for bare ground: just its own square
 local REACH = 3.6 -- how far a drone always reaches: past NEED, so no spot is flown to twice for nothing
 local RAGGED = 1.2 -- how much further a drone reaches in places, so the edges look natural
 local SPEED = 0.15 -- tiles per tick
-local HOVER_TICKS = 90
+local WATER_TICKS = 90
+local HEIGHT, RISE, HEAD = 1.5, 0.5, 0.24 -- flying height, how far it rises to water, how far its head comes down
+-- The clips' timings, from the sequences in prototypes/base/restoration-port.lua (2 ticks a frame).
+local LEAVE_TICKS, ENTER_TICKS, HATCH_TICKS = 44, 44, 60
+local RISE_TICKS, WATERING_TICKS = 24, 144
+local TUBE_TICKS, CHARGE_TICKS = 90, 150
+-- Where a drone's shadow lies, from the port's middle, when it is over the hatch, at the refill tube
+-- and between the arms; and the way it faces there, in sixteenths of a turn from north.
+local HATCH = {x = 0, y = 0.6875}
+local TUBE = {x = 0, y = -0.6875, direction = 8}
+local ARMS =
+{
+  {x = 1.1875, y = -0.4375, direction = 10}, {x = -1.1875, y = -0.4375, direction = 6},
+  {x = -1.25, y = 0.8125, direction = 2}, {x = 1.25, y = 0.8125, direction = 14},
+}
+local HOP_SPEED = 0.08 -- tiles per tick, from place to place at the port
+local DRY_TICKS = 300 -- a port this long without water shows an empty pool
 local LOOKS = 4 -- spots a port may look at per update while it is choosing the next one
 local REST_TICKS = 60 -- a resting port looks at one spot this often
 local LOST_TICKS = 3600 -- a drone not heard of for this long (its chunk was deleted) is forgotten
@@ -66,25 +90,126 @@ local function next_tile(name, x, y)
 end
 
 local function key(surface_index, position)
-  return surface_index .. ":" .. math.floor(position.x * 2 + 0.5) .. ":" .. math.floor(position.y * 2 + 0.5)
+  return surface_index .. ":" .. math.floor(position.x * 16 + 0.5) .. ":" .. math.floor(position.y * 16 + 0.5)
 end
 
--- storage.restoration = {ports = {[unit_number] = port}, flights = {[key] = flight}}
+-- The way from one place to another, in sixteenths of a turn clockwise from north.
+local function heading(from, to)
+  return math.floor(math.atan2(to.x - from.x, from.y - to.y) / (2 * math.pi) * 16 + 0.5) % 16
+end
+
+-- storage.restoration = {ports = {[unit_number] = port}, flights = {[key] = flight}, guests = {guest}}
+-- A flight is a drone on its way out or watering, a guest one on its way home or at a port.
 local function state()
   storage.restoration = storage.restoration or {ports = {}, flights = {}}
+  storage.restoration.guests = storage.restoration.guests or {}
   return storage.restoration
 end
 
+-- Lays the pool's water under a port, and remembers the ground that was there.
+local function lay_pool(entity)
+  local surface, center = entity.surface, entity.position
+  local ground, tiles = {}, {}
+  for x = -2, 1 do
+    for y = -2, 0 do -- the front row is lawn
+      local position = {x = math.floor(center.x) + x, y = math.floor(center.y) + y}
+      local tile = surface.get_tile(position)
+      if tile.valid and tile.name ~= POOL then
+        ground[#ground + 1] = {name = tile.name, position = position, hidden = tile.hidden_tile, below = tile.double_hidden_tile}
+        tiles[#tiles + 1] = {name = POOL, position = position}
+      end
+    end
+  end
+  surface.set_tiles(tiles, false, false, false)
+  surface.destroy_decoratives{area = {{center.x - 3, center.y - 3}, {center.x + 3, center.y + 4}}}
+  return ground
+end
+
+-- Bare ground comes back as grass where the port has been at work.
+local function lift_pool(port)
+  local surface = game.surfaces[port.surface]
+  if not surface then return end
+  local tiles = {}
+  for _, tile in pairs(port.ground) do
+    local p = tile.position
+    if surface.get_tile(p).name == POOL then
+      local function restored_tile(name)
+        while name and STAGE[name] and port.launched > port.first do name = next_tile(name, p.x, p.y) end
+        return name
+      end
+      tile.hidden = restored_tile(tile.hidden)
+      tiles[#tiles + 1] = {name = restored_tile(tile.name), position = p}
+    end
+  end
+  surface.set_tiles(tiles, true, false, false)
+  for _, tile in pairs(port.ground) do
+    if tile.hidden and surface.get_tile(tile.position).name == tile.name then
+      surface.set_hidden_tile(tile.position, tile.hidden)
+      if tile.below then surface.set_double_hidden_tile(tile.position, tile.below) end
+    end
+  end
+end
+
 local function add(entity)
-  state().ports[entity.unit_number] =
+  local ports = state().ports
+  if ports[entity.unit_number] then return end
+  script.register_on_object_destroyed(entity)
+  ports[entity.unit_number] =
   {
     entity = entity,
+    surface = entity.surface.index,
+    position = entity.position,
+    first = entity.products_finished,
     launched = entity.products_finished,
     stage = 1, -- 1: looking for desert; 2: for any bare ground
     at = 0, -- the last spot looked at
     found = false, -- whether this round has found any work
     target = nil, -- where the next drone goes
+    hatch = 0, tube = 0, -- the tick from which each is free again
+    arms = {}, -- [arm] = true while a drone has it
+    ground = lay_pool(entity),
+    dry = 1, wet = -DRY_TICKS, -- how empty the pool looks, 1 to 0; when the port last had water
   }
+end
+
+local function remove(event)
+  local all = storage.restoration
+  local port = all and all.ports[event.useful_id]
+  if not port or port.entity.valid then return end
+  all.ports[event.useful_id] = nil
+  lift_pool(port)
+end
+
+local function draw(name, surface, target, ticks, layer)
+  return rendering.draw_animation{
+    animation = name, surface = surface, target = target, time_to_live = ticks, animation_frame = 1,
+    render_layer = layer or "air-object",
+  }
+end
+
+-- A drone doing something in one place, until `clear`.
+local function show(drone, clip, position, ticks)
+  drone.clip = draw(DRONE .. "-" .. clip .. "-" .. drone.direction, drone.surface, position, ticks)
+end
+
+local function clear(drone)
+  if drone.clip then drone.clip.destroy() end
+  drone.clip = nil
+end
+
+local function at_port(port, place)
+  return {x = port.position.x + place.x, y = port.position.y + place.y}
+end
+
+-- One flight: a projectile that calls `arrive` or `come_home` where it lands.
+local function fly(name, surface, from, to, speed, force)
+  surface.create_entity{name = name, position = from, target = to, speed = speed, force = game.forces[force] or "neutral"}
+end
+
+local function open_hatch(port, tick)
+  port.hatch = tick + HATCH_TICKS
+  draw(NAME .. "-hatch", port.surface, port.entity, HATCH_TICKS, "object")
+  game.surfaces[port.surface].play_sound{path = NAME .. "-hatch", position = port.position}
 end
 
 local function set_resting(port, resting)
@@ -128,23 +253,61 @@ local function look(port, flights)
   if port.resting then set_resting(port, false) end
 end
 
-local function launch(port, flights)
-  local entity, target = port.entity, port.target
-  port.target = nil
-  port.launched = port.launched + 1
-  -- Another port may have been there since.
-  local surface = entity.surface
-  if is_taken(flights, surface.index, target) then return end
-  flights[key(surface.index, target)] =
-  {
-    surface = surface.index, position = target, home = entity.position, force = entity.force_index, tick = game.tick,
-  }
-  surface.create_entity{
-    name = DRONE, position = entity.position, source = entity, target = target, speed = SPEED, force = entity.force,
-  }
+-- A drone that has charged and waits between the arms, for when the hatch is in use.
+local function charged_guest(guests, port, tick)
+  for id, guest in pairs(guests) do
+    if guest.port == port.entity.unit_number and guest.step == "charge" and tick >= guest.ready then return id, guest end
+  end
 end
 
-local function update_port(port, flights, tick)
+local function launch(port, all, tick)
+  local entity, target = port.entity, port.target
+  local surface = entity.surface
+  -- Another port may have been there since.
+  if is_taken(all.flights, surface.index, target) then
+    port.target, port.launched = nil, port.launched + 1
+    return
+  end
+  local flight = {surface = surface.index, position = target, home = entity.unit_number, force = entity.force_index, tick = tick}
+  if port.hatch <= tick then
+    flight.from = at_port(port, HATCH)
+    flight.direction = heading(flight.from, target)
+    flight.leaves = tick + LEAVE_TICKS
+    open_hatch(port, tick)
+    show(flight, "leaving", port.position, LEAVE_TICKS + 14)
+  else
+    local id, guest = charged_guest(all.guests, port, tick)
+    if not guest then return end -- soon
+    flight.from, flight.leaves = guest.position, tick
+    clear(guest)
+    port.arms[guest.arm] = nil
+    all.guests[id] = nil
+  end
+  port.target, port.launched = nil, port.launched + 1
+  all.flights[key(surface.index, target)] = flight
+end
+
+-- The pool shows its water while the port has some, and its floor when it has stayed dry.
+local function update_pool(port, tick)
+  local entity = port.entity
+  if entity.get_fluid_count("water") >= 25 or entity.is_crafting() then port.wet = tick end
+  local goal = (tick - port.wet >= DRY_TICKS) and 1 or 0
+  if port.dry ~= goal then port.dry = goal == 1 and math.min(1, port.dry + 0.08) or math.max(0, port.dry - 0.08) end
+  local shown = port.dry > 0 and not entity.frozen
+  if port.floor and not port.floor.valid then port.floor = nil end
+  if shown and not port.floor then
+    port.floor = rendering.draw_sprite{sprite = NAME .. "-drained", surface = entity.surface, target = entity, render_layer = "object"}
+  elseif not shown and port.floor then
+    port.floor.destroy()
+    port.floor = nil
+  end
+  if port.floor and port.shade ~= port.dry then port.floor.color = {port.dry, port.dry, port.dry, port.dry} end
+  port.shade = port.floor and port.dry or nil
+end
+
+local function update_port(port, all, tick)
+  local flights = all.flights
+  update_pool(port, tick)
   if port.resting then
     if tick % REST_TICKS == 0 then look(port, flights) end
     return
@@ -153,14 +316,23 @@ local function update_port(port, flights, tick)
     if port.target or port.resting then break end
     look(port, flights)
   end
-  if port.target and port.entity.products_finished > port.launched then launch(port, flights) end
+  if port.target and port.entity.products_finished > port.launched then launch(port, all, tick) end
+end
+
+-- Whether a port stands there: nothing may grow through its pool.
+local function under_port(surface, position)
+  for _, port in pairs(storage.restoration.ports) do
+    local x, y = position.x + 0.5 - port.position.x, position.y + 0.5 - port.position.y
+    if port.surface == surface.index and math.abs(x) < 3 and y > -3 and y < 4 then return true end
+  end
+  return false
 end
 
 -- Plants a little of what grew: tufts of vanilla's grasses, and here and there a tree in the open.
 local function plant(surface, position, grass)
   local tufts = {}
   for _, tile in pairs(grass) do
-    if math.random() < TUFT_CHANCE then
+    if math.random() < TUFT_CHANCE and not under_port(surface, tile.position) then
       tufts[#tufts + 1] = {name = TUFTS[math.random(#TUFTS)], position = tile.position, amount = 1}
     end
   end
@@ -221,42 +393,159 @@ local function restore(flight, share)
   end
 end
 
-local function spray(flight)
+-- Drops thrown from the head in three slowly turning jets, ever further out as the ground changes.
+-- `ticks` is how long it has watered. Each starts a little along its way, so they don't come in bursts.
+local function spray(flight, ticks)
   local surface, center = game.surfaces[flight.surface], flight.position
-  for _ = 1, 10 do
-    local angle, speed = math.random() * 2 * math.pi, math.random() * 0.09
+  local share = math.min(1, (ticks + DRONE_TICKS) / WATER_TICKS)
+  for i = 1, 8 + math.floor(14 * share) do
+    local far, along = (0.2 + share * (REACH - 0.2)) * math.sqrt(math.random()), math.random() * DRONE_TICKS
+    local angle = i % 4 == 0 and math.random() * 2 * math.pi
+      or (i % 3) * 2.094 + (ticks - along) * 0.045 + (math.random() - 0.5) * 0.35
+    local x, y = math.cos(angle) * 0.16, math.sin(angle) * 0.11 -- the head's rim
+    local up, height = 0.004 + math.random() * 0.018, HEIGHT + RISE - HEAD
+    local time = (up + math.sqrt(up * up + 0.02 * height)) / 0.01 -- until it lands, falling at 0.01 (the prototype's)
+    local dx, dy = (math.cos(angle) * far - x) / time, (math.sin(angle) * far - y) / time
     surface.create_particle{
-      name = DRONE .. "-water", position = {center.x, center.y - 0.3}, height = 1.2,
-      movement = {math.cos(angle) * speed, math.sin(angle) * speed}, vertical_speed = 0.02, frame_speed = 1,
+      name = DRONE .. "-drop", position = {center.x + x + dx * along, center.y + y + dy * along},
+      height = height + up * along - 0.005 * along * along, movement = {dx, dy},
+      vertical_speed = up - 0.01 * along, frame_speed = 0,
     }
   end
 end
 
--- A drone has reached its spot: it hovers there and waters.
+-- A drone has reached its spot: it rises there and waters.
 local function arrive(event)
-  if event.effect_id ~= DRONE or not event.target_position then return end
   local flight = state().flights[key(event.surface_index, event.target_position)]
-  if not flight then return end
+  if not flight or flight.arrived then return end
   flight.arrived, flight.done = event.tick, {}
-  rendering.draw_animation{
-    animation = DRONE .. "-hovering", surface = flight.surface, render_layer = "air-object",
-    target = flight.position, time_to_live = HOVER_TICKS + UPDATE_TICKS,
-  }
+  show(flight, "watering", flight.position, WATERING_TICKS + 8)
 end
 
-local function update_flight(flight, tick)
+-- Sends a drone at a port, or on its way to one, to a place there. `step` is what it does next.
+local function send(guest, port, place, step, speed, tick)
+  local target = at_port(port, place)
+  clear(guest)
+  guest.step, guest.to, guest.sent = step, target, tick
+  guest.direction = heading(guest.position, target)
+  guest.due = tick + math.sqrt((target.x - guest.position.x) ^ 2 + (target.y - guest.position.y) ^ 2) / speed
+  fly(HOME, game.surfaces[guest.surface], guest.position, target, speed, guest.force)
+end
+
+local function update_flight(flight, all, tick)
   local surface = game.surfaces[flight.surface]
   if not surface then return false end
+  if flight.leaves then
+    if tick < flight.leaves then return true end
+    clear(flight)
+    flight.leaves, flight.direction = nil, heading(flight.from, flight.position)
+    fly(DRONE, surface, flight.from, flight.position, SPEED, flight.force)
+    return true
+  end
   if not flight.arrived then return tick - flight.tick < LOST_TICKS end
-  local share = math.min(1, (tick - flight.arrived) / HOVER_TICKS)
-  spray(flight)
-  restore(flight, share)
-  if share < 1 then return true end
-  surface.create_entity{
-    name = DRONE .. "-home", position = flight.position, target = flight.home, speed = SPEED,
-    force = game.forces[flight.force] or "neutral",
-  }
+  local ticks = tick - flight.arrived - RISE_TICKS
+  if ticks > -16 and not flight.heard then
+    flight.heard = true
+    surface.play_sound{path = DRONE .. "-spray", position = flight.position}
+  end
+  if ticks >= 0 and not flight.damp then
+    flight.damp = true
+    draw(DRONE .. "-damp", surface, flight.position, 239, "ground-patch")
+    draw(DRONE .. "-mist", surface, flight.position, 99, "smoke")
+  end
+  if ticks >= 0 and ticks < WATER_TICKS then spray(flight, ticks) end
+  if ticks >= 0 and not flight.restored and (tick % UPDATE_TICKS == 0 or ticks >= WATER_TICKS) then
+    local share = math.min(1, ticks / WATER_TICKS)
+    restore(flight, share)
+    flight.restored = share == 1
+  end
+  if ticks + RISE_TICKS < WATERING_TICKS then return true end
+  local port = all.ports[flight.home]
+  local guest = {port = flight.home, surface = flight.surface, position = flight.position, force = flight.force, clip = flight.clip}
+  if port then
+    send(guest, port, TUBE, "tube", SPEED, tick)
+    all.guests[#all.guests + 1] = guest
+  else
+    clear(flight)
+  end
   return false
+end
+
+-- What a drone at the port does next: refill, charge, go down the hatch. It waits where it is for
+-- whatever is in use. Returns whether it is still there.
+local function next_step(guest, port, tick)
+  local surface = game.surfaces[guest.surface]
+  if guest.step == "tube" then
+    guest.step = "refill"
+    if port.tube <= tick and port.dry == 0 then
+      port.tube, guest.ready = tick + TUBE_TICKS, tick + TUBE_TICKS
+      guest.direction = TUBE.direction
+      draw(NAME .. "-tube", surface, port.entity, TUBE_TICKS, "object")
+    else
+      guest.ready = tick
+    end
+  elseif guest.step == "arm" then
+    guest.step, guest.ready = "charge", tick + CHARGE_TICKS
+    guest.direction = ARMS[guest.arm].direction
+    draw(DRONE .. "-charging", surface, guest.position, CHARGE_TICKS)
+    surface.play_sound{path = DRONE .. "-charge", position = guest.position}
+  elseif guest.step == "hatch" then
+    guest.step, guest.ready = "enter", tick + ENTER_TICKS
+    open_hatch(port, tick)
+    clear(guest)
+    show(guest, "entering", port.position, ENTER_TICKS)
+    return true
+  end
+  if tick >= guest.ready then
+    if guest.step == "enter" then return false end
+    if guest.step == "refill" then
+      for arm = 1, #ARMS do
+        if not port.arms[arm] then
+          port.arms[arm], guest.arm = true, arm
+          send(guest, port, ARMS[arm], "arm", HOP_SPEED, tick)
+          return true
+        end
+      end
+    end
+    if port.hatch <= tick then
+      if guest.arm then port.arms[guest.arm] = nil end
+      port.hatch = tick + 2 * HATCH_TICKS -- kept for it until it gets there
+      send(guest, port, HATCH, "hatch", HOP_SPEED, tick)
+      return true
+    end
+  end
+  if not (guest.clip and guest.clip.valid) then show(guest, "hovering", guest.position) end
+  return true
+end
+
+local function update_guest(guest, all, tick)
+  local port = all.ports[guest.port]
+  if not game.surfaces[guest.surface] then return false end
+  if guest.to then return tick - guest.sent < LOST_TICKS end -- in the air
+  if not port or not port.entity.valid then
+    clear(guest)
+    return false
+  end
+  return next_step(guest, port, tick)
+end
+
+-- A drone has come home, or to the next place at its port. The one due first, if several head there.
+local function come_home(event)
+  local all, found = state(), nil
+  local place = key(event.surface_index, event.target_position)
+  for id, guest in pairs(all.guests) do
+    if guest.to and guest.surface == event.surface_index and key(guest.surface, guest.to) == place
+      and (not found or guest.due < all.guests[found].due) then found = id end
+  end
+  local guest = found and all.guests[found]
+  if not guest then return end
+  guest.position, guest.to = guest.to, nil
+  if not update_guest(guest, all, event.tick) then all.guests[found] = nil end
+end
+
+local function on_effect(event)
+  if not event.target_position then return end
+  if event.effect_id == DRONE then arrive(event) elseif event.effect_id == HOME then come_home(event) end
 end
 
 local function find_ports()
@@ -271,21 +560,30 @@ end
 local events = built.events(function(entity)
   if entity.name == NAME then add(entity) end
 end)
-events[defines.events.on_script_trigger_effect] = arrive
+events[defines.events.on_script_trigger_effect] = on_effect
+events[defines.events.on_object_destroyed] = remove
 
 return {
   on_init = find_ports,
   on_configuration_changed = find_ports,
   events = events,
-  on_nth_tick = {
-    [UPDATE_TICKS] = function(event)
+  on_nth_tick =
+  {
+    [DRONE_TICKS] = function(event)
       local all = storage.restoration
       if not all then return end
       for id, flight in pairs(all.flights) do
-        if not update_flight(flight, event.tick) then all.flights[id] = nil end
+        if not update_flight(flight, all, event.tick) then all.flights[id] = nil end
       end
-      for unit, port in pairs(all.ports) do
-        if port.entity.valid then update_port(port, all.flights, event.tick) else all.ports[unit] = nil end
+      for id, guest in pairs(all.guests) do
+        if not update_guest(guest, all, event.tick) then all.guests[id] = nil end
+      end
+    end,
+    [UPDATE_TICKS] = function(event)
+      local all = storage.restoration
+      if not all then return end
+      for _, port in pairs(all.ports) do
+        if port.entity.valid then update_port(port, all, event.tick) end
       end
     end,
   },
