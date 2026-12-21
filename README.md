@@ -141,6 +141,8 @@ The whole body takes on your player colour or the colour you give the train.
 Three levels of research make every solar locomotive you own quicker, including trains already on the
 move. The battery stays the same size, but a quicker train takes less from it for the same trip.
 
+![Three research cards. Electric traction 1: 1.25× acceleration and 272 km/h, for 200 red, green and blue science packs. Electric traction 2: 1.5× and 285 km/h, for 300 with purple. Electric traction 3: 2× and 298 km/h, for 500 with yellow.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/technology-electric-traction.png)
+
 | Electric traction | None | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|---|
 | Acceleration | 1× | 1.25× | 1.5× | **2×** |
@@ -342,12 +344,8 @@ sand, water it and plant it. Sand turns to soil, and soil to grass with a few tr
 | Pollution | None |
 | Footprint | 4×4, with a pipe on the west and the east |
 
-- **It stays green.** When the land is restored the port rests and uses no water. Move it on to the
-  next desert, and the grass and trees stay.
-- **Or make it need its port.** Turn on the map setting *Restored land needs its port*, off by default,
-  and the desert slowly returns to land no port stands over. Nothing changes for the first hour. Then
-  it creeps in from the outside, grass to soil to sand, and takes about 10 hours for a full area. Put a
-  port back to stop it. Trees, floors and gardens stay, and so does land restored before version 0.0.17.
+- **It stays green**, unless you choose otherwise: see the option below. When the land is restored the
+  port rests and uses no water. Move it on to the next desert, and the grass and trees stay.
 - **It keeps to bare desert and soil.** Water, floors, gardens, ore, cliffs and buildings stay as they
   are. Under a floor the ground is restored too, so you find grass when you lift it.
 - **Its drones come with it.** They never join your robot network.
@@ -355,6 +353,21 @@ sand, water it and plant it. Sand turns to soil, and soil to grass with a few tr
 ![10 flying robot frames + 20 steel plates + 10 pipes + 20 garden grass → 1 restoration port (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-restoration-port.png)
 
 **Unlock** · Land restoration, after Robotics. In Space Age, the port works on Nauvis.
+
+#### Option: let the desert come back
+
+Restored land stays green for good by default. If you want a world that pushes back, turn on **Restored
+land needs its port** in Settings → Mod settings → Map. The desert then slowly returns to land no
+restoration port stands over.
+
+| With the option on | What happens |
+|---|---|
+| A port stands over the land | It stays green, even if the port has no power or water |
+| First hour after the last port is gone | Nothing changes |
+| After that | Desert creeps in from the outside, grass to soil to sand: about 10 hours for a full area |
+| You put a port back | The desert stops, and the port's drones replant what was lost |
+
+Trees, floors and gardens stay. So does land restored before version 0.0.17.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-seed-bomb.png) Seed bomb
 
