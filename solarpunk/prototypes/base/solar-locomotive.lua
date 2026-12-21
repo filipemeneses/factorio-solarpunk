@@ -243,7 +243,7 @@ for i, level in ipairs(TRACTION) do
     {
       type = "technology",
       name = traction .. i,
-      icons = util.technology_icon_constant_movement_speed("__solarpunk__/graphics/technology/solar-locomotive.png"),
+      icons = util.technology_icon_constant_movement_speed("__solarpunk__/graphics/technology/electric-traction.png"),
       effects =
       {
         effect("traction-acceleration", "speed", level.acceleration - before.acceleration),
