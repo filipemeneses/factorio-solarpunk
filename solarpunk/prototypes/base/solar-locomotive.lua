@@ -131,8 +131,8 @@ local function charge_item(suffix, multiplier)
   }
 end
 
--- Placeholder recipe (DESIGN.md): the locomotive's, with electric engines for engines, plastic for
--- most of the steel, and the batteries and panels on the model.
+-- The locomotive's recipe, with electric engines for engines, advanced circuits for electronic ones,
+-- and the batteries and panels on the model for the steel.
 local recipe =
 {
   type = "recipe",
@@ -143,16 +143,14 @@ local recipe =
   {
     {type = "item", name = "electric-engine-unit", amount = 20},
     {type = "item", name = "battery", amount = 20},
-    {type = "item", name = "electronic-circuit", amount = 10},
-    {type = "item", name = "steel-plate", amount = 15},
-    {type = "item", name = "plastic-bar", amount = 30},
+    {type = "item", name = "advanced-circuit", amount = 10},
     {type = "item", name = "solar-panel", amount = 2},
   },
   results = {{type = "item", name = name, amount = 1}},
 }
 
 local prerequisites = {}
-for _, tech in pairs({"railway", "solar-energy", "electric-engine", "battery", "plastics"}) do
+for _, tech in pairs({"railway", "solar-energy", "electric-engine", "battery", "advanced-circuit"}) do
   if data.raw["technology"][tech] then table.insert(prerequisites, tech) end
 end
 local technology =
