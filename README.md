@@ -29,7 +29,7 @@ tiles to the west shades it in the evening. Packed tight, trackers make no more 
 **Unlock** · Solar energy. In Space Age, trackers work on every planet but not on space platforms. They
 don't freeze on Aquilo, like solar panels.
 
-**Inspired by** · [SmartFlower](https://smartflower.com/), a solar panel whose petals open by day and [close at night](https://www.thisoldhouse.com/solar-alternative-energy/future-house-robotic-flower-solar-panels).
+**Inspired by** · [SmartFlower](https://smartflower.com/), whose solar petals [close at night](https://www.thisoldhouse.com/solar-alternative-energy/future-house-robotic-flower-solar-panels).
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine-2.png) Wind turbines
 
@@ -51,10 +51,10 @@ Both turbines generate power day and night. They drift between 10% and 100% outp
 
 **Inspired by**
 
-- **Wind turbine** · Denmark's [Gedser turbine](https://en.wikipedia.org/wiki/Gedser_wind_turbine) of 1957, with its three stayed blades. The small wheel at
-  the back is a [fantail](https://en.wikipedia.org/wiki/Windmill_fantail), which turned old windmills into the wind.
-- **Wind turbine 2** · The Danish turbines that came next: [Nibe B](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind), which was built by
-  volunteers. The bumps on its blades come from humpback whale flippers, [as WhalePower tested](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/).
+- **Wind turbine** · Denmark's [Gedser turbine](https://en.wikipedia.org/wiki/Gedser_wind_turbine) of 1957, with three stayed blades. The small
+  wheel at the back is a [fantail](https://en.wikipedia.org/wiki/Windmill_fantail), which turned old windmills into the wind.
+- **Wind turbine 2** · Denmark's later [Nibe B](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind) turbines. Its bumpy
+  blades copy humpback whale flippers, [as WhalePower tested](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/).
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-pole.png) Wind pole
 
@@ -184,7 +184,7 @@ The hood and all four fenders take on your player colour. The blue solar cells a
 
 **Unlock** · Solar rover, after Solar energy, Battery and Electric engine
 
-**In real life** · [Solar vehicles](https://en.wikipedia.org/wiki/Solar_vehicle), which charge their batteries from solar cells on the body.
+**In real life** · [Solar vehicles](https://en.wikipedia.org/wiki/Solar_vehicle) with solar cells on the body.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-solar-locomotive.png) Solar locomotive
 
