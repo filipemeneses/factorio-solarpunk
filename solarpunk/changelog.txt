@@ -17,6 +17,7 @@ Date: 2026-12-22
     - With Space Age, all four freeze over on Aquilo and thaw near heat.
     - Restoration port: takes fertilizer, by hand or inserter. With it, sand turns straight into grass, in half the time and with half the water. One bag lasts five flights. It is optional: without it the port works as before.
     - Songbirds also perch on timber benches, fences, closed gates and canopies. They fly off when you come close on foot, from wind poles too.
+    - You can sit on timber benches, two side by side. Press the vehicle key beside one to sit down, and again, or walk, to get up. Sit still, and songbirds may land beside you.
     - Soil sprayer: a gun like the flamethrower that sprays water and harms nothing. Where the water lands on Nauvis, desert turns to damp soil, and grass comes up 10 to 30 seconds later, for good. It also puts out fires: on the ground, on trees, and on anyone alight. It uses soil tonic, mixed from water and landfill: a canister lasts 5 seconds and greens up to 150 tiles. Both unlock with Landfill.
   Changes:
     - Planter boxes are there from the start, and rainwater collectors come with Steam power. Land restoration now needs Gardening.

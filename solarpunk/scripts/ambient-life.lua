@@ -10,7 +10,8 @@
 -- A flock of birds belongs to its perch (scripts/perches.lua). It flies off when someone on foot comes close,
 -- when a train or a car (the rover too) passes, at dusk, or with its perch. Birds return to the same pole when all
 -- is quiet, while on furniture each flock picks a place of its own: random spots are tried, as for the
--- insects, so a long fence gets no more birds than a short one. Only birds on the wing are moved by script.
+-- insects, so a long fence gets no more birds than a short one. A bench someone sits
+-- on always gets some. Only birds on the wing are moved by script.
 --
 -- It lives where Nauvis's own trees would: surfaces with Nauvis's air pressure. Other planets and space
 -- platforms stay as they are.
@@ -356,6 +357,21 @@ local function look_for_furniture(life, seen_by, tick)
   end
 end
 
+-- A bench someone sits on (scripts/timber-bench.lua) gets birds once they have sat for a while, whatever birds are near.
+local function look_for_sitters(life, seen_by, tick)
+  for id, seat in pairs(storage.bench_seats or {}) do
+    local bench = seat.bench
+    if not life.flocks[id] and bench.valid then
+      for _, view in pairs(seen_by) do
+        if view.darkness <= DAY and in_view(view, {position = bench.position, surface = bench.surface}, 0) then
+          add_flock(life, "bench", bench, tick).due = tick + random(2400, 4200)
+          break
+        end
+      end
+    end
+  end
+end
+
 local function look_for_birds(event)
   local life, tick = storage.ambient_life, event.tick
   if not life then return end
@@ -365,6 +381,8 @@ local function look_for_birds(event)
   local seen_by = views()
   look_for_poles(life, seen_by, tick)
   look_for_furniture(life, seen_by, tick)
+  look_for_sitters(life, seen_by, tick)
+  local taken = storage.bench_seats or {}
   for id, flock in pairs(life.flocks) do
     local day, on_screen
     for _, view in pairs(seen_by) do
@@ -377,7 +395,7 @@ local function look_for_birds(event)
     if tick - flock.seen > 1800 and tick >= flock.due then -- long out of sight
       for _, bird in pairs(flock.birds or {}) do bird.destroy() end
       life.flocks[id] = nil
-    elseif flock.kind ~= "pole" and not flock.birds and not flock.new and tick >= flock.due then
+    elseif flock.kind ~= "pole" and not flock.birds and not flock.new and tick >= flock.due and not taken[id] then
       life.flocks[id] = nil -- the next birds may choose another place
     elseif day and not flock.quiet and flock.perch.valid then
       if flock.birds then

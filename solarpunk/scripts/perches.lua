@@ -50,6 +50,26 @@ local BENCH =
   [defines.direction.west] = {{x = 0.43, y = -1.1}, {x = -0.2, y = -1.3}, {x = -0.2, y = 0.05}},
 }
 
+-- Which of those are left when half 1, half 2 or both are taken (scripts/timber-bench.lua).
+local BESIDE =
+{
+  [defines.direction.north] = {{1}, {2}},
+  [defines.direction.east] = {{2}, {3}},
+  [defines.direction.south] = {{2, 3}, {1}},
+  [defines.direction.west] = {{3}, {2}},
+}
+
+local function bench_spots(bench)
+  local way = bench.direction
+  local seat = storage.bench_seats and storage.bench_seats[bench.unit_number]
+  local one, two = seat and seat.sitters[1], seat and seat.sitters[2]
+  if one and two then return end
+  if not (one or two) then return BENCH[way], way end
+  local half, spots = one and 1 or 2, {}
+  for i, spot in ipairs(BESIDE[way][half]) do spots[i] = BENCH[way][spot] end
+  return spots, way .. "-" .. half
+end
+
 -- On the roof's north and south beams, clear of the climbing plants in all four growths.
 local ROOF = {{x = -2.3, y = -5.45}, {x = 1.9, y = -5.45}, {x = 1.3, y = 0.38}, {x = 2.3, y = 0.38}}
 
@@ -96,7 +116,7 @@ local kinds =
   bench =
   {
     names = "solarpunk-timber-bench", height = 0.8, layer = "object", most = 2, reach = 8,
-    spots = function(bench) return BENCH[bench.direction], bench.direction end,
+    spots = bench_spots,
   },
   canopy =
   {
