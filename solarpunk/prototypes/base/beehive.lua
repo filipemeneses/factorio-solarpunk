@@ -1,6 +1,6 @@
 -- Beehive: an empty hive that a wild swarm moves into, once there are flowers in clean air near it. Its
 -- bees make honey and a little beeswax, and gardens round it bloom faster. scripts/beehive.lua does it all.
--- Art: factorio-art examples/beehive. All costs are placeholders.
+-- Art: factorio-art examples/beehive.
 
 local unlock = require("prototypes.unlock")
 local hive = "solarpunk-beehive"

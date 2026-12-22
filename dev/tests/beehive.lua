@@ -265,7 +265,7 @@ return function(say, expect, lab_surface)
     function()
       start()
       local recipe = prototypes.recipe["solarpunk-beeswax-lantern"]
-      expect(recipe.enabled and recipe.products[1].amount == 4, "four lanterns from the start", recipe.enabled)
+      expect(recipe.enabled and recipe.products[1].amount == 8, "eight lanterns from the start", recipe.enabled)
       local conditions = prototypes.entity["solarpunk-beeswax-lantern"].surface_conditions
       if script.active_mods["space-age"] then
         expect(conditions and conditions[1].min == 10, "not without air", serpent.line(conditions))
