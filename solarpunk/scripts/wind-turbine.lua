@@ -1,6 +1,7 @@
 -- Wind turbines. Every second each turbine's output is set from the shared wind (scripts/wind.lua),
 -- between a tenth of its rating in a calm and its full rating in a strong wind. A sixth of them take
--- their turn every UPDATE_TICKS, so a big wind farm never updates in one tick.
+-- their turn every UPDATE_TICKS, so a big wind farm never updates in one tick. A better turbine makes
+-- more, by quality's usual multiplier, as a solar panel does: the engine doesn't do it for this type.
 
 local built = require("scripts.built")
 local queue = require("scripts.queue")
@@ -16,9 +17,9 @@ local UPDATE_TICKS = 10
 local ROUND = 6 -- updates for every turbine to have its turn: a second
 
 -- storage.wind_turbines: a queue of {turbine, peak}, by unit number. The peak is the prototype's
--- full rating in joules per tick, kept because looking it up costs more than setting the output.
+-- full rating at the turbine's quality, in joules per tick, kept because looking it up costs more than setting the output.
 local function add(turbine)
-  local peak = prototypes.entity[turbine.name].get_max_energy_production()
+  local peak = prototypes.entity[turbine.name].get_max_energy_production() * turbine.quality.default_multiplier
   queue.add(storage.wind_turbines, turbine.unit_number, {turbine = turbine, peak = peak})
   turbine.power_production = peak * wind(game.tick)
 end

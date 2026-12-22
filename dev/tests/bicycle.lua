@@ -141,5 +141,59 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {["bicycle"] = steps}
+  -- With Space Age: each quality is quicker, and a legendary bicycle keeps up with a car on solid fuel.
+  local Q = {}
+  local function lane(name, y, tile, quality)
+    local tiles = {}
+    for x = -100, 700 do for dy = -2, 2 do tiles[#tiles + 1] = {name = tile, position = {x, y + dy}} end end
+    Q.surface.set_tiles(tiles)
+    local vehicle = Q.surface.create_entity{name = name, position = {-90, y}, direction = EAST, force = "player", quality = quality, raise_built = true}
+    vehicle.orientation = 0.25
+    if name == "car" then vehicle.get_fuel_inventory().insert{name = "solid-fuel", count = 50} end
+    vehicle.set_driver(Q.surface.create_entity{name = "character", position = {-94, y}, force = "player"})
+    return vehicle
+  end
+  local quality_steps =
+  {
+    function()
+      Q.surface = lab_surface("bicycle-quality")
+      for x = -4, 23 do Q.surface.request_to_generate_chunks({x * 32, 0}, 3) end
+      Q.surface.force_generate_chunk_requests()
+      Q.lanes = {}
+      for i, quality in ipairs{"normal", "uncommon", "rare", "epic", "legendary"} do
+        Q.lanes[quality] = lane(RIDDEN, i * 8 - 60, "concrete", quality)
+      end
+      Q.lanes.car = lane("car", -10, "concrete")
+      Q.lanes.grass = lane(RIDDEN, 0, "grass-1", "legendary")
+      Q.lanes.gravel = lane(RIDDEN, 10, "solarpunk-gravel-path", "legendary")
+      return 10
+    end,
+    function()
+      for _, vehicle in pairs(Q.lanes) do
+        vehicle.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.straight}
+      end
+      return 700
+    end,
+    function()
+      local kmh = {}
+      for name, vehicle in pairs(Q.lanes) do
+        kmh[name] = vehicle.speed * 216
+        say(name, string.format("%.0f km/h", kmh[name]))
+      end
+      expect(math.abs(kmh.normal - 79) < 2, "a normal one is as it was", kmh.normal)
+      expect(kmh.normal < kmh.uncommon and kmh.uncommon < kmh.rare and kmh.rare < kmh.epic and kmh.epic < kmh.legendary, "each is quicker")
+      expect(math.abs(kmh.legendary / kmh.car - 1) < 0.03, "legendary keeps up with a car", kmh.legendary, kmh.car)
+      local bicycle = Q.lanes.legendary
+      Q.at = bicycle.position
+      bicycle.get_driver().die()
+      return 120
+    end,
+    function()
+      local fallen = Q.surface.find_entities_filtered{name = FALLEN}[1]
+      expect(fallen and fallen.speed == 0 and fallen.quality.name == "legendary", "it falls, stops and stays legendary", fallen and fallen.speed)
+      say("skid", fallen and fallen.position.x - Q.at.x)
+      return 1
+    end,
+  }
+  return {["bicycle"] = steps, ["bicycle-quality"] = quality_steps}
 end
