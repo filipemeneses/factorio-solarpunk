@@ -52,9 +52,9 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Gravel path. A cheap path for walking, cycling and driving. Walking speed: +20%; by bicycle: 62 km/h; unlock: from the start. Recipe: 1 stone → 2 gravel path (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-gravel-path.gif)
 
-![Flagstone lawn. Slabs laid in garden grass, which still cleans the air. Walking speed: +20%; pollution: absorbs as grass does; unlock: from the start. Recipe: 10 garden grass + 5 stone → 10 flagstone lawn (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-flagstone-lawn.gif)
+![Flagstone lawn. Slabs laid in garden grass, which still cleans the air. Walking speed: +20%; pollution: absorbs as grass does; unlock: Gardening. Recipe: 10 garden grass + 5 stone → 10 flagstone lawn (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-flagstone-lawn.gif)
 
-![Stone brick path. Stone bricks in herringbone, for paths and courtyards. Walking speed: +30%; unlock: from the start. Recipe: 10 stone brick + 1 garden grass → 10 stone brick path (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-stone-brick-path.gif)
+![Stone brick path. Stone bricks in herringbone, for paths and courtyards. Walking speed: +30%; unlock: Gardening. Recipe: 10 stone brick + 1 garden grass → 10 stone brick path (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-stone-brick-path.gif)
 
 ![Grass pavers. Concrete blocks with the lawn growing through, for roads and parking. Walking speed: +40%; pollution: absorbs half as much as grass; unlock: Concrete. Recipe: 10 concrete + 10 garden grass → 10 grass pavers (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-grass-pavers.gif)
 

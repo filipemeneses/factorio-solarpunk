@@ -28,8 +28,13 @@ return function(say, expect)
       fill("grass-1", -64, -64, 0, 64)
       fill("water", 0, -64, 64, 64)
       local force = game.forces.player
-      expect(force.recipes["solarpunk-flagstone-lawn"].enabled, "flagstones can be crafted from the start")
-      expect(force.recipes["solarpunk-stone-brick-path"].enabled, "bricks can be crafted from the start")
+      for _, art in pairs{"flagstone-lawn", "stone-brick-path"} do
+        expect(not force.recipes["solarpunk-" .. art].enabled, art, "needs Gardening")
+      end
+      force.technologies["solarpunk-gardening"].researched = true
+      for _, art in pairs{"flagstone-lawn", "stone-brick-path"} do
+        expect(force.recipes["solarpunk-" .. art].enabled, art, "comes with Gardening")
+      end
       expect(not force.recipes["solarpunk-grass-pavers"].enabled, "pavers need Concrete")
       force.technologies["concrete"].researched = true
       expect(force.recipes["solarpunk-grass-pavers"].enabled, "Concrete unlocks the pavers")

@@ -222,7 +222,7 @@ local function paved(def)
 end
 
 -- Flagstone lawn: slabs of limestone and slate laid over garden grass. Their border is a row of whole
--- slabs of uneven size and depth; the floor runs on a little under it.
+-- slabs of uneven size and depth; the floor runs on a little under it. Unlocked with garden grass, by Gardening.
 paved({
   name = "solarpunk-flagstone-lawn",
   art = "flagstone-lawn",
@@ -232,10 +232,12 @@ paved({
   walking_speed = 1.2,
   vehicle_friction = 1.4,
   absorbs = grass,
-  recipe = {energy = 0.5, count = 10, ingredients = {item("solarpunk-garden-grass", 10), item("stone", 5)}},
+  recipe = {energy = 0.5, count = 10, enabled = false,
+            ingredients = {item("solarpunk-garden-grass", 10), item("stone", 5)}},
 })
 
 -- Stone brick path: vanilla's stone bricks re-laid in herringbone and edged with bricks on end, a few missing.
+-- Unlocked by Gardening too.
 paved({
   name = "solarpunk-stone-brick-path",
   art = "stone-brick-path",
@@ -245,7 +247,8 @@ paved({
   order = "c[stone-brick-path]",
   walking_speed = 1.3,
   vehicle_friction = 1.1,
-  recipe = {energy = 0.5, count = 10, ingredients = {item("stone-brick", 10), item("solarpunk-garden-grass", 1)}},
+  recipe = {energy = 0.5, count = 10, enabled = false,
+            ingredients = {item("stone-brick", 10), item("solarpunk-garden-grass", 1)}},
 })
 
 -- Grass pavers: concrete turf blocks in running bond, the lawn growing through them. Unlocked with concrete.
