@@ -11,6 +11,7 @@ local pages =
   {name = "solarpunk-gardens-in-bloom", tag = "[item=solarpunk-flower-carpet]"},
   {name = "solarpunk-living-land", tag = "[item=solarpunk-garden-grass]", scene = "living-land"},
   {name = "solarpunk-greening-the-desert", tag = "[item=solarpunk-soil-sprayer]"},
+  {name = "solarpunk-trees-in-blueprints", tag = "[item=solarpunk-sapling]", scene = "trees-in-blueprints"},
   {name = "solarpunk-charging-trains", tag = "[item=solarpunk-charging-post]", scene = "charging-trains"},
 }
 
