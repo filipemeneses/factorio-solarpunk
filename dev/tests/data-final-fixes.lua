@@ -34,3 +34,8 @@ if mods["elevated-rails"] then
     end
   end
 end
+
+-- The timber canopy: the game lights a section only where the lamps have an entry for its picture.
+local canopy = data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"]
+assert(#canopy.stateless_visualisation_variations == #canopy.pictures and #canopy.lower_pictures == #canopy.pictures,
+  "every growth of the timber canopy needs its own post, shadow and lamps")

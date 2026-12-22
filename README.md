@@ -382,6 +382,28 @@ where trees start to lose their leaves. Footprint: 2×2.
 
 **Unlock** · Automation 2. In Space Age, planter boxes cannot be built on space platforms or Aquilo.
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-canopy.png) Timber canopy
+
+A see-through lattice roof for train stops, charging posts and paths: honey and silver-grey timber,
+skylights and climbing plants. Each section stands on one post, and only the post takes up
+ground. Tracks, trains, buildings and players all fit under the roof, and you can still click
+everything beneath it.
+
+![A day passes over a timber canopy at a train stop: a solar locomotive pulls a wagon through under the roof, and its lamps light the ground at night](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-canopy.gif)
+
+| Timber canopy | |
+|---|---|
+| Roof | 6×6. Set posts 6 tiles apart and the roofs meet edge to edge |
+| Post | 1×1, with 5 free tiles between posts |
+| Light | A soft, warm glow at night |
+| Power draw | **0 kW** |
+
+The plants grow four ways, so a long roof doesn't repeat itself.
+
+![12 wood + 4 steel plates + 2 stone bricks + 2 lamps → 1 timber canopy (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-canopy.png)
+
+**Unlock** · Railway. In Space Age, timber canopies cannot be built on space platforms or Aquilo.
+
 ### Ambient life
 
 A garden draws visitors, and so do your wind poles. They are only there to look at: they cost no
@@ -507,7 +529,7 @@ With Space Age enabled, the bomb plants seedlings on suitable soil. They take 10
 What comes next, and the reasons behind it, is in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
-*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, timber canopy, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
 
@@ -689,6 +711,13 @@ Test the scripts that work in batches: wind machines, rainwater gauges and floor
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test batches
 ```
 
+Test the timber canopy: what fits under its roof, a train and a character passing through, its remnants, and
+with `-Setup space-age` where it can be built:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test timber-canopy
+```
+
 Dump `data.raw` to check prototypes:
 
 ```powershell
@@ -702,7 +731,7 @@ ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
 the working factory, a six-second day on the lamp-post path, a rainwater collector filling
 a storage tank, a short day over two sunflower trackers and a restoration port in a desert, then closes
-its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post. Add GIF names to rebuild only those, for example
+its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post, and a third, `capture_canopy.lua`, a day over a timber canopy. Add GIF names to rebuild only those, for example
 `python art\preview\capture.py rainwater-collector.gif`.
 `factory.gif` gets transparent margins to centre it on the mod portal, which ignores HTML.
 It also crops four 15 fps close-ups from the factory frames, which this page doesn't show.
