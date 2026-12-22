@@ -19,4 +19,10 @@ data:extend({
     setting_type = "runtime-global",
     default_value = true,
   },
+  {
+    type = "bool-setting",
+    name = "solarpunk-land-wears-out",
+    setting_type = "runtime-global",
+    default_value = true,
+  },
 })
