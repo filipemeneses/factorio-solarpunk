@@ -57,9 +57,11 @@ Rules:
   not moss, but "moulded plastic" is plastic shaped in a mould.
   In "Wind turbine 2" the 2 is a tier. "Charge" (solarpunk-charge-value) is the energy stored in
   a battery fuel item. A "solar kiln" and "solar furnace" are two different smelting buildings.
-  A "biogas digester" is the tank of a biogas plant where wood and fish ferment. Its "drum" is the steel
+  A "biogas digester" is the tank of a biogas plant where wood, fish and honey ferment. Its "drum" is the steel
   gas holder that floats and rises as gas collects. "Bag" is one item of fertilizer, thrown by hand.
   "Electric traction" is the railway term for driving a train by electric motors.
+  A "beehive" is a beekeeper's wooden hive, not a wild nest. A "swarm" is a colony of bees looking for a home.
+  "Foraging" is bees gathering nectar. "Beeswax" is one item, a block of wax. "Lure" is to attract, not to trap.
 - "Solarpunk" and "Vanilla+" stay as they are. "Space Age" is the expansion, by its official name.
 
 Official terms in the game (English = {language}):
