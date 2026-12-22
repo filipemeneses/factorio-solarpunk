@@ -39,6 +39,9 @@ local function turbine(spec)
     buffer_capacity = spec.power:gsub("W$", "J"),
     input_flow_limit = "0W",
     output_flow_limit = spec.power,
+    -- The network takes all a turbine makes, so its buffer is empty in normal use and the engine would
+    -- flash "low power" over it. The "not connected" icon stays.
+    render_no_power_icon = false,
   }
   entity.energy_production = spec.power
   entity.energy_usage = "0W"
