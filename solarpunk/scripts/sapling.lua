@@ -17,7 +17,27 @@ local function kind_of(tags)
   return prototypes.entity[SEEDLING] and SEEDLING or dead_trees.random_living()
 end
 
+-- A forced paste over trees that already stand marks them to be felled, to plant the same again. A tree of the
+-- ghost's own kind on its very spot stays instead; the game drops the ghost once the tree is let be.
+local function keep_standing(ghost)
+  local tags = ghost.tags
+  local kind = tags and tags[TAG]
+  if not kind then return end
+  local force, spot = ghost.force, {position = ghost.position, radius = 0.1, type = {"tree", "plant"}}
+  for _, tree in pairs(ghost.surface.find_entities_filtered(spot)) do
+    if tree.name == kind and tree.to_be_deconstructed(force) then
+      tree.cancel_deconstruction(force)
+      if ghost.valid then ghost.destroy() end
+      return
+    end
+  end
+end
+
 return {events = built.events(function(sapling, event)
+  if sapling.name == "entity-ghost" then
+    if sapling.ghost_name == NAME then keep_standing(sapling) end
+    return
+  end
   if sapling.name ~= NAME then return end
   local surface, position = sapling.surface, sapling.position
   sapling.destroy()

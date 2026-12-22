@@ -19,3 +19,14 @@ data:extend({
     energy_usage = "0kW",
   },
 })
+
+-- Trees go into blueprints only once saplings can be made, and the mod has no recipe for them yet.
+if not data.raw["recipe"]["solarpunk-sapling"] then
+  data:extend({
+    {
+      type = "recipe", name = "solarpunk-sapling", enabled = true,
+      ingredients = {{type = "item", name = "wood", amount = 4}},
+      results = {{type = "item", name = "solarpunk-sapling", amount = 1}},
+    },
+  })
+end

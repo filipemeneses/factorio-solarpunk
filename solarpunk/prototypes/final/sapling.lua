@@ -86,3 +86,28 @@ for _, kind in ipairs(trees) do
 end
 if pictures[1] then sapling.picture, sapling.pictures = nil, pictures end
 data:extend({{type = "mod-data", name = "solarpunk-sapling-variations", data = variations}})
+
+-- The tool that copies trees, and the switch that leaves them out of blueprints (scripts/tree-blueprints.lua).
+-- Without a recipe nobody can plant what they copy, so they come with it.
+if not data.raw["recipe"]["solarpunk-sapling"] then return end
+local icons = "__base__/graphics/icons/" -- until they have their own
+local COPIER, green = "solarpunk-tree-copier", {0.3, 0.9, 0.3}
+local selects = {border_color = green, cursor_box_type = "copy", mode = {"trees"}}
+local function shortcut(name, order, icon, extra)
+  local s =
+  {
+    type = "shortcut", name = name, order = "b[blueprints]-" .. order,
+    icon = icons .. icon, icon_size = 64, small_icon = icons .. icon, small_icon_size = 64,
+  }
+  for key, value in pairs(extra) do s[key] = value end
+  return s
+end
+data:extend({
+  {
+    type = "selection-tool", name = COPIER, icon = icons .. "tree-04.png", icon_size = 64,
+    flags = {"only-in-cursor", "not-stackable", "spawnable"}, hidden = true, stack_size = 1,
+    select = selects, alt_select = table.deepcopy(selects),
+  },
+  shortcut(COPIER, "c[copy]-t[trees]", "tree-04.png", {action = "spawn-item", item_to_spawn = COPIER}),
+  shortcut("solarpunk-leave-trees-out", "c[copy]-u[leave-trees-out]", "tree-04-stump.png", {action = "lua", toggleable = true}),
+})
