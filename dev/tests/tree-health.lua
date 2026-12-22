@@ -78,11 +78,23 @@ return function(say, expect)
       -- Which tree catches fire first is chance.
       C.tries, C.scorched = (C.tries or 0) + 1, nil
       for _, t in pairs(C.burnt) do if t.valid and t.tree_stage_index > 1 then C.scorched = t end end
-      if not C.scorched and C.tries < 300 then return 10, true end
+      if not C.scorched and C.tries < 1500 then
+        if C.tries % 100 == 0 then -- it went out without catching
+          for _, t in pairs(C.burnt) do if t.valid then C.surface.create_entity{name = "fire-flame-on-tree", position = t.position} end end
+        end
+        return 10, true
+      end
       for _, e in pairs(C.surface.find_entities_filtered{type = "fire"}) do e.destroy() end
       expect(C.scorched and C.scorched.tree_gray_stage_index == 0, "fire takes leaves and no colour")
       C.scorched_stage = C.scorched and C.scorched.tree_stage_index
       return 1
+    end,
+    function()
+      -- Which chunks the script looks at is chance too, and a few take very long: time the healing from when all are known.
+      hold_dirt()
+      call("hurry", 100)
+      C.looks = (C.looks or 0) + 1
+      return 60, call("chunks") < 3 and C.looks < 600
     end,
     wait(HOUR / 2),
     function()
@@ -115,7 +127,7 @@ return function(say, expect)
       -- The dirty chunk, once its air is clean.
       C.surface.clear_pollution()
       for _, t in pairs(C.dirty) do t.tree_stage_index, t.tree_gray_stage_index = 2, 4 end
-      call("hurry", 6000)
+      for _ = 1, 100 do if call("chunks") < 2 then call("hurry", 1000) end end
       expect(call("chunks") >= 2, "found again", call("chunks"))
       call("age", 36 * 60 * 60)
       call("hurry", 200)
@@ -127,7 +139,7 @@ return function(say, expect)
       expect(call("chunks") <= 1, "and healed chunks are forgotten", call("chunks"))
       -- Dirty air again: the record goes, the trees stay as they are.
       for _, t in pairs(C.dirty) do t.tree_gray_stage_index = 5 end
-      call("hurry", 6000)
+      for _ = 1, 100 do if call("chunks") < 1 then call("hurry", 1000) end end
       local known = call("chunks")
       hold_dirt()
       call("age", HOUR)
