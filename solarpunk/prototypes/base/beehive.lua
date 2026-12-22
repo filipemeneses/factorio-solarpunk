@@ -1,0 +1,138 @@
+-- Beehive: an empty hive that a wild swarm moves into, once there are flowers in clean air near it. Its
+-- bees make honey and a little beeswax, and gardens round it bloom faster. scripts/beehive.lua does it all.
+-- Art: factorio-art examples/beehive. All costs are placeholders.
+
+local unlock = require("prototypes.unlock")
+local hive = "solarpunk-beehive"
+local honey = "solarpunk-honey"
+local wax = "solarpunk-beeswax"
+local icons = "__solarpunk__/graphics/icons/"
+local path = "__solarpunk__/graphics/entity/" .. hive .. "/"
+
+-- The hive is white. The script lays a cyan or yellow front over some of its boxes: two supers and the brood body.
+for column, paint in ipairs{"cyan", "yellow"} do
+  for box, rows in ipairs{{0, 28}, {28, 25}, {53, 37}} do -- the first row in the sheet, and how many
+    data:extend({{
+      type = "sprite", name = hive .. "-" .. paint .. "-" .. box, filename = path .. "boxes.png",
+      x = (column - 1) * 92, y = rows[1], width = 92, height = rows[2], scale = 0.5,
+      shift = util.by_pixel(0, (rows[1] + rows[2] / 2) / 2 - 32),
+    }})
+  end
+end
+
+-- What holds the lid down, twelve stones and bricks in one sheet: the script picks one for each hive.
+for number = 0, 11 do
+  data:extend({{
+    type = "sprite", name = hive .. "-weight-" .. number + 1, filename = path .. "weights.png",
+    x = number % 4 * 80, y = math.floor(number / 4) * 72, width = 80, height = 72, scale = 0.5, shift = util.by_pixel(4, -4),
+  }})
+end
+
+-- Honey heals as much as one and a half fish, but slowly.
+local spoonful = table.deepcopy(data.raw["capsule"]["raw-fish"].capsule_action)
+for _, effect in pairs(spoonful.attack_parameters.ammo_type.action.action_delivery.target_effects) do
+  if effect.type == "damage" then
+    for key in pairs(effect) do effect[key] = nil end
+    effect.type, effect.sticker, effect.show_in_tooltip = "create-sticker", honey .. "-sticker", true
+  end
+end
+
+data:extend({
+  {
+    type = "container",
+    name = hive,
+    icon = icons .. "beehive.png",
+    icon_size = 64,
+    flags = {"placeable-neutral", "player-creation"},
+    minable = {mining_time = 0.3, result = hive},
+    max_health = 150,
+    dying_explosion = "wooden-chest-explosion",
+    collision_box = {{-0.85, -0.85}, {0.85, 0.85}},
+    selection_box = {{-1, -1}, {1, 1}},
+    drawing_box_vertical_extension = 1,
+    inventory_size = 2,
+    inventory_type = "with_filters_and_bar", -- the script keeps a slot for honey and one for beeswax
+    quality_affects_inventory_size = false,
+    open_sound = data.raw["container"]["wooden-chest"].open_sound,
+    close_sound = data.raw["container"]["wooden-chest"].close_sound,
+    impact_category = "wood",
+    picture = {layers =
+    {
+      {filename = path .. "shadow.png", width = 256, height = 128, scale = 0.5, shift = util.by_pixel(32, 0), draw_as_shadow = true},
+      {filename = path .. "hive.png", width = 128, height = 208, scale = 0.5, shift = util.by_pixel(0, -20)},
+    }},
+  },
+  {
+    type = "item",
+    name = hive,
+    icon = icons .. "beehive.png",
+    icon_size = 64,
+    subgroup = "terrain",
+    order = "c[landfill]-u[solarpunk-beehive]",
+    place_result = hive,
+    stack_size = 20,
+  },
+  {
+    type = "recipe",
+    name = hive,
+    energy_required = 2,
+    ingredients =
+    {
+      {type = "item", name = "wood", amount = 10},
+      {type = "item", name = "iron-plate", amount = 2},
+    },
+    results = {{type = "item", name = hive, amount = 1}},
+  },
+  {
+    type = "sticker",
+    name = honey .. "-sticker",
+    flags = {"not-on-map"},
+    hidden = true,
+    single_particle = true,
+    use_damage_substitute = false,
+    duration_in_ticks = 30 * 60,
+    damage_interval = 30,
+    damage_per_tick = {type = "physical", amount = -2}, -- at each interval: 120 in all
+  },
+  {
+    type = "capsule",
+    name = honey,
+    icon = icons .. "honey.png",
+    icon_size = 64,
+    subgroup = "raw-resource",
+    order = "h[raw-fish]-b[solarpunk-honey]",
+    capsule_action = spoonful,
+    stack_size = 50,
+  },
+  {
+    type = "item",
+    name = wax,
+    icon = icons .. "beeswax.png",
+    icon_size = 64,
+    subgroup = "raw-resource",
+    order = "h[raw-fish]-c[solarpunk-beeswax]",
+    stack_size = 50,
+  },
+  {
+    type = "recipe",
+    name = "solarpunk-lubricant-from-beeswax",
+    icons =
+    {
+      {icon = "__base__/graphics/icons/fluid/lubricant.png", icon_size = 64},
+      {icon = icons .. "beeswax.png", icon_size = 64, scale = 0.25, shift = {-8, -8}},
+    },
+    categories = {"chemistry"},
+    subgroup = "fluid-recipes",
+    order = "c[oil-products]-b[solarpunk-lubricant-from-beeswax]",
+    enabled = false,
+    allow_productivity = true, -- as lubricant
+    allow_decomposition = false, -- raw material totals keep counting lubricant as such
+    auto_recycle = false,
+    energy_required = 8, -- as fast as lubricant from heavy oil
+    ingredients = {{type = "item", name = wax, amount = 1}},
+    results = {{type = "fluid", name = "lubricant", amount = 80}},
+    main_product = "",
+    crafting_machine_tint = table.deepcopy(data.raw["recipe"]["lubricant"].crafting_machine_tint),
+  },
+})
+unlock("lubricant", "solarpunk-lubricant-from-beeswax")

@@ -13,6 +13,9 @@
 -- Fertilizer (scripts/fertilizer.lua) gives a plot FEED seconds of growth on top of its own. The plot
 -- takes them up over about 200 seconds, not in one jump, so flowers still spread in patches. In dirty
 -- air the rest waits in the soil, as growth does.
+--
+-- Bees (scripts/beehive.lua) make a plot's own growth BEES times as fast while they work it. They don't
+-- hurry fertilizer.
 
 local clean_air_limit = require("scripts.clean-air")
 local own_tiles = require("scripts.own-tiles")
@@ -34,6 +37,7 @@ local VISIT_TICKS = 600
 local FEED = 600 -- seconds of growth in a bag of fertilizer
 local FEED_RATE = 3 -- seconds of it a plot takes up each second
 local FEED_PASS = 20 -- and grows by at a time, so what just bloomed spreads too
+local BEES = 1.5
 local SPEED = "solarpunk-garden-growth-speed"
 
 local GROWS, GROWING = {}, {}
@@ -63,12 +67,15 @@ local function visit(record)
   record.tick = tick
   local left, top = record.x * PLOT, record.y * PLOT
   if seconds == 0 or surface.get_pollution({left, top}) > clean_air_limit() then return end
-  local passes = 1
+  local passes, own = 1, seconds
   if record.fed then
     local taken = math.min(record.fed, FEED_RATE * seconds / speed)
     record.fed = record.fed > taken and record.fed - taken or nil
     seconds = seconds + taken * speed
     passes = math.ceil(taken / FEED_PASS)
+  end
+  if record.bees then
+    if record.bees >= tick then seconds = seconds + own * (BEES - 1) else record.bees = nil end
   end
 
   local area = {{left - 1, top - 1}, {left + PLOT + 1, top + PLOT + 1}}
@@ -130,6 +137,20 @@ local function feed(surface, position)
   record.fed = (record.fed or 0) + FEED
 end
 
+-- Bees work the growing plots whose middle lies in an area, until a tick.
+local function pollinate(surface, area, till)
+  local gardens = storage.gardens
+  if not gardens then return end
+  local left, top = math.ceil(area[1][1] / PLOT - 0.5), math.ceil(area[1][2] / PLOT - 0.5)
+  local right, bottom = math.floor(area[2][1] / PLOT - 0.5), math.floor(area[2][2] / PLOT - 0.5)
+  for x = left, right do
+    for y = top, bottom do
+      local at = gardens.index[surface.index .. ":" .. x .. ":" .. y]
+      if at then gardens.list[at].bees = till end
+    end
+  end
+end
+
 -- Finds the gardens in the world: when the mod is added or changed.
 local function find_gardens()
   for _, surface in pairs(game.surfaces) do
@@ -153,6 +174,7 @@ end
 
 return {
   feed = feed,
+  pollinate = pollinate,
   -- For scenarios and other mods, which can't change our setting themselves: 0 to 100, 1 is normal.
   add_remote_interface = function()
     remote.add_interface("solarpunk-gardens", {

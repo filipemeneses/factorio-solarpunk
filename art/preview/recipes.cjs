@@ -13,7 +13,8 @@ for (const section of locale.split(/^\[/m)) {
     if (!/^(item|entity)-name\]/.test(section)) continue;
     for (const [, id, name] of section.matchAll(/^(solarpunk-[\w-]+)=(.+)$/gm)) names.set(id, name);
 }
-names.set('solarpunk-biogas-from-wood', 'From wood').set('solarpunk-biogas-from-raw-fish', 'From fish');
+names.set('solarpunk-biogas-from-wood', 'From wood').set('solarpunk-biogas-from-raw-fish', 'From fish')
+    .set('solarpunk-biogas-from-solarpunk-honey', 'From honey');
 // Only garden grass has a recipe: the other tiers grow from it.
 const gardens = ['garden-grass'];
 const paths = ['gravel-path'];
@@ -24,7 +25,7 @@ const overgrown = ['overgrown-concrete', 'overgrown-refined-concrete'];
 async function icon(name) {
     const source = name.startsWith('solarpunk-')
         ? path.join(root, 'solarpunk/graphics/icons', name.slice(10) + '.png')
-        : path.join(data, 'base/graphics/icons', (name === 'petroleum-gas' ? 'fluid/' : '') + (name === 'raw-fish' ? 'fish' : name) + '.png');
+        : path.join(data, 'base/graphics/icons', (['petroleum-gas', 'lubricant'].includes(name) ? 'fluid/' : '') + (name === 'raw-fish' ? 'fish' : name) + '.png');
     return loadImage(source);
 }
 
@@ -135,7 +136,7 @@ async function render(file, rows) {
 }
 
 // Families of tiers share one panel.
-const digestion = ['biogas-from-wood', 'biogas-from-raw-fish'];
+const digestion = ['biogas-from-wood', 'biogas-from-solarpunk-honey', 'biogas-from-raw-fish'];
 const families = { digestion, 'garden-tiles': gardens, 'garden-paths': paths, 'timber-boardwalk': boardwalk, 'timber-fence': fence, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'timber-wind-turbine', 'wind-turbine-2'] };
 
 async function main() {

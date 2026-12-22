@@ -1,0 +1,246 @@
+-- Beehives. A wild swarm moves into an empty hive after a few minutes of clean air and daylight with at
+-- least SWARM_NECTAR of flowers in reach, or within LURE_SECONDS if there is beeswax in it: the smell of an old
+-- hive draws swarms, and uses up one piece. From then on its bees forage by day:
+--   - they make honey, faster the more and the richer the flowers, and a beeswax to every WAX honey;
+--   - the garden plots in reach bloom faster (scripts/garden-growth.lua).
+-- At night, in dirty air or without flowers they stay home, and nothing is ever lost. A full store only
+-- stops the honey.
+--
+-- Hives in reach of each other share the flowers between them, by how much of their ground overlaps, so a
+-- garden gives about as much honey however many hives stand in it.
+--
+-- Hives are looked at one by one, each about every ROUND_TICKS. How many share a hive's flowers is worked out
+-- anew only after a swarm moved in or a hive was moved or lost: storage.beehives.changes counts those.
+
+local built = require("scripts.built")
+local clean_air_limit = require("scripts.clean-air")
+local gardens = require("scripts.garden-growth")
+local queue = require("scripts.queue")
+
+local NAME, HONEY, BEESWAX = "solarpunk-beehive", "solarpunk-honey", "solarpunk-beeswax"
+local SETTING = "solarpunk-ambient-life"
+local UPDATE_TICKS, ROUND_TICKS = 1, 600
+local SIDE = 13             -- tiles from a hive's middle that its bees reach: 12 from its walls
+local NECTAR =              -- by tile
+{
+  ["solarpunk-flower-meadow"] = 1, ["solarpunk-cottage-garden"] = 2,
+  ["solarpunk-flower-garden"] = 3, ["solarpunk-flower-carpet"] = 4,
+}
+local SWARM_NECTAR = 25
+local SWARM_SECONDS = {120, 240}
+local LURE_SECONDS = 30
+local FULL_NECTAR = 800     -- all that a hive can use: 200 tiles of flower carpet
+local HONEY_PER_SECOND = 1 / 60 -- with that
+local WAX = 20
+local DAY = 0.3             -- darkness, as for butterflies (scripts/ambient-life.lua)
+local STORE = 50            -- a stack of honey
+local WEIGHTS = 12          -- pictures of what holds the lid down (prototypes/base/beehive.lua)
+local PAINTS = {"white", "white", "white", "cyan", "yellow"} -- for each box, by chance
+local LID = -1.48           -- the middle of the lid, in tiles from the hive's
+
+local function area_round(position)
+  return {{position.x - SIDE, position.y - SIDE}, {position.x + SIDE, position.y + SIDE}}
+end
+
+local function nectar_near(hive)
+  local total, area = 0, area_round(hive.position)
+  for tile, worth in pairs(NECTAR) do
+    total = total + worth * hive.surface.count_tiles_filtered{area = area, name = tile}
+  end
+  return total
+end
+
+local function changed()
+  storage.beehives.changes = (storage.beehives.changes or 0) + 1
+end
+
+-- How many hives' worth of bees work this hive's flowers, itself included.
+local function crowd(record)
+  local hives = storage.beehives
+  if record.crowd_at == hives.changes then return record.crowd end
+  local x, y, surface, reach, sum = record.x, record.y, record.surface, 2 * SIDE, 0
+  for _, other in pairs(hives.list) do -- numbers only: asking the game for each hive in reach is far slower
+    if other.settled and other.surface == surface then
+      local wide, high = reach - math.abs(other.x - x), reach - math.abs(other.y - y)
+      if wide > 0 and high > 0 then sum = sum + wide * high end
+    end
+  end
+  record.crowd, record.crowd_at = sum / (reach * reach), hives.changes
+  return record.crowd
+end
+
+-- Notes where a hive stands: other mods can move it.
+local function locate(record)
+  local at, surface = record.hive.position, record.hive.surface_index
+  if record.x == at.x and record.y == at.y and record.surface == surface then return end
+  record.x, record.y, record.surface = at.x, at.y, surface
+  changed()
+end
+
+local function erase_bees(record)
+  for _, bee in pairs(record.bees or {}) do bee.destroy() end
+  record.bees = nil
+end
+
+-- Two bees circle a working hive, if the map has ambient life switched on.
+local function show_bees(record, busy)
+  if not (busy and settings.global[SETTING].value) then return erase_bees(record) end
+  if record.bees and record.bees[1].valid then return end
+  record.bees = {}
+  for i, offset in ipairs({{-0.7, 0.6}, {0.8, 0.2}}) do
+    record.bees[i] = rendering.draw_animation{
+      animation = "solarpunk-bee", surface = record.hive.surface, target = {entity = record.hive, offset = offset},
+      render_layer = "higher-object-above", animation_offset = math.random(0, 239),
+    }
+  end
+end
+
+-- A stone or a brick somewhere on the lid, for good: every hive has its own.
+local function lay_weight(hive)
+  rendering.draw_sprite{
+    sprite = NAME .. "-weight-" .. math.random(WEIGHTS), surface = hive.surface,
+    -- Its shadow, to the right, stays on the lid.
+    target = {entity = hive, offset = {math.random() * 0.76 - 0.46, LID + math.random() * 0.3 - 0.1}},
+    render_layer = "higher-object-under", -- among objects, one drawn further up the screen goes behind the hive
+  }
+end
+
+-- A hive is white, but some of its boxes got another paint.
+local function paint_boxes(hive)
+  for box = 1, 3 do
+    local paint = PAINTS[math.random(#PAINTS)]
+    if paint ~= "white" then
+      rendering.draw_sprite{sprite = NAME .. "-" .. paint .. "-" .. box, surface = hive.surface, target = hive, render_layer = "object"}
+    end
+  end
+end
+
+-- Uses up a beeswax to bring the swarm sooner. Returns whether there was one.
+local function lure(hive)
+  if hive.get_inventory(defines.inventory.chest).remove{name = BEESWAX, count = 1} == 0 then return false end
+  hive.force.get_item_production_statistics(hive.surface).on_flow(BEESWAX, -1)
+  return true
+end
+
+local function tell(record, light, key, value)
+  record.hive.custom_status = {diode = defines.entity_status_diode[light], label = {"solarpunk.beehive-" .. key, value}}
+end
+
+-- Honey for some seconds of work. Returns false when the store is full.
+local function make_honey(record, seconds, rate)
+  local inventory = record.hive.get_inventory(defines.inventory.chest)
+  if inventory.get_insertable_count(HONEY) < 1 then return false end
+  record.honey = record.honey + seconds * rate
+  local whole = math.floor(record.honey)
+  if whole < 1 then return true end
+  record.honey = record.honey - whole
+  local made = inventory.insert{name = HONEY, count = whole}
+  local statistics = record.hive.force.get_item_production_statistics(record.hive.surface)
+  statistics.on_flow(HONEY, made)
+  record.wax = record.wax + made
+  if record.wax >= WAX then
+    local cakes = inventory.insert{name = BEESWAX, count = math.floor(record.wax / WAX)} -- a full slot takes no more
+    if cakes > 0 then statistics.on_flow(BEESWAX, cakes) end
+    record.wax = record.wax % WAX
+  end
+  return true
+end
+
+-- Does the hive's work since its last visit. Returns whether bees are out.
+local function work(record, seconds)
+  local hive = record.hive
+  local surface = hive.surface
+  if surface.darkness > DAY then
+    tell(record, "yellow", record.settled and "resting" or "empty-night")
+    return false
+  end
+  if surface.get_pollution(hive.position) > clean_air_limit() then
+    tell(record, "yellow", record.settled and "dirty-air" or "empty-dirty-air")
+    return false
+  end
+  local nectar = nectar_near(hive)
+  if not record.settled then
+    if nectar < SWARM_NECTAR then
+      tell(record, "yellow", "empty")
+      return false
+    end
+    record.swarm = record.swarm - seconds
+    if record.swarm > LURE_SECONDS and lure(hive) then
+      record.swarm, record.lured = LURE_SECONDS, true
+    end
+    if record.swarm > 0 then
+      tell(record, "yellow", record.lured and "swarm-lured" or "swarm-coming")
+      return false
+    end
+    record.settled = true
+    changed()
+    seconds = 0
+  end
+  if nectar == 0 then
+    tell(record, "yellow", "no-flowers")
+    return false
+  end
+  local share = math.min(1, nectar / crowd(record) / FULL_NECTAR)
+  gardens.pollinate(surface, area_round(hive.position), game.tick + 2 * ROUND_TICKS)
+  if make_honey(record, seconds, share * HONEY_PER_SECOND) then
+    tell(record, "green", "foraging", string.format("%.2f", share * HONEY_PER_SECOND * 60))
+  else
+    tell(record, "yellow", "full")
+  end
+  return true
+end
+
+local function visit(record)
+  local hive = record.hive
+  if not hive.valid then -- its pictures went with it
+    changed()
+    return false
+  end
+  local tick = game.tick
+  if tick - record.tick < ROUND_TICKS then return end
+  local seconds = math.min(tick - record.tick, 2 * ROUND_TICKS) / 60
+  record.tick = tick
+  locate(record)
+  record.busy = work(record, seconds)
+  show_bees(record, record.busy)
+end
+
+local function add(hive)
+  storage.beehives = storage.beehives or queue.new()
+  if storage.beehives.index[hive.unit_number] then return end
+  local inventory = hive.get_inventory(defines.inventory.chest)
+  inventory.set_filter(1, HONEY)
+  inventory.set_filter(2, BEESWAX)
+  local record = {
+    hive = hive, tick = game.tick, settled = false, swarm = math.random(SWARM_SECONDS[1], SWARM_SECONDS[2]),
+    honey = 0, wax = 0,
+  }
+  queue.add(storage.beehives, hive.unit_number, record)
+  locate(record)
+  tell(record, "yellow", "empty")
+  paint_boxes(hive)
+  lay_weight(hive)
+end
+
+-- Adds hives the script doesn't know yet. The others keep their bees.
+local function find_hives()
+  storage.beehives = storage.beehives or queue.new()
+  for _, surface in pairs(game.surfaces) do
+    for _, hive in pairs(surface.find_entities_filtered{name = NAME}) do add(hive) end
+  end
+end
+
+return {
+  on_init = find_hives,
+  on_configuration_changed = find_hives,
+  events = built.events(function(entity)
+    if entity.name == NAME then add(entity) end
+  end),
+  on_nth_tick =
+  {
+    [UPDATE_TICKS] = function()
+      local hives = storage.beehives
+      if hives and hives.list[1] then queue.step(hives, queue.share(hives, ROUND_TICKS / UPDATE_TICKS), visit) end
+    end,
+  },
+}

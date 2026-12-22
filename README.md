@@ -20,7 +20,7 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ![Lamp-post pole. A medium electric pole with a free lamp. Power draw: none; wire reach: 9 tiles; supply area: 7×7; unlock: Electric energy distribution 1. Recipe: 4 wood + 1 small lamp + 2 copper cable → 1 lamp post pole (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-lamp-post-pole.gif)
 
-![Biogas digester. Turns wood and fish into gas and fertilizer. The drum rises as your stock fills. Biogas: 3/s, enough for 300 kW; fertilizer: about 3.6/min; power draw: 30 kW; pollution: none; footprint: 4×4; in Space Age: takes spoilage too; unlock: Biogas. Recipe: 10 steel plate + 20 stone brick + 5 pipe + 5 iron gear wheel → 1 biogas digester (3 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-biogas-digester.gif)
+![Biogas digester. Turns wood, fish and honey into gas and fertilizer. The drum rises as your stock fills. Biogas: 3/s, enough for 300 kW; fertilizer: about 3.6/min; power draw: 30 kW; pollution: none; footprint: 4×4; in Space Age: takes spoilage too; unlock: Biogas. Recipe: 10 steel plate + 20 stone brick + 5 pipe + 5 iron gear wheel → 1 biogas digester (3 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-biogas-digester.gif)
 
 ![Biogas generator. Burns biogas for power. Two digesters run one. Full power: 600 kW; pollution: 2/min; water: none; footprint: 3×3; unlock: Biogas. Recipe: 4 engine unit + 10 steel plate + 5 pipe + 5 electronic circuit → 1 biogas generator (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-biogas-generator.gif)
 
@@ -39,6 +39,10 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 ![Solar kiln. Smelts by daylight, with no fuel and no smoke. Rests at night. Energy: sunlight; pollution: none; crafting speed: 1; footprint: 2×2; unlock: Lamp. Recipe: 10 stone brick + 5 iron plate + 5 copper plate + 2 iron gear wheel → 1 solar kiln (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-kiln.gif)
 
 ![Solar furnace. Smelts by daylight, twice as fast as the kiln. Rests at night. Energy: sunlight; pollution: none; crafting speed: 2; module slots: 2, no beacons; footprint: 3×3; unlock: Solar energy. Recipe: 10 steel plate + 10 stone brick + 10 copper plate + 5 iron gear wheel → 1 solar furnace (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-furnace.gif)
+
+![Beehive. Wild bees move in where flowers grow in clean air. They make honey, and gardens near them bloom faster. Honey: up to 1/min by day; beeswax: 1 for every 20 honey; gardens within 12 tiles: 1.5× as fast; a swarm comes: in 2 to 4 min; footprint: 2×2; in Space Age: works on Nauvis; unlock: from the start. Recipe: 10 wood + 2 iron plate → 1 beehive (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beehive.gif)
+
+![Honey and beeswax. Take them from a hive by hand or with inserters. Eat honey: heals 120 health in 30 s; honey in a digester: 30 biogas; beeswax in an empty hive: lures a swarm; beeswax in a chemical plant: 80 lubricant; made by: the beehive.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-honey.gif)
 
 ## Visuals
 
@@ -60,6 +64,8 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ![Timber bench. Only there to look at. Faces: four ways; unlock: from the start. Recipe: 4 wood + 2 iron stick → 1 timber bench (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-bench.gif)
 
+![Beeswax lantern. A candle that lights itself at dusk and never burns out. Power draw: none; light: warm, dimmer than a lamp; footprint: 1×1; in Space Age: any planet, no platforms; unlock: from the start. Recipe: 1 beeswax + 4 wood + 2 iron plate → 4 beeswax lantern (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beeswax-lantern.gif)
+
 ![Ambient life. Visitors to your gardens and poles on Nauvis. Only there to look at. By day: butterflies and bees; by night: fireflies; on wind poles: songbirds; switch it off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ambient-life.gif)
 
 ## Terraform
@@ -73,7 +79,7 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 ## With Space Age
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
-- Wind turbines, planter boxes, timber canopies and timber benches don't work on Aquilo or space platforms. Wind poles and timber fences don't work on space platforms.
+- Wind turbines, planter boxes, timber canopies and timber benches don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
 **More** · [Recipes, research, options and inspirations](https://github.com/filipemeneses/factorio-solarpunk#more-detail)
@@ -94,11 +100,27 @@ All eight are in [art/preview/posters](art/preview/posters), at 1200×1800.
 
 ### Biogas recipes
 
-![Wood makes 20 biogas in 6.7 s, with a 40% chance of a fertilizer. A raw fish makes 50 biogas and 1 fertilizer in 16.7 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-digestion.png)
+![Wood makes 20 biogas in 6.7 s, with a 40% chance of a fertilizer. A honey makes 30 in 10 s, with a 60% chance. A raw fish makes 50 biogas and 1 fertilizer in 16.7 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-digestion.png)
 
 A chemical plant can also turn biogas into petroleum gas, for plastic and sulfur, once Biogas refining is researched.
 
 ![30 biogas → 5 petroleum gas (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-petroleum-gas-from-biogas.png)
+
+### Bees, honey and beeswax
+
+| Beehive | |
+|---|---|
+| A swarm moves in | After 2 to 4 minutes of daylight, clean air and flowers within 12 tiles |
+| With a beeswax in the empty hive | After about 30 seconds |
+| Honey | Up to 1 a minute by day, with 200 tiles of flower carpet in reach |
+| Holds | 50 honey, then it waits |
+
+Richer flowers make more honey, and hives close together share them. At night, in air above 60 pollution or without
+flowers the bees stay home, and nothing is lost.
+
+A chemical plant melts beeswax into lubricant, once Lubricant is researched.
+
+![1 beeswax → 80 lubricant (8 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-lubricant-from-beeswax.png)
 
 ### Seed bomb with Space Age
 
@@ -174,6 +196,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 - **Solar locomotive**: The [500 Series Shinkansen](https://en.wikipedia.org/wiki/500_Series_Shinkansen)
 - **Charging post**: [Battery trains](https://en.wikipedia.org/wiki/Battery_electric_multiple_unit)
 - **Solar furnace**: Jelle Seegers' [Solar Metal Smelter](https://www.thisiscolossal.com/2022/11/jelle-seegers-solar-metal-smelter/) and Markus Kayser's [Solar Sinter](https://www.dezeen.com/2011/06/28/the-solar-sinter-by-markus-kayser/)
+- **Beehive**: [Langstroth hives](https://en.wikipedia.org/wiki/Langstroth_hive)
 - **Garden tiles**: [Ecological succession](https://en.wikipedia.org/wiki/Ecological_succession)
 - **Fertilizer**: [Digestate](https://en.wikipedia.org/wiki/Digestate)
 - **Timber canopy**: Melbourne's [Anzac Station](https://www.woodsolutions.com.au/case-studies/anzac-station)
@@ -250,7 +273,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, solar locomotive charging, ambient life)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, solar locomotive charging, beehives, ambient life)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
@@ -285,6 +308,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
+| `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
 | `batches` | Scripts that work in batches | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants | |
 | `timber-fence` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
