@@ -11,6 +11,8 @@
 -- * One chunk is worked on per update, BATCH tiles of it, however large the cloud. A chunk that looks as
 --   it should rests until its wear or a neighbour's changes, which costs next to nothing.
 -- * Clouds are found by looking at random chunks, so there is no list of the whole map.
+-- * In a cloud of thousands of chunks a round over all of them takes hours. Every other update goes to a
+--   chunk near a player, so what is on screen keeps up whatever the size of the factory.
 --
 -- How it looks natural: the pattern is smooth, so worn ground grows as patches with a yellow rim, and
 -- the wear is blended between the middles of chunks, so chunk borders don't show.
@@ -26,10 +28,12 @@ local SETTING = "solarpunk-land-wears-out"
 local UPDATE_TICKS = 5
 local BATCH = 16 -- tiles looked at per update
 local LOOKS = 4 -- resting chunks passed over per update, at most
-local LIMIT_TICKS = 600 -- how long the clean air limit is kept: reading it costs as much as all the rest of an update
+local LIMIT_TICKS = 600 -- how long the clean air limit and the list of surfaces are kept: reading the limit costs as much as all the rest of an update
 local SAMPLES = 2 -- random chunks per update in which to look for dirty air
 local WEAR_TICKS = 4 * 60 * 60 * 60 -- from untouched to fully worn, in the dirtiest air
 local HEAL_TICKS = 2 * 60 * 60 * 60 -- and back
+local NEAR_X, NEAR_Y = 4, 3 -- chunks from a player that count as near: about a screen, zoomed out
+local ROUND_CHANGE = 0.1 -- the most wear may change during a round, so that a slow round never leaves speckles
 local WORST = 20 -- times the clean air limit at which the land wears out fully
 -- How much the wear in a chunk and the eight round it must change, added up, to wake it: at once, and
 -- after a while. A chunk whose wear stays the same is still looked over now and then, as floors may
@@ -78,8 +82,9 @@ local function worn_tile(level, x, y)
   return other and "sand-2" or "sand-1"
 end
 
--- storage.land = {list, index, at} (scripts/queue.lua), limit and limit_until: the clean air limit. A record is a chunk: {surface, x, y, wear, tick,
---   at = tiles looked at in this round, seen = the wear in and round it as the round began,
+-- storage.land = {list, index, at} (scripts/queue.lua), limit, surfaces and until_tick: the
+--   clean air limit and the surfaces with pollution, and when to read them again, turn: counts updates. A record is a chunk: {surface, x, y, wear, tick,
+--   at = tiles looked at in this round, from = its wear as the round began, seen = the wear in and round it as the round began,
 --   done = the same for the last finished round, rested = its tick}
 -- Keys are numbers: a text key for each of nine chunks a visit was most of the cost of a resting one.
 local ROW, PLANE = 65536, 65536 * 65536
@@ -126,8 +131,10 @@ local function update_wear(record, surface, limit, tick)
     if dirt > 1 then target = min(1, math.log(dirt) / math.log(WORST)) end
   end
   local wear = record.wear
-  if wear < target then record.wear = min(target, wear + passed / WEAR_TICKS)
-  elseif wear > target then record.wear = max(target, wear - passed / HEAL_TICKS) end
+  local new = wear
+  if wear < target then new = min(target, wear + passed / WEAR_TICKS)
+  elseif wear > target then new = max(target, wear - passed / HEAL_TICKS) end
+  if record.at == 0 or math.abs(new - (record.from or wear)) <= ROUND_CHANGE then record.wear = new end
   return target
 end
 
@@ -224,7 +231,7 @@ local function visit(record, limit, tick)
       elseif round > 0 and change < CHANGE and rest < (change > SMALL_CHANGE and SMALL_TICKS or RECHECK_TICKS) then return end
     end
     if not surface.is_chunk_generated({record.x, record.y}) then return false end
-    record.seen = round
+    record.seen, record.from = round, record.wear
   end
   work(record, surface, wear)
   if record.at >= 1024 then
@@ -234,33 +241,62 @@ local function visit(record, limit, tick)
   return nil, true
 end
 
--- Looks for dirty air in a few random chunks of each surface that has pollution of Nauvis's kind.
-local function look_for_clouds(land, limit)
+-- The surfaces with pollution of Nauvis's kind. There may be dozens of others, such as space platforms.
+local function polluted_surfaces()
+  local found = {}
   for _, surface in pairs(game.surfaces) do
     local pollutant = surface.pollutant_type
-    if pollutant and pollutant.name == "pollution" then
-      for _ = 1, SAMPLES do
-        local chunk = surface.get_random_chunk()
-        if chunk and surface.get_pollution({chunk.x * 32, chunk.y * 32}) > limit then
-          add_chunk(land, surface, chunk.x, chunk.y)
-        end
-      end
+    if pollutant and pollutant.name == "pollution" then found[#found + 1] = surface.index end
+  end
+  return found
+end
+
+-- Looks for dirty air in a few random chunks of one surface.
+local function look_for_clouds(land, limit)
+  local surface = land.surfaces[1] and game.get_surface(land.surfaces[land.turn % #land.surfaces + 1])
+  if not surface then return end
+  for _ = 1, SAMPLES do
+    local chunk = surface.get_random_chunk()
+    if chunk and surface.get_pollution({chunk.x * 32, chunk.y * 32}) > limit then
+      add_chunk(land, surface, chunk.x, chunk.y)
     end
   end
+end
+
+-- A known chunk near a random player, or nil.
+local function chunk_near_player(land)
+  local players = game.connected_players
+  if not players[1] then return end
+  local random = math.random
+  local player = players[random(#players)]
+  local p = player.position
+  local at = land.index[chunk_key(player.surface_index, floor(p.x / 32) + random(-NEAR_X, NEAR_X),
+    floor(p.y / 32) + random(-NEAR_Y, NEAR_Y))]
+  return at and land.list[at]
 end
 
 local function update()
   local on, limit = settings.global[SETTING].value, nil
   local land, tick = storage.land, game.tick
+  if on and not land then land = queue.new(); storage.land = land end
+  if not land then return end
+  land.turn = (land.turn or 0) + 1
   if on then
-    if not land then land = queue.new(); storage.land = land end
-    if tick >= (land.limit_until or 0) then
-      land.limit, land.limit_until = max(1, clean_air_limit()), tick + LIMIT_TICKS
+    if tick >= (land.until_tick or 0) then
+      land.limit, land.surfaces, land.until_tick = max(1, clean_air_limit()), polluted_surfaces(), tick + LIMIT_TICKS
     end
     limit = land.limit
     look_for_clouds(land, limit)
   end
-  if not land or not land.list[1] then return end
+  if not land.list[1] then return end
+  if land.turn % 2 == 0 then
+    local record = chunk_near_player(land)
+    -- A chunk that is done is dropped when its own turn comes.
+    if record then
+      local _, busy = visit(record, limit, tick)
+      if busy then return end
+    end
+  end
   local worked
   local function turn(record)
     local keep
@@ -280,13 +316,15 @@ return {
       set_wears_out = function(on) settings.global[SETTING] = {value = on} end,
       -- Sets the wear of all known chunks at once, and gives their number.
       set_wear = function(wear)
-        for _, record in pairs(storage.land and storage.land.list or {}) do record.wear, record.done = wear, nil end
+        for _, record in pairs(storage.land and storage.land.list or {}) do
+          record.wear, record.done, record.at = wear, nil, 0
+        end
         return storage.land and #storage.land.list or 0
       end,
       -- Lets time pass for the wear alone.
       age = function(ticks)
         for _, record in pairs(storage.land and storage.land.list or {}) do
-          record.tick, record.done = record.tick - ticks, nil
+          record.tick, record.done, record.at = record.tick - ticks, nil, 0
         end
       end,
       hurry = function(updates) for _ = 1, updates do update() end end,
