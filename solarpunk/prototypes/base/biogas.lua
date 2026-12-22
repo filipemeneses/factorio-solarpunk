@@ -1,4 +1,4 @@
--- Biogas: a digester turns wood and fish into gas and a little fertilizer, and a generator burns the
+-- Biogas: a digester turns wood, fish and honey into gas and a little fertilizer, and a generator burns the
 -- gas. Spoilage joins the feedstock with Space Age (prototypes/compat/space-age.lua).
 -- Art: factorio-art examples/biogas-digester (through art/make_digester_levels.py) and
 -- examples/biogas-generator. All costs are placeholders.
@@ -231,6 +231,7 @@ end
 data:extend({
   digest("wood", "__base__/graphics/icons/wood.png", 20),
   digest("raw-fish", "__base__/graphics/icons/fish.png", 50),
+  digest("solarpunk-honey", icons .. "honey.png", 30),
 })
 
 -- Refining: a chemical plant makes petroleum gas of the output of two digesters, for plastic, sulfur and
@@ -491,6 +492,7 @@ data:extend({
       {type = "unlock-recipe", recipe = digester},
       {type = "unlock-recipe", recipe = "solarpunk-biogas-from-wood"},
       {type = "unlock-recipe", recipe = "solarpunk-biogas-from-raw-fish"},
+      {type = "unlock-recipe", recipe = "solarpunk-biogas-from-solarpunk-honey"},
       {type = "unlock-recipe", recipe = generator},
     },
     prerequisites = {"fluid-handling"},

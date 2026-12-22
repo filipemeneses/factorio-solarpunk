@@ -119,7 +119,7 @@ return function(say, expect, lab_surface)
         B.surface.create_entity{name = "substation", position = {x, y}, force = "player"}
       end end
       put("electric-energy-interface", -93, -60)
-      B.loads = {wood = {9, 180, 3600}, ["raw-fish"] = {3, 150, 3000}, spoilage = B.spage and {36, 180, 3600} or nil}
+      B.loads = {wood = {9, 180, 3600}, ["raw-fish"] = {3, 150, 3000}, ["solarpunk-honey"] = {6, 180, 3600}, spoilage = B.spage and {36, 180, 3600} or nil}
       B.rates = {}
       local x = -80
       for item, load in pairs(B.loads) do
@@ -160,7 +160,7 @@ return function(say, expect, lab_surface)
       ring[#ring + 1] = {10, 0, S}
       for x = 10, 1, -1 do ring[#ring + 1] = {x, 1, W} end
       ring[#ring + 1] = {0, 1, N}
-      local feed = {"wood", "wood", "raw-fish", B.spage and "spoilage" or "wood"}
+      local feed = {"wood", "solarpunk-honey", "raw-fish", B.spage and "spoilage" or "wood"}
       B.fed = 0
       for i, tile in ipairs(ring) do
         local belt = put("transport-belt", -65.5 + tile[1], -34.5 + tile[2], {direction = tile[3]})
