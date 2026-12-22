@@ -1,10 +1,6 @@
-![SOLARPUNK in reclaimed steel, standing in a garden among solar kilns, sunflower trackers, wind turbines and planter boxes](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk-garden.gif)
+![SOLARPUNK in reclaimed steel, standing in a garden among solar furnaces, wind turbines, beehives and planter boxes. In front of it a solar locomotive charges at a timber station, and a solar rover and a cyclist pass each other on a mossy road above a pond with a pier. Below, a line by Spinoza: “It is the part of a wise man to refresh and recreate himself with… the soft beauty of growing plants…”](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk-world.gif)
 
-A hopeful, green layer for Nauvis: gardens, clean power and quiet vehicles. Works with or without Space Age.
-
-![A solar rover drives past solar furnaces, solar kilns, sunflower trackers and planter boxes. Below the road, behind a low timber fence, a cyclist rides along a boardwalk, past two wind turbines and over a pond on a pier. A timber gate swings open to let them through, and they ride on under a timber canopy.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
-
-See how each one [compares with Factorio's own items](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md).
+See how each item [compares with Factorio's own items](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md).
 
 ## Energy
 
@@ -68,7 +64,7 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ![Overgrown concrete. Concrete and refined concrete with moss and grass. Speed: as the plain floors; pollution: absorbs a little; unlock: Concrete. Recipe: 10 concrete + 2 garden grass → 10 overgrown concrete (1 s); 10 refined concrete + 1 garden grass → 10 overgrown refined concrete (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-overgrown-concrete.gif)
 
-![Planter box. A flower bed that cleans a little air. It dries out in dirty air and recovers. Absorbs when green: 0.5/min; when wilting: 0.25/min; when dry: none; wilts above: 60 pollution; footprint: 2×2; unlock: Automation 2. Recipe: 8 wood + 4 stone brick → 1 planter box (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-planter-box.gif)
+![Planter box. A bed of plants that cleans a little air. It dries out in dirty air and recovers. Click it: to choose from 6 plantings; absorbs when green: 0.5/min; when wilting: 0.25/min; when dry: none; wilts above: 60 pollution; footprint: 2×2; unlock: Automation 2. Recipe: 8 wood + 4 stone brick → 1 planter box (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-planter-box.gif)
 
 ![Timber canopy. A see-through roof on one post, for train stops and paths. Roof: 6×6 tiles; fits under it: trains, players, buildings; lamps: glow without power; unlock: Railway. Recipe: 12 wood + 4 steel plate + 2 stone brick + 2 small lamp → 1 timber canopy (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-canopy.gif)
 
@@ -260,7 +256,9 @@ The bicycle's rider is made from Wube's [player model](https://www.printables.co
 ### Item cards
 
 Above the `---` line, which ends the mod page, every item is one 16:9 GIF: the item in use on the left, and a panel with
-its name, facts and recipe on the right. It has no header or text of its own. To add one, in the factorio-art repository:
+its name, facts and recipe on the right. It has no header or text of its own.
+**Every card is 1094×615, edge to edge, with no transparent margins,** so it lines up with the picture at the top of the page. The
+scripts below film at that size and refuse any other. To add one, in the factorio-art repository:
 
 1. Add a scene to `examples/solarpunk-gallery/page_scenes.lua`, and the item's facts to `ITEMS` in `page_gifs.py`. Check
    the numbers against `prototypes/base/` and the base profile's data dump.
@@ -383,8 +381,9 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 | `python art\preview\make_previews.py` | The other item previews and `thumbnail.png`, from the sprites |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
 
-The slideshow (`art/preview/gallery`), the posters and the banner at the top come from `examples/solarpunk-gallery/places.py` in the
-factorio-art repository. Each is a small factory that really runs, built in `places.lua`. The banner reuses the spinning logo,
+The slideshow (`art/preview/gallery`), the posters and the picture at the top come from `examples/solarpunk-gallery/places.py` in the
+factorio-art repository. Each is a small factory that really runs, built in `places.lua`. The top picture
+(`places.py capture --only world`, then `places.py world`) is 1094 px wide like the cards, and reuses the spinning logo,
 `art/preview/solarpunk.gif`.
 
 ## LLM notice
