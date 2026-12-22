@@ -7,7 +7,8 @@
 -- soft start (SOFT_START), unless other trackers shade it: in the morning one up to REACH tiles to
 -- its east, in the evening one up to REACH tiles to its west. Each free tile gives back a third of
 -- the extra, so a tracker packed in gives what a solar panel does. Only trackers shade, and only
--- those whose rows overlap its own: neighbours to the north and south never do.
+-- those whose rows overlap its own: neighbours to the north and south never do. A better tracker
+-- makes more, by quality's usual multiplier, as a solar panel does.
 --
 -- Petals: they open at first light and fold at last light, all trackers on a surface together.
 -- They only follow the power, and never change it. The game plays the fold on its own clock, so it
@@ -125,7 +126,7 @@ end
 local function apply(record, target)
   local gap = (target.side == "east" and record.east) or (target.side == "west" and record.west)
     or REACH
-  local production = target.levels[gap]
+  local production = target.levels[gap] * record.multiplier
   if record.production ~= production then
     local power = record.power
     if production * 2 > (record.buffer or BUFFER) then
@@ -226,7 +227,7 @@ local function add_power(record)
   return true
 end
 
--- storage.trackers[unit_number] = {entity, power, cone, surface, x, y, loop, east, west, sun,
+-- storage.trackers[unit_number] = {entity, power, cone, surface, x, y, loop, multiplier, east, west, sun,
 --   ...last written}
 -- storage.surfaces[surface_index][unit_number] = true
 -- storage.sweeps[surface_index] = {done = key} or, mid-sweep, {key, queue, next}
@@ -247,7 +248,7 @@ local function add(entity)
   local record =
   {
     entity = entity, surface = entity.surface.index, x = position.x, y = position.y,
-    loop = loop_at(position.x, position.y),
+    loop = loop_at(position.x, position.y), multiplier = entity.quality.default_multiplier,
     east = 0, west = 0, sun = "shaded shaded", -- worked out from the dirty set within a second
   }
   if not add_power(record) then return end
