@@ -153,10 +153,7 @@ solid fuel made this way holds just the energy the biogas had.
 
 **Unlock** · Biogas refining, after Biogas and Oil processing
 
-With Space Age you can build the digester and the generator on every planet, but not on space
-platforms, since the gas needs air to burn. On Aquilo they freeze unless heated: the digester needs 100 kW of heat, the generator 50 kW.
-
-![Unheated on Aquilo, in game: vanilla's steam engine, then two biogas digesters and a biogas generator, frozen](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-aquilo.png)
+With Space Age, both buildings work on every planet, but not on space platforms. On Aquilo they [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
 **In real life** · Biogas is cleaned into [renewable natural gas](https://afdc.energy.gov/fuels/natural-gas-renewable), which stands in for the fossil kind.
 
@@ -226,15 +223,7 @@ move. The battery stays the same size, but a quicker train takes less from it fo
 
 ![Three research cards. Electric traction 1: 1.25× acceleration and 272 km/h, for 200 red, green and blue science packs. Electric traction 2: 1.5× and 285 km/h, for 300 with purple. Electric traction 3: 2× and 298 km/h, for 500 with yellow.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/technology-electric-traction.png)
 
-| Electric traction | None | Level 1 | Level 2 | Level 3 |
-|---|---|---|---|---|
-| Acceleration | 1× | 1.25× | 1.5× | **2×** |
-| Top speed | 259 km/h | 272 km/h | 285 km/h | **298 km/h** |
-| 960-tile trip with three wagons | 32 s | 27 s | 24 s | **21 s** |
-| Battery used on that trip | 10.1 MJ | 7.9 MJ | 6.5 MJ | **4.8 MJ** |
-| Science packs | N/A | 200 red, green, blue | 300, plus purple | 500, plus yellow |
-
-A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 on nuclear fuel.
+At level 3 it beats a locomotive on coal, but not one on rocket fuel. See [every level compared](https://github.com/filipemeneses/factorio-solarpunk#electric-traction-levels).
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-charging-post.png) Charging post
 
@@ -304,10 +293,7 @@ twice as fast as the solar kiln and takes two modules.
 
 **Unlock** · Solar energy
 
-On Aquilo the kiln and the furnace freeze unless heated, like vanilla's electric furnace, and snow and
-icicles cover them until heat reaches them: the kiln needs 50 kW of heat, the furnace 100 kW.
-
-![Unheated on Aquilo, in game: vanilla's electric furnace, then the solar kiln and the solar furnace, frozen, their lenses glazed with ice](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnaces-aquilo.png)
+On Aquilo the kiln and the furnace [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
 ## Visuals
 
@@ -497,15 +483,7 @@ its forest alive, and a living tree absorbs ten times the pollution of a dead on
 
 ![A restoration port in a dead forest. Its drones fly out and the grey, bare trees give way to green ones until the whole forest is alive.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/restoration-port-trees.gif)
 
-| Per dead tree | Without Space Age | With Space Age |
-|---|---|---|
-| Starts | With the port | Once Tree seeding is researched |
-| Costs | Only water | Water and **1 tree seed** |
-| You get | A grown tree in its place | A seedling, grown in 10 minutes, and the old tree's **wood** in the port |
-
-Inserters bring the seeds and take the wood. Two wood make a seed, so the port can feed itself. If it
-runs out of seeds or fills up with wood, it leaves the dead trees standing, goes on with bare ground and
-shows an alert. A port that never had a seed raises no alert. Trees marked for removal are left alone.
+With Space Age each tree costs a seed and leaves its wood in the port. See [how replanting works](https://github.com/filipemeneses/factorio-solarpunk#replanting-dead-trees).
 
 #### Option: let the desert come back
 
@@ -513,14 +491,7 @@ Restored land stays green for good by default. If you want a world that pushes b
 land needs its port** in Settings → Mod settings → Map. The desert then slowly returns to land no
 restoration port stands over.
 
-| With the option on | What happens |
-|---|---|
-| A port stands over the land | It stays green, even if the port has no power or water |
-| First hour after the last port is gone | Nothing changes |
-| After that | Desert creeps in from the outside, grass to soil to sand: about 10 hours for a full area |
-| You put a port back | The desert stops, and the port's drones replant what was lost |
-
-Trees, floors and gardens stay. So does land restored before version 0.0.17.
+It takes about 10 hours, and a new port stops it. See [what happens when](https://github.com/filipemeneses/factorio-solarpunk#when-the-desert-comes-back).
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-seed-bomb.png) Seed bomb
 
@@ -549,6 +520,57 @@ What comes next, and the reasons behind it, is in
 *The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
+
+## More detail
+
+The mod page shows everything above the line and allows 35,000 characters, so the fine print is here.
+
+### Electric traction levels
+
+| Electric traction | None | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|---|
+| Acceleration | 1× | 1.25× | 1.5× | **2×** |
+| Top speed | 259 km/h | 272 km/h | 285 km/h | **298 km/h** |
+| 960-tile trip with three wagons | 32 s | 27 s | 24 s | **21 s** |
+| Battery used on that trip | 10.1 MJ | 7.9 MJ | 6.5 MJ | **4.8 MJ** |
+| Science packs | N/A | 200 red, green, blue | 300, plus purple | 500, plus yellow |
+
+A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 on nuclear fuel.
+
+### Buildings on Aquilo
+
+With Space Age you can build the digester and the generator on every planet, but not on space
+platforms, since the gas needs air to burn. On Aquilo they freeze unless heated: the digester needs 100 kW of heat, the generator 50 kW.
+
+![Unheated on Aquilo, in game: vanilla's steam engine, then two biogas digesters and a biogas generator, frozen](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-aquilo.png)
+
+On Aquilo the kiln and the furnace freeze unless heated, like vanilla's electric furnace, and snow and
+icicles cover them until heat reaches them: the kiln needs 50 kW of heat, the furnace 100 kW.
+
+![Unheated on Aquilo, in game: vanilla's electric furnace, then the solar kiln and the solar furnace, frozen, their lenses glazed with ice](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnaces-aquilo.png)
+
+### Replanting dead trees
+
+| Per dead tree | Without Space Age | With Space Age |
+|---|---|---|
+| Starts | With the port | Once Tree seeding is researched |
+| Costs | Only water | Water and **1 tree seed** |
+| You get | A grown tree in its place | A seedling, grown in 10 minutes, and the old tree's **wood** in the port |
+
+Inserters bring the seeds and take the wood. Two wood make a seed, so the port can feed itself. If it
+runs out of seeds or fills up with wood, it leaves the dead trees standing, goes on with bare ground and
+shows an alert. A port that never had a seed raises no alert. Trees marked for removal are left alone.
+
+### When the desert comes back
+
+| With the option on | What happens |
+|---|---|
+| A port stands over the land | It stays green, even if the port has no power or water |
+| First hour after the last port is gone | Nothing changes |
+| After that | Desert creeps in from the outside, grass to soil to sand: about 10 hours for a full area |
+| You put a port back | The desert stops, and the port's drones replant what was lost |
+
+Trees, floors and gardens stay. So does land restored before version 0.0.17.
 
 ## Developing
 
