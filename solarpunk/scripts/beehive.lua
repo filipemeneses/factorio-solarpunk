@@ -9,7 +9,8 @@
 -- Hives in reach of each other share the flowers between them, by how much of their ground overlaps, so a
 -- garden gives about as much honey however many hives stand in it.
 --
--- Hives are looked at one by one, each about every ROUND_TICKS.
+-- Hives are looked at one by one, each about every ROUND_TICKS. How many share a hive's flowers is worked out
+-- anew only after a swarm moved in or a hive was moved or lost: storage.beehives.changes counts those.
 
 local built = require("scripts.built")
 local clean_air_limit = require("scripts.clean-air")
@@ -18,7 +19,7 @@ local queue = require("scripts.queue")
 
 local NAME, HONEY, BEESWAX = "solarpunk-beehive", "solarpunk-honey", "solarpunk-beeswax"
 local SETTING = "solarpunk-ambient-life"
-local UPDATE_TICKS, ROUND_TICKS = 10, 600
+local UPDATE_TICKS, ROUND_TICKS = 1, 600
 local SIDE = 13             -- tiles from a hive's middle that its bees reach: 12 from its walls
 local NECTAR =              -- by tile
 {
@@ -49,25 +50,31 @@ local function nectar_near(hive)
   return total
 end
 
-local function record_of(hive)
-  local hives = storage.beehives
-  return hives and hives.list[hives.index[hive.unit_number]]
+local function changed()
+  storage.beehives.changes = (storage.beehives.changes or 0) + 1
 end
 
 -- How many hives' worth of bees work this hive's flowers, itself included.
-local function crowd(hive)
-  local at, sum = hive.position, 1
-  for _, other in pairs(hive.surface.find_entities_filtered{
-    name = NAME, area = {{at.x - 2 * SIDE, at.y - 2 * SIDE}, {at.x + 2 * SIDE, at.y + 2 * SIDE}},
-  }) do
-    local record = other ~= hive and record_of(other)
-    if record and record.settled then
-      local wide = 2 * SIDE - math.abs(other.position.x - at.x)
-      local high = 2 * SIDE - math.abs(other.position.y - at.y)
-      if wide > 0 and high > 0 then sum = sum + wide * high / (4 * SIDE * SIDE) end
+local function crowd(record)
+  local hives = storage.beehives
+  if record.crowd_at == hives.changes then return record.crowd end
+  local x, y, surface, reach, sum = record.x, record.y, record.surface, 2 * SIDE, 0
+  for _, other in pairs(hives.list) do -- numbers only: asking the game for each hive in reach is far slower
+    if other.settled and other.surface == surface then
+      local wide, high = reach - math.abs(other.x - x), reach - math.abs(other.y - y)
+      if wide > 0 and high > 0 then sum = sum + wide * high end
     end
   end
-  return sum
+  record.crowd, record.crowd_at = sum / (reach * reach), hives.changes
+  return record.crowd
+end
+
+-- Notes where a hive stands: other mods can move it.
+local function locate(record)
+  local at, surface = record.hive.position, record.hive.surface_index
+  if record.x == at.x and record.y == at.y and record.surface == surface then return end
+  record.x, record.y, record.surface = at.x, at.y, surface
+  changed()
 end
 
 local function erase_bees(record)
@@ -166,13 +173,14 @@ local function work(record, seconds)
       return false
     end
     record.settled = true
+    changed()
     seconds = 0
   end
   if nectar == 0 then
     tell(record, "yellow", "no-flowers")
     return false
   end
-  local share = math.min(1, nectar / crowd(hive) / FULL_NECTAR)
+  local share = math.min(1, nectar / crowd(record) / FULL_NECTAR)
   gardens.pollinate(surface, area_round(hive.position), game.tick + 2 * ROUND_TICKS)
   if make_honey(record, seconds, share * HONEY_PER_SECOND) then
     tell(record, "green", "foraging", string.format("%.2f", share * HONEY_PER_SECOND * 60))
@@ -184,11 +192,15 @@ end
 
 local function visit(record)
   local hive = record.hive
-  if not hive.valid then return false end -- its pictures went with it
+  if not hive.valid then -- its pictures went with it
+    changed()
+    return false
+  end
   local tick = game.tick
   if tick - record.tick < ROUND_TICKS then return end
   local seconds = math.min(tick - record.tick, 2 * ROUND_TICKS) / 60
   record.tick = tick
+  locate(record)
   record.busy = work(record, seconds)
   show_bees(record, record.busy)
 end
@@ -204,6 +216,7 @@ local function add(hive)
     honey = 0, wax = 0,
   }
   queue.add(storage.beehives, hive.unit_number, record)
+  locate(record)
   tell(record, "yellow", "empty")
   paint_boxes(hive)
   lay_weight(hive)
