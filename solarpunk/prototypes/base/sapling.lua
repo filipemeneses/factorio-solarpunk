@@ -10,7 +10,7 @@
 -- Gardening. With Space Age it is made of tree seeds and comes with them (prototypes/compat/space-age.lua).
 
 local name = "solarpunk-sapling"
-local icon = "__base__/graphics/icons/tree-04.png" -- until it has its own
+local icon = "__solarpunk__/graphics/icons/sapling.png"
 local wood = data.raw["item"]["wood"]
 
 data:extend({
