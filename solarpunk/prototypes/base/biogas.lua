@@ -21,7 +21,7 @@ local function sheets(name, frames, speed)
   local path = "__solarpunk__/graphics/entity/" .. name .. "/" .. name
   return function(sheet, extra)
     extra.priority = "high"
-    extra.scale = 0.5
+    extra.scale = require(path .. sheet).scale or 0.5 -- sheets shrunk by art/shrink_sheets.py say so
     extra.animation_speed = speed
     extra.allow_forced_downscale = (extra.frame_count or 1) > 1 -- as vanilla's big animations: weak GPUs may halve them
     if not (extra.frame_count or extra.variation_count) then extra.repeat_count = frames end

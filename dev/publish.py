@@ -23,7 +23,7 @@ factorio-art repo.
 
 Textures are compressed into the zip only; the repo keeps the sprites as factorio-art made them.
 Each PNG ships as the smallest of: the original; re-saved at full compression with invisible
-pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 80 or better (needs
+pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 73 or better (needs
 pngquant, and is skipped for any image it can't keep at that quality). Vanilla ships palette
 PNGs too. The upload uses curl when it is installed, since the portal can be slow to read it.
 """
@@ -85,9 +85,8 @@ def lossless_png(data):
 
 
 def palette_png(data):
-    """pngquant's 256-colour version at quality 80 or better, or None. At 80 no difference shows at
-    twice the game's size, and the large animations and flower tiles shrink to about a third; at 90 most
-    of them were refused."""
+    """pngquant's 256-colour version at quality 73 or better, or None. At 73 no difference shows at
+    three times the sprite's size. The limit was 80, which refused the bicycle's sheets at 73 and 78 and cost 8 MB."""
     pngquant = shutil.which("pngquant")
     if not pngquant:
         return None
@@ -95,7 +94,7 @@ def palette_png(data):
         path = Path(tmp) / "in.png"
         path.write_bytes(data)
         out = Path(tmp) / "out.png"
-        result = subprocess.run([pngquant, "--quality=80-100", "--speed=1", "--strip", "--force",
+        result = subprocess.run([pngquant, "--quality=73-100", "--speed=1", "--strip", "--force",
                                  "--output", str(out), str(path)], capture_output=True)
         return out.read_bytes() if result.returncode == 0 and out.exists() else None
 

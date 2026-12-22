@@ -9,6 +9,8 @@ Version: 0.0.25
   Optimizations:
     - Solar locomotives and charging posts take turns, a tenth of them each tick, and each costs less script time. Big railways no longer stutter.
     - The solar locomotive's shadows take a third of the texture space.
+    - The biogas digester's and the timber gate's shadows and the solar rover's lights take less texture space too.
+    - The download is about 9 MB smaller.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
