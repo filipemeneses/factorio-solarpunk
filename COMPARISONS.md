@@ -1,0 +1,98 @@
+# Solarpunk beside Factorio's own items
+
+How the mod's items compare with the ones you already know. Back to the [mod's page](README.md).
+
+## Energy
+
+| Solar | Sunflower tracker | Solar panel |
+|---|---|---|
+| Average power | **53 kW** | 42 kW |
+| Peak | 60 kW | 60 kW |
+| Footprint | 3×3, open to walk under | 3×3 |
+
+The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
+
+| Wind | Wind turbine, steel or timber | Wind turbine 2 | Solar panel |
+|---|---|---|---|
+| Average power | **165 kW** | **550 kW** | 42 kW |
+| Range | 30–300 kW | 100 kW–1 MW | 0–60 kW |
+| Footprint | 3×3 | 4×4 | 3×3 |
+
+| Big poles | Wind pole | Big electric pole |
+|---|---|---|
+| Power | **3–30 kW** | None |
+| Wire reach | 32 tiles | 32 tiles |
+
+| Medium poles | Lamp-post pole | Medium electric pole + lamp |
+|---|---|---|
+| Power draw | **None** | 5 kW |
+| Ground space | **1 tile** | 2 tiles |
+| Wire reach | 9 tiles | 9 tiles |
+| Supply area | 7×7 | 7×7 |
+
+| Generators | Biogas generator | Steam engine |
+|---|---|---|
+| Full power | 600 kW | 900 kW |
+| Pollution for 600 kW | **2/min** | 10/min, from its boiler |
+| Water | **None** | 3/s |
+| Footprint | 3×3 | 3×5 |
+
+## Locomotion
+
+| Getting about | Bicycle | On foot |
+|---|---|---|
+| On grass | **39 km/h** | 32 km/h |
+| On gravel path | **62 km/h** | 39 km/h |
+| On concrete | **79 km/h** | 45 km/h |
+| Cargo slots | 10 | N/A |
+
+| Cars | Solar rover | Car |
+|---|---|---|
+| Fuel | **None** | Burner fuel |
+| Motor | 100 kW | 150 kW |
+| When empty | Half speed until sunrise | Stops |
+| Cargo slots | 40 | 80 |
+| Weapon | None | Machine gun |
+
+| Trains | Solar locomotive | Locomotive |
+|---|---|---|
+| Fuel | **None** | Burner fuel |
+| Motor | 400 kW | 600 kW |
+| Top speed | 259 km/h | 259 km/h |
+| 960-tile trip, three wagons | 32 s | 27 s on coal |
+| When empty | Crawls to the next post | Stops |
+
+[Electric traction](README.md#electric-traction-levels) makes the solar locomotive quicker, in three levels.
+
+| Poles for trains | Charging post | Medium electric pole |
+|---|---|---|
+| Supply area | 7×7 | 7×7 |
+| Charging | **Up to 1 MW**, 40 s from empty | None |
+
+## Production
+
+| Small furnaces | Solar kiln | Stone furnace |
+|---|---|---|
+| Energy | **Sunlight** | 90 kW of fuel |
+| Pollution | **None** | 2/min |
+| Crafting speed | 1 | 1 |
+| Works at night | No | **Yes** |
+| Footprint | 2×2 | 2×2 |
+
+| Large furnaces | Solar furnace | Electric furnace |
+|---|---|---|
+| Energy | **Sunlight** | 180 kW |
+| Pollution | **None** | 1/min |
+| Crafting speed | 2 | 2 |
+| Works at night | No | **Yes** |
+| Module slots | 2, no beacons | 2 |
+| Footprint | 3×3 | 3×3 |
+
+## Paths
+
+| Path | Walking speed | Vehicle friction, lower is faster |
+|---|---|---|
+| Gravel path | +20% | 1.3 |
+| Timber boardwalk and pier | +30% | 1.1 |
+| *Stone path* | +30% | 1.1 |
+| *Concrete*, plain or overgrown | +40% | 0.8 |
