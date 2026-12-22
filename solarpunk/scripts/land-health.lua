@@ -20,10 +20,12 @@
 -- the wear is blended between the middles of chunks, so chunk borders don't show.
 --
 -- Only Nauvis's own ground changes, by name: floors, gardens, water and landfill stay. Trees have their
--- own withering in the game. A restoration port keeps the land around it green.
+-- own withering in the game, and scripts/tree-health.lua heals it. A restoration port keeps the land
+-- around it green.
 
 local clean_air_limit = require("scripts.clean-air")
 local own_tiles = require("scripts.own-tiles")
+local polluted_surfaces = require("scripts.polluted-surfaces")
 local queue = require("scripts.queue")
 
 local SETTING = "solarpunk-land-wears-out"
@@ -269,16 +271,6 @@ local function visit(record, limit, tick)
   return nil, true
 end
 
--- The surfaces with pollution of Nauvis's kind. There may be dozens of others, such as space platforms.
-local function polluted_surfaces()
-  local found = {}
-  for _, surface in pairs(game.surfaces) do
-    local pollutant = surface.pollutant_type
-    if pollutant and pollutant.name == "pollution" then found[#found + 1] = surface.index end
-  end
-  return found
-end
-
 -- Looks for dirty air in a few random chunks of one surface.
 local function look_for_clouds(land, limit)
   local surface = land.surfaces[1] and game.get_surface(land.surfaces[land.turn % #land.surfaces + 1])
@@ -338,10 +330,15 @@ local function update()
 end
 
 return {
-  -- For scenarios and tests, which can't change our setting themselves.
+  -- For scenarios and tests, which can't change our setting themselves, and for the scene in Tips and tricks.
   add_remote_interface = function()
     remote.add_interface("solarpunk-land", {
       set_wears_out = function(on) settings.global[SETTING] = {value = on} end,
+      -- Makes chunks known without any dirty air. Works with the setting off too.
+      watch = function(surface_index, chunks)
+        storage.land = storage.land or queue.new()
+        for _, chunk in pairs(chunks) do add_chunk(storage.land, game.get_surface(surface_index), chunk[1], chunk[2]) end
+      end,
       -- Sets the wear of all known chunks at once, and gives their number. Every tile is then read again,
       -- unless `trust` is set.
       set_wear = function(wear, trust)

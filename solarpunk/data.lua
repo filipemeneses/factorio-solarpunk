@@ -29,6 +29,7 @@ require("prototypes.base.biogas")
 require("prototypes.base.ambient-life")
 require("prototypes.base.beehive")
 require("prototypes.base.beeswax-lantern")
+require("prototypes.base.tips")
 
 if mods["recycler"] then
   require("prototypes.compat.recycler")

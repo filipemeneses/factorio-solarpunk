@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.27
+  Features:
+    - Trees heal: those greyed and thinned by pollution slowly get their colour and leaves back in clean air, within about 2 hours, planted ones too. Dead trees still need a seed bomb or a restoration port, and burnt trees stay as they are. A map setting turns it off.
+    - Living land, a page in Tips and tricks: how land and trees dry out and heal, with a small sped-up scene. It is in the list from the start.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22
   Features:
