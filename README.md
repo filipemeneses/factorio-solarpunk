@@ -1,6 +1,6 @@
 ![Solarpunk in reclaimed steel with solar panels, ferns and a spinning fan](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk.gif)
 
-![A solar rover drives down an overgrown concrete road past working solar furnaces and solar kilns, two sunflower trackers with open glass petals, wind poles and lamp-posts. A gravel path runs between flowering planter boxes, beside a rainwater collector filling a storage tank and the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A solar rover drives through a green factory of solar furnaces, solar kilns, sunflower trackers, wind turbines and planter boxes.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 ## Energy
 
@@ -130,7 +130,7 @@ stock at a glance.
 A one-cylinder gas engine turning a flat, copper-ringed flywheel. Two digesters run one at full
 power, and it burns less when you need less. The gas passes through it, so generators can stand in a row.
 
-![Two biogas digesters fill a tank that feeds a pair of generators. Their flywheels turn, a faint haze leaves the exhausts, and two assembling machines run on the power.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-generator.gif)
+![Two biogas digesters feed a pair of generators that power two assembling machines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-generator.gif)
 
 | Generating | Biogas generator | Steam engine |
 |---|---|---|
@@ -194,7 +194,7 @@ which return a third of what they take, make each charge last longer.
 It trades some speed for that. It pulls away more slowly than a locomotive, and a 960-tile trip with
 three wagons takes 32 seconds instead of 27.
 
-![A red solar locomotive pulls a cargo wagon into a station. The cable of the teal charging post swings over and plugs into its roof, green lights blink while it charges, and the cable swings back as the train drives on.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotive.gif)
+![A solar locomotive pulls into a station, a charging post's cable plugs into its roof, and the train drives on charged.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotive.gif)
 
 | On the rails | Solar locomotive | Locomotive |
 |---|---|---|
@@ -272,7 +272,7 @@ first red-science technologies.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-solar-furnace.png) Solar furnace
 
-![An old steel tank in worn blue-grey, cut down and patched with salvaged plate, under a tilted Fresnel lens that tracks the sun, its studded firebox glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
+![A patched steel tank under a lens that tracks the sun, its firebox glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
 
 An old storage tank, cut down and patched with salvaged plate, under the same lens. It smelts
 twice as fast as the solar kiln and takes two modules.
@@ -432,6 +432,16 @@ Set posts 6 tiles apart and the 6×6 roofs meet edge to edge. The lamps glow sof
 
 **Inspired by** · The timber lattice roof of Melbourne's [Anzac Station](https://www.woodsolutions.com.au/case-studies/anzac-station).
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-bench.png) Timber bench
+
+Weathered planks on log posts, mended with a newer board. It is only there to look at, and turns to face four ways.
+
+![Timber benches under a timber canopy, between planter boxes and on a boardwalk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-bench.png)
+
+![4 wood + 2 iron sticks → 1 timber bench (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-bench.png)
+
+**Unlock** · Available from the start. In Space Age, not on space platforms or Aquilo.
+
 ### Ambient life
 
 A garden draws visitors, and so do your wind poles. They are only there to look at: they cost no
@@ -461,7 +471,7 @@ A small supply of water far from any lake, day and night, without power. Connect
 The gauge on the front fills to the water level, like a storage tank's. One collector makes enough
 water for an assembling machine 2 to make concrete.
 
-![A copper rainwater collector fills a storage tank through a pipe, and the tank feeds an assembling machine making concrete. The gauges on the collector and the tank show the same water level.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/rainwater-collector.gif)
+![A rainwater collector fills a storage tank that feeds an assembling machine making concrete.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/rainwater-collector.gif)
 
 Each makes **10 water/s**, with no pollution, on 2×2 tiles.
 
@@ -476,7 +486,7 @@ Each makes **10 water/s**, with no pollution, on 2×2 tiles.
 Turn the desert back into grassland. Give the port water and power, and its drones fly out over the
 sand, water it and plant it. Sand turns to soil, and soil to grass with a few trees.
 
-![In a desert, a rainwater collector fills the round pool of a restoration port. Drones come up out of its hatch, water the sand from a sprinkler beneath them, and refill and recharge at the port, while soil and then grass spread around it.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/restoration-port.gif)
+![Drones rise from a restoration port's round pool and water the desert, while soil and then grass spread around it.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/restoration-port.gif)
 
 | Per port | Output and requirements |
 |---|---|
@@ -603,7 +613,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 
 ### About the pictures
 
-*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, timber canopy, timber boardwalk, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, timber canopy, timber boardwalk, biogas and fertilizer GIFs, the timber benches and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ## Developing
 
@@ -801,6 +811,12 @@ with `-Setup space-age` where it can be built:
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test timber-canopy
 ```
 
+Test the timber bench: its four directions, its remnants, and with `-Setup space-age` where it can be built:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test timber-bench
+```
+
 Dump `data.raw` to check prototypes:
 
 ```powershell
@@ -814,7 +830,7 @@ ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
 the working factory, a six-second day on the lamp-post path, a rainwater collector filling
 a storage tank, a short day over two sunflower trackers and a restoration port in a desert, then closes
-its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post, a third, `capture_canopy.lua`, a day over a timber canopy, and a fourth, `capture_boardwalk.lua`, a stroll along the boardwalk. Add GIF names to rebuild only those, for example
+its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post, a third, `capture_canopy.lua`, a day over a timber canopy, and a fourth, `capture_boardwalk.lua`, a stroll along the boardwalk. `capture_bench.lua` takes a still of the timber bench, `timber-bench.png`. Add GIF names to rebuild only those, for example
 `python art\preview\capture.py rainwater-collector.gif`.
 `factory.gif` gets transparent margins to centre it on the mod portal, which ignores HTML.
 It also crops four 15 fps close-ups from the factory frames, which this page doesn't show.
