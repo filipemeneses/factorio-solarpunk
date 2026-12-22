@@ -6,6 +6,7 @@ Version: 0.0.26
     - Stone brick path: stone bricks in herringbone with a brick border, as fast as stone path. From the start.
     - Grass pavers: concrete blocks with the lawn growing through them. As quick on foot as concrete, and they absorb half as much pollution as grass. Unlocked by Concrete.
     - With Space Age, all three freeze over on Aquilo and thaw near heat.
+    - Songbirds also perch on timber benches, fences, closed gates and canopies. They fly off when you come close on foot, from wind poles too.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------

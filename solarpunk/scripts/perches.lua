@@ -1,0 +1,130 @@
+-- Where songbirds can stand: on wind poles and on the timber furniture. scripts/ambient-life.lua sends them there.
+--
+-- Each kind has:
+--   names: the entities it covers
+--   spots(entity): where birds stand on it as it is drawn now, in tiles from its middle, and a word for that look.
+--     Nothing if they can't. When the word changes, the birds leave: the thing under them moved.
+--   height: how high the spots are above the ground, in tiles
+--   layer: what the birds are drawn in, the furniture's own, so that what stands before it hides them too
+--   most: birds in a flock; reach: how far round a random spot the script looks for one (furniture only)
+
+local FENCE, GATE = "solarpunk-timber-fence", "solarpunk-timber-fence-gate"
+
+-- Which of its four pictures the game draws a pole with. Scripts can't ask, but it follows from the wires:
+-- each votes for the picture nearest its own line, and against the others by how far they are turned from
+-- it, an eighth or a quarter of a turn. The first of the best wins. (Worked out in 2.1.25 from 152 poles
+-- with one to three wires, copper and red. It matched them all.)
+local AGAINST = {[0] = 0, 1, 3, 1}
+local function picture_of(pole)
+  local costs, from = {0, 0, 0, 0}, pole.position
+  for _, connector in pairs(pole.get_wire_connectors(false)) do
+    for _, connection in pairs(connector.real_connections) do
+      local to = connection.target.owner.position
+      local line = math.floor(math.atan2(to.x - from.x, from.y - to.y) / math.pi * 4 + 0.5)
+      for picture = 1, 4 do costs[picture] = costs[picture] + AGAINST[(line - picture + 1) % 4] end
+    end
+  end
+  local best = 1
+  for picture = 2, 4 do if costs[picture] < costs[best] then best = picture end end
+  return best
+end
+
+-- On the crossarms, by the pole's picture.
+local CROSSARMS = {}
+for picture, spots in ipairs({
+  {{57, 141}, {130, 142}, {44, 140}, {113, 143}},
+  {{50, 114}, {66, 126}, {110, 157}, {80, 136}},
+  {{127, 138}, {80, 164}, {109, 164}, {113, 138}},
+  {{125, 132}, {140, 122}, {80, 164}, {110, 143}},
+}) do
+  CROSSARMS[picture] = {}
+  for i, spot in ipairs(spots) do CROSSARMS[picture][i] = {x = (spot[1] - 94) / 64, y = (spot[2] - 324) / 64} end
+end
+
+-- Along the top of the back, on an armrest, or on the seat where it shows, by the way a sitter would face.
+local BENCH =
+{
+  [defines.direction.north] = {{x = -0.73, y = -0.89}, {x = 0.74, y = -0.89}, {x = 0.1, y = -0.68}},
+  [defines.direction.east] = {{x = -0.44, y = -0.9}, {x = 0.2, y = -1.28}, {x = 0.2, y = 0.06}},
+  [defines.direction.south] = {{x = -0.55, y = -1.22}, {x = 0.5, y = -1.22}, {x = 0.15, y = -0.25}},
+  [defines.direction.west] = {{x = 0.43, y = -1.1}, {x = -0.2, y = -1.3}, {x = -0.2, y = 0.05}},
+}
+
+-- On the roof's north and south beams, clear of the climbing plants in all four growths.
+local ROOF = {{x = -2.3, y = -5.45}, {x = 1.9, y = -5.45}, {x = 1.3, y = 0.38}, {x = 2.3, y = 0.38}}
+
+-- On the post, and on the top rail to a neighbour in the west or east.
+local POST, WEST, EAST = {x = 0.01, y = -0.55}, {x = -0.45, y = -0.37}, {x = 0.45, y = -0.37}
+local FENCES = {post = {POST}, west = {POST, WEST}, east = {POST, EAST}, both = {POST, WEST, EAST}}
+
+local function fence_spots(fence)
+  local west, east
+  for side, other in pairs(fence.wall_neighbours) do
+    if other.type == "gate" then return end -- the stout gatepost is drawn over this one
+    if other.name == FENCE then west, east = west or side == "west", east or side == "east" end
+  end
+  local look = west and east and "both" or west and "west" or east and "east" or "post"
+  return FENCES[look], look
+end
+
+-- On a closed gate's top rail or, seen from its end, its hinge post.
+local GATES =
+{
+  [GATE] = {across = {{x = -0.2, y = -0.41}, {x = 0.25, y = -0.41}}, along = {{x = 0, y = -0.97}}},
+  [GATE .. "-right-1"] = {across = {{x = 0.2, y = -0.41}, {x = -0.25, y = -0.41}}, along = {{x = 0, y = -0.09}}},
+}
+GATES[GATE .. "-left-1-5"], GATES[GATE .. "-left-2"] = GATES[GATE], GATES[GATE]
+GATES[GATE .. "-right-1-5"], GATES[GATE .. "-right-2"] = GATES[GATE .. "-right-1"], GATES[GATE .. "-right-1"]
+local fences = {FENCE}
+for name in pairs(GATES) do fences[#fences + 1] = name end
+
+-- Things in one layer are drawn in the order of the ground they stand on, and the game takes a drawing's target for that
+-- ground. So a bird on furniture aims at the ground just before it, with a picture that sits this many tiles higher.
+-- prototypes/base/ambient-life.lua makes one for each of these.
+local LIFTS = {0, 0.6, 1.4, 5.6}
+
+local kinds =
+{
+  pole =
+  {
+    names = "solarpunk-wind-pole", height = 3, layer = "higher-object-above", most = 4,
+    spots = function(pole)
+      local picture = picture_of(pole)
+      return CROSSARMS[picture], picture
+    end,
+  },
+  bench =
+  {
+    names = "solarpunk-timber-bench", height = 0.8, layer = "object", most = 2, reach = 8,
+    spots = function(bench) return BENCH[bench.direction], bench.direction end,
+  },
+  canopy =
+  {
+    names = "solarpunk-timber-canopy", height = 2.5, layer = "above-inserters", most = 3, reach = 8,
+    spots = function() return ROOF, "roof" end,
+  },
+  fence =
+  {
+    names = fences, height = 0.5, layer = "object", most = 2, reach = 3,
+    spots = function(piece)
+      if piece.type == "wall" then return fence_spots(piece) end
+      if not piece.is_closed() then return end
+      local across = piece.direction == defines.direction.east or piece.direction == defines.direction.west
+      return GATES[piece.name][across and "across" or "along"], "closed"
+    end,
+  },
+}
+
+return
+{
+  kinds = kinds,
+  lifts = LIFTS,
+  -- The animation for a bird facing 1, 2 or 3 at a spot, and how far south of the spot to draw it.
+  picture = function(kind, at, facing)
+    local step = 1
+    if kind ~= kinds.pole then
+      while at.y + LIFTS[step] < 0.03 do step = step + 1 end
+    end
+    return "solarpunk-bird-perched-" .. facing .. "-" .. step, LIFTS[step]
+  end,
+}

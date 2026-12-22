@@ -6,6 +6,7 @@
 
 local PATH = "__solarpunk__/graphics/ambient/"
 local sheets = require(PATH .. "sheets")
+local lifts = require("scripts.perches").lifts
 
 local function layer(sheet, extra)
   local s = sheets[sheet]
@@ -43,7 +44,7 @@ for name, shadow in pairs({["bird-flying"] = false, ["bird-flying-shadow"] = tru
 end
 
 -- A perched bird, in the three ways it can face. Poses, in frames of 8 ticks: 1 still, 2 and 3 looking
--- round, 4 looking up, 5 and 6 preening, 7 flicking its tail, 8 crouching.
+-- round, 4 looking up, 5 and 6 preening, 7 flicking its tail, 8 crouching. One of each for every lift.
 local idle = {}
 for _, step in ipairs({
   {1, 14}, {2, 6}, {1, 5}, {3, 7}, {1, 10}, {7, 1}, {1, 1}, {7, 1}, {1, 9}, {8, 1}, {1, 8}, {4, 5}, {1, 6},
@@ -52,9 +53,13 @@ for _, step in ipairs({
   for _ = 1, step[2] do idle[#idle + 1] = step[1] end
 end
 for facing = 1, 3 do
-  add("animation", "bird-perched-" .. facing, layer("bird-perched", {
-    y = (facing - 1) * sheets["bird-perched"].height, frame_count = 8, frame_sequence = idle, animation_speed = 1 / 8,
-  }))
+  for step, lift in ipairs(lifts) do
+    local bird = layer("bird-perched", {
+      y = (facing - 1) * sheets["bird-perched"].height, frame_count = 8, frame_sequence = idle, animation_speed = 1 / 8,
+    })
+    bird.shift = {bird.shift[1], bird.shift[2] - lift}
+    add("animation", "bird-perched-" .. facing .. "-" .. step, bird)
+  end
 end
 
 data:extend(prototypes)
