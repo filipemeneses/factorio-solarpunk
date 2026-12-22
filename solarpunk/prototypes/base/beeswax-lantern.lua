@@ -1,6 +1,6 @@
 -- Beeswax lantern: a candle under a tin hood. It lights itself at dusk like a small lamp, needs no power or
 -- wires, and never burns out. Its light is warmer than a small lamp's and reaches less far.
--- Art: factorio-art examples/beehive. The recipe is a placeholder.
+-- Art: factorio-art examples/beehive.
 
 local name = "solarpunk-beeswax-lantern"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
@@ -50,13 +50,13 @@ data:extend({
   {
     type = "recipe",
     name = name,
-    energy_required = 2,
+    energy_required = 4,
     ingredients =
     {
       {type = "item", name = "solarpunk-beeswax", amount = 1},
-      {type = "item", name = "wood", amount = 4},
-      {type = "item", name = "iron-plate", amount = 2},
+      {type = "item", name = "wood", amount = 8},
+      {type = "item", name = "iron-plate", amount = 4},
     },
-    results = {{type = "item", name = name, amount = 4}},
+    results = {{type = "item", name = name, amount = 8}},
   },
 })
