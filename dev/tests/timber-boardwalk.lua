@@ -99,5 +99,35 @@ return function(say, expect)
       return 1
     end,
   }
+  if script.active_mods["space-age"] then
+    -- Aquilo: the boardwalk freezes away from heat and thaws beside it; the pier can't be laid on its sea.
+    steps[#steps + 1] = function()
+      S = game.planets["aquilo"].create_surface()
+      S.request_to_generate_chunks({0, 0}, 2)
+      S.force_generate_chunk_requests()
+      for _, e in pairs(S.find_entities({{-40, -40}, {40, 40}})) do if e.type ~= "character" then e.destroy() end end
+      fill("ice-platform", -30, -10, 30, 10)
+      fill("ammoniacal-ocean", -30, 10, 30, 30)
+      expect(can_lay(WALK, 0, 0), "the boardwalk can be laid on ice")
+      expect(not can_lay(WALK, 0, 20), "the boardwalk refused on Aquilo's sea")
+      expect(not can_lay(PIER, 0, 20), "the pier refused on Aquilo's sea")
+      fill(WALK, -20, 0, 20, 3)
+      fill(WALK .. "-horizontal", -20, 3, 20, 6)
+      local heat = S.create_entity{name = "heat-interface", position = {15.5, 3.5}, force = "player"}
+      heat.set_heat_setting{temperature = 1000, mode = "exactly"}
+      S.create_entity{name = "heat-pipe", position = {15.5, 2.5}, force = "player"}
+      return 600
+    end
+    steps[#steps + 1] = function()
+      local function is(x, y, name) expect(S.get_tile(x, y).name == name, name, "expected, got", S.get_tile(x, y).name) end
+      is(-10, 1, "solarpunk-frozen-boardwalk") is(-10, 4, "solarpunk-frozen-boardwalk-horizontal")
+      is(14, 2, WALK) is(14, 3, WALK .. "-horizontal")
+      local c = S.create_entity{name = "character", position = {-10, 1}, force = "player"}
+      c.mine_tile(S.get_tile(-10, 1))
+      is(-10, 1, "ice-platform")
+      expect(c.get_item_count(WALK) == 1, "a frozen board mined gives a boardwalk")
+      return 1
+    end
+  end
   return {["timber-boardwalk"] = steps}
 end
