@@ -2,6 +2,12 @@
 Version: 0.0.26
   Features:
     - Planter boxes: click one to choose what grows in it: mixed flowers, lavender, sunflowers, tulips, ferns or cabbages. It is only for show. Copy and paste carry the choice from box to box, and blueprints keep it.
+    - Flagstone lawn: limestone and slate slabs laid in garden grass. 20% quicker on foot, and it still absorbs as much pollution as grass. From the start.
+    - Stone brick path: stone bricks in herringbone with a brick border, as fast as stone path. From the start.
+    - Grass pavers: concrete blocks with the lawn growing through them. As quick on foot as concrete, and they absorb half as much pollution as grass. Unlocked by Concrete.
+    - With Space Age, all three freeze over on Aquilo and thaw near heat.
+  Locale:
+    - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.25
 Date: 2026-12-22
