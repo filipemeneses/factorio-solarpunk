@@ -68,10 +68,10 @@ return function(say, expect, lab_surface)
       expect(P.dry.status ~= working and P.wet.status == working, "only the wet one runs")
       expect(P.first.status == working and P.second.status == working, "a collector feeds two in a row", P.first.status, P.second.status)
       P.before = drunk()
-      return 60 * SECOND
+      return 84 * SECOND -- five whole crafts
     end,
     function()
-      local rate = (drunk() - P.before) / 60
+      local rate = (drunk() - P.before) / 84
       say("four sprinklers and a wilting box drink", rate, "water a second")
       expect(rate > 18.5 and rate < 21.5, "5 water a second each, and none by the boxes", rate)
       return 100 * SECOND
@@ -85,14 +85,14 @@ return function(say, expect, lab_surface)
       P.surface.clone_area{source_area = {{34, -4}, {48, 4}}, destination_area = {{34, -44}, {48, -36}}, clone_tiles = false}
       P.twin = P.surface.find_entities_filtered{name = BOX, area = {{34, -44}, {48, -36}}}[1]
       water(36.5, -38.5)
-      return 40 * SECOND
+      return 100 * SECOND -- it has up to five crafts left
     end,
     function()
       expect(P.a.status ~= working, "it stops when dry")
       status("no rain", P.near, "needs-water")
       status("its sprinkler gone", P.shared, "needs-water")
       expect(P.twin ~= nil, "the box was cloned")
-      status("cloned", P.twin, "settling")
+      expect(P.twin.custom_status.label[1] ~= "solarpunk.planter-needs-water", "the clone is rained on")
       P.a.destroy()
       water(0.5, 1.5)
       return 10 * SECOND

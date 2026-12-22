@@ -16,15 +16,19 @@ return function(say, expect, lab_surface)
     for k, v in pairs(more or {}) do new[k] = v end
     return assert(P.surface.create_entity(new), name)
   end
-  local function water(x, y)
-    place("infinity-pipe", x, y).set_infinity_pipe_filter{name = "water", percentage = 1, mode = "at-least"}
+  local function water(x, y) return place("solarpunk-rainwater-collector", x, y) end
+  local function pipes(x, y) -- full ones, on every side of a box
+    for _, at in pairs{{-0.5, -1.5}, {1.5, -0.5}, {-0.5, 1.5}, {-1.5, -0.5}, {0.5, -1.5}, {1.5, 0.5}, {0.5, 1.5}, {-1.5, 0.5}} do
+      place("infinity-pipe", x + at[1], y + at[2]).set_infinity_pipe_filter{name = "water", percentage = 1, mode = "at-least"}
+    end
   end
   local function status(label, box, want)
     local got = box.custom_status and box.custom_status.label[1]
     expect(got == "solarpunk.planter-" .. want, label, "status", got, "want", want)
   end
+  local GARDEN = {GRASS, "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden", "solarpunk-flower-carpet"} -- it blooms
   local function grass(x, y, r)
-    return P.surface.count_tiles_filtered{area = {{x - r, y - r}, {x + r, y + r}}, name = {GRASS, "solarpunk-flower-meadow"}}
+    return P.surface.count_tiles_filtered{area = {{x - r, y - r}, {x + r, y + r}}, name = GARDEN}
   end
   local function look(box) return (box.graphics_variation - 1) % 3 + 1 end
   local function tile(x, y) return P.surface.get_tile(x, y).name end
@@ -61,9 +65,11 @@ return function(say, expect, lab_surface)
       place("solarpunk-rainwater-collector", 38, 0)
       P.dry = place(BOX, 0, 40)
       P.dirty = place(BOX, 48, 48)
-      water(46.5, 47.5)
+      water(46, 48)
+      P.piped = place(BOX, -40, 40)
+      pipes(-40, 40)
       s.pollute({48, 48}, 5000)
-      expect(s.count_entities_filtered{name = TANK} == 6, "a tank each")
+      expect(s.count_entities_filtered{name = TANK} == 7, "a tank each")
       -- Bees want flowers on the ground, not in boxes.
       if s.get_property("pressure") == 1000 then P.hive = place("solarpunk-beehive", 42, 4) end
       return 100 * SECOND
@@ -71,6 +77,7 @@ return function(say, expect, lab_surface)
     function()
       status("watered", P.a, "settling")
       status("dry", P.dry, "needs-water")
+      status("among full pipes", P.piped, "needs-water")
       status("dirty", P.dirty, "dirty-air")
       expect(grass(0, 0, 10) == 0, "no garden yet")
       for i, box in pairs{P.b1, P.b2, P.b3} do status("in a row " .. i, box, "settling") end
@@ -113,7 +120,7 @@ return function(say, expect, lab_surface)
       expect(P.dry.valid and look(P.dry) == 3 and grass(0, 40, 10) == 0, "a dry box waits")
       expect(P.dirty.valid and look(P.dirty) == 3 and grass(48, 48, 7) == 0, "and so does one in dirty air")
       -- A second chance for the dry one, and bare ground for the first.
-      water(-1.5, 39.5)
+      water(-2, 40)
       P.surface.set_tiles({{name = "dirt-1", position = {0, 4}}}, false)
       P.a.surface.pollute({48, 48}, -5000)
       return 60 * SECOND

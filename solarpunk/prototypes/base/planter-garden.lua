@@ -1,6 +1,7 @@
 -- What a planter box needs and grows, and what a sprinkler gives. Used by the prototypes and by the scripts.
 return
 {
+  connection = "solarpunk-planter-box", -- the kind of water connection boxes and collectors share, and pipes lack
   drinks = 1,       -- water a second
   reach = 6,        -- tiles from the box's middle that its garden fills
   unlock_tiles = 50, -- of garden grown round planter boxes earn the Gardening technology

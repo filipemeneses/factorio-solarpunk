@@ -2,9 +2,9 @@
 Version: 0.0.26
   Features:
     - Planter boxes start gardens. Give one water and clean air, and the ground within 6 tiles turns into garden grass, bit by bit, over about 10 minutes. Floors you lay, ore and water stay as they are.
-    - Planter boxes drink 1 water/s, by pipe or straight from a rainwater collector or box beside them. A thirsty box dries out, but keeps its garden and recovers by itself.
+    - Planter boxes drink 1 water/s, from a sprinkler or from a rainwater collector or box right beside them. Pipes don't connect to them. A thirsty box dries out, but keeps its garden and recovers by itself.
     - Gardening, a technology without science packs: grow 50 tiles of garden around planter boxes to unlock garden grass, the sprinkler and, without Space Age, the seed bomb.
-    - Sprinkler: rains over the planter boxes within 6.5 tiles, so they need no pipes. It rains in bursts, each time its bamboo tube fills and tips, and uses 5 water/s however many boxes it reaches, and no power.
+    - Sprinkler: rains over the planter boxes within 6.5 tiles, in bursts, each time its bamboo tube fills and tips. It uses 5 water/s however many boxes it reaches, and no power.
     - Planter boxes: click one to choose what grows in it: mixed flowers, lavender, sunflowers, tulips, ferns or cabbages. It is only for show. The window also says how the box is doing. Copy and paste carry the choice from box to box, and blueprints keep it.
   Changes:
     - Planter boxes are there from the start, and rainwater collectors come with Steam power. Land restoration now needs Gardening.

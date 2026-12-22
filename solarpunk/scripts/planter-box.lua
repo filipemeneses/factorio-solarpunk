@@ -1,7 +1,7 @@
 -- Planter boxes drink water, clean a little air and start gardens.
 --
--- Water comes through a hidden tank on the box's spot (prototypes/base/planter-box.lua), by pipe or from
--- a rainwater collector or box beside it, or as rain from a sprinkler (prototypes/base/sprinkler.lua). Boxes
+-- Water comes through a hidden tank on the box's spot (prototypes/base/planter-box.lua), from a rainwater
+-- collector or box right beside it but never by pipe, or as rain from a sprinkler (prototypes/base/sprinkler.lua). Boxes
 -- and sprinklers find each other once, when either is built, and a sprinkler has no script of its own: a
 -- box in reach of one just asks whether it is running. Each box has some vigour, from 1 to 0. Thirst and dirty air
 -- (scripts/clean-air.lua) use it up, and water in clean air brings it back, so a box always recovers by

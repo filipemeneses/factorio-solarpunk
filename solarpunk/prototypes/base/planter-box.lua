@@ -70,7 +70,7 @@ data:extend({
   },
   -- The game's fluids need a kind of entity that can't show plants or their choice, so each box has a
   -- hidden tank on the same spot, put there by scripts/planter-box.lua. Its connections sit where the
-  -- rainwater collector's do: a box beside a collector or another box needs no pipe.
+  -- rainwater collector's do, and only join a collector or another box right beside it: no pipe fits.
   {
     type = "storage-tank",
     name = name .. "-water",
@@ -88,12 +88,12 @@ data:extend({
     {
       volume = 100,
       filter = "water",
-      pipe_connections = -- with no arrows where water comes in
+      pipe_connections = -- no arrows either
       {
-        {direction = defines.direction.north, position = {-0.5, -0.5}, hide_connection_info = true},
-        {direction = defines.direction.east, position = {0.5, -0.5}, hide_connection_info = true},
-        {direction = defines.direction.south, position = {-0.5, 0.5}, hide_connection_info = true},
-        {direction = defines.direction.west, position = {-0.5, -0.5}, hide_connection_info = true},
+        {direction = defines.direction.north, position = {-0.5, -0.5}, connection_category = garden.connection, hide_connection_info = true},
+        {direction = defines.direction.east, position = {0.5, -0.5}, connection_category = garden.connection, hide_connection_info = true},
+        {direction = defines.direction.south, position = {-0.5, 0.5}, connection_category = garden.connection, hide_connection_info = true},
+        {direction = defines.direction.west, position = {-0.5, -0.5}, connection_category = garden.connection, hide_connection_info = true},
       },
     },
     window_bounding_box = {{0, 0}, {0, 0}},

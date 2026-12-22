@@ -1,4 +1,4 @@
--- Sprinkler: a woven bamboo tower that rains over the planter boxes round it, so they need no pipes.
+-- Sprinkler: a woven bamboo tower that rains over the planter boxes round it, which take no pipes.
 --
 -- It rains in bursts. On its waist hangs a shishi-odoshi, a bamboo tube that a trickle fills until it tips.
 -- Its tail lifts the valve's rod, and the copper ring spins and rains for some 4 s in every 17, until the
@@ -16,13 +16,13 @@ local icon = "__solarpunk__/graphics/icons/sprinkler.png"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
 local sheets = require(path .. "sheets")
 
-local SECONDS = 2 -- of rain in a craft
-
 -- One cycle, in steps of STEP ticks. Every animation plays the same number of steps, so they keep together.
 local STEP, CYCLE = 4, 252 -- the engine counts frames up to 255
 local SPEED = 2 / STEP                            -- measured in 2.1.28: a crafting machine plays at half of what is asked
 local TIP, OPEN, SHUT, KNOCK = 176, 182, 230, 225 -- the tube tips, the valve opens and shuts, the tube is back
 local TIPPED = 12                                 -- the last of the tube's poses; 1 is at rest
+
+local SECONDS = STEP * CYCLE / 60 -- of a craft, so the progress bar fills with the tube and ends with the rain
 
 local function steps(frame_at)
   local sequence = {}
@@ -116,8 +116,7 @@ data:extend({
     energy_usage = "1W",
     energy_source = {type = "void"},
     effect_receiver = {uses_module_effects = false, uses_beacon_effects = false, uses_surface_effects = false},
-    fluid_boxes = {{production_type = "input", filter = "water", volume = 50, pipe_connections = connections}},
-    animation_random_start_frame = true, -- so that neighbours take turns
+    fluid_boxes = {{production_type = "input", filter = "water", volume = 2 * garden.sprinkles * SECONDS, pipe_connections = connections}},
     graphics_set =
     {
       animation = {layers =

@@ -17,8 +17,7 @@ local function look(box) return (box.graphics_variation - 1) % 3 + 1 end
 local function planting(box) return math.floor((box.graphics_variation - 1) / 3) + 1 end
 local function place(name, at)
   local x, y = at[1] or at.x, at[2] or at.y
-  local tap = surface().create_entity{name="infinity-pipe", position={x-1.5, y-0.5}, force="player"}
-  tap.set_infinity_pipe_filter{name="water", percentage=1, mode="at-least"}
+  surface().create_entity{name="solarpunk-rainwater-collector", position={x-2, y}, force="player", raise_built=true}
   return assert(surface().create_entity{name=name, position=at, force="player", raise_built=true})
 end
 

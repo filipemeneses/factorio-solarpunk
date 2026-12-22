@@ -2,6 +2,7 @@
 local unlock = require("prototypes.unlock")
 local name = "solarpunk-rainwater-collector"
 local collection = "solarpunk-rainwater-collection"
+local joins = {"default", require("prototypes.base.planter-garden").connection} -- pipes, and planter boxes right beside it
 local icon = "__solarpunk__/graphics/icons/rainwater-collector.png"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
 
@@ -49,10 +50,10 @@ data:extend({
         pipe_covers = pipecoverspictures(),
         pipe_connections =
         {
-          {direction = defines.direction.north, position = {-0.5, -0.5}},
-          {direction = defines.direction.east, position = {0.5, -0.5}},
-          {direction = defines.direction.south, position = {-0.5, 0.5}},
-          {direction = defines.direction.west, position = {-0.5, -0.5}},
+          {direction = defines.direction.north, position = {-0.5, -0.5}, connection_category = joins},
+          {direction = defines.direction.east, position = {0.5, -0.5}, connection_category = joins},
+          {direction = defines.direction.south, position = {-0.5, 0.5}, connection_category = joins},
+          {direction = defines.direction.west, position = {-0.5, -0.5}, connection_category = joins},
         },
       },
     },
