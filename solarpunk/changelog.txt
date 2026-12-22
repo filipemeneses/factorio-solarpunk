@@ -20,6 +20,7 @@ Version: 0.0.26
     - In existing saves, planter boxes stay green without water until you give them some. If you have already made garden grass, you keep the recipe.
     - A restoration port without water says "Out of water".
     - Biogas refining takes no science packs any more. Make 5,000 biogas to unlock it, after Biogas and Oil processing.
+    - Many restoration ports at work no longer cause spikes in script time: their drones take turns. Wind poles without birds cost less too.
   Graphics:
     - Planter boxes are repainted: real-looking leaves, petals and soil in a weathered timber box.
     - Beehives are smaller, with one honey super instead of two, and cast a shorter shadow. Hives in existing saves get new paint and a new stone or brick.

@@ -128,8 +128,10 @@ local function is_covered(ports, surface_index, x, y, radius)
   return false
 end
 
+local function sixteenth(at) return math.floor(at * 16 + 0.5) end
+
 local function key(surface_index, position)
-  return surface_index .. ":" .. math.floor(position.x * 16 + 0.5) .. ":" .. math.floor(position.y * 16 + 0.5)
+  return surface_index .. ":" .. sixteenth(position.x) .. ":" .. sixteenth(position.y)
 end
 
 -- The way from one place to another, in sixteenths of a turn clockwise from north.
@@ -139,7 +141,9 @@ end
 
 -- storage.restoration = {ports = {[unit_number] = port}, flights = {[key] = flight}, guests = {guest},
 --   was = {[surface_index] = {[cell] = string}}, fades = {[unit_number of the port that left] = fade}}
--- A flight is a drone on its way out or watering, a guest one on its way home or at a port.
+-- A flight is a drone on its way out or watering, a guest one on its way home or at a port. Each is looked at every
+-- DRONE_TICKS, in a tick of its own: `phase`, 0 to 9, keeps the drones of many ports from all falling in the same one.
+-- Those in saves up to 0.0.25 have none.
 local function state()
   storage.restoration = storage.restoration or {ports = {}, flights = {}}
   local all = storage.restoration
@@ -650,7 +654,8 @@ local function launch(port, all, tick)
     port.target = nil
     return
   end
-  local flight = {surface = surface.index, position = target, home = entity.unit_number, force = entity.force_index, tick = tick}
+  local flight = {surface = surface.index, position = target, home = entity.unit_number, force = entity.force_index, tick = tick,
+    phase = (entity.unit_number + port.at) % UPDATE_TICKS}
   if port.hatch <= tick then
     flight.from = at_port(port, HATCH)
     flight.direction = heading(flight.from, target)
@@ -953,6 +958,7 @@ local function send(guest, port, place, step, speed, tick)
 end
 
 local function update_flight(flight, all, tick)
+  local ground_turn = (tick + (flight.phase or 0)) % UPDATE_TICKS == 0 -- every second visit
   local surface = game.surfaces[flight.surface]
   if not surface then return false end
   if flight.leaves then
@@ -974,15 +980,16 @@ local function update_flight(flight, all, tick)
     draw(DRONE .. "-mist", surface, flight.position, 99, "smoke")
   end
   if ticks >= 0 and ticks < WATER_TICKS then spray(flight, ticks) end
-  if flight.trees and ticks >= WATER_TICKS / 2 and tick % UPDATE_TICKS == 0 then replant(flight, all) end
-  if ticks >= 0 and not flight.restored and (tick % UPDATE_TICKS == 0 or ticks >= WATER_TICKS) then
+  if flight.trees and ticks >= WATER_TICKS / 2 and ground_turn then replant(flight, all) end
+  if ticks >= 0 and not flight.restored and (ground_turn or ticks >= WATER_TICKS) then
     local share = math.min(1, ticks / WATER_TICKS)
     restore(flight, share)
     flight.restored = share == 1
   end
   if ticks + RISE_TICKS < WATERING_TICKS then return true end
   local port = all.ports[flight.home]
-  local guest = {port = flight.home, surface = flight.surface, position = flight.position, force = flight.force, clip = flight.clip}
+  local guest = {port = flight.home, surface = flight.surface, position = flight.position, force = flight.force, clip = flight.clip,
+    phase = flight.phase}
   if port then
     send(guest, port, TUBE, "tube", SPEED, tick)
     all.guests[#all.guests + 1] = guest
@@ -1053,9 +1060,10 @@ end
 -- A drone has come home, or to the next place at its port. The one due first, if several head there.
 local function come_home(event)
   local all, found = state(), nil
-  local place = key(event.surface_index, event.target_position)
+  local surface, x, y = event.surface_index, sixteenth(event.target_position.x), sixteenth(event.target_position.y)
   for id, guest in pairs(all.guests) do
-    if guest.to and guest.surface == event.surface_index and key(guest.surface, guest.to) == place
+    local to = guest.to
+    if to and guest.surface == surface and sixteenth(to.x) == x and sixteenth(to.y) == y
       and (not found or guest.due < all.guests[found].due) then found = id end
   end
   local guest = found and all.guests[found]
@@ -1110,14 +1118,15 @@ return {
   end,
   on_nth_tick =
   {
-    [DRONE_TICKS] = function(event)
-      local all = storage.restoration
+    [1] = function(event)
+      local all, tick = storage.restoration, event.tick
       if not all then return end
+      local turn = -tick % DRONE_TICKS
       for id, flight in pairs(all.flights) do
-        if not update_flight(flight, all, event.tick) then all.flights[id] = nil end
+        if (flight.phase or 0) % DRONE_TICKS == turn and not update_flight(flight, all, tick) then all.flights[id] = nil end
       end
       for id, guest in pairs(all.guests) do
-        if not update_guest(guest, all, event.tick) then all.guests[id] = nil end
+        if (guest.phase or 0) % DRONE_TICKS == turn and not update_guest(guest, all, tick) then all.guests[id] = nil end
       end
     end,
     [UPDATE_TICKS] = function(event)

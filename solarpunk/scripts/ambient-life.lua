@@ -269,8 +269,8 @@ end
 
 local function in_view(view, flock, margin)
   local p, at = view.position, flock.position
-  return view.surface == flock.surface and math.abs(p.x - at.x) <= FLOCK_VIEW.x + margin
-    and math.abs(p.y - at.y) <= FLOCK_VIEW.y + margin
+  return math.abs(p.x - at.x) <= FLOCK_VIEW.x + margin and math.abs(p.y - at.y) <= FLOCK_VIEW.y + margin
+    and view.surface == flock.surface -- last, as it costs the most
 end
 
 -- A flock comes to its perch: it flies in where someone may see it, and is just there where nobody can.
@@ -359,6 +359,9 @@ end
 local function look_for_birds(event)
   local life, tick = storage.ambient_life, event.tick
   if not life then return end
+  for id, flock in pairs(life.flocks) do -- tend_birds sees to those with birds
+    if not flock.birds and not flock.perch.valid then life.flocks[id] = nil end
+  end
   local seen_by = views()
   look_for_poles(life, seen_by, tick)
   look_for_furniture(life, seen_by, tick)
@@ -393,14 +396,15 @@ local function tend_birds(tick)
   local life = storage.ambient_life
   local turn = tick / 10 % 2
   for id, flock in pairs(life.flocks) do
-    if not flock.surface.valid then
+    if not flock.birds then -- most poles: nothing to watch over
+    elseif not flock.surface.valid then
       life.flocks[id] = nil
     elseif not flock.perch.valid then
-      if flock.birds then scatter(life, flock, tick) end
-      life.flocks[id] = nil
-    elseif flock.birds and flock.perch.type == "gate" and not flock.perch.is_closed() then
       scatter(life, flock, tick)
-    elseif flock.birds and id % 2 == turn then
+      life.flocks[id] = nil
+    elseif flock.perch.type == "gate" and not flock.perch.is_closed() then
+      scatter(life, flock, tick)
+    elseif id % 2 == turn then
       local from = passing(flock)
       if from or flock.surface.darkness > NIGHT then scatter(life, flock, tick, from) end
     end
