@@ -10,14 +10,15 @@ Version: 0.0.26
     - Flagstone lawn: limestone and slate slabs laid in garden grass. 20% quicker on foot, and it still absorbs as much pollution as grass. Unlocked by Gardening.
     - Stone brick path: stone bricks in herringbone with a brick border, as fast as stone path. Unlocked by Gardening.
     - Grass pavers: concrete blocks with the lawn growing through them. As quick on foot as concrete, and they absorb half as much pollution as grass. Unlocked by Concrete.
-    - Hexagon pavers: plain hexagonal concrete slabs with moss and short grass in the joints, and a concrete kerb. As quick on foot as concrete. Unlocked by Concrete. The recipe is a placeholder.
+    - Hexagon pavers: plain hexagonal concrete slabs with moss and short grass in the joints, and a concrete kerb. As quick on foot as concrete. Unlocked by Concrete.
     - With Space Age, all four freeze over on Aquilo and thaw near heat.
     - Restoration port: takes fertilizer, by hand or inserter. With it, sand turns straight into grass, in half the time and with half the water. One bag lasts five flights. It is optional: without it the port works as before.
     - Songbirds also perch on timber benches, fences, closed gates and canopies. They fly off when you come close on foot, from wind poles too.
-    - Soil sprayer: a gun like the flamethrower that sprays water and harms nothing. Where the water lands on Nauvis, desert turns to damp soil, and grass comes up 10 to 30 seconds later, for good. It also puts out fires: on the ground, on trees, and on anyone alight. It uses soil tonic, mixed from water and landfill: a canister lasts 5 seconds and greens up to 150 tiles. Both unlock with Landfill. The recipes are placeholders.
+    - Soil sprayer: a gun like the flamethrower that sprays water and harms nothing. Where the water lands on Nauvis, desert turns to damp soil, and grass comes up 10 to 30 seconds later, for good. It also puts out fires: on the ground, on trees, and on anyone alight. It uses soil tonic, mixed from water and landfill: a canister lasts 5 seconds and greens up to 150 tiles. Both unlock with Landfill.
   Changes:
     - Planter boxes are there from the start, and rainwater collectors come with Steam power. Land restoration now needs Gardening.
     - In existing saves, planter boxes stay green without water until you give them some. If you have already made garden grass, you keep the recipe.
+    - The lamp-post pole also takes 2 steel plates, as the medium electric pole does. It was far too cheap.
     - A restoration port without water says "Out of water".
     - Biogas refining takes no science packs any more. Make 5,000 biogas to unlock it, after Biogas and Oil processing.
   Graphics:

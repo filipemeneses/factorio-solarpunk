@@ -129,7 +129,7 @@ data:extend({
     shadow = shadow,
     particle = {filename = GRAPHICS .. "burst.png", size = 128, frame_count = 24, line_length = 6, scale = 0.75, animation_speed = 1},
   },
-  -- Placeholder recipes (DESIGN.md), of vanilla items only.
+  -- Recipes of vanilla items only, confirmed by the user (DESIGN.md).
   {
     type = "recipe", name = gun, enabled = false, energy_required = 10,
     ingredients =

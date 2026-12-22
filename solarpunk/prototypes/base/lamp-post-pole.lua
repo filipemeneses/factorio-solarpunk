@@ -69,7 +69,7 @@ item.icons = nil
 item.place_result = name
 item.order = "a[energy]-b[medium-electric-pole]-s[" .. name .. "]"
 
--- Placeholder recipe (DESIGN.md): timber, a lamp and some cable.
+-- Recipe confirmed by the user (DESIGN.md): timber, a lamp, some cable, and the medium pole's two steel plates.
 local recipe =
 {
   type = "recipe",
@@ -79,6 +79,7 @@ local recipe =
   ingredients =
   {
     {type = "item", name = "wood", amount = 4},
+    {type = "item", name = "steel-plate", amount = 2},
     {type = "item", name = "small-lamp", amount = 1},
     {type = "item", name = "copper-cable", amount = 2},
   },
