@@ -3,6 +3,7 @@ Version: 0.0.27
   Changes:
     - With Space Age, trees can be planted in gardens, by hand or with an agricultural tower. Gardens also grow over landfill, so trees can now stand there too.
     - Better quality wind turbines, wind poles and sunflower trackers make more power, by as much as better solar panels do: 2.5 times as much for legendary.
+    - Better quality bicycles are quicker, because why not. A legendary one keeps up with a car on solid fuel, on pedals alone.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22

@@ -84,6 +84,7 @@ takes no side.
 | 2026-12-22 | **The older recipes are confirmed too, with one change.** The lamp-post pole now also takes 2 steel plates: it cost 2 iron against the medium pole's 12, with the same reach and a free light. The rest stay as they were, and so do Electric traction's costs. |
 | 2026-12-22 | **Trees can be planted in gardens.** Players of similar mods and on the forum miss planting trees on landfill, and planter boxes were turning plantable grass into ground where the game refuses tree seeds. Now every plant that grows on grass also grows on the five garden tiles. Bare landfill and paved floors still take none: the garden comes first. |
 | 2026-12-22 | **Quality raises wind and sun power as it raises a solar panel's.** The engine does not do it for an electric energy interface, so the scripts multiply by the quality's `default_multiplier`: ×1.3 for uncommon up to ×2.5 for legendary. |
+| 2026-12-22 | **A legendary bicycle is as fast as a car, as a joke.** The user asked for it. Quality goes to the rider's legs: 79 km/h on concrete becomes 92, 106, 120 and 147, against 148 for a car on solid fuel. On grass a legendary one does 73, so floors still matter. The normal bicycle doesn't change. |
 
 ### Non-goals
 

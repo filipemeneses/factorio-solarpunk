@@ -348,6 +348,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `-Test` | Checks | Also needs |
 |---|---|---|
 | `bicycle` | Riding, falling, crashes, colours, basket | |
+| `bicycle-quality` | Better bicycles are quicker: a legendary one keeps up with a car | `-Setup space-age` |
 | `sunflower-tracker`, `sunflower-petals` | Power and shading; petals and walking under it | |
 | `biogas`, `fertilizer` | The biogas chain; growth from a bag | `-Ticks 90000` for `biogas` |
 | `port-fertilizer`, `port-fertilizer-full` | Fertilizer in the restoration port: use, nothing lost or gained; a whole desert | `-Ticks 80000`, `250000` |
