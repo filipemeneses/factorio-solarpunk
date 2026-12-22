@@ -1,5 +1,6 @@
 -- Planter boxes: what they cost, how much pollution they absorb, and that they dry out in dirty air
--- and recover in clean air, whatever the player planted in them. Chunk centres are used as spots, so each box has a chunk to itself.
+-- and recover in clean air, whatever the player planted in them. All have water: the planter-garden test
+-- covers thirst and gardens. Chunk centres are used as spots, so each box has a chunk to itself.
 local NAME = "solarpunk-planter-box"
 local OLD = "solarpunk-planter-box-irrigated"
 local GREEN, WILTING, DRY = 1, 2, 3
@@ -15,6 +16,9 @@ local PLANTINGS = 6
 local function look(box) return (box.graphics_variation - 1) % 3 + 1 end
 local function planting(box) return math.floor((box.graphics_variation - 1) / 3) + 1 end
 local function place(name, at)
+  local x, y = at[1] or at.x, at[2] or at.y
+  local tap = surface().create_entity{name="infinity-pipe", position={x-1.5, y-0.5}, force="player"}
+  tap.set_infinity_pipe_filter{name="water", percentage=1, mode="at-least"}
   return assert(surface().create_entity{name=name, position=at, force="player", raise_built=true})
 end
 
@@ -28,9 +32,7 @@ script.on_init(function()
   s.set_tiles(tiles)
 
   local f = game.forces.player
-  assert(not f.recipes[NAME].enabled)
-  f.technologies["automation-2"].researched = true
-  assert(f.recipes[NAME].enabled)
+  assert(f.recipes[NAME].enabled, "from the start")
   for _, i in pairs(f.recipes[NAME].ingredients) do
     assert(i.type == "item" and (i.name == "wood" or i.name == "stone-brick"), "no pipes or circuits")
   end

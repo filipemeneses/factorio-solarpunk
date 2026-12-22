@@ -108,7 +108,7 @@ local function garden_tile(def)
     {
       type = "recipe",
       name = def.name,
-      enabled = true, -- placeholder until the garden technology exists
+      enabled = false, -- until Gardening: prototypes/base/gardening.lua
       energy_required = def.recipe.energy,
       ingredients = def.recipe.ingredients,
       results = {{type = "item", name = def.name, amount = def.recipe.count}},
@@ -122,7 +122,7 @@ end
 -- garden never ties with another ground tile, even when placed on another planet. A higher tier
 -- draws its edge over a lower one, and gardens draw over landfill (60). Paths and concrete are
 -- in the artificial layer group, so they always draw over gardens.
--- Only tier 1 has a recipe, a placeholder until the garden technology exists. The other tiers grow
+-- Only tier 1 has a recipe, unlocked by Gardening. It also grows round planter boxes. The other tiers grow
 -- from it in clean air (scripts/garden-growth.lua). Mining a grown tile gives its own item, so
 -- flowers can be moved.
 

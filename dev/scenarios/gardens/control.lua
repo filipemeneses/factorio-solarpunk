@@ -1,4 +1,4 @@
--- Garden tiles: only garden grass can be crafted, the rest grow in clean air and wait in dirty air,
+-- Garden tiles: only garden grass can be crafted, after Gardening, and the rest grow in clean air and wait in dirty air,
 -- and a grown tile keeps what stands on it, the ground under it and its own item.
 local TIERS = {
   "solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden",
@@ -25,6 +25,8 @@ script.on_init(function()
   s.set_tiles(ground)
 
   local recipes = game.forces.player.recipes
+  assert(not recipes[TIERS[1]].enabled)
+  game.forces.player.technologies["solarpunk-gardening"].researched = true
   assert(recipes[TIERS[1]].enabled)
   for tier, name in ipairs(TIERS) do
     if tier > 1 then assert(not recipes[name], name .. " can't be crafted") end

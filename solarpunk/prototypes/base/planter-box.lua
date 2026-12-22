@@ -1,13 +1,14 @@
--- Planter box: a raised bed that cleans a little air and needs nothing: no water, no power.
--- Where the air is too dirty for vanilla trees it dries out, and it recovers when the air clears.
--- scripts/planter-box.lua does both, and picks the look (green, wilting or dry) from `pictures`.
+-- Planter box: a raised bed that drinks water, cleans a little air and turns the ground round it into
+-- garden grass: the way to start a garden. Without water, or where the air is too dirty for vanilla
+-- trees, it dries out, and it recovers by itself.
+-- scripts/planter-box.lua does all that, and picks the look (green, wilting or dry) from `pictures`.
 -- The player picks what grows in it, in the window of scripts/planter-window.lua: it is only for show.
 -- Art comes from factorio-art, examples/planter-box.
-local unlock = require("prototypes.unlock")
 local plantings = require("prototypes.base.plantings")
 local name = "solarpunk-planter-box"
 local icon = "__solarpunk__/graphics/icons/planter-box.png"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
+local garden = require("prototypes.base.planter-garden")
 
 local function look(stem, planting)
   local first = not planting or planting == plantings[1]
@@ -57,7 +58,46 @@ data:extend({
     custom_tooltip_fields =
     {
       {name = {"solarpunk.absorbs-pollution"}, value = {"solarpunk.per-minute", "0.5"}},
+      {name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(garden.drinks)}},
+      {name = {"solarpunk.garden-reach"}, value = {"solarpunk.tiles", tostring(garden.reach)}},
     },
+    -- The circle its garden fills, with an arrow at each of the four places water comes in.
+    radius_visualisation_specification =
+    {
+      sprite = {filename = "__solarpunk__/graphics/entity/" .. name .. "/reach.png", size = 448, scale = 1},
+      distance = garden.reach + 1, -- the picture has a tile of margin
+    },
+  },
+  -- The game's fluids need a kind of entity that can't show plants or their choice, so each box has a
+  -- hidden tank on the same spot, put there by scripts/planter-box.lua. Its connections sit where the
+  -- rainwater collector's do: a box beside a collector or another box needs no pipe.
+  {
+    type = "storage-tank",
+    name = name .. "-water",
+    localised_name = {"entity-name." .. name},
+    icon = icon,
+    icon_size = 64,
+    hidden = true,
+    hidden_in_factoriopedia = true,
+    flags = {"placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable", "not-repairable", "hide-alt-info"},
+    selectable_in_game = false,
+    max_health = 200,
+    collision_box = {{-0.85, -0.85}, {0.85, 0.85}},
+    collision_mask = {layers = {}},
+    fluid_box =
+    {
+      volume = 100,
+      filter = "water",
+      pipe_connections =
+      {
+        {direction = defines.direction.north, position = {-0.5, -0.5}},
+        {direction = defines.direction.east, position = {0.5, -0.5}},
+        {direction = defines.direction.south, position = {-0.5, 0.5}},
+        {direction = defines.direction.west, position = {-0.5, -0.5}},
+      },
+    },
+    window_bounding_box = {{0, 0}, {0, 0}},
+    flow_length_in_ticks = 360,
   },
   -- Up to 0.0.8 the planter box was an irrigated assembling machine, and an entity can't change type.
   -- migrations/solarpunk-0.0.9.json gives those boxes this name, so that saves keep them, and
@@ -94,7 +134,6 @@ data:extend({
   {
     type = "recipe",
     name = name,
-    enabled = false,
     energy_required = 2,
     ingredients =
     {
@@ -104,4 +143,3 @@ data:extend({
     results = {{type = "item", name = name, amount = 1}},
   },
 })
-unlock("automation-2", name)

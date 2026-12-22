@@ -113,8 +113,11 @@ bomb.ingredients =
   {type = "item", name = "solarpunk-garden-grass", amount = 5},
 }
 local seeding = data.raw["technology"]["tree-seeding"]
-if seeding then -- another mod may have removed it: then the bomb stays available from the start
-  bomb.enabled = false
+if seeding then -- another mod may have removed it: then the bomb stays with Gardening
+  local effects = data.raw["technology"]["solarpunk-gardening"].effects
+  for i = #effects, 1, -1 do
+    if effects[i].recipe == "solarpunk-seed-bomb" then table.remove(effects, i) end
+  end
   seeding.effects = seeding.effects or {}
   table.insert(seeding.effects, {type = "unlock-recipe", recipe = "solarpunk-seed-bomb"})
 end

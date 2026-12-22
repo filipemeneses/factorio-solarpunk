@@ -1,7 +1,15 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.26
   Features:
-    - Planter boxes: click one to choose what grows in it: mixed flowers, lavender, sunflowers, tulips, ferns or cabbages. It is only for show. Copy and paste carry the choice from box to box, and blueprints keep it.
+    - Planter boxes start gardens. Give one water and clean air, and the ground within 6 tiles turns into garden grass, bit by bit, over about 10 minutes. Floors you lay, ore and water stay as they are.
+    - Planter boxes drink 1 water/s, by pipe or straight from a rainwater collector or box beside them. A thirsty box dries out, but keeps its garden and recovers by itself.
+    - Gardening, a technology without science packs: grow 50 tiles of garden around planter boxes to unlock garden grass and, without Space Age, the seed bomb.
+    - Planter boxes: click one to choose what grows in it: mixed flowers, lavender, sunflowers, tulips, ferns or cabbages. It is only for show. The window also says how the box is doing. Copy and paste carry the choice from box to box, and blueprints keep it.
+  Changes:
+    - Planter boxes are there from the start, and rainwater collectors come with Steam power. Land restoration now needs Gardening.
+    - In existing saves, planter boxes stay green without water until you give them some. If you have already made garden grass, you keep the recipe.
+  Locale:
+    - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.25
 Date: 2026-12-22

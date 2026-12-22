@@ -12,6 +12,7 @@ script.on_init(function()
   end
   s.set_tiles(tiles)
   -- With Space Age the bomb comes with tree seeds.
+  game.forces.player.technologies["solarpunk-gardening"].researched = true
   assert(game.forces.player.recipes[name].enabled == not script.active_mods["space-age"])
   storage.chest = assert(s.create_entity{name = "iron-chest", position = {12.5, 12.5}, force = "player"})
   storage.health = storage.chest.health

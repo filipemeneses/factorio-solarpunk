@@ -128,4 +128,4 @@ data:extend({
     animation_speed = 32 / 120, -- the streaks rise the window in 2 s, about the pace of the storage tank's
   },
 })
-unlock("automation-2", name)
+unlock("steam-power", name) -- with the pipes
