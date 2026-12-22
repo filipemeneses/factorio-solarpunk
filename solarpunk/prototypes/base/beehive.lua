@@ -128,9 +128,9 @@ data:extend({
     allow_productivity = true, -- as lubricant
     allow_decomposition = false, -- raw material totals keep counting lubricant as such
     auto_recycle = false,
-    energy_required = 2,
+    energy_required = 8, -- as fast as lubricant from heavy oil
     ingredients = {{type = "item", name = wax, amount = 1}},
-    results = {{type = "fluid", name = "lubricant", amount = 20}},
+    results = {{type = "fluid", name = "lubricant", amount = 80}},
     main_product = "",
     crafting_machine_tint = table.deepcopy(data.raw["recipe"]["lubricant"].crafting_machine_tint),
   },

@@ -122,8 +122,13 @@ return function(say, expect, lab_surface)
       expect(math.abs(made("full") - 10) <= 1, "honey in full bloom", made("full"))
       expect(math.abs(made("half") - 5) <= 1, "honey with half", made("half"))
       expect(math.abs(made("left") + made("right") - 5.4) <= 2, "honey shared", made("left"), made("right"))
-      expect(math.abs(H.full.get_item_count(WAX) - math.floor(honey(H.full) / 5)) <= 1, "beeswax", H.full.get_item_count(WAX), honey(H.full))
       expect_status("still bare", H.bare, "empty")
+      return 11 * MINUTE
+    end,
+    function() -- a beeswax with every 20 honey
+      local had, made = H.full.get_item_count(WAX), honey(H.full)
+      say("beeswax", had, "with honey", made)
+      expect(made >= 20 and had == math.floor(made / 20), "beeswax", had, made)
       -- Night
       H.surface.daytime = 0.5
       return 1300
