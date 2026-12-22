@@ -10,6 +10,8 @@ Version: 0.0.26
     - Soil sprayer: a gun like the flamethrower that sprays water and harms nothing. Where the water lands on Nauvis, desert turns to damp soil, and grass comes up 10 to 30 seconds later, for good. It also puts out fires: on the ground, on trees, and on anyone alight. It uses soil tonic, mixed from water and landfill: a canister lasts 5 seconds and greens up to 150 tiles. Both unlock with Landfill. The recipes are placeholders.
   Changes:
     - Biogas refining takes no science packs any more. Make 5,000 biogas to unlock it, after Biogas and Oil processing.
+  Graphics:
+    - The lamp-post pole's LEDs shine when it is lit. They used to stay grey at night.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
