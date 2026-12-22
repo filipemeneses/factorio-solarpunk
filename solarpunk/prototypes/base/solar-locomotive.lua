@@ -83,10 +83,18 @@ local function body(sheets)
   }
 end
 train.pictures = {rotated = body()}
--- The lit headlamps and what they light on the nose. A glow, as a light only shows the dark bulb under it.
--- The beams ahead are the locomotive's.
+-- The lit headlamps, as a glow, as a light only shows the dark bulb under it; and the nose they light up,
+-- as a light, which brings out its paint. The beams ahead are the locomotive's. The game lights all of
+-- them as it does the locomotive's: in the dark, and only while the train runs nose first.
 local function headlights(sheets)
-  return {layers = {rotated("headlights", {blend_mode = "additive", draw_as_glow = true}, sheets)}}
+  return
+  {
+    layers =
+    {
+      rotated("headlights", {blend_mode = "additive", draw_as_glow = true}, sheets),
+      rotated("nose", {blend_mode = "additive", draw_as_light = true}, sheets),
+    },
+  }
 end
 train.front_light_pictures = {rotated = headlights()}
 -- On ramps: 40 frames each for north, east, south and west, from 25 degrees nose up to 25 nose down,

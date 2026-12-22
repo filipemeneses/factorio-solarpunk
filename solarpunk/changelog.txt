@@ -6,6 +6,9 @@ Version: 0.0.25
     - Beeswax: a hive makes one for every 20 honey. Put one in an empty hive and a swarm comes in about 30 seconds. A chemical plant melts one down into 80 lubricant, once Lubricant is researched.
     - Beeswax lantern: a candle that lights itself at dusk, needs no power and never burns out. It is warmer and dimmer than a lamp, and fireflies gather round it. One beeswax makes four.
     - Hives and lanterns are there from the start. With Space Age, bees live on Nauvis only, and lanterns work on every planet but not on space platforms. The recipes are placeholders.
+  Graphics:
+    - The solar locomotive's headlights light up its nose at night, as the locomotive's do.
+    - The solar locomotive's shadow is as short as the locomotive's.
   Optimizations:
     - Solar locomotives and charging posts take turns, a tenth of them each tick, and each costs less script time. Big railways no longer stutter.
     - The solar locomotive's shadows take a third of the texture space.
