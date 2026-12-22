@@ -9,6 +9,7 @@ Version: 0.0.25
     - Steam thruster, for Space Age: pushes a space platform with hot steam alone, with a fifth of the thruster's push. It takes 20 steam/s, at least 300 °C.
     - Sun boiler, for Space Age: mirrors that boil water with sunlight on space platforms, without power. It makes 10 steam/s above Nauvis, 20 above Vulcanus and 2 above Aquilo.
     - Both unlock with a new technology, Steam propulsion, after Space platform thruster.
+    - Planter boxes: click one to choose what grows in it: mixed flowers, lavender, sunflowers, tulips, ferns or cabbages. It is only for show. Copy and paste carry the choice from box to box, and blueprints keep it.
   Changes:
     - With Space Age, steam has a fuel value of 10 kJ, which the steam thruster needs. Steam engines and turbines work as before.
   Bugfixes:

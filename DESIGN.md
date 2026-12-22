@@ -30,7 +30,7 @@ takes no side.
 
 | Date | Decision |
 |---|---|
-| 2026-12-19 | **Scope: Vanilla+ layer.** Add to vanilla chains, never replace them. Roughly 10–15 entities and 8–12 techs. |
+| 2026-12-19 | **Scope: Vanilla+ layer.** Add to vanilla chains, never replace them. |
 | 2026-12-19 | **Base + Space Age.** The mod runs on base 2.1 alone. Space Age and Recycler are optional dependencies that unlock extra content. |
 | 2026-12-19 | **Biters stay vanilla.** No changes to biter behaviour, expansion or evolution. |
 | 2026-12-19 | **Optimistic philosophy with moral freedom** (see above). |
@@ -63,6 +63,8 @@ takes no side.
 | 2026-12-22 | **The timber gate swings on hinges.** At first it lay down flat, which works at any width with one picture. The user saw it open and turned it down: a wooden gate doesn't drop to the floor. Now one leaf closes a single tile, and a pair hung on the outer posts closes two to four, so nothing stands in the middle. From five tiles on it is several gates side by side, with a hinge post between them that people and trains pass through: the user preferred that to leaves longer than 2 tiles. Leaves always open north or east, whichever side you come from. |
 | 2026-12-21 | **Steam propulsion: a small thruster that runs on water and sunlight.** Chosen over a sun sail (4% of a thruster each, at best) because a steam jet can really push a platform of this size. It is a sidegrade: a fifth of the thruster's push for cheap parts and no carbon or iron ore. Real figures set the balance, at the ratio vanilla's own thruster has to real engines, about 45 times. The user approved the numbers. |
 | 2026-12-22 | **The sun boiler's steam is 315 °C, not 500.** At 500 a boiler and its share of a turbine gave 35 kW a tile above Nauvis, against 20 for solar panels, so nobody would build panels in space. At 315 it is 22, and the thruster, which needs 300, pushes the same. |
+| 2026-12-22 | **No limit on the number of entities or technologies.** The first plan aimed at 10–15 entities and 8–12 techs, which the mod has outgrown. Each idea is judged by the [test above](#the-test-for-any-new-idea), not by a count. Ideas not built yet are in the [backlog](#backlog). |
+| 2026-12-22 | **The player picks what grows in a planter box.** The user asked for a window like the one for an assembling machine's recipe. It has six plantings and is only for show: every planting cleans the same, and any box can change at any time for free. |
 
 ### Non-goals
 
@@ -92,7 +94,7 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 | Solar rover | 🚧 | An open-frame buggy that never needs fuel: its canopy charges a 12 MJ battery by day. If the battery runs flat at night, it runs on reserve at a quarter of its power, about half speed. Slower than the car (100 kW against 150 kW), 40 trunk slots, no gun. In the mod. Placeholder recipe (5 steel, 1 solar panel, 8 batteries, 8 electric engine units, 2 s), unlocked by its own tech (Solar energy + Battery + Electric engine, 100 red, green and blue) | A car whose burner takes no items (`fuel_inventory_size = 0`). `scripts/solar-rover.lua` keeps a hidden charge item burning and, every 10 ticks, adds 200 kW times the sun: darkness, the surface's solar multiplier and the planet's `solar-power`. The motor drains it, and the car's fuel bar shows it. Charge never drops below 5%: there, `effectivity_modifier` 0.25 and an "On reserve power" status until the sun lifts it to 10%. Electric-motor sounds are provisional picks (candidate 1 of each) |
 | Solar locomotive and charging post | 🚧 | A battery locomotive (400 kW, 40 MJ) that plugs into a charging post (up to 1 MW, also a medium pole) at each stop. Roof 20 kW, braking returns a third, and a flat battery crawls on. In the mod. Placeholder recipes (20 electric engine units, 20 batteries, 10 advanced circuits, 2 solar panels; and 1 medium pole, 5 plastic, 10 copper cable, 5 electronic circuits), unlocked by their own tech (Railway + Solar energy + Electric engine + Battery + Advanced circuit) | `scripts/solar-locomotive.lua` moves the charge as burning fuel, draws the cable, plug and gauge, swings the cable to the train and back (about 0.08 ms a tick for each cable in motion, nothing at rest), and gives each post a hidden power interface. Posts don't reach trains on elevated rails. Not tested yet: multiplayer, blueprints built by robots |
 | Electric traction | 🚧 | Three research levels for every solar locomotive a force owns: 1.25×/1.05×, 1.5×/1.10× and 2×/1.15× acceleration and top speed. In the mod. Placeholder costs: 200 red, green and blue; 300 with purple; 500 with yellow | One hidden charge item a level, with its fuel multipliers. `scripts/solar-locomotive.lua` looks up each force's level every 10 ticks and swaps the item, keeping the charge. Braking gives back a third of what the motor spends at that level |
-| Planter box | 🚧 | A 2×2 raised bed after Automation 2, with no water or power. Absorbs 0.5 pollution/min. Above 60 pollution in its chunk it wilts (half as much) and after 2 minutes is dry (none); in clean air it is green again in about 2 minutes. Placeholder recipe (8 wood, 4 stone brick) | A `simple-entity-with-owner` whose three looks are graphics variations. `scripts/planter-box.lua` keeps each box's water, absorbs with a negative `LuaSurface.pollute` and visits 120 boxes a second at most. Up to 0.0.8 it was an assembling machine: a JSON migration renames those to a hidden prototype and the script replaces them. Space Age requires pressure ≥ 400 |
+| Planter box | 🚧 | A 2×2 raised bed after Automation 2, with no water or power. Absorbs 0.5 pollution/min. Above 60 pollution in its chunk it wilts (half as much) and after 2 minutes is dry (none); in clean air it is green again in about 2 minutes. Click it to choose between six plantings, which differ only in looks. Placeholder recipe (8 wood, 4 stone brick) | A `simple-entity-with-owner` whose graphics variation holds its planting (`prototypes/base/plantings.lua`) and its look, so blueprints and ghosts keep the planting. `scripts/planter-window.lua` draws the window and copies and pastes, through custom inputs linked to the game's own controls. `scripts/planter-box.lua` keeps each box's water, absorbs with a negative `LuaSurface.pollute` and visits 120 boxes a second at most. Up to 0.0.8 it was an assembling machine: a JSON migration renames those to a hidden prototype and the script replaces them. Space Age requires pressure ≥ 400 |
 | Timber canopy | 🚧 | A 6×6 section of see-through lattice roof on a 1×1 post, for train stops, charging posts and paths. Sections 6 tiles apart meet edge to edge. Its lamps glow softly at night without power. In the mod. Placeholder recipe (12 wood, 4 steel, 2 stone brick, 2 small lamps), unlocked by Railway | A `simple-entity-with-owner` without a script: `lower_pictures` (the post, layer `object`) and `pictures` (the roof, layer `above-inserters`, over trains and train stops, under elevated rails). The lamps are its `stateless_visualisation_variations`, drawn into the light map only. Four growths of plants, picked at random. Space Age: from 400 hPa, like the planter box, so not on Aquilo or in space, and no frozen art |
 | Timber bench | 🚧 | A 2×1 bench in four directions, there only for its look. In the mod. Recipe from the start: 4 wood and 2 iron sticks | A `simple-entity-with-owner` with one `picture` per direction and no script. R turns a built one end for end, since its footprint isn't square. Space Age: from 400 hPa, like the planter box, so not on Aquilo or in space, and no frozen art. The boardwalk does work on Aquilo, but without benches |
 | Living wall | 💡 | A planted wall that cleans the air when given water | Explore connected wall sections after the planter box |
@@ -145,6 +147,114 @@ Status: 💡 idea · 🚧 in progress · ✅ done
 4. Planter box / living wall
 5. Biogas digester and rainwater collector
 6. ~~Birdsong~~ (in, as is blooming: see the optimism layer)
+
+## Backlog
+
+Ideas from the brainstorms of 2026-12-19 to 2026-12-22 that aren't built. None is decided, and none
+has been tested in the game unless it says so. **Bold** marks the suggested first picks. Ideas that
+already have a row under Features are not repeated, except where a choice is open.
+
+### Waiting for a decision
+
+| Topic | Question | Suggestion |
+|---|---|---|
+| Living wall | For defence or for gardens? | A real stone wall that plants climb in stages in clean air, slowly healing itself. It connects to stone walls and gates (tested in 2.1.25), but a wall can't change its look, so a script swaps each stage. A low trellis for gardens and a piped moss screen would be separate buildings |
+| Fungi | Decoration, or a job in the factory? | Decoration: mushrooms that glow softly at the edges of mature gardens, and a rare fairy ring. Earthly species in cream, ochre and russet, so they don't read as Gleba |
+| Cargo over water and cliffs | Airship or ropeway? | Ropeway first: two stations, a line of towers and buckets on a cable, all moved by a script. The airship could be a slow, late showpiece, perhaps a spidertron with hidden legs |
+| Sunworks | Which design? | Three sun-powered assemblers, chosen as a direction over planted, salvage and mixed-power lines. The first two rest at night, the third works through it. Concepts exist, none is picked |
+| Next vehicle | Build another? | A garden trike that lays garden tiles and paths from its basket. After it, a velomobile for long concrete roads |
+| Off-world systems | Merge with the separate eco mod? | Keep them apart. Its planet limits are meters with consequences, which breaks pillar 1 |
+
+### Energy and heat
+
+- **Brick heat store:** soaks up sun by day and keeps neighbouring solar kilns and furnaces smelting after dark.
+- **Gravity battery:** a tower that lifts blocks with spare power. Holds much, releases slowly, and its stack shows the charge.
+- **Rust battery:** spare power turns rust into iron pellets, and a generator burns them back.
+- **Spare-power machines:** run only on power that would be wasted.
+- **Sun tower and salt store:** mirrors heat vanilla turbines, at night too. A showpiece with expensive art.
+- **Raised solar canopy:** a panel on posts with gardens or belts under it. The sunflower tracker covers part of this.
+- **Sun lilies:** round solar panels that float on lakes.
+- **Termite chimney:** needs no power and cuts the energy use of machines around it.
+
+### Care and repair
+
+- **Retrofit recipes:** stone furnace + lens = solar kiln, electric furnace + lens = solar furnace, medium pole + timber = lamp-post pole. No new buildings.
+- **Mending post:** small drones repair nearby buildings before robots. Could reuse the restoration port's drones.
+- **Bio-cement vats:** stone bricks without fire, slower than a stone furnace.
+
+### Water and land
+
+- **Quarry pond:** turns a worked-out ore patch into a pond with reeds, lilies and dragonflies that offshore pumps can use.
+- **Reed shallows:** walkable shallows laid on deep water, where reeds and lilies spread.
+- **Reed bed:** plants that clean the air when given water, and whose cuttings feed the digester.
+- **Reef frame:** on water at the shore. Absorbs pollution, grows stone and brings fish.
+- **Leaf raft:** on water. Makes biogas by daylight.
+- **Hot springs:** a rare pool of gentle, fuel-free steam. Existing maps would only get it in unexplored land.
+
+### Growing
+
+- **Glasshouse or tree nursery:** slow wood from water and sun, since the base game has no other renewable wood. Must not become endless free wood.
+- **Plant fuels:** oil-free recipes for solid fuel and lubricant.
+- **Better seed bomb:** a second bomb, bound with honey, that plants more trees.
+
+### Animals
+
+They come by themselves, never starve or die, and are drawn rather than real units.
+
+- **Geese and bats:** mostly reuse the bird flight code.
+- **Pond with frogs and dragonflies:** a heron visits in time.
+- **Birdhouse, owl box and bat box:** small homes that something moves into.
+- **Ducks and swans:** on vanilla lakes near clean land.
+- **Factory cat:** sleeps on warm furnaces.
+- **Deer and hares:** arrive as restored land matures. The most art of all.
+- **Chickens and grazing sheep:** a coop, and sheep under the solar panels.
+
+### Decoration
+
+- **Floors:** flagstone lawn, stone brick path and grass pavers (drafted, not committed), mosaic tiles, a sun medallion.
+- **Greenery:** ivy that climbs any building, a pergola, hedges, seasonal garden colours, planted roofs for cargo wagons.
+- **Furniture and light:** signpost or notice board, picnic table, festival lights and bunting, solar garden lantern, murals, wind sculptures, stained-glass solar panel.
+- **Water:** lily pond, fountain, bird bath.
+- **From scrap:** a retired furnace as a planter, a sundial, an overgrown hull plate from the crash site.
+- **Lookout:** the interface fades and the camera drifts over the gardens.
+- **Paths worn by walking:** routes used often turn to gravel, unused ones grow back.
+
+### Nuclear leftovers
+
+Always optional: spent cells stay harmless, and vanilla reprocessing doesn't change.
+
+- **Cooling pool:** spent cells glow blue in water and give gentle heat.
+- **Night bricks:** the brick heat store, topped up by a reactor's spare heat.
+- **Winter garden:** a glasshouse warmed by the pool.
+- **Uranium battery:** a big, slow accumulator from spare U-238.
+- **Uranium glass:** lanterns and path inlays that glow soft green.
+- **Atomic garden:** a ring of rare flowers around a gravel centre.
+- **Smaller or later:** cloud tower, quiet mound, second-life reactor, sea braids that collect uranium.
+
+### Space platforms
+
+- **Living hull:** overgrown platform floor, made as the overgrown concrete is.
+- **Orbital solar furnace:** smelts asteroid ore by sunlight that never sets.
+- **Garden dome:** a small tree, flowers and warm light. Each new planet visited could add something to it.
+- **Sun sail:** about 4% of a thruster each, without fuel. Steam propulsion was chosen over it as the engine.
+- **Smaller or later:** patchwork hull, seed rain onto Nauvis, night mirror, folding tracker, lantern rails, cupola.
+
+### Other planets
+
+- **Gleba: spore garden.** Garden tiles absorb no spores and stop growing above 60. A Gleba version from moss to glowing mushrooms would live on them. Also a Gleba seed bomb and a mycelium lamp.
+- **Fulgora: lightning garden.** A rod whose glass flowers light up when struck. Also scrap mosaic floors.
+- **Aquilo: heated garden dome.**
+
+### Dropped, and why
+
+- **Pollution meters, caps, waste handling, meltdowns, biter changes:** break pillar 1 or the non-goals.
+- **Lightning on Nauvis:** changes the vanilla planet, and damages buildings.
+- **Fog tower:** the rainwater collector and restoration port cover it.
+- **Grove mister, garden irrigator:** the port plants groves, and gardens need no water.
+- **Tide mill, shoal turbines:** wind and sun cover them.
+- **Sunberries:** needed a planter box that produces things. It is now decoration.
+- **Kingfisher locomotive:** its look went into the solar locomotive.
+- **Pollen, propolis, royal jelly:** three more items for little gain.
 
 ## Compatibility
 
