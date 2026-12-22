@@ -11,6 +11,8 @@ Version: 0.0.25
     - Both unlock with a new technology, Steam propulsion, after Space platform thruster.
   Changes:
     - With Space Age, steam has a fuel value of 10 kJ, which the steam thruster needs. Steam engines and turbines work as before.
+  Bugfixes:
+    - The solar rover charges as a solar panel does at dusk and dawn. It used to get too little.
   Optimizations:
     - Solar locomotives and charging posts take turns, a tenth of them each tick, and each costs less script time. Big railways no longer stutter.
     - The solar locomotive's shadows take a third of the texture space.

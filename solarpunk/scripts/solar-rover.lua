@@ -3,8 +3,8 @@
 -- shows it. This script charges it by daylight.
 --
 -- Every UPDATE_TICKS, each rover gains CHARGE_POWER times the sun its surface gets: the light a
--- solar panel sees (darkness and the surface's solar multiplier) times, with Space Age, the
--- planet's solar power. In daylight on Nauvis that is twice what the motor uses, and a full
+-- solar panel sees times the surface's solar multiplier and, with Space Age, the planet's solar
+-- power (scripts/sunlight.lua). In daylight on Nauvis that is twice what the motor uses, and a full
 -- battery outlasts a whole night of driving.
 --
 -- It never strands anyone. Charge never drops below RESERVE: a rover that runs flat keeps that
@@ -12,6 +12,7 @@
 -- always crawl home. It leaves reserve once the sun has charged it to RESERVE_EXIT.
 
 local built = require("scripts.built")
+local sunlight = require("scripts.sunlight")
 
 local ROVER = "solarpunk-solar-rover"
 local CHARGE = "solarpunk-solar-rover-charge"
@@ -31,16 +32,6 @@ local capacity_cache
 local function capacity()
   capacity_cache = capacity_cache or prototypes.item[CHARGE].fuel_value
   return capacity_cache
-end
-
--- How much sun a surface gets now, as a share of full daylight on Nauvis.
-local function sun(surface)
-  local light = 1
-  if not surface.always_day then
-    local night = 1 - surface.min_brightness -- the darkness of full night
-    if night > 0 then light = math.max(0, math.min(1, 1 - surface.darkness / night)) end
-  end
-  return light * surface.solar_power_multiplier * surface.get_property("solar-power") / 100
 end
 
 local function charge_of(rover)
@@ -101,7 +92,7 @@ local function update()
       local surface = rover.surface
       local light = suns[surface.index]
       if not light then
-        light = sun(surface)
+        light = sunlight.daylight(surface) * sunlight.strength(surface)
         suns[surface.index] = light
       end
       local before = charge_of(rover)
