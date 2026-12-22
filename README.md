@@ -29,6 +29,8 @@ tiles to the west shades it in the evening. Packed tight, trackers make no more 
 **Unlock** · Solar energy. In Space Age, trackers work on every planet but not on space platforms. They
 don't freeze on Aquilo, like solar panels.
 
+**Inspired by** · [SmartFlower](https://smartflower.com/), a solar panel whose petals open by day and [close at night](https://www.thisoldhouse.com/solar-alternative-energy/future-house-robotic-flower-solar-panels).
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine-2.png) Wind turbines
 
 Both turbines generate power day and night. They drift between 10% and 100% output as the wind changes over several minutes. The smaller turbine fits a solar panel's 3×3 footprint. Neither turbine works on space platforms or Aquilo.
@@ -47,6 +49,13 @@ Both turbines generate power day and night. They drift between 10% and 100% outp
 
 **Unlock** · Wind turbine, after Electric energy distribution 1 and Concrete · Wind turbine 2, after Wind turbine, Electric energy distribution 2 and Electric engine
 
+**Inspired by**
+
+- **Wind turbine** · Denmark's [Gedser turbine](https://en.wikipedia.org/wiki/Gedser_wind_turbine) of 1957, with its three stayed blades. The small wheel at
+  the back is a [fantail](https://en.wikipedia.org/wiki/Windmill_fantail), which turned old windmills into the wind.
+- **Wind turbine 2** · The Danish turbines that came next: [Nibe B](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind), which was built by
+  volunteers. The bumps on its blades come from humpback whale flippers, [as WhalePower tested](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/).
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-pole.png) Wind pole
 
 Generate power along a long-distance line, even at night. The rotor needs air, so you can't place it on space platforms.
@@ -63,6 +72,8 @@ Generate power along a long-distance line, even at night. The rotor needs air, s
 ![1 big electric pole + 5 iron gear wheels + 10 copper cables → 1 wind pole (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-pole.png)
 
 **Unlock** · Electric energy distribution 1
+
+**Inspired by** · The [Gorlov helical turbine](https://en.wikipedia.org/wiki/Gorlov_helical_turbine), whose twisted blades turn around an upright shaft.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-lamp-post-pole.png) Lamp-post pole
 
@@ -108,6 +119,9 @@ stock at a glance.
 
 **Unlock** · Biogas, after Fluid handling
 
+**Inspired by** · [Floating-drum biogas plants](https://energypedia.info/wiki/Floating_Drum_Biogas_Plants), whose steel drum rises and sinks with the gas inside. The EPA explains
+[how digestion works](https://www.epa.gov/agstar/how-does-anaerobic-digestion-work).
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-biogas-generator.png) Biogas generator
 
 A one-cylinder gas engine turning a flat, copper-ringed flywheel. Two digesters run one at full
@@ -127,6 +141,8 @@ power, and it burns less when you need less. The gas passes through it, so gener
 
 **Unlock** · Biogas
 
+**In real life** · [Gas engines](https://en.wikipedia.org/wiki/Gas_engine) run on biogas, and old [hit-and-miss engines](https://en.wikipedia.org/wiki/Hit-and-miss_engine) carried the same kind of big flywheel.
+
 #### Petroleum gas from biogas
 
 A chemical plant can clean biogas until it stands in for petroleum gas, so wood and fish can become
@@ -141,6 +157,8 @@ With Space Age you can build the digester and the generator on every planet, but
 platforms, since the gas needs air to burn. On Aquilo they freeze unless heated: the digester needs 100 kW of heat, the generator 50 kW.
 
 ![Unheated on Aquilo, in game: vanilla's steam engine, then two biogas digesters and a biogas generator, frozen](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-aquilo.png)
+
+**In real life** · Biogas is cleaned into [renewable natural gas](https://afdc.energy.gov/fuels/natural-gas-renewable), which stands in for the fossil kind.
 
 ## Locomotion
 
@@ -165,6 +183,8 @@ The hood and all four fenders take on your player colour. The blue solar cells a
 ![5 steel plates + 1 solar panel + 8 batteries + 8 electric engine units → 1 solar rover (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-rover.png)
 
 **Unlock** · Solar rover, after Solar energy, Battery and Electric engine
+
+**In real life** · [Solar vehicles](https://en.wikipedia.org/wiki/Solar_vehicle), which charge their batteries from solar cells on the body.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-solar-locomotive.png) Solar locomotive
 
@@ -195,6 +215,9 @@ The whole body takes on your player colour or the colour you give the train.
 ![20 electric engine units + 20 batteries + 10 advanced circuits + 2 solar panels → 1 solar locomotive (4 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-locomotive.png)
 
 **Unlock** · Solar locomotive, after Railway, Solar energy, Electric engine, Battery and Advanced circuit
+
+**Inspired by** · Japan's [500 Series Shinkansen](https://en.wikipedia.org/wiki/500_Series_Shinkansen), whose nose copies a kingfisher's beak. Its brakes work by
+[regenerative braking](https://en.wikipedia.org/wiki/Regenerative_braking).
 
 #### Electric traction
 
@@ -229,12 +252,17 @@ elevated rails.
 
 **Unlock** · Solar locomotive
 
+**In real life** · [Battery trains](https://en.wikipedia.org/wiki/Battery_electric_multiple_unit) that [charge at passenger stops](https://www.hitachienergy.com/us/en/products-and-solutions/substations/railway-traction-power-supply/charging-infrastructure-for-battery-powered-trains).
+
 ## Production
 
 Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
 Both smelt by daylight with no fuel and no smoke. Smelting pauses after dark and resumes when
 sunlight returns. With Space Age you can build them on every planet, but not on space platforms,
 since they need air.
+
+**Inspired by** · Jelle Seegers' [Solar Metal Smelter](https://www.thisiscolossal.com/2022/11/jelle-seegers-solar-metal-smelter/), which melts metal under a giant lens, and Markus Kayser's
+[Solar Sinter](https://www.dezeen.com/2011/06/28/the-solar-sinter-by-markus-kayser/), which turns desert sand into glass.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-solar-kiln.png) Solar kiln
 
@@ -314,6 +342,8 @@ All five tiers absorb as much pollution as vanilla Nauvis grass (`grass-1`).
 
 **Unlock** · Available from the start
 
+**In real life** · [Ecological succession](https://en.wikipedia.org/wiki/Ecological_succession): plant communities follow one another on the same ground.
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-fertilizer.png) Fertilizer
 
 Throw a bag at a garden and one 16×16 plot gets 10 minutes of growth in 3 to 4 minutes. It's a by-product
@@ -326,6 +356,8 @@ of the biogas digester.
 - **It waits for clean air.** If pollution arrives before the bag is used up, the rest stays in the soil.
 
 **Unlock** · Biogas
+
+**In real life** · [Digestate](https://en.wikipedia.org/wiki/Digestate), what is left in a digester, is used as fertilizer.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-gravel-path.png) Gravel path
 
@@ -426,6 +458,8 @@ water for an assembling machine 2 to make concrete.
 
 **Unlock** · Automation 2. In Space Age, the collector works on Nauvis and Gleba.
 
+**In real life** · [Rainwater harvesting](https://en.wikipedia.org/wiki/Rainwater_harvesting).
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-restoration-port.png) Restoration port
 
 Turn the desert back into grassland. Give the port water and power, and its drones fly out over the
@@ -451,6 +485,9 @@ sand, water it and plant it. Sand turns to soil, and soil to grass with a few tr
 ![10 flying robot frames + 20 steel plates + 10 pipes + 20 garden grass → 1 restoration port (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-restoration-port.png)
 
 **Unlock** · Land restoration, after Robotics. In Space Age, the port works on Nauvis.
+
+**Inspired by** · [Drones that replant forests](https://www.engadget.com/dendra-systems-seedspitting-drones-rebuild-forests-from-the-air-170048595.html), and desert restoration that starts from
+[small islands of plants](https://www.extension.arizona.edu/sites/default/files/2024-08/az1934-2021%2520.pdf) that spread outward.
 
 #### Dead trees
 
@@ -502,6 +539,8 @@ With Space Age enabled, the bomb plants seedlings on suitable soil. They take 10
 | Unlock | From the start | Tree seeding |
 | Recipe (2 s) | 2 wood + 5 garden grass | 5 tree seeds + 5 garden grass |
 
+**In real life** · [Seed balls](https://en.wikipedia.org/wiki/Seed_ball), seeds rolled in clay and thrown where plants should grow.
+
 ## Coming next
 
 What comes next, and the reasons behind it, is in
@@ -537,7 +576,12 @@ Explain what the player can do with it and when it works.
 ![2 ingredient A + 1 ingredient B → 1 item name (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-item-name.png)
 
 **Unlock** · Technology name or available from the start
+
+**Inspired by** · [Real machine or idea](https://example.com) and what the item takes from it
 ```
+
+Link the sources a design really came from under **Inspired by**. If the link is only a real counterpart,
+write **In real life** instead. Leave the line out if there is neither.
 
 Give generation and motor rating their own rows where relevant. For items without
 a vanilla counterpart, drop the last column and keep the item's stats.
