@@ -1,9 +1,4 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.0.27
-  Features:
-    - Trees heal: those greyed and thinned by pollution slowly get their colour and leaves back in clean air, within about 2 hours, planted ones too. Dead trees still need a seed bomb or a restoration port, and burnt trees stay as they are. A map setting turns it off.
-    - Living land, a page in Tips and tricks: how land and trees dry out and heal, with a small sped-up scene. It is in the list from the start.
----------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22
   Features:
@@ -13,6 +8,8 @@ Date: 2026-12-22
     - Sprinkler: rains over the planter boxes within 6.5 tiles, in bursts, each time its bamboo tube fills and tips. It uses 5 water/s however many boxes it reaches, and no power.
     - Planter boxes: click one to choose what grows in it: mixed flowers, lavender, sunflowers, tulips, ferns or cabbages. It is only for show. The window also says how the box is doing. Copy and paste carry the choice from box to box, and blueprints keep it.
     - Land health: grass slowly dries to soil and then sand under heavy pollution, over about 4 hours, and grows back as it was in about 2 hours of clean air. Land around a restoration port stays green. A map setting turns it off, and worn land then heals.
+    - Trees heal: those greyed and thinned by pollution slowly get their colour and leaves back in clean air, within about 2 hours, planted ones too. Dead trees still need a seed bomb or a restoration port, and burnt trees stay as they are. A map setting turns it off.
+    - Living land, a page in Tips and tricks: how land and trees dry out and heal, with a small sped-up scene. It is in the list from the start.
     - Flagstone lawn: limestone and slate slabs laid in garden grass. 20% quicker on foot, and it still absorbs as much pollution as grass. Unlocked by Gardening.
     - Stone brick path: stone bricks in herringbone with a brick border, as fast as stone path. Unlocked by Gardening.
     - Grass pavers: concrete blocks with the lawn growing through them. As quick on foot as concrete, and they absorb half as much pollution as grass. Unlocked by Concrete.
