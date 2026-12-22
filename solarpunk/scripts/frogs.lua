@@ -1,9 +1,11 @@
--- Frogs that call at night where a garden meets water. The gardens' other voices need no script
+-- Frogs that call at night where a garden meets water, or a garden pond with lilies. The gardens' other voices need no script
 -- (prototypes/base/garden-tiles.lua), but a tile can't tell that water is near.
 --
 -- Nothing is searched for or remembered in the world. Once a second, a few random spots round each player are
 -- looked at, and a frog calls if one is garden with water beside it. So a long shore croaks more often than a
 -- short one, and the cost is the same for any base. Only players on surfaces with Nauvis's air pressure hear them.
+
+local shape = require("scripts.pond-shape")
 
 local SOUND = "solarpunk-garden-frog"
 local GARDEN = {
@@ -16,6 +18,7 @@ local LOOK_TICKS = 60
 local DARTS = 4         -- spots tried for each player each time
 local REACH = {x = 26, y = 18} -- tiles from a player
 local SHORE = 3         -- tiles from garden to water
+local POND = "solarpunk-garden-pond"
 local REST = {4, 12}    -- seconds a player hears no other frog
 
 local random = math.random
@@ -25,7 +28,11 @@ local function water_by(surface, x, y)
   local tile = surface.get_tile(x, y)
   if not (tile.valid and GARDEN[tile.name]) then return end
   local water = surface.find_tiles_filtered{position = {x, y}, radius = SHORE, collision_mask = "water_tile", limit = 1}[1]
-  return water and {x = water.position.x + 0.5, y = water.position.y + 0.5}
+  if water then return {x = water.position.x + 0.5, y = water.position.y + 0.5} end
+  -- A garden pond is a building: the game sees no water in it.
+  local around = {{x - SHORE, y - SHORE}, {x + SHORE, y + SHORE}}
+  local pond = surface.find_entities_filtered{name = POND, area = around, limit = 1}[1]
+  return pond and shape.get_look(pond) > 1 and {x = pond.position.x, y = pond.position.y} or nil
 end
 
 -- storage.frogs[player index] = the tick from which that player may hear another
