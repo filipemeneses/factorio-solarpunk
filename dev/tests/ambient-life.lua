@@ -1,6 +1,9 @@
 -- Ambient life: butterflies and bees by day over gardens in full bloom and clean air, fireflies at night
--- over gardens and by lanterns, songbirds on wind poles that fly from a passing rover and come back.
+-- over gardens and by lanterns, songbirds on wind poles that fly from a passing rover and come back, and
+-- songbirds on the timber furniture, a test for each kind (ambient-bench and so on).
 -- Headless runs have no players, so the mod's "watch" stands in for one.
+
+local perches = require("__solarpunk__/scripts/perches")
 
 return function(say, expect, lab_surface)
   local A = {}
@@ -299,5 +302,137 @@ return function(say, expect, lab_surface)
     end,
   }
 
-  return {["ambient-life"] = garden, ["ambient-birds"] = birds}
+  -- Birds come to one kind of perch, sit exactly on its spots, fly from someone on foot and from a lost perch.
+  -- `extra` gets steps of its own in the middle, with birds sitting on A.perch.
+  local function on_perches(kind_name, place, extra)
+    local kind = perches.kinds[kind_name]
+    local function perch_of(bird)
+      local at, found = bird.target.position, nil
+      for _, entity in pairs(A.surface.find_entities_filtered{name = kind.names, position = at, radius = 8}) do
+        for _, spot in pairs(kind.spots(entity) or {}) do
+          local _, lift = perches.picture(kind, spot, 1)
+          if math.abs(entity.position.x + spot.x - at.x) < 0.01 and math.abs(entity.position.y + spot.y + lift - at.y) < 0.01 then found = entity end
+        end
+      end
+      return found
+    end
+    local function sit(label)
+      return wait_for(label, 25000, 30, function() return perched() > 0 and flying() == 0 end)
+    end
+    local function look()
+      local seen = drawn("bird-perched")
+      for _, bird in pairs(seen) do
+        expect(perch_of(bird), kind_name, "a bird sits on a spot of its perch", bird.target.position.x, bird.target.position.y)
+        expect(bird.render_layer == kind.layer, "drawn with its perch", bird.render_layer)
+      end
+      A.perch = perch_of(seen[1])
+      A.sitting = #seen
+    end
+    local function walker(distance)
+      local at = A.perch.position
+      A.walker = A.surface.create_entity{name = "character", position = {at.x, at.y + distance}, force = "player"}
+    end
+    local steps =
+    {
+      function()
+        A.surface = lab_surface("ambient-" .. kind_name)
+        place()
+        A.entities = A.surface.count_entities_filtered{}
+        watch{0, 0}
+        return 60
+      end,
+      sit("birds come"),
+      function()
+        look()
+        expect(A.surface.count_entities_filtered{} == A.entities, "no entities made")
+        walker(7.5)
+        return 60
+      end,
+      function()
+        expect(perched() >= A.sitting, "nobody flies from someone 7.5 tiles away", perched(), A.sitting)
+        A.walker.destroy()
+        look()
+        walker(4)
+        return 25
+      end,
+      function()
+        expect(flying() > 0, "they fly from someone on foot")
+        for _, bird in pairs(drawn("bird-perched")) do expect(perch_of(bird) ~= A.perch, "all of them") end
+        A.walker.destroy()
+        return 200
+      end,
+      sit("others come later"),
+      look,
+    }
+    for _, step in pairs(extra or {}) do steps[#steps + 1] = step end
+    steps[#steps + 1] = sit("back before the perch goes")
+    steps[#steps + 1] = function() look() A.perch.destroy() return 25 end
+    steps[#steps + 1] = function()
+      expect(flying() > 0, "a lost perch's birds fly off")
+      for _, bird in pairs(drawn("bird-perched")) do expect(perch_of(bird), "nobody sits in the air") end
+      remote.call("solarpunk-ambient-life", "switch", false)
+      expect(#drawn("bird") == 0, "none when switched off")
+      remote.call("solarpunk-ambient-life", "switch", true)
+      return 1
+    end
+    return steps
+  end
+
+  local E, S, W, N = defines.direction.east, defines.direction.south, defines.direction.west, defines.direction.north
+  local function put(name, x, y, direction)
+    return A.surface.create_entity{name = name, position = {x, y}, direction = direction, force = "player", raise_built = true}
+  end
+  local FENCE, GATE = "solarpunk-timber-fence", "solarpunk-timber-fence-gate"
+
+  local tests = {["ambient-life"] = garden, ["ambient-birds"] = birds}
+  tests["ambient-pole"] = on_perches("pole", function() for i = 0, 5 do put(POLE, -40 + i * 16, 0) end end)
+  tests["ambient-canopy"] = on_perches("canopy", function() for i = 0, 3 do put("solarpunk-timber-canopy", i * 6 + 0.5, 0.5) end end)
+  tests["ambient-bench"] = on_perches("bench", function()
+    for i, way in pairs({N, E, S, W}) do put("solarpunk-timber-bench", -30 + i * 13, 0, way) end
+  end, {
+    function() A.perch.rotate() return 45 end,
+    function() expect(flying() > 0, "a bench that turns loses its birds", flying()) return 200 end,
+  })
+  tests["ambient-fence"] = on_perches("fence", function()
+    for x = -45, 45 do put(FENCE, x + 0.5, 0.5) put("stone-wall", x + 0.5, 20.5) end
+    for y = 1, 15 do put(FENCE, 0.5, y + 0.5) end
+  end, {
+    function() return 6000 end,
+    function()
+      local all = perched() + flying()
+      expect(all >= 1 and all <= 8, "a long fence is no row of birds", all)
+      say("on 106 pieces of fence:", all, "birds")
+      return 1
+    end,
+    -- Its neighbours go: the rail a bird may sit on goes with them.
+    wait_for("birds on the fence", 25000, 30, function() return perched() > 0 and flying() == 0 end),
+    function()
+      local at = drawn("bird-perched")[1].target.position
+      local piece = A.surface.find_entities_filtered{name = FENCE, position = at, radius = 1.2}
+      table.sort(piece, function(a, b)
+        return (a.position.x - at.x) ^ 2 + (a.position.y - at.y) ^ 2 < (b.position.x - at.x) ^ 2 + (b.position.y - at.y) ^ 2
+      end)
+      local middle = piece[1].position
+      for _, other in pairs(A.surface.find_entities_filtered{name = FENCE, position = middle, radius = 1.1}) do
+        if other ~= piece[1] then other.destroy() end
+      end
+      return 45
+    end,
+    function() expect(flying() > 0, "a fence that lost its rails loses its birds", flying()) return 200 end,
+  })
+  tests["ambient-gate"] = on_perches("fence", function()
+    for i = 0, 5 do
+      local x = -37.5 + i * 15
+      put(FENCE, x - 1, 0.5) put(GATE, x, 0.5, E) put(FENCE, x + 1, 0.5)
+      put("stone-wall", x - 1, 12.5) put("gate", x, 12.5, E) put("stone-wall", x + 1, 12.5)
+    end
+  end, {
+    function()
+      expect(A.perch.type == "gate", "a fence beside a gate stays empty")
+      A.perch.request_to_open("player", 60)
+      return 14
+    end,
+    function() expect(flying() > 0, "an opening gate loses its birds", flying()) return 300 end,
+  })
+  return tests
 end

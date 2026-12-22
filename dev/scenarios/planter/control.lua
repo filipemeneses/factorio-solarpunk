@@ -1,5 +1,5 @@
 -- Planter boxes: what they cost, how much pollution they absorb, and that they dry out in dirty air
--- and recover in clean air. Chunk centres are used as spots, so each box has a chunk to itself.
+-- and recover in clean air, whatever the player planted in them. Chunk centres are used as spots, so each box has a chunk to itself.
 local NAME = "solarpunk-planter-box"
 local OLD = "solarpunk-planter-box-irrigated"
 local GREEN, WILTING, DRY = 1, 2, 3
@@ -10,7 +10,10 @@ local function near(value, expected, slack, what)
 end
 
 local function surface() return game.surfaces[1] end
-local function look(box) return box.graphics_variation end
+local PLANTINGS = 6
+-- The variation holds both: three looks of the first planting, then three of the second, and so on.
+local function look(box) return (box.graphics_variation - 1) % 3 + 1 end
+local function planting(box) return math.floor((box.graphics_variation - 1) / 3) + 1 end
 local function place(name, at)
   return assert(surface().create_entity{name=name, position=at, force="player", raise_built=true})
 end
@@ -55,7 +58,24 @@ local at_seconds =
     local copy = s.create_entity{name=NAME, position={24,48}, force="player", variation=DRY}
     copy.graphics_variation = DRY
     script.raise_script_built{entity=copy}
-    assert(look(copy) == GREEN)
+    assert(copy.graphics_variation == GREEN)
+    -- It keeps its planting, though, and so do a ghost and a blueprint of it.
+    for i = 1, PLANTINGS do
+      local position = {24 + i * 3, 56}
+      local ghost = s.create_entity{name="entity-ghost", inner_name=NAME, position=position, force="player"}
+      ghost.graphics_variation = i * 3 -- dry
+      assert(ghost.graphics_variation == i * 3, "a ghost has plantings too")
+      local _, box = ghost.revive{raise_revive=true}
+      assert(planting(box) == i and look(box) == GREEN, "a dry blueprint of planting " .. i)
+    end
+    local inventory = game.create_inventory(1)
+    inventory.insert("blueprint")
+    inventory[1].create_blueprint{surface=s, force="player", area={{25,54},{44,58}}}
+    local seen = {}
+    for _, e in pairs(inventory[1].get_blueprint_entities()) do seen[e.variation or 1] = true end
+    for i = 1, PLANTINGS do assert(seen[i * 3 - 2], "a blueprint keeps planting " .. i) end
+    inventory.destroy()
+    storage.dirty.graphics_variation = 4 -- lavender, from here on
   end,
   [30] = function() assert(look(storage.dirty) == GREEN, "it starts out green") end,
   [60] = function(s)
@@ -64,6 +84,7 @@ local at_seconds =
   [90] = function() assert(look(storage.dirty) == WILTING) end,
   [130] = function(s)
     assert(look(storage.dirty) == DRY)
+    assert(planting(storage.dirty) == 2, "dry lavender is still lavender")
     -- Green for 66 s, then wilting at half rate for 54 s.
     storage.left = s.get_pollution(DIRTY)
     near(1000 - storage.left, 0.5/60*66 + 0.25/60*54, 0.03, "a drying box")
@@ -77,7 +98,7 @@ local at_seconds =
   [215] = function() assert(look(storage.dirty) == DRY, "it takes a moment to come back") end,
   [260] = function() assert(look(storage.dirty) == WILTING) end,
   [345] = function(s)
-    assert(look(storage.dirty) == GREEN)
+    assert(storage.dirty.graphics_variation == 4, "green lavender again")
     assert(s.get_pollution(DIRTY) < 60, "and it absorbs again")
     storage.dirty.destroy()
     storage.left = s.get_pollution(DIRTY)

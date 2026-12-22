@@ -275,12 +275,7 @@ data:extend({
     },
     effects = {{type = "unlock-recipe", recipe = "solarpunk-petroleum-gas-from-biogas"}},
     prerequisites = {fluid, "oil-processing"},
-    unit =
-    {
-      count = 100,
-      ingredients = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}},
-      time = 30,
-    },
+    research_trigger = {type = "craft-fluid", fluid = fluid, amount = 5000}, -- the game counts it
   },
 })
 
