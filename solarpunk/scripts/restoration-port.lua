@@ -26,6 +26,7 @@
 -- refills at the tube, charges at an arm and goes down the hatch. In the pool lies the game's own
 -- water, under a picture of the empty basin that fades as the port fills.
 
+local bare_ground = require("scripts.bare-ground")
 local built = require("scripts.built")
 local dead_trees = require("scripts.dead-trees")
 local own_tiles = require("scripts.own-tiles")
@@ -36,17 +37,10 @@ local HOME = DRONE .. "-home"
 local POOL = NAME .. "-pool"
 local NEEDS_PORT = "solarpunk-restored-land-needs-port"
 
-local DESERT = {"sand-1", "sand-2", "sand-3", "red-desert-0", "red-desert-1", "red-desert-2", "red-desert-3"}
-local SOIL = {"dry-dirt", "dirt-1", "dirt-2", "dirt-3", "dirt-4", "dirt-5", "dirt-6", "dirt-7"}
--- Saves keep a tile's old ground as its place in BARE: only ever add names at the end of SOIL.
-local STAGE, BARE = {}, {}
-for stage, names in pairs({DESERT, SOIL}) do
-  for _, name in pairs(names) do STAGE[name] = stage; BARE[#BARE + 1] = name end
-end
-local GRASS = {["grass-1"] = true, ["grass-2"] = true, ["grass-3"] = true, ["grass-4"] = true}
--- Vanilla's marks of sand and mud, cleared from ground that has turned to grass.
-local DESERT_DECALS = {"red-desert-decal", "sand-decal", "sand-dune-decal", "cracked-mud-decal", "light-mud-decal"}
-local TUFTS = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-bush-mini", "brown-hairy-grass"}
+local DESERT, STAGE, BARE = bare_ground.DESERT, bare_ground.STAGE, bare_ground.BARE
+local DESERT_DECALS, TUFTS, TUFT_CHANCE = bare_ground.DESERT_DECALS, bare_ground.TUFTS, bare_ground.TUFT_CHANCE
+local patches, next_tile = bare_ground.patches, bare_ground.next_tile
+local GRASS = bare_ground.GRASS
 
 local FLIGHT, REPLANTING = "solarpunk-restoration-flight", "solarpunk-replanting-flight"
 local SEED, WOOD, BAG = "tree-seed", "wood", "solarpunk-fertilizer"
@@ -82,7 +76,6 @@ local DRY_TICKS = 300 -- a port this long without water shows an empty pool
 local LOOKS = 4 -- spots a port may look at per update while it is choosing the next one
 local REST_TICKS = 60 -- a resting port looks at one spot this often
 local LOST_TICKS = 3600 -- a drone not heard of for this long (its chunk was deleted) is forgotten
-local TUFT_CHANCE = 0.12
 local GROVE_CHANCE, LONE_CHANCE = 0.45, 0.02 -- that a visit plants a tree, in a grove and in the open
 
 local FLIGHT_WATER = 25 -- as in the recipe
@@ -125,18 +118,6 @@ table.sort(spots, function(a, b)
   if a.order ~= b.order then return a.order < b.order end
   return a.i < b.i
 end)
-
--- Smooth patches from -1 to 1, some 15 tiles wide, that need no storing and repeat only far away.
-local function patches(x, y, seed)
-  return (math.sin(x * 0.31 + seed) * math.sin(y * 0.27 - seed) + math.sin(x * 0.17 - y * 0.23 + seed * 2)) / 2
-end
-
-local function next_tile(name, x, y)
-  if STAGE[name] == 1 then return patches(x, y, 1) > 0.15 and "dirt-4" or "dirt-6" end
-  -- Mostly green, with drier patches.
-  local dry = patches(x, y, 2)
-  return dry > 0.7 and "grass-4" or dry > 0.5 and "grass-3" or dry > -0.4 and "grass-1" or "grass-2"
-end
 
 -- Whether a port stands over this place: |dx| and |dy| up to `radius` tiles from one.
 local function is_covered(ports, surface_index, x, y, radius)
@@ -828,7 +809,7 @@ end
 
 -- Whether a port stands there: nothing may grow through its pool.
 local function under_port(surface, position)
-  for _, port in pairs(storage.restoration.ports) do
+  for _, port in pairs(storage.restoration and storage.restoration.ports or {}) do
     local x, y = position.x + 0.5 - port.position.x, position.y + 0.5 - port.position.y
     if port.surface == surface.index and math.abs(x) < 3 and y > -3 and y < 4 then return true end
   end
@@ -1118,6 +1099,7 @@ end
 
 return {
   on_init = find_ports,
+  under_port = under_port, -- for scripts/soil-sprayer.lua
   on_configuration_changed = find_ports,
   events = events,
   -- For scenarios and other mods, which can't change our setting themselves.

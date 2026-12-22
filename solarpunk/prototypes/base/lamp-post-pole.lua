@@ -3,7 +3,9 @@
 --
 -- The floodlight is the pole's own light (ElectricPolePrototype.light and active_picture), which the
 -- game draws while the pole is wired to any network. So there is no hidden lamp, no script, and it
--- draws no power. Both are drawn only into the light map, which shows nothing by day.
+-- draws no power. The light on the ground and the pole goes into the light map only, which shows nothing
+-- by day. The LED face is a glow, as a light only shows the dark LEDs under it. A glow shows by day too,
+-- and a pole has no way to switch it off then.
 --
 -- Art: factorio-art examples/lamp-post-pole (wire points from its wire_points.json, tiles, y down).
 
@@ -45,7 +47,17 @@ pole.connection_points =
     shadow = {copper = {3.796, 0.006}, red = {3.967, 0.010}, green = {3.407, 0.010}},
   },
 }
-pole.active_picture = sheet("-glow", {draw_as_light = true, blend_mode = "additive"})
+pole.active_picture =
+{
+  layers =
+  {
+    sheet("-glow", {draw_as_light = true, blend_mode = "additive"}),
+    { -- the LED face, cut out of the same sheet
+      filename = gfx .. "-glow.png", priority = "extra-high", x = 0, y = 28, width = 21, height = 6, scale = 0.5,
+      shift = util.by_pixel(-9.75, -78.5), draw_as_glow = true, blend_mode = "additive",
+    },
+  },
+}
 -- The small lamp's intensity and size; the shift puts the light on the ground under the floodlight.
 pole.light = {type = "basic", intensity = 0.9, size = 40, color = led_white, shift = {-0.30, 0.167}}
 
