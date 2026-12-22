@@ -1115,6 +1115,7 @@ local traction_steps =
 -- Batches: wind machines, gauges and floor decals, whose scripts work through a few at a time -------
 
 local TURBINE, TURBINE_2 = "solarpunk-wind-turbine", "solarpunk-wind-turbine-2"
+local TIMBER_TURBINE = "solarpunk-timber-wind-turbine"
 local ROTOR = "solarpunk-wind-pole-rotor"
 local COLLECTOR = "solarpunk-rainwater-collector"
 
@@ -1131,7 +1132,7 @@ end
 -- Every machine has followed the wind in the last second: all are close, and none kept its old output.
 local function check_wind(label)
   local lows, highs = {}, {}
-  for i, name in pairs{TURBINE, TURBINE_2, ROTOR} do lows[i], highs[i] = shares(name) end
+  for i, name in pairs{TURBINE, TIMBER_TURBINE, TURBINE_2, ROTOR} do lows[i], highs[i] = shares(name) end
   local low, high = math.min(table.unpack(lows)), math.max(table.unpack(highs))
   expect(low >= 0.1 - 1e-9 and high <= 1 and high - low < 0.03, label, "wind shares", low, "to", high)
   return low
@@ -1155,6 +1156,7 @@ local batch_steps =
     for i = 0, 19 do
       build(TURBINE, -90 + i * 6, -60)
       build(TURBINE_2, -90 + i * 6, -50)
+      build(TIMBER_TURBINE, -90 + i * 6, -70)
       T["pole" .. i] = build("solarpunk-wind-pole", -90 + i * 6, -40)
     end
     -- More than two updates' worth of collectors.
@@ -1216,6 +1218,11 @@ for name, steps in pairs(require("rail-ramp")(say, expect, lab_surface)) do test
 for name, steps in pairs(require("replanting")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("beehive")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("ambient-life")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("bicycle")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("timber-canopy")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("timber-bench")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("timber-boardwalk")(say, expect)) do tests[name] = steps end
+for name, steps in pairs(require("timber-fence")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 

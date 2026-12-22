@@ -1,4 +1,30 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.24
+Date: 2026-12-22
+  Features:
+    - Timber boardwalk and pier: weathered planks for land and a pier to carry them over water, both as fast as stone path. Nothing can be built on the pier, but people and vehicles can cross it. From the start.
+    - Timber fence and gate: a low fence for gardens and paths. The gate swings open for people, vehicles and trains, with two leaves when it is 2 to 4 tiles wide. A wider one becomes several gates side by side. From the start.
+    - Timber bench: a bench to look at, facing any of four ways. From the start.
+    - Timber canopy: a see-through 6x6 roof on one post, for train stops and paths. Trains, players and buildings fit under it, and its lamps glow at night without power. Unlocked by Railway.
+    - Timber wind turbine: as strong as the steel wind turbine, but built mostly of wood. Unlocked by Wind turbine.
+    - With Space Age, the boardwalk and the fence also stand on Aquilo, under snow.
+  Sounds:
+    - Footsteps on timber, with their own sound on frozen boards.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.23
+Date: 2026-12-22
+  Features:
+    - Bicycle: an early vehicle that needs no fuel. It is a little faster than walking on grass and much faster on gravel, stone and concrete, with a basket of 10 slots, a lamp and a bell. It takes your colour.
+    - Jump off while riding and the bicycle falls over and skids to a stop. Crashes hurt the bicycle, never what it hits.
+    - New technology, Cycling, after Logistics. The recipe and research cost are placeholders.
+    - Songbirds stay on their poles when a bicycle passes.
+  Locale:
+    - The new texts come in all nine translations. The mod's description is shorter, and up to date in every language.
+  Info:
+    - The mod now has two licences: the code stays under the GNU GPL v3, and the art and sounds are under CC BY-NC 4.0. See COPYRIGHT.md. Older releases keep the GPL.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.22
 Date: 2026-12-21
   Graphics:

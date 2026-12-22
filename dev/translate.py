@@ -62,6 +62,9 @@ Rules:
   "Electric traction" is the railway term for driving a train by electric motors.
   A "beehive" is a beekeeper's wooden hive, not a wild nest. A "swarm" is a colony of bees looking for a home.
   "Foraging" is bees gathering nectar. "Beeswax" is one item, a block of wax. "Lure" is to attract, not to trap.
+  The "timber boardwalk" is a wooden plank floor laid on land, the "timber pier" the same planks over
+  water. Both are placed tile by tile. "Trim" is the dark beam along the edge.
+  The "timber bench" is a garden bench to sit on, not a workbench.
 - "Solarpunk" and "Vanilla+" stay as they are. "Space Age" is the expansion, by its official name.
 
 Official terms in the game (English = {language}):

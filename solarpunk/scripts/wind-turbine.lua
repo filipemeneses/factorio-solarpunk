@@ -6,7 +6,12 @@ local built = require("scripts.built")
 local queue = require("scripts.queue")
 local wind = require("scripts.wind")
 
-local TURBINES = {["solarpunk-wind-turbine"] = true, ["solarpunk-wind-turbine-2"] = true}
+local TURBINES =
+{
+  ["solarpunk-wind-turbine"] = true,
+  ["solarpunk-timber-wind-turbine"] = true,
+  ["solarpunk-wind-turbine-2"] = true,
+}
 local UPDATE_TICKS = 10
 local ROUND = 6 -- updates for every turbine to have its turn: a second
 

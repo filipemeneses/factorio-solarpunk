@@ -1,7 +1,8 @@
--- Wind turbines, two tiers. Each is an electric energy interface whose output scripts/wind-turbine.lua
+-- Wind turbines: two tiers, and tier 1's timber twin. Each is an electric energy interface whose output scripts/wind-turbine.lua
 -- sets from the shared wind every second, between a tenth of its rating and the full rating.
 -- Tier 1 stands on 3x3, the solar panel's grid; tier 2 on 4x4, so the two don't fast-replace.
--- Art: factorio-art examples/wind-turbine and examples/wind-turbine-2.
+-- The timber turbine has tier 1's size, power and technology: only its look and its recipe differ.
+-- Art: factorio-art examples/wind-turbine, examples/wind-turbine-2 and examples/timber-wind-turbine.
 
 local function turbine(spec)
   local name = spec.name
@@ -21,6 +22,7 @@ local function turbine(spec)
   entity.minable = {mining_time = 0.5, result = name}
   entity.max_health = spec.health
   entity.corpse = name .. "-remnants"
+  entity.impact_category = spec.impact or entity.impact_category
   entity.dying_explosion = "medium-explosion"
   entity.collision_box = {{-half + 0.2, -half + 0.2}, {half - 0.2, half - 0.2}}
   entity.selection_box = {{-half, -half}, {half, half}}
@@ -71,6 +73,13 @@ local function turbine(spec)
     results = {{type = "item", name = name, amount = 1}},
   }
 
+  data:extend({entity, wreck, item, recipe})
+  local unlock = {type = "unlock-recipe", recipe = name}
+  if spec.technology then -- another turbine's
+    table.insert(data.raw["technology"][spec.technology].effects, unlock)
+    return
+  end
+
   local technology =
   {
     type = "technology",
@@ -78,12 +87,12 @@ local function turbine(spec)
     localised_description = {"technology-description." .. name}, -- or tier 2 shows tier 1's
     icon = "__solarpunk__/graphics/technology/" .. name:sub(11) .. ".png",
     icon_size = 256,
-    effects = {{type = "unlock-recipe", recipe = name}},
+    effects = {unlock},
     prerequisites = spec.prerequisites,
     unit = {count = spec.research, ingredients = spec.science, time = 30},
   }
 
-  data:extend({entity, wreck, item, recipe, technology})
+  data:extend({technology})
 end
 
 turbine{
@@ -101,6 +110,22 @@ turbine{
   prerequisites = {"electric-energy-distribution-1", "concrete"},
   research = 200,
   science = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}},
+}
+
+turbine{
+  name = "solarpunk-timber-wind-turbine",
+  size = 3, height = 7, health = 400, power = "300kW", impact = "wood",
+  order = "b[steam-power]-c[wind-turbine]-a[timber]",
+  ingredients =
+  {
+    {type = "item", name = "wood", amount = 60},
+    {type = "item", name = "steel-plate", amount = 5},
+    {type = "item", name = "iron-gear-wheel", amount = 15},
+    {type = "item", name = "copper-cable", amount = 20},
+    {type = "item", name = "electronic-circuit", amount = 5},
+    {type = "item", name = "stone-brick", amount = 10},
+  },
+  technology = "solarpunk-wind-turbine",
 }
 
 turbine{

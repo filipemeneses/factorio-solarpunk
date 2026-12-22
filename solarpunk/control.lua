@@ -7,6 +7,7 @@ handler.add_libraries({
   require("scripts.seed-bomb"),
   require("scripts.wind-pole"),
   require("scripts.solar-furnace"),
+  require("scripts.bicycle"),
   require("scripts.solar-rover"),
   require("scripts.solar-locomotive"),
   require("scripts.wind-turbine"),
@@ -20,4 +21,5 @@ handler.add_libraries({
   require("scripts.fertilizer"),
   require("scripts.beehive"),
   require("scripts.ambient-life"),
+  require("scripts.timber-fence"),
 })

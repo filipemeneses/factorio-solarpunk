@@ -4,6 +4,12 @@ local function place(s, name, x, y, direction)
     force="player", raise_built=true, create_build_effect_smoke=false}, name)
 end
 
+-- The mod may swap a gate for a leaf of a double gate as soon as it is built, so there is nothing to return.
+local function place_gate(s, x, y, direction)
+  s.create_entity{name="solarpunk-timber-fence-gate", position={x,y}, direction=direction,
+    force="player", raise_built=true, create_build_effect_smoke=false}
+end
+
 local function prepare(s)
   s.request_to_generate_chunks({30,0}, 3)
   s.force_generate_chunk_requests()
@@ -24,9 +30,11 @@ local function prepare(s)
         tile = "overgrown-concrete"
       elseif y == 11 then
         tile = "overgrown-refined-concrete"
-      elseif y >= 14 and x >= 11 and x < 13 then
+      elseif y == 16 or y == 17 then
+        tile = "boardwalk"
+      elseif y >= 14 and y < 16 and x >= 9 and x < 11 or y >= 14 and x >= 24 and x < 26 then
         tile = "gravel-path"
-      elseif y == 10 or y == 14 or y == 15 or (y > 14 and (x == 10 or x == 13)) then
+      elseif y == 10 or y == 14 or y == 15 or y == 18 then
         tile = "flower-carpet"
       elseif y < 7 then
         tile = x >= 23 and "flower-garden" or "flower-meadow"
@@ -39,6 +47,19 @@ local function prepare(s)
     end
   end
   s.set_tiles(tiles,true)
+  -- A pond below the road. The boardwalk crosses it as a pier, with a deck to stand on.
+  local pond, pier = {}, {}
+  for y,span in pairs{[14]={15,22},[15]={14,23},[16]={14,23},[17]={14,23},[18]={14,23},[19]={14,23},[20]={14,23},
+                      [21]={14,23},[22]={15,23},[23]={15,22},[24]={16,22},[25]={16,21}} do
+    for x=span[1],span[2]-1 do
+      pond[#pond+1] = {name="water",position={x,y}}
+      if y == 16 or y == 17 or y >= 18 and y < 21 and x >= 17 and x < 20 then
+        pier[#pier+1] = {name="solarpunk-pier",position={x,y}}
+      end
+    end
+  end
+  s.set_tiles(pond,true)
+  s.set_tiles(pier,true)
   s.daytime = 0
   s.freeze_daytime = true
   s.show_clouds = false
@@ -64,25 +85,51 @@ local function prepare(s)
   end
   assert(towers[1].connect_to(stations[1]))
   assert(towers[1].connect_to(posts[1]))
-  -- Both wind turbines in a field below the road, fed into the lamp-post line.
-  place(s,"solarpunk-wind-turbine",27.5,18.5)
-  place(s,"solarpunk-wind-turbine-2",35,19)
-  local farm = wire(31.5,18.5,"solarpunk-lamp-post-pole")
+  -- A timber wind turbine and a tall one below the boardwalk, fed into the lamp-post line.
+  place(s,"solarpunk-timber-wind-turbine",28.5,20.5)
+  place(s,"solarpunk-wind-turbine-2",36,20)
+  local farm = wire(32.5,18.5,"solarpunk-lamp-post-pole")
   farm.disconnect_all()
   assert(farm.connect_to(posts[#posts]))
-  -- Planter boxes on both sides of the path: a U-shaped border, and a row over a rainwater
-  -- collector that fills a storage tank.
+  -- A timber canopy over the boardwalk, then benches in the open: one by a planter box, one by the pond.
+  s.create_entity{name="solarpunk-timber-canopy",position={4.5,19.5},force="player",variation=2,create_build_effect_smoke=false}
+  place(s,"solarpunk-timber-bench",11,18.5,defines.direction.south)
+  place(s,"solarpunk-timber-bench",23.5,20,defines.direction.west)
   storage.beds = {}
-  for _,pos in ipairs{{9,17},{7,17},{5,17},{5,19},{5,21},{7,21},{9,21},{15,17},{17,17},{19,17},{21,17}} do
+  for _,pos in ipairs{{9,19},{2,21},{4,21},{6,21},{9,9},{11,9},{13,9},{15,9}} do
     storage.beds[#storage.beds+1] = place(s,"solarpunk-planter-box",pos[1],pos[2])
   end
-  place(s,"solarpunk-rainwater-collector",15,20)
-  for x=16.5,19.5 do place(s,"pipe",x,19.5) end
-  storage.tank = place(s,"storage-tank",21.5,20.5)
+  -- A low fence along the road, with a gate on each gravel path.
+  for x=-6,45 do
+    if x == 9 or x == 10 or x == 24 or x == 25 then
+      place_gate(s,x+0.5,14.5,defines.direction.east)
+    elseif x < 15 or x > 21 then
+      place(s,"solarpunk-timber-fence",x+0.5,14.5)
+    end
+  end
+  -- It turns down to the pond, with a gate across the boardwalk that opens for the cyclist.
+  for y=15,22 do
+    if y == 16 or y == 17 then
+      place_gate(s,13.5,y+0.5,defines.direction.north)
+    else
+      place(s,"solarpunk-timber-fence",13.5,y+0.5)
+    end
+  end
+  -- The mod has swapped these for the two leaves of a double gate.
+  storage.gates = s.find_entities_filtered{type="gate",area={{13,16},{14,18}}}
+  assert(#storage.gates == 2, "The boardwalk has no double gate")
+  -- Someone looks at the water, their bicycle left on the grass.
+  place(s,"character",18.5,19.6,defines.direction.south)
+  local parked = place(s,"solarpunk-bicycle",11,21)
+  parked.orientation, parked.color = 0.3, {0.20,0.55,0.34,1}
+  -- A rainwater collector fills a storage tank beside the road.
+  place(s,"solarpunk-rainwater-collector",21,8)
+  for x=22.5,23.5 do place(s,"pipe",x,7.5) end
+  storage.tank = place(s,"storage-tank",25.5,8.5)
   -- Sunflower trackers end the row, 3 free tiles apart so that neither shades the other.
   for x=30.5,36.5,6 do place(s,"solarpunk-sunflower-tracker",x,3.5) end
   for _,pos in ipairs{{0,4},{27.5,3},{33.5,1.5},{39.5,3},
-                      {1,19},{2,22},{25,22},{39,22}} do
+                      {0,22.5},{39.8,19.5}} do
     s.create_entity{name="tree-01",position=pos,force="neutral"}
   end
   place(s,"electric-energy-interface",-11,-2)
@@ -222,17 +269,32 @@ script.on_event(defines.events.on_tick,function(event)
     storage.rover = place(s,"solarpunk-solar-rover",-3,13,defines.direction.east)
     storage.rover.orientation = 0.25
     storage.rover.color = {0.869,0.5,0.13}
+    -- A cyclist rides the other way, along the boardwalk.
+    storage.bicycle = place(s,"solarpunk-bicycle-ridden",41.5,17,defines.direction.west)
+    storage.bicycle.color = {0.95,0.42,0.04,1}
+    local rider = place(s,"character",43.5,20)
+    rider.color = {0.95,0.42,0.04,1}
+    storage.bicycle.set_driver(rider)
   end
   if t >= 0 and t < 192 then
     storage.rover.speed = 46/192
+    storage.bicycle.speed, storage.bicycle.orientation = 43.5/192, 0.75
+    for _,gate in ipairs(storage.gates) do
+      if t == 0 or t == 191 then assert(gate.is_closed(), "The boardwalk gate is not shut at the loop's ends") end
+      if gate.is_opened() and not storage.opened then
+        storage.opened = true
+        log(string.format("Gate open at frame %d, bicycle x %.2f",t/2,storage.bicycle.position.x))
+      end
+    end
     if t%2 == 0 then
-      -- 40 x 22.5 tiles: room for the tall turbines below the road.
+      -- 40 x 22.5 tiles: room for the boardwalk and the tall turbines below the road.
       game.take_screenshot{surface=s,position={20,11.3},resolution={960,540},zoom=0.75,anti_alias=true,
         show_gui=false,path=string.format("factory%03d.png",t/2)}
     end
   elseif t == 192 then
     assert(storage.rover.position.x > 41)
-    log("Rover x "..storage.rover.position.x)
+    assert(storage.bicycle.position.x < -1 and storage.opened)
+    log("Rover x "..storage.rover.position.x..", bicycle x "..storage.bicycle.position.x)
     for _,f in pairs(s.find_entities_filtered{name={"solarpunk-solar-furnace","solarpunk-solar-kiln"}}) do
       assert(f.products_finished > 0)
       log("Furnace plates "..f.products_finished)

@@ -18,6 +18,8 @@ names.set('solarpunk-biogas-from-wood', 'From wood').set('solarpunk-biogas-from-
 // Only garden grass has a recipe: the other tiers grow from it.
 const gardens = ['garden-grass'];
 const paths = ['gravel-path'];
+const boardwalk = ['boardwalk', 'pier'];
+const fence = ['timber-fence', 'timber-fence-gate'];
 const overgrown = ['overgrown-concrete', 'overgrown-refined-concrete'];
 
 async function icon(name) {
@@ -135,7 +137,7 @@ async function render(file, rows) {
 
 // Families of tiers share one panel.
 const digestion = ['biogas-from-wood', 'biogas-from-solarpunk-honey', 'biogas-from-raw-fish'];
-const families = { digestion, 'garden-tiles': gardens, 'garden-paths': paths, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'wind-turbine-2'] };
+const families = { digestion, 'garden-tiles': gardens, 'garden-paths': paths, 'timber-boardwalk': boardwalk, 'timber-fence': fence, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'timber-wind-turbine', 'wind-turbine-2'] };
 
 async function main() {
     const grouped = new Set(Object.values(families).flat());
