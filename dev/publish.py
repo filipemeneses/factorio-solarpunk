@@ -89,7 +89,7 @@ def lossless_png(data):
 def palette_png(data):
     """pngquant's 256-colour version at quality 80 or better, or None. At 80 no difference shows at
     twice the game's size, and the large animations and flower tiles shrink to about a third; at 90 most
-    of them were refused. A big sheet may go down to 70, which the watering drone's sheet needs: at 37 dB
+    of them were refused. A big sheet may go down to 70, which the bicycle's (73 and 78) and the watering drone's need: at 37 dB
     it is still as close as the others, and about what the game's own compression loses."""
     pngquant = shutil.which("pngquant")
     if not pngquant:

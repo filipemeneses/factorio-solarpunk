@@ -3,8 +3,12 @@
 - Turning rotors are drawn at scale 0.6 instead of 0.5, as vanilla's biters and worms are.
 - Moving shadows are stored at half size (scale 1). They are soft, and the game keeps only their
   darkness, in a coarse format (BC4, Friday Facts 281).
-- The solar locomotive's shadows lose their haze: an opacity of 1 or 2 in 255, all over the frame. Nobody sees
-  it, but the game crops a sprite to its first pixel that isn't fully clear, so it kept 3 times the area needed.
+  Not the bicycle's: half size saves 0.1 MB of video memory and blurs the spokes. Nor the timber gate's, which
+  lies beside the fence's sharp shadow. Fireflies stay whole too: their bright core turns into a cross.
+- Shadows and fireflies lose their haze: an opacity of 1 or 2 in 255, all over the frame. Nobody sees it, but
+  the game crops a sprite to its first pixel that isn't fully clear, so it kept up to 3 times the area needed.
+- The solar rover's lights get a clear background instead of a black one, for the same reason. They are added
+  to the picture, so black and clear look the same.
   (Empty borders cost nothing: a big frame around a small glow, like the train's headlamps, is fine as it is.)
 
 Each frame is shrunk by itself, so frames never bleed into each other, and padded evenly, so its shift
@@ -26,9 +30,14 @@ SHEETS = {
     "wind-turbine/anim": ROTOR, "wind-turbine-2/anim": ROTOR, "timber-wind-turbine/anim": ROTOR,
     "wind-turbine/anim-shadow": SHADOW, "wind-turbine-2/anim-shadow": SHADOW, "timber-wind-turbine/anim-shadow": SHADOW,
     "wind-pole/anim-shadow": SHADOW, "sunflower-tracker/anim-shadow": SHADOW, "solar-rover/shadow": SHADOW,
+    "biogas-digester/shadow": SHADOW, "biogas-digester/east-shadow": SHADOW,
+    "biogas-digester/south-shadow": SHADOW, "biogas-digester/west-shadow": SHADOW,
 }
 
-TRAIN = ENTITY / "solarpunk-solar-locomotive"
+GRAPHICS = ENTITY.parent
+HAZY = ("entity/solarpunk-solar-locomotive/*-shadow-*.png", "entity/solarpunk-timber-fence/*-shadow.png",
+        "entity/solarpunk-planter-box/shadow-*.png", "ambient/fireflies-*.png")
+LIGHTS = "entity/solarpunk-solar-rover/solarpunk-solar-rover-glow-*.png"
 HAZE = 2  # the most opacity, of 255, that counts as none
 
 
@@ -81,9 +90,19 @@ def shrink_sheet(name, ratio):
 
 
 def clear_haze(png):
-    """Makes the palette's nearly clear colours fully clear. No other pixel changes."""
+    """Makes nearly clear pixels, or palette colours, fully clear. No other pixel changes."""
     image = Image.open(png)
-    assert image.mode == "P", f"{png.name} has no palette"
+    if image.mode == "RGBA":
+        pixels = np.array(image)
+        haze = (pixels[..., 3] > 0) & (pixels[..., 3] <= HAZE)
+        if not haze.any():
+            print(f"{png.stem}: done already")
+            return
+        pixels[haze] = 0
+        Image.fromarray(pixels, "RGBA").save(png, optimize=True)
+        print(f"{png.stem}: haze cleared")
+        return
+    assert image.mode == "P", f"{png.name} has neither opacity nor a palette"
     alpha = image.info.get("transparency", b"")
     clean = bytes(0 if a <= HAZE else a for a in alpha)
     if clean == alpha:
@@ -93,8 +112,23 @@ def clear_haze(png):
     print(f"{png.stem}: haze cleared")
 
 
+def clear_black(png):
+    """Makes the black around lights clear. A brightness of 1 or 2 in 255 counts as black."""
+    image = Image.open(png)
+    if image.mode == "RGBA":
+        print(f"{png.stem}: done already")
+        return
+    colour = np.asarray(image.convert("RGB"))
+    lit = colour.max(axis=2, keepdims=True) > HAZE
+    Image.fromarray(np.concatenate([colour * lit, lit * np.uint8(255)], axis=2), "RGBA").save(png, optimize=True)
+    print(f"{png.stem}: black cleared")
+
+
 if __name__ == "__main__":
     for sheet_name, sheet_ratio in SHEETS.items():
         shrink_sheet(sheet_name, sheet_ratio)
-    for shadow in sorted(TRAIN.glob("*-shadow-*.png")):
-        clear_haze(shadow)
+    for pattern in HAZY:
+        for sheet in sorted(GRAPHICS.glob(pattern)):
+            clear_haze(sheet)
+    for sheet in sorted(GRAPHICS.glob(LIGHTS)):
+        clear_black(sheet)
