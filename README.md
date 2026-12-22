@@ -84,6 +84,8 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ![Restoration port. Its drones turn desert into grassland and replace dead trees. What you built stays. Area: 110×110 tiles; full desert: about 50 min; water: up to 8.3/s; power draw: 200 kW at work; footprint: 4×4; in Space Age: works on Nauvis; unlock: Land restoration. Recipe: 10 flying robot frame + 20 steel plate + 10 pipe + 20 garden grass → 1 restoration port (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-restoration-port.gif)
 
+![Soil sprayer. Sprays water that turns desert green and puts out fires. It harms nobody. Grass comes up: in 10 to 30 s; one canister: 5 s, up to 150 tiles; range: 15 tiles; in Space Age: greens Nauvis only; unlock: Landfill. Recipe: 10 copper plate + 5 iron gear wheel + 5 pipe → 1 soil sprayer (10 s); 1 landfill + 4 iron plate + 400 water → 2 soil tonic (3 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-soil-sprayer.gif)
+
 ![Seed bomb. Throw it on Nauvis to revive dead trees or plant new ones. New trees: fully grown; unlock: from the start; in Space Age: needs Tree seeding and seeds; seedlings: grow in 10 min. Recipe: 2 wood + 5 garden grass → 1 seed bomb (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-seed-bomb.gif)
 
 ## With Space Age
@@ -306,7 +308,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, solar locomotive charging, beehives, ambient life)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, soil sprayer, solar locomotive charging, beehives, ambient life)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)

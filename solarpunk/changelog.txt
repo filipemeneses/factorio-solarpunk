@@ -7,6 +7,7 @@ Version: 0.0.26
     - Grass pavers: concrete blocks with the lawn growing through them. As quick on foot as concrete, and they absorb half as much pollution as grass. Unlocked by Concrete.
     - With Space Age, all three freeze over on Aquilo and thaw near heat.
     - Songbirds also perch on timber benches, fences, closed gates and canopies. They fly off when you come close on foot, from wind poles too.
+    - Soil sprayer: a gun like the flamethrower that sprays water and harms nothing. Where the water lands on Nauvis, desert turns to damp soil, and grass comes up 10 to 30 seconds later, for good. It also puts out fires: on the ground, on trees, and on anyone alight. It uses soil tonic, mixed from water and landfill: a canister lasts 5 seconds and greens up to 150 tiles. Both unlock with Landfill. The recipes are placeholders.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
