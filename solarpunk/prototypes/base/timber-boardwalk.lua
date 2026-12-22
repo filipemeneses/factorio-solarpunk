@@ -53,6 +53,13 @@ end
 
 local MERGE = "solarpunk-boardwalk"
 
+-- Footsteps: 11 steps each on bare and on frozen planks, picked at random, at the volumes of concrete's.
+local function footsteps(stem, volume)
+  local out = {variations = {}, advanced_volume_control = copy(concrete.walking_sound.advanced_volume_control)}
+  for i = 1, 11 do out.variations[i] = {filename = "__solarpunk__/sound/" .. stem .. "-" .. i .. ".ogg", volume = volume} end
+  return out
+end
+
 -- def: name (of the item, its recipe and the tile with planks running north-south), art (icon), order, layer,
 -- mask (collision), fluid (what an offshore pump beside it draws), place (place_as_tile without its result), recipe = {ingredients, count}
 local function floor_pair(def)
@@ -71,7 +78,7 @@ local function floor_pair(def)
       fluid = def.fluid,
       layer_group = concrete.layer_group,
       layer = def.layer + i - 1,
-      transition_overlay_layer_offset = 4, -- over all four tiles
+      transition_overlay_layer_offset = 6, -- over all these tiles, the frozen ones too
       transition_merges_with_tile = name ~= MERGE and MERGE or nil,
       decorative_removal_probability = 1, -- nothing grows through planks but their own grass
       variants = {
@@ -81,7 +88,7 @@ local function floor_pair(def)
       },
       transitions = toward_water(concrete.transitions),
       transitions_between_transitions = toward_water(concrete.transitions_between_transitions),
-      walking_sound = copy(concrete.walking_sound),
+      walking_sound = footsteps("walk-timber", 0.5),
       driving_sound = copy(concrete.driving_sound),
       build_sound = copy(concrete.build_sound),
       mined_sound = copy(concrete.mined_sound),
@@ -121,8 +128,8 @@ local function floor_pair(def)
   })
 end
 
--- Layers 39-42 of the artificial group: over every floor there, coloured concrete (28-38) too, so the trim always
--- shows, and used by no other tile, Space Age's included.
+-- Layers 39-42 (and 43-44, frozen) of the artificial group: over every floor there, coloured concrete
+-- (28-38) too, so the trim always shows, and used by no other tile, Space Age's included.
 floor_pair({
   name = MERGE,
   art = "boardwalk",
@@ -146,3 +153,38 @@ floor_pair({
   place = {condition_size = 1, condition = {layers = {ground_tile = true}}},
   recipe = {wood = 2, count = 1},
 })
+
+-- On Aquilo the boardwalk freezes away from heat, as concrete does (only its look, name and steps change). The
+-- pier needs no frozen twin: like landfill, it can't be laid on Aquilo's sea.
+if mods["space-age"] then
+  for i, way in ipairs{"vertical", "horizontal"} do
+    local base = data.raw.tile[way == "vertical" and MERGE or MERGE .. "-horizontal"]
+    local frozen = copy(base)
+    base.frozen_variant = "solarpunk-frozen-" .. base.name:sub(#"solarpunk-" + 1)
+    frozen.name = base.frozen_variant
+    frozen.localised_name = {"tile-name.solarpunk-frozen-boardwalk"}
+    frozen.frozen_variant = nil
+    frozen.thawed_variant = base.name
+    frozen.next_direction = "solarpunk-frozen-boardwalk" .. (way == "vertical" and "-horizontal" or "")
+    frozen.order = "z[frozen-concrete]-s[solarpunk]-" .. i
+    frozen.subgroup = "aquilo-tiles"
+    frozen.can_be_part_of_blueprint = true
+    frozen.sprite_usage_surface = "aquilo"
+    frozen.layer = 42 + i
+    frozen.transition_merges_with_tile = MERGE
+    frozen.variants = {
+      material_background = {picture = STEM .. way .. "-frozen.png", count = 4, scale = 0.5},
+      transition = {overlay_layout = layout("edge-frozen"), mask_layout = layout("edge-mask")},
+    }
+    -- No trim toward the rest of the same floor, or a beam would lie across it wherever heat ends.
+    frozen.transitions = {{
+      to_tiles = {MERGE, MERGE .. "-horizontal", "solarpunk-pier", "solarpunk-pier-horizontal",
+                  "solarpunk-frozen-boardwalk", "solarpunk-frozen-boardwalk-horizontal"},
+      transition_group = 200,
+      background_enabled = false, overlay_enabled = false, mask_layout = layout("edge-mask"), -- an empty mask
+    }}
+    frozen.transitions_between_transitions = nil
+    frozen.walking_sound = footsteps("walk-timber-frozen", 0.8)
+    data:extend({frozen})
+  end
+end
