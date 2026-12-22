@@ -28,7 +28,7 @@ Version: 0.0.26
   Sounds:
     - Gardens sound alive at night too. Crickets chirp over garden grass, and each richer garden adds a voice of its own: a tree cricket, a bush cricket, a nightjar and, over flower carpet, a nightingale. Frogs call where a garden meets water, and now and then an owl hoots.
   Locale:
-    - The new texts come in all nine translations.
+    - The new texts come in all nine translations, reviewed in every language.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.25
 Date: 2026-12-22
