@@ -20,4 +20,5 @@ handler.add_libraries({
   require("scripts.biogas-digester"),
   require("scripts.fertilizer"),
   require("scripts.ambient-life"),
+  require("scripts.timber-fence"),
 })

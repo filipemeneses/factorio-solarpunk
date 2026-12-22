@@ -29,6 +29,7 @@ CAPTURES = {
     "capture_canopy.lua": (("canopy???.png",), "canopy115.png"),
     "capture_boardwalk.lua": (("boardwalk???.png",), "boardwalk095.png"),
     "capture_bench.lua": ((), "timber-bench.png"),
+    "capture_fence.lua": (("fence???.png",), "fence063.png"),
 }
 
 
@@ -124,6 +125,7 @@ gifs = {
     "restoration-port.gif": ("port", 240, 15, (704, 352), None, 640),
     "bicycle.gif": ("bicycle", None, 20, (704, 352), None, 640, "120:60:380:15"),
     "timber-boardwalk.gif": ("boardwalk", 96, 15, (768, 384), None, 640),
+    "timber-fence.gif": ("fence", 64, 20, (768, 448), None, 640),
     "solar-locomotive.gif": ("train", None, 15, (1040, 440), None, 800, "60:125:310:40"),
     "timber-canopy.gif": ("canopy", 116, 15, (1040, 480), None, 600, "600:30:0:136"),
     **{name: ("factory", 96, 30, (960, 540), crop) for name, crop in details.items()},
@@ -177,7 +179,8 @@ if __name__ == "__main__":
     if unknown:
         sys.exit(f"Unknown GIF: {', '.join(unknown)}. Choose from {', '.join([*gifs, *stills])}.")
     own = {"solar-locomotive.gif": "capture_train.lua", "timber-canopy.gif": "capture_canopy.lua",
-           "timber-boardwalk.gif": "capture_boardwalk.lua", "bicycle.gif": "capture_bicycle.lua"}
+           "timber-boardwalk.gif": "capture_boardwalk.lua", "bicycle.gif": "capture_bicycle.lua",
+           "timber-fence.gif": "capture_fence.lua"}
     if set(wanted) - set(own):
         capture("capture.lua")
     for name, script in own.items():

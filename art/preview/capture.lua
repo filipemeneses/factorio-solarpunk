@@ -85,13 +85,30 @@ local function prepare(s)
   local farm = wire(32.5,18.5,"solarpunk-lamp-post-pole")
   farm.disconnect_all()
   assert(farm.connect_to(posts[#posts]))
-  -- A timber canopy over the boardwalk, then benches in the open: one between planter boxes, one by the pond.
+  -- A timber canopy over the boardwalk, then benches in the open: one by a planter box, one by the pond.
   s.create_entity{name="solarpunk-timber-canopy",position={4.5,19.5},force="player",variation=2,create_build_effect_smoke=false}
   place(s,"solarpunk-timber-bench",11,18.5,defines.direction.south)
   place(s,"solarpunk-timber-bench",23.5,20,defines.direction.west)
   storage.beds = {}
-  for _,pos in ipairs{{9,19},{13,19},{2,21},{4,21},{6,21},{9,9},{11,9},{13,9},{15,9}} do
+  for _,pos in ipairs{{9,19},{2,21},{4,21},{6,21},{9,9},{11,9},{13,9},{15,9}} do
     storage.beds[#storage.beds+1] = place(s,"solarpunk-planter-box",pos[1],pos[2])
+  end
+  -- A low fence along the road, with a gate on each gravel path.
+  for x=-6,45 do
+    if x == 9 or x == 10 or x == 24 or x == 25 then
+      place(s,"solarpunk-timber-fence-gate",x+0.5,14.5,defines.direction.east)
+    elseif x < 15 or x > 21 then
+      place(s,"solarpunk-timber-fence",x+0.5,14.5)
+    end
+  end
+  -- It turns down to the pond, with a gate across the boardwalk that opens for the cyclist.
+  storage.gates = {}
+  for y=15,22 do
+    if y == 16 or y == 17 then
+      storage.gates[#storage.gates+1] = place(s,"solarpunk-timber-fence-gate",13.5,y+0.5,defines.direction.north)
+    else
+      place(s,"solarpunk-timber-fence",13.5,y+0.5)
+    end
   end
   -- Someone looks at the water, their bicycle left on the grass.
   place(s,"character",18.5,19.6,defines.direction.south)
@@ -254,6 +271,13 @@ script.on_event(defines.events.on_tick,function(event)
   if t >= 0 and t < 192 then
     storage.rover.speed = 46/192
     storage.bicycle.speed, storage.bicycle.orientation = 43.5/192, 0.75
+    for _,gate in ipairs(storage.gates) do
+      if t == 0 or t == 191 then assert(gate.is_closed(), "The boardwalk gate is not shut at the loop's ends") end
+      if gate.is_opened() and not storage.opened then
+        storage.opened = true
+        log(string.format("Gate open at frame %d, bicycle x %.2f",t/2,storage.bicycle.position.x))
+      end
+    end
     if t%2 == 0 then
       -- 40 x 22.5 tiles: room for the boardwalk and the tall turbines below the road.
       game.take_screenshot{surface=s,position={20,11.3},resolution={960,540},zoom=0.75,anti_alias=true,
@@ -261,7 +285,7 @@ script.on_event(defines.events.on_tick,function(event)
     end
   elseif t == 192 then
     assert(storage.rover.position.x > 41)
-    assert(storage.bicycle.position.x < -1)
+    assert(storage.bicycle.position.x < -1 and storage.opened)
     log("Rover x "..storage.rover.position.x..", bicycle x "..storage.bicycle.position.x)
     for _,f in pairs(s.find_entities_filtered{name={"solarpunk-solar-furnace","solarpunk-solar-kiln"}}) do
       assert(f.products_finished > 0)

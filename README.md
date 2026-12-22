@@ -2,7 +2,7 @@
 
 A hopeful, green layer for Nauvis: gardens, clean power and quiet vehicles. Works with or without Space Age.
 
-![A solar rover drives past solar furnaces, solar kilns, sunflower trackers and planter boxes. Below the road a cyclist rides along a timber boardwalk, over a pond on a pier and under a timber canopy, past benches, a timber wind turbine and a taller one.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A solar rover drives past solar furnaces, solar kilns, sunflower trackers and planter boxes. Below the road, behind a low timber fence, a cyclist rides along a boardwalk, past two wind turbines and over a pond on a pier. A timber gate drops flat to let them through, and they ride on under a timber canopy.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 ## Energy
 
@@ -311,6 +311,17 @@ the pier, but people and vehicles can cross it. Mine it and the water comes back
 
 **Unlock** · From the start
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-fence.png) Timber fence and gate
+
+A low post and rail fence for gardens and paths. The gate lies down flat for people, vehicles and trains. It won't
+hold back an attack.
+
+![Someone walks out of a fenced garden through a timber gate, along a boardwalk and back in by another gate](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-fence.gif)
+
+![Timber fence: 1 wood yields 2 in 0.5 s. Timber gate: 2 wood + 1 iron plate yields 1 in 0.5 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-fence.png)
+
+**Unlock** · From the start.
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-concrete.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-refined-concrete.png) Overgrown concrete
 
 ![Concrete and refined concrete, each going over to mould, moss and grass on its right two thirds while the left stays plain](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/overgrown-concrete.png)
@@ -437,7 +448,7 @@ Throw it on Nauvis to bring dead trees back to life, or to plant new ones.
 ## With Space Age
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
-- Wind turbines, planter boxes, timber canopies and timber benches don't work on Aquilo or space platforms. Wind poles don't work on space platforms.
+- Wind turbines, planter boxes, timber canopies and timber benches don't work on Aquilo or space platforms. Wind poles and timber fences don't work on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
 **License** · Code: GPLv3. Art and sounds: [CC BY-NC 4.0](https://github.com/filipemeneses/factorio-solarpunk#license).
@@ -602,6 +613,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `batches` | Scripts that work in batches | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants | |
+| `timber-fence` | Who gets through, what breaks it, snow on Aquilo | |
 
 Some modes run their own long scenarios: `-Mode planter`, `-Mode gardens`, `-Mode restoration` and
 `-Mode restoration-fade`. `-ProfileSuffix <word>` gives a run its own profile folder, so several can go side by side.
@@ -619,7 +631,7 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 
 | Command | Makes |
 |---|---|
-| `python art\preview\capture.py [name.gif ...]` | Previews filmed in the game: factory, bicycle, lamp-post, collector, tracker, port, locomotive, timber canopy, boardwalk and bench |
+| `python art\preview\capture.py [name.gif ...]` | Previews filmed in the game: factory, bicycle, lamp-post, collector, tracker, port, locomotive, timber canopy, boardwalk, bench and fence |
 | `python art\preview\capture_biogas.py` | Biogas and fertilizer GIFs, and the frozen buildings |
 | `python art\preview\make_previews.py` | The other item previews and `thumbnail.png`, from the sprites |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
