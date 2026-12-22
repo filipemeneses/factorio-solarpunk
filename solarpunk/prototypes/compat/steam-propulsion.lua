@@ -218,14 +218,14 @@ local function item(name, picture, like, order, weight)
   }
 end
 
-local function recipe(name, last)
+local function recipe(name, copper, last)
   return
   {
     type = "recipe", name = name, enabled = false, energy_required = 10,
     ingredients =
     {
       {type = "item", name = "steel-plate", amount = 10},
-      {type = "item", name = "copper-plate", amount = 20},
+      {type = "item", name = "copper-plate", amount = copper},
       {type = "item", name = "pipe", amount = 10},
       last,
     },
@@ -249,8 +249,9 @@ data:extend({
   engine,
   item(boiler, "sun-boiler", "thruster", "g[solarpunk-sun-boiler]", 100),
   item(thruster, "steam-thruster", "thruster", "f[thruster]-b[solarpunk-steam-thruster]", 200),
-  recipe(boiler, {type = "item", name = "electronic-circuit", amount = 10}),
-  recipe(thruster, {type = "item", name = "engine-unit", amount = 5}),
+  -- A heat exchanger, and the circuits that aim the mirrors: with a turbine it costs about what solar panels do.
+  recipe(boiler, 100, {type = "item", name = "electronic-circuit", amount = 10}),
+  recipe(thruster, 20, {type = "item", name = "engine-unit", amount = 5}),
   {
     type = "technology", name = technology,
     icon = "__solarpunk__/graphics/technology/steam-propulsion.png", icon_size = 256,

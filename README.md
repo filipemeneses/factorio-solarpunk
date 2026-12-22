@@ -245,7 +245,7 @@ elevated rails.
 
 ![Steam thruster. Pushes a platform with hot steam alone. Slow, but it burns nothing. Push: 20.4 MN; steam: 20/s, at least 300 °C; footprint: 4×5, open space behind; works on: space platforms; unlock: Steam propulsion. Recipe: 10 steel plate + 20 copper plate + 10 pipe + 5 engine unit → 1 steam thruster (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-steam-thruster.gif)
 
-![Sun boiler. Boils water with sunlight. The nearer the sun, the faster. Steam above Nauvis: 10/s at 315 °C; above Vulcanus: 20/s; above Aquilo: 2/s; power draw: none; footprint: 5×5; works on: space platforms; unlock: Steam propulsion. Recipe: 10 steel plate + 20 copper plate + 10 pipe + 10 electronic circuit → 1 sun boiler (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-boiler.gif)
+![Sun boiler. Boils water with sunlight. The nearer the sun, the faster. Steam above Nauvis: 10/s at 315 °C; above Vulcanus: 20/s; above Aquilo: 2/s; power draw: none; footprint: 5×5; works on: space platforms; unlock: Steam propulsion. Recipe: 10 steel plate + 100 copper plate + 10 pipe + 10 electronic circuit → 1 sun boiler (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-boiler.gif)
 
 ## Production
 
