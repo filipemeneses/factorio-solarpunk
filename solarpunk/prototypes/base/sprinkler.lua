@@ -45,12 +45,15 @@ local ring = steps(function(i) -- speeds up over 8 steps, slows down over 10, an
   return math.floor(turned) % 16 + 1
 end)
 
-local rain = steps(function(i) -- 16 frames of first drops, 16 to loop, 16 of last drops, an empty one
-  local t = i - OPEN
-  if t < 0 or t >= SHUT - OPEN + 16 then return 49 end
-  if t < 16 then return t + 1 end
-  return t % 16 + (t < SHUT - OPEN and 17 or 33)
-end)
+-- 16 frames of first drops, 16 of last drops and an empty one. While it rains the last drops of one loop fall
+-- among the first of the next, so both are drawn, over each other, instead of a third set of large frames.
+local function drops(from, to, first)
+  return steps(function(i)
+    local t = i - OPEN
+    return t >= from and t < to and t % 16 + first or 33
+  end)
+end
+local rain = {drops(0, SHUT - OPEN, 1), drops(16, SHUT - OPEN + 16, 17)}
 
 local stream = steps(function(i) -- see factorio-art, examples/sprinkler/rain.py
   if i >= TIP + 5 and i < TIP + 30 then return i % 4 + 6 end
@@ -63,6 +66,13 @@ local function layer(sheet, more)
   made.filename, made.scale = path .. sheet .. ".png", 0.5
   for k, v in pairs(more or {}) do made[k] = v end
   return made
+end
+
+local function falling(sequence)
+  return {
+    filename = path .. "rain.png", width = 448, height = 480, line_length = 7, frame_count = 33, shift = {0, -0.5},
+    frame_sequence = sequence, animation_speed = SPEED,
+  }
 end
 
 local function sound(name, count, volume, together)
@@ -142,11 +152,7 @@ data:extend({
         },
         {
           fadeout = true, render_layer = "higher-object-under",
-          animation =
-          {
-            filename = path .. "rain.png", width = 448, height = 480, line_length = 7, frame_count = 49, shift = {0, -0.5},
-            frame_sequence = rain, animation_speed = SPEED,
-          },
+          animation = {layers = {falling(rain[1]), falling(rain[2])}},
         },
       },
     },
