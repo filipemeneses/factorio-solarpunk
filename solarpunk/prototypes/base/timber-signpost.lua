@@ -91,7 +91,7 @@ local function board(name, place, sprites, box)
     text_shift = {0, -up - 0.68},
     text_color = {1, 1, 1},
     background_color = {0, 0, 0, 0.4},
-    icon_draw_specification = {shift = {0, 0.1 - up}, scale = 0.42},
+    icon_draw_specification = {shift = {0, 0.1 - up}, scale = 0.4}, -- on a dark patch: scripts/timber-signpost.lua
     circuit_wire_max_distance = 0, -- no wires: signals are the display panel's job
   }
 end
@@ -129,6 +129,10 @@ data:extend({
     results = {{type = "item", name = NAME, amount = 1}},
   },
 })
+
+for aim, i in pairs(FRAME) do
+  data:extend({{type = "sprite", name = "solarpunk-signpost-patch-" .. aim, filename = path .. "patch.png", width = 72, height = 56, x = i * 72, scale = 0.5}})
+end
 
 for _, paint in ipairs(paints) do
   data:extend({{type = "sprite", name = "solarpunk-signpost-" .. paint.name, filename = square, size = 64, flags = {"gui-icon"}, tint = paint.swatch or paint.tint}})

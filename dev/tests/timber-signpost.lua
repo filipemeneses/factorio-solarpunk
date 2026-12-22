@@ -48,6 +48,18 @@ return function(say, expect, lab_surface)
     someone.destroy()
   end
 
+  -- The dark patches behind the icons of a post.
+  local function patches(x, y)
+    local count = 0
+    for _, drawing in pairs(rendering.get_all_objects("solarpunk")) do
+      local board = drawing.target and drawing.target.entity
+      if board and board.valid and board.name:find(NAME, 1, true) and board.surface == surface and board.position.x == x and board.position.y == y then
+        count = count + 1
+      end
+    end
+    return count
+  end
+
   local function is(x, y, wanted, what)
     local got = places(x, y)
     expect(got == wanted, what, "is", got, "not", wanted)
@@ -95,6 +107,7 @@ return function(say, expect, lab_surface)
         end
         is(at.x, at.y, case[2], "blueprint " .. i)
         expect(boards(at.x, at.y)[3].name:find("-red-", 1, true), "the colour in blueprint", i)
+        expect(patches(at.x, at.y) == 4, "patches in blueprint", i, patches(at.x, at.y))
       end
       inventory.destroy()
 
@@ -106,7 +119,9 @@ return function(say, expect, lab_surface)
       boards(0.5, 0.5)[2].destroy{raise_destroy = true}
       is(0.5, 0.5, "btop:2:2", "the last board")
       expect(boards(0.5, 0.5)[1].display_panel_icon.name == "wood", "keeps its icon")
+      expect(patches(0.5, 0.5) == 1, "one patch", patches(0.5, 0.5))
       boards(0.5, 0.5)[1].die()
+      expect(#rendering.get_all_objects("solarpunk") == 16, "patches left on the blueprints' posts only", #rendering.get_all_objects("solarpunk"))
       expect(#boards(0.5, 0.5) == 0, "all gone")
 
       if script.active_mods["space-age"] then
