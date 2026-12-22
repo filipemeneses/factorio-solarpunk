@@ -20,10 +20,12 @@
 -- the wear is blended between the middles of chunks, so chunk borders don't show.
 --
 -- Only Nauvis's own ground changes, by name: floors, gardens, water and landfill stay. Trees have their
--- own withering in the game. A restoration port keeps the land around it green.
+-- own withering in the game, and scripts/tree-health.lua heals it. A restoration port keeps the land
+-- around it green.
 
 local clean_air_limit = require("scripts.clean-air")
 local own_tiles = require("scripts.own-tiles")
+local polluted_surfaces = require("scripts.polluted-surfaces")
 local queue = require("scripts.queue")
 
 local SETTING = "solarpunk-land-wears-out"
@@ -267,16 +269,6 @@ local function visit(record, limit, tick)
     record.last = not record.ported and record.now or nil
   end
   return nil, true
-end
-
--- The surfaces with pollution of Nauvis's kind. There may be dozens of others, such as space platforms.
-local function polluted_surfaces()
-  local found = {}
-  for _, surface in pairs(game.surfaces) do
-    local pollutant = surface.pollutant_type
-    if pollutant and pollutant.name == "pollution" then found[#found + 1] = surface.index end
-  end
-  return found
 end
 
 -- Looks for dirty air in a few random chunks of one surface.

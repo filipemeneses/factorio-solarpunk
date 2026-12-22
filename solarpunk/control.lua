@@ -28,4 +28,5 @@ handler.add_libraries({
   require("scripts.timber-fence"),
   require("scripts.sun-boiler"),
   require("scripts.land-health"),
+  require("scripts.tree-health"),
 })
