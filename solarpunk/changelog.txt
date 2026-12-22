@@ -24,7 +24,7 @@ Version: 0.0.25
     - The download is about 9 MB smaller.
   Locale:
     - The new texts come in all nine translations.
-    - The timber, bee and other recent texts are reviewed in every language: names match the game's own terms, and clumsy lines are rewritten.
+    - The timber, bee, steam and other recent texts are reviewed in every language: names match the game's own terms, and clumsy lines are rewritten.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.24
 Date: 2026-12-22
