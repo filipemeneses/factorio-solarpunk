@@ -36,7 +36,8 @@ local DAY = 0.3             -- darkness, as for butterflies (scripts/ambient-lif
 local STORE = 50            -- a stack of honey
 local WEIGHTS = 12          -- pictures of what holds the lid down (prototypes/base/beehive.lua)
 local PAINTS = {"white", "white", "white", "cyan", "yellow"} -- for each box, by chance
-local LID = -1.48           -- the middle of the lid, in tiles from the hive's
+local LID = -0.81           -- the middle of the lid, in tiles from the hive's
+local LOOK = 2              -- counts the changes to the art that the pictures on standing hives must follow
 
 local function area_round(position)
   return {{position.x - SIDE, position.y - SIDE}, {position.x + SIDE, position.y + SIDE}}
@@ -87,7 +88,7 @@ local function show_bees(record, busy)
   if not (busy and settings.global[SETTING].value) then return erase_bees(record) end
   if record.bees and record.bees[1].valid then return end
   record.bees = {}
-  for i, offset in ipairs({{-0.7, 0.6}, {0.8, 0.2}}) do
+  for i, offset in ipairs({{-0.55, 0.5}, {0.65, 0.15}}) do
     record.bees[i] = rendering.draw_animation{
       animation = "solarpunk-bee", surface = record.hive.surface, target = {entity = record.hive, offset = offset},
       render_layer = "higher-object-above", animation_offset = math.random(0, 239),
@@ -100,14 +101,14 @@ local function lay_weight(hive)
   rendering.draw_sprite{
     sprite = NAME .. "-weight-" .. math.random(WEIGHTS), surface = hive.surface,
     -- Its shadow, to the right, stays on the lid.
-    target = {entity = hive, offset = {math.random() * 0.76 - 0.46, LID + math.random() * 0.3 - 0.1}},
+    target = {entity = hive, offset = {math.random() * 0.6 - 0.37, LID + math.random() * 0.24 - 0.08}},
     render_layer = "higher-object-under", -- among objects, one drawn further up the screen goes behind the hive
   }
 end
 
 -- A hive is white, but some of its boxes got another paint.
 local function paint_boxes(hive)
-  for box = 1, 3 do
+  for box = 1, 2 do
     local paint = PAINTS[math.random(#PAINTS)]
     if paint ~= "white" then
       rendering.draw_sprite{sprite = NAME .. "-" .. paint .. "-" .. box, surface = hive.surface, target = hive, render_layer = "object"}
@@ -222,9 +223,28 @@ local function add(hive)
   lay_weight(hive)
 end
 
+-- Hives from before the art changed get new paint, a new weight and, at their next visit, new bees: the old
+-- pictures don't fit the new hive.
+local function redress()
+  if storage.beehives.look == LOOK then return end
+  storage.beehives.look = LOOK
+  for _, object in pairs(rendering.get_all_objects("solarpunk")) do
+    local on = object.target and object.target.entity
+    if on and on.valid and on.name == NAME then object.destroy() end
+  end
+  for _, record in pairs(storage.beehives.list) do
+    record.bees = nil
+    if record.hive.valid then
+      paint_boxes(record.hive)
+      lay_weight(record.hive)
+    end
+  end
+end
+
 -- Adds hives the script doesn't know yet. The others keep their bees.
 local function find_hives()
   storage.beehives = storage.beehives or queue.new()
+  redress()
   for _, surface in pairs(game.surfaces) do
     for _, hive in pairs(surface.find_entities_filtered{name = NAME}) do add(hive) end
   end

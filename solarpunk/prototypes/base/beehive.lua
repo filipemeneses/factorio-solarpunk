@@ -9,13 +9,13 @@ local wax = "solarpunk-beeswax"
 local icons = "__solarpunk__/graphics/icons/"
 local path = "__solarpunk__/graphics/entity/" .. hive .. "/"
 
--- The hive is white. The script lays a cyan or yellow front over some of its boxes: two supers and the brood body.
+-- The hive is white. The script lays a cyan or yellow front over some of its boxes: the super and the brood body.
 for column, paint in ipairs{"cyan", "yellow"} do
-  for box, rows in ipairs{{0, 28}, {28, 25}, {53, 37}} do -- the first row in the sheet, and how many
+  for box, rows in ipairs{{0, 19}, {19, 29}} do -- the first row in the sheet, and how many
     data:extend({{
       type = "sprite", name = hive .. "-" .. paint .. "-" .. box, filename = path .. "boxes.png",
-      x = (column - 1) * 92, y = rows[1], width = 92, height = rows[2], scale = 0.5,
-      shift = util.by_pixel(0, (rows[1] + rows[2] / 2) / 2 - 32),
+      x = (column - 1) * 76, y = rows[1], width = 76, height = rows[2], scale = 0.5,
+      shift = util.by_pixel(0, (rows[1] + rows[2] / 2) / 2 - 12),
     }})
   end
 end
@@ -24,7 +24,7 @@ end
 for number = 0, 11 do
   data:extend({{
     type = "sprite", name = hive .. "-weight-" .. number + 1, filename = path .. "weights.png",
-    x = number % 4 * 80, y = math.floor(number / 4) * 72, width = 80, height = 72, scale = 0.5, shift = util.by_pixel(4, -4),
+    x = number % 4 * 64, y = math.floor(number / 4) * 58, width = 64, height = 58, scale = 0.5, shift = util.by_pixel(3, -3),
   }})
 end
 
@@ -49,7 +49,7 @@ data:extend({
     dying_explosion = "wooden-chest-explosion",
     collision_box = {{-0.85, -0.85}, {0.85, 0.85}},
     selection_box = {{-1, -1}, {1, 1}},
-    drawing_box_vertical_extension = 1,
+    drawing_box_vertical_extension = 0.3,
     inventory_size = 2,
     inventory_type = "with_filters_and_bar", -- the script keeps a slot for honey and one for beeswax
     quality_affects_inventory_size = false,
@@ -58,8 +58,8 @@ data:extend({
     impact_category = "wood",
     picture = {layers =
     {
-      {filename = path .. "shadow.png", width = 256, height = 128, scale = 0.5, shift = util.by_pixel(32, 0), draw_as_shadow = true},
-      {filename = path .. "hive.png", width = 128, height = 208, scale = 0.5, shift = util.by_pixel(0, -20)},
+      {filename = path .. "shadow.png", width = 176, height = 72, scale = 0.5, shift = util.by_pixel(24, 10), draw_as_shadow = true},
+      {filename = path .. "hive.png", width = 96, height = 136, scale = 0.5, shift = util.by_pixel(0, -7)},
     }},
   },
   {

@@ -1,4 +1,4 @@
-![SOLARPUNK in reclaimed steel, standing in a garden among solar furnaces, wind turbines, beehives and planter boxes. In front of it a solar locomotive charges at a timber station, and a solar rover and a cyclist pass each other on a mossy road above a pond with a pier. Below, a line by Spinoza: “It is the part of a wise man to refresh and recreate himself with… the soft beauty of growing plants…”](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk-world.gif)
+![SOLARPUNK in reclaimed steel, standing in a garden among solar furnaces, wind turbines, beehives and planter boxes. In front of it a solar locomotive charges at a timber station, and a solar rover and a cyclist pass each other on a mossy road. Below it a sprinkler rains over planter boxes, between a flagstone court and a pond with a pier. At the bottom, a line by Spinoza: “It is the part of a wise man to refresh and recreate himself with… the soft beauty of growing plants…”](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk-world.gif)
 
 See how each item [compares with Factorio's own items](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md).
 
@@ -355,6 +355,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
+| `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `planter-garden` | Planter boxes drinking, growing a garden and earning Gardening | `-Ticks 100000` |
 | `sprinkler` | Rain on planter boxes, running dry, clones | `-Ticks 60000` |
@@ -389,7 +390,7 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 
 The slideshow (`art/preview/gallery`), the posters and the picture at the top come from `examples/solarpunk-gallery/places.py` in the
 factorio-art repository. Each is a small factory that really runs, built in `places.lua`. The top picture
-(`places.py capture --only world`, then `places.py world`) is 1094 px wide like the cards, and reuses the spinning logo,
+(`places.py capture --only world`, then `places.py world`) has the logo standing in it as an entity of a filming-only mod. It is 1094 px wide like the cards. The older banner reuses the spinning logo,
 `art/preview/solarpunk.gif`.
 
 ## LLM notice

@@ -21,7 +21,12 @@ Version: 0.0.26
     - A restoration port without water says "Out of water".
     - Biogas refining takes no science packs any more. Make 5,000 biogas to unlock it, after Biogas and Oil processing.
   Graphics:
+    - Planter boxes are repainted: real-looking leaves, petals and soil in a weathered timber box.
+    - Beehives are smaller, with one honey super instead of two, and cast a shorter shadow. Hives in existing saves get new paint and a new stone or brick.
+    - Planter boxes, sprinklers and rainwater collectors cast shadows as dark as the game's own. Theirs were less than half as dark.
     - The lamp-post pole's LEDs shine when it is lit. They used to stay grey at night.
+  Sounds:
+    - Gardens sound alive at night too. Crickets chirp over garden grass, and each richer garden adds a voice of its own: a tree cricket, a bush cricket, a nightjar and, over flower carpet, a nightingale. Frogs call where a garden meets water, and now and then an owl hoots.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
