@@ -27,10 +27,10 @@ local own_tiles = require("scripts.own-tiles")
 local queue = require("scripts.queue")
 
 local SETTING = "solarpunk-land-wears-out"
-local UPDATE_TICKS = 5
+local UPDATE_TICKS = 11 -- not a multiple of what other features use, so the work rarely falls in the same tick
 local BATCH = 16 -- tiles read from the game per update, at most
 local THOUGHT = 48 -- tiles worked out per update, at most: most turn out the same as in the last round
-local LOOKS = 4 -- resting chunks passed over per update, at most
+local LOOKS = 2 -- resting chunks passed over per update, at most
 local LIMIT_TICKS = 600 -- how long the clean air limit and the list of surfaces are kept: reading the limit costs as much as all the rest of an update
 local SAMPLES = 2 -- random chunks per update in which to look for dirty air
 local WEAR_TICKS = 4 * 60 * 60 * 60 -- from untouched to fully worn, in the dirtiest air
