@@ -39,6 +39,8 @@ return function(say, expect)
   local function slot(d) return d.port.get_inventory(defines.inventory.crafter_input) end
   local function bags(d) return slot(d).get_item_count(BAG) end
   local function count(d, names) return S.count_tiles_filtered{area = {{d.x - 30, -30}, {d.x + 30, 30}}, name = names} end
+  -- Not the seedlings, as a port at work on bare ground plants a few of its own.
+  local function dead_trees(d) return S.count_entities_filtered{area = {{d.x, 0}, {d.x + 30, 30}}, name = "dead-tree-desert"} end
   local function label(d) local s = d.port.custom_status return s and s.label[1] end
   -- Every tick: the slot only ever goes down, but for the lent bag, which may show for a moment.
   -- (At the very start the port takes a bag of its own, which the script puts back within 10 ticks.)
@@ -142,12 +144,13 @@ return function(say, expect)
         expect(bags(d) == 9, "the bags stay when the recipe changes", bags(d))
         d.port.insert{name = SEED, count = 20}
       end
-      return 60, S.count_entities_filtered{area = {{d.x, 0}, {d.x + 30, 30}}, name = "tree-plant"} < 12 and d.waited < 700
+      return 60, dead_trees(d) > 0 and d.waited < 700
     end,
     function()
       if not SPACE_AGE then return 1 end
       local d = P.soil
-      expect(S.count_entities_filtered{area = {{d.x, 0}, {d.x + 30, 30}}, name = "tree-plant"} == 12, "every dead tree is replaced")
+      local seedlings = S.count_entities_filtered{area = {{d.x, 0}, {d.x + 30, 30}}, name = "tree-plant"}
+      expect(dead_trees(d) == 0 and seedlings >= 12, "every dead tree is replaced", dead_trees(d), seedlings)
       expect(bags(d) == 9, "trees take no fertilizer", bags(d))
       fill(d.x, 4, "sand-1")
       d.waited = 0
