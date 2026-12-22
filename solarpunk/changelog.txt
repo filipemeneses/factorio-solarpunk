@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.25
+Date: 2026-12-22
+  Features:
+    - Beehive: a wild swarm moves into an empty hive after 2 to 4 minutes of daylight, where flowers grow in clean air within 12 tiles. By day its bees make up to 1 honey a minute, and gardens near it bloom 1.5 times as fast. Hives close together share the flowers. No two need look alike: the boxes are white, cyan or yellow, with a stone or a brick on the lid.
+    - Honey heals 120 health over 30 seconds and never spoils. A biogas digester turns one into 30 biogas.
+    - Beeswax: a hive makes one for every 20 honey. Put one in an empty hive and a swarm comes in about 30 seconds. A chemical plant melts one down into 80 lubricant, once Lubricant is researched.
+    - Beeswax lantern: a candle that lights itself at dusk, needs no power and never burns out. It is warmer and dimmer than a lamp, and fireflies gather round it. One beeswax makes four.
+    - Hives and lanterns are there from the start. With Space Age, bees live on Nauvis only, and lanterns work on every planet but not on space platforms. The recipes are placeholders.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.24
 Date: 2026-12-22
   Features:

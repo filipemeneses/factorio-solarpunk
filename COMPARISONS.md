@@ -30,6 +30,12 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 | Wire reach | 9 tiles | 9 tiles |
 | Supply area | 7×7 | 7×7 |
 
+| Lights | Beeswax lantern | Lamp |
+|---|---|---|
+| Power draw | **None** | 5 kW |
+| Brightness | 0.65, warm | 0.9, white |
+| Light size | 22 | 40 |
+
 | Generators | Biogas generator | Steam engine |
 |---|---|---|
 | Full power | 600 kW | 900 kW |
