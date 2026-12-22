@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.25
+  Optimizations:
+    - Solar locomotives and charging posts take turns, a tenth of them each tick, and each costs less script time. Big railways no longer stutter.
+    - The solar locomotive's shadows take a third of the texture space.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.24
 Date: 2026-12-22
   Features:
