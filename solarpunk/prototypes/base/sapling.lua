@@ -6,7 +6,8 @@
 -- kind, but only for the eye. The pictures, and the ground it grows on, have to wait for other mods'
 -- trees and tiles: prototypes/final/sapling.lua, in data-final-fixes.
 --
--- Hidden, with no recipe, until its price and unlock are settled.
+-- It costs the 4 wood a felled tree gives, so replanting never makes wood out of nothing. Unlocked by
+-- Gardening. With Space Age it is made of tree seeds and comes with them (prototypes/compat/space-age.lua).
 
 local name = "solarpunk-sapling"
 local icon = "__base__/graphics/icons/tree-04.png" -- until it has its own
@@ -18,7 +19,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    hidden = true,
     -- Not "not-rotatable": a blueprint holding such an entity can't be turned at all.
     flags = {"placeable-neutral", "placeable-player", "placeable-off-grid", "player-creation", "not-upgradable"},
     minable = {mining_time = 0.1, result = name},
@@ -37,7 +37,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    hidden = true,
     subgroup = "terrain",
     order = "c[landfill]-t[" .. name .. "]",
     inventory_move_sound = wood.inventory_move_sound,
@@ -45,5 +44,17 @@ data:extend({
     drop_sound = wood.drop_sound,
     place_result = name,
     stack_size = 50,
+  },
+  {
+    type = "recipe",
+    name = name,
+    enabled = false,
+    energy_required = 2,
+    ingredients =
+    {
+      {type = "item", name = "wood", amount = 4},
+      {type = "item", name = "solarpunk-garden-grass", amount = 1},
+    },
+    results = {{type = "item", name = name, amount = 1}},
   },
 })

@@ -88,8 +88,13 @@ if pictures[1] then sapling.picture, sapling.pictures = nil, pictures end
 data:extend({{type = "mod-data", name = "solarpunk-sapling-variations", data = variations}})
 
 -- The tool that copies trees, and the switch that leaves them out of blueprints (scripts/tree-blueprints.lua).
--- Without a recipe nobody can plant what they copy, so they come with it.
-if not data.raw["recipe"]["solarpunk-sapling"] then return end
+-- They come with the technology that unlocks saplings: before it nobody can plant what they copy.
+local unlock
+for _, name in pairs({"tree-seeding", "solarpunk-gardening"}) do
+  for _, effect in pairs((data.raw["technology"][name] or {}).effects or {}) do
+    if effect.recipe == "solarpunk-sapling" then unlock = unlock or name end
+  end
+end
 local icons = "__base__/graphics/icons/" -- until they have their own
 local COPIER, green = "solarpunk-tree-copier", {0.3, 0.9, 0.3}
 local selects = {border_color = green, cursor_box_type = "copy", mode = {"trees"}}
@@ -98,6 +103,7 @@ local function shortcut(name, order, icon, extra)
   {
     type = "shortcut", name = name, order = "b[blueprints]-" .. order,
     icon = icons .. icon, icon_size = 64, small_icon = icons .. icon, small_icon_size = 64,
+    technology_to_unlock = unlock, unavailable_until_unlocked = unlock and true,
   }
   for key, value in pairs(extra) do s[key] = value end
   return s

@@ -4,7 +4,7 @@
 -- The game says nothing when the area holds only trees, so those have a tool of their own, which copies the
 -- trees and nothing else. A switch among the shortcuts leaves trees out of blueprints.
 --
--- All of this waits for the sapling's recipe: ghosts that nobody can fill would only be in the way.
+-- All of this waits until the force can make saplings: ghosts nobody can fill would only be in the way.
 
 local NAME, TAG = "solarpunk-sapling", "solarpunk_tree"
 local TOOL, LEAVE_OUT = "solarpunk-tree-copier", "solarpunk-leave-trees-out"
@@ -12,7 +12,7 @@ local CUT = "cut-paste-tool"
 local TYPES = {"tree", "plant"}
 
 local function has_saplings(force)
-  local recipe = force.recipes[NAME]
+  local recipe = force.recipes[NAME] -- another mod may have removed it
   return recipe and recipe.enabled
 end
 

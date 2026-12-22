@@ -14,6 +14,7 @@ data:extend({
       {type = "unlock-recipe", recipe = "solarpunk-flagstone-lawn"},
       {type = "unlock-recipe", recipe = "solarpunk-stone-brick-path"},
       {type = "unlock-recipe", recipe = "solarpunk-seed-bomb"},
+      {type = "unlock-recipe", recipe = "solarpunk-sapling"},
       {type = "unlock-recipe", recipe = "solarpunk-sprinkler"},
     },
     research_trigger =

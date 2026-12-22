@@ -65,6 +65,26 @@ return function(say, expect)
       expect(not seedlings or kinds[SEEDLING] == 1, "the seedling comes first")
       say(count, "kinds of tree can be saplings")
 
+      -- Unlock, and a price of the 4 wood a tree gives: as much as two tree seeds.
+      local force = game.forces.player
+      local recipe, tech = force.recipes[NAME], force.technologies[seedlings and "tree-seeding" or "solarpunk-gardening"]
+      expect(not recipe.enabled, "saplings wait for", tech.name)
+      for _, shortcut in pairs{"solarpunk-tree-copier", "solarpunk-leave-trees-out"} do
+        local lock = prototypes.shortcut[shortcut].technology_to_unlock
+        expect(lock and lock.name == tech.name, shortcut, "waits for it too")
+      end
+      tech.researched = true
+      expect(recipe.enabled, tech.name, "unlocks saplings")
+      expect(recipe.ingredients[1].name == (seedlings and "tree-seed" or "wood")
+        and recipe.ingredients[1].amount == (seedlings and 2 or 4), "price", serpent.line(recipe.ingredients))
+      if seedlings then
+        local wood = force.recipes["tree-seed"].ingredients[1]
+        expect(wood.name == "wood" and wood.amount * 2 == 4, "two seeds cost a tree's wood", serpent.line(wood))
+        for _, effect in pairs(force.technologies["solarpunk-gardening"].prototype.effects) do
+          expect(effect.recipe ~= NAME, "Gardening leaves saplings to Tree seeding")
+        end
+      end
+
       -- Ground, the same as a tree seed's.
       local takes = {["grass-1"] = true, ["dirt-3"] = true, ["sand-1"] = true, ["red-desert-1"] = true,
         ["solarpunk-garden-grass"] = true, ["solarpunk-flower-meadow"] = true, ["solarpunk-cottage-garden"] = true,
