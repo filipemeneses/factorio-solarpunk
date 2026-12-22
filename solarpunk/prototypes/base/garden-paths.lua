@@ -1,6 +1,6 @@
 -- Garden paths: floors you can place to walk and drive through a garden, and overgrown concrete.
 -- Art comes from the factorio-art soil kit (M:\code\factorio-art, examples/gravel-path,
--- overgrown-concrete, overgrown-refined-concrete).
+-- overgrown-concrete, overgrown-refined-concrete; examples/garden-floors for the three paved ones).
 -- Each tile borrows from a vanilla peer, as the garden tiles do: the shore toward water, sounds and the
 -- layer group, and the edge toward other ground unless it has its own (edge = true: an overlay and a
 -- mask sheet from the kit's fakit/edges.py). A path's speed, friction and pollution absorption are its own.
@@ -24,7 +24,8 @@ end
 
 -- A path's own edge: graphics/terrain/ART-edge.png (overlay) and ART-edge-mask.png, each shape's four
 -- directions in rows a quarter turn clockwise apart (one row for o), as vanilla's stone path lays them.
-local function edge_transition(art)
+-- mask: another mask sheet; frozen: Aquilo's overlay.
+local function edge_transition(art, mask, frozen)
   local function layout(sheet)
     local function at(y, count)
       return {spritesheet = sheet, count = count, x = 0, y = y, scale = 0.5}
@@ -38,7 +39,8 @@ local function edge_transition(art)
     }
   end
   local stem = "__solarpunk__/graphics/terrain/" .. art
-  return {overlay_layout = layout(stem .. "-edge.png"), mask_layout = layout(stem .. "-edge-mask.png")}
+  return {overlay_layout = layout(stem .. "-edge" .. (frozen and "-frozen" or "") .. ".png"),
+          mask_layout = layout(mask and "__solarpunk__/graphics/terrain/" .. mask .. ".png" or stem .. "-edge-mask.png")}
 end
 
 -- Decals for a tile over a vanilla floor: graphics/terrain/ART-decal.png, a row of 32 sprites a
@@ -73,13 +75,15 @@ end
 -- edge (true: the path's own edge sheets), over (a vanilla floor: the tile is that floor's material
 -- with the art's decals scattered over it, and merges with it as hazard concrete does, so it is that
 -- floor wherever the two meet and keeps its kerb toward other ground), decals (per chunk, for over),
+-- material (true: the art is four 8 x 8-tile textures laid on the world's grid, as vanilla concrete's, instead of
+-- a sheet of small variants; probability is not used), mask (the edge's mask sheet, if not its own),
 -- recipe = {energy, count, ingredients, enabled}.
 local function path_tile(def)
   local peer = data.raw.tile[def.peer]
   local over = def.over and data.raw.tile[def.over]
   local transition = copy(peer.variants.transition)
   if def.edge then
-    transition = edge_transition(def.art)
+    transition = edge_transition(def.art, def.mask)
   elseif over then                    -- hazard concrete's: masks only, between it and the floor
     transition = copy(data.raw.tile["hazard-concrete-left"].variants.transition)
   end
@@ -99,9 +103,11 @@ local function path_tile(def)
       transition_overlay_layer_offset = peer.transition_overlay_layer_offset,
       decorative_removal_probability = peer.decorative_removal_probability,
       variants = {
-        main = not over and variants("__solarpunk__/graphics/terrain/" .. def.art .. ".png",
+        main = not over and not def.material and variants("__solarpunk__/graphics/terrain/" .. def.art .. ".png",
                                      def.probability[1], def.probability[2]) or nil,
-        material_background = over and copy(over.variants.material_background) or nil,
+        material_background = over and copy(over.variants.material_background)
+          or def.material and {picture = "__solarpunk__/graphics/terrain/" .. def.art .. ".png", count = 4, scale = 0.5}
+          or nil,
         transition = transition,
       },
       transition_merges_with_tile = def.over,
@@ -175,6 +181,88 @@ path_tile({
   vehicle_friction = 1.3,
   recipe = {energy = 0.5, count = 2, ingredients = {item("stone", 1)}},
 })
+
+-- The three paved paths. Each is four 8 x 8-tile textures, so nothing repeats from tile to tile, worn in patches:
+-- stones sunk, cracked or gone, dirt over the lowest, moss and grass in the joints. They lie over stone path (11),
+-- concrete (13) and refined concrete (17) at layers 21-23, and frozen at 24-26: used by no other tile, Space Age's
+-- included. On Aquilo they freeze away from heat, as concrete does.
+local function paved(def)
+  def.peer, def.edge, def.material = "stone-path", true, true
+  path_tile(def)
+  if not mods["space-age"] then return end
+  local tile = data.raw.tile[def.name]
+  local cold = copy(tile)
+  cold.name = "solarpunk-frozen-" .. def.art
+  tile.frozen_variant = cold.name
+  cold.thawed_variant = def.name
+  cold.localised_name = {"tile-name.solarpunk-frozen-" .. def.art}
+  cold.order = "z[frozen-concrete]-s[solarpunk]-" .. def.order
+  cold.subgroup = "aquilo-tiles"
+  cold.can_be_part_of_blueprint = true
+  cold.sprite_usage_surface = "aquilo"
+  cold.placeable_by = {item = def.name, count = 1}
+  cold.layer = def.layer + 3
+  cold.absorptions_per_second = nil
+  cold.variants = {
+    material_background = {picture = "__solarpunk__/graphics/terrain/" .. def.art .. "-frozen.png", count = 4, scale = 0.5},
+    transition = edge_transition(def.art, def.mask, true),
+  }
+  -- No edge toward the thawed floor, or a border would lie across it wherever heat ends.
+  local transitions = cold.transitions or {}
+  table.insert(transitions, {
+    to_tiles = {def.name},
+    transition_group = 200,
+    background_enabled = false,
+    overlay_enabled = false,
+    mask_layout = edge_transition(def.art, "garden-floor-mask").mask_layout, -- an empty mask
+  })
+  cold.transitions = transitions
+  cold.transitions_between_transitions = nil
+  data:extend({cold})
+end
+
+-- Flagstone lawn: slabs of limestone and slate laid over garden grass. Their border is a row of whole
+-- slabs of uneven size and depth; the floor runs on a little under it.
+paved({
+  name = "solarpunk-flagstone-lawn",
+  art = "flagstone-lawn",
+  layer = 23,
+  map_color = {92, 88, 68},
+  order = "b[flagstone-lawn]",
+  walking_speed = 1.2,
+  vehicle_friction = 1.4,
+  absorbs = grass,
+  recipe = {energy = 0.5, count = 10, ingredients = {item("solarpunk-garden-grass", 10), item("stone", 5)}},
+})
+
+-- Stone brick path: vanilla's stone bricks re-laid in herringbone and edged with bricks on end, a few missing.
+paved({
+  name = "solarpunk-stone-brick-path",
+  art = "stone-brick-path",
+  mask = "garden-floor-mask",
+  layer = 22,
+  map_color = {90, 83, 72},
+  order = "c[stone-brick-path]",
+  walking_speed = 1.3,
+  vehicle_friction = 1.1,
+  recipe = {energy = 0.5, count = 10, ingredients = {item("stone-brick", 10), item("solarpunk-garden-grass", 1)}},
+})
+
+-- Grass pavers: concrete turf blocks in running bond, the lawn growing through them. Unlocked with concrete.
+paved({
+  name = "solarpunk-grass-pavers",
+  art = "grass-pavers",
+  mask = "garden-floor-mask",
+  layer = 21,
+  map_color = {74, 78, 56},
+  order = "d[grass-pavers]",
+  walking_speed = 1.4,
+  vehicle_friction = 1.0,
+  absorbs = grass / 2,
+  recipe = {energy = 1, count = 10, enabled = false,
+            ingredients = {item("concrete", 10), item("solarpunk-garden-grass", 10)}},
+})
+unlock("concrete", "solarpunk-grass-pavers")
 
 -- Overgrown concrete: concrete with mould in its seams, cracks, and moss and grass coming up through
 -- them. The tile is vanilla concrete's own material with the art's decals scattered over it; it merges

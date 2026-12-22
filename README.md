@@ -56,6 +56,12 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ![Gravel path. A cheap path for walking, cycling and driving. Walking speed: +20%; by bicycle: 62 km/h; unlock: from the start. Recipe: 1 stone → 2 gravel path (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-gravel-path.gif)
 
+![Flagstone lawn. Slabs laid in garden grass, which still cleans the air. Walking speed: +20%; pollution: absorbs as grass does; unlock: from the start. Recipe: 10 garden grass + 5 stone → 10 flagstone lawn (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-flagstone-lawn.gif)
+
+![Stone brick path. Stone bricks in herringbone, for paths and courtyards. Walking speed: +30%; unlock: from the start. Recipe: 10 stone brick + 1 garden grass → 10 stone brick path (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-stone-brick-path.gif)
+
+![Grass pavers. Concrete blocks with the lawn growing through, for roads and parking. Walking speed: +40%; pollution: absorbs half as much as grass; unlock: Concrete. Recipe: 10 concrete + 10 garden grass → 10 grass pavers (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-grass-pavers.gif)
+
 ![Timber boardwalk and pier. Planks for land, and a pier over water for people and vehicles. Walking speed: +30%; on the pier: nothing can be built; when mined: the water comes back; unlock: from the start. Recipe: 1 wood → 2 boardwalk (0.5 s); 2 wood → 1 pier (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-boardwalk.gif)
 
 ![Timber fence and gate. A low fence for gardens and paths. It won't hold back an attack. Gate: swings open for people and vehicles; unlock: from the start. Recipe: 1 wood → 2 timber fence (0.5 s); 2 wood + 1 iron plate → 1 timber fence gate (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-fence.gif)
@@ -338,6 +344,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
 | `batches` | Scripts that work in batches | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants | |
+| `garden-floors` | Flagstone lawn, stone brick path and grass pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `timber-fence` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 
 Some modes run their own long scenarios: `-Mode planter`, `-Mode gardens`, `-Mode restoration` and

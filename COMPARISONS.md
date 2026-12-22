@@ -108,6 +108,9 @@ The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both 
 | Path | Walking speed | Vehicle friction, lower is faster |
 |---|---|---|
 | Gravel path | +20% | 1.3 |
+| Flagstone lawn | +20% | 1.4 |
+| Stone brick path | +30% | 1.1 |
 | Timber boardwalk and pier | +30% | 1.1 |
 | *Stone path* | +30% | 1.1 |
+| Grass pavers | +40% | 1.0 |
 | *Concrete*, plain or overgrown | +40% | 0.8 |
