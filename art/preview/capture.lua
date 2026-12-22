@@ -4,6 +4,12 @@ local function place(s, name, x, y, direction)
     force="player", raise_built=true, create_build_effect_smoke=false}, name)
 end
 
+-- The mod may swap a gate for a leaf of a double gate as soon as it is built, so there is nothing to return.
+local function place_gate(s, x, y, direction)
+  s.create_entity{name="solarpunk-timber-fence-gate", position={x,y}, direction=direction,
+    force="player", raise_built=true, create_build_effect_smoke=false}
+end
+
 local function prepare(s)
   s.request_to_generate_chunks({30,0}, 3)
   s.force_generate_chunk_requests()
@@ -96,20 +102,22 @@ local function prepare(s)
   -- A low fence along the road, with a gate on each gravel path.
   for x=-6,45 do
     if x == 9 or x == 10 or x == 24 or x == 25 then
-      place(s,"solarpunk-timber-fence-gate",x+0.5,14.5,defines.direction.east)
+      place_gate(s,x+0.5,14.5,defines.direction.east)
     elseif x < 15 or x > 21 then
       place(s,"solarpunk-timber-fence",x+0.5,14.5)
     end
   end
   -- It turns down to the pond, with a gate across the boardwalk that opens for the cyclist.
-  storage.gates = {}
   for y=15,22 do
     if y == 16 or y == 17 then
-      storage.gates[#storage.gates+1] = place(s,"solarpunk-timber-fence-gate",13.5,y+0.5,defines.direction.north)
+      place_gate(s,13.5,y+0.5,defines.direction.north)
     else
       place(s,"solarpunk-timber-fence",13.5,y+0.5)
     end
   end
+  -- The mod has swapped these for the two leaves of a double gate.
+  storage.gates = s.find_entities_filtered{type="gate",area={{13,16},{14,18}}}
+  assert(#storage.gates == 2, "The boardwalk has no double gate")
   -- Someone looks at the water, their bicycle left on the grass.
   place(s,"character",18.5,19.6,defines.direction.south)
   local parked = place(s,"solarpunk-bicycle",11,21)
