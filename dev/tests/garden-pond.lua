@@ -6,7 +6,7 @@ local frogs = require("__solarpunk__/scripts/frogs")
 local NAME = "solarpunk-garden-pond"
 
 return function(say, expect, lab_surface)
-  local surface, clean, dirty, other, changed, copy
+  local surface, clean, dirty, other, changed, copy, maker
 
   local function place(x, y)
     return surface.create_entity{name = NAME, position = {x, y}, force = "player", raise_built = true}
@@ -21,6 +21,17 @@ return function(say, expect, lab_surface)
       expect(not game.forces.player.recipes[NAME].enabled, "locked at the start")
       game.forces.player.technologies["concrete"].researched = true
       expect(game.forces.player.recipes[NAME].enabled, "unlocked by Concrete")
+
+      -- made with water, so by a machine and never by hand
+      surface.create_entity{name = "electric-energy-interface", position = {-40, 40}, force = "player"}
+      surface.create_entity{name = "substation", position = {-36, 40}, force = "player"}
+      maker = surface.create_entity{name = "assembling-machine-2", position = {-32.5, 40.5}, force = "player"}
+      maker.set_recipe(NAME)
+      maker.insert{name = "concrete", count = 10}
+      maker.insert{name = "solarpunk-garden-grass", count = 5}
+      expect(maker.insert_fluid{name = "water", amount = 1000} == 1000, "takes 1000 water")
+      local by_hand = prototypes.entity["character"].crafting_categories
+      for category in pairs(prototypes.recipe[NAME].categories) do expect(not by_hand[category], "not by hand", category) end
 
       clean, other, changed, dirty = place(0, 0), place(0, 10), place(0, 20), place(96, 0)
       expect(clean.graphics_variation == 1, "a new pond is a bare rectangle", clean.graphics_variation)
@@ -38,6 +49,7 @@ return function(say, expect, lab_surface)
       return 1500
     end,
     function()
+      expect(maker.get_output_inventory().get_item_count(NAME) == 1, "a machine makes one")
       expect(shape.get_look(clean) == 1, "still bare after 500 s of growth", shape.get_look(clean))
       return 900
     end,

@@ -88,11 +88,13 @@ data:extend({
     type = "recipe",
     name = name,
     enabled = false,
-    energy_required = 2,
+    categories = {"crafting-with-fluid"}, -- it comes filled, so only an assembling machine with a pipe makes it
+    energy_required = 5,
     ingredients =
     {
       {type = "item", name = "concrete", amount = 10},
       {type = "item", name = "solarpunk-garden-grass", amount = 5},
+      {type = "fluid", name = "water", amount = 1000},
     },
     results = {{type = "item", name = name, amount = 1}},
   },
