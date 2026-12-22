@@ -55,6 +55,11 @@ data.raw["simple-entity-with-owner"]["solarpunk-timber-bench"].surface_condition
   {property = "pressure", min = 400},
 }
 
+-- And the timber signpost, for its moss and grass.
+for name, board in pairs(data.raw["display-panel"]) do
+  if name:find("^solarpunk%-timber%-signpost") then board.surface_conditions = {{property = "pressure", min = 400}} end
+end
+
 -- The timber fence and gate stand on every planet, Aquilo too (scripts/timber-fence.lua dresses them in snow), but not in space.
 for _, kind in pairs{"wall", "gate"} do
   for name, piece in pairs(data.raw[kind]) do
