@@ -364,6 +364,27 @@ Lower vehicle friction is faster driving.
 
 **Unlock** · Available from the start
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-boardwalk.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-pier.png) Timber boardwalk and pier
+
+Silvered planks mended with newer boards, with a dark trim and moss in the joints. Lay the
+boardwalk on land and carry it on over water as a pier.
+
+![Someone strolls along a timber boardwalk, out onto a pier over the lake and back](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-boardwalk.gif)
+
+- **Turn the planks.** Rotate either one before you place it.
+- **Keep the water.** A pier stands on pilings, and the water comes back when you mine it. An offshore
+  pump beside it keeps working.
+
+| Floor | Goes on | Walking speed | Vehicle friction | Build on it |
+|---|---|---|---|---|
+| Timber boardwalk | Land | +30% | 1.1 | Yes |
+| Timber pier | Water, wherever landfill goes | +30% | 1.1 | No, but people and vehicles can cross |
+| *Stone path* | Land | +30% | 1.1 | Yes |
+
+![Timber boardwalk: 1 wood yields 2 in 0.5 s. Timber pier: 2 wood yields 1 in 0.5 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-boardwalk.png)
+
+**Unlock** · Available from the start
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-concrete.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-refined-concrete.png) Overgrown concrete
 
 ![Concrete and refined concrete, each going over to mould, moss and grass on its right two thirds while the left stays plain](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/overgrown-concrete.png)
@@ -724,6 +745,12 @@ Test the sunflower tracker's power and shading, or its petals, walking under it 
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test sunflower-tracker
 ```
 
+Test where the timber boardwalk and pier can be laid, what stands on them and what mining leaves:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test timber-boardwalk
+```
+
 Test the biogas chain, fertilizer (`-Test fertilizer`), or both buildings on Aquilo
 (`-Setup space-age -Test biogas-aquilo`):
 
@@ -797,7 +824,7 @@ ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
 the working factory, a six-second day on the lamp-post path, a rainwater collector filling
 a storage tank, a short day over two sunflower trackers and a restoration port in a desert, then closes
-its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post, and a third, `capture_canopy.lua`, a day over a timber canopy. Add GIF names to rebuild only those, for example
+its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post, a third, `capture_canopy.lua`, a day over a timber canopy, and a fourth, `capture_boardwalk.lua`, a stroll along the boardwalk. Add GIF names to rebuild only those, for example
 `python art\preview\capture.py rainwater-collector.gif`.
 `factory.gif` gets transparent margins to centre it on the mod portal, which ignores HTML.
 It also crops four 15 fps close-ups from the factory frames, which this page doesn't show.

@@ -1216,6 +1216,7 @@ for name, steps in pairs(require("rail-ramp")(say, expect, lab_surface)) do test
 for name, steps in pairs(require("replanting")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("ambient-life")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-canopy")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("timber-boardwalk")(say, expect)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 
