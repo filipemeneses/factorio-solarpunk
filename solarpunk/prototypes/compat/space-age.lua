@@ -18,7 +18,7 @@ data.raw["simple-entity-with-owner"]["solarpunk-sunflower-tracker"].surface_cond
 
 -- The wind turbines need air too, and more of it: 400 hPa keeps them out of space and off Aquilo
 -- (300 hPa), so they need no frozen art. Nauvis has 1000, Fulgora 800, Gleba 2000, Vulcanus 4000.
-for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-wind-turbine-2"}) do
+for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2"}) do
   data.raw["electric-energy-interface"][name].surface_conditions =
   {
     {property = "pressure", min = 400},

@@ -152,7 +152,7 @@ def flicker_gains(n=64, seed=5):
 FLICKER = flicker_gains()
 ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
 TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow", "glow")}
-           for t in ("wind-turbine", "wind-turbine-2")}
+           for t in ("wind-turbine", "timber-wind-turbine", "wind-turbine-2")}
 TURBINE_FRAMES = 30  # one rotor loop, a third of a turn
 TRACKER = {k: sheet("sunflower-tracker", k) for k in ("base", "anim", "shadow", "anim-shadow")}
 
@@ -909,6 +909,7 @@ SCENES = {
     "solar-kiln": kiln_scene,
     "rover": rover_scene,
     "wind-turbine": lambda: turbine_scene("wind-turbine", (11, 10), (3.5, 7.5), 30, 21),
+    "timber-wind-turbine": lambda: turbine_scene("timber-wind-turbine", (13, 10.5), (4, 8), 27, 22),
     "wind-turbine-2": lambda: turbine_scene("wind-turbine-2", (13, 14), (5, 11), 24, 23),
     "turbine-tech": turbine_tech_icons,
     "thumbnail": thumbnail,

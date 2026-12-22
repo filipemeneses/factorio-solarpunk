@@ -29,23 +29,25 @@ tiles to the west shades it in the evening. Packed tight, trackers make no more 
 **Unlock** · Solar energy. In Space Age, trackers work on every planet but not on space platforms. They
 don't freeze on Aquilo, like solar panels.
 
-### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine-2.png) Wind turbines
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine-2.png) Wind turbines
 
-Both turbines generate power day and night. They drift between 10% and 100% output as the wind changes over several minutes. The smaller turbine fits a solar panel's 3×3 footprint. Neither turbine works on space platforms or Aquilo.
+All three turbines generate power day and night. They drift between 10% and 100% output as the wind changes over several minutes. The two smaller ones fit a solar panel's 3×3 footprint. None of them works on space platforms or Aquilo.
 
-![Wind turbine: three stayed blades turning on a riveted steel tower over a 3×3 pad overgrown with grass](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine.gif) ![Wind turbine 2: broad whale-fin blades turning on a tall cast concrete tower over a 4×4 pad with a transformer and kiosk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine-2.gif)
+The timber wind turbine gives the same power as the wind turbine, but it is built mostly from wood: a tower of curved panels, planked housing, laminated blades and a boarded tail fin. The wood has weathered to silver-grey and been mended with newer boards.
 
-| Power plant | Wind turbine | Wind turbine 2 | Solar panel |
-|---|---|---|---|
-| Generation | **30–300 kW** with the wind | **100 kW–1 MW** with the wind | 0–60 kW with the sun |
-| Average | **165 kW** | **550 kW** | 42 kW |
-| At night | Same as by day | Same as by day | 0 kW |
-| Footprint | 3×3 | 4×4 | 3×3 |
-| Fuel and pollution | None | None | None |
+![Wind turbine: three stayed blades turning on a riveted steel tower over a 3×3 pad overgrown with grass](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine.gif) ![Timber wind turbine: weathered wooden blades and a boarded tail fin on a silver-grey tower of curved timber panels, mended with a few honey-coloured boards](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-wind-turbine.gif) ![Wind turbine 2: broad whale-fin blades turning on a tall cast concrete tower over a 4×4 pad with a transformer and kiosk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine-2.gif)
 
-![Each recipe takes 10 s. 20 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 concrete → 1 wind turbine. 30 steel plates + 20 iron gear wheels + 4 electric engine units + 5 advanced circuits + 40 concrete → 1 wind turbine 2](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-turbines.png)
+| Power plant | Wind turbine | Timber wind turbine | Wind turbine 2 | Solar panel |
+|---|---|---|---|---|
+| Generation | **30–300 kW** with the wind | **30–300 kW** with the wind | **100 kW–1 MW** with the wind | 0–60 kW with the sun |
+| Average | **165 kW** | **165 kW** | **550 kW** | 42 kW |
+| At night | Same as by day | Same as by day | Same as by day | 0 kW |
+| Footprint | 3×3 | 3×3 | 4×4 | 3×3 |
+| Fuel and pollution | None | None | None | None |
 
-**Unlock** · Wind turbine, after Electric energy distribution 1 and Concrete · Wind turbine 2, after Wind turbine, Electric energy distribution 2 and Electric engine
+![Each recipe takes 10 s. 20 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 concrete → 1 wind turbine. 60 wood + 5 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 stone bricks → 1 timber wind turbine. 30 steel plates + 20 iron gear wheels + 4 electric engine units + 5 advanced circuits + 40 concrete → 1 wind turbine 2](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-turbines.png)
+
+**Unlock** · Wind turbine, after Electric energy distribution 1 and Concrete, for both smaller turbines · Wind turbine 2, after Wind turbine, Electric energy distribution 2 and Electric engine
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-pole.png) Wind pole
 

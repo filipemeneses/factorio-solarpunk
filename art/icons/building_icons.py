@@ -113,6 +113,7 @@ MATERIALS = {
     "red": lambda: paint("#4e100a", "#98251a", edge=.45, wear="#e0a890", rough=.4),
     "teal": lambda: paint("#1c4f42", "#3d8f78", edge=.5, wear="#c4e4d4", rough=.4),
     "wood": lambda: paint("#5c3010", "#a5662c", 4, .75, .55, "#f0c890"),
+    "aged wood": lambda: paint("#756a5a", "#b3a893", 4, .75, .4, "#dcd6c8"),
     "stone": lambda: paint("#6e6450", "#aa9e80", 7, .9, .35, "#efe6cc", bump=.4),
     "concrete": lambda: paint("#7c745f", "#b0a688", 6, .85, .5, "#efe8d4", bump=.3),
     "rubber": lambda: paint("#1a1a1a", "#38362f", edge=.4, wear="#8a8474", rough=.8),
@@ -376,7 +377,7 @@ def wind_pole(rng, k):
     return 14, 27
 
 
-def rotor(k, hub, R, length, root, broad, spin, tip, whale=False):
+def rotor(k, hub, R, length, root, broad, spin, tip, whale=False, mat="vane"):
     """Three blades in the hub's own plane (R's columns: across, up, toward the wind)."""
     for b in range(3):
         a = math.radians(spin + 120 * b)
@@ -393,7 +394,7 @@ def rotor(k, hub, R, length, root, broad, spin, tip, whale=False):
                 p = d * (t * length) + s * x + Vector((0, 0, .05 * math.sin(math.pi * u) - x * .35 * (1 - t)))
                 v.append(Vector(hub) + R @ p)
                 c.append(lin("#e0561a") if t > tip else (1, 1, 1))
-        k["vane"].add(v, [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j)
+        k[mat].add(v, [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j)
                           for i in range(n - 1) for j in range(m - 1)], c)
     nose = Vector(hub) + R @ Vector((0, 0, .02))
     k.cyl("steel", nose - R @ Vector((0, 0, .18)), nose + R @ Vector((0, 0, .06)), .22)
@@ -460,6 +461,35 @@ def wind_turbine_2(rng, k):
     k.box("blue", (.60, -.76, .24), (.54, .40, .50))
     for i in range(3):
         insulator(k, (.44 + i * .16, -.76, .49), .8)
+    return 0, 24
+
+
+def timber_wind_turbine(rng, k):
+    """A stout tube of curved wooden panels, silver with age and mended here and there, under a plank nacelle and wooden blades."""
+    pad(k, .74)
+    top, rings = 1.74, 3
+    radius = lambda z: .62 - .27 * (z / top) ** .7
+    k.cyl("dark", (0, 0, .02), (0, 0, top - .02), .56, .30)
+    for r in range(rings):
+        z0, z1 = top * r / rings + .02, top * (r + 1) / rings - .02
+        for p in range(10):
+            a0, a1 = (math.tau * (p + q + .5 * (r % 2)) / 10 for q in (.04, .96))
+            v = [Vector((math.cos(a), math.sin(a), 0)) * radius(z) + Z * z
+                 for z in (z0, z1) for a in np.linspace(a0, a1, 7)]
+            fresh = r == rings - 1 or (r, p) in ((0, 8), (1, 6), (1, 7))
+            tone = rng.uniform(1.25, 1.55) if fresh else rng.uniform(.75, 1.4)
+            k["wood" if fresh else "aged wood"].add(v, [(j, j + 1, j + 8, j + 7) for j in range(6)], (tone, tone, tone))
+    k.cyl("steel", (0, 0, 0), (0, 0, .07), .70, .66)
+    R = facing(24)
+    n = R @ Z
+    c = Vector((0, 0, top + .27))
+    k.box("wood", c - n * .24, (.66, .62, 1.16), R, (1.9, 1.85, 1.75))
+    k.box("aged wood", c - n * .24 + R @ Y * .21, (.68, .24, 1.17), R, (1.2, 1.2, 1.15))
+    for q in (-.62, .10):
+        k.box("steel", c + n * q, (.71, .67, .11), R)
+    k.box("aged wood", c - n * 1.12 + R @ Y * .34, (.07, .80, .46), R, (1.2, 1.2, 1.15))
+    rotor(k, c + n * .52, R, 1.52, .20, .42, -14, .86, mat="aged wood")
+    k.box("steel", (.60, -.72, .20), (.44, .34, .42))
     return 0, 24
 
 
@@ -924,6 +954,7 @@ def biogas_generator(rng, k):
 
 
 ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collector, lamp_post_pole, wind_pole, wind_turbine,
+                                                   timber_wind_turbine,
                                                    wind_turbine_2, solar_kiln, solar_furnace, solar_rover,
                                                    sunflower_tracker, restoration_port, solar_locomotive, charging_post,
                                                    biogas_digester, biogas_generator)}
