@@ -31,13 +31,15 @@ don't freeze on Aquilo, like solar panels.
 
 **Inspired by** · [SmartFlower](https://smartflower.com/), whose solar petals [close at night](https://www.thisoldhouse.com/solar-alternative-energy/future-house-robotic-flower-solar-panels).
 
-### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine-2.png) Wind turbines
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine-2.png) Wind turbines
 
-Both turbines generate power day and night. They drift between 10% and 100% output as the wind changes over several minutes. The smaller turbine fits a solar panel's 3×3 footprint. Neither turbine works on space platforms or Aquilo.
+All three turbines generate power day and night. They drift between 10% and 100% output as the wind changes over several minutes. None of them works on space platforms or Aquilo.
 
-![Wind turbine: three stayed blades turning on a riveted steel tower over a 3×3 pad overgrown with grass](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine.gif) ![Wind turbine 2: broad whale-fin blades turning on a tall cast concrete tower over a 4×4 pad with a transformer and kiosk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine-2.gif)
+The timber wind turbine matches the steel one in power, but takes mostly wood: a tower of curved panels and laminated blades, weathered silver-grey and mended with newer boards.
 
-| Power plant | Wind turbine | Wind turbine 2 | Solar panel |
+![Wind turbine: three stayed blades turning on a riveted steel tower over a 3×3 pad overgrown with grass](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine.gif) ![Timber wind turbine: weathered wooden blades and a boarded tail fin on a silver-grey tower of curved timber panels, mended with a few honey-coloured boards](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-wind-turbine.gif) ![Wind turbine 2: broad whale-fin blades turning on a tall cast concrete tower over a 4×4 pad with a transformer and kiosk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine-2.gif)
+
+| Power plant | Wind turbine, steel or timber | Wind turbine 2 | Solar panel |
 |---|---|---|---|
 | Generation | **30–300 kW** with the wind | **100 kW–1 MW** with the wind | 0–60 kW with the sun |
 | Average | **165 kW** | **550 kW** | 42 kW |
@@ -45,14 +47,15 @@ Both turbines generate power day and night. They drift between 10% and 100% outp
 | Footprint | 3×3 | 4×4 | 3×3 |
 | Fuel and pollution | None | None | None |
 
-![Each recipe takes 10 s. 20 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 concrete → 1 wind turbine. 30 steel plates + 20 iron gear wheels + 4 electric engine units + 5 advanced circuits + 40 concrete → 1 wind turbine 2](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-turbines.png)
+![Each recipe takes 10 s. 20 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 concrete → 1 wind turbine. 60 wood + 5 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 stone bricks → 1 timber wind turbine. 30 steel plates + 20 iron gear wheels + 4 electric engine units + 5 advanced circuits + 40 concrete → 1 wind turbine 2](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-turbines.png)
 
-**Unlock** · Wind turbine, after Electric energy distribution 1 and Concrete · Wind turbine 2, after Wind turbine, Electric energy distribution 2 and Electric engine
+**Unlock** · Wind turbine, after Electric energy distribution 1 and Concrete, for both smaller turbines · Wind turbine 2, after Wind turbine, Electric energy distribution 2 and Electric engine
 
 **Inspired by**
 
 - **Wind turbine** · Denmark's [Gedser turbine](https://en.wikipedia.org/wiki/Gedser_wind_turbine) of 1957, with three stayed blades. The small
   wheel at the back is a [fantail](https://en.wikipedia.org/wiki/Windmill_fantail), which turned old windmills into the wind.
+- **Timber wind turbine** · The [wooden tower at Skara](https://www.dezeen.com/2024/01/29/first-full-height-timber-wind-turbine-opens-sweden-design-news/), Sweden, built from curved laminated panels.
 - **Wind turbine 2** · Denmark's later [Nibe B](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind) turbines. Its bumpy
   blades copy humpback whale flippers, [as WhalePower tested](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/).
 
@@ -146,8 +149,7 @@ power, and it burns less when you need less. The gas passes through it, so gener
 #### Petroleum gas from biogas
 
 A chemical plant can clean biogas until it stands in for petroleum gas, so wood and fish can become
-plastic and sulfur. One plant takes the output of two digesters. Six biogas make one petroleum gas:
-solid fuel made this way holds just the energy the biogas had.
+plastic and sulfur. One plant takes the output of two digesters.
 
 ![30 biogas → 5 petroleum gas (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-petroleum-gas-from-biogas.png)
 
@@ -163,7 +165,7 @@ With Space Age, both buildings work on every planet, but not on space platforms.
 
 Drive through a full Nauvis night on a single charge. The canopy recharges eight battery cells by day and the fuel bar shows the charge. When the battery runs flat, the rover keeps moving at half speed until sunrise.
 
-The hood and all four fenders take on your player colour. The blue solar cells and rust along the edges keep their colour.
+The hood and all four fenders take on your player colour.
 
 ![A rotating solar rover with black tyres and a blue solar canopy. The hood and fenders change from orange to cyan, purple and pink.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-rover.gif)
 
@@ -190,8 +192,7 @@ train plugs itself in at every stop. The posts do most of the work: the solar ro
 which return a third of what they take, make each charge last longer.
 
 It trades some speed for that. It pulls away more slowly than a locomotive, and a 960-tile trip with
-three wagons takes 32 seconds instead of 27. If the battery runs flat, the train crawls on to its next
-stop instead of stranding you.
+three wagons takes 32 seconds instead of 27.
 
 ![A red solar locomotive pulls a cargo wagon into a station. The cable of the teal charging post swings over and plugs into its roof, green lights blink while it charges, and the cable swings back as the train drives on.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-locomotive.gif)
 
@@ -232,10 +233,7 @@ rear end inside the post's supply area. An empty battery fills in 40 seconds, an
 about 10. The gauge shows the train's charge and blinks while it fills. Posts don't reach trains up on
 elevated rails.
 
-| Power pole | Charging post | Medium electric pole |
-|---|---|---|
-| Supply area | 7×7 | 7×7 |
-| Grid draw | **Up to 1 MW** while a train charges | 0 kW |
+It reaches as far as a medium electric pole, 7×7, and draws **up to 1 MW** while a train charges.
 
 ![1 medium electric pole + 5 plastic bars + 10 copper cables + 5 electronic circuits → 1 charging post (0.5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-charging-post.png)
 
@@ -276,8 +274,7 @@ first red-science technologies.
 
 ![An old steel tank in worn blue-grey, cut down and patched with salvaged plate, under a tilted Fresnel lens that tracks the sun, its studded firebox glowing as it smelts](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnace.gif)
 
-An old storage tank, cut down and patched with salvaged plate, under the same lens. It wears the
-electric furnace's worn blue-grey, with a studded door and riveted girders like its own. It smelts
+An old storage tank, cut down and patched with salvaged plate, under the same lens. It smelts
 twice as fast as the solar kiln and takes two modules.
 
 ![10 steel plates + 10 stone bricks + 10 copper plates + 5 iron gear wheels → 1 solar furnace (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-furnace.png)
@@ -339,7 +336,6 @@ of the biogas digester.
 
 - **Nothing is wasted.** A bag thrown where it would do nothing comes back to you: no garden, one in
   full bloom, or air too dirty to grow in.
-- **It waits for clean air.** If pollution arrives before the bag is used up, the rest stays in the soil.
 
 **Unlock** · Biogas
 
@@ -375,11 +371,12 @@ boardwalk on land and carry it on over water as a pier.
 - **Keep the water.** A pier stands on pilings, and the water comes back when you mine it. An offshore
   pump beside it keeps working.
 
-| Floor | Goes on | Walking speed | Vehicle friction | Build on it |
-|---|---|---|---|---|
-| Timber boardwalk | Land | +30% | 1.1 | Yes |
-| Timber pier | Water, wherever landfill goes | +30% | 1.1 | No, but people and vehicles can cross |
-| *Stone path* | Land | +30% | 1.1 | Yes |
+| Floor | Goes on | Build on it |
+|---|---|---|
+| Timber boardwalk | Land | Yes |
+| Timber pier | Water, wherever landfill goes | No, but people and vehicles can cross |
+
+Both walk and drive like stone path.
 
 ![Timber boardwalk: 1 wood yields 2 in 0.5 s. Timber pier: 2 wood yields 1 in 0.5 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-boardwalk.png)
 
@@ -394,10 +391,8 @@ grass coming up through the cracks. Each joins its plain floor seamlessly.
 
 ![Each recipe takes 1 s. 10 concrete + 2 garden grass yield 10 overgrown concrete. 10 refined concrete + 1 garden grass yield 10 overgrown refined concrete.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-overgrown-concrete.png)
 
-| Floor | Walking speed | Vehicle friction | Absorbs pollution |
-|---|---|---|---|
-| Overgrown concrete | as concrete | as concrete | **a quarter of grass** |
-| Overgrown refined concrete | as refined concrete | as refined concrete | **an eighth of grass** |
+Both walk and drive like their plain floors. The moss absorbs **a quarter** of the pollution grass does, or
+**an eighth** on refined concrete.
 
 **Unlock** · Concrete
 
@@ -414,8 +409,7 @@ when the air clears.
 | Pollution absorbed | **0.5/min** | 0.25/min | 0 |
 | Seen in | Clean air | After about 1 minute above 60 pollution | After 2 minutes above 60 pollution |
 
-A dry box is green again about 2 minutes after its chunk drops back to 60 pollution, the level
-where trees start to lose their leaves. Footprint: 2×2.
+Footprint: 2×2.
 
 ![8 wood + 4 stone bricks → 1 planter box (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-planter-box.png)
 
@@ -430,18 +424,13 @@ everything beneath it.
 
 ![A day passes over a timber canopy at a train stop: a solar locomotive pulls a wagon through under the roof, and its lamps light the ground at night](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-canopy.gif)
 
-| Timber canopy | |
-|---|---|
-| Roof | 6×6. Set posts 6 tiles apart and the roofs meet edge to edge |
-| Post | 1×1, with 5 free tiles between posts |
-| Light | A soft, warm glow at night |
-| Power draw | **0 kW** |
-
-The plants grow four ways, so a long roof doesn't repeat itself.
+Set posts 6 tiles apart and the 6×6 roofs meet edge to edge. The lamps glow softly at night without power.
 
 ![12 wood + 4 steel plates + 2 stone bricks + 2 lamps → 1 timber canopy (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-canopy.png)
 
 **Unlock** · Railway. In Space Age, timber canopies cannot be built on space platforms or Aquilo.
+
+**Inspired by** · The timber lattice roof of Melbourne's [Anzac Station](https://www.woodsolutions.com.au/case-studies/anzac-station).
 
 ### Ambient life
 
@@ -462,9 +451,7 @@ return about a minute later. They leave at dusk and are back in the morning.
 
 ![Four songbirds on a wind pole scatter as a solar rover drives past, then fly back and perch again](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/songbirds.gif)
 
-- **Where** · Nauvis. Space platforms and the other planets of Space Age stay as they are.
-- **Large bases** · Creatures appear only near players, in limited numbers.
-- **Switch them off** with *Ambient life* (Mod settings, Map). The birdsong over gardens is part of the tiles and stays.
+They live on Nauvis. Switch them off with *Ambient life* (Mod settings, Map).
 
 ## Terraform
 
@@ -476,12 +463,7 @@ water for an assembling machine 2 to make concrete.
 
 ![A copper rainwater collector fills a storage tank through a pipe, and the tank feeds an assembling machine making concrete. The gauges on the collector and the tank show the same water level.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/rainwater-collector.gif)
 
-| Per collector | Output and requirements |
-|---|---|
-| Water production | 10/s |
-| Power draw | 0 kW |
-| Pollution | None |
-| Footprint | 2×2 |
+Each makes **10 water/s**, with no pollution, on 2×2 tiles.
 
 ![6 iron plates + 4 copper plates + 2 pipes + 4 stone bricks → 1 rainwater collector (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-rainwater-collector.png)
 
@@ -505,7 +487,7 @@ sand, water it and plant it. Sand turns to soil, and soil to grass with a few tr
 | Pollution | None |
 | Footprint | 4×4, with a pipe on the west and the east |
 
-- **It stays green**, unless you choose otherwise: see the option below. When the land is restored the
+- **It stays green**, unless you choose to [let the desert come back](https://github.com/filipemeneses/factorio-solarpunk#when-the-desert-comes-back). When the land is restored the
   port rests and uses no water. Move it on to the next desert, and the grass and trees stay.
 - **It keeps to bare desert and soil.** Water, floors, gardens, ore, cliffs and buildings stay as they
   are. Under a floor the ground is restored too, so you find grass when you lift it.
@@ -528,14 +510,6 @@ its forest alive, and a living tree absorbs ten times the pollution of a dead on
 
 With Space Age each tree costs a seed and leaves its wood in the port. See [how replanting works](https://github.com/filipemeneses/factorio-solarpunk#replanting-dead-trees).
 
-#### Option: let the desert come back
-
-Restored land stays green for good by default. If you want a world that pushes back, turn on **Restored
-land needs its port** in Settings → Mod settings → Map. The desert then slowly returns to land no
-restoration port stands over.
-
-It takes about 10 hours, and a new port stops it. See [what happens when](https://github.com/filipemeneses/factorio-solarpunk#when-the-desert-comes-back).
-
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-seed-bomb.png) Seed bomb
 
 ![A seed bomb scatters leaves and pollen on Nauvis. Small puffs of dust mark the seeds planted in Space Age.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/seed-bomb.gif)
@@ -544,7 +518,7 @@ Throw a seed bomb on Nauvis to bring every dead tree within five tiles back to l
 
 ![A seed bomb lands in a grove of bare, grey trees. Leaves burst out and every tree is green again.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/seed-bomb-dead-trees.gif)
 
-Where it finds fewer than 5–10 dead trees, it plants new ones to make up the number. Water, buildings and living trees leave less room, so you may get fewer in tight spaces.
+Where it finds fewer than 5–10 dead trees, it plants new ones to make up the number.
 
 With Space Age enabled, the bomb plants seedlings on suitable soil. They take 10 minutes to grow. Without Space Age, the trees appear fully grown.
 
@@ -559,8 +533,6 @@ With Space Age enabled, the bomb plants seedlings on suitable soil. They take 10
 
 What comes next, and the reasons behind it, is in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
-
-*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, timber canopy, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
 
@@ -606,6 +578,10 @@ shows an alert. A port that never had a seed raises no alert. Trees marked for r
 
 ### When the desert comes back
 
+Restored land stays green for good by default. If you want a world that pushes back, turn on **Restored
+land needs its port** in Settings → Mod settings → Map. The desert then slowly returns to land no
+restoration port stands over.
+
 | With the option on | What happens |
 |---|---|
 | A port stands over the land | It stays green, even if the port has no power or water |
@@ -614,6 +590,20 @@ shows an alert. A port that never had a seed raises no alert. Trees marked for r
 | You put a port back | The desert stops, and the port's drones replant what was lost |
 
 Trees, floors and gardens stay. So does land restored before version 0.0.17.
+
+### Gardens, ambient life and biogas
+
+- **Planter boxes** · A dry box is green again about 2 minutes after its chunk drops back to 60 pollution, the
+  level where trees start to lose their leaves.
+- **Fertilizer waits for clean air.** If pollution arrives before the bag is used up, the rest stays in the soil.
+- **Seed bombs** · Water, buildings and living trees leave less room, so you may get fewer trees in tight spaces.
+- **Large bases** · Creatures appear only near players, in limited numbers.
+- **Birdsong** over gardens is part of the tiles, so it stays when you switch ambient life off.
+- **Six biogas make one petroleum gas.** Solid fuel made this way holds just the energy the biogas had.
+
+### About the pictures
+
+*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, timber canopy, timber boardwalk, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ## Developing
 

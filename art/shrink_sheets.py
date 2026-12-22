@@ -20,8 +20,8 @@ from PIL import Image
 ENTITY = Path(__file__).resolve().parent.parent / "solarpunk" / "graphics" / "entity"
 ROTOR, SHADOW = (5, 6), (1, 2)  # new size / old size
 SHEETS = {
-    "wind-turbine/anim": ROTOR, "wind-turbine-2/anim": ROTOR,
-    "wind-turbine/anim-shadow": SHADOW, "wind-turbine-2/anim-shadow": SHADOW,
+    "wind-turbine/anim": ROTOR, "wind-turbine-2/anim": ROTOR, "timber-wind-turbine/anim": ROTOR,
+    "wind-turbine/anim-shadow": SHADOW, "wind-turbine-2/anim-shadow": SHADOW, "timber-wind-turbine/anim-shadow": SHADOW,
     "wind-pole/anim-shadow": SHADOW, "sunflower-tracker/anim-shadow": SHADOW, "solar-rover/shadow": SHADOW,
 }
 

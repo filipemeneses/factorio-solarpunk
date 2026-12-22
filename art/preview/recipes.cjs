@@ -135,7 +135,7 @@ async function render(file, rows) {
 
 // Families of tiers share one panel.
 const digestion = ['biogas-from-wood', 'biogas-from-raw-fish'];
-const families = { digestion, 'garden-tiles': gardens, 'garden-paths': paths, 'timber-boardwalk': boardwalk, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'wind-turbine-2'] };
+const families = { digestion, 'garden-tiles': gardens, 'garden-paths': paths, 'timber-boardwalk': boardwalk, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'timber-wind-turbine', 'wind-turbine-2'] };
 
 async function main() {
     const grouped = new Set(Object.values(families).flat());
