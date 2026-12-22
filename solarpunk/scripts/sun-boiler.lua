@@ -1,0 +1,143 @@
+-- The sun boiler: its speed follows the sunlight where the platform is, and its window shows the water.
+--
+-- A crafting machine's speed can't be written, but its progress can. The boiler's recipe runs at the
+-- speed for the strongest sun it can use, and each visit takes back the part of the progress that the
+-- light since the last one didn't pay for. Measured in 2.1.25: exact from 10% to 100%.
+
+local built = require("scripts.built")
+local queue = require("scripts.queue")
+
+local NAME = "solarpunk-sun-boiler"
+local FULL = 600 -- the sunlight, in percent, that the recipe's full speed stands for: Vulcanus's
+local CRAFT_TICKS = 120 -- the recipe's energy_required
+local UPDATE_TICKS, ROUND = 5, 3 -- every boiler is looked at once in ROUND updates
+-- The window in the sprite, in tiles from the boiler's centre, and the pictures' scales in it.
+local X, TOP, HEIGHT, SPRITE = -0.531, 1.516, 0.5, 0.281
+local AMBER = {0.3, 0.12, 0.015, 0.5} -- the water lit by the working boiler
+local BUBBLES = {1, 0.75, 0.4, 0.6}
+local STEPS = 32 -- the level moves a pixel at a time
+
+local working = defines.entity_status.working
+local green = defines.entity_status_diode.green
+
+-- Sunlight where a platform is, in percent. On the way it slides from one planet's to the next's.
+local function sunlight(surface)
+  local platform = surface.platform
+  if not platform then return 0 end
+  local place, way = platform.space_location, platform.space_connection
+  if way then
+    local from, to = way.from.solar_power_in_space, way.to.solar_power_in_space
+    return from + (to - from) * (platform.distance or 0.5)
+  end
+  place = place or platform.last_visited_space_location
+  return place and place.solar_power_in_space or 0
+end
+
+local function draw(record)
+  local boiler = record.boiler
+  local function part(kind, name, layer, x, y)
+    return rendering["draw_" .. kind]
+    {
+      [kind] = NAME .. "-" .. name, surface = boiler.surface, target = {entity = boiler, offset = {X, TOP + SPRITE}},
+      x_scale = x, y_scale = y, render_layer = layer, visible = false,
+    }
+  end
+  record.parts =
+  {
+    glass = part("sprite", "glass", "lower-object-above-shadow", 1.08, 0.78),
+    steam = part("animation", "steam", "lower-object-above-shadow", 0.5, 0.5),
+    water = part("sprite", "water", "lower-object-overlay", 0.56, 1.2),
+    bubbles = part("animation", "bubbles", "object-under", 0.5, 0.5),
+  }
+  record.parts.bubbles.color = BUBBLES
+  record.step, record.lit = nil, nil
+end
+
+local function erase(record)
+  for _, part in pairs(record.parts or {}) do
+    if part.valid then part.destroy() end
+  end
+end
+
+local function show(record, works)
+  local boiler, parts = record.boiler, record.parts
+  local step = math.floor(math.min(1, boiler.get_fluid_count("water") / record.capacity) * STEPS + 0.5)
+  if step == record.step and works == record.lit then return end
+  if works ~= record.lit then
+    parts.steam.visible, parts.glass.visible = works, not works
+    parts.water.sprite = NAME .. (works and "-water-lit" or "-water")
+    parts.water.color = works and AMBER or prototypes.fluid["water"].base_color
+  end
+  parts.water.visible, parts.bubbles.visible = step > 0, works and step > 0
+  local target = {entity = boiler, offset = {X, TOP + HEIGHT * (1 - step / STEPS) + SPRITE}}
+  parts.water.target, parts.bubbles.target = target, target
+  record.step, record.lit = step, works
+end
+
+local function visit(record)
+  local boiler = record.boiler
+  if not boiler.valid then return false end
+  for _, part in pairs(record.parts) do
+    if not part.valid then -- another mod or a command cleared them
+      erase(record)
+      draw(record)
+      break
+    end
+  end
+  local works = boiler.status == working
+  local sun, ticks = sunlight(boiler.surface), game.tick - record.tick
+  record.tick = game.tick
+  if works and record.lit then
+    -- What the light didn't pay for, taken back now or, at the start of a craft, next time.
+    local owed = record.owed + (1 - math.min(1, sun / FULL)) * ticks * boiler.crafting_speed / CRAFT_TICKS
+    local take = math.min(owed, boiler.crafting_progress)
+    if take > 0 then boiler.crafting_progress = boiler.crafting_progress - take end
+    record.owed = math.min(1, owed - take)
+  end
+  -- Its light is the reason it is fast or slow, so say so.
+  local percent = works and math.floor(sun + 0.5) or nil
+  if percent ~= record.sun then
+    boiler.custom_status = percent and {diode = green, label = {"solarpunk.boiler-sunlight", tostring(percent)}} or nil
+    record.sun = percent
+  end
+  show(record, works)
+end
+
+-- storage.sun_boilers: a queue of records, by the boiler's unit number
+local function add(boiler)
+  local boilers, unit = storage.sun_boilers, boiler.unit_number
+  if boilers.index[unit] then return end
+  local record = {boiler = boiler, tick = game.tick, owed = 0, capacity = boiler.get_fluid_capacity(1)}
+  draw(record)
+  queue.add(boilers, unit, record)
+  visit(record)
+end
+
+local function rebuild()
+  for _, record in pairs(storage.sun_boilers and storage.sun_boilers.list or {}) do erase(record) end
+  storage.sun_boilers = queue.new()
+  if not prototypes.entity[NAME] then return end -- only with Space Age
+  for _, surface in pairs(game.surfaces) do
+    for _, boiler in pairs(surface.find_entities_filtered{name = NAME}) do add(boiler) end
+  end
+end
+
+local lib = {}
+
+lib.on_init = rebuild
+lib.on_configuration_changed = rebuild
+
+lib.events = built.events(function(entity)
+  if entity.name ~= NAME then return end
+  if storage.sun_boilers then add(entity) else rebuild() end
+end)
+
+lib.on_nth_tick =
+{
+  [UPDATE_TICKS] = function()
+    local boilers = storage.sun_boilers
+    if boilers and boilers.list[1] then queue.step(boilers, queue.share(boilers, ROUND), visit) end
+  end,
+}
+
+return lib

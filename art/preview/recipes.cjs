@@ -141,7 +141,11 @@ async function main() {
     for (const [file, ids] of Object.entries(families)) {
         await render(file, ids.map(id => raw.recipe['solarpunk-' + id]));
     }
-    for (const recipe of Object.values(raw.recipe)) {
+    // Space Age's recipes come from its own profile's dump, when there is one.
+    const expansion = path.join(root, 'dev/profiles/space-age/script-output/data-raw-dump.json');
+    const spaceAge = fs.existsSync(expansion) ? JSON.parse(fs.readFileSync(expansion)).recipe : {};
+    const extra = Object.values(spaceAge).filter(recipe => ['solarpunk-sun-boiler', 'solarpunk-steam-thruster'].includes(recipe.name));
+    for (const recipe of [...Object.values(raw.recipe), ...extra]) {
         if (recipe.hidden || !recipe.name.startsWith('solarpunk-') || recipe.name.endsWith('-barrel')) continue;
         const id = recipe.name.slice(10);
         if (!grouped.has(id)) await render(id, [recipe]);

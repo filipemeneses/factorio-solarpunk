@@ -23,12 +23,12 @@ GIFS = {
 STILL = "biogas-aquilo.png"
 
 
-def film(space_age, last):
-    profile = base.ROOT / "dev/profiles" / ("preview-biogas-space-age" if space_age else "preview-biogas")
+def film(space_age, last, script=SCRIPT, name=None):
+    profile = base.ROOT / "dev/profiles" / (name or ("preview-biogas-space-age" if space_age else "preview-biogas"))
     mods, scenario, frames = profile / "mods", profile / "scenarios/preview", profile / "script-output"
     for folder in (mods, scenario, frames):
         folder.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SCRIPT, scenario / "control.lua")
+    shutil.copyfile(script, scenario / "control.lua")
     if not (mods / "solarpunk").exists():
         subprocess.run(["cmd", "/c", "mklink", "/J", mods / "solarpunk", base.ROOT / "solarpunk"], check=True)
     expansion = ("quality", "space-age", "elevated-rails", "recycler")
@@ -53,7 +53,7 @@ def film(space_age, last):
             if "Capture complete" in text and (frames / last).exists():
                 time.sleep(2)
                 break
-            if client.poll() is not None or "stack traceback" in text or "Error Util.cpp" in text:
+            if client.poll() is not None or "stack traceback" in text or "Error Util.cpp" in text or "Error AtlasBuilder" in text:
                 raise RuntimeError(text[-2000:])
         else:
             raise TimeoutError(log)
