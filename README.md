@@ -62,7 +62,7 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ![Overgrown concrete. Concrete and refined concrete with moss and grass. Speed: as the plain floors; pollution: absorbs a little; unlock: Concrete. Recipe: 10 concrete + 2 garden grass → 10 overgrown concrete (1 s); 10 refined concrete + 1 garden grass → 10 overgrown refined concrete (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-overgrown-concrete.gif)
 
-![Planter box. A bed of plants that cleans a little air. It dries out in dirty air and recovers. Click it: to choose from 6 plantings; absorbs when green: 0.5/min; when wilting: 0.25/min; when dry: none; wilts above: 60 pollution; footprint: 2×2; unlock: Automation 2. Recipe: 8 wood + 4 stone brick → 1 planter box (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-planter-box.gif)
+![Planter box. A flower bed that cleans a little air. It dries out in dirty air and recovers. Absorbs when green: 0.5/min; when wilting: 0.25/min; when dry: none; wilts above: 60 pollution; footprint: 2×2; unlock: Automation 2. Recipe: 8 wood + 4 stone brick → 1 planter box (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-planter-box.gif)
 
 ![Timber canopy. A see-through roof on one post, for train stops and paths. Roof: 6×6 tiles; fits under it: trains, players, buildings; lamps: glow without power; unlock: Railway. Recipe: 12 wood + 4 steel plate + 2 stone brick + 2 small lamp → 1 timber canopy (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-canopy.gif)
 
@@ -97,9 +97,9 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ## Posters
 
-[![Eight posters of the mod, each a small factory built with its items: a whole base, before and after, a smelting terrace, a windy ridge, a timber train stop, a waterfront, a biogas farm and the edge of a desert](art/preview/posters.jpg)](art/preview/posters)
+[![Ten posters of the mod, each a small factory built with its items: a whole base, before and after, a smelting terrace, a windy ridge, a timber train stop, a waterfront, a biogas farm, the edge of a desert, a bee garden at dusk and a steam-powered space platform](art/preview/posters.jpg)](art/preview/posters)
 
-All eight are in [art/preview/posters](art/preview/posters), at 1200×1800.
+All ten are in [art/preview/posters](art/preview/posters), at 1200×1800.
 
 ## More detail
 
