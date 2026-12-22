@@ -1223,6 +1223,8 @@ for name, steps in pairs(require("timber-canopy")(say, expect, lab_surface)) do 
 for name, steps in pairs(require("timber-bench")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-boardwalk")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("timber-fence")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("steam-propulsion")(say, expect)) do tests[name] = steps end
+for name, steps in pairs(require("steam-edge")(say, expect)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 

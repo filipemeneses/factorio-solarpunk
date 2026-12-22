@@ -22,4 +22,5 @@ handler.add_libraries({
   require("scripts.beehive"),
   require("scripts.ambient-life"),
   require("scripts.timber-fence"),
+  require("scripts.sun-boiler"),
 })

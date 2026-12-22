@@ -34,6 +34,10 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ![Charging post. An electric pole that charges trains. Stop with the train's rear end in its supply area. Charging: up to 1 MW; from empty: 40 s; supply area: 7×7; unlock: Solar locomotive. Recipe: 1 medium electric pole + 5 plastic bar + 10 copper cable + 5 electronic circuit → 1 charging post (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-charging-post.gif)
 
+![Steam thruster. Pushes a platform with hot steam alone. Slow, but it burns nothing. Push: 20.4 MN; steam: 20/s, at least 300 °C; footprint: 4×5, open space behind; works on: space platforms; unlock: Steam propulsion. Recipe: 10 steel plate + 20 copper plate + 10 pipe + 5 engine unit → 1 steam thruster (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-steam-thruster.gif)
+
+![Sun boiler. Boils water with sunlight. The nearer the sun, the faster. Steam above Nauvis: 10/s at 315 °C; above Vulcanus: 20/s; above Aquilo: 2/s; power draw: none; footprint: 5×5; works on: space platforms; unlock: Steam propulsion. Recipe: 10 steel plate + 100 copper plate + 10 pipe + 10 electronic circuit → 1 sun boiler (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-boiler.gif)
+
 ## Production
 
 ![Solar kiln. Smelts by daylight, with no fuel and no smoke. Rests at night. Energy: sunlight; pollution: none; crafting speed: 1; footprint: 2×2; unlock: Lamp. Recipe: 10 stone brick + 5 iron plate + 5 copper plate + 2 iron gear wheel → 1 solar kiln (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-kiln.gif)
@@ -80,6 +84,7 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
 - Wind turbines, planter boxes, timber canopies and timber benches don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
 **More** · [Recipes, research, options and inspirations](https://github.com/filipemeneses/factorio-solarpunk#more-detail)
@@ -150,6 +155,25 @@ A chemical plant melts beeswax into lubricant, once Lubricant is researched.
 
 A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 on nuclear fuel.
 
+### Steam propulsion in numbers
+
+| Orbit | Sunlight | Steam | Boilers for one steam thruster |
+|---|---|---|---|
+| Vulcanus | 600% | 20/s | 1 |
+| Nauvis | 300% | 10/s | 2 |
+| Gleba | 200% | 6.7/s | 3 |
+| Fulgora | 120% | 4/s | 5 |
+| Aquilo | 60% | 2/s | 10 |
+
+- **The window shows the water,** as on a storage tank. While the boiler works, it glows with steam.
+- **It saves up.** A 25,000 tank of steam runs one thruster for 20 minutes, so boilers can fill it while
+  the ship waits in orbit.
+- **Each water makes 10 steam at 315 °C.** A steam turbine runs on it too, at three fifths of its full power.
+- **It warms up first.** Two boilers and two thrusters starting from empty pipes take about 40 seconds
+  to get moving.
+- **Every ship needs some push just to leave,** so give a heavy one more engines.
+- **A steam thruster takes 4×5 tiles,** with open space to the south, as a thruster does.
+
 ### Buildings on Aquilo
 
 These freeze unless heated: the digester and the furnace need 100 kW of heat, the generator and the kiln 50 kW.
@@ -195,6 +219,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 - **Solar rover**: [Solar vehicles](https://en.wikipedia.org/wiki/Solar_vehicle)
 - **Solar locomotive**: The [500 Series Shinkansen](https://en.wikipedia.org/wiki/500_Series_Shinkansen)
 - **Charging post**: [Battery trains](https://en.wikipedia.org/wiki/Battery_electric_multiple_unit)
+- **Steam thruster and sun boiler**: [Solar thermal rockets](https://en.wikipedia.org/wiki/Solar_thermal_rocket)
 - **Solar furnace**: Jelle Seegers' [Solar Metal Smelter](https://www.thisiscolossal.com/2022/11/jelle-seegers-solar-metal-smelter/) and Markus Kayser's [Solar Sinter](https://www.dezeen.com/2011/06/28/the-solar-sinter-by-markus-kayser/)
 - **Beehive**: [Langstroth hives](https://en.wikipedia.org/wiki/Langstroth_hive)
 - **Garden tiles**: [Ecological succession](https://en.wikipedia.org/wiki/Ecological_succession)
@@ -234,6 +259,8 @@ its name, facts and recipe on the right. It has no header or text of its own. To
 ```powershell
 .venv\Scripts\python examples\solarpunk-gallery\page_gifs.py markdown --mod PATH\solarpunk --only ITEM
 ```
+
+Items for space platforms go in `page_space.lua` and `page_space.py`, which take the same steps.
 
 If it stands in for one of Factorio's own items, compare them in [COMPARISONS.md](COMPARISONS.md). Use absolute picture
 URLs on `main` above the `---` line.

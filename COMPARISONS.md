@@ -75,6 +75,15 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 | Supply area | 7×7 | 7×7 |
 | Charging | **Up to 1 MW**, 40 s from empty | None |
 
+| Moving a platform | Steam thruster | Thruster |
+|---|---|---|
+| Push | 20.4 MN | **102 MN** |
+| Runs on | 20 steam/s, at least 300 °C | 120 fuel/s + 120 oxidizer/s |
+| Nauvis to Vulcanus, 137 t | 5.8 min with one, 3.2 with two | **1.8 min** |
+| Used on that trip | **690 water** | 3,535 water, 353 carbon, 353 iron ore |
+
+The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both engines take 4×5 tiles, and work together on one ship.
+
 ## Production
 
 | Small furnaces | Solar kiln | Stone furnace |
