@@ -2,7 +2,7 @@
 
 A hopeful, green layer for Nauvis: gardens, clean power and quiet vehicles. Works with or without Space Age.
 
-![A solar rover drives down an overgrown concrete road past working solar furnaces and solar kilns, two sunflower trackers with open glass petals, wind poles and lamp-posts. A gravel path runs between flowering planter boxes, beside a rainwater collector filling a storage tank and the wind turbines.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A solar rover drives past solar furnaces, solar kilns, sunflower trackers and planter boxes. Below the road a cyclist rides along a timber boardwalk, over a pond on a pier and under a timber canopy, past benches, a timber wind turbine and a taller one.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 ## Energy
 
