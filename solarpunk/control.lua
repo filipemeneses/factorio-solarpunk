@@ -18,6 +18,7 @@ handler.add_libraries({
   require("scripts.garden-growth"),
   require("scripts.rainwater-collector"),
   require("scripts.restoration-port"),
+  require("scripts.soil-sprayer"),
   require("scripts.sunflower-tracker"),
   require("scripts.biogas-digester"),
   require("scripts.fertilizer"),
@@ -25,4 +26,5 @@ handler.add_libraries({
   require("scripts.ambient-life"),
   require("scripts.timber-fence"),
   require("scripts.sun-boiler"),
+  require("scripts.land-health"),
 })
