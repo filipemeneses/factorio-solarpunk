@@ -557,5 +557,55 @@ return function(say, expect, lab_surface)
     rebuild,
     rebuilt,
   }
-  return {biogas = chain, fertilizer = garden, ["biogas-aquilo"] = script.active_mods["space-age"] and aquilo or nil}
+  -- Biogas refining unlocks by itself once enough gas is made. A hundred digesters, one fish (50 gas) at a time.
+  local function made() return game.forces.player.get_fluid_production_statistics(B.surface).get_input_count(GAS) end
+  local function feed(first, last)
+    for i = first, last do B[i].insert{name = "raw-fish", count = 1} end
+    return 1100
+  end
+  local unlock =
+  {
+    function()
+      B.surface = lab_surface("biogas-refining")
+      B.tech = game.forces.player.technologies
+      B.refining, B.recipe = B.tech["solarpunk-biogas-refining"], game.forces.player.recipes["solarpunk-petroleum-gas-from-biogas"]
+      B.tech["solarpunk-biogas"].researched = true
+      put("electric-energy-interface", 0, 2)
+      for x = -32, 32, 16 do for y = -32, 32, 16 do
+        put("substation", x, y)
+        for _, d in pairs{{-4, -4}, {4, -4}, {-4, 4}, {4, 4}} do B[#B + 1] = digester(x + d[1], y + d[2]) end
+      end end
+      return feed(1, 20)
+    end,
+    function()
+      expect(made() == 1000, "1000 made before Oil processing", made())
+      B.tech["oil-processing"].researched = true
+      return feed(21, 99)
+    end,
+    function()
+      expect(made() == 4950, "4950 made", made())
+      expect(not B.refining.researched and not B.recipe.enabled, "still locked at 4950")
+      return feed(100, 100)
+    end,
+    function()
+      expect(made() == 5000 and B.refining.researched and B.recipe.enabled, "unlocked at 5000, early gas counted", made())
+      -- A base that made it all before Oil processing.
+      B.refining.researched, B.tech["oil-processing"].researched = false, false
+      return feed(1, 1)
+    end,
+    function()
+      expect(not B.refining.researched, "waits for Oil processing")
+      B.tech["oil-processing"].researched = true
+      return 120
+    end,
+    function()
+      say("all gas made first: unlocked by Oil processing alone", B.refining.researched)
+      return feed(2, 2)
+    end,
+    function()
+      expect(B.refining.researched and B.recipe.enabled, "unlocked by the next gas at the latest", made())
+      return 1
+    end,
+  }
+  return {biogas = chain, ["biogas-refining"] = unlock, fertilizer = garden, ["biogas-aquilo"] = script.active_mods["space-age"] and aquilo or nil}
 end

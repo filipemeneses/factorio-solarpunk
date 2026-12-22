@@ -115,7 +115,7 @@ All ten are in [art/preview/posters](art/preview/posters), at 1200×1800.
 
 ![Wood makes 20 biogas in 6.7 s, with a 40% chance of a fertilizer. A honey makes 30 in 10 s, with a 60% chance. A raw fish makes 50 biogas and 1 fertilizer in 16.7 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-digestion.png)
 
-A chemical plant can also turn biogas into petroleum gas, for plastic and sulfur, once Biogas refining is researched.
+A chemical plant can also turn biogas into petroleum gas, for plastic and sulfur, once you have made 5,000 biogas and researched Oil processing.
 
 ![30 biogas → 5 petroleum gas (5 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-petroleum-gas-from-biogas.png)
 
