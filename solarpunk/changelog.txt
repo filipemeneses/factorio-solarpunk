@@ -5,6 +5,7 @@ Version: 0.0.27
     - Saplings: 4 wood and 1 garden grass each, unlocked by Gardening. With Space Age, 2 tree seeds and 1 garden grass, unlocked by Tree seeding. Until then blueprints ignore trees, as before.
     - Copy trees: a shortcut that copies the trees of an area and nothing else.
     - Leave trees out of blueprints: a switch among the shortcuts, for when you only want the buildings.
+    - You can sit on timber benches, two side by side. Press the vehicle key beside one to sit down, and again, or walk, to get up. Sit still, and songbirds may land beside you.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22

@@ -72,7 +72,7 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Timber canopy. A see-through roof on one post, for train stops and paths. Roof: 6×6 tiles; fits under it: trains, players, buildings; lamps: glow without power; unlock: Railway. Recipe: 12 wood + 4 steel plate + 2 stone brick + 2 small lamp → 1 timber canopy (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-canopy.gif)
 
-![Timber bench. Only there to look at. Faces: four ways; unlock: from the start. Recipe: 4 wood + 2 iron stick → 1 timber bench (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-bench.gif)
+![Timber bench. Sit down, alone or with a friend. Songbirds may join you. Faces: four ways; unlock: from the start. Recipe: 4 wood + 2 iron stick → 1 timber bench (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-bench.gif)
 
 ![Beeswax lantern. A candle that lights itself at dusk and never burns out. Power draw: none; light: warm, dimmer than a lamp; footprint: 1×1; in Space Age: any planet, no platforms; unlock: from the start. Recipe: 1 beeswax + 8 wood + 4 iron plate → 8 beeswax lantern (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beeswax-lantern.gif)
 
@@ -253,7 +253,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 
 The code is under the [GNU GPL v3](LICENSE). The art and sounds, and the pictures in `art/`, are under
 [CC BY-NC 4.0](LICENSE-ART): share and change them with credit, but not commercially.
-The bicycle's rider is made from Wube's [player model](https://www.printables.com/@WubeSoftware/models)
+The bicycle's rider and the people on the bench are made from Wube's [player model](https://www.printables.com/@WubeSoftware/models)
 ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)).
 [COPYRIGHT.md](solarpunk/COPYRIGHT.md) has the details and credits. Releases up to 0.0.22 were wholly under the GPL.
 
@@ -365,7 +365,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
 | `batches` | Scripts that work in batches | |
-| `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants | |
+| `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
 | `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |

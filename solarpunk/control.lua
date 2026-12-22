@@ -26,6 +26,7 @@ handler.add_libraries({
   require("scripts.ambient-life"),
   require("scripts.frogs"),
   require("scripts.timber-fence"),
+  require("scripts.timber-bench"),
   require("scripts.sun-boiler"),
   require("scripts.land-health"),
   require("scripts.tree-health"),
