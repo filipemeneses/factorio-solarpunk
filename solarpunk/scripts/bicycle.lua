@@ -156,15 +156,15 @@ lib.events[defines.events.on_entity_damaged] = function(event)
   bicycle.damage(energy * CRASH_DAMAGE, bicycle.force, "impact")
 end
 
--- Everything in the world raises on_entity_damaged. No other script here uses it: one that does must
--- add its entities to this filter.
-local function only_bicycles()
-  local filters = {}
+-- Everything in the world raises on_entity_damaged, and the mod has one filter for it. The other script here that uses
+-- the event is scripts/timber-bench.lua: one more must add its entities too.
+local function only_ours()
+  local filters = {{filter = "name", name = "solarpunk-timber-bench"}, {filter = "name", name = "solarpunk-timber-bench-seat"}}
   for name in pairs(BICYCLES) do filters[#filters + 1] = {filter = "name", name = name} end
   script.set_event_filter(defines.events.on_entity_damaged, filters)
 end
 
-lib.on_load = only_bicycles
+lib.on_load = only_ours
 
 lib.events[defines.events.on_player_driving_changed_state] = function(event)
   local player = game.get_player(event.player_index)
@@ -179,7 +179,7 @@ end
 
 lib.on_init = function()
   rebuild()
-  only_bicycles()
+  only_ours()
 end
 
 lib.on_nth_tick = {[UPDATE_TICKS] = update}

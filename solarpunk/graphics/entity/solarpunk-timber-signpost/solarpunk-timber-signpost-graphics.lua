@@ -19,4 +19,7 @@ return
   ["b-paint"] = {width = 100, height = 46, shift = {0, -0.890625}},
   ["c-paint"] = {width = 102, height = 46, shift = {0.0125, -1.48438}},
   ["d-paint"] = {width = 100, height = 46, shift = {-0.003125, -2.07812}},
+  ["wreck"] = {width = 100, height = 82, shift = {0.03125, -0.046875}},
+  ["wreck-shadow"] = {width = 112, height = 86, shift = {0.125, -0.015625}},
+  ["wreck-paint"] = {width = 100, height = 82, shift = {0.03125, -0.03125}},
 }

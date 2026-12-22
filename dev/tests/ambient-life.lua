@@ -393,6 +393,19 @@ return function(say, expect, lab_surface)
     function() A.perch.rotate() return 45 end,
     function() expect(flying() > 0, "a bench that turns loses its birds", flying()) return 200 end,
   })
+  -- Birds only take the topmost board of a post, and leave when another goes on top. (A fourth goes below, and they stay.)
+  tests["ambient-signpost"] = on_perches("signpost", function()
+    for i = 0, 5 do for _ = 0, i % 2 do put("solarpunk-timber-signpost", -40.5 + i * 14, 0.5) end end
+  end, {
+    function()
+      for _, board in pairs(A.surface.find_entities_filtered{type = "display-panel", position = A.perch.position}) do
+        expect(board.prototype.selection_priority <= A.perch.prototype.selection_priority, "birds on the topmost board", A.perch.name)
+      end
+      put("solarpunk-timber-signpost", A.perch.position.x, A.perch.position.y)
+      return 45
+    end,
+    function() expect(flying() > 0, "a post that gets another board loses its birds", flying()) return 200 end,
+  })
   tests["ambient-fence"] = on_perches("fence", function()
     for x = -45, 45 do put(FENCE, x + 0.5, 0.5) put("stone-wall", x + 0.5, 20.5) end
     for y = 1, 15 do put(FENCE, 0.5, y + 0.5) end

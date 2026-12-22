@@ -61,7 +61,7 @@ local function pictures(place, paint, aim)
   return ways
 end
 
-local function board(name, place, sprites, box)
+local function board(name, place, sprites, box, paint)
   local up = HEIGHT[PLACES[place]]
   return
   {
@@ -72,7 +72,7 @@ local function board(name, place, sprites, box)
     flags = {"placeable-neutral", "player-creation"},
     minable = {mining_time = 0.1, result = NAME},
     max_health = 50,
-    corpse = "small-remnants",
+    corpse = NAME .. "-" .. paint.name .. "-remnants",
     dying_explosion = chest.dying_explosion,
     damaged_trigger_effect = table.deepcopy(chest.damaged_trigger_effect),
     impact_category = "wood",
@@ -97,12 +97,35 @@ local function board(name, place, sprites, box)
   }
 end
 
+-- What is left of one board, in its colour. There is no stump, since the rest of the post may still stand.
+local function remnants(paint)
+  local wrecks = {}
+  for i = 1, 3 do
+    local function part(key, more)
+      local g = gfx[key]
+      local layer = {filename = path .. key .. ".png", width = g.width, height = g.height, x = (i - 1) * g.width, shift = g.shift, scale = 0.5, direction_count = 1}
+      for k, v in pairs(more) do layer[k] = v end
+      return layer
+    end
+    wrecks[i] = {layers = {part("wreck-shadow", {draw_as_shadow = true}), part("wreck", {})}}
+    if paint.tint then wrecks[i].layers[3] = part("wreck-paint", {tint = paint.tint}) end
+  end
+  local out = table.deepcopy(data.raw["corpse"]["wooden-chest-remnants"])
+  out.name = NAME .. "-" .. paint.name .. "-remnants"
+  out.localised_name = {"entity-name." .. NAME .. "-remnants"}
+  out.icon, out.icon_size, out.icons = icon, 64, nil
+  out.hidden_in_factoriopedia = true
+  out.order = out.order .. "-u[" .. NAME .. "]"
+  out.animation = wrecks -- the game picks one
+  return out
+end
+
 -- In the hand it points right or left, and right to begin with.
 local right, left = pictures("btop", paints[1], 2), pictures("btop", paints[1], 6)
 local square = "__solarpunk__/graphics/icons/signpost-square.png"
 
 data:extend({
-  board(NAME, "btop", {north = right.east, east = right.east, south = left.west, west = left.west}, {{-0.5, -1.3}, {0.5, 0.2}}),
+  board(NAME, "btop", {north = right.east, east = right.east, south = left.west, west = left.west}, {{-0.5, -1.3}, {0.5, 0.2}}, paints[1]),
   {type = "sprite", name = "solarpunk-signpost-square", filename = square, size = 64, flags = {"gui-icon"}},
   {
     type = "item",
@@ -137,6 +160,7 @@ end
 
 for _, paint in ipairs(paints) do
   data:extend({{type = "sprite", name = "solarpunk-signpost-" .. paint.name, filename = square, size = 64, flags = {"gui-icon"}, tint = paint.swatch or paint.tint}})
+  data:extend({remnants(paint)})
   for place, level in pairs(PLACES) do
     local top, bottom, wide = -HEIGHT[level] - 0.34, 0.2, 0.6
     local boxes =
@@ -148,7 +172,7 @@ for _, paint in ipairs(paints) do
     }
     for aim in pairs(FRAME) do
       local quarter = aim == "s" and 0 or math.floor(aim / 2)
-      local one = board(NAME .. "-" .. paint.name .. "-" .. place .. "-" .. aim, place, pictures(place, paint, aim), boxes[quarter + 1])
+      local one = board(NAME .. "-" .. paint.name .. "-" .. place .. "-" .. aim, place, pictures(place, paint, aim), boxes[quarter + 1], paint)
       one.localised_name = {"entity-name." .. NAME}
       one.localised_description = {"entity-description." .. NAME}
       if WAYS[aim] then

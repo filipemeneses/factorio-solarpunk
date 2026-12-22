@@ -133,6 +133,7 @@ return function(say, expect, lab_surface)
       boards(0.5, 0.5)[1].die()
       expect(#rendering.get_all_objects("solarpunk") == 16, "patches left on the blueprints' posts only", #rendering.get_all_objects("solarpunk"))
       expect(#boards(0.5, 0.5) == 0, "all gone")
+      expect(surface.count_entities_filtered{name = NAME .. "-white-remnants"} == 1, "a wreck in its colour")
 
       if script.active_mods["space-age"] then
         for pressure, allowed in pairs({[0] = false, [300] = false, [800] = true, [1000] = true}) do
