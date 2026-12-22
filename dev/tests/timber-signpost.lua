@@ -76,7 +76,7 @@ return function(say, expect, lab_surface)
       local entities = inventory[1].get_blueprint_entities()
       expect(#entities == 4, "boards in a blueprint", #entities)
       for _, entity in pairs(entities) do
-        if entity.name:find("-c-", 1, true) then entity.name, entity.direction = NAME .. "-plank-c-x", 2 end
+        if entity.name:find("-c-", 1, true) then entity.name, entity.direction = NAME .. "-square-old-c-x", 2 end
       end
       inventory[1].set_blueprint_entities(entities)
       for i, case in ipairs{{{direction = 0}, "a:4:12 over:1:0 c:2:2 d:3:8"}, {{direction = 4}, "a:4:0 over:1:4 c:2:6 d:3:12"},
@@ -91,7 +91,7 @@ return function(say, expect, lab_surface)
           ghost.revive{raise_revive = true}
         end
         is(at.x, at.y, case[2], "blueprint " .. i)
-        expect(boards(at.x, at.y)[3].name:find("plank", 1, true), "the shape in blueprint", i)
+        expect(boards(at.x, at.y)[3].name:find("square-old", 1, true), "the look in blueprint", i)
       end
       inventory.destroy()
 

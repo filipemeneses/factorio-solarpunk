@@ -3,7 +3,8 @@
 --
 -- The item places a stand-in that turns four ways. scripts/timber-signpost.lua puts a board in its place, and swaps boards for
 -- others of these prototypes as they are turned, reshaped or moved along the post. There is one for each
---   look:   "finger", a pointed board, or "plank", a level one with an arrow;
+--   look:   "pointed" or "square", then "-white" or "-old", its paint. A square board looks the same whichever way it faces, but
+--           keeps its direction for when it is made pointed;
 --   place:  from the ground up "a", "b", "c" and "d". A lone board is at "b", which draws the foot of the post, and "over" is
 --           the same place once there is an "a" below it;
 --   turn:   the game turns a selection box along with its entity, off the board. "0" to "3" have theirs turned back by that
@@ -18,7 +19,7 @@ local icon = "__solarpunk__/graphics/icons/timber-signpost.png"
 local chest = data.raw["container"]["wooden-chest"]
 local wood = data.raw["item"]["wood"]
 local HEIGHT = {a = 0.46, b = 0.92, over = 0.92, c = 1.38, d = 1.84} -- the middle of the board, in tiles
-local ICON_X = {finger = 0, plank = -0.23}
+local LOOKS = {"pointed-white", "pointed-old", "square-white", "square-old"}
 
 local function frame(key, way, shadow)
   local g = gfx[key]
@@ -39,7 +40,7 @@ end
 local function pictures(look, place, first)
   local key, ways = look .. "-" .. place, {}
   for i, side in ipairs{"north", "east", "south", "west"} do
-    local way = first + (i - 1) * 2
+    local way = look:find("^square") and 0 or first + (i - 1) * 2
     ways[side] = {layers = {frame(key .. "-shadow", way, true), frame(key, way)}}
   end
   return ways
@@ -75,13 +76,13 @@ local function board(name, look, place, first, box)
     text_shift = {0, -up - 0.2},
     text_color = {1, 1, 1},
     background_color = {0, 0, 0, 0.4},
-    icon_draw_specification = {shift = {ICON_X[look], 0.1 - up}, scale = 0.4},
+    icon_draw_specification = {shift = {0, 0.1 - up}, scale = 0.5}, -- its shadow: scripts/timber-signpost.lua
     circuit_wire_max_distance = 0, -- no wires: signals are the display panel's job
   }
 end
 
 data:extend({
-  board(NAME, "finger", "b", 0, {{-0.5, -1.2}, {0.5, 0.2}}),
+  board(NAME, "pointed-white", "b", 0, {{-0.5, -1.2}, {0.5, 0.2}}),
   {
     type = "item",
     name = NAME,
@@ -112,7 +113,7 @@ data:extend({
   {type = "custom-input", name = "solarpunk-signpost-turn-back", key_sequence = "", linked_game_control = "reverse-rotate"},
 })
 
-for look in pairs(ICON_X) do
+for _, look in pairs(LOOKS) do
   for place, up in pairs(HEIGHT) do
     local top, bottom, wide = -up - 0.22, -up + 0.22, 0.6
     local boxes =
