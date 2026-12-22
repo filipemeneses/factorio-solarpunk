@@ -23,9 +23,11 @@ factorio-art repo.
 
 Textures are compressed into the zip only; the repo keeps the sprites as factorio-art made them.
 Each PNG ships as the smallest of: the original; re-saved at full compression with invisible
-pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 80 or better (needs
-pngquant, and is skipped for any image it can't keep at that quality). Vanilla ships palette
-PNGs too. The upload uses curl when it is installed, since the portal can be slow to read it.
+pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 80 or better, 70 for big
+sheets (needs pngquant, and is skipped for any image it can't keep at that quality). Vanilla ships
+palette PNGs too. This only makes the download smaller: the game unpacks every PNG and compresses
+it again on the graphics card (YCoCg-DXT, 1.5 bytes a pixel, Friday Facts 281), so only fewer
+pixels save video memory. The upload uses curl when it is installed, since the portal can be slow to read it.
 """
 import argparse
 import hashlib
@@ -85,7 +87,8 @@ def lossless_png(data):
 def palette_png(data):
     """pngquant's 256-colour version at quality 80 or better, or None. At 80 no difference shows at
     twice the game's size, and the large animations and flower tiles shrink to about a third; at 90 most
-    of them were refused."""
+    of them were refused. A big sheet may go down to 70, which the watering drone's sheet needs: at 37 dB
+    it is still as close as the others, and about what the game's own compression loses."""
     pngquant = shutil.which("pngquant")
     if not pngquant:
         return None
@@ -93,7 +96,7 @@ def palette_png(data):
         path = Path(tmp) / "in.png"
         path.write_bytes(data)
         out = Path(tmp) / "out.png"
-        result = subprocess.run([pngquant, "--quality=80-100", "--speed=1", "--strip", "--force",
+        result = subprocess.run([pngquant, f"--quality={70 if len(data) > 100_000 else 80}-100", "--speed=1", "--strip", "--force",
                                  "--output", str(out), str(path)], capture_output=True)
         return out.read_bytes() if result.returncode == 0 and out.exists() else None
 

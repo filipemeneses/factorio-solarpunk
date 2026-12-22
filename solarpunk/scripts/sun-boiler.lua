@@ -21,9 +21,7 @@ local working = defines.entity_status.working
 local green = defines.entity_status_diode.green
 
 -- Sunlight where a platform is, in percent. On the way it slides from one planet's to the next's.
-local function sunlight(surface)
-  local platform = surface.platform
-  if not platform then return 0 end
+local function sunlight(platform)
   local place, way = platform.space_location, platform.space_connection
   if way then
     local from, to = way.from.solar_power_in_space, way.to.solar_power_in_space
@@ -32,6 +30,9 @@ local function sunlight(surface)
   place = place or platform.last_visited_space_location
   return place and place.solar_power_in_space or 0
 end
+
+-- What every boiler of one step shares: the tick, and the light at each platform, worked out once.
+local now, light = 0, {}
 
 local function draw(record)
   local boiler = record.boiler
@@ -59,10 +60,22 @@ local function erase(record)
   end
 end
 
+local function redraw(record)
+  erase(record)
+  draw(record)
+end
+
 local function show(record, works)
-  local boiler, parts = record.boiler, record.parts
+  local boiler = record.boiler
   local step = math.floor(math.min(1, boiler.get_fluid_count("water") / record.capacity) * STEPS + 0.5)
   if step == record.step and works == record.lit then return end
+  for _, part in pairs(record.parts) do
+    if not part.valid then
+      redraw(record)
+      break
+    end
+  end
+  local parts = record.parts
   if works ~= record.lit then
     parts.steam.visible, parts.glass.visible = works, not works
     parts.water.sprite = NAME .. (works and "-water-lit" or "-water")
@@ -77,21 +90,23 @@ end
 local function visit(record)
   local boiler = record.boiler
   if not boiler.valid then return false end
-  for _, part in pairs(record.parts) do
-    if not part.valid then -- another mod or a command cleared them
-      erase(record)
-      draw(record)
-      break
+  if not record.parts.glass.valid then redraw(record) end -- another mod or a command cleared the gauge
+  local works = boiler.status == working
+  local ticks, sun = now - record.tick
+  record.tick = now
+  if works then
+    sun = light[record.place]
+    if not sun then
+      sun = record.platform and sunlight(record.platform) or 0
+      light[record.place] = sun
     end
   end
-  local works = boiler.status == working
-  local sun, ticks = sunlight(boiler.surface), game.tick - record.tick
-  record.tick = game.tick
   if works and record.lit then
     -- What the light didn't pay for, taken back now or, at the start of a craft, next time.
-    local owed = record.owed + (1 - math.min(1, sun / FULL)) * ticks * boiler.crafting_speed / CRAFT_TICKS
-    local take = math.min(owed, boiler.crafting_progress)
-    if take > 0 then boiler.crafting_progress = boiler.crafting_progress - take end
+    local owed = record.owed + (1 - math.min(1, sun / FULL)) * ticks * record.speed / CRAFT_TICKS
+    local progress = boiler.crafting_progress
+    local take = math.min(owed, progress)
+    if take > 0 then boiler.crafting_progress = progress - take end
     record.owed = math.min(1, owed - take)
   end
   -- Its light is the reason it is fast or slow, so say so.
@@ -107,7 +122,14 @@ end
 local function add(boiler)
   local boilers, unit = storage.sun_boilers, boiler.unit_number
   if boilers.index[unit] then return end
-  local record = {boiler = boiler, tick = game.tick, owed = 0, capacity = boiler.get_fluid_capacity(1)}
+  -- A boiler never changes surface or quality, so these are asked once.
+  local surface = boiler.surface
+  local record =
+  {
+    boiler = boiler, tick = game.tick, owed = 0, capacity = boiler.get_fluid_capacity(1),
+    speed = boiler.crafting_speed, platform = surface.platform, place = surface.index,
+  }
+  now, light = game.tick, {}
   draw(record)
   queue.add(boilers, unit, record)
   visit(record)
@@ -136,7 +158,9 @@ lib.on_nth_tick =
 {
   [UPDATE_TICKS] = function()
     local boilers = storage.sun_boilers
-    if boilers and boilers.list[1] then queue.step(boilers, queue.share(boilers, ROUND), visit) end
+    if not (boilers and boilers.list[1]) then return end
+    now, light = game.tick, {}
+    queue.step(boilers, queue.share(boilers, ROUND), visit)
   end,
 }
 

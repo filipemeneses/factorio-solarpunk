@@ -96,6 +96,17 @@ return function(say, expect)
       expect(parts(site.boiler) == 4, "gauge parts after a clear", parts(site.boiler))
       expect(site.boiler.status ~= defines.entity_status.working, "works with a full tank")
       expect(site.boiler.custom_status == nil, "keeps its sunlight status while at rest")
+      -- another mod removes only one part: it is back once the level moves
+      for _, part in pairs(rendering.get_all_objects("solarpunk")) do
+        if part.target.entity == site.boiler and part.type == "sprite" and part.sprite == "solarpunk-sun-boiler-water" then part.destroy() break end
+      end
+      expect(parts(site.boiler) == 3, "gauge parts after one is removed", parts(site.boiler))
+      site.boiler.set_fluid(1, {name = "water", amount = 4}) -- a quarter of what it holds
+      return 60
+    end,
+    function()
+      local site = W.sites.nauvis
+      expect(parts(site.boiler) == 4, "gauge parts after a repair", parts(site.boiler))
       site.boiler.destroy()
       return 30
     end,

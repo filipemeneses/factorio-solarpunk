@@ -146,7 +146,7 @@ engine.graphics_set =
       fadeout = true, render_layer = "higher-object-under",
       animation = engine_sheet("plume", 384, 448, 0, 543.7, {scale = 2, frame_count = 32}),
     },
-    {always_draw = true, render_layer = "higher-object-above", animation = engine_sheet("hood", 304, 231, 0, 103.75, {frame_count = 32})},
+    {always_draw = true, render_layer = "higher-object-above", animation = engine_sheet("hood", 304, 133, 0, 128.25, {frame_count = 32})},
     {
       fadeout = true, render_layer = "higher-object-above",
       animation = engine_sheet("glow", 210, 380, 0.5, 64.5, {frame_count = 32, draw_as_glow = true, blend_mode = "additive"}),
