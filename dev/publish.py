@@ -52,8 +52,8 @@ PORTAL = "https://mods.factorio.com"
 SOURCE_URL = "https://github.com/filipemeneses/factorio-solarpunk"
 CATEGORY = "content"
 # The code is GPL and the art is CC BY-NC (solarpunk/COPYRIGHT.md), so the portal needs a custom license.
-# Make it at https://mods.factorio.com/licenses and put "custom_" and the ID from its edit URL here.
-LICENSE = ""
+# Edit it at https://mods.factorio.com/licenses; this is "custom_" and the ID from its edit URL.
+LICENSE = "custom_6b29f7f91f3870e4a5ee57ba"
 TAGS = ["environment", "power", "manufacturing", "fluids", "transportation"]
 GALLERY = "art/preview/gallery"
 
