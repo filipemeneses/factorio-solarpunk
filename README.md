@@ -95,7 +95,7 @@ Wire this timber pole into your network and its LED floodlight lights the path a
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-biogas-digester.png) Biogas digester
 
-Turn spare wood and fish into gas: 3 biogas/s from a brick pit under a floating steel drum, day and
+Turn spare wood, fish and honey into gas: 3 biogas/s from a brick pit under a floating steel drum, day and
 night, with no smoke. The drum rises as the pipes and tanks joined to it fill, so you can read your
 stock at a glance.
 
@@ -109,9 +109,9 @@ stock at a glance.
 | Pollution | None |
 | Footprint | 4×4, with one pipe that turns with it |
 
-![Wood makes 20 biogas in 6.7 s, with a 40% chance of a fertilizer. A raw fish makes 50 biogas and 1 fertilizer in 16.7 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-digestion.png)
+![Wood makes 20 biogas in 6.7 s, with a 40% chance of a fertilizer. A honey makes 30 in 10 s, with a 60% chance. A raw fish makes 50 biogas and 1 fertilizer in 16.7 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-digestion.png)
 
-- **One belt will do.** It takes wood and fish in any order. With Space Age it takes spoilage too, 5
+- **One belt will do.** It takes them in any order. With Space Age it takes spoilage too, 5
   biogas each.
 - **The gas never waits for the fertilizer.** It keeps at most 50 and digs the rest back in.
 
@@ -400,6 +400,32 @@ where trees start to lose their leaves. Footprint: 2×2.
 
 **Unlock** · Automation 2. In Space Age, planter boxes cannot be built on space platforms or Aquilo.
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-beehive.png) Beehive
+
+Wild bees move into an empty hive where flowers grow in clean air. By day they make honey and a little
+beeswax, and gardens within 12 tiles bloom 1.5× as fast.
+
+![Bees fly round three weathered hives in a garden](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/beehive.gif)
+
+- **Honey**, up to 1 a minute, heals 120 health over 30 seconds or makes biogas.
+- **Beeswax** makes lanterns and lubricant, or lures a swarm into an empty hive.
+
+![10 wood + 2 iron plates → 1 beehive (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-beehive.png)
+
+**Unlock** · Available from the start, on Nauvis
+
+**Inspired by** · [Langstroth hives](https://en.wikipedia.org/wiki/Langstroth_hive), with a stone on the lid against the wind.
+
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-beeswax-lantern.png) Beeswax lantern
+
+A candle that lights itself at dusk. It needs no power and never burns out, but it's dimmer than a lamp.
+
+![Two lanterns light up beside a path at night](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/beeswax-lantern.gif)
+
+![1 beeswax + 4 wood + 2 iron plates → 4 beeswax lanterns (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-beeswax-lantern.png)
+
+**Unlock** · Available from the start, not on space platforms
+
 ### Ambient life
 
 A garden draws visitors, and so do your wind poles. They are only there to look at: they cost no
@@ -410,7 +436,7 @@ the air is too dirty for gardens to grow, above 60 pollution.
 
 ![An orange, a blue and a white butterfly and two bees wander over a flower carpet](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/butterflies.gif)
 
-**Fireflies** blink over every garden tile at night, and round lamp-post poles and planter boxes.
+**Fireflies** blink over every garden tile at night, and round lamp-posts, lanterns and planter boxes.
 
 ![Fireflies glow and fade over a garden at night, by a planter box and a lit lamp-post](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/fireflies.gif)
 
@@ -517,7 +543,7 @@ With Space Age enabled, the bomb plants seedlings on suitable soil. They take 10
 What comes next, and the reasons behind it, is in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
-*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, biogas, fertilizer and bee GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
 
@@ -536,6 +562,32 @@ The mod page shows everything above the line and allows 35,000 characters, so th
 | Science packs | N/A | 200 red, green, blue | 300, plus purple | 500, plus yellow |
 
 A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 on nuclear fuel.
+
+### Bees, honey and beeswax
+
+| Beehive | |
+|---|---|
+| A swarm moves in | After 2 to 4 minutes of daylight, clean air and flowers within 12 tiles |
+| With a beeswax in the empty hive | After about 30 seconds. The wax is used up only once a swarm can come |
+| Honey | Up to 1 a minute by day, with 200 tiles of flower carpet in reach |
+| Beeswax | 1 for every 20 honey |
+| Footprint | 2×2 |
+
+- **Richer flowers make more honey.** A tile of flower carpet is worth 4 of flower meadow, a flower garden 3
+  and a cottage garden 2.
+- **Hives close together share the flowers**, so a garden gives about as much honey however many hives stand in it.
+- **Nothing is ever lost.** At night, in air above 60 pollution or without flowers the bees stay home. A hive holds 50
+  honey, then waits for you or an inserter to take some.
+
+| Light at night | Beeswax lantern | Lamp |
+|---|---|---|
+| Power draw | **0 kW** | 5 kW |
+| Brightness | 0.65, warm | 0.9, white |
+| Light size | 22 | 40 |
+
+A chemical plant melts a beeswax down into 80 lubricant, once Lubricant is researched.
+
+![1 beeswax → 80 lubricant (8 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-lubricant-from-beeswax.png)
 
 ### Buildings on Aquilo
 
@@ -641,7 +693,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, solar locomotive charging, ambient life)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, solar locomotive charging, beehives, ambient life)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
@@ -775,7 +827,8 @@ It also crops four 15 fps close-ups from the factory frames, which this page doe
 The original PNG frames stay in the profile's `script-output` folder.
 
 `python art\preview\capture_biogas.py` films the digester, the generator and fertilizer the same way, and
-takes the picture of the frozen buildings on Aquilo in Space Age.
+takes the picture of the frozen buildings on Aquilo in Space Age. `capture_bees.py` films the hives and the
+beeswax lanterns.
 
 `art/preview/make_previews.py` leaves these captures untouched. It rebuilds the remaining item
 previews and `solarpunk/thumbnail.png` using the mod's sprites and the game's stone path and
