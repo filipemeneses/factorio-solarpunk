@@ -219,5 +219,35 @@ return function(say, expect, lab_surface)
     end,
   }
 
-  return {["beehive"] = work, ["beehive-pollination"] = pollination}
+  -- Lanterns light by themselves at night, with no power in reach, and go out by day.
+  local lantern =
+  {
+    function()
+      start()
+      local recipe = prototypes.recipe["solarpunk-beeswax-lantern"]
+      expect(recipe.enabled and recipe.products[1].amount == 4, "four lanterns from the start", recipe.enabled)
+      local conditions = prototypes.entity["solarpunk-beeswax-lantern"].surface_conditions
+      if script.active_mods["space-age"] then
+        expect(conditions and conditions[1].min == 10, "not without air", serpent.line(conditions))
+      end
+      H.lamp = assert(H.surface.create_entity{name = "small-lamp", position = {6, 0}, force = "player"})
+      H.lantern = assert(H.surface.create_entity{name = "solarpunk-beeswax-lantern", position = {0, 0}, force = "player", raise_built = true})
+      H.surface.freeze_daytime, H.surface.daytime = true, 0.5
+      return 120
+    end,
+    function()
+      local working = defines.entity_status.working
+      say("at night: lantern status", H.lantern.status, "small lamp without power", H.lamp.status, "working is", working)
+      expect(H.lantern.status == working, "lit at night", H.lantern.status)
+      expect(H.lamp.status ~= working, "the lamp needs power", H.lamp.status)
+      H.surface.daytime = 0
+      return 120
+    end,
+    function()
+      expect(H.lantern.status ~= defines.entity_status.working, "out by day", H.lantern.status)
+      return 1
+    end,
+  }
+
+  return {["beeswax-lantern"] = lantern, ["beehive"] = work, ["beehive-pollination"] = pollination}
 end

@@ -21,7 +21,7 @@ local GARDEN = {
   ["solarpunk-garden-grass"] = true, ["solarpunk-flower-meadow"] = true, ["solarpunk-cottage-garden"] = true,
   ["solarpunk-flower-garden"] = true, [BLOOM] = true,
 }
-local LANTERNS = {"solarpunk-lamp-post-pole", "solarpunk-planter-box"}
+local LANTERNS = {"solarpunk-lamp-post-pole", "solarpunk-planter-box", "solarpunk-beeswax-lantern"}
 local MOVERS = {"locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon", "car"}
 
 local PRESSURE = 1000     -- Nauvis's

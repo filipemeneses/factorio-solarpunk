@@ -130,6 +130,9 @@ generator.surface_conditions = {{property = "pressure", min = 10}}
 digester.fluid_boxes[1].pipe_covers_frozen = frozen_covers
 generator.fluid_box.pipe_covers_frozen = frozen_covers
 
+-- A candle needs air, as a furnace does.
+data.raw["lamp"]["solarpunk-beeswax-lantern"].surface_conditions = {{property = "pressure", min = 10}}
+
 -- Nauvis's wild bees live where its trees do.
 data.raw["container"]["solarpunk-beehive"].surface_conditions =
 {
