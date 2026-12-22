@@ -71,6 +71,8 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
   slurry inside a pale ring. Its rust stays brown: orange is the rainwater collector's copper.
 - **Biogas generator:** the only wheel lying flat, in the only copper ring.
 - **Restoration port:** the roboport's hatch and arms round a pool of the game's clear water, with a drone over it.
+- **Garden pond:** a ring of pale stones round dark blue-green water, with one white lily. The three shapes in its window are
+  the same icon; the item is the rectangle. Keep the gaps between stones thin, or they look like teeth.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
 - **Solar locomotive:** a smooth moulded nose with a dark windscreen and blue cells on the roof, against the diesel's open grille.
 - **Charging post:** a green drum with four lit bars, copper arms and an orange plug.

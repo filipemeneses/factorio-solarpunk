@@ -76,6 +76,8 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Timber signpost. Up to four boards on one post, to show the way in your factory. Each board: icon, text, direction, colour; colours: 10, in old paint; unlock: from the start. Recipe: 2 wood + 1 iron plate → 1 timber signpost (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-signpost.gif)
 
+![Garden pond. Water lilies come by themselves in clean air. Only there to look at. Shapes: rectangle, bean or circle; choose one: click the pond; first lily pads: after 10 min; fully grown: after 2 h; footprint: 6×4; in Space Age: not on Aquilo or platforms; unlock: Concrete. Recipe: 10 concrete + 5 garden grass → 1 garden pond (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-pond.gif)
+
 ![Beeswax lantern. A candle that lights itself at dusk and never burns out. Power draw: none; light: warm, dimmer than a lamp; footprint: 1×1; in Space Age: any planet, no platforms; unlock: from the start. Recipe: 1 beeswax + 8 wood + 4 iron plate → 8 beeswax lantern (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beeswax-lantern.gif)
 
 ![Ambient life. Visitors to your gardens on Nauvis. Only there to look at. By day: butterflies and bees; by night: fireflies; songbirds: on poles and timber furniture; switch it off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ambient-life.gif)
@@ -95,7 +97,7 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 ## With Space Age
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
-- Wind turbines, planter boxes, sprinklers, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- Wind turbines, planter boxes, sprinklers, garden ponds, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
@@ -360,6 +362,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
+| `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. The window needs a player: try it in the game | `-Ticks 40000`; `-Setup space-age` for where it can stand |
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `planter-garden` | Planter boxes drinking, growing a garden and earning Gardening | `-Ticks 100000` |

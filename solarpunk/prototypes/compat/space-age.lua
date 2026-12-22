@@ -49,6 +49,12 @@ data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"].surface_conditio
   {property = "pressure", min = 400},
 }
 
+-- So do the garden pond's lilies: its water would be ice on Aquilo.
+data.raw["simple-entity-with-owner"]["solarpunk-garden-pond"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
 -- And so do the moss and grass at the timber bench's feet.
 data.raw["simple-entity-with-owner"]["solarpunk-timber-bench"].surface_conditions =
 {
