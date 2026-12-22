@@ -27,9 +27,14 @@ local function both(key, more)
   return shadow, sheet(key, more)
 end
 
-for i = 1, #layout.trees do
-  data:extend({{type = "animation", name = name .. "-tree-" .. i, layers = {both("tree-" .. i)}}})
+-- The old trunks never change. They lie behind their own poles, which each have a picture of their own.
+local function part(key, up)
+  local layers = {both(key)}
+  for _, layer in pairs(layers) do layer.shift[2] = layer.shift[2] + up end
+  data:extend({{type = "animation", name = name .. "-" .. key, layers = layers}})
 end
+for i = 1, #layout.trees do part("stool-" .. i, layout.behind) end
+for i = 1, layout.kinds do part("pole-" .. i, -layout.height) end
 
 -- The arm's clips. It carries a pole back the way it came, so that turn plays backward.
 local function clip(key, more)
@@ -41,8 +46,8 @@ clip("turn")
 clip("turn-loaded", {run_mode = "backward"})
 clip("strip")
 for i = 1, #layout.trees do
-  clip("unfold-" .. i)
   clip("reach-" .. i)
+  clip("back-" .. i)
 end
 
 local grounds = {both("mast")}
