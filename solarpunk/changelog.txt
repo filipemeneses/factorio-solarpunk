@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.26
+Date: 2026-12-22
   Features:
     - Planter boxes start gardens. Give one water and clean air, and the ground within 6 tiles turns into garden grass, bit by bit, over about 10 minutes. Floors you lay, ore and water stay as they are.
     - Planter boxes drink 1 water/s, from a sprinkler or from a rainwater collector or box right beside them. Pipes don't connect to them. A thirsty box dries out, but keeps its garden and recovers by itself.
