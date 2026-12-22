@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.22
+Date: 2026-12-21
+  Graphics:
+    - The restoration port's pool now shows the game's clear water at full brightness, like a lake beside it. Its item and technology icons match.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.21
 Date: 2026-12-21
   Features:

@@ -690,12 +690,12 @@ def restoration_port(rng, k):
     for h in (.06, .34):
         k.ring("rust", (0, 0, h), r + .01, .05)
     k.ring("rust", (0, 0, z), r - .02, .10)
-    n = 40                                       # water with a few broad glints
+    n = 40                                       # the game's clear water, with a few broad glints
     u, v = np.meshgrid(np.linspace(0, 1, 14), np.linspace(0, math.tau, n + 1), indexing="ij")
     x, y = (u * np.cos(v) * (r - .06)).ravel(), (u * np.sin(v) * (r - .06)).ravel()
     wave = np.sin(x * 5 + np.sin(y * 4) * 1.3) * np.sin(y * 7 + x * 2)
-    c = np.where(wave[:, None] > .55, lin("#7fdcea"), np.array(lin("#1c7f98")) * (1 + .25 * wave[:, None]))
-    k["glow"].add(np.stack([x, y, np.full_like(x, z)], -1),
+    c = np.where(wave[:, None] > .55, lin("#30c4dc"), np.array(lin("#1a6c79")) * (1 + .25 * wave[:, None]))
+    k["glow"].add(np.stack([x, y, np.full_like(x, z + .02)], -1),
                   [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(13) for j in range(n)], c)
     at = Vector((0, -.86, 0))                     # the hatch tower and its five blades
     k.cyl("blue", at, at + Z * .86, .66, .62)

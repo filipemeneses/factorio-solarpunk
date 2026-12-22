@@ -29,6 +29,8 @@ tiles to the west shades it in the evening. Packed tight, trackers make no more 
 **Unlock** · Solar energy. In Space Age, trackers work on every planet but not on space platforms. They
 don't freeze on Aquilo, like solar panels.
 
+**Inspired by** · [SmartFlower](https://smartflower.com/), whose solar petals [close at night](https://www.thisoldhouse.com/solar-alternative-energy/future-house-robotic-flower-solar-panels).
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine-2.png) Wind turbines
 
 Both turbines generate power day and night. They drift between 10% and 100% output as the wind changes over several minutes. The smaller turbine fits a solar panel's 3×3 footprint. Neither turbine works on space platforms or Aquilo.
@@ -47,6 +49,13 @@ Both turbines generate power day and night. They drift between 10% and 100% outp
 
 **Unlock** · Wind turbine, after Electric energy distribution 1 and Concrete · Wind turbine 2, after Wind turbine, Electric energy distribution 2 and Electric engine
 
+**Inspired by**
+
+- **Wind turbine** · Denmark's [Gedser turbine](https://en.wikipedia.org/wiki/Gedser_wind_turbine) of 1957, with three stayed blades. The small
+  wheel at the back is a [fantail](https://en.wikipedia.org/wiki/Windmill_fantail), which turned old windmills into the wind.
+- **Wind turbine 2** · Denmark's later [Nibe B](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind) turbines. Its bumpy
+  blades copy humpback whale flippers, [as WhalePower tested](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/).
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-pole.png) Wind pole
 
 Generate power along a long-distance line, even at night. The rotor needs air, so you can't place it on space platforms.
@@ -63,6 +72,8 @@ Generate power along a long-distance line, even at night. The rotor needs air, s
 ![1 big electric pole + 5 iron gear wheels + 10 copper cables → 1 wind pole (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-pole.png)
 
 **Unlock** · Electric energy distribution 1
+
+**Inspired by** · The [Gorlov helical turbine](https://en.wikipedia.org/wiki/Gorlov_helical_turbine), whose twisted blades turn around an upright shaft.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-lamp-post-pole.png) Lamp-post pole
 
@@ -108,6 +119,9 @@ stock at a glance.
 
 **Unlock** · Biogas, after Fluid handling
 
+**Inspired by** · [Floating-drum biogas plants](https://energypedia.info/wiki/Floating_Drum_Biogas_Plants), whose steel drum rises and sinks with the gas inside. The EPA explains
+[how digestion works](https://www.epa.gov/agstar/how-does-anaerobic-digestion-work).
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-biogas-generator.png) Biogas generator
 
 A one-cylinder gas engine turning a flat, copper-ringed flywheel. Two digesters run one at full
@@ -127,6 +141,8 @@ power, and it burns less when you need less. The gas passes through it, so gener
 
 **Unlock** · Biogas
 
+**In real life** · [Gas engines](https://en.wikipedia.org/wiki/Gas_engine) run on biogas, and old [hit-and-miss engines](https://en.wikipedia.org/wiki/Hit-and-miss_engine) carried the same kind of big flywheel.
+
 #### Petroleum gas from biogas
 
 A chemical plant can clean biogas until it stands in for petroleum gas, so wood and fish can become
@@ -137,10 +153,9 @@ solid fuel made this way holds just the energy the biogas had.
 
 **Unlock** · Biogas refining, after Biogas and Oil processing
 
-With Space Age you can build the digester and the generator on every planet, but not on space
-platforms, since the gas needs air to burn. On Aquilo they freeze unless heated: the digester needs 100 kW of heat, the generator 50 kW.
+With Space Age, both buildings work on every planet, but not on space platforms. On Aquilo they [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
-![Unheated on Aquilo, in game: vanilla's steam engine, then two biogas digesters and a biogas generator, frozen](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-aquilo.png)
+**In real life** · Biogas is cleaned into [renewable natural gas](https://afdc.energy.gov/fuels/natural-gas-renewable), which stands in for the fossil kind.
 
 ## Locomotion
 
@@ -165,6 +180,8 @@ The hood and all four fenders take on your player colour. The blue solar cells a
 ![5 steel plates + 1 solar panel + 8 batteries + 8 electric engine units → 1 solar rover (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-solar-rover.png)
 
 **Unlock** · Solar rover, after Solar energy, Battery and Electric engine
+
+**In real life** · [Solar vehicles](https://en.wikipedia.org/wiki/Solar_vehicle) with solar cells on the body.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-solar-locomotive.png) Solar locomotive
 
@@ -196,6 +213,9 @@ The whole body takes on your player colour or the colour you give the train.
 
 **Unlock** · Solar locomotive, after Railway, Solar energy, Electric engine, Battery and Advanced circuit
 
+**Inspired by** · Japan's [500 Series Shinkansen](https://en.wikipedia.org/wiki/500_Series_Shinkansen), whose nose copies a kingfisher's beak. Its brakes work by
+[regenerative braking](https://en.wikipedia.org/wiki/Regenerative_braking).
+
 #### Electric traction
 
 Three levels of research make every solar locomotive you own quicker, including trains already on the
@@ -203,15 +223,7 @@ move. The battery stays the same size, but a quicker train takes less from it fo
 
 ![Three research cards. Electric traction 1: 1.25× acceleration and 272 km/h, for 200 red, green and blue science packs. Electric traction 2: 1.5× and 285 km/h, for 300 with purple. Electric traction 3: 2× and 298 km/h, for 500 with yellow.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/technology-electric-traction.png)
 
-| Electric traction | None | Level 1 | Level 2 | Level 3 |
-|---|---|---|---|---|
-| Acceleration | 1× | 1.25× | 1.5× | **2×** |
-| Top speed | 259 km/h | 272 km/h | 285 km/h | **298 km/h** |
-| 960-tile trip with three wagons | 32 s | 27 s | 24 s | **21 s** |
-| Battery used on that trip | 10.1 MJ | 7.9 MJ | 6.5 MJ | **4.8 MJ** |
-| Science packs | N/A | 200 red, green, blue | 300, plus purple | 500, plus yellow |
-
-A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 on nuclear fuel.
+At level 3 it beats a locomotive on coal, but not one on rocket fuel. See [every level compared](https://github.com/filipemeneses/factorio-solarpunk#electric-traction-levels).
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-charging-post.png) Charging post
 
@@ -229,12 +241,17 @@ elevated rails.
 
 **Unlock** · Solar locomotive
 
+**In real life** · [Battery trains](https://en.wikipedia.org/wiki/Battery_electric_multiple_unit) that [charge at passenger stops](https://www.hitachienergy.com/us/en/products-and-solutions/substations/railway-traction-power-supply/charging-infrastructure-for-battery-powered-trains).
+
 ## Production
 
 Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
 Both smelt by daylight with no fuel and no smoke. Smelting pauses after dark and resumes when
 sunlight returns. With Space Age you can build them on every planet, but not on space platforms,
 since they need air.
+
+**Inspired by** · Jelle Seegers' [Solar Metal Smelter](https://www.thisiscolossal.com/2022/11/jelle-seegers-solar-metal-smelter/), which melts metal under a giant lens, and Markus Kayser's
+[Solar Sinter](https://www.dezeen.com/2011/06/28/the-solar-sinter-by-markus-kayser/), which turns desert sand into glass.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-solar-kiln.png) Solar kiln
 
@@ -276,10 +293,7 @@ twice as fast as the solar kiln and takes two modules.
 
 **Unlock** · Solar energy
 
-On Aquilo the kiln and the furnace freeze unless heated, like vanilla's electric furnace, and snow and
-icicles cover them until heat reaches them: the kiln needs 50 kW of heat, the furnace 100 kW.
-
-![Unheated on Aquilo, in game: vanilla's electric furnace, then the solar kiln and the solar furnace, frozen, their lenses glazed with ice](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnaces-aquilo.png)
+On Aquilo the kiln and the furnace [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
 ## Visuals
 
@@ -314,6 +328,8 @@ All five tiers absorb as much pollution as vanilla Nauvis grass (`grass-1`).
 
 **Unlock** · Available from the start
 
+**In real life** · [Ecological succession](https://en.wikipedia.org/wiki/Ecological_succession): plant communities follow one another on the same ground.
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-fertilizer.png) Fertilizer
 
 Throw a bag at a garden and one 16×16 plot gets 10 minutes of growth in 3 to 4 minutes. It's a by-product
@@ -326,6 +342,8 @@ of the biogas digester.
 - **It waits for clean air.** If pollution arrives before the bag is used up, the rest stays in the soil.
 
 **Unlock** · Biogas
+
+**In real life** · [Digestate](https://en.wikipedia.org/wiki/Digestate), what is left in a digester, is used as fertilizer.
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-gravel-path.png) Gravel path
 
@@ -426,6 +444,8 @@ water for an assembling machine 2 to make concrete.
 
 **Unlock** · Automation 2. In Space Age, the collector works on Nauvis and Gleba.
 
+**In real life** · [Rainwater harvesting](https://en.wikipedia.org/wiki/Rainwater_harvesting).
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-restoration-port.png) Restoration port
 
 Turn the desert back into grassland. Give the port water and power, and its drones fly out over the
@@ -452,6 +472,9 @@ sand, water it and plant it. Sand turns to soil, and soil to grass with a few tr
 
 **Unlock** · Land restoration, after Robotics. In Space Age, the port works on Nauvis.
 
+**Inspired by** · [Drones that replant forests](https://www.engadget.com/dendra-systems-seedspitting-drones-rebuild-forests-from-the-air-170048595.html), and desert restoration that starts from
+[small islands of plants](https://www.extension.arizona.edu/sites/default/files/2024-08/az1934-2021%2520.pdf) that spread outward.
+
 #### Dead trees
 
 When no bare ground is left, the drones turn to dead trees, up to five on each flight: the dry trunks of
@@ -460,15 +483,7 @@ its forest alive, and a living tree absorbs ten times the pollution of a dead on
 
 ![A restoration port in a dead forest. Its drones fly out and the grey, bare trees give way to green ones until the whole forest is alive.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/restoration-port-trees.gif)
 
-| Per dead tree | Without Space Age | With Space Age |
-|---|---|---|
-| Starts | With the port | Once Tree seeding is researched |
-| Costs | Only water | Water and **1 tree seed** |
-| You get | A grown tree in its place | A seedling, grown in 10 minutes, and the old tree's **wood** in the port |
-
-Inserters bring the seeds and take the wood. Two wood make a seed, so the port can feed itself. If it
-runs out of seeds or fills up with wood, it leaves the dead trees standing, goes on with bare ground and
-shows an alert. A port that never had a seed raises no alert. Trees marked for removal are left alone.
+With Space Age each tree costs a seed and leaves its wood in the port. See [how replanting works](https://github.com/filipemeneses/factorio-solarpunk#replanting-dead-trees).
 
 #### Option: let the desert come back
 
@@ -476,14 +491,7 @@ Restored land stays green for good by default. If you want a world that pushes b
 land needs its port** in Settings → Mod settings → Map. The desert then slowly returns to land no
 restoration port stands over.
 
-| With the option on | What happens |
-|---|---|
-| A port stands over the land | It stays green, even if the port has no power or water |
-| First hour after the last port is gone | Nothing changes |
-| After that | Desert creeps in from the outside, grass to soil to sand: about 10 hours for a full area |
-| You put a port back | The desert stops, and the port's drones replant what was lost |
-
-Trees, floors and gardens stay. So does land restored before version 0.0.17.
+It takes about 10 hours, and a new port stops it. See [what happens when](https://github.com/filipemeneses/factorio-solarpunk#when-the-desert-comes-back).
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-seed-bomb.png) Seed bomb
 
@@ -502,6 +510,8 @@ With Space Age enabled, the bomb plants seedlings on suitable soil. They take 10
 | Unlock | From the start | Tree seeding |
 | Recipe (2 s) | 2 wood + 5 garden grass | 5 tree seeds + 5 garden grass |
 
+**In real life** · [Seed balls](https://en.wikipedia.org/wiki/Seed_ball), seeds rolled in clay and thrown where plants should grow.
+
 ## Coming next
 
 What comes next, and the reasons behind it, is in
@@ -510,6 +520,57 @@ What comes next, and the reasons behind it, is in
 *The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
+
+## More detail
+
+The mod page shows everything above the line and allows 35,000 characters, so the fine print is here.
+
+### Electric traction levels
+
+| Electric traction | None | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|---|
+| Acceleration | 1× | 1.25× | 1.5× | **2×** |
+| Top speed | 259 km/h | 272 km/h | 285 km/h | **298 km/h** |
+| 960-tile trip with three wagons | 32 s | 27 s | 24 s | **21 s** |
+| Battery used on that trip | 10.1 MJ | 7.9 MJ | 6.5 MJ | **4.8 MJ** |
+| Science packs | N/A | 200 red, green, blue | 300, plus purple | 500, plus yellow |
+
+A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 on nuclear fuel.
+
+### Buildings on Aquilo
+
+With Space Age you can build the digester and the generator on every planet, but not on space
+platforms, since the gas needs air to burn. On Aquilo they freeze unless heated: the digester needs 100 kW of heat, the generator 50 kW.
+
+![Unheated on Aquilo, in game: vanilla's steam engine, then two biogas digesters and a biogas generator, frozen](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-aquilo.png)
+
+On Aquilo the kiln and the furnace freeze unless heated, like vanilla's electric furnace, and snow and
+icicles cover them until heat reaches them: the kiln needs 50 kW of heat, the furnace 100 kW.
+
+![Unheated on Aquilo, in game: vanilla's electric furnace, then the solar kiln and the solar furnace, frozen, their lenses glazed with ice](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnaces-aquilo.png)
+
+### Replanting dead trees
+
+| Per dead tree | Without Space Age | With Space Age |
+|---|---|---|
+| Starts | With the port | Once Tree seeding is researched |
+| Costs | Only water | Water and **1 tree seed** |
+| You get | A grown tree in its place | A seedling, grown in 10 minutes, and the old tree's **wood** in the port |
+
+Inserters bring the seeds and take the wood. Two wood make a seed, so the port can feed itself. If it
+runs out of seeds or fills up with wood, it leaves the dead trees standing, goes on with bare ground and
+shows an alert. A port that never had a seed raises no alert. Trees marked for removal are left alone.
+
+### When the desert comes back
+
+| With the option on | What happens |
+|---|---|
+| A port stands over the land | It stays green, even if the port has no power or water |
+| First hour after the last port is gone | Nothing changes |
+| After that | Desert creeps in from the outside, grass to soil to sand: about 10 hours for a full area |
+| You put a port back | The desert stops, and the port's drones replant what was lost |
+
+Trees, floors and gardens stay. So does land restored before version 0.0.17.
 
 ## Developing
 
@@ -537,7 +598,12 @@ Explain what the player can do with it and when it works.
 ![2 ingredient A + 1 ingredient B → 1 item name (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-item-name.png)
 
 **Unlock** · Technology name or available from the start
+
+**Inspired by** · [Real machine or idea](https://example.com) and what the item takes from it
 ```
+
+Link the sources a design really came from under **Inspired by**. If the link is only a real counterpart,
+write **In real life** instead. Leave the line out if there is neither.
 
 Give generation and motor rating their own rows where relevant. For items without
 a vanilla counterpart, drop the last column and keep the item's stats.
