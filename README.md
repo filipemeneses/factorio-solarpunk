@@ -76,7 +76,7 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ![Beeswax lantern. A candle that lights itself at dusk and never burns out. Power draw: none; light: warm, dimmer than a lamp; footprint: 1×1; in Space Age: any planet, no platforms; unlock: from the start. Recipe: 1 beeswax + 8 wood + 4 iron plate → 8 beeswax lantern (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beeswax-lantern.gif)
 
-![Ambient life. Visitors to your gardens and poles on Nauvis. Only there to look at. By day: butterflies and bees; by night: fireflies; on wind poles: songbirds; switch it off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ambient-life.gif)
+![Ambient life. Visitors to your gardens on Nauvis. Only there to look at. By day: butterflies and bees; by night: fireflies; songbirds: on poles and timber furniture; switch it off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ambient-life.gif)
 
 ## Terraform
 
@@ -341,6 +341,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
+| `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
 | `batches` | Scripts that work in batches | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants | |
