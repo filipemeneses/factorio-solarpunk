@@ -18,7 +18,7 @@ data.raw["simple-entity-with-owner"]["solarpunk-sunflower-tracker"].surface_cond
 
 -- The wind turbines need air too, and more of it: 400 hPa keeps them out of space and off Aquilo
 -- (300 hPa), so they need no frozen art. Nauvis has 1000, Fulgora 800, Gleba 2000, Vulcanus 4000.
-for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-wind-turbine-2"}) do
+for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2"}) do
   data.raw["electric-energy-interface"][name].surface_conditions =
   {
     {property = "pressure", min = 400},
@@ -32,6 +32,19 @@ end
 
 -- The open beds need an atmosphere and cannot survive Aquilo's cold.
 data.raw["simple-entity-with-owner"]["solarpunk-planter-box"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
+-- The timber canopy's climbing plants follow the same rule. So it needs no frozen art, which the game
+-- could not show on its entity type anyway.
+data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
+-- And so do the moss and grass at the timber bench's feet.
+data.raw["simple-entity-with-owner"]["solarpunk-timber-bench"].surface_conditions =
 {
   {property = "pressure", min = 400},
 }

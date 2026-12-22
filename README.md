@@ -24,23 +24,23 @@ Gives full power from first light to last. Leave 3 free tiles to its east and we
 
 **Inspired by** · [SmartFlower](https://smartflower.com/)
 
-### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine-2.png) Wind turbines
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-wind-turbine.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-turbine-2.png) Wind turbines
 
-Power day and night, rising and falling with the wind.
+Power day and night, rising and falling with the wind. The timber one is as strong as the steel one, but built mostly of wood.
 
-![Wind turbine: three stayed blades turning on a riveted steel tower over a 3×3 pad overgrown with grass](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine.gif) ![Wind turbine 2: broad whale-fin blades turning on a tall cast concrete tower over a 4×4 pad with a transformer and kiosk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine-2.gif)
+![Wind turbine: three stayed blades turning on a riveted steel tower over a 3×3 pad overgrown with grass](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine.gif) ![Timber wind turbine: weathered wooden blades and a boarded tail fin on a silver-grey tower of curved timber panels, mended with a few honey-coloured boards](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-wind-turbine.gif) ![Wind turbine 2: broad whale-fin blades turning on a tall cast concrete tower over a 4×4 pad with a transformer and kiosk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/wind-turbine-2.gif)
 
-| | Wind turbine | Wind turbine 2 | Solar panel |
+| | Wind turbine, steel or timber | Wind turbine 2 | Solar panel |
 |---|---|---|---|
 | Average power | **165 kW** | **550 kW** | 42 kW |
 | Range | 30–300 kW | 100 kW–1 MW | 0–60 kW |
 | Footprint | 3×3 | 4×4 | 3×3 |
 
-![Each recipe takes 10 s. 20 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 concrete → 1 wind turbine. 30 steel plates + 20 iron gear wheels + 4 electric engine units + 5 advanced circuits + 40 concrete → 1 wind turbine 2](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-turbines.png)
+![Each recipe takes 10 s. 20 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 concrete → 1 wind turbine. 60 wood + 5 steel plates + 15 iron gear wheels + 20 copper cables + 5 electronic circuits + 10 stone bricks → 1 timber wind turbine. 30 steel plates + 20 iron gear wheels + 4 electric engine units + 5 advanced circuits + 40 concrete → 1 wind turbine 2](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-wind-turbines.png)
 
-**Unlock** · Wind turbine, then Wind turbine 2
+**Unlock** · Wind turbine for the first two, then Wind turbine 2
 
-**Inspired by** · Denmark's [Gedser](https://en.wikipedia.org/wiki/Gedser_wind_turbine), [Nibe](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind) turbines, and [whale-fin blades](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/)
+**Inspired by** · Denmark's [Gedser](https://en.wikipedia.org/wiki/Gedser_wind_turbine), [Nibe](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind) turbines, the [wooden tower at Skara](https://www.dezeen.com/2024/01/29/first-full-height-timber-wind-turbine-opens-sweden-design-news/), and [whale-fin blades](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/)
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-wind-pole.png) Wind pole
 
@@ -300,6 +300,17 @@ A cheap path for walking, cycling and driving.
 
 **Unlock** · From the start
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-boardwalk.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-pier.png) Timber boardwalk and pier
+
+![Someone strolls along a timber boardwalk, out onto a pier over the lake and back](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-boardwalk.gif)
+
+Weathered planks for land, and a pier to carry them over water. Both are as fast as stone path. Nothing can be built on
+the pier, but people and vehicles can cross it. Mine it and the water comes back.
+
+![Timber boardwalk: 1 wood yields 2 in 0.5 s. Timber pier: 2 wood yields 1 in 0.5 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-boardwalk.png)
+
+**Unlock** · From the start
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-concrete.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-refined-concrete.png) Overgrown concrete
 
 ![Concrete and refined concrete, each going over to mould, moss and grass on its right two thirds while the left stays plain](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/overgrown-concrete.png)
@@ -323,6 +334,29 @@ A flower bed that cleans a little air. It wilts above 60 pollution and recovers 
 ![8 wood + 4 stone bricks → 1 planter box (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-planter-box.png)
 
 **Unlock** · Automation 2
+
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-canopy.png) Timber canopy
+
+A see-through roof on one post, for train stops and paths. Trains, players and buildings fit under it, and its lamps
+glow at night without power. Set posts 6 tiles apart and the roofs meet.
+
+![A day passes over a timber canopy at a train stop: a solar locomotive pulls a wagon through under the roof, and its lamps light the ground at night](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-canopy.gif)
+
+![12 wood + 4 steel plates + 2 stone bricks + 2 lamps → 1 timber canopy (2 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-canopy.png)
+
+**Unlock** · Railway
+
+**Inspired by** · Melbourne's [Anzac Station](https://www.woodsolutions.com.au/case-studies/anzac-station)
+
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-bench.png) Timber bench
+
+Only there to look at. It turns to face four ways.
+
+![Timber benches under a timber canopy, between planter boxes and on a boardwalk](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-bench.png)
+
+![4 wood + 2 iron sticks → 1 timber bench (1 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-bench.png)
+
+**Unlock** · From the start
 
 ### Ambient life
 
@@ -403,7 +437,7 @@ Throw it on Nauvis to bring dead trees back to life, or to plant new ones.
 ## With Space Age
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
-- Wind turbines and planter boxes don't work on Aquilo or space platforms. Wind poles don't work on space platforms.
+- Wind turbines, planter boxes, timber canopies and timber benches don't work on Aquilo or space platforms. Wind poles don't work on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
 **License** · Code: GPLv3. Art and sounds: [CC BY-NC 4.0](https://github.com/filipemeneses/factorio-solarpunk#license).
@@ -567,6 +601,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `batches` | Scripts that work in batches | |
+| `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants | |
 
 Some modes run their own long scenarios: `-Mode planter`, `-Mode gardens`, `-Mode restoration` and
 `-Mode restoration-fade`. `-ProfileSuffix <word>` gives a run its own profile folder, so several can go side by side.
@@ -584,7 +619,7 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 
 | Command | Makes |
 |---|---|
-| `python art\preview\capture.py [name.gif ...]` | GIFs filmed in the game: factory, bicycle, lamp-post, collector, tracker, port, locomotive |
+| `python art\preview\capture.py [name.gif ...]` | Previews filmed in the game: factory, bicycle, lamp-post, collector, tracker, port, locomotive, timber canopy, boardwalk and bench |
 | `python art\preview\capture_biogas.py` | Biogas and fertilizer GIFs, and the frozen buildings |
 | `python art\preview\make_previews.py` | The other item previews and `thumbnail.png`, from the sprites |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |

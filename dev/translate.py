@@ -60,6 +60,9 @@ Rules:
   A "biogas digester" is the tank of a biogas plant where wood and fish ferment. Its "drum" is the steel
   gas holder that floats and rises as gas collects. "Bag" is one item of fertilizer, thrown by hand.
   "Electric traction" is the railway term for driving a train by electric motors.
+  The "timber boardwalk" is a wooden plank floor laid on land, the "timber pier" the same planks over
+  water. Both are placed tile by tile. "Trim" is the dark beam along the edge.
+  The "timber bench" is a garden bench to sit on, not a workbench.
 - "Solarpunk" and "Vanilla+" stay as they are. "Space Age" is the expansion, by its official name.
 
 Official terms in the game (English = {language}):

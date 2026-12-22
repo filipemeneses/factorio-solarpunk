@@ -19,8 +19,9 @@ Releases up to 0.0.22 were published whole under the GPL, and those copies keep 
 
 - **The bicycle's rider** is made from "Factorio Player Character" by Wube Software, under CC BY-NC 4.0. See
   `graphics/entity/solarpunk-bicycle/CREDITS.txt`.
-- **The sounds of the solar rover, solar locomotive, charging post and bicycle** (`sound/solar-*.ogg`,
-  `sound/charging-post-*.ogg`, `sound/bicycle-*.ogg` but for the bell in `bicycle-getting-on.ogg`) were generated with ElevenLabs (https://elevenlabs.io), then edited. ElevenLabs'
+- **The sounds of the solar rover, solar locomotive, charging post and bicycle, and the footsteps on timber**
+  (`sound/solar-*.ogg`, `sound/charging-post-*.ogg`, `sound/walk-timber-*.ogg`, and `sound/bicycle-*.ogg` but for the
+  bell in `bicycle-getting-on.ogg`) were generated with ElevenLabs (https://elevenlabs.io), then edited. ElevenLabs'
   terms apply to them too.
 - **Factorio's own graphics and sounds**, which the mod shows and plays from the game, belong to Wube Software
   and are not covered by these licences. The same goes for game graphics in screenshots, previews and recipe panels.
