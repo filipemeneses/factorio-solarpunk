@@ -64,7 +64,7 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ![Planter box. Give it water and a garden grows around it. Dry or in dirty air, it waits. Garden: within 6 tiles, in 10 min; water: 1/s; beside a collector: needs no pipe; click it: to choose from 6 plantings; absorbs: 0.5 pollution/min; footprint: 2×2; unlock: from the start. Recipe: 8 wood + 4 stone brick → 1 planter box (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-planter-box.gif)
 
-![Sprinkler. Rains over the planter boxes around it, so they need no pipes. Reach: 6.5 tiles; water: 5/s, however many boxes; power draw: none; footprint: 1×1; unlock: Gardening. Recipe: 4 wood + 4 pipe + 4 copper plate + 2 iron gear wheel → 1 sprinkler (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sprinkler.gif)
+![Sprinkler. Rains over the planter boxes around it, so they need no pipes. Reach: 6.5 tiles; water: 5/s, however many boxes; power draw: none; footprint: 1×1; unlock: Gardening. Recipe: 4 wood + 4 pipe + 4 copper plate + 4 stone brick → 1 sprinkler (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sprinkler.gif)
 
 ![Timber canopy. A see-through roof on one post, for train stops and paths. Roof: 6×6 tiles; fits under it: trains, players, buildings; lamps: glow without power; unlock: Railway. Recipe: 12 wood + 4 steel plate + 2 stone brick + 2 small lamp → 1 timber canopy (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-canopy.gif)
 

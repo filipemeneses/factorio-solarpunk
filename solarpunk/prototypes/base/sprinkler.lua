@@ -1,7 +1,7 @@
--- Sprinkler: a tall copper standpipe that rains over the planter boxes round it, so they need no pipes.
+-- Sprinkler: a woven bamboo tower with a turning copper ring that rains over the planter boxes round it, so they need no pipes.
 --
 -- It is a crafting machine without power, whose one recipe turns water into nothing. So the engine does
--- the running: the water, the turning head, the rain and its sound, all of which stop when it runs dry
+-- the running: the water, the turning ring, the rain and its sound, all of which stop when it runs dry
 -- and cost no script. A box in the rain only asks whether the machine is working (scripts/planter-box.lua).
 -- Art and sound come from factorio-art, examples/sprinkler.
 local garden = require("prototypes.base.planter-garden")
@@ -13,7 +13,7 @@ local path = "__solarpunk__/graphics/entity/" .. name .. "/"
 local sheets = require(path .. "sheets")
 
 local SECONDS = 2 -- of rain in a craft
-local TURN = 64   -- ticks in a quarter turn of the head, which is one loop of its sheet and of the rain's
+local TURN = 64   -- ticks in a quarter turn of the ring, which is one loop of its sheet and of the rain's
 
 local function layer(sheet, more)
   local made = table.deepcopy(sheets[sheet])
@@ -58,7 +58,7 @@ data:extend({
     dying_explosion = "pipe-explosion",
     collision_box = {{-0.29, -0.29}, {0.29, 0.29}},
     selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
-    drawing_box_vertical_extension = 1.5,
+    drawing_box_vertical_extension = 1.8,
     crafting_categories = {raining},
     crafting_speed = 1,
     fixed_recipe = raining,
@@ -129,7 +129,7 @@ data:extend({
       {type = "item", name = "wood", amount = 4},
       {type = "item", name = "pipe", amount = 4},
       {type = "item", name = "copper-plate", amount = 4},
-      {type = "item", name = "iron-gear-wheel", amount = 2},
+      {type = "item", name = "stone-brick", amount = 4},
     },
     results = {{type = "item", name = name, amount = 1}},
   },
