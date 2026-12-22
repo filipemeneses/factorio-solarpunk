@@ -58,6 +58,8 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Grass pavers. Concrete blocks with the lawn growing through, for roads and parking. Walking speed: +40%; pollution: absorbs half as much as grass; unlock: Concrete. Recipe: 10 concrete + 10 garden grass → 10 grass pavers (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-grass-pavers.gif)
 
+![Hexagon pavers. Concrete slabs with short grass in the joints. Six sides, so no long weak joints. Walking speed: +40%; unlock: Concrete. Recipe: 10 concrete + 1 garden grass → 10 hexagon pavers (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-hexagon-pavers.gif)
+
 ![Timber boardwalk and pier. Planks for land, and a pier over water for people and vehicles. Walking speed: +30%; on the pier: nothing can be built; when mined: the water comes back; unlock: from the start. Recipe: 1 wood → 2 boardwalk (0.5 s); 2 wood → 1 pier (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-boardwalk.gif)
 
 ![Timber fence and gate. A low fence for gardens and paths. It won't hold back an attack. Gate: swings open for people and vehicles; unlock: from the start. Recipe: 1 wood → 2 timber fence (0.5 s); 2 wood + 1 iron plate → 1 timber fence gate (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-fence.gif)
@@ -360,7 +362,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
 | `batches` | Scripts that work in batches | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants | |
-| `garden-floors` | Flagstone lawn, stone brick path and grass pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
+| `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `timber-fence` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 
 Some modes run their own long scenarios: `-Mode planter`, `-Mode gardens`, `-Mode restoration` and
