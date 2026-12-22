@@ -8,3 +8,8 @@ if steam and engine then
     performance.effectivity = performance.effectivity * scale
   end
 end
+
+-- A better sprinkler is sturdier. It must not drink faster, as better crafting machines work faster.
+local speeds = {}
+for quality in pairs(data.raw["quality"]) do speeds[quality] = 1 end
+data.raw["assembling-machine"]["solarpunk-sprinkler"].crafting_speed_quality_multiplier = speeds

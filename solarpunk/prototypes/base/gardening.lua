@@ -1,5 +1,5 @@
 -- Gardening: earned with a planter box's own garden instead of science packs (scripts/gardening.lua).
--- It unlocks garden grass and what is made of it by hand.
+-- It unlocks garden grass, what is made of it by hand, and the sprinkler.
 local garden = require("prototypes.base.planter-garden")
 
 data:extend({
@@ -12,6 +12,7 @@ data:extend({
     {
       {type = "unlock-recipe", recipe = "solarpunk-garden-grass"},
       {type = "unlock-recipe", recipe = "solarpunk-seed-bomb"},
+      {type = "unlock-recipe", recipe = "solarpunk-sprinkler"},
     },
     research_trigger =
     {

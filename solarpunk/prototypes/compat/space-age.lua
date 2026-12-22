@@ -36,6 +36,12 @@ data.raw["simple-entity-with-owner"]["solarpunk-planter-box"].surface_conditions
   {property = "pressure", min = 400},
 }
 
+-- The sprinkler has only those beds to water.
+data.raw["assembling-machine"]["solarpunk-sprinkler"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
 -- The timber canopy's climbing plants follow the same rule. So it needs no frozen art, which the game
 -- could not show on its entity type anyway.
 data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"].surface_conditions =

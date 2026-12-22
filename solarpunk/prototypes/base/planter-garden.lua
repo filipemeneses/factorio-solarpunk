@@ -1,7 +1,9 @@
--- What a planter box needs and grows. Used by the prototypes and by the scripts.
+-- What a planter box needs and grows, and what a sprinkler gives. Used by the prototypes and by the scripts.
 return
 {
   drinks = 1,       -- water a second
   reach = 6,        -- tiles from the box's middle that its garden fills
   unlock_tiles = 50, -- of garden grown round planter boxes earn the Gardening technology
+  sprinkles = 5,    -- water a second that a sprinkler rains, however many boxes stand in it
+  rain = 6.5,       -- tiles from a sprinkler to the middle of the boxes it reaches
 }
