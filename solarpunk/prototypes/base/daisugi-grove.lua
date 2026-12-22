@@ -1,5 +1,5 @@
--- Daisugi grove: old cedars whose straight poles are cut in turn, while the trees live on. A first version in grey
--- shapes, to try the growth and the harvester arm (see DESIGN.md). Its numbers and recipe are proposals.
+-- Daisugi grove: old cedars whose straight poles are cut in turn, while the trees live on (see DESIGN.md). Its numbers
+-- and recipe are proposals.
 --
 -- It is a crafting machine with one fixed recipe, a cut, so the engine does the water, the power, the wood and the
 -- waiting. scripts/daisugi-grove.lua only draws the trees and the arm.
@@ -15,25 +15,38 @@ local SECONDS, WATER, WOOD = 60, 5, 1 -- of one cut, a second, a cut
 
 local function sheet(key, more)
   local made = table.deepcopy(sheets[key])
-  made.filename, made.scale = path .. key .. ".png", 0.5
+  made.filename = path .. key .. ".png"
   for k, v in pairs(more or {}) do made[k] = v end
   return made
 end
 
-local tree = {type = "animation", name = name .. "-tree", layers = {sheet("tree-shadow", {draw_as_shadow = true}), sheet("tree")}}
-data:extend({tree})
+-- A picture with its shadow.
+local function both(key, more)
+  local shadow = sheet(key .. "-shadow", more)
+  shadow.draw_as_shadow = true
+  return shadow, sheet(key, more)
+end
+
+for i = 1, #layout.trees do
+  data:extend({{type = "animation", name = name .. "-tree-" .. i, layers = {both("tree-" .. i)}}})
+end
 
 -- The arm's clips. It carries a pole back the way it came, so that turn plays backward.
 local function clip(key, more)
-  local made = sheet(key, more)
-  made.type, made.name = "animation", name .. "-" .. key
-  made.shift[2] = made.shift[2] - layout.front
-  data:extend({made})
+  local layers = {both(key, more)}
+  for _, layer in pairs(layers) do layer.shift[2] = layer.shift[2] - layout.front end
+  data:extend({{type = "animation", name = name .. "-" .. key, layers = layers}})
 end
 clip("turn")
 clip("turn-loaded", {run_mode = "backward"})
 clip("strip")
-for i = 1, #layout.turns do clip("reach-" .. i) end
+for i = 1, #layout.trees do
+  clip("unfold-" .. i)
+  clip("reach-" .. i)
+end
+
+local grounds = {both("mast")}
+for _, layer in pairs({both("shed")}) do grounds[#grounds + 1] = layer end
 
 data:extend({
   {type = "recipe-category", name = cutting},
@@ -82,7 +95,7 @@ data:extend({
     },
     integration_patch = sheet("yard"),
     integration_patch_render_layer = "ground-patch",
-    graphics_set = {animation = {layers = {sheet("shed-shadow", {draw_as_shadow = true}), sheet("shed")}}},
+    graphics_set = {animation = {layers = grounds}},
     impact_category = "wood",
   },
   {

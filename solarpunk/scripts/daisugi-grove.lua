@@ -1,10 +1,10 @@
 -- Draws the daisugi grove's six trees and its harvester arm. The machine itself is the engine's: it drinks, waits and
 -- gives wood.
 --
--- One craft is one pole, and the poles are cut in turn, tree after tree. So the count of finished cuts and the progress
--- of the next one tell how tall every pole is, and nothing about the trees is saved: a grove that waits for water, power
+-- One craft is one pole, and the poles are cut in turn, tree after tree. So the count of finished cuts tells how tall
+-- every pole is, and nothing about the trees is saved: a grove that waits for water, power
 -- or room for its wood simply stops growing. After a cut the arm turns to that pole, fetches it, turns back and strips
--- it into the shed. The engine plays each of these four clips: the script only starts them, one after another.
+-- it into the shed. The engine plays each of these clips: the script only starts them, one after another.
 
 local built = require("scripts.built")
 local queue = require("scripts.queue")
@@ -14,34 +14,30 @@ local NAME = "solarpunk-daisugi-grove"
 local UPDATE_TICKS = 10
 local ROUND = 6                       -- updates to look at every grove once, so once a second
 local TURN_SPEED, SPEED = 0.6, 0.2    -- pictures a tick, of the turns and of the work
-local HEADINGS, POLES = layout.headings, #layout.turns
-local PICTURES = layout.pictures
-local STEP = PICTURES / POLES         -- pictures of a tree for each cut
-local LATER = layout.poles * STEP     -- pictures that each tree is behind the one before it
+local POLES = #layout.trees * layout.poles -- in the grove, and so the pictures of each tree: one for each cut of a round
 
 -- What the arm does for each pole: clips of {animation, first picture, speed, ticks}. Every clip ends on an update.
 local work = {}
-for i, heading in pairs(layout.turns) do
+for i = 1, POLES do
+  local tree = math.ceil(i / layout.poles)
+  local heading, first = layout.turns[tree], (i - 1) % layout.poles * layout.reach
+  local unfold, reach = NAME .. "-unfold-" .. tree, NAME .. "-reach-" .. tree
   local ticks = math.ceil(heading / TURN_SPEED / UPDATE_TICKS) * UPDATE_TICKS
   work[i] =
   {
     {NAME .. "-turn", 0, heading / ticks, ticks},
-    {NAME .. "-reach-" .. i, 0, SPEED, layout.sawn / SPEED},
-    {NAME .. "-reach-" .. i, layout.sawn, SPEED, (layout.reach - layout.sawn) / SPEED, sawn = true},
-    {NAME .. "-turn-loaded", HEADINGS - 1 - heading, heading / ticks, ticks},
+    {unfold, 0, SPEED, layout.unfold / SPEED},
+    {reach, first, SPEED, layout.sawn / SPEED},
+    {reach, first + layout.sawn, SPEED, (layout.reach - layout.sawn) / SPEED, sawn = true},
+    {unfold, layout.unfold, SPEED, layout.unfold / SPEED},
+    {NAME .. "-turn-loaded", layout.turn - 1 - heading, heading / ticks, ticks},
     {NAME .. "-strip", 0, SPEED, layout.strip / SPEED},
   }
 end
 
--- How far the whole grove has grown, in pictures. All its trees follow from this one number.
-local function growth(cuts, progress)
-  return math.floor((cuts + math.min(progress, 0.999)) * STEP) % PICTURES
-end
-
-local function show_trees(grove, now)
-  if now == grove.growth then return end
-  grove.growth = now
-  for i, tree in pairs(grove.trees) do tree.animation_offset = (now - (i - 1) * LATER) % PICTURES end
+-- All the trees follow from the number of cuts. Each is one tree's poles behind the tree before it.
+local function show_trees(grove)
+  for i, tree in pairs(grove.trees) do tree.animation_offset = (grove.cuts - (i - 1) * layout.poles) % POLES end
 end
 
 local function erase(grove)
@@ -61,11 +57,11 @@ end
 local function draw(grove)
   local machine = grove.machine
   erase(grove)
-  grove.trees, grove.growth = {}, nil
+  grove.trees = {}
   for i, at in pairs(layout.trees) do
     grove.trees[i] = rendering.draw_animation
     {
-      animation = NAME .. "-tree", animation_speed = 0, animation_offset = 0, render_layer = "object",
+      animation = NAME .. "-tree-" .. i, animation_speed = 0, animation_offset = 0, render_layer = "object",
       surface = machine.surface, target = {entity = machine, offset = at},
     }
   end
@@ -76,7 +72,7 @@ local function draw(grove)
   }
   rest(grove)
   grove.cuts = machine.products_finished
-  show_trees(grove, growth(grove.cuts, machine.crafting_progress))
+  show_trees(grove)
 end
 
 local function play(grove, n, tick)
@@ -87,7 +83,7 @@ local function play(grove, n, tick)
   arm.animation_offset = clip[2] - tick * clip[3]
   if clip.sawn then -- until then the pole still stands
     grove.cuts = grove.machine.products_finished
-    show_trees(grove, growth(grove.cuts, grove.machine.crafting_progress))
+    show_trees(grove)
   end
 end
 
@@ -104,9 +100,8 @@ local function visit(grove)
   if cuts ~= grove.cuts then
     grove.pole = (cuts - 1) % POLES + 1
     storage.daisugi.working[machine.unit_number] = grove
-    return play(grove, 1, game.tick)
+    play(grove, 1, game.tick)
   end
-  show_trees(grove, growth(cuts, machine.crafting_progress))
 end
 
 local function add(machine)
