@@ -13,6 +13,9 @@ Version: 0.0.25
     - With Space Age, steam has a fuel value of 10 kJ, which the steam thruster needs. Steam engines and turbines work as before.
   Bugfixes:
     - The solar rover charges as a solar panel does at dusk and dawn. It used to get too little.
+  Graphics:
+    - The solar locomotive's headlights light up its nose at night, as the locomotive's do.
+    - The solar locomotive's shadow is as short as the locomotive's.
   Optimizations:
     - Solar locomotives and charging posts take turns, a tenth of them each tick, and each costs less script time. Big railways no longer stutter.
     - The solar locomotive's shadows take a third of the texture space.
