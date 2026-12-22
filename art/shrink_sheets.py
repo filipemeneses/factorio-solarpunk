@@ -3,6 +3,9 @@
 - Turning rotors are drawn at scale 0.6 instead of 0.5, as vanilla's biters and worms are.
 - Moving shadows are stored at half size (scale 1). They are soft, and the game keeps only their
   darkness, in a coarse format (BC4, Friday Facts 281).
+- The solar locomotive's shadows lose their haze: an opacity of 1 or 2 in 255, all over the frame. Nobody sees
+  it, but the game crops a sprite to its first pixel that isn't fully clear, so it kept 3 times the area needed.
+  (Empty borders cost nothing: a big frame around a small glow, like the train's headlamps, is fine as it is.)
 
 Each frame is shrunk by itself, so frames never bleed into each other, and padded evenly, so its shift
 stays. The new size and scale go in the sheet's sidecar (<sheet>.lua), which its -graphics.lua and
@@ -24,6 +27,9 @@ SHEETS = {
     "wind-turbine/anim-shadow": SHADOW, "wind-turbine-2/anim-shadow": SHADOW, "timber-wind-turbine/anim-shadow": SHADOW,
     "wind-pole/anim-shadow": SHADOW, "sunflower-tracker/anim-shadow": SHADOW, "solar-rover/shadow": SHADOW,
 }
+
+TRAIN = ENTITY / "solarpunk-solar-locomotive"
+HAZE = 2  # the most opacity, of 255, that counts as none
 
 
 def padded(size, ratio):
@@ -74,6 +80,21 @@ def shrink_sheet(name, ratio):
           f"{rows * columns * nw * nh * 4 / 1e6:.1f} MB")
 
 
+def clear_haze(png):
+    """Makes the palette's nearly clear colours fully clear. No other pixel changes."""
+    image = Image.open(png)
+    assert image.mode == "P", f"{png.name} has no palette"
+    alpha = image.info.get("transparency", b"")
+    clean = bytes(0 if a <= HAZE else a for a in alpha)
+    if clean == alpha:
+        print(f"{png.stem}: done already")
+        return
+    image.save(png, transparency=clean, optimize=True)
+    print(f"{png.stem}: haze cleared")
+
+
 if __name__ == "__main__":
     for sheet_name, sheet_ratio in SHEETS.items():
         shrink_sheet(sheet_name, sheet_ratio)
+    for shadow in sorted(TRAIN.glob("*-shadow-*.png")):
+        clear_haze(shadow)

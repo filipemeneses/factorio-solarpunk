@@ -1,4 +1,4 @@
-![Solarpunk in reclaimed steel with solar panels, ferns and a spinning fan](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk.gif)
+![SOLARPUNK in reclaimed steel, standing in a garden among solar kilns, sunflower trackers, wind turbines and planter boxes](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk-garden.gif)
 
 A hopeful, green layer for Nauvis: gardens, clean power and quiet vehicles. Works with or without Space Age.
 
@@ -92,9 +92,9 @@ See how each one [compares with Factorio's own items](https://github.com/filipem
 
 ## Posters
 
-[![Twelve posters of the mod, each an in-game picture under the steel SOLARPUNK logo](art/preview/posters.jpg)](art/preview/posters)
+[![Eight posters of the mod, each a small factory built with its items: a whole base, before and after, a smelting terrace, a windy ridge, a timber train stop, a waterfront, a biogas farm and the edge of a desert](art/preview/posters.jpg)](art/preview/posters)
 
-All twelve are in [art/preview/posters](art/preview/posters), at 1200×1800.
+All eight are in [art/preview/posters](art/preview/posters), at 1200×1800.
 
 ## More detail
 
@@ -334,8 +334,9 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 | `python art\preview\make_previews.py` | The other item previews and `thumbnail.png`, from the sprites |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
 
-The slideshow (`art/preview/gallery`) and the posters come from `examples/solarpunk-gallery` in the factorio-art
-repository.
+The slideshow (`art/preview/gallery`), the posters and the banner at the top come from `examples/solarpunk-gallery/places.py` in the
+factorio-art repository. Each is a small factory that really runs, built in `places.lua`. The banner reuses the spinning logo,
+`art/preview/solarpunk.gif`.
 
 ## LLM notice
 
