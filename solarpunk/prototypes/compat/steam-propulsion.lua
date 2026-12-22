@@ -1,0 +1,285 @@
+-- Steam propulsion (Space Age): the sun boiler boils water with mirrors, and the steam thruster pushes
+-- a platform with nothing but that steam. Numbers and their reasons are in DESIGN.md.
+local technology = "solarpunk-steam-propulsion"
+local boiler, thruster = "solarpunk-sun-boiler", "solarpunk-steam-thruster"
+local boiling = "solarpunk-sun-boiling"
+local steam = data.raw["fluid"]["steam"]
+
+-- Vanilla steam has no fuel value, and a thruster gets its push from that. 10 kJ is a third of the heat
+-- in even a coal boiler's steam, so no machine that burns fluids can gain by burning steam. Vanilla's
+-- steam engines and turbines don't look at it. If another mod set a value, keep it: the thruster allows for it.
+local FUEL = 10000
+steam.fuel_value = steam.fuel_value or "10kJ"
+
+-- Sheets as factorio-art's kit packs them, at two pixels a screen pixel.
+local function sheet(name, file, width, height, x, y, extra)
+  local layer =
+  {
+    filename = "__solarpunk__/graphics/entity/" .. name .. "/" .. file .. ".png", priority = "high",
+    width = width, height = height, shift = util.by_pixel(x, y), scale = 0.5,
+  }
+  for key, value in pairs(extra or {}) do layer[key] = value end
+  if layer.frame_count then layer.line_length = 8 end
+  return layer
+end
+
+local function icon(name) return "__solarpunk__/graphics/icons/" .. name .. ".png" end
+
+-- The sun boiler -----------------------------------------------------------------------------------
+
+local SPEED = 0.3 -- of its pictures
+local function boiler_sheet(...)
+  local layer = sheet(boiler, ...)
+  layer.animation_speed = SPEED
+  return layer
+end
+
+local boiler_entity =
+{
+  type = "assembling-machine",
+  name = boiler,
+  icon = icon("sun-boiler"),
+  icon_size = 64,
+  flags = {"placeable-neutral", "player-creation", "not-rotatable"},
+  minable = {mining_time = 0.3, result = boiler},
+  max_health = 300,
+  dying_explosion = "medium-explosion",
+  damaged_trigger_effect = table.deepcopy(data.raw["assembling-machine"]["chemical-plant"].damaged_trigger_effect),
+  impact_category = "metal",
+  collision_box = {{-2.2, -2.2}, {2.2, 2.2}},
+  selection_box = {{-2.5, -2.5}, {2.5, 2.5}},
+  drawing_box_vertical_extension = 1.6,
+  -- Only space platforms have no pressure.
+  surface_conditions = {{property = "pressure", min = 0, max = 0}},
+  crafting_categories = {boiling},
+  crafting_speed = 1,
+  fixed_recipe = boiling,
+  effect_receiver = {uses_module_effects = false, uses_beacon_effects = false},
+  energy_usage = "1W",
+  energy_source = {type = "void"},
+  fluid_boxes =
+  {
+    {
+      production_type = "input", filter = "water", volume = 200, pipe_covers = pipecoverspictures(),
+      pipe_connections = {{flow_direction = "input", direction = defines.direction.west, position = {-2, 1}}},
+    },
+    {
+      production_type = "output", filter = "steam", volume = 1000, pipe_covers = pipecoverspictures(),
+      pipe_connections = {{flow_direction = "output", direction = defines.direction.east, position = {2, 1}}},
+    },
+  },
+  graphics_set =
+  {
+    animation = {layers =
+    {
+      boiler_sheet("base", 368, 412, 0, -9.5, {repeat_count = 32}),
+      boiler_sheet("anim", 198, 236, -14.5, 1, {frame_count = 32}),
+      boiler_sheet("shadow", 466, 314, 37, 2, {repeat_count = 32, draw_as_shadow = true}),
+    }},
+    working_visualisations =
+    {
+      {fadeout = true, animation = boiler_sheet("glow", 246, 294, -3.5, -34, {repeat_count = 32, draw_as_glow = true, blend_mode = "additive"})},
+      {fadeout = true, animation = boiler_sheet("shimmer", 146, 292, -2.5, -30, {frame_count = 32, draw_as_glow = true, blend_mode = "additive"})},
+    },
+    integration_patch = sheet(boiler, "patch", 388, 364, 1.5, 1.5),
+    integration_patch_render_layer = "floor",
+  },
+  -- One loop that fades, as the vanilla boiler's. No start or stop sound: the boiler pauses whenever its
+  -- tank is full, and they would go off again and again.
+  working_sound =
+  {
+    sound = {filename = "__solarpunk__/sound/sun-boiler-boil.ogg", volume = 0.5, audible_distance_modifier = 0.3},
+    fade_in_ticks = 30,
+    fade_out_ticks = 60,
+  },
+  open_sound = table.deepcopy(data.raw["boiler"]["boiler"].open_sound),
+  close_sound = table.deepcopy(data.raw["boiler"]["boiler"].close_sound),
+}
+
+-- The steam thruster -------------------------------------------------------------------------------
+
+local function takes(sound, count, volume)
+  local variations = {}
+  for i = 1, count do variations[i] = {filename = "__solarpunk__/sound/steam-thruster-" .. sound .. "-" .. i .. ".ogg", volume = volume} end
+  return variations
+end
+
+local function engine_sheet(...)
+  local layer = sheet(thruster, ...)
+  layer.animation_speed = 0.5
+  return layer
+end
+
+local vanilla = data.raw["thruster"]["thruster"]
+local engine = table.deepcopy(vanilla)
+engine.name = thruster
+engine.icon, engine.icon_size, engine.icons = icon("steam-thruster"), 64, nil
+engine.minable = {mining_time = 0.3, result = thruster}
+engine.fast_replaceable_group, engine.next_upgrade = nil, nil
+engine.factoriopedia_simulation = nil
+engine.corpse = nil -- vanilla's wreck is another engine's
+engine.localised_name, engine.localised_description = nil, nil
+-- A fifth of vanilla's push, from 20 steam a second: 1/6 a tick is 10 a second at each of the two
+-- inlets. A real steam jet leaves as fast at a trickle as at full flow, so running it lower saves nothing.
+local fuel = util.parse_energy(steam.fuel_value)
+local effectivity = 6.12 * FUEL / fuel
+engine.min_performance = {fluid_volume = 0.1, fluid_usage = 1 / 60, effectivity = effectivity}
+engine.max_performance = {fluid_volume = 0.5, fluid_usage = 1 / 6, effectivity = effectivity}
+engine.minimum_fuel_temperature, engine.minimum_oxidizer_temperature = 300, 300 -- a coal boiler's 165 °C is too cool
+for _, key in pairs({"fuel_fluid_box", "oxidizer_fluid_box"}) do
+  engine[key].filter = "steam"
+  for _, connection in pairs(engine[key].pipe_connections) do connection.enable_working_visualisations = nil end
+end
+engine.graphics_set =
+{
+  animation = {layers =
+  {
+    engine_sheet("base", 304, 370, 0, 9.5, {repeat_count = 32}),
+    engine_sheet("anim", 222, 486, 2, 40, {frame_count = 32}),
+    engine_sheet("shadow", 36, 220, 72.5, -18, {repeat_count = 32, draw_as_shadow = true}),
+  }},
+  working_visualisations =
+  {
+    -- The jet runs between the inside of the bell and its rim, which is drawn again over it. It is painted
+    -- from a simulated flow and reaches 27 tiles, at half the usual detail: steam is soft.
+    {
+      fadeout = true, render_layer = "higher-object-under",
+      animation = engine_sheet("plume", 384, 448, 0, 543.7, {scale = 2, frame_count = 32}),
+    },
+    {always_draw = true, render_layer = "higher-object-above", animation = engine_sheet("hood", 304, 133, 0, 128.25, {frame_count = 32})},
+    {
+      fadeout = true, render_layer = "higher-object-above",
+      animation = engine_sheet("glow", 210, 380, 0.5, 64.5, {frame_count = 32, draw_as_glow = true, blend_mode = "additive"}),
+    },
+  },
+  integration_patch = sheet(thruster, "patch", 324, 342, 1, -4),
+  integration_patch_render_layer = "floor",
+}
+engine.plumes = table.deepcopy(vanilla.plumes)
+engine.plumes.min_y_offset, engine.plumes.max_y_offset = 0, 0
+engine.plumes.min_probability, engine.plumes.max_probability = 0.2, 1
+engine.plumes.stateless_visualisations =
+{
+  { -- glints of ice, as the steam freezes
+    offset_x = {-0.744, 0.744}, offset_y = {5.851, 14.221}, offset_z = {0, 0},
+    speed_x = {-0.045, 0.045}, speed_y = {0.12, 0.28}, speed_z = {0, 0},
+    probability = 1, count = 9, period = 110,
+    fade_in_progress_duration = 0.2, fade_out_progress_duration = 0.5,
+    begin_scale = 0.205, end_scale = 0.419,
+    affected_by_wind = false, render_layer = "higher-object-under", can_lay_on_the_ground = false,
+    animation =
+    {
+      filename = "__solarpunk__/graphics/entity/" .. thruster .. "/ice.png", width = 32, height = 32, scale = 0.5,
+      line_length = 8, frame_count = 16, animation_speed = 0.3, priority = "high", flags = {"smoke"},
+      tint = {0.7, 0.82, 0.95, 0.7}, draw_as_glow = true, blend_mode = "additive",
+    },
+  },
+}
+engine.working_sound =
+{
+  main_sounds =
+  {
+    {
+      sound =
+      {
+        filename = "__solarpunk__/sound/steam-thruster-jet.ogg", volume = 0.3, speed_smoothing_window_size = 60,
+        advanced_volume_control = {attenuation = "exponential"}, audible_distance_modifier = 0.8,
+      },
+      match_volume_to_activity = true, activity_to_volume_modifiers = {multiplier = 2},
+      match_speed_to_activity = true, activity_to_speed_modifiers = {multiplier = 1.2},
+    },
+  },
+  sound_accents =
+  {
+    { -- the piston, once a loop of the picture
+      sound =
+      {
+        variations = takes("valve", 3, 0.4), audible_distance_modifier = 0.3,
+        advanced_volume_control = {fades = {fade_in = {curve_type = "S-curve", from = {control = 0.5, volume_percentage = 0}, to = {3, 100}}}},
+      },
+      frame = 13,
+    },
+  },
+  max_sounds_per_prototype = 2, use_doppler_shift = false, extra_sounds_ignore_limit = true,
+  activate_sound = {variations = takes("ignite", 3, 0.3)},
+  deactivate_sound = {variations = takes("cutoff", 3, 0.3)},
+}
+
+-- Items, recipes, research ---------------------------------------------------------------------------
+
+local function item(name, picture, like, order, weight)
+  local source = data.raw["item"][like]
+  return
+  {
+    type = "item", name = name, icon = icon(picture), icon_size = 64,
+    subgroup = "space-platform", order = order,
+    inventory_move_sound = source.inventory_move_sound, pick_sound = source.pick_sound, drop_sound = source.drop_sound,
+    place_result = name, stack_size = 10, weight = weight * kg,
+  }
+end
+
+local function recipe(name, last)
+  return
+  {
+    type = "recipe", name = name, enabled = false, energy_required = 10,
+    ingredients =
+    {
+      {type = "item", name = "steel-plate", amount = 10},
+      {type = "item", name = "copper-plate", amount = 20},
+      {type = "item", name = "pipe", amount = 10},
+      last,
+    },
+    results = {{type = "item", name = name, amount = 1}},
+  }
+end
+
+data:extend({
+  {type = "recipe-category", name = boiling},
+  { -- At this full speed it makes Vulcanus's 20 steam a second; the script slows it to the light there is.
+    type = "recipe", name = boiling, categories = {boiling},
+    icon = "__base__/graphics/icons/fluid/steam.png", icon_size = 64, subgroup = "fluid-recipes",
+    hidden = true, hide_from_player_crafting = true, hide_from_stats = false,
+    allow_productivity = false, allow_quality = false, auto_recycle = false,
+    energy_required = 2,
+    ingredients = {{type = "fluid", name = "water", amount = 4}},
+    results = {{type = "fluid", name = "steam", amount = 40, temperature = 500}},
+  },
+  boiler_entity,
+  engine,
+  item(boiler, "sun-boiler", "thruster", "g[solarpunk-sun-boiler]", 100),
+  item(thruster, "steam-thruster", "thruster", "f[thruster]-b[solarpunk-steam-thruster]", 200),
+  recipe(boiler, {type = "item", name = "electronic-circuit", amount = 10}),
+  recipe(thruster, {type = "item", name = "engine-unit", amount = 5}),
+  {
+    type = "technology", name = technology,
+    icon = "__solarpunk__/graphics/technology/steam-propulsion.png", icon_size = 256,
+    effects = {{type = "unlock-recipe", recipe = boiler}, {type = "unlock-recipe", recipe = thruster}},
+    -- A prerequisite another mod removed is left out rather than breaking the load.
+    prerequisites = data.raw["technology"]["space-platform-thruster"] and {"space-platform-thruster"} or nil,
+    unit =
+    {
+      count = 200,
+      ingredients =
+      {
+        {"automation-science-pack", 1},
+        {"logistic-science-pack", 1},
+        {"chemical-science-pack", 1},
+        {"space-science-pack", 1},
+      },
+      time = 60,
+    },
+  },
+  -- The boiler's gauge, drawn to the real level by scripts/sun-boiler.lua: the storage tank's glass and
+  -- water at rest, and glowing steam over simmering water while it works.
+  {type = "sprite", name = boiler .. "-glass", filename = "__base__/graphics/entity/storage-tank/window-background.png", priority = "extra-high", width = 34, height = 48, scale = 0.5},
+  {type = "sprite", name = boiler .. "-water", filename = "__base__/graphics/entity/storage-tank/fluid-background.png", priority = "extra-high", width = 32, height = 15},
+  {type = "sprite", name = boiler .. "-water-lit", filename = "__base__/graphics/entity/storage-tank/fluid-background.png", priority = "extra-high", width = 32, height = 15, draw_as_glow = true},
+  {
+    type = "animation", name = boiler .. "-steam", filename = "__solarpunk__/graphics/entity/" .. boiler .. "/gauge-steam.png", priority = "extra-high",
+    size = 72, frame_count = 32, line_length = 8, scale = 0.5, animation_speed = SPEED, draw_as_glow = true,
+  },
+  {
+    type = "animation", name = boiler .. "-bubbles", filename = "__solarpunk__/graphics/entity/" .. boiler .. "/gauge-bubbles.png", priority = "extra-high",
+    size = 72, frame_count = 16, line_length = 8, scale = 0.5, animation_speed = 0.25, draw_as_glow = true, blend_mode = "additive",
+  },
+})

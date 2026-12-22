@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.23
+  Features:
+    - Steam thruster, for Space Age: pushes a space platform with hot steam alone, with a fifth of the thruster's push. It takes 20 steam/s, at least 300 °C.
+    - Sun boiler, for Space Age: mirrors that boil water with sunlight on space platforms, without power. It makes 10 steam/s above Nauvis, 20 above Vulcanus and 2 above Aquilo.
+    - Both unlock with a new technology, Steam propulsion, after Space platform thruster.
+  Changes:
+    - With Space Age, steam has a fuel value of 10 kJ, which the steam thruster needs. Steam engines and turbines work as before.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.22
 Date: 2026-12-21
   Graphics:

@@ -243,6 +243,38 @@ elevated rails.
 
 **In real life** · [Battery trains](https://en.wikipedia.org/wiki/Battery_electric_multiple_unit) that [charge at passenger stops](https://www.hitachienergy.com/us/en/products-and-solutions/substations/railway-traction-power-supply/charging-infrastructure-for-battery-powered-trains).
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-steam-thruster.png) Steam thruster
+
+Cross between planets on hot steam alone. No carbon, no iron ore, nothing burned: one tank of water
+carries a small ship back and forth about eighteen times. It is slow, cheap and early. Needs Space Age.
+
+![Two steam thrusters on a small platform blow long, pale jets of steam from glowing bells.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/steam-thruster.gif)
+
+It pushes with 20.4 MN, a fifth of a thruster. A 137 t ship flies from Nauvis to Vulcanus in 5.8 minutes on
+one, or 3.2 on two, and drinks 690 water. A thruster takes 1.8 minutes.
+
+- **Both inlets take steam,** and it passes through to a thruster beside it, so a row needs one pipe.
+- **A heat exchanger's steam works too.** A coal boiler's 165 °C is too cool.
+
+![10 steel plates + 20 copper plates + 10 pipes + 5 engine units → 1 steam thruster (10 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-steam-thruster.png)
+
+**Unlock** · Steam propulsion, after Space platform thruster
+
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-sun-boiler.png) Sun boiler
+
+A dish of mirrors that throws sunlight into a funnel and boils water, with no power and no fuel. The
+nearer the sun, the faster it works, and its status shows how much light it gets. Needs Space Age.
+
+![Two sun boilers on a platform. Light shimmers on their hexagon mirrors, and steam swirls in each little window.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/sun-boiler.gif)
+
+One steam thruster needs one boiler at Vulcanus, two at Nauvis and ten at Aquilo.
+
+![10 steel plates + 20 copper plates + 10 pipes + 10 electronic circuits → 1 sun boiler (10 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-sun-boiler.png)
+
+**Unlock** · Steam propulsion
+
+Both machines work only on space platforms. With other thrusters aboard, they simply share the work.
+
 ## Production
 
 Two sun-powered furnaces, a small one and a big one, like vanilla's stone and steel furnaces.
@@ -517,7 +549,7 @@ With Space Age enabled, the bomb plants seedlings on suitable soil. They take 10
 What comes next, and the reasons behind it, is in
 [DESIGN.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/DESIGN.md).
 
-*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, biogas, fertilizer, steam thruster and sun boiler GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ---
 
@@ -536,6 +568,32 @@ The mod page shows everything above the line and allows 35,000 characters, so th
 | Science packs | N/A | 200 red, green, blue | 300, plus purple | 500, plus yellow |
 
 A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 on nuclear fuel.
+
+### Steam propulsion in numbers
+
+| Moving a platform | Steam thruster | Thruster |
+|---|---|---|
+| Push | 20.4 MN | **102 MN** |
+| Runs on | 20 steam/s, at least 300 °C | 120 fuel/s + 120 oxidizer/s |
+| Nauvis to Vulcanus, 137 t | 5.8 min with one, 3.2 with two | **1.8 min** |
+| Used on that trip | **690 water** | 3,535 water, 353 carbon, 353 iron ore |
+
+| Orbit | Sunlight | Steam | Boilers for one steam thruster |
+|---|---|---|---|
+| Vulcanus | 600% | 20/s | 1 |
+| Nauvis | 300% | 10/s | 2 |
+| Gleba | 200% | 6.7/s | 3 |
+| Fulgora | 120% | 4/s | 5 |
+| Aquilo | 60% | 2/s | 10 |
+
+- **The window shows the water,** as on a storage tank. While the boiler works, it glows with steam.
+- **It saves up.** A 25,000 tank of steam runs one thruster for 20 minutes, so boilers can fill it while
+  the ship waits in orbit.
+- **Hot enough for a steam turbine:** each water makes 10 steam at 500 °C.
+- **It warms up first.** Two boilers and two thrusters starting from empty pipes take about 40 seconds
+  to get moving.
+- **Every ship needs some push just to leave,** so give a heavy one more engines.
+- **A steam thruster takes 4×5 tiles,** with open space to the south, as a thruster does.
 
 ### Buildings on Aquilo
 
@@ -611,7 +669,7 @@ a vanilla counterpart, drop the last column and keep the item's stats.
 ### Recipe panels
 
 `art/preview/recipes.cjs` lays out the game's and the mod's icons using the recipes in the base
-profile's data dump, so refresh the dump first (see **Test profiles**). It writes only the
+profile's data dump, so refresh the dump first (see **Test profiles**). The sun boiler and steam thruster come from the space-age profile's dump. It writes only the
 recipe PNGs. From the repository root, with Node.js:
 
 ```powershell
@@ -702,6 +760,14 @@ Test the sunflower tracker's power and shading, or its petals, walking under it 
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test sunflower-tracker
 ```
 
+Test the sun boiler's steam at each planet, its gauge, and the steam thruster's thirst and push:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup space-age -Mode test -Test steam-propulsion -Ticks 12000
+```
+
+Fly a whole ship with real pipes from Vulcanus to Nauvis on sunlight (`-Test steam-ship -Ticks 60000`).
+
 Test the biogas chain, fertilizer (`-Test fertilizer`), or both buildings on Aquilo
 (`-Setup space-age -Test biogas-aquilo`):
 
@@ -775,7 +841,9 @@ It also crops four 15 fps close-ups from the factory frames, which this page doe
 The original PNG frames stay in the profile's `script-output` folder.
 
 `python art\preview\capture_biogas.py` films the digester, the generator and fertilizer the same way, and
-takes the picture of the frozen buildings on Aquilo in Space Age.
+takes the picture of the frozen buildings on Aquilo in Space Age. `python art\preview\capture_steam.py`
+films the steam thruster and the sun boiler on a small ship. It is worth running after any change to
+their sprites: headless tests don't load pictures, so they miss a wrong sheet size.
 
 `art/preview/make_previews.py` leaves these captures untouched. It rebuilds the remaining item
 previews and `solarpunk/thumbnail.png` using the mod's sprites and the game's stone path and

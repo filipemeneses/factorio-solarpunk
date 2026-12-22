@@ -25,4 +25,5 @@ end
 
 if mods["space-age"] then
   require("prototypes.compat.space-age")
+  require("prototypes.compat.steam-propulsion")
 end
