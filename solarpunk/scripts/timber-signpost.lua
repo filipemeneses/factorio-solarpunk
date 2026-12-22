@@ -17,6 +17,7 @@ local WINDOW = "solarpunk-signpost-shape"
 local AIMS = {1, 2, 3, 5, 6, 7} -- the way R goes through them
 local PLACES = {a = 1, b = 2, btop = 2, over = 2, c = 3, ctop = 3, d = 4} -- the level of each, from the ground up
 local MOST = 4
+local WAYS = {[1] = "up-right", [2] = "right", [3] = "down-right", [5] = "down-left", [6] = "left", [7] = "up-left"}
 
 local BOARDS, names = {}, {NAME}
 for _, paint in pairs(paints) do
@@ -71,24 +72,24 @@ local function shade(board)
   script.register_on_object_destroyed(board)
 end
 
--- Shows a player which way the board they point at points, under its text. Square boards have no arrow.
-local function hint(player, board)
-  storage.signpost_hints = storage.signpost_hints or {}
-  local hints = storage.signpost_hints
-  if hints[player.index] then
-    hints[player.index].destroy()
-    hints[player.index] = nil
+-- A board's text starts with an arrow that shows its direction, but not while someone edits it. Square boards have none.
+local function label(board, plain)
+  local text = board.display_panel_text
+  if type(text) ~= "string" then return end
+  local arrow = not plain and WAYS[BOARDS[board.name].aim]
+  local words = text:gsub("^%[virtual%-signal=[%a-]+%-arrow%] ?", "")
+  local wanted = words
+  if arrow then
+    wanted = "[virtual-signal=" .. arrow .. "-arrow]" .. (words ~= "" and " " .. words or "")
   end
-  local kind = board and BOARDS[board.name]
-  if not kind or kind.aim == "s" then return end
-  hints[player.index] = rendering.draw_sprite
-  {
-    sprite = "solarpunk-signpost-way-" .. kind.aim,
-    surface = board.surface,
-    target = {entity = board, offset = {0, -0.76 - HEIGHT[kind.level]}},
-    players = {player},
-    render_layer = "entity-info-icon-above",
-  }
+  if wanted ~= text then board.display_panel_text = wanted end
+end
+
+local function opened_by_any(board)
+  for _, player in pairs(game.connected_players) do
+    if player.opened == board then return true end
+  end
+  return false
 end
 
 -- Swaps a board for the prototype with this paint, place and aim, unless it is that already.
@@ -97,6 +98,7 @@ local function become(board, paint, place, aim)
   local direction = aim == "s" and 0 or math.floor(aim / 2) * 4
   if board.name == name and board.direction == direction then
     shade(board)
+    if not opened_by_any(board) then label(board) end
     return board
   end
   local new = board.surface.create_entity
@@ -113,15 +115,14 @@ local function become(board, paint, place, aim)
   new.health = board.health
   if board.last_user then new.last_user = board.last_user end
   if board.to_be_deconstructed() then new.order_deconstruction(new.force) end
-  local watching, pointing = {}, {}
+  local watching = {}
   for _, player in pairs(game.connected_players) do
     if player.opened == board then watching[#watching + 1] = player end
-    if player.selected == board then pointing[#pointing + 1] = player end
   end
   board.destroy()
   shade(new)
+  label(new)
   for _, player in pairs(watching) do player.opened = new end
-  for _, player in pairs(pointing) do hint(player, new) end
   return new
 end
 
@@ -276,7 +277,7 @@ end
 -- Beside the display panel's own window: the boards of the post, and the aim and colour of the one that is open ----------
 
 local PICTURES = {s = "solarpunk-signpost-square"}
-for aim, way in pairs{[1] = "up-right", [2] = "right", [3] = "down-right", [5] = "down-left", [6] = "left", [7] = "up-left"} do
+for aim, way in pairs(WAYS) do
   PICTURES[aim] = "virtual-signal/" .. way .. "-arrow"
 end
 local PAD = {7, false, 1, 6, "s", 2, 5, false, 3} -- as they lie on a square of three by three
@@ -349,18 +350,12 @@ local function open(player, board)
   end
 end
 
-events[defines.events.on_selected_entity_changed] = function(event)
-  local player = game.get_player(event.player_index)
-  local board = player.selected
-  local shown = storage.signpost_hints and storage.signpost_hints[player.index]
-  if shown or board and BOARDS[board.name] then hint(player, board) end
-end
-
 events[defines.events.on_gui_opened] = function(event)
   local board = event.entity
   if event.gui_type ~= defines.gui_type.entity or not board then return end
   local player = game.get_player(event.player_index)
   if not BOARDS[board.name] then return close(player) end
+  label(board, true)
   open(player, board)
   storage.signpost_open = storage.signpost_open or {}
   storage.signpost_open[event.player_index] = board
@@ -370,9 +365,10 @@ events[defines.events.on_gui_closed] = function(event)
   if event.gui_type ~= defines.gui_type.entity then return end
   close(game.get_player(event.player_index))
   local board = event.entity
-  if board and board.valid and BOARDS[board.name] then shade(board) end
-  local open_boards = storage.signpost_open
-  if open_boards and open_boards[event.player_index] == board then open_boards[event.player_index] = nil end
+  if board and board.valid and BOARDS[board.name] then
+    shade(board)
+    label(board)
+  end
 end
 
 -- Takes a signpost from the player's inventory and puts it up. Returns the new board.
@@ -439,17 +435,24 @@ events[defines.events.on_gui_click] = function(event)
 end
 
 events[defines.events.on_entity_settings_pasted] = function(event)
-  if BOARDS[event.destination.name] then shade(event.destination) end
+  if not BOARDS[event.destination.name] then return end
+  shade(event.destination)
+  label(event.destination)
 end
 
 events[defines.events.on_object_destroyed] = function(event)
   if storage.signpost_patches and event.type == defines.target_type.entity then storage.signpost_patches[event.useful_id] = nil end
 end
 
--- The game doesn't say when an icon is picked, so look while the window is open.
+-- The game doesn't say when an icon is picked, so look while the window is open, and once more after it.
 local function watch()
   for index, board in pairs(storage.signpost_open or {}) do
-    if board.valid then shade(board) else storage.signpost_open[index] = nil end
+    local player = game.get_player(index)
+    if board.valid then shade(board) end
+    if not board.valid or not player or player.opened ~= board then
+      storage.signpost_open[index] = nil
+      if board.valid then label(board) end
+    end
   end
 end
 

@@ -14,10 +14,15 @@ return function(say, expect, lab_surface)
     return found
   end
 
+  -- A board's text without its arrow.
+  local function words(board)
+    return (board.display_panel_text:gsub("^%[virtual%-signal=[%a-]+%-arrow%] ?", ""))
+  end
+
   local function places(x, y)
     local parts = {}
     for _, board in pairs(boards(x, y)) do
-      parts[#parts + 1] = board.name:match("%-(%l+)%-[%ds]$") .. ":" .. (board.display_panel_text ~= "" and board.display_panel_text or "-") .. ":" .. board.name:sub(-1)
+      parts[#parts + 1] = board.name:match("%-(%l+)%-[%ds]$") .. ":" .. (words(board) ~= "" and words(board) or "-") .. ":" .. board.name:sub(-1)
     end
     return table.concat(parts, " ")
   end
@@ -27,7 +32,7 @@ return function(say, expect, lab_surface)
     for _, board in pairs(boards(x, y)) do before[board.unit_number] = true end
     surface.create_entity{name = NAME, position = {x, y}, direction = direction, force = "player", raise_built = true}
     for _, board in pairs(boards(x, y)) do
-      if board.display_panel_text == "" then
+      if words(board) == "" then
         board.display_panel_text = text
         board.display_panel_icon = {type = "item", name = "wood"}
       end
@@ -107,6 +112,11 @@ return function(say, expect, lab_surface)
         end
         is(at.x, at.y, case[2], "blueprint " .. i)
         expect(boards(at.x, at.y)[3].name:find("-red-", 1, true), "the colour in blueprint", i)
+        local ways = {["1"] = "up-right", ["2"] = "right", ["3"] = "down-right", ["5"] = "down-left", ["6"] = "left", ["7"] = "up-left"}
+        for _, board in pairs(boards(at.x, at.y)) do
+          local wanted = "[virtual-signal=" .. ways[board.name:sub(-1)] .. "-arrow] " .. words(board)
+          expect(board.display_panel_text == wanted, "the arrow in blueprint", i, "is", board.display_panel_text, "not", wanted)
+        end
         expect(patches(at.x, at.y) == 4, "patches in blueprint", i, patches(at.x, at.y))
       end
       inventory.destroy()

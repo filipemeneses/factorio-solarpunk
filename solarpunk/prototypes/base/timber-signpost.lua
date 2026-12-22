@@ -89,7 +89,7 @@ local function board(name, place, sprites, box)
     close_sound = {filename = "__base__/sound/wooden-chest-close.ogg", volume = 0.5},
     sprites = sprites,
     max_text_width = 400,
-    text_shift = {0, -up - 1.1}, -- above the arrow that scripts/timber-signpost.lua shows
+    text_shift = {0, -up - 0.68},
     text_color = {1, 1, 1},
     background_color = {0, 0, 0, 0.4},
     icon_draw_specification = {shift = {0, 0.1 - up}, scale = 0.4}, -- on a dark patch: scripts/timber-signpost.lua
@@ -130,21 +130,6 @@ data:extend({
     results = {{type = "item", name = NAME, amount = 1}},
   },
 })
-
--- The arrow under the text of the board pointed at, on the same dark ground.
-for aim, way in pairs(WAYS) do
-  data:extend({
-    {
-      type = "sprite",
-      name = "solarpunk-signpost-way-" .. aim,
-      layers =
-      {
-        {filename = "__core__/graphics/white-square.png", size = 10, scale = 1.4, tint = {0, 0, 0, 0.4}},
-        {filename = data.raw["virtual-signal"][way .. "-arrow"].icon, size = 64, scale = 0.2},
-      },
-    },
-  })
-end
 
 for aim, i in pairs(FRAME) do
   data:extend({{type = "sprite", name = "solarpunk-signpost-patch-" .. aim, filename = path .. "patch.png", width = 72, height = 56, x = i * 72, scale = 0.5}})
