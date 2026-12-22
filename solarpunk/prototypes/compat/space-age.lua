@@ -38,6 +38,13 @@ data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"].surface_conditio
   {property = "pressure", min = 400},
 }
 
+-- The timber fence and gate stand on every planet, Aquilo too (scripts/timber-fence.lua dresses them in snow), but not in space.
+for kind, names in pairs{wall = {"timber-fence", "frozen-timber-fence"}, gate = {"timber-fence-gate", "frozen-timber-fence-gate"}} do
+  for _, name in pairs(names) do
+    data.raw[kind]["solarpunk-" .. name].surface_conditions = {{property = "pressure", min = 10}}
+  end
+end
+
 -- Among the vanilla planets, only Nauvis and Gleba have rainwater to collect.
 data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditions =
 {

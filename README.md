@@ -382,6 +382,17 @@ Both walk and drive like stone path.
 
 **Unlock** · Available from the start
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-fence.png) Timber fence and gate
+
+A low post and rail fence for gardens and paths. The gate lies down flat for people, vehicles and trains. It won't
+hold back an attack.
+
+![Someone walks out of a fenced garden through a timber gate, along a boardwalk and back in by another gate](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-fence.gif)
+
+![Timber fence: 1 wood yields 2 in 0.5 s. Timber gate: 2 wood + 1 iron plate yields 1 in 0.5 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-fence.png)
+
+**Unlock** · From the start. In Space Age, not on space platforms.
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-concrete.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-refined-concrete.png) Overgrown concrete
 
 ![Concrete and refined concrete, each going over to mould, moss and grass on its right two thirds while the left stays plain](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/overgrown-concrete.png)
@@ -603,7 +614,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 
 ### About the pictures
 
-*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, timber canopy, timber boardwalk, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
+*The factory, rainwater collector, restoration port, sunflower tracker, lamp-post, timber canopy, timber boardwalk, timber fence, biogas and fertilizer GIFs and the frozen buildings on Aquilo were captured in Factorio. The other item previews use the mod's sprites.*
 
 ## Developing
 
@@ -741,6 +752,13 @@ Test where the timber boardwalk and pier can be laid, what stands on them and wh
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test timber-boardwalk
 ```
 
+Test the timber fence and gate: who gets through, what breaks them and, with `-Setup space-age`, the
+snow on Aquilo:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test timber-fence
+```
+
 Test the biogas chain, fertilizer (`-Test fertilizer`), or both buildings on Aquilo
 (`-Setup space-age -Test biogas-aquilo`):
 
@@ -814,7 +832,7 @@ ffmpeg on PATH. Set `FACTORIO_EXE` if the game is outside the default Steam path
 `dev/run.ps1`. The script launches a base-game scenario in `dev/profiles/preview`, captures
 the working factory, a six-second day on the lamp-post path, a rainwater collector filling
 a storage tank, a short day over two sunflower trackers and a restoration port in a desert, then closes
-its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post, a third, `capture_canopy.lua`, a day over a timber canopy, and a fourth, `capture_boardwalk.lua`, a stroll along the boardwalk. Add GIF names to rebuild only those, for example
+its client. A second scenario, `capture_train.lua`, films the solar locomotive at its charging post, a third, `capture_canopy.lua`, a day over a timber canopy, a fourth, `capture_boardwalk.lua`, a stroll along the boardwalk, and a fifth, `capture_fence.lua`, a walk through a fenced garden. Add GIF names to rebuild only those, for example
 `python art\preview\capture.py rainwater-collector.gif`.
 `factory.gif` gets transparent margins to centre it on the mod portal, which ignores HTML.
 It also crops four 15 fps close-ups from the factory frames, which this page doesn't show.
