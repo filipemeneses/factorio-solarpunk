@@ -29,4 +29,5 @@ handler.add_libraries({
   require("scripts.sun-boiler"),
   require("scripts.land-health"),
   require("scripts.tree-health"),
+  require("scripts.sapling"), -- last: the building it is told of is gone afterwards
 })
