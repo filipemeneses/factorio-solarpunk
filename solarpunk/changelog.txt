@@ -20,6 +20,7 @@ Version: 0.0.26
     - A restoration port without water says "Out of water".
     - Biogas refining takes no science packs any more. Make 5,000 biogas to unlock it, after Biogas and Oil processing.
   Graphics:
+    - Planter boxes are repainted: real-looking leaves, petals and soil in a weathered timber box.
     - The lamp-post pole's LEDs shine when it is lit. They used to stay grey at night.
   Locale:
     - The new texts come in all nine translations.
