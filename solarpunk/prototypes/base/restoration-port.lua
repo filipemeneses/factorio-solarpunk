@@ -270,7 +270,7 @@ data:extend({
     place_result = name,
     stack_size = 10,
   },
-  -- Placeholder recipe (DESIGN.md): the drones come with the port.
+  -- Recipe confirmed by the user (DESIGN.md): the drones come with the port.
   {
     type = "recipe",
     name = name,

@@ -81,7 +81,7 @@ local function solar_furnace(spec)
   unlock(spec.technology, spec.name)
 end
 
--- Placeholder recipes (DESIGN.md).
+-- Recipes confirmed by the user (DESIGN.md).
 solar_furnace
 {
   name = "solarpunk-solar-kiln",

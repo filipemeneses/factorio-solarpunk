@@ -18,6 +18,7 @@ Version: 0.0.26
   Changes:
     - Planter boxes are there from the start, and rainwater collectors come with Steam power. Land restoration now needs Gardening.
     - In existing saves, planter boxes stay green without water until you give them some. If you have already made garden grass, you keep the recipe.
+    - The lamp-post pole also takes 2 steel plates, as the medium electric pole does. It was far too cheap.
     - A restoration port without water says "Out of water".
     - Biogas refining takes no science packs any more. Make 5,000 biogas to unlock it, after Biogas and Oil processing.
   Graphics:

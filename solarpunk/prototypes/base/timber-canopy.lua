@@ -100,7 +100,7 @@ data:extend({
     place_result = name,
     stack_size = 50,
   },
-  -- Placeholder recipe (DESIGN.md).
+  -- Recipe confirmed by the user (DESIGN.md).
   {
     type = "recipe",
     name = name,

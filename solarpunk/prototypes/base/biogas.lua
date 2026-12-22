@@ -1,7 +1,7 @@
 -- Biogas: a digester turns wood, fish and honey into gas and a little fertilizer, and a generator burns the
 -- gas. Spoilage joins the feedstock with Space Age (prototypes/compat/space-age.lua).
 -- Art: factorio-art examples/biogas-digester (through art/make_digester_levels.py) and
--- examples/biogas-generator. All costs are placeholders.
+-- examples/biogas-generator. Recipes confirmed by the user (DESIGN.md).
 
 require("sound-util")
 

@@ -14,7 +14,7 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Wind pole. A big electric pole that also makes power. Power: 3–30 kW with the wind; wire reach: 32 tiles; unlock: Electric energy distribution 1. Recipe: 1 big electric pole + 5 iron gear wheel + 10 copper cable → 1 wind pole (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-wind-pole.gif)
 
-![Lamp-post pole. A medium electric pole with a free lamp. Power draw: none; wire reach: 9 tiles; supply area: 7×7; unlock: Electric energy distribution 1. Recipe: 4 wood + 1 small lamp + 2 copper cable → 1 lamp post pole (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-lamp-post-pole.gif)
+![Lamp-post pole. A medium electric pole with a free lamp. Power draw: none; wire reach: 9 tiles; supply area: 7×7; unlock: Electric energy distribution 1. Recipe: 4 wood + 2 steel plate + 1 small lamp + 2 copper cable → 1 lamp post pole (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-lamp-post-pole.gif)
 
 ![Biogas digester. Turns wood, fish and honey into gas and fertilizer. The drum rises as your stock fills. Biogas: 3/s, enough for 300 kW; fertilizer: about 3.6/min; power draw: 30 kW; pollution: none; footprint: 4×4; in Space Age: takes spoilage too; unlock: Biogas. Recipe: 10 steel plate + 20 stone brick + 5 pipe + 5 iron gear wheel → 1 biogas digester (3 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-biogas-digester.gif)
 
