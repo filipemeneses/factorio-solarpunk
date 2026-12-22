@@ -88,6 +88,8 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Seed bomb. Throw it on Nauvis to revive dead trees or plant new ones. New trees: fully grown; unlock: Gardening; in Space Age: needs Tree seeding and seeds; seedlings: grow in 10 min. Recipe: 2 wood + 5 garden grass → 1 seed bomb (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-seed-bomb.gif)
 
+![Sapling. Blueprints and copies take trees along. Each one is a sapling to plant. Planted by: you or construction robots; becomes: the same kind of tree; takes root: in natural ground and gardens; shortcuts: copy only trees, or leave them out; unlock: Gardening; in Space Age: needs Tree seeding and seeds. Recipe: 4 wood + 1 garden grass → 1 sapling (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sapling.gif)
+
 ## With Space Age
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.

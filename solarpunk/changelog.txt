@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.27
+  Features:
+    - Trees in blueprints: blueprints and copies now take an area's trees along. Each one shows as a ghost, and you or your robots plant a sapling there that becomes the same kind of tree. It takes root in natural ground and in gardens. Cutting still leaves trees where they are.
+    - Saplings: 4 wood and 1 garden grass each, unlocked by Gardening. With Space Age, 2 tree seeds and 1 garden grass, unlocked by Tree seeding. Until then blueprints ignore trees, as before.
+    - Copy trees: a shortcut that copies the trees of an area and nothing else.
+    - Leave trees out of blueprints: a switch among the shortcuts, for when you only want the buildings.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22
   Features:
