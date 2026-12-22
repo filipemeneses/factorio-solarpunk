@@ -126,6 +126,25 @@ return function(say, expect)
       expect(C.surface.get_tile(60, -60).name == "grass-1", "turned off, the land heals", C.surface.get_tile(60, -60).name)
       expect(call("status").chunks == 0, "and nothing is left to do", serpent.line(call("status")))
       call("set_wears_out", true)
+      C.port.destroy{raise_destroy = true}
+      pollute(5000)
+      return 1200
+    end,
+    function()
+      -- Reading only the tiles that should have changed gives the same land as reading them all.
+      C.surface.clear_pollution()
+      for _, wear in pairs({0.1, 0.3, 0.6, 0.9, 0.7, 0.4, 0.2, 0}) do
+        call("set_wear", wear, true)
+        settle()
+        local quick, differ = snapshot(), 0
+        call("set_wear", wear)
+        settle()
+        for at, name in pairs(snapshot()) do if quick[at] ~= name then differ = differ + 1 end end
+        expect(differ == 0, "wear", wear, differ, "tiles differ from a full look")
+      end
+      local wrong = 0
+      for at, name in pairs(snapshot()) do if C.before[at] ~= name then wrong = wrong + 1 end end
+      expect(wrong == 0, wrong, "tiles did not come back at the end")
     end,
   }
   return {["land-health"] = steps}

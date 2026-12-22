@@ -10,6 +10,8 @@
 --   a floor being laid over it and lifted again.
 -- * One chunk is worked on per update, BATCH tiles of it, however large the cloud. A chunk that looks as
 --   it should rests until its wear or a neighbour's changes, which costs next to nothing.
+-- * A chunk with no ground that could change, such as a paved one, is passed over whole. In the others
+--   only tiles that should look otherwise than in the last round are read from the game.
 -- * Clouds are found by looking at random chunks, so there is no list of the whole map.
 -- * In a cloud of thousands of chunks a round over all of them takes hours. Every other update goes to a
 --   chunk near a player, so what is on screen keeps up whatever the size of the factory.
@@ -26,7 +28,8 @@ local queue = require("scripts.queue")
 
 local SETTING = "solarpunk-land-wears-out"
 local UPDATE_TICKS = 5
-local BATCH = 16 -- tiles looked at per update
+local BATCH = 16 -- tiles read from the game per update, at most
+local THOUGHT = 48 -- tiles worked out per update, at most: most turn out the same as in the last round
 local LOOKS = 4 -- resting chunks passed over per update, at most
 local LIMIT_TICKS = 600 -- how long the clean air limit and the list of surfaces are kept: reading the limit costs as much as all the rest of an update
 local SAMPLES = 2 -- random chunks per update in which to look for dirty air
@@ -51,6 +54,11 @@ local LEVEL =
   ["red-desert-0"] = 4, ["red-desert-1"] = 4, ["red-desert-2"] = 4, ["red-desert-3"] = 4,
 }
 local TOP = 4
+local CAN_WEAR, GROUND = {}, {} -- names: what can wear further, and all of it
+for name, level in pairs(LEVEL) do
+  GROUND[#GROUND + 1] = name
+  if level < TOP then CAN_WEAR[#CAN_WEAR + 1] = name end
+end
 local GREEN = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-bush-mini"}
 -- Only what never grows on grass by itself, so that healing can clear it.
 local DRY = {"brown-fluff-dry", "brown-asterisk-mini", "sand-decal"}
@@ -67,11 +75,10 @@ local function rank(x, y)
   return min(1, max(0, 0.5 + 0.38 * broad + 0.2 * fine + 0.12 * (grain - floor(grain) - 0.5)))
 end
 
--- How dry a tile looks, as a level, for the wear there.
-local function dryness(wear, x, y)
-  if wear <= 0 then return 0 end
-  local v = wear * 1.5 - rank(x, y)
-  return v <= 0 and 0 or min(TOP, 1 + floor(v / 0.17))
+-- How dry a tile of a rank looks, as a level, for the wear there.
+local function dryness(wear, held)
+  local v = wear * 1.5 - held
+  return (wear <= 0 or v <= 0) and 0 or min(TOP, 1 + floor(v / 0.17))
 end
 
 local function worn_tile(level, x, y)
@@ -84,8 +91,10 @@ end
 
 -- storage.land = {list, index, at} (scripts/queue.lua), limit, surfaces and until_tick: the
 --   clean air limit and the surfaces with pollution, and when to read them again, turn: counts updates. A record is a chunk: {surface, x, y, wear, tick,
---   at = tiles looked at in this round, from = its wear as the round began, seen = the wear in and round it as the round began,
---   done = the same for the last finished round, rested = its tick}
+--   at = tiles looked at in this round, now = the wear of it and the eight round it as
+--   the round began, row by row, last = the same for the last round, if its result can be relied on, seen = the wear in and round it as the round began,
+--   done = the same for the last finished round, rested = its tick, read = the tick of the last round that
+--   read every tile, ported = a port was near this round}
 -- Keys are numbers: a text key for each of nine chunks a visit was most of the cost of a resting one.
 local ROW, PLANE = 65536, 65536 * 65536
 local function chunk_key(surface_index, x, y) return surface_index * PLANE + (x + 32768) * ROW + y + 32768 end
@@ -134,7 +143,7 @@ local function update_wear(record, surface, limit, tick)
   local new = wear
   if wear < target then new = min(target, wear + passed / WEAR_TICKS)
   elseif wear > target then new = max(target, wear - passed / HEAL_TICKS) end
-  if record.at == 0 or math.abs(new - (record.from or wear)) <= ROUND_CHANGE then record.wear = new end
+  if record.at == 0 or math.abs(new - record.now[5]) <= ROUND_CHANGE then record.wear = new end
   return target
 end
 
@@ -154,29 +163,45 @@ local function lay(surface, tiles, memory, greened, dried)
   if plants[1] then surface.create_decoratives{check_collision = true, decoratives = plants} end
 end
 
--- Looks at the next BATCH tiles of a chunk, and changes those that should look otherwise.
-local function work(record, surface, wear)
+-- Whether a chunk has any ground that could wear further or heal.
+local function can_change(record, surface)
+  local x, y = record.x * 32, record.y * 32
+  local area = {{x, y}, {x + 32, y + 32}}
+  return surface.count_tiles_filtered{area = area, name = CAN_WEAR, limit = 1} > 0
+    or surface.count_tiles_filtered{area = area, name = GROUND, has_hidden_tile = true, limit = 1} > 0
+end
+
+-- Looks at the next tiles of a chunk, and changes those that should look otherwise.
+local function work(record, surface)
   local left, top, ports = record.x * 32, record.y * 32, ports_near(record)
+  if ports then record.ported = true end
+  local now, last = record.now, not record.ported and record.last or nil
   local tiles, memory, greened, dried = {}, {}, {}, {}
-  for i = record.at, record.at + BATCH - 1 do
+  local i, stop, reads = record.at, min(1024, record.at + THOUGHT), 0
+  while i < stop and reads < BATCH do
     local n = i * 773 % 1024 -- every tile once a round, scattered
+    i = i + 1
     local dx = n % 32
     local dy = (n - dx) / 32
     local x, y = left + dx, top + dy
-    local tile = surface.get_tile(x, y)
-    local name = tile.valid and tile.name
-    local level = LEVEL[name]
-    if level then
-      -- The wear blended between the middles of the four nearest chunks.
-      local u, v = (dx + 0.5) / 32 - 0.5, (dy + 0.5) / 32 - 0.5
-      local a, b = u < 0 and 1 or 2, v < 0 and 1 or 2
-      if u < 0 then u = u + 1 end
-      if v < 0 then v = v + 1 end
-      local w = (wear[b][a] * (1 - u) + wear[b][a + 1] * u) * (1 - v)
-        + (wear[b + 1][a] * (1 - u) + wear[b + 1][a + 1] * u) * v
-      if w > 0 and ports then w = w * exposure(ports, x + 0.5, y + 0.5) end
-      local want = dryness(w, x, y)
-      if want ~= level then
+    -- The wear blended between the middles of the four nearest chunks, now and in the last round.
+    local u, v, at = (dx + 0.5) / 32 - 0.5, (dy + 0.5) / 32 - 0.5, 5
+    if u < 0 then u, at = u + 1, at - 1 end
+    if v < 0 then v, at = v + 1, at - 3 end
+    local w = (now[at] * (1 - u) + now[at + 1] * u) * (1 - v) + (now[at + 3] * (1 - u) + now[at + 4] * u) * v
+    if w > 0 and ports then w = w * exposure(ports, x + 0.5, y + 0.5) end
+    local held = rank(x, y)
+    local want, same = dryness(w, held), false
+    if last then
+      local old = (last[at] * (1 - u) + last[at + 1] * u) * (1 - v) + (last[at + 3] * (1 - u) + last[at + 4] * u) * v
+      same = dryness(old, held) == want
+    end
+    if not same then
+      reads = reads + 1
+      local tile = surface.get_tile(x, y)
+      local name = tile.valid and tile.name
+      local level = LEVEL[name]
+      if level and want ~= level then
         local before = tile.hidden_tile
         local own = before and LEVEL[before]
         if not own or own >= level then before, own = nil, level end
@@ -195,7 +220,7 @@ local function work(record, surface, wear)
     end
   end
   if tiles[1] then lay(surface, tiles, memory, greened, dried) end
-  record.at = record.at + BATCH
+  record.at = i
 end
 
 -- One chunk's turn. `limit` is the pollution of clean air, or nil if land doesn't wear out. Returns false
@@ -205,23 +230,20 @@ local function visit(record, limit, tick)
   if not surface then return false end
   local land = storage.land
   local target = update_wear(record, surface, limit, tick)
-  local wear, round = {}, 0
-  local index, list = land.index, land.list
-  local key = chunk_key(record.surface, record.x - 2, record.y - 2)
-  for j = 1, 3 do
-    local row = {}
-    wear[j] = row
-    for i = 1, 3 do
-      local at = index[key + i * ROW + j]
-      local w = at and list[at].wear or 0
-      row[i] = w
-      round = round + w
-      -- The wear reaches into the chunks round it, so they need a record too.
-      if not at and record.wear > 0 then add_chunk(land, surface, record.x + i - 2, record.y + j - 2) end
-    end
-  end
-
   if record.at == 0 then
+    local now, round = {}, 0
+    local index, list = land.index, land.list
+    local key = chunk_key(record.surface, record.x - 2, record.y - 2)
+    for j = 1, 3 do
+      for i = 1, 3 do
+        local at = index[key + i * ROW + j]
+        local w = at and list[at].wear or 0
+        now[#now + 1] = w
+        round = round + w
+        -- The wear reaches into the chunks round it, so they need a record too.
+        if not at and record.wear > 0 then add_chunk(land, surface, record.x + i - 2, record.y + j - 2) end
+      end
+    end
     local done = record.done
     if done then
       local change, rest = math.abs(round - done), tick - record.rested
@@ -229,14 +251,20 @@ local function visit(record, limit, tick)
         if target == 0 then return false end
         if rest < RECHECK_TICKS then return end
       elseif round > 0 and change < CHANGE and rest < (change > SMALL_CHANGE and SMALL_TICKS or RECHECK_TICKS) then return end
+      -- Now and then every tile is read, in case something else changed the ground.
+      if tick - (record.read or 0) >= RECHECK_TICKS then record.last = nil end
     end
     if not surface.is_chunk_generated({record.x, record.y}) then return false end
-    record.seen, record.from = round, record.wear
+    record.seen, record.now, record.ported = round, now, nil
+    if not record.last then record.read = tick end
+    if not can_change(record, surface) then record.at = 1024 end
   end
-  work(record, surface, wear)
+  -- The whole round goes by the wear it began with, or the next one couldn't tell what it left behind.
+  if record.at < 1024 then work(record, surface) end
   if record.at >= 1024 then
     record.at = 0
     record.done, record.rested = record.seen, tick
+    record.last = not record.ported and record.now or nil
   end
   return nil, true
 end
@@ -314,10 +342,12 @@ return {
   add_remote_interface = function()
     remote.add_interface("solarpunk-land", {
       set_wears_out = function(on) settings.global[SETTING] = {value = on} end,
-      -- Sets the wear of all known chunks at once, and gives their number.
-      set_wear = function(wear)
+      -- Sets the wear of all known chunks at once, and gives their number. Every tile is then read again,
+      -- unless `trust` is set.
+      set_wear = function(wear, trust)
         for _, record in pairs(storage.land and storage.land.list or {}) do
           record.wear, record.done, record.at = wear, nil, 0
+          if not trust then record.last = nil end
         end
         return storage.land and #storage.land.list or 0
       end,
