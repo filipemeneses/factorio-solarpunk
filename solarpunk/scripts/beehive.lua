@@ -1,5 +1,6 @@
 -- Beehives. A wild swarm moves into an empty hive after a few minutes of clean air and daylight with at
--- least SWARM_NECTAR of flowers in reach. From then on its bees forage by day:
+-- least SWARM_NECTAR of flowers in reach, or within LURE_SECONDS if there is beeswax in it: the smell of an old
+-- hive draws swarms, and uses up one piece. From then on its bees forage by day:
 --   - they make honey, faster the more and the richer the flowers, and a beeswax to every WAX honey;
 --   - the garden plots in reach bloom faster (scripts/garden-growth.lua).
 -- At night, in dirty air or without flowers they stay home, and nothing is ever lost. A full store only
@@ -26,6 +27,7 @@ local NECTAR =              -- by tile
 }
 local SWARM_NECTAR = 25
 local SWARM_SECONDS = {120, 240}
+local LURE_SECONDS = 30
 local FULL_NECTAR = 800     -- all that a hive can use: 200 tiles of flower carpet
 local HONEY_PER_SECOND = 1 / 60 -- with that
 local WAX = 5
@@ -106,6 +108,13 @@ local function paint_boxes(hive)
   end
 end
 
+-- Uses up a beeswax to bring the swarm sooner. Returns whether there was one.
+local function lure(hive)
+  if hive.get_inventory(defines.inventory.chest).remove{name = BEESWAX, count = 1} == 0 then return false end
+  hive.force.get_item_production_statistics(hive.surface).on_flow(BEESWAX, -1)
+  return true
+end
+
 local function tell(record, light, key, value)
   record.hive.custom_status = {diode = defines.entity_status_diode[light], label = {"solarpunk.beehive-" .. key, value}}
 end
@@ -149,8 +158,11 @@ local function work(record, seconds)
       return false
     end
     record.swarm = record.swarm - seconds
+    if record.swarm > LURE_SECONDS and lure(hive) then
+      record.swarm, record.lured = LURE_SECONDS, true
+    end
     if record.swarm > 0 then
-      tell(record, "yellow", "swarm-coming")
+      tell(record, "yellow", record.lured and "swarm-lured" or "swarm-coming")
       return false
     end
     record.settled = true

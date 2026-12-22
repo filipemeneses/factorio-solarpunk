@@ -172,6 +172,41 @@ return function(say, expect, lab_surface)
     end,
   }
 
+  -- A beeswax in an empty hive brings the swarm in half a minute. It is kept while no swarm could come.
+  local lure =
+  {
+    function()
+      start()
+      lay("solarpunk-flower-carpet", -110, -10, -90, 10)
+      lay("solarpunk-flower-carpet", 90, -10, 110, 10)
+      H.lured, H.plain, H.bare = hive(-100, 0), hive(100, 0), hive(0, 100)
+      for _, entity in pairs{H.lured, H.bare} do entity.insert{name = WAX, count = 2} end
+      return 1250
+    end,
+    function()
+      expect_status("lured", H.lured, "swarm-lured")
+      expect_status("without wax", H.plain, "swarm-coming")
+      expect(H.lured.get_item_count(WAX) == 1, "one wax used", H.lured.get_item_count(WAX))
+      expect(H.bare.get_item_count(WAX) == 2, "wax kept without flowers", H.bare.get_item_count(WAX))
+      expect_status("no flowers", H.bare, "empty")
+      local used = H.lured.force.get_item_production_statistics(H.surface).get_output_count(WAX)
+      expect(used == 1, "wax counted as used", used)
+      H.surface.daytime = 0.5 -- the lure waits for the morning
+      return 1300
+    end,
+    function()
+      expect_status("lured at night", H.lured, "empty-night")
+      H.surface.daytime = 0
+      return 2450
+    end,
+    function()
+      expect_status("the swarm is in", H.lured, "foraging")
+      expect(H.lured.get_item_count(WAX) == 1, "no more wax used", H.lured.get_item_count(WAX))
+      expect(status(H.plain) == "swarm-coming", "the other hive still waits", status(H.plain))
+      return 1
+    end,
+  }
+
   -- Eight lawns with a hive and eight without, sown with the same strip of meadow.
   local LAWNS = 8
   local function richer(row)
@@ -249,5 +284,5 @@ return function(say, expect, lab_surface)
     end,
   }
 
-  return {["beeswax-lantern"] = lantern, ["beehive"] = work, ["beehive-pollination"] = pollination}
+  return {["beeswax-lantern"] = lantern, ["beehive-lure"] = lure, ["beehive"] = work, ["beehive-pollination"] = pollination}
 end
