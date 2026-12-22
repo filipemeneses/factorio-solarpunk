@@ -5,6 +5,8 @@
 require("prototypes.base.garden-tiles")
 require("prototypes.base.seed-bomb")
 require("prototypes.base.planter-box")
+require("prototypes.base.sprinkler")
+require("prototypes.base.gardening")
 require("prototypes.base.timber-canopy")
 require("prototypes.base.timber-bench")
 require("prototypes.base.rainwater-collector")

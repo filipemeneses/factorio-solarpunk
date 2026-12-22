@@ -50,7 +50,7 @@ data:extend({
     },
   },
   {
-    type = "recipe", name = name, enabled = true, energy_required = 2,
+    type = "recipe", name = name, enabled = false, energy_required = 2,
     ingredients = {
       {type = "item", name = "wood", amount = 2},
       {type = "item", name = "solarpunk-garden-grass", amount = 5},

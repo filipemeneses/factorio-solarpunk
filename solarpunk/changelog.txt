@@ -1,8 +1,12 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.26
   Features:
+    - Planter boxes start gardens. Give one water and clean air, and the ground within 6 tiles turns into garden grass, bit by bit, over about 10 minutes. Floors you lay, ore and water stay as they are.
+    - Planter boxes drink 1 water/s, from a sprinkler or from a rainwater collector or box right beside them. Pipes don't connect to them. A thirsty box dries out, but keeps its garden and recovers by itself.
+    - Gardening, a technology without science packs: grow 50 tiles of garden around planter boxes to unlock garden grass, the sprinkler and, without Space Age, the seed bomb.
+    - Sprinkler: rains over the planter boxes within 6.5 tiles, in bursts, each time its bamboo tube fills and tips. It uses 5 water/s however many boxes it reaches, and no power.
+    - Planter boxes: click one to choose what grows in it: mixed flowers, lavender, sunflowers, tulips, ferns or cabbages. It is only for show. The window also says how the box is doing. Copy and paste carry the choice from box to box, and blueprints keep it.
     - Land health: grass slowly dries to soil and then sand under heavy pollution, over about 4 hours, and grows back as it was in about 2 hours of clean air. Land around a restoration port stays green. A map setting turns it off, and worn land then heals.
-    - Planter boxes: click one to choose what grows in it: mixed flowers, lavender, sunflowers, tulips, ferns or cabbages. It is only for show. Copy and paste carry the choice from box to box, and blueprints keep it.
     - Flagstone lawn: limestone and slate slabs laid in garden grass. 20% quicker on foot, and it still absorbs as much pollution as grass. From the start.
     - Stone brick path: stone bricks in herringbone with a brick border, as fast as stone path. From the start.
     - Grass pavers: concrete blocks with the lawn growing through them. As quick on foot as concrete, and they absorb half as much pollution as grass. Unlocked by Concrete.
@@ -11,6 +15,8 @@ Version: 0.0.26
     - Songbirds also perch on timber benches, fences, closed gates and canopies. They fly off when you come close on foot, from wind poles too.
     - Soil sprayer: a gun like the flamethrower that sprays water and harms nothing. Where the water lands on Nauvis, desert turns to damp soil, and grass comes up 10 to 30 seconds later, for good. It also puts out fires: on the ground, on trees, and on anyone alight. It uses soil tonic, mixed from water and landfill: a canister lasts 5 seconds and greens up to 150 tiles. Both unlock with Landfill. The recipes are placeholders.
   Changes:
+    - Planter boxes are there from the start, and rainwater collectors come with Steam power. Land restoration now needs Gardening.
+    - In existing saves, planter boxes stay green without water until you give them some. If you have already made garden grass, you keep the recipe.
     - A restoration port without water says "Out of water".
     - Biogas refining takes no science packs any more. Make 5,000 biogas to unlock it, after Biogas and Oil processing.
   Graphics:

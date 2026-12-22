@@ -291,8 +291,9 @@ data:extend({
     icon = "__solarpunk__/graphics/technology/restoration-port.png",
     icon_size = 256,
     effects = {{type = "unlock-recipe", recipe = name}},
-    -- A prerequisite another mod removed is left out rather than breaking the load.
-    prerequisites = data.raw["technology"]["robotics"] and {"robotics"} or nil,
+    -- Gardening, as the port is made of garden grass. A prerequisite another mod removed is left out
+    -- rather than breaking the load.
+    prerequisites = data.raw["technology"]["robotics"] and {"robotics", "solarpunk-gardening"} or {"solarpunk-gardening"},
     unit =
     {
       count = 150,

@@ -46,7 +46,7 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ## Visuals
 
-![Garden tiles. Lay garden grass. In clean air it grows into flowers, tier by tier. Flower meadow: ½ hour; cottage garden: 2 hours; flower garden: 5 hours; flower carpet: 13 hours; clean air: up to 60 pollution; when mined: keeps its tier; unlock: from the start. Recipe: 1 wood → 10 garden grass (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-tiles.gif)
+![Garden tiles. Garden grass spreads from planter boxes, and in clean air it grows into flowers, tier by tier. Flower meadow: ½ hour; cottage garden: 2 hours; flower garden: 5 hours; flower carpet: 13 hours; clean air: up to 60 pollution; when mined: keeps its tier; unlock: Gardening. Recipe: 1 wood → 10 garden grass (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-tiles.gif)
 
 ![Fertilizer. Throw a bag at a garden to speed up its growth. Feeds: one 16×16 plot; growth: 10 min in 3 to 4 min; made by: the biogas digester; unlock: Biogas.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-fertilizer.gif)
 
@@ -64,7 +64,9 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Overgrown concrete. Concrete and refined concrete with moss and grass. Speed: as the plain floors; pollution: absorbs a little; unlock: Concrete. Recipe: 10 concrete + 2 garden grass → 10 overgrown concrete (1 s); 10 refined concrete + 1 garden grass → 10 overgrown refined concrete (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-overgrown-concrete.gif)
 
-![Planter box. A bed of plants that cleans a little air. It dries out in dirty air and recovers. Click it: to choose from 6 plantings; absorbs when green: 0.5/min; when wilting: 0.25/min; when dry: none; wilts above: 60 pollution; footprint: 2×2; unlock: Automation 2. Recipe: 8 wood + 4 stone brick → 1 planter box (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-planter-box.gif)
+![Planter box. Give it water and a garden grows around it. Dry or in dirty air, it waits. Garden: within 6 tiles, in 10 min; water: 1/s; from: a sprinkler or collector beside it; click it: to choose from 6 plantings; absorbs: 0.5 pollution/min; footprint: 2×2; unlock: from the start. Recipe: 8 wood + 4 stone brick → 1 planter box (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-planter-box.gif)
+
+![Sprinkler. Waters the planter boxes around it with bursts of rain. Reach: 6.5 tiles; water: 5/s, however many boxes; power draw: none; bamboo tube: fills, tips and lets it rain; footprint: 1×1; unlock: Gardening. Recipe: 4 wood + 4 pipe + 4 copper plate + 4 stone brick → 1 sprinkler (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sprinkler.gif)
 
 ![Timber canopy. A see-through roof on one post, for train stops and paths. Roof: 6×6 tiles; fits under it: trains, players, buildings; lamps: glow without power; unlock: Railway. Recipe: 12 wood + 4 steel plate + 2 stone brick + 2 small lamp → 1 timber canopy (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-canopy.gif)
 
@@ -76,18 +78,18 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ## Terraform
 
-![Rainwater collector. Water far from any lake, without power. Water: 10/s; power draw: none; footprint: 2×2; in Space Age: Nauvis and Gleba; unlock: Automation 2. Recipe: 6 iron plate + 4 copper plate + 2 pipe + 4 stone brick → 1 rainwater collector (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-rainwater-collector.gif)
+![Rainwater collector. Water far from any lake, without power. Water: 10/s; power draw: none; footprint: 2×2; enough for: 10 planter boxes; in Space Age: Nauvis and Gleba; unlock: Steam power. Recipe: 6 iron plate + 4 copper plate + 2 pipe + 4 stone brick → 1 rainwater collector (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-rainwater-collector.gif)
 
 ![Restoration port. Its drones turn desert into grassland and replace dead trees. What you built stays. Area: 110×110 tiles; full desert: about 50 min; water: up to 8.3/s; power draw: 200 kW at work; footprint: 4×4; in Space Age: works on Nauvis; unlock: Land restoration. Recipe: 10 flying robot frame + 20 steel plate + 10 pipe + 20 garden grass → 1 restoration port (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-restoration-port.gif)
 
 ![Soil sprayer. Sprays water that turns desert green and puts out fires. It harms nobody. Grass comes up: in 10 to 30 s; one canister: 5 s, up to 150 tiles; range: 15 tiles; in Space Age: greens Nauvis only; unlock: Landfill. Recipe: 10 copper plate + 5 iron gear wheel + 5 pipe → 1 soil sprayer (10 s); 1 landfill + 4 iron plate + 400 water → 2 soil tonic (3 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-soil-sprayer.gif)
 
-![Seed bomb. Throw it on Nauvis to revive dead trees or plant new ones. New trees: fully grown; unlock: from the start; in Space Age: needs Tree seeding and seeds; seedlings: grow in 10 min. Recipe: 2 wood + 5 garden grass → 1 seed bomb (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-seed-bomb.gif)
+![Seed bomb. Throw it on Nauvis to revive dead trees or plant new ones. New trees: fully grown; unlock: Gardening; in Space Age: needs Tree seeding and seeds; seedlings: grow in 10 min. Recipe: 2 wood + 5 garden grass → 1 seed bomb (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-seed-bomb.gif)
 
 ## With Space Age
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
-- Wind turbines, planter boxes, timber canopies and timber benches don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- Wind turbines, planter boxes, sprinklers, timber canopies and timber benches don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
@@ -352,6 +354,8 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
+| `planter-garden` | Planter boxes drinking, growing a garden and earning Gardening | `-Ticks 100000` |
+| `sprinkler` | Rain on planter boxes, running dry, clones | `-Ticks 60000` |
 | `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
 | `batches` | Scripts that work in batches | |

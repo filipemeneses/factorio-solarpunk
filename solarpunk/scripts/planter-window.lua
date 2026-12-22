@@ -1,5 +1,6 @@
 -- The planter box's window, where the player picks what grows in it as they would pick a recipe, and
--- copying and pasting that choice from one box to another. It works on ghosts of boxes too.
+-- copying and pasting that choice from one box to another. It works on ghosts of boxes too. It also says
+-- how the box is doing (scripts/planter-box.lua), as an assembling machine's window does.
 local plantings = require("prototypes.base.plantings")
 local planting = require("scripts.planting")
 
@@ -39,6 +40,15 @@ local function refresh(box)
   end
 end
 
+local LIGHTS = {[defines.entity_status_diode.green] = "utility/status_working", [defines.entity_status_diode.yellow] = "utility/status_yellow"}
+local function show_status(window, box)
+  local line, status = window.content.status, box.type ~= "entity-ghost" and box.custom_status
+  line.visible = status and true or false
+  if not status then return end
+  line.light.sprite = LIGHTS[status.diode]
+  line.label.caption = status.label
+end
+
 local function open(player, box)
   close(player)
   local window = player.gui.screen.add{type = "frame", name = WINDOW, direction = "vertical"}
@@ -54,6 +64,11 @@ local function open(player, box)
     tags = {planter_window = "close"}}
 
   local content = window.add{type = "frame", name = "content", direction = "vertical", style = "inside_shallow_frame_with_padding"}
+  local line = content.add{type = "flow", name = "status", direction = "horizontal"}
+  line.style.vertical_align = "center"
+  line.style.bottom_margin = 4
+  line.add{type = "sprite", name = "light"}
+  line.add{type = "label", name = "label"}
   local preview = content.add{type = "frame", style = "deep_frame_in_shallow_frame"}.add{type = "entity-preview", style = "wide_entity_button"}
   preview.entity = box
   local label = content.add{type = "label", name = "planting", style = "semibold_label"}
@@ -68,6 +83,7 @@ local function open(player, box)
   storage.planter_windows = storage.planter_windows or {}
   storage.planter_windows[player.index] = box
   refresh(box)
+  show_status(window, box)
   window.force_auto_center()
   player.opened = window
 end
@@ -140,6 +156,8 @@ lib.on_nth_tick =
       local player = game.get_player(index)
       if not (player.connected and box.valid and player.opened == player.gui.screen[WINDOW] and reaches(player, box)) then
         close(player)
+      else
+        show_status(player.gui.screen[WINDOW], box)
       end
     end
   end,
