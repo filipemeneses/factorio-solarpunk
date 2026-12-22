@@ -61,7 +61,7 @@ data:extend({
       {name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(garden.drinks)}},
       {name = {"solarpunk.garden-reach"}, value = {"solarpunk.tiles", tostring(garden.reach)}},
     },
-    -- The circle its garden fills, with an arrow at each of the four places water comes in.
+    -- The circle its garden fills.
     radius_visualisation_specification =
     {
       sprite = {filename = "__solarpunk__/graphics/entity/" .. name .. "/reach.png", size = 448, scale = 1},
@@ -88,12 +88,12 @@ data:extend({
     {
       volume = 100,
       filter = "water",
-      pipe_connections =
+      pipe_connections = -- with no arrows where water comes in
       {
-        {direction = defines.direction.north, position = {-0.5, -0.5}},
-        {direction = defines.direction.east, position = {0.5, -0.5}},
-        {direction = defines.direction.south, position = {-0.5, 0.5}},
-        {direction = defines.direction.west, position = {-0.5, -0.5}},
+        {direction = defines.direction.north, position = {-0.5, -0.5}, hide_connection_info = true},
+        {direction = defines.direction.east, position = {0.5, -0.5}, hide_connection_info = true},
+        {direction = defines.direction.south, position = {-0.5, 0.5}, hide_connection_info = true},
+        {direction = defines.direction.west, position = {-0.5, -0.5}, hide_connection_info = true},
       },
     },
     window_bounding_box = {{0, 0}, {0, 0}},
