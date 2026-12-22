@@ -243,37 +243,9 @@ elevated rails.
 
 **In real life** · [Battery trains](https://en.wikipedia.org/wiki/Battery_electric_multiple_unit) that [charge at passenger stops](https://www.hitachienergy.com/us/en/products-and-solutions/substations/railway-traction-power-supply/charging-infrastructure-for-battery-powered-trains).
 
-### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-steam-thruster.png) Steam thruster
+![Steam thruster. Pushes a platform with hot steam alone. Slow, but it burns nothing. Push: 20.4 MN; steam: 20/s, at least 300 °C; footprint: 4×5, open space behind; works on: space platforms; unlock: Steam propulsion. Recipe: 10 steel plate + 20 copper plate + 10 pipe + 5 engine unit → 1 steam thruster (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-steam-thruster.gif)
 
-Cross between planets on hot steam alone. No carbon, no iron ore, nothing burned: one tank of water
-carries a small ship back and forth about eighteen times. It is slow, cheap and early. Needs Space Age.
-
-![Two steam thrusters on a small platform blow long, pale jets of steam from glowing bells.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/steam-thruster.gif)
-
-It pushes with 20.4 MN, a fifth of a thruster. A 137 t ship flies from Nauvis to Vulcanus in 5.8 minutes on
-one, or 3.2 on two, and drinks 690 water. A thruster takes 1.8 minutes.
-
-- **Both inlets take steam,** and it passes through to a thruster beside it, so a row needs one pipe.
-- **A heat exchanger's steam works too.** A coal boiler's 165 °C is too cool.
-
-![10 steel plates + 20 copper plates + 10 pipes + 5 engine units → 1 steam thruster (10 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-steam-thruster.png)
-
-**Unlock** · Steam propulsion, after Space platform thruster
-
-### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-sun-boiler.png) Sun boiler
-
-A dish of mirrors that throws sunlight into a funnel and boils water, with no power and no fuel. The
-nearer the sun, the faster it works, and its status shows how much light it gets. Needs Space Age.
-
-![Two sun boilers on a platform. Light shimmers on their hexagon mirrors, and steam swirls in each little window.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/sun-boiler.gif)
-
-One steam thruster needs one boiler at Vulcanus, two at Nauvis and ten at Aquilo.
-
-![10 steel plates + 20 copper plates + 10 pipes + 10 electronic circuits → 1 sun boiler (10 s)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-sun-boiler.png)
-
-**Unlock** · Steam propulsion
-
-Both machines work only on space platforms. With other thrusters aboard, they simply share the work.
+![Sun boiler. Boils water with sunlight. The nearer the sun, the faster. Steam above Nauvis: 10/s at 315 °C; above Vulcanus: 20/s; above Aquilo: 2/s; power draw: none; footprint: 5×5; works on: space platforms; unlock: Steam propulsion. Recipe: 10 steel plate + 20 copper plate + 10 pipe + 10 electronic circuit → 1 sun boiler (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-boiler.gif)
 
 ## Production
 
@@ -589,7 +561,7 @@ A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 
 - **The window shows the water,** as on a storage tank. While the boiler works, it glows with steam.
 - **It saves up.** A 25,000 tank of steam runs one thruster for 20 minutes, so boilers can fill it while
   the ship waits in orbit.
-- **Hot enough for a steam turbine:** each water makes 10 steam at 500 °C.
+- **Each water makes 10 steam at 315 °C.** A steam turbine runs on it too, at three fifths of its full power.
 - **It warms up first.** Two boilers and two thrusters starting from empty pipes take about 40 seconds
   to get moving.
 - **Every ship needs some push just to leave,** so give a heavy one more engines.

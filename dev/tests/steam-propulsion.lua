@@ -81,14 +81,14 @@ return function(say, expect)
         local made = (site.made + 40 * (site.boiler.crafting_progress - site.progress)) / 40
         say(place, "steam/s", string.format("%.2f", made), "want", string.format("%.2f", site.rate))
         expect(math.abs(made - site.rate) < 0.04 * site.rate + 0.05, place, "steam/s", made, "want", site.rate)
-        expect(site.temperature == 500, place, "temperature", site.temperature)
+        expect(site.temperature == 315, place, "temperature", site.temperature)
         local status = site.boiler.custom_status
         expect(status and status.label[1] == "solarpunk.boiler-sunlight", place, "says nothing of the sunlight")
       end
       -- a cleared gauge comes back; a full one stops
       local site = W.sites.nauvis
       rendering.clear("solarpunk")
-      site.boiler.set_fluid(2, {name = "steam", amount = 1000, temperature = 500})
+      site.boiler.set_fluid(2, {name = "steam", amount = 1000, temperature = 315})
       return 240
     end,
     function()
@@ -121,7 +121,7 @@ return function(say, expect)
       for i = 1, 2 do
         local now = W.hot.get_fluid(i)
         if W.ticks > 0 then W.used = W.used + 1000 - (now and now.amount or 0) end
-        W.hot.set_fluid(i, {name = "steam", amount = 1000, temperature = 500})
+        W.hot.set_fluid(i, {name = "steam", amount = 1000, temperature = 315})
         W.cool.set_fluid(i, {name = "steam", amount = 1000, temperature = 165})
       end
       W.top = math.max(W.top or 0, W.p.speed)

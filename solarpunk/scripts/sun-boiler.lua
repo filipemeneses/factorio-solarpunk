@@ -10,6 +10,7 @@ local queue = require("scripts.queue")
 local NAME = "solarpunk-sun-boiler"
 local FULL = 600 -- the sunlight, in percent, that the recipe's full speed stands for: Vulcanus's
 local CRAFT_TICKS = 120 -- the recipe's energy_required
+local LEAST = 0.001 -- the progress always left: at 0 the game drops the craft, and its water with it
 local UPDATE_TICKS, ROUND = 5, 3 -- every boiler is looked at once in ROUND updates
 -- The window in the sprite, in tiles from the boiler's centre, and the pictures' scales in it.
 local X, TOP, HEIGHT, SPRITE = -0.531, 1.516, 0.5, 0.281
@@ -105,7 +106,7 @@ local function visit(record)
     -- What the light didn't pay for, taken back now or, at the start of a craft, next time.
     local owed = record.owed + (1 - math.min(1, sun / FULL)) * ticks * record.speed / CRAFT_TICKS
     local progress = boiler.crafting_progress
-    local take = math.min(owed, progress)
+    local take = math.min(owed, progress - LEAST)
     if take > 0 then boiler.crafting_progress = progress - take end
     record.owed = math.min(1, owed - take)
   end
@@ -153,6 +154,13 @@ lib.events = built.events(function(entity)
   if entity.name ~= NAME then return end
   if storage.sun_boilers then add(entity) else rebuild() end
 end)
+
+-- The boiler's created_effect: it also reports the boilers another mod builds without telling anyone.
+lib.events[defines.events.on_script_trigger_effect] = function(event)
+  local boiler = event.effect_id == NAME and event.target_entity
+  if not (boiler and boiler.valid) then return end
+  if storage.sun_boilers then add(boiler) else rebuild() end
+end
 
 lib.on_nth_tick =
 {

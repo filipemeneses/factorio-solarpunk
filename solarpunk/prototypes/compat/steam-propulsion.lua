@@ -7,8 +7,7 @@ local steam = data.raw["fluid"]["steam"]
 
 -- Vanilla steam has no fuel value, and a thruster gets its push from that. 10 kJ is a third of the heat
 -- in even a coal boiler's steam, so no machine that burns fluids can gain by burning steam. Vanilla's
--- steam engines and turbines don't look at it. If another mod set a value, keep it: the thruster allows for it.
-local FUEL = 10000
+-- steam engines and turbines don't look at it. data-final-fixes.lua sees to another mod's changes to it.
 steam.fuel_value = steam.fuel_value or "10kJ"
 
 -- Sheets as factorio-art's kit packs them, at two pixels a screen pixel.
@@ -49,8 +48,10 @@ local boiler_entity =
   collision_box = {{-2.2, -2.2}, {2.2, 2.2}},
   selection_box = {{-2.5, -2.5}, {2.5, 2.5}},
   drawing_box_vertical_extension = 1.6,
-  -- Only space platforms have no pressure.
-  surface_conditions = {{property = "pressure", min = 0, max = 0}},
+  -- Only space platforms have neither air nor gravity: an airless moon of another mod still pulls.
+  surface_conditions = {{property = "pressure", min = 0, max = 0}, {property = "gravity", min = 0, max = 0}},
+  -- Tells scripts/sun-boiler.lua of every boiler, also one that another mod's script builds silently.
+  created_effect = {type = "direct", action_delivery = {type = "instant", source_effects = {type = "script", effect_id = boiler}}},
   crafting_categories = {boiling},
   crafting_speed = 1,
   fixed_recipe = boiling,
@@ -121,8 +122,7 @@ engine.corpse = nil -- vanilla's wreck is another engine's
 engine.localised_name, engine.localised_description = nil, nil
 -- A fifth of vanilla's push, from 20 steam a second: 1/6 a tick is 10 a second at each of the two
 -- inlets. A real steam jet leaves as fast at a trickle as at full flow, so running it lower saves nothing.
-local fuel = util.parse_energy(steam.fuel_value)
-local effectivity = 6.12 * FUEL / fuel
+local effectivity = 6.12
 engine.min_performance = {fluid_volume = 0.1, fluid_usage = 1 / 60, effectivity = effectivity}
 engine.max_performance = {fluid_volume = 0.5, fluid_usage = 1 / 6, effectivity = effectivity}
 engine.minimum_fuel_temperature, engine.minimum_oxidizer_temperature = 300, 300 -- a coal boiler's 165 °C is too cool
@@ -242,7 +242,8 @@ data:extend({
     allow_productivity = false, allow_quality = false, auto_recycle = false,
     energy_required = 2,
     ingredients = {{type = "fluid", name = "water", amount = 4}},
-    results = {{type = "fluid", name = "steam", amount = 40, temperature = 500}},
+    -- Just hot enough for the thruster. At a turbine's 500 °C it would give far more power than solar panels.
+    results = {{type = "fluid", name = "steam", amount = 40, temperature = 315}},
   },
   boiler_entity,
   engine,
