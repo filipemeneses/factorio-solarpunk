@@ -2,6 +2,7 @@
 
 python capture.py            every GIF below
 python capture.py NAME.gif   only the captures these GIFs need, and only they are rebuilt
+python capture.py timber-bench.png   the timber bench, a still
 """
 import json
 import os
@@ -26,6 +27,7 @@ CAPTURES = {
     "capture_train.lua": (("train???.png",), "solar-locomotives.png"),
     "capture_canopy.lua": (("canopy???.png",), "canopy115.png"),
     "capture_boardwalk.lua": (("boardwalk???.png",), "boardwalk095.png"),
+    "capture_bench.lua": ((), "timber-bench.png"),
 }
 
 
@@ -163,10 +165,15 @@ def build_gifs(names):
 
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:] or list(gifs)
+    stills = {"timber-bench.png": "capture_bench.lua"}
+    asked = sys.argv[1:] or [*gifs, *stills]
+    for name in stills.keys() & set(asked):
+        capture(stills[name])
+        shutil.copyfile(frames / name, HERE / name)
+    wanted = [name for name in asked if name not in stills]
     unknown = [name for name in wanted if name not in gifs]
     if unknown:
-        sys.exit(f"Unknown GIF: {', '.join(unknown)}. Choose from {', '.join(gifs)}.")
+        sys.exit(f"Unknown GIF: {', '.join(unknown)}. Choose from {', '.join([*gifs, *stills])}.")
     own = {"solar-locomotive.gif": "capture_train.lua", "timber-canopy.gif": "capture_canopy.lua",
            "timber-boardwalk.gif": "capture_boardwalk.lua"}
     if set(wanted) - set(own):

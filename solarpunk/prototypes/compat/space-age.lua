@@ -38,6 +38,12 @@ data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"].surface_conditio
   {property = "pressure", min = 400},
 }
 
+-- And so do the moss and grass at the timber bench's feet.
+data.raw["simple-entity-with-owner"]["solarpunk-timber-bench"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
 -- Among the vanilla planets, only Nauvis and Gleba have rainwater to collect.
 data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditions =
 {
