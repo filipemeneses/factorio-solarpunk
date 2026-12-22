@@ -701,10 +701,72 @@ def fertilizer(rng):
     st.build("sprout", material("leaf", "#d0d0d0", "#ffffff", 7, .55, bump=0, vcol=True, gloss=.3), False)
 
 
+def sapling(rng):
+    """A young tree as a nursery sells it: roots balled in burlap and twine, a thin stem, a few big leaves."""
+    turn_key((-.52, -.30, .80), fill=1.3)
+    v, f = ball(6)
+    off = Vector((7, 2, 5))
+    pts, cols = [], []
+    cloth, dark = np.array(lin("#c8a56c")), np.array(lin("#8a6a3e"))
+    for p in v:                                      # a squat ball, gathered in folds toward the stem
+        a, up = math.atan2(p[1], p[0]), max(0, p[2])
+        fold = math.cos(a * 11 + 1.5 * math.sin(a * 2)) * up ** .7
+        k = 1 + .055 * fold + .05 * noise.noise(Vector(p) * 1.7 + off)
+        k *= 1 - .34 * up ** 3                       # drawn in at the neck
+        pts.append((p[0] * k * .43, p[1] * k * .43, p[2] * k * .34 + .30))
+        cols.append(cloth + (dark - cloth) * max(0, min(1, .5 - .5 * fold)) * up ** .5)
+    sack = Mesh()
+    sack.add(pts, f, np.array(cols))
+    lip = Mesh()                                     # the cloth's edge, standing up in a frill above the tie
+    N, rows, w = 160, 8, []
+    for i in range(rows):
+        t = i / (rows - 1)
+        for j in range(N):
+            a = math.tau * j / N
+            r = .125 + .13 * t * (1 + .28 * math.sin(a * 7 + .8))
+            w.append((math.cos(a) * r, math.sin(a) * r, .585 + .13 * t + .03 * t * math.cos(a * 7)))
+    lip.add(w, [(i * N + j, i * N + (j + 1) % N, (i + 1) * N + (j + 1) % N, (i + 1) * N + j)
+                for i in range(rows - 1) for j in range(N)], cloth)
+    burlap = lift(material("burlap", "#b0b0b0", "#ffffff", 13, .95, edge=.25, bump=.5, vcol=True, cut=True), "#1e150e")
+    sack.build("sack", burlap, False)
+    lip.build("lip", burlap, False)
+
+    twine = Mesh()
+    for h, r in ((.575, .150), (.610, .145)):
+        tube(twine, [(math.cos(b) * r, math.sin(b) * r, h) for b in np.linspace(0, math.tau, 60)], .032, lin("#e08a3c"))
+    for a in (-2.2, -1.25, -.3):                     # and down round the ball
+        way = [Vector((math.cos(a + .25 * math.sin(q)) * math.sin(q) * .445, math.sin(a + .25 * math.sin(q)) * math.sin(q) * .445,
+                       .30 + .345 * math.cos(q))) for q in np.linspace(.36, 2.3, 40)]
+        tube(twine, way, .026, lin("#e08a3c"))
+    twine.build("twine", material("twine", "#b8b8b8", "#ffffff", 22, .85, edge=.2, bump=.3, vcol=True), False)
+
+    bark = Mesh()
+    stem = [Vector(p) for p in ((0, 0, .55), (.02, 0, .85), (-.02, 0, 1.15), (.01, 0, 1.45), (.03, 0, 1.68))]
+    tube(bark, stem, .062, lin("#a87a48"), 10, .55)
+    leaves = Mesh()
+    greens = (("#1f4a10", "#74ad30"), ("#275812", "#8cc23c"), ("#1b420e", "#639a2a"))
+    #        where on the stem, the twig's way (right, toward us, up), its length
+    for foot, way, reach in ((1.16, (-.90, -.10, .42), .32), (1.22, (.92, -.10, .36), .32), (1.32, (-.55, .60, .55), .28),
+                             (1.36, (.60, .55, .52), .28), (1.40, (.12, -.80, .50), .20), (1.52, (-.72, -.15, .66), .24),
+                             (1.56, (.72, -.10, .66), .24), (1.68, (.02, -.05, 1), .12)):
+        d = Vector(way).normalized()
+        at = Vector((0, 0, foot))
+        tip = at + d * reach
+        tube(bark, [at, at + d * reach * .5 - UP * .015, tip], .024, lin("#7d6a34"), 8, .3)
+        side = d.cross(UP) if abs(d.z) < .95 else Vector((1, 0, 0))
+        side.normalize()
+        for turn, size in ((0, 1), (1, .88), (-1, .88)):
+            to = (d * (1 if not turn else .45) + side * turn * .95 + UP * .12).normalized()
+            face = (UP * .55 + TO_CAMERA * .75 + Vector([rng.gauss(0, .12) for _ in range(3)])).normalized()
+            leaf(leaves, tip - d * .03 * abs(turn), to, face, .33 * size, .115 * size, *rng.choice(greens), fold=.30, curl=.22)
+    bark.build("bark", material("bark", "#b0b0b0", "#ffffff", 16, .8, edge=.2, bump=.4, vcol=True), False)
+    leaves.build("leaves", lift(material("leaf", "#d0d0d0", "#ffffff", 7, .55, bump=0, vcol=True, gloss=.3), "#0f2208"), False)
+
+
 ICONS = {"garden-grass": garden_grass, "flower-meadow": flower_meadow, "cottage-garden": cottage_garden,
          "flower-garden": flower_garden, "flower-carpet": flower_carpet, "gravel-path": gravel_path,
          "overgrown-concrete": overgrown_concrete, "overgrown-refined-concrete": overgrown_refined,
-         "seed-bomb": seed_bomb, "biogas": biogas, "fertilizer": fertilizer}
+         "seed-bomb": seed_bomb, "sapling": sapling, "biogas": biogas, "fertilizer": fertilizer}
 
 if __name__ == "__main__":
     out, *names = sys.argv[sys.argv.index("--") + 1:]

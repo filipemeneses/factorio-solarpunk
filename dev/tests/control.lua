@@ -1226,6 +1226,7 @@ for name, steps in pairs(require("bicycle")(say, expect, lab_surface)) do tests[
 for name, steps in pairs(require("solar-rover")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-canopy")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-bench")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("timber-signpost")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-boardwalk")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("garden-floors")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("timber-fence")(say, expect, lab_surface)) do tests[name] = steps end
@@ -1235,6 +1236,8 @@ for name, steps in pairs(require("steam-edge")(say, expect)) do tests[name] = st
 for name, steps in pairs(require("land-health")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("tree-health")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("garden-trees")(say, expect)) do tests[name] = steps end
+for name, steps in pairs(require("sapling")(say, expect)) do tests[name] = steps end
+for name, steps in pairs(require("tree-blueprints")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("quality-power")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
