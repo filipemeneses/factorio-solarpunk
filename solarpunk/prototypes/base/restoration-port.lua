@@ -4,7 +4,9 @@
 --
 -- Vanilla's roboport can't take a fluid, so the port is a crafting machine with one fixed recipe
 -- that turns water into nothing: each craft is one drone taking off. That way the engine meters the
--- water, the power and the pace. The drones are projectiles while they fly, and animations while they
+-- water, the power and the pace. Fertilizer is an ingredient only because the game gives a machine no
+-- slot for anything else: the script pays each craft's bag, so the port never waits for one, and takes
+-- a real bag when a drone uses it. The drones are projectiles while they fly, and animations while they
 -- hover, so they are not robots and never join a robot network.
 --
 -- The pool is the game's own water: the port's picture has a hole there, and the script lays a water
@@ -184,7 +186,13 @@ data:extend({
     allow_quality = false,
     auto_recycle = false,
     energy_required = 3,
-    ingredients = {{type = "fluid", name = "water", amount = 25}},
+    raise_on_crafted = true,
+    overload_multiplier = 20, -- inserters bring about this many bags
+    ingredients =
+    {
+      {type = "fluid", name = "water", amount = 25},
+      {type = "item", name = "solarpunk-fertilizer", amount = 1, ignored_by_stats = 1},
+    },
     results = {},
   },
   {
@@ -202,6 +210,7 @@ data:extend({
     crafting_categories = {flight},
     crafting_speed = 1,
     fixed_recipe = flight,
+    return_ingredients_on_change = false, -- or each port mined at work would give the script's bag away
     effect_receiver = {uses_beacon_effects = false},
     energy_usage = "200kW",
     energy_source = {type = "electric", usage_priority = "secondary-input"},

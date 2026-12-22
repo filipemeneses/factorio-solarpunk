@@ -77,7 +77,6 @@ flight.main_product = ""
 local replanting = table.deepcopy(flight)
 replanting.name = "solarpunk-replanting-flight"
 table.insert(replanting.ingredients, {type = "item", name = "tree-seed", amount = 1})
-replanting.overload_multiplier = 20 -- a drone carries up to five
 -- The port's alerts: an alert's picture has to be a signal.
 local function alert(name, label)
   return

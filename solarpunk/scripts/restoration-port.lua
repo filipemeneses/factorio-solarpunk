@@ -16,6 +16,11 @@
 -- second recipe that takes seeds, so running out of them never stops the work on bare ground. While
 -- seeds or room for wood are missing the dead trees stay, and the port raises an alert.
 --
+-- Fertilizer is a bonus. With a bag in the port, a drone sent to desert turns it into grass in one visit,
+-- without the round for soil. A bag lasts FEEDS such flights. Soil, dead trees and a port at rest use none.
+-- The slot is there because both recipes ask for a bag, and the script lends the machine one for each
+-- craft: see "The lent bag" below.
+--
 -- The rest is for the eye. A drone comes up out of the hatch, or sets off from a charging arm when the
 -- hatch is in use. Over its spot it rises, lowers its sprinkler head and waters. Back at the port it
 -- refills at the tube, charges at an arm and goes down the hatch. In the pool lies the game's own
@@ -44,7 +49,7 @@ local DESERT_DECALS = {"red-desert-decal", "sand-decal", "sand-dune-decal", "cra
 local TUFTS = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-bush-mini", "brown-hairy-grass"}
 
 local FLIGHT, REPLANTING = "solarpunk-restoration-flight", "solarpunk-replanting-flight"
-local SEED, WOOD = "tree-seed", "wood"
+local SEED, WOOD, BAG = "tree-seed", "wood", "solarpunk-fertilizer"
 local TREE_TYPES = {"tree", "plant"}
 local UPDATE_TICKS = 10
 local DRONE_TICKS = 5 -- drones are looked at more often: a clip must hand over to a flight in time
@@ -80,6 +85,8 @@ local LOST_TICKS = 3600 -- a drone not heard of for this long (its chunk was del
 local TUFT_CHANCE = 0.12
 local GROVE_CHANCE, LONE_CHANCE = 0.45, 0.02 -- that a visit plants a tree, in a grove and in the open
 
+local FLIGHT_WATER = 25 -- as in the recipe
+local FEEDS = 5 -- flights to desert from one bag of fertilizer
 local CARRY = 5 -- dead trees one flight replaces
 local MOST_WOOD = 4 * CARRY -- that a flight brings home
 local ALERT_AFTER = 600 -- a port alerts once it has waited this long for seeds or for room
@@ -91,10 +98,15 @@ local FADE_TICKS = 70 * 60 -- how long one spot takes to dry out; one starts whe
 local FADE_LAG = 40 -- a spot dries to soil this many spots before it is desert again
 local FADE_UPDATE = 300
 
-local restored = {diode = defines.entity_status_diode.green, label = {"solarpunk.land-restored"}}
-local working = {diode = defines.entity_status_diode.green, label = {"entity-status.working"}}
-local out_of_seeds = {diode = defines.entity_status_diode.yellow, label = {"solarpunk.port-out-of-seeds"}}
-local full = {diode = defines.entity_status_diode.yellow, label = {"solarpunk.port-full-of-wood"}}
+local STATUS =
+{
+  restored = {diode = defines.entity_status_diode.green, label = {"solarpunk.land-restored"}},
+  working = {diode = defines.entity_status_diode.green, label = {"entity-status.working"}},
+  fertilized = {diode = defines.entity_status_diode.green, label = {"solarpunk.port-fertilized"}},
+  no_water = {diode = defines.entity_status_diode.red, label = {"solarpunk.port-out-of-water"}},
+  no_seeds = {diode = defines.entity_status_diode.yellow, label = {"solarpunk.port-out-of-seeds"}},
+  full = {diode = defines.entity_status_diode.yellow, label = {"solarpunk.port-full-of-wood"}},
+}
 
 -- Whether new trees take seeds: only with Space Age, whose layer adds the second recipe.
 local function needs_seeds() return prototypes.recipe[REPLANTING] ~= nil end
@@ -253,14 +265,65 @@ local function tiles_reached(center)
   return tiles
 end
 
-local function seeds_in(port) return port.entity.get_inventory(defines.inventory.crafter_input) end
+local function slots(port) return port.entity.get_inventory(defines.inventory.crafter_input) end
+
+-- What the port's window says: a key of STATUS, or nil for the game's own words.
+local function tell(port, status)
+  status = status or false
+  if port.told == status then return end
+  port.told, port.entity.custom_status = status, STATUS[status]
+end
+
+-- The lent bag. Every craft eats a bag from the slot, so the script puts one there just before, and the
+-- player's bags stay. port.lent is 1 while a lent bag is in the slot or in the craft, else 0. The game
+-- raises an event when a craft ends, before the next one takes its bag, so the count in the slot stays still.
+local function will_craft(port)
+  local entity = port.entity
+  if entity.disabled_by_script or entity.is_crafting() or entity.frozen or entity.energy == 0
+    or entity.get_fluid_count("water") < FLIGHT_WATER then return false end
+  local recipe = entity.get_recipe()
+  if not recipe or recipe.name == REPLANTING and slots(port).get_item_count(SEED) == 0 then return false end
+  return not needs_seeds() or entity.get_output_inventory().can_insert(WOOD)
+end
+
+local function lend(port, tick)
+  if port.lent == 0 and will_craft(port) then
+    port.lent, port.lent_at = slots(port).insert{name = BAG, count = 1}, tick
+  end
+end
+
+local function settle(port, tick)
+  local crafting = port.entity.is_crafting()
+  if not port.lent then port.lent = crafting and 1 or 0 end -- a port from before fertilizer
+  if crafting and port.lent == 0 then
+    -- It started by itself, on a bag of the player's.
+    port.lent = slots(port).insert{name = BAG, count = 1}
+  elseif not crafting and port.lent == 1 and tick - port.lent_at > 1 then
+    slots(port).remove{name = BAG, count = 1} -- something kept it from starting
+    port.lent = 0
+  end
+end
+
+-- The player's own bags in the slot.
+local function bags_in(port)
+  local lent = port.lent == 1 and not port.entity.is_crafting() and 1 or 0
+  return math.max(0, slots(port).get_item_count(BAG) - lent)
+end
+
+local function on_crafted(event)
+  local all = storage.restoration
+  local port = all and all.ports[event.entity.unit_number]
+  if not port then return end
+  port.lent = 0
+  lend(port, event.tick)
+end
 
 -- Puts seeds back into the port. What doesn't fit, or can't go in with the other recipe, is kept in
 -- port.stash, and comes out when the port is mined.
 local function return_seeds(port, count)
   port.stash = (port.stash or 0) + count
   if port.stash == 0 or port.entity.get_recipe().name ~= REPLANTING then return end
-  port.stash = port.stash - seeds_in(port).insert{name = SEED, count = port.stash}
+  port.stash = port.stash - slots(port).insert{name = SEED, count = port.stash}
 end
 
 -- Crafts that are done but not flown yet have used up their seed.
@@ -274,10 +337,16 @@ function use_recipe(port, name)
   local old = entity.get_recipe()
   entity.recipe_locked = true
   if old and old.name == name then return end
-  local seeds = old and old.name == REPLANTING and paid_flights(port) or 0
+  -- A craft that is cut short pays its seed back.
+  local seeds = old and old.name == REPLANTING and paid_flights(port) + (entity.is_crafting() and 1 or 0) or 0
+  local bags = old and bags_in(port) or 0
   local items = entity.set_recipe(name)
-  port.launched = entity.products_finished
-  entity.disabled_by_script, entity.custom_status = false, nil
+  port.launched, port.lent = entity.products_finished, 0
+  entity.disabled_by_script = false
+  tell(port, nil)
+  local left = slots(port).get_item_count(BAG)
+  if left > bags then slots(port).remove{name = BAG, count = left - bags}
+  elseif left < bags then slots(port).insert{name = BAG, count = bags - left} end
   for _, item in pairs(items) do
     if item.name == WOOD then entity.get_output_inventory().insert(item)
     elseif item.name == SEED then seeds = seeds + item.count end
@@ -400,6 +469,7 @@ local function add(entity)
     stage = 1, -- 1: looking for desert; 2: for any bare ground
     at = 0, -- the last spot looked at
     found = false, -- whether this round has found any work
+    lent = entity.is_crafting() and 1 or 0, -- see "The lent bag"; a cloned port may be at work already
     target = nil, -- where the next drone goes
     hatch = 0, tube = 0, -- the tick from which each is free again
     arms = {}, -- [arm] = true while a drone has it
@@ -424,25 +494,36 @@ end
 -- what a script adds to its load. The robots then empty the port as they do any machine.
 local function on_marked(event)
   local entity = event.entity
-  if entity.name ~= NAME or not needs_seeds() then return end
+  if entity.name ~= NAME then return end
   local port = state().ports[entity.unit_number]
   if not port then return end
   if port.resting then set_resting(port, false) end
-  port.target, port.short = nil, nil
-  use_recipe(port, REPLANTING)
-  local paid = paid_flights(port)
-  port.launched = entity.products_finished
-  return_seeds(port, paid)
+  settle(port, event.tick + 2) -- takes back a lent bag that waits in the slot
+  if needs_seeds() then
+    port.target, port.short = nil, nil
+    use_recipe(port, REPLANTING)
+    local paid = paid_flights(port)
+    port.launched = entity.products_finished
+    -- The craft in progress is lost with the port, so its seed is paid back now, and taken again if the port stays.
+    if entity.is_crafting() and not port.refund then port.refund, paid = 1, paid + 1 end
+    return_seeds(port, paid)
+  end
+  entity.disabled_by_script, port.leaving = true, true
 end
 
 -- A player who mines a port gets them straight away.
 local function on_mined(event)
   local entity = event.entity
-  if entity.name ~= NAME or not needs_seeds() then return end
+  if entity.name ~= NAME then return end
   local port = state().ports[entity.unit_number]
   if not port then return end
+  if port.lent == 1 and not entity.is_crafting() then event.buffer.remove{name = BAG, count = 1} end
+  if not needs_seeds() then return end
   local recipe = entity.get_recipe()
-  local seeds = (port.stash or 0) + (recipe and recipe.name == REPLANTING and paid_flights(port) or 0)
+  local seeds = port.stash or 0
+  if recipe and recipe.name == REPLANTING then
+    seeds = seeds + paid_flights(port) + (entity.is_crafting() and not port.refund and 1 or 0)
+  end
   if seeds > 0 then event.buffer.insert{name = SEED, count = seeds} end
 end
 
@@ -481,7 +562,7 @@ end
 function set_resting(port, resting)
   port.resting = resting or nil
   port.entity.disabled_by_script = resting
-  port.entity.custom_status = resting and restored or nil
+  tell(port, resting and "restored" or nil)
 end
 
 -- Another drone is on its way to this spot, or one of a neighbouring port's overlapping spots.
@@ -603,10 +684,19 @@ local function launch(port, all, tick)
     port.arms[guest.arm] = nil
     all.guests[id] = nil
   end
-  port.target, port.launched = nil, port.launched + 1
+  port.target, port.launched, port.feeding = nil, port.launched + 1, nil
+  if not count and is_bare_ground(surface, target, DESERT) then
+    if (port.feed or 0) == 0 and bags_in(port) > 0 then
+      port.feed = FEEDS * slots(port).remove{name = BAG, count = 1}
+      entity.force.get_item_production_statistics(surface).on_flow(BAG, -1)
+    end
+    if (port.feed or 0) > 0 then
+      port.feed, port.feeding, flight.fed = port.feed - 1, true, true
+    end
+  end
   if count and needs_seeds() then
     -- The craft paid for the first tree. The drone takes the seeds for the others along.
-    local more = count > 1 and seeds_in(port).remove{name = SEED, count = count - 1} or 0
+    local more = count > 1 and slots(port).remove{name = SEED, count = count - 1} or 0
     if more > 0 then entity.force.get_item_production_statistics(surface).on_flow(SEED, -more) end
     count = 1 + more
   end
@@ -653,14 +743,26 @@ local function alert(port, tick)
   end
 end
 
+-- What to say while the port is neither resting nor waiting. Without water the game would name the
+-- fertilizer as missing too.
+local STALLED = {[defines.entity_status.fluid_ingredient_shortage] = true, [defines.entity_status.item_ingredient_shortage] = true}
+local function running(port)
+  local status = port.entity.status
+  if status == defines.entity_status.working then return port.feeding and "fertilized" or nil end
+  return STALLED[status] and port.entity.get_fluid_count("water") < FLIGHT_WATER and "no_water" or nil
+end
+
 -- With Space Age, a port on its round of trees: stops the crafts it has no use for, which would use up
 -- seeds, and tells what it is short of. Returns whether a drone may leave.
 local function mind_seeds(port, all, tick)
   local entity = port.entity
   local recipe = entity.get_recipe()
-  if not recipe or recipe.name ~= REPLANTING then return true end
+  if not recipe or recipe.name ~= REPLANTING then
+    tell(port, running(port))
+    return true
+  end
   if port.stash and port.stash > 0 then return_seeds(port, 0) end
-  local paid, seeds = paid_flights(port) > 0, seeds_in(port).get_item_count(SEED)
+  local paid, seeds = paid_flights(port) > 0, slots(port).get_item_count(SEED)
   if seeds > 0 then port.seeded = true end
   local room = not port.trees or has_room(port, all.flights)
   local short = port.target and port.trees and (not room and "wood"
@@ -669,7 +771,7 @@ local function mind_seeds(port, all, tick)
   local hold = paid or not port.target or not room
   if entity.disabled_by_script ~= hold then entity.disabled_by_script = hold end
   -- The game itself would call a port with wood inside and no seeds "Output full".
-  entity.custom_status = short == "wood" and full or short == "seeds" and out_of_seeds or hold and working or nil
+  tell(port, short == "wood" and "full" or short == "seeds" and "no_seeds" or hold and "working" or running(port))
   if not short then return true end
   -- Ports that never had a seed keep quiet: not everyone wants their dead trees replaced.
   if short == "wood" or port.seeded then alert(port, tick) end
@@ -690,6 +792,7 @@ end
 local function update_port(port, all, tick)
   local flights = all.flights
   update_pool(port, tick)
+  settle(port, tick)
   if port.entity.to_be_deconstructed() then
     -- It starts no more flights, and spends nothing on them.
     if not port.entity.disabled_by_script then port.entity.disabled_by_script = true end
@@ -697,6 +800,10 @@ local function update_port(port, all, tick)
     return
   elseif port.leaving then
     port.leaving, port.entity.disabled_by_script = nil, false
+    if port.refund then
+      if port.entity.is_crafting() then slots(port).remove{name = SEED, count = port.refund} end
+      port.refund = nil
+    end
     if port.resting then set_resting(port, true) end
   end
   if port.resting then
@@ -707,7 +814,15 @@ local function update_port(port, all, tick)
     if port.target or port.resting then break end
     look(port, flights)
   end
-  if port.resting or (needs_seeds() and not mind_seeds(port, all, tick)) then return end
+  if port.resting then return end
+  if needs_seeds() then
+    local ready = mind_seeds(port, all, tick)
+    lend(port, tick)
+    if not ready then return end
+  else
+    tell(port, running(port))
+    lend(port, tick)
+  end
   if port.target and port.entity.products_finished > port.launched then launch(port, all, tick) end
 end
 
@@ -762,9 +877,11 @@ local function restore(flight, share)
       local name = tile.name
       if STAGE[name] then
         remember(flight.surface, x, y, name)
-        local change = {name = next_tile(name, x, y), position = {x = x, y = y}}
+        local next_name = next_tile(name, x, y)
+        if flight.fed and STAGE[next_name] then next_name = next_tile(next_name, x, y) end
+        local change = {name = next_name, position = {x = x, y = y}}
         tiles[#tiles + 1] = change
-        if STAGE[name] == 2 then grass[#grass + 1] = change end
+        if GRASS[next_name] then grass[#grass + 1] = change end
       else
         local hidden = tile.hidden_tile
         if STAGE[hidden] then
@@ -991,6 +1108,10 @@ events[defines.events.on_script_trigger_effect] = on_effect
 events[defines.events.on_object_destroyed] = remove
 events[defines.events.on_player_mined_entity] = on_mined
 events[defines.events.on_marked_for_deconstruction] = on_marked
+for _, name in pairs{FLIGHT, REPLANTING} do
+  local recipe = prototypes.recipe[name]
+  if recipe then events[recipe.on_crafted_event] = on_crafted end
+end
 events[defines.events.on_surface_deleted] = function(event)
   if storage.restoration then state().was[event.surface_index] = nil end
 end

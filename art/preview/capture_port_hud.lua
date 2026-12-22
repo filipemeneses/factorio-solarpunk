@@ -3,8 +3,8 @@
 local PORT = "solarpunk-restoration-port"
 local SPACE_AGE = script.active_mods["space-age"] ~= nil
 local READY = 6000 -- by then the resting port has looked at all of its land
-local STATES = SPACE_AGE and {"ground", "seeds", "no-seeds"} or {"working", "no-water", "restored"}
-local LAND = {working = "sand-1", ["no-water"] = "sand-1", ground = "sand-1"}
+local STATES = SPACE_AGE and {"ground", "seeds", "no-seeds"} or {"working", "fertilized", "no-water", "restored"}
+local LAND = {working = "sand-1", fertilized = "sand-1", ["no-water"] = "sand-1", ground = "sand-1"}
 
 local function put(s, name, x, y, extra)
   local spec = {name = name, position = {x, y}, force = "player", raise_built = true, create_build_effect_smoke = false}
@@ -53,7 +53,9 @@ script.on_event(defines.events.on_tick, function(event)
   local step = t - READY
   if step < 0 then return end
   -- Waits here until the pointer is over the port: see port_under_pointer in capture_port_hud.py.
-  if step % 240 == 60 and storage.ports[math.floor(step / 240) + 1] and not player.selected then
+  if step % 240 == 60 and storage.ports[math.floor(step / 240) + 1] and not player.selected
+    and (storage.waited or 0) < 2400 then
+    storage.waited = (storage.waited or 0) + 1 -- somebody is using the computer: go on without the panels
     storage.start = storage.start + 1
     return
   end
@@ -69,6 +71,7 @@ script.on_event(defines.events.on_tick, function(event)
       path = "hud-" .. STATES[i] .. "-" .. kind .. ".png"}
   end
   if part == 0 and STATES[i] == "seeds" then port.insert{name = "tree-seed", count = 20} end
+  if part == 0 and STATES[i] ~= "working" and STATES[i] ~= "no-water" then port.insert{name = "solarpunk-fertilizer", count = 18} end
   if part == 0 then player.opened = nil; player.teleport({port.position.x, 5})
   end
   if part == 70 then log("Panel " .. STATES[i])

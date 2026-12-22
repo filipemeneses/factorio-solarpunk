@@ -188,6 +188,16 @@ These freeze unless heated: the digester and the furnace need 100 kW of heat, th
 
 ![Unheated on Aquilo, in game: vanilla's electric furnace, then the solar kiln and the solar furnace, frozen, their lenses glazed with ice](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solar-furnaces-aquilo.png)
 
+### Fertilizer in the restoration port
+
+Optional. With it, sand turns straight into grass.
+
+| Full desert | Without | With fertilizer |
+|---|---|---|
+| Time | 50 min | 25 min |
+| Water | 24,000 | 12,000 |
+| Fertilizer | none | about a stack |
+
 ### Replanting dead trees
 
 Once the desert is green, the restoration port replaces dead trees.
@@ -336,6 +346,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `bicycle` | Riding, falling, crashes, colours, basket | |
 | `sunflower-tracker`, `sunflower-petals` | Power and shading; petals and walking under it | |
 | `biogas`, `fertilizer` | The biogas chain; growth from a bag | `-Ticks 90000` for `biogas` |
+| `port-fertilizer`, `port-fertilizer-full` | Fertilizer in the restoration port: use, nothing lost or gained; a whole desert | `-Ticks 80000`, `250000` |
 | `biogas-aquilo` | Freezing and heating | `-Setup space-age` |
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
@@ -364,6 +375,7 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 | Command | Makes |
 |---|---|
 | `python art\preview\capture.py [name.gif ...]` | Previews filmed in the game: factory, bicycle, lamp-post, collector, tracker, port, locomotive, timber canopy, boardwalk, bench and fence |
+| `python art\preview\capture_port_hud.py FOLDER base` | The restoration port's window and info panel, to look at |
 | `python art\preview\capture_biogas.py` | Biogas and fertilizer GIFs, and the frozen buildings |
 | `python art\preview\make_previews.py` | The other item previews and `thumbnail.png`, from the sprites |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
