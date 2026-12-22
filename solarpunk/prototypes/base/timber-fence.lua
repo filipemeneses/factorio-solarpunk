@@ -4,8 +4,10 @@
 -- stone walls. Gates join any wall in the engine, so the gate also fits a stone wall, and a vanilla gate this fence.
 -- With 50 health and no resistances it is no cheap stand-in for a stone wall. It holds no circuit wires.
 --
--- The gate lies down flat instead of sinking: each tile is a leaf of its own, so a gate of any width works, and people,
--- vehicles and trains pass over it (the game draws an open gate under them). It needs no picture of its own over rails.
+-- The gate swings open on hinges: one leaf for a single tile, a pair hung on the outer posts for two to four. The game
+-- has one animation an axis for every tile of a gate, so each leaf is an entity of its own: the tile at the post draws
+-- the whole leaf, the tiles it reaches over draw nothing. The item places the one-tile leaf, and
+-- scripts/timber-fence.lua gives each tile of a row its part. Leaves open north or east, over rails too.
 --
 -- Walls can't freeze, so on Aquilo scripts/timber-fence.lua swaps in the snowy twins made here.
 --
@@ -81,10 +83,22 @@ local function fence(look)
   })
 end
 
-local function gate(look)
-  local across, along = pair("gate-x", look, "frame_count"), pair("gate-y", look, "frame_count")
+-- The parts of a gate, by the end of the entity's name, which scripts/timber-fence.lua uses too: a leaf hung on its west or
+-- north ("left") or its east or south post, by its length in tiles, or a tile that a longer leaf reaches over.
+local LEAVES = {[""] = "left-1", ["-right-1"] = "right-1", ["-left-1-5"] = "left-1-5", ["-right-1-5"] = "right-1-5",
+                ["-left-2"] = "left-2", ["-right-2"] = "right-2", ["-span"] = false}
+local FRAMES = 16
+
+local function gate(look, leaf)
+  local across, along
+  if leaf then
+    across, along = pair("gate-x-" .. leaf, look, "frame_count"), pair("gate-y-" .. leaf, look, "frame_count")
+  else
+    across = {filename = "__core__/graphics/empty.png", size = 1, repeat_count = FRAMES}
+    along = across
+  end
   -- The game leaves the gatepost south of a gate to the gate: the north patch of the fence there, one tile down.
-  local patch = pair("gate-patch", look, nil, {repeat_count = 16, line_length = 1})
+  local patch = pair("gate-patch", look, nil, {repeat_count = FRAMES, line_length = 1})
   for _, layer in pairs(patch.layers) do layer.shift = {layer.shift[1], layer.shift[2] + 1} end
   return merge(health(GATE, "timber-fence-gate"),
   {
@@ -150,7 +164,7 @@ end
 
 data:extend({
   fence(""),
-  gate(""),
+  gate("", LEAVES[""]),
   remnants(FENCE, "wall-remnants", "wreck"),
   remnants(GATE, "gate-remnants", "gate-wreck"),
   item(FENCE, "a[fence]", 100),
@@ -177,13 +191,19 @@ data:extend({
   },
 })
 
-if mods["space-age"] then
-  for name, frozen in pairs{[FENCE] = fence("-frozen"), [GATE] = gate("-frozen")} do
-    frozen.name = "solarpunk-frozen-" .. name:sub(#"solarpunk-" + 1)
-    frozen.localised_name = {"entity-name." .. name}
-    frozen.localised_description = {"entity-description." .. name}
-    frozen.placeable_by = {item = name, count = 1}
-    frozen.hidden_in_factoriopedia = true
-    data:extend({frozen})
-  end
+-- A piece the script puts in place of the one the player built, and which passes for it.
+local function twin(entity, name)
+  local item = entity.name
+  entity.name = name
+  entity.localised_name = {"entity-name." .. item}
+  entity.localised_description = {"entity-description." .. item}
+  entity.placeable_by = {item = item, count = 1}
+  entity.hidden_in_factoriopedia = true
+  data:extend({entity})
 end
+
+for suffix, leaf in pairs(LEAVES) do
+  if suffix ~= "" then twin(gate("", leaf), GATE .. suffix) end
+  if mods["space-age"] then twin(gate("-frozen", leaf), "solarpunk-frozen-timber-fence-gate" .. suffix) end
+end
+if mods["space-age"] then twin(fence("-frozen"), "solarpunk-frozen-timber-fence") end

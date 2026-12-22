@@ -2,7 +2,7 @@
 
 A hopeful, green layer for Nauvis: gardens, clean power and quiet vehicles. Works with or without Space Age.
 
-![A solar rover drives past solar furnaces, solar kilns, sunflower trackers and planter boxes. Below the road, behind a low timber fence, a cyclist rides along a boardwalk, past two wind turbines and over a pond on a pier. A timber gate drops flat to let them through, and they ride on under a timber canopy.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
+![A solar rover drives past solar furnaces, solar kilns, sunflower trackers and planter boxes. Below the road, behind a low timber fence, a cyclist rides along a boardwalk, past two wind turbines and over a pond on a pier. A timber gate swings open to let them through, and they ride on under a timber canopy.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/factory.gif)
 
 ## Energy
 
@@ -313,10 +313,10 @@ the pier, but people and vehicles can cross it. Mine it and the water comes back
 
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-timber-fence.png) Timber fence and gate
 
-A low post and rail fence for gardens and paths. The gate lies down flat for people, vehicles and trains. It won't
-hold back an attack.
+A low post and rail fence for gardens and paths. The gate swings open for people, vehicles and trains, with two
+leaves when it is 2 tiles wide or more. It won't hold back an attack.
 
-![Someone walks out of a fenced garden through a timber gate, along a boardwalk and back in by another gate](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-fence.gif)
+![A timber gate swings open as someone walks out of a fenced garden. They follow a boardwalk and come back in through a double gate](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-fence.gif)
 
 ![Timber fence: 1 wood yields 2 in 0.5 s. Timber gate: 2 wood + 1 iron plate yields 1 in 0.5 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-fence.png)
 
@@ -613,7 +613,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `batches` | Scripts that work in batches | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants | |
-| `timber-fence` | Who gets through, what breaks it, snow on Aquilo | |
+| `timber-fence` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 
 Some modes run their own long scenarios: `-Mode planter`, `-Mode gardens`, `-Mode restoration` and
 `-Mode restoration-fade`. `-ProfileSuffix <word>` gives a run its own profile folder, so several can go side by side.

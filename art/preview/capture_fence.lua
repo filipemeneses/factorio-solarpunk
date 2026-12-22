@@ -28,7 +28,8 @@ local function prepare(s)
   fill(s, "solarpunk-gravel-path", 8, 1, 10, 4)
   fill(s, "solarpunk-boardwalk", -40, 4, 40, 6)
   local function place(name, x, y, direction)
-    return assert(s.create_entity{name = name, position = {x, y}, direction = direction, force = "player", create_build_effect_smoke = false}, name)
+    -- Raised, so the script hands the gates their leaves.
+    return s.create_entity{name = name, position = {x, y}, direction = direction, force = "player", raise_built = true, create_build_effect_smoke = false}
   end
   for x = -5, 6 do
     place(FENCE, x + 0.5, -1.5)
