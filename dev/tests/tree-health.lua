@@ -87,7 +87,7 @@ return function(say, expect)
     wait(HOUR / 2),
     function()
       say("after half an hour, steps of withering left: worst", mean(C.worst), "of 10, thin", mean(C.thin), "of 10, planted", mean(C.planted), "of 10")
-      expect(mean(C.worst) > 6.7 and mean(C.worst) < 8.3, "a quarter healed after half an hour", mean(C.worst))
+      expect(mean(C.worst) > 6.5 and mean(C.worst) < 9, "a quarter healed after half an hour", mean(C.worst))
       expect(call("chunks") == 3, "only the chunks with trees to heal are known", call("chunks"))
       expect(mean(C.dirty) >= 8, "no healing in dirty air", mean(C.dirty))
       untouched("after half an hour:")

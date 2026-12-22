@@ -330,10 +330,15 @@ local function update()
 end
 
 return {
-  -- For scenarios and tests, which can't change our setting themselves.
+  -- For scenarios and tests, which can't change our setting themselves, and for the scene in Tips and tricks.
   add_remote_interface = function()
     remote.add_interface("solarpunk-land", {
       set_wears_out = function(on) settings.global[SETTING] = {value = on} end,
+      -- Makes chunks known without any dirty air. Works with the setting off too.
+      watch = function(surface_index, chunks)
+        storage.land = storage.land or queue.new()
+        for _, chunk in pairs(chunks) do add_chunk(storage.land, game.get_surface(surface_index), chunk[1], chunk[2]) end
+      end,
       -- Sets the wear of all known chunks at once, and gives their number. Every tile is then read again,
       -- unless `trust` is set.
       set_wear = function(wear, trust)
