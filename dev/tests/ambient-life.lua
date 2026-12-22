@@ -180,6 +180,25 @@ return function(say, expect, lab_surface)
       -- A rover beside a pole with birds: at rest it scares nobody. (When it moves, it creeps: only one flock is near.)
       local bird = drawn("bird-perched")[1].target.position
       A.pole = A.surface.find_entities_filtered{name = POLE, position = bird, radius = 5}[1]
+      -- A bicycle rolls by, ridden and then not: the birds stay for both.
+      A.bicycle = build("solarpunk-bicycle-ridden", A.pole.position.x + 3, A.pole.position.y)
+      A.bicycle.orientation = 0
+      A.bicycle.set_driver(A.surface.create_entity{name = "character", position = {60, 30}, force = "player"})
+      A.bicycle.speed = 0.05
+      return 40
+    end,
+    function()
+      expect(A.bicycle.valid and A.bicycle.speed > 0, "the bicycle rolls", A.bicycle.valid and A.bicycle.speed)
+      expect(perched() == A.before and flying() == 0, "a passing bicycle scares nobody", perched(), flying())
+      A.bicycle.get_driver().destroy()
+      A.bicycle.destroy()
+      A.bicycle = build("solarpunk-bicycle", A.pole.position.x + 3, A.pole.position.y)
+      A.bicycle.speed = 0.05
+      return 40
+    end,
+    function()
+      expect(perched() == A.before and flying() == 0, "nor does one rolling by itself", perched(), flying())
+      A.bicycle.destroy()
       A.rover = build("solarpunk-solar-rover", A.pole.position.x + 3, A.pole.position.y)
       A.rover.orientation = 0
       return 200

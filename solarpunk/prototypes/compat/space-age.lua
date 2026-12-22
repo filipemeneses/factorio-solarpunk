@@ -25,6 +25,11 @@ for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-wind-turbine-2"}) do
   }
 end
 
+-- Bicycles need the gravity vanilla's cars need.
+for _, name in pairs({"solarpunk-bicycle", "solarpunk-bicycle-ridden", "solarpunk-bicycle-fallen"}) do
+  data.raw["car"][name].surface_conditions = {{property = "gravity", min = 1}}
+end
+
 -- The open beds need an atmosphere and cannot survive Aquilo's cold.
 data.raw["simple-entity-with-owner"]["solarpunk-planter-box"].surface_conditions =
 {

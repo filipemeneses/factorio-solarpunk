@@ -51,7 +51,9 @@ DIST = REPO / "dist"
 PORTAL = "https://mods.factorio.com"
 SOURCE_URL = "https://github.com/filipemeneses/factorio-solarpunk"
 CATEGORY = "content"
-LICENSE = "default_gnugplv3"
+# The code is GPL and the art is CC BY-NC (solarpunk/COPYRIGHT.md), so the portal needs a custom license.
+# Make it at https://mods.factorio.com/licenses and put "custom_" and the ID from its edit URL here.
+LICENSE = ""
 TAGS = ["environment", "power", "manufacturing", "fluids", "transportation"]
 GALLERY = "art/preview/gallery"
 
@@ -194,10 +196,10 @@ def api_key():
 
 def update_details(info, key):
     details = [("mod", info["name"]), ("title", info["title"]), ("summary", info["description"]),
-               ("description", portal_description()), ("source_url", SOURCE_URL)] + [("tags", t) for t in TAGS]
+               ("description", portal_description()), ("license", LICENSE), ("source_url", SOURCE_URL)] + [("tags", t) for t in TAGS]
     status, reply = request(f"{PORTAL}/api/v2/mods/edit_details", details, key=key)
     if reply.get("success"):
-        print("details updated: title, summary, description, tags, source")
+        print("details updated: title, summary, description, license, tags, source")
         return True
     print(f"details not updated ({status}): {reply}. The key may lack 'ModPortal: Edit Mods'.")
     return False
@@ -269,6 +271,8 @@ def main():
 
     info = json.loads(committed(f"{MOD.name}/info.json"))
     name, version = info["name"], info["version"]
+    if (args.publish or args.details) and not LICENSE:
+        sys.exit("Set LICENSE in dev/publish.py first: the note above it says how.")
     if args.gallery:
         update_gallery(name, api_key())
         return
@@ -292,7 +296,7 @@ def main():
     print(f"title:       {info['title']}")
     print(f"summary:     {info['description']}")
     print(f"description: {len(description)} characters from README.md")
-    print(f"category:    {CATEGORY}, license {LICENSE}, tags {', '.join(TAGS)}")
+    print(f"category:    {CATEGORY}, license {LICENSE or 'NOT SET'}, tags {', '.join(TAGS)}")
     print(f"source:      {SOURCE_URL}")
     if version in releases:
         sys.exit(f"{version} is already on the portal: raise the version in info.json and changelog.txt first.")

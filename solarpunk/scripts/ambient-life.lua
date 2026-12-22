@@ -23,6 +23,8 @@ local GARDEN = {
 }
 local LANTERNS = {"solarpunk-lamp-post-pole", "solarpunk-planter-box"}
 local MOVERS = {"locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon", "car"}
+-- The birds stay for these.
+local QUIET = {["solarpunk-bicycle"] = true, ["solarpunk-bicycle-ridden"] = true, ["solarpunk-bicycle-fallen"] = true}
 
 local PRESSURE = 1000     -- Nauvis's
 local DAY, NIGHT = 0.3, 0.5 -- darkness: up to DAY butterflies come out, from NIGHT fireflies; between them neither
@@ -278,7 +280,7 @@ end
 
 local function passing(flock)
   for _, mover in pairs(flock.surface.find_entities_filtered{position = flock.position, radius = SCARE_REACH, type = MOVERS}) do
-    if mover.speed ~= 0 then return mover.position end
+    if mover.speed ~= 0 and not QUIET[mover.name] then return mover.position end
   end
 end
 

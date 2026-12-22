@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.23
+Date: 2026-12-22
+  Features:
+    - Bicycle: an early vehicle that needs no fuel. It is a little faster than walking on grass and much faster on gravel, stone and concrete, with a basket of 10 slots, a lamp and a bell. It takes your colour.
+    - Jump off while riding and the bicycle falls over and skids to a stop. Crashes hurt the bicycle, never what it hits.
+    - New technology, Cycling, after Logistics. The recipe and research cost are placeholders.
+    - Songbirds stay on their poles when a bicycle passes.
+  Locale:
+    - The new texts come in all nine translations. The mod's description is shorter, and up to date in every language.
+  Info:
+    - The mod now has two licences: the code stays under the GNU GPL v3, and the art and sounds are under CC BY-NC 4.0. See COPYRIGHT.md. Older releases keep the GPL.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.22
 Date: 2026-12-21
   Graphics:
