@@ -229,7 +229,8 @@ local function redress()
   if storage.beehives.look == LOOK then return end
   storage.beehives.look = LOOK
   for _, object in pairs(rendering.get_all_objects("solarpunk")) do
-    local on = object.target and object.target.entity
+    -- Lines, such as the charging cables, have no target to read.
+    local on = (object.type == "sprite" or object.type == "animation") and object.target and object.target.entity
     if on and on.valid and on.name == NAME then object.destroy() end
   end
   for _, record in pairs(storage.beehives.list) do
