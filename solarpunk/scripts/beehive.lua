@@ -31,6 +31,9 @@ local HONEY_PER_SECOND = 1 / 60 -- with that
 local WAX = 5
 local DAY = 0.3             -- darkness, as for butterflies (scripts/ambient-life.lua)
 local STORE = 50            -- a stack of honey
+local WEIGHTS = 12          -- pictures of what holds the lid down (prototypes/base/beehive.lua)
+local PAINTS = {"white", "white", "white", "cyan", "yellow"} -- for each box, by chance
+local LID = -1.48           -- the middle of the lid, in tiles from the hive's
 
 local function area_round(position)
   return {{position.x - SIDE, position.y - SIDE}, {position.x + SIDE, position.y + SIDE}}
@@ -83,18 +86,23 @@ local function show_bees(record, busy)
   end
 end
 
-local function show_boxes(record, honey)
-  local boxes = math.min(3, 1 + math.floor(honey * 3 / STORE))
-  if record.boxes == boxes and (boxes == 1 or record.stack and record.stack.valid) then return end
-  if record.stack then record.stack.destroy() end
-  if record.shadow then record.shadow.destroy() end
-  record.boxes, record.stack, record.shadow = boxes, nil, nil
-  if boxes > 1 then
-    local function draw(sprite)
-      return rendering.draw_sprite{sprite = sprite, surface = record.hive.surface, target = record.hive, render_layer = "object"}
+-- A stone or a brick somewhere on the lid, for good: every hive has its own.
+local function lay_weight(hive)
+  rendering.draw_sprite{
+    sprite = NAME .. "-weight-" .. math.random(WEIGHTS), surface = hive.surface,
+    -- Its shadow, to the right, stays on the lid.
+    target = {entity = hive, offset = {math.random() * 0.76 - 0.46, LID + math.random() * 0.3 - 0.1}},
+    render_layer = "higher-object-under", -- among objects, one drawn further up the screen goes behind the hive
+  }
+end
+
+-- A hive is white, but some of its boxes got another paint.
+local function paint_boxes(hive)
+  for box = 1, 3 do
+    local paint = PAINTS[math.random(#PAINTS)]
+    if paint ~= "white" then
+      rendering.draw_sprite{sprite = NAME .. "-" .. paint .. "-" .. box, surface = hive.surface, target = hive, render_layer = "object"}
     end
-    record.shadow = draw(NAME .. "-" .. boxes .. "-shadow")
-    record.stack = draw(NAME .. "-" .. boxes)
   end
 end
 
@@ -171,7 +179,6 @@ local function visit(record)
   record.tick = tick
   record.busy = work(record, seconds)
   show_bees(record, record.busy)
-  show_boxes(record, hive.get_item_count(HONEY))
 end
 
 local function add(hive)
@@ -182,10 +189,12 @@ local function add(hive)
   inventory.set_filter(2, BEESWAX)
   local record = {
     hive = hive, tick = game.tick, settled = false, swarm = math.random(SWARM_SECONDS[1], SWARM_SECONDS[2]),
-    honey = 0, wax = 0, boxes = 1,
+    honey = 0, wax = 0,
   }
   queue.add(storage.beehives, hive.unit_number, record)
   tell(record, "yellow", "empty")
+  paint_boxes(hive)
+  lay_weight(hive)
 end
 
 -- Adds hives the script doesn't know yet. The others keep their bees.

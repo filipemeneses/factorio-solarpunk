@@ -30,6 +30,17 @@ return function(say, expect, lab_surface)
     end
     return count
   end
+  -- The pictures of a kind on the hives, such as the weights on their lids: how many, and how many different ones.
+  local function pictures(kind)
+    local count, kinds, seen = 0, 0, {}
+    for _, object in pairs(rendering.get_all_objects("solarpunk")) do
+      if object.type == "sprite" and object.sprite:find(HIVE .. "-" .. kind .. "-", 1, true) then
+        count = count + 1
+        if not seen[object.sprite] then kinds, seen[object.sprite] = kinds + 1, true end
+      end
+    end
+    return count, kinds
+  end
   local function start()
     H.surface = lab_surface("beehive-test")
     H.surface.request_to_generate_chunks({0, 0}, 9)
@@ -73,6 +84,10 @@ return function(say, expect, lab_surface)
       expect_status("no flowers", H.bare, "empty")
       expect_status("lawn", H.lawn, "empty")
       expect_status("dirty air", H.dirty, "empty-dirty-air")
+      local lids, kinds = pictures("weight")
+      expect(lids == 7 and kinds > 1, "a weight on every lid", lids, kinds)
+      local cyan, yellow = pictures("cyan"), pictures("yellow")
+      expect(cyan + yellow > 0 and cyan + yellow < 21, "some of the 21 boxes painted, others white", cyan, yellow)
       expect(honey(H.full) == 0 and bees() == 0, "no bees yet", honey(H.full), bees())
       -- Only honey and beeswax fit.
       local inventory = H.bare.get_inventory(defines.inventory.chest)
@@ -122,7 +137,7 @@ return function(say, expect, lab_surface)
     function()
       expect(honey(H.full) == H.night, "honey at night", honey(H.full) - H.night)
       H.surface.daytime = 0
-      -- A full store stops the honey, not the bees. The pictures grow with it.
+      -- A full store stops the honey, not the bees.
       H.full.insert{name = HONEY, count = 50}
       -- Dirty air sends settled bees home, and they come back.
       H.surface.pollute(H.half.position, 5000)
@@ -136,11 +151,7 @@ return function(say, expect, lab_surface)
       expect_status("full store", H.full, "full")
       expect_status("smoke", H.half, "dirty-air")
       expect(status(H.clone) == "swarm-coming", "clone", status(H.clone))
-      local stacks = 0
-      for _, object in pairs(rendering.get_all_objects("solarpunk")) do
-        if object.type == "sprite" and object.sprite == HIVE .. "-3" then stacks = stacks + 1 end
-      end
-      expect(stacks == 1, "tallest hives drawn", stacks)
+      expect(pictures("weight") == 7, "weights after one hive went and one was cloned", (pictures("weight")))
       H.surface.clear_pollution()
       return 1300
     end,

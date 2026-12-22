@@ -9,20 +9,23 @@ local wax = "solarpunk-beeswax"
 local icons = "__solarpunk__/graphics/icons/"
 local path = "__solarpunk__/graphics/entity/" .. hive .. "/"
 
-local function picture(boxes)
-  return {filename = path .. "hive-" .. boxes .. ".png", width = 160, height = 224, scale = 0.5, shift = {0, -0.25}}
+-- The hive is white. The script lays a cyan or yellow front over some of its boxes: two supers and the brood body.
+for column, paint in ipairs{"cyan", "yellow"} do
+  for box, rows in ipairs{{0, 28}, {28, 25}, {53, 37}} do -- the first row in the sheet, and how many
+    data:extend({{
+      type = "sprite", name = hive .. "-" .. paint .. "-" .. box, filename = path .. "boxes.png",
+      x = (column - 1) * 92, y = rows[1], width = 92, height = rows[2], scale = 0.5,
+      shift = util.by_pixel(0, (rows[1] + rows[2] / 2) / 2 - 32),
+    }})
+  end
 end
 
-local function shadow(boxes)
-  return {filename = path .. "shadow-" .. boxes .. ".png", width = 256, height = 128, scale = 0.5, shift = {1, 0}, draw_as_shadow = true}
-end
-
--- One box higher for each third of the honey store: the script draws these over the hive.
-for boxes = 2, 3 do
-  local taller, longer = picture(boxes), shadow(boxes)
-  taller.type, taller.name = "sprite", hive .. "-" .. boxes
-  longer.type, longer.name = "sprite", hive .. "-" .. boxes .. "-shadow"
-  data:extend({taller, longer})
+-- What holds the lid down, twelve stones and bricks in one sheet: the script picks one for each hive.
+for number = 0, 11 do
+  data:extend({{
+    type = "sprite", name = hive .. "-weight-" .. number + 1, filename = path .. "weights.png",
+    x = number % 4 * 80, y = math.floor(number / 4) * 72, width = 80, height = 72, scale = 0.5, shift = util.by_pixel(4, -4),
+  }})
 end
 
 -- Honey heals as much as one and a half fish, but slowly.
@@ -46,7 +49,7 @@ data:extend({
     dying_explosion = "wooden-chest-explosion",
     collision_box = {{-0.85, -0.85}, {0.85, 0.85}},
     selection_box = {{-1, -1}, {1, 1}},
-    drawing_box_vertical_extension = 0.6,
+    drawing_box_vertical_extension = 1,
     inventory_size = 2,
     inventory_type = "with_filters_and_bar", -- the script keeps a slot for honey and one for beeswax
     quality_affects_inventory_size = false,
@@ -55,8 +58,8 @@ data:extend({
     impact_category = "wood",
     picture = {layers =
     {
-      shadow(1),
-      picture(1),
+      {filename = path .. "shadow.png", width = 256, height = 128, scale = 0.5, shift = util.by_pixel(32, 0), draw_as_shadow = true},
+      {filename = path .. "hive.png", width = 128, height = 208, scale = 0.5, shift = util.by_pixel(0, -20)},
     }},
   },
   {
