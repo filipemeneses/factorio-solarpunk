@@ -19,8 +19,18 @@ return function(say, expect, lab_surface)
     function()
       surface = lab_surface("garden-pond")
       expect(not game.forces.player.recipes[NAME].enabled, "locked at the start")
-      game.forces.player.technologies["concrete"].researched = true
-      expect(game.forces.player.recipes[NAME].enabled, "unlocked by Concrete")
+      local force = game.forces.player
+      local concrete, gardening, recipe = force.technologies["concrete"], force.technologies["solarpunk-gardening"], force.recipes[NAME]
+      concrete.researched = true
+      expect(not recipe.enabled, "Concrete alone does not unlock it")
+      force.reset_technology_effects()
+      expect(not recipe.enabled, "nor after a reset of the effects")
+      gardening.researched = true
+      expect(recipe.enabled, "Gardening last unlocks it")
+      concrete.researched = false
+      expect(not recipe.enabled, "Gardening alone does not")
+      concrete.researched = true
+      expect(recipe.enabled, "Concrete last unlocks it")
 
       -- made with water, so by a machine and never by hand
       surface.create_entity{name = "electric-energy-interface", position = {-40, 40}, force = "player"}

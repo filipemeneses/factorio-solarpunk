@@ -99,4 +99,5 @@ data:extend({
     results = {{type = "item", name = name, amount = 1}},
   },
 })
-unlock("concrete", name)
+unlock("concrete", name) -- open once both are researched: scripts/pond-unlock.lua
+unlock("solarpunk-gardening", name)

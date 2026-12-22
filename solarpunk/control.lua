@@ -18,6 +18,7 @@ handler.add_libraries({
   require("scripts.garden-growth"),
   require("scripts.garden-pond"),
   require("scripts.pond-window"),
+  require("scripts.pond-unlock"),
   require("scripts.rainwater-collector"),
   require("scripts.restoration-port"),
   require("scripts.soil-sprayer"),
