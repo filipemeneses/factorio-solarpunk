@@ -91,7 +91,7 @@ local function board(name, place, sprites, box)
     text_shift = {0, -up - 0.68},
     text_color = {1, 1, 1},
     background_color = {0, 0, 0, 0.4},
-    icon_draw_specification = {shift = {0, 0.1 - up}, scale = 0.42}, -- its shadow: scripts/timber-signpost.lua
+    icon_draw_specification = {shift = {0, 0.1 - up}, scale = 0.42},
     circuit_wire_max_distance = 0, -- no wires: signals are the display panel's job
   }
 end

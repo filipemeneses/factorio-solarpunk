@@ -2,11 +2,9 @@
 -- picked in their window. Every change swaps a board for another prototype (prototypes/base/timber-signpost.lua says why there are so many).
 --
 -- A post fills from the middle: one board at "b", then "c" and "d" above it, and the fourth at "a" below. When one goes, the
--- rest close up. Nothing here runs unless a board is built, changed or removed, or has its window open.
+-- rest close up. Nothing here runs unless a board is built, changed or removed.
 --
 -- A board's aim is 1, 2, 3, 5, 6 or 7, clockwise from up in eighths of a turn, or "s": square, pointing nowhere.
---
--- The game draws an icon without a shadow, so a black copy of it lies under each: a drawing tied to the board, which goes with it.
 
 local built = require("scripts.built")
 local paints = require("scripts.timber-signpost-paints")
@@ -38,9 +36,6 @@ local function aim_of(board)
   return aim
 end
 
--- The icon's shadow: its own picture in black, a little larger and lower.
-local HEIGHT = {0.40, 1.00, 1.60, 2.20} -- of a board's middle at each level, as in the prototypes
-local SHADOW = {{0.51, 0, 0.02, 0.75}, {0.47, 0.04, 0.06, 0.6}} -- scale against the icon's 0.42, right, down, darkness
 local FOLDER = {["virtual"] = "virtual-signal"}
 
 local function icon_of(board)
@@ -51,38 +46,11 @@ local function icon_of(board)
   return helpers.is_valid_sprite_path(sprite) and sprite or nil
 end
 
-local function shade(board)
-  storage.signpost_shadows = storage.signpost_shadows or {}
-  local shadows = storage.signpost_shadows
-  local id, sprite = board.unit_number, icon_of(board)
-  local old = shadows[id]
-  if old and old.sprite == sprite then return end
-  for _, drawing in pairs(old and old.drawings or {}) do drawing.destroy() end
-  shadows[id] = nil
-  if not sprite then return end
-  local drawings = {}
-  for i, layer in ipairs(SHADOW) do
-    drawings[i] = rendering.draw_sprite
-    {
-      sprite = sprite,
-      surface = board.surface,
-      target = {entity = board, offset = {layer[2], 0.1 - HEIGHT[BOARDS[board.name].level] + layer[3]}},
-      x_scale = layer[1],
-      y_scale = layer[1],
-      tint = {0, 0, 0, layer[4]},
-      render_layer = "wires-above", -- right under the icons
-    }
-  end
-  shadows[id] = {sprite = sprite, drawings = drawings}
-  script.register_on_object_destroyed(board)
-end
-
 -- Swaps a board for the prototype with this paint, place and aim, unless it is that already.
 local function become(board, paint, place, aim)
   local name = NAME .. "-" .. paint .. "-" .. place .. "-" .. aim
   local direction = aim == "s" and 0 or math.floor(aim / 2) * 4
   if board.name == name and board.direction == direction then
-    shade(board)
     return board
   end
   local new = board.surface.create_entity
@@ -104,7 +72,6 @@ local function become(board, paint, place, aim)
     if player.opened == board then watching[#watching + 1] = player end
   end
   board.destroy()
-  shade(new)
   for _, player in pairs(watching) do player.opened = new end
   return new
 end
@@ -339,17 +306,11 @@ events[defines.events.on_gui_opened] = function(event)
   local player = game.get_player(event.player_index)
   if not BOARDS[board.name] then return close(player) end
   open(player, board)
-  storage.signpost_open = storage.signpost_open or {}
-  storage.signpost_open[event.player_index] = board
 end
 
 events[defines.events.on_gui_closed] = function(event)
   if event.gui_type ~= defines.gui_type.entity then return end
   close(game.get_player(event.player_index))
-  local board = event.entity
-  if board and board.valid and BOARDS[board.name] then shade(board) end
-  local open_boards = storage.signpost_open
-  if open_boards and open_boards[event.player_index] == board then open_boards[event.player_index] = nil end
 end
 
 -- Takes a signpost from the player's inventory and puts it up. Returns the new board.
@@ -415,19 +376,4 @@ events[defines.events.on_gui_click] = function(event)
   open(player, next)
 end
 
-events[defines.events.on_entity_settings_pasted] = function(event)
-  if BOARDS[event.destination.name] then shade(event.destination) end
-end
-
-events[defines.events.on_object_destroyed] = function(event)
-  if storage.signpost_shadows and event.type == defines.target_type.entity then storage.signpost_shadows[event.useful_id] = nil end
-end
-
--- The game doesn't say when an icon is picked, so look while the window is open.
-local function watch()
-  for index, board in pairs(storage.signpost_open or {}) do
-    if board.valid then shade(board) else storage.signpost_open[index] = nil end
-  end
-end
-
-return {events = events, on_nth_tick = {[7] = watch}}
+return {events = events}
