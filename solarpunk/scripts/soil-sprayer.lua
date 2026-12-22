@@ -61,127 +61,145 @@ local function douse(surface, center)
   return true
 end
 
--- storage.soil_sprouts = {due = {[time slot] = {sprout}}, wet = {[surface index] = {[tile] = true}}}
--- A sprout is a watered tile waiting for its grass, or with `tuft` a tile of grass waiting for its tuft.
+-- storage.soil_growth = {due = {[time slot] = {[surface index] = {grass = {x, y, x, y, ...}, tufts = {x, y, ...}}}},
+--   wet = {[surface index] = {[tile] = true}}}
+-- `grass` are watered tiles that turn green in that slot, `tufts` green ones that get a tuft; `wet` are all of `grass`.
 local function state()
-  storage.soil_sprouts = storage.soil_sprouts or {due = {}, wet = {}}
-  return storage.soil_sprouts
+  storage.soil_growth = storage.soil_growth or {due = {}, wet = {}}
+  return storage.soil_growth
 end
 
 local function key(x, y) return (x + 1048576) * 2097152 + y + 1048576 end
 
-local function plan(all, wait, sprout)
-  local slot = math.floor((game.tick + wait) / UPDATE) + 1
-  all.due[slot] = all.due[slot] or {}
-  table.insert(all.due[slot], sprout)
+local function plan(all, tick, index, kind, x, y)
+  local slot = math.floor(tick / UPDATE) + 1
+  local due = all.due[slot] or {}
+  all.due[slot] = due
+  due[index] = due[index] or {grass = {}, tufts = {}}
+  local list = due[index][kind]
+  list[#list + 1] = x
+  list[#list + 1] = y
 end
 
--- Waters the nearest bare tile that isn't watered yet.
-local function water(surface, center)
+-- Waters the bare tile nearest to the middle of tile (cx, cy) that isn't watered yet. False when none is left.
+local function water(surface, index, cx, cy, tick)
   local all, STAGE = state(), bare_ground.STAGE
-  local wet = all.wet[surface.index] or {}
-  local cx, cy = math.floor(center.x), math.floor(center.y)
+  local wet = all.wet[index] or {}
   for _, offset in ipairs(around) do
     local x, y = cx + offset.x, cy + offset.y
-    local tile = not wet[key(x, y)] and surface.get_tile(x, y)
-    local stage = tile and tile.valid and STAGE[tile.name]
-    if stage then
-      if stage == 1 then
-        own_tiles.set(surface, {{name = bare_ground.next_tile(tile.name, x, y), position = {x = x, y = y}}}, true)
+    local id = key(x, y)
+    local tile = not wet[id] and surface.get_tile(x, y)
+    local name = tile and tile.valid and tile.name
+    if STAGE[name] then
+      if STAGE[name] == 1 then
+        own_tiles.set(surface, {{name = bare_ground.next_tile(name, x, y), position = {x, y}}}, true)
       end
-      wet[key(x, y)] = true
-      all.wet[surface.index] = wet
+      wet[id] = true
+      all.wet[index] = wet
       -- Patches a few tiles wide come up together, but no two tiles quite at once.
       local late = 0.35 * (1 + bare_ground.patches(x * 4, y * 4, 5)) + 0.3 * math.random()
-      plan(all, SPROUT + SPREAD * late, {surface = surface.index, x = x, y = y})
-      return
+      plan(all, tick + SPROUT + SPREAD * late, index, "grass", x, y)
+      return true
     end
   end
+  return false
 end
 
--- Grass comes up on a watered tile. If someone laid a floor there meanwhile, it does so under the floor.
-local function sprout_grass(all, surface, x, y)
-  local STAGE, tile = bare_ground.STAGE, surface.get_tile(x, y)
-  if not tile.valid then return end
-  local function grown(name)
-    while STAGE[name] do name = bare_ground.next_tile(name, x, y) end
-    return name
-  end
-  if STAGE[tile.name] then
-    own_tiles.set(surface, {{name = grown(tile.name), position = {x = x, y = y}}}, true)
-    surface.destroy_decoratives{position = {x, y}, name = bare_ground.DESERT_DECALS}
-    if math.random() < bare_ground.TUFT_CHANCE then
-      plan(all, TUFT + TUFT_SPREAD * math.random(), {surface = surface.index, x = x, y = y, tuft = true})
+local function grown(name, x, y)
+  while bare_ground.STAGE[name] do name = bare_ground.next_tile(name, x, y) end
+  return name
+end
+
+-- Grass comes up on watered tiles. If someone laid a floor there meanwhile, it does so under the floor.
+local function sprout_grass(all, surface, index, list, tick)
+  local STAGE, wet, green = bare_ground.STAGE, all.wet[index], {}
+  for i = 1, #list, 2 do
+    local x, y = list[i], list[i + 1]
+    wet[key(x, y)] = nil
+    local tile = surface.get_tile(x, y)
+    local name = tile.valid and tile.name
+    if STAGE[name] then
+      green[#green + 1] = {name = grown(name, x, y), position = {x, y}}
+      surface.destroy_decoratives{position = {x, y}, name = bare_ground.DESERT_DECALS}
+      if math.random() < bare_ground.TUFT_CHANCE then
+        plan(all, tick + TUFT + TUFT_SPREAD * math.random(), index, "tufts", x, y)
+      end
+    elseif name and STAGE[tile.hidden_tile] then
+      surface.set_hidden_tile({x, y}, grown(tile.hidden_tile, x, y))
     end
-  elseif tile.hidden_tile and STAGE[tile.hidden_tile] then
-    surface.set_hidden_tile({x, y}, grown(tile.hidden_tile))
   end
+  if not next(wet) then all.wet[index] = nil end
+  if green[1] then own_tiles.set(surface, green, true) end -- all at once: one by one costs twice as much
 end
 
-local function sprout_tuft(surface, x, y)
-  local tile = surface.get_tile(x, y)
-  if not (tile.valid and bare_ground.GRASS[tile.name]) or restoration_port.under_port(surface, {x = x, y = y}) then return end
-  surface.create_decoratives{check_collision = true, decoratives = {
-    {name = bare_ground.TUFTS[math.random(#bare_ground.TUFTS)], position = {x, y}, amount = 1}}}
+local function sprout_tufts(surface, list)
+  local tufts = {}
+  for i = 1, #list, 2 do
+    local x, y = list[i], list[i + 1]
+    local tile = surface.get_tile(x, y)
+    if tile.valid and bare_ground.GRASS[tile.name] and not restoration_port.under_port(surface, {x = x, y = y}) then
+      tufts[#tufts + 1] = {name = bare_ground.TUFTS[math.random(#bare_ground.TUFTS)], position = {x, y}, amount = 1}
+    end
+  end
+  if tufts[1] then surface.create_decoratives{check_collision = true, decoratives = tufts} end
 end
 
 local function update(event)
-  local all = storage.soil_sprouts
+  local all = storage.soil_growth
   local slot = event.tick / UPDATE
   local due = all and all.due[slot]
   if not due then return end
   all.due[slot] = nil
-  for _, sprout in ipairs(due) do
-    local surface, wet = game.surfaces[sprout.surface], all.wet[sprout.surface]
-    if not surface then
-      all.wet[sprout.surface] = nil
-    elseif sprout.tuft then
-      sprout_tuft(surface, sprout.x, sprout.y)
+  for index, lists in pairs(due) do
+    local surface = game.surfaces[index]
+    if surface then
+      if lists.grass[1] then sprout_grass(all, surface, index, lists.grass, event.tick) end
+      if lists.tufts[1] then sprout_tufts(surface, lists.tufts) end
     else
-      sprout_grass(all, surface, sprout.x, sprout.y)
-      if wet then
-        wet[key(sprout.x, sprout.y)] = nil
-        if not next(wet) then all.wet[sprout.surface] = nil end
-      end
+      all.wet[index] = nil
     end
   end
 end
 
--- The ground darkens where the water lands. One stain for a spot at a time, or they would add up to black.
-local function stain(surface, center, shooter, tick)
-  local stains = storage.soil_stains or {}
-  storage.soil_stains = stains
-  local id = shooter and shooter.valid and shooter.unit_number or 0
-  local last = stains[id]
-  if last and tick < last.tick + 80 and (center.x - last.x) ^ 2 + (center.y - last.y) ^ 2 < 6 then return end
-  if not last then
-    for other, one in pairs(stains) do if one.tick + 600 < tick then stains[other] = nil end end
+-- What each shooter did last: when a step was taken, where and when the ground was stained, and the tile round which
+-- there was nothing left to water.
+-- storage.soil_shooters = {[unit_number] = {tick, stain = {x, y, tick}, done = {x, y, index, tick}}}
+local function remember(shooter, tick)
+  storage.soil_shooters = storage.soil_shooters or {}
+  local all, id = storage.soil_shooters, shooter and shooter.valid and shooter.unit_number or 0
+  local last = all[id]
+  if not last then -- a new shooter: forget those who have stopped
+    for other, one in pairs(all) do if one.tick + 600 < tick then all[other] = nil end end
+    last = {tick = -EVERY}
+    all[id] = last
   end
-  stains[id] = {x = center.x, y = center.y, tick = tick}
+  return last
+end
+
+-- The ground darkens where the water lands. One stain for a spot at a time, or they would add up to black.
+local function stain(surface, center, last, tick)
+  local old = last.stain
+  if old and tick < old.tick + 80 and (center.x - old.x) ^ 2 + (center.y - old.y) ^ 2 < 6 then return end
+  last.stain = {x = center.x, y = center.y, tick = tick}
   rendering.draw_animation{animation = DAMP, surface = surface, target = center, render_layer = "ground-patch",
     animation_frame = 1, time_to_live = 239}
 end
 
--- A steady aim lands one drop every other tick, but the game starts another stream each time the aim moves, and
--- they all land. Without this, sweeping would water three times as much with the same tonic.
--- storage.soil_sprayer = {[unit_number of the shooter] = the tick of its last step}
-local function too_soon(shooter, tick)
-  storage.soil_sprayer = storage.soil_sprayer or {}
-  local last, id = storage.soil_sprayer, shooter and shooter.valid and shooter.unit_number or 0
-  if last[id] and tick < last[id] + EVERY then return true end
-  if not last[id] then -- a new shooter: forget those who have stopped
-    for other, at in pairs(last) do if at + 600 < tick then last[other] = nil end end
-  end
-  last[id] = tick
-end
-
 return {events = {[defines.events.on_script_trigger_effect] = function(event)
   if event.effect_id ~= STREAM then return end
-  local surface = game.surfaces[event.surface_index]
-  if not (surface and event.target_position) then return end
-  local shooter = event.source_entity or event.cause_entity
-  if too_soon(shooter, event.tick) then return end
-  if douse(surface, event.target_position) then return end
-  water(surface, event.target_position)
-  stain(surface, event.target_position, shooter, event.tick)
+  local tick, center = event.tick, event.target_position
+  -- A steady aim lands one drop every other tick, but the game starts another stream each time the aim moves, and
+  -- they all land. Without this, sweeping would water three times as much with the same tonic.
+  local last = remember(event.source_entity or event.cause_entity, tick)
+  if tick < last.tick + EVERY or not center then return end
+  last.tick = tick
+  local index = event.surface_index
+  local surface = game.surfaces[index]
+  if not surface or douse(surface, center) then return end
+  local x, y, done = math.floor(center.x), math.floor(center.y), last.done
+  if not (done and done.x == x and done.y == y and done.index == index and tick < done.tick + 60)
+    and not water(surface, index, x, y, tick) then
+    last.done = {x = x, y = y, index = index, tick = tick}
+  end
+  stain(surface, center, last, tick)
 end}, on_nth_tick = {[UPDATE] = update}}
