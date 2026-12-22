@@ -24,6 +24,7 @@ frames = profile / "script-output"
 CAPTURES = {
     "capture.lua": (("factory???.png", "lamp???.png", "collector???.png", "tracker???.png", "port???.png"), "port239.png"),
     "capture_train.lua": (("train???.png",), "solar-locomotives.png"),
+    "capture_boardwalk.lua": (("boardwalk???.png",), "boardwalk095.png"),
 }
 
 
@@ -117,6 +118,7 @@ gifs = {
     "rainwater-collector.gif": ("collector", 60, 30, (1008, 384)),
     "sunflower-tracker.gif": ("tracker", 128, 12, (704, 352), None, 560),
     "restoration-port.gif": ("port", 240, 15, (704, 352), None, 640),
+    "timber-boardwalk.gif": ("boardwalk", 96, 15, (768, 384), None, 640),
     "solar-locomotive.gif": ("train", None, 15, (1040, 440), None, 800, "60:125:310:40"),
     **{name: ("factory", 96, 30, (960, 540), crop) for name, crop in details.items()},
 }
@@ -164,8 +166,10 @@ if __name__ == "__main__":
     if unknown:
         sys.exit(f"Unknown GIF: {', '.join(unknown)}. Choose from {', '.join(gifs)}.")
     train = "solar-locomotive.gif" in wanted
-    if wanted != ["solar-locomotive.gif"]:
+    if set(wanted) - {"solar-locomotive.gif", "timber-boardwalk.gif"}:
         capture("capture.lua")
+    if "timber-boardwalk.gif" in wanted:
+        capture("capture_boardwalk.lua")
     if train:
         capture("capture_train.lua")
         shutil.copyfile(frames / "solar-locomotives.png", HERE / "solar-locomotives.png")

@@ -3,3 +3,7 @@
 if mods["elevated-rails"] then
   require("prototypes.compat.elevated-rails")
 end
+
+-- The timber pier goes wherever landfill does.
+data.raw.item["solarpunk-pier"].place_as_tile.tile_condition =
+  table.deepcopy(data.raw.item["landfill"].place_as_tile.tile_condition)

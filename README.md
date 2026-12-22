@@ -346,6 +346,27 @@ Lower vehicle friction is faster driving.
 
 **Unlock** · Available from the start
 
+### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-boardwalk.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-pier.png) Timber boardwalk and pier
+
+Silvered planks mended with newer boards, with a dark trim and moss in the joints. Lay the
+boardwalk on land and carry it on over water as a pier.
+
+![Someone strolls along a timber boardwalk, out onto a pier over the lake and back](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/timber-boardwalk.gif)
+
+- **Turn the planks.** Rotate either one before you place it.
+- **Keep the water.** A pier stands on pilings, and the water comes back when you mine it. An offshore
+  pump beside it keeps working.
+
+| Floor | Goes on | Walking speed | Vehicle friction | Build on it |
+|---|---|---|---|---|
+| Timber boardwalk | Land | +30% | 1.1 | Yes |
+| Timber pier | Water, wherever landfill goes | +30% | 1.1 | No, but people and vehicles can cross |
+| *Stone path* | Land | +30% | 1.1 | Yes |
+
+![Timber boardwalk: 1 wood yields 2 in 0.5 s. Timber pier: 2 wood yields 1 in 0.5 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-timber-boardwalk.png)
+
+**Unlock** · Available from the start
+
 ### ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-concrete.png) ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icon-overgrown-refined-concrete.png) Overgrown concrete
 
 ![Concrete and refined concrete, each going over to mould, moss and grass on its right two thirds while the left stays plain](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/overgrown-concrete.png)
@@ -634,6 +655,12 @@ Test the sunflower tracker's power and shading, or its petals, walking under it 
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test sunflower-tracker
+```
+
+Test where the timber boardwalk and pier can be laid, what stands on them and what mining leaves:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test timber-boardwalk
 ```
 
 Test the biogas chain, fertilizer (`-Test fertilizer`), or both buildings on Aquilo
