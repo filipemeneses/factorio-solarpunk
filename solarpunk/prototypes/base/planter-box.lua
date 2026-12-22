@@ -1,42 +1,18 @@
 -- Planter box: a raised bed that cleans a little air and needs nothing: no water, no power.
 -- Where the air is too dirty for vanilla trees it dries out, and it recovers when the air clears.
 -- scripts/planter-box.lua does both, and picks the look (green, wilting or dry) from `pictures`.
--- The player picks what grows in it, in the window of scripts/planter-window.lua: it is only for show.
 -- Art comes from factorio-art, examples/planter-box.
 local unlock = require("prototypes.unlock")
-local plantings = require("prototypes.base.plantings")
 local name = "solarpunk-planter-box"
 local icon = "__solarpunk__/graphics/icons/planter-box.png"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
 
-local function look(stem, planting)
-  local first = not planting or planting == plantings[1]
-  local shadow = first and "shadow-" or planting .. "-shadow-"
+local function look(stem)
   return {layers =
   {
-    {filename = path .. shadow .. stem .. ".png", width = 256, height = 256, scale = 0.5, draw_as_shadow = true},
-    first and {filename = path .. "planter-" .. stem .. ".png", width = 144, height = 144, scale = 0.5}
-      or {filename = path .. planting .. "-" .. stem .. ".png", width = 144, height = 176, scale = 0.5, shift = {0, -0.25}},
+    {filename = path .. "shadow-" .. stem .. ".png", width = 256, height = 256, scale = 0.5, draw_as_shadow = true},
+    {filename = path .. "planter-" .. stem .. ".png", width = 144, height = 144, scale = 0.5},
   }}
-end
-
-local pictures, buttons = {}, {}
-for _, planting in ipairs(plantings) do
-  for _, stem in ipairs({"green", "wilting", "dry"}) do pictures[#pictures + 1] = look(stem, planting) end
-  buttons[#buttons + 1] =
-  {
-    type = "sprite",
-    name = "solarpunk-planting-" .. planting,
-    filename = "__solarpunk__/graphics/gui/planting-" .. planting .. ".png",
-    size = 64,
-    flags = {"gui-icon"},
-  }
-end
-data:extend(buttons)
-
--- The game has no window for this kind of entity, so the script listens to the game's own controls.
-for action, control in pairs({open = "open-gui", copy = "copy-entity-settings", paste = "paste-entity-settings"}) do
-  data:extend({{type = "custom-input", name = name .. "-" .. action, key_sequence = "", linked_game_control = control}})
 end
 
 data:extend({
@@ -53,7 +29,7 @@ data:extend({
     selection_box = {{-1, -1}, {1, 1}},
     render_layer = "object",
     random_variation_on_create = false,
-    pictures = pictures,
+    pictures = {look("green"), look("wilting"), look("dry")},
     custom_tooltip_fields =
     {
       {name = {"solarpunk.absorbs-pollution"}, value = {"solarpunk.per-minute", "0.5"}},

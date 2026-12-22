@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.25
+Date: 2026-12-22
   Features:
     - Beehive: a wild swarm moves into an empty hive after 2 to 4 minutes of daylight, where flowers grow in clean air within 12 tiles. By day its bees make up to 1 honey a minute, and gardens near it bloom 1.5 times as fast. Hives close together share the flowers. No two need look alike: the boxes are white, cyan or yellow, with a stone or a brick on the lid.
     - Honey heals 120 health over 30 seconds and never spoils. A biogas digester turns one into 30 biogas.
@@ -9,7 +10,6 @@ Version: 0.0.25
     - Steam thruster, for Space Age: pushes a space platform with hot steam alone, with a fifth of the thruster's push. It takes 20 steam/s, at least 300 °C.
     - Sun boiler, for Space Age: mirrors that boil water with sunlight on space platforms, without power. It makes 10 steam/s above Nauvis, 20 above Vulcanus and 2 above Aquilo.
     - Both unlock with a new technology, Steam propulsion, after Space platform thruster.
-    - Planter boxes: click one to choose what grows in it: mixed flowers, lavender, sunflowers, tulips, ferns or cabbages. It is only for show. Copy and paste carry the choice from box to box, and blueprints keep it.
   Changes:
     - With Space Age, steam has a fuel value of 10 kJ, which the steam thruster needs. Steam engines and turbines work as before.
   Bugfixes:
@@ -21,7 +21,7 @@ Version: 0.0.25
     - Solar locomotives and charging posts take turns, a tenth of them each tick, and each costs less script time. Big railways no longer stutter.
     - The solar locomotive's shadows take a third of the texture space.
     - The biogas digester's and the timber gate's shadows and the solar rover's lights take less texture space too.
-    - The download is about 9 MB smaller.
+    - The download is about 3 MB smaller, even with the new art.
   Locale:
     - The new texts come in all nine translations.
     - The timber, bee, steam and other recent texts are reviewed in every language: names match the game's own terms, and clumsy lines are rewritten.

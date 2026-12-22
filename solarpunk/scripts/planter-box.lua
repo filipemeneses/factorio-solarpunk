@@ -1,13 +1,12 @@
 -- Planter boxes clean a little air, and dry out where there is too much to clean.
 --
 -- Each box holds some water, from 1 (full) to 0. Dirty air (scripts/clean-air.lua) uses it up and
--- clean air brings it back, so a box always recovers by itself. The water shows as three looks: green,
--- wilting and dry. What grows in the box is up to the player (scripts/planter-window.lua) and only for show.
+-- clean air brings it back, so a box always recovers by itself. The water shows as three looks, the
+-- entity's graphics variations: green, wilting and dry.
 
 local built = require("scripts.built")
 local clean_air_limit = require("scripts.clean-air")
 local queue = require("scripts.queue")
-local planting = require("scripts.planting")
 
 local BOX = "solarpunk-planter-box"
 local OLD = "solarpunk-planter-box-irrigated" -- up to 0.0.8: see prototypes/base/planter-box.lua
@@ -32,7 +31,7 @@ end
 
 local function add(box, tick)
   storage.planters = storage.planters or queue.new()
-  planting.set_look(box, GREEN) -- a blueprint remembers the look of the box it copied, as well as its planting
+  box.graphics_variation = GREEN -- a blueprint remembers the look of the box it copied
   queue.add(storage.planters, box.unit_number, {box = box, water = 1, look = GREEN, tick = tick})
 end
 
@@ -59,7 +58,7 @@ local function visit(record)
   local look = next_look(record.look, record.water)
   if look ~= record.look then
     record.look = look
-    planting.set_look(box, look)
+    box.graphics_variation = look
   end
 end
 
