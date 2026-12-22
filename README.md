@@ -139,7 +139,7 @@ A chemical plant melts beeswax into lubricant, once Lubricant is researched.
 
 | | Without Space Age | With Space Age |
 |---|---|---|
-| Unlock | From the start | Tree seeding |
+| Unlock | Gardening | Tree seeding |
 | Recipe (2 s) | 2 wood + 5 garden grass | 5 tree seeds + 5 garden grass |
 | New trees | Fully grown | Grow in 10 minutes |
 
