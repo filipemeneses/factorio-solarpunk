@@ -1221,6 +1221,7 @@ for name, steps in pairs(require("beehive")(say, expect, lab_surface)) do tests[
 for name, steps in pairs(require("planter-garden")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("sprinkler")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("ambient-life")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("night-sounds")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("bicycle")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("solar-rover")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-canopy")(say, expect, lab_surface)) do tests[name] = steps end

@@ -124,7 +124,7 @@ def sing(note, rng):
     return amp * rng.uniform(.93, 1.07) * env * (tone + .25 * breath)
 
 
-def outdoors(dry, far, rng):
+def outdoors(dry, far, rng, low=700):
     """A few reflections off trunks and walls, then a short diffuse tail that loses its highs."""
     size = int(.9 * RATE)
     t = np.arange(size) / RATE
@@ -140,7 +140,7 @@ def outdoors(dry, far, rng):
         wet.append(fftconvolve(dry, ir) + (1 + side * pan * .5) * np.pad(dry, (0, size - 1)))
     x = np.stack(wet, axis=1)
     x = sosfilt(butter(1, 7000 / far, fs=RATE, output="sos"), x, axis=0)          # air over distance
-    return sosfilt(butter(2, 700, "highpass", fs=RATE, output="sos"), x, axis=0)
+    return sosfilt(butter(2, low, "highpass", fs=RATE, output="sos"), x, axis=0)
 
 
 def ffmpeg(args, x):
@@ -161,6 +161,18 @@ def encode(x, path):
             "-c:a", "libvorbis", "-q:a", "4", str(path)], x)
 
 
+def finish(x, target):
+    """Trim, fade and level a take."""
+    loud = np.nonzero(np.abs(x).max(axis=1) > np.abs(x).max() * 10 ** (-52 / 20))[0]
+    x = x[:loud[-1] + 1]                               # end where the echo is 52 dB down
+    fade_in, fade_out = int(.004 * RATE), min(len(x) // 3, int(.15 * RATE))
+    x[:fade_in] *= np.linspace(0, 1, fade_in)[:, None]
+    x[-fade_out:] *= np.cos(np.linspace(0, np.pi / 2, fade_out))[:, None] ** 2
+    x = x * 10 ** ((target - loudness(x)) / 20)
+    x *= min(1, 10 ** (PEAK_MAX / 20) / np.abs(x).max())
+    return x
+
+
 def make(bird, index, notes):
     rng = np.random.default_rng([sum(map(ord, bird)), index])
     dry = np.zeros(int((max(m[0] + m[1] for m in notes) + .1) * RATE))
@@ -168,14 +180,7 @@ def make(bird, index, notes):
         voice = sing(note, rng)
         at = int((note[0] + (rng.uniform(0, .008) if note[0] else 0)) * RATE)
         dry[at:at + len(voice)] += voice
-    x = outdoors(dry, FAR[bird], rng)
-    loud = np.nonzero(np.abs(x).max(axis=1) > np.abs(x).max() * 10 ** (-52 / 20))[0]
-    x = x[:loud[-1] + 1]                               # end where the echo is 52 dB down
-    fade_in, fade_out = int(.004 * RATE), min(len(x) // 3, int(.15 * RATE))
-    x[:fade_in] *= np.linspace(0, 1, fade_in)[:, None]
-    x[-fade_out:] *= np.cos(np.linspace(0, np.pi / 2, fade_out))[:, None] ** 2
-    x = x * 10 ** ((TARGET_LUFS - loudness(x)) / 20)
-    x *= min(1, 10 ** (PEAK_MAX / 20) / np.abs(x).max())
+    x = finish(outdoors(dry, FAR[bird], rng), TARGET_LUFS)
     encode(x, OUT / f"garden-bird-{bird}-{index}.ogg")
     return f"{bird}-{index}", x
 
