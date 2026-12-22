@@ -1,43 +1,46 @@
--- The timber signpost: puts the boards of a post in their places, turns them by an eighth, and gives them the shape and paint
+-- The timber signpost: puts the boards of a post in their places, turns them, and gives them the shape and colour
 -- picked in their window. Every change swaps a board for another prototype (prototypes/base/timber-signpost.lua says why there are so many).
 --
 -- A post fills from the middle: one board at "b", then "c" and "d" above it, and the fourth at "a" below. When one goes, the
 -- rest close up. Nothing here runs unless a board is built, changed or removed, or has its window open.
 --
--- A board aims one of eight ways, 0 to 7 clockwise from up: its direction, plus an eighth for the "x" prototypes.
+-- A board's aim is 1, 2, 3, 5, 6 or 7, clockwise from up in eighths of a turn, or "s": square, pointing nowhere.
 --
 -- The game draws an icon without a shadow, so a black copy of it lies under each: a drawing tied to the board, which goes with it.
 
 local built = require("scripts.built")
+local paints = require("scripts.timber-signpost-paints")
 
 local NAME = "solarpunk-timber-signpost"
 local WINDOW = "solarpunk-signpost-shape"
-local SHAPES, PAINTS = {"pointed", "square"}, {"white", "old"}
-local LEVELS = {"a", "b", "c", "d"} -- from the ground up
-local MOST = #LEVELS
+local AIMS = {1, 2, 3, 5, 6, 7} -- the way R goes through them
+local PLACES = {a = 1, b = 2, btop = 2, over = 2, c = 3, ctop = 3, d = 4} -- the level of each, from the ground up
+local MOST = 4
 
 local BOARDS, names = {}, {NAME}
-for _, shape in pairs(SHAPES) do
-  for _, paint in pairs(PAINTS) do
-    for level, place in ipairs(LEVELS) do
-      for _, here in pairs(place == "b" and {"b", "over"} or {place}) do
-        for aim = 0, shape == "square" and 6 or 7, shape == "square" and 2 or 1 do
-          local name = NAME .. "-" .. shape .. "-" .. paint .. "-" .. here .. "-" .. (aim % 2 == 1 and "x" or "") .. math.floor(aim / 2)
-          BOARDS[name] = {shape = shape, paint = paint, level = level, eighth = aim % 2}
-          names[#names + 1] = name
-        end
-      end
+for _, paint in pairs(paints) do
+  for place, level in pairs(PLACES) do
+    for _, aim in pairs{1, 2, 3, 5, 6, 7, "s"} do
+      local name = NAME .. "-" .. paint.name .. "-" .. place .. "-" .. aim
+      BOARDS[name] = {paint = paint.name, place = place, level = level, aim = aim}
+      names[#names + 1] = name
     end
   end
 end
 
+-- Blueprints turn a board's direction and leave its name. One turned straight up or down leans to the side it had.
 local function aim_of(board)
-  return math.floor(board.direction / 4) * 2 + BOARDS[board.name].eighth
+  local was = BOARDS[board.name].aim
+  if was == "s" then return was end
+  local aim = math.floor(board.direction / 4) * 2 + was % 2
+  if aim == 0 then return was < 4 and 1 or 7 end
+  if aim == 4 then return was < 4 and 3 or 5 end
+  return aim
 end
 
 -- The icon's shadow: its own picture in black, a little larger and lower.
-local HEIGHT = {0.46, 0.92, 1.38, 1.84} -- of a board's middle at each level, as in the prototypes
-local SHADOW = {{0.60, 0, 0.02, 0.75}, {0.56, 0.05, 0.07, 0.6}} -- scale against the icon's 0.5, right, down, darkness
+local HEIGHT = {0.40, 1.00, 1.60, 2.20} -- of a board's middle at each level, as in the prototypes
+local SHADOW = {{0.51, 0, 0.02, 0.75}, {0.47, 0.04, 0.06, 0.6}} -- scale against the icon's 0.42, right, down, darkness
 local FOLDER = {["virtual"] = "virtual-signal"}
 
 local function icon_of(board)
@@ -74,13 +77,10 @@ local function shade(board)
   script.register_on_object_destroyed(board)
 end
 
--- Swaps a board for the prototype with this look, place and aim, unless it is that already. `low`: there is one at "a" below.
-local function become(board, shape, paint, level, low, aim)
-  if shape == "square" then aim = aim - aim % 2 end
-  local place = level == 2 and low and "over" or LEVELS[level]
-  local quarter = math.floor(aim / 2)
-  local name = NAME .. "-" .. shape .. "-" .. paint .. "-" .. place .. "-" .. (aim % 2 == 1 and "x" or "") .. quarter
-  local direction = quarter * 4
+-- Swaps a board for the prototype with this paint, place and aim, unless it is that already.
+local function become(board, paint, place, aim)
+  local name = NAME .. "-" .. paint .. "-" .. place .. "-" .. aim
+  local direction = aim == "s" and 0 or math.floor(aim / 2) * 4
   if board.name == name and board.direction == direction then
     shade(board)
     return board
@@ -127,7 +127,7 @@ end
 -- robots are working on keeps its order. Returns the boards from the ground up.
 local function arrange(surface, position, force, leaving)
   local boards, ghosts, marked = on_post(surface, position, force, leaving)
-  local levels, low = {}, false
+  local levels, taken = {}, {}
   if #ghosts == 0 and not marked then
     table.sort(boards, function(one, other)
       local a, b = BOARDS[one.name].level, BOARDS[other.name].level
@@ -140,13 +140,19 @@ local function arrange(surface, position, force, leaving)
     for i, board in ipairs(boards) do levels[i] = BOARDS[board.name].level end
     for _, ghost in pairs(ghosts) do
       local kind = BOARDS[ghost.ghost_name]
-      low = low or kind ~= nil and kind.level == 1
+      if kind then taken[kind.level] = true end
     end
   end
-  for _, level in pairs(levels) do low = low or level == 1 end
+  for _, level in pairs(levels) do taken[level] = true end
+  local place =
+  {
+    "a",
+    taken[1] and "over" or (taken[3] or taken[4]) and "b" or "btop",
+    taken[4] and "c" or "ctop",
+    "d",
+  }
   for i, board in ipairs(boards) do
-    local kind = BOARDS[board.name]
-    boards[i] = become(board, kind.shape, kind.paint, levels[i], low, aim_of(board))
+    boards[i] = become(board, BOARDS[board.name].paint, place[levels[i]], aim_of(board))
   end
   table.sort(boards, function(one, other) return BOARDS[one.name].level < BOARDS[other.name].level end)
   return boards
@@ -177,9 +183,9 @@ local function held(player, position)
   return again
 end
 
--- Makes the stand-in a board: in the free place next to be filled, with the look used last on this post.
+-- Makes the stand-in a board: in the free place next to be filled, with the colour used last on this post, square if that one was.
 local function settle(standin, boards, ghosts)
-  local taken, like, newest = {}, {shape = SHAPES[1], paint = PAINTS[1]}, 0
+  local taken, like, newest = {}, {paint = paints[1].name}, 0
   for _, board in pairs(boards) do
     taken[BOARDS[board.name].level] = true
     if board.unit_number > newest then like, newest = BOARDS[board.name], board.unit_number end
@@ -188,13 +194,13 @@ local function settle(standin, boards, ghosts)
     local kind = BOARDS[ghost.ghost_name]
     if kind then taken[kind.level] = true end
   end
-  local level = not taken[2] and 2 or not taken[3] and 3 or not taken[4] and 4 or 1
-  return become(standin, like.shape, like.paint, level, taken[1], math.floor(standin.direction / 4) * 2)
+  local place = not taken[2] and "btop" or not taken[3] and "ctop" or not taken[4] and "d" or "a"
+  return become(standin, like.paint, place, like.aim == "s" and "s" or standin.direction < 8 and 2 or 6)
 end
 
--- The game mirrors a direction, but not the eighth that an "x" board adds to it: a quarter back makes up for that.
+-- The game mirrors a direction, but not the eighth that an odd aim adds to it: a quarter back makes up for that.
 local function mirror(entity, kind)
-  if kind.eighth == 1 then entity.direction = (entity.direction - 4) % 16 end
+  if kind.aim ~= "s" and kind.aim % 2 == 1 then entity.direction = (entity.direction - 4) % 16 end
 end
 
 local events = built.events(function(entity, event)
@@ -230,20 +236,17 @@ for _, id in pairs{defines.events.on_player_mined_entity, defines.events.on_robo
   end
 end
 
--- The same board in another shape, paint or aim.
-local function change(board, shape, paint, aim)
-  local low = board.name:find("-over-", 1, true) ~= nil
-  return become(board, shape, paint, BOARDS[board.name].level, low, aim % 8)
-end
-
--- R: the game has turned the board by a quarter, and it should be an eighth.
+-- R: the game has turned the board by a quarter, and it should go to the next aim. A square one points nowhere.
 events[defines.events.on_player_rotated_entity] = function(event)
   local board = event.entity
   local kind = BOARDS[board.name]
   if not kind then return end
   local step = (board.direction - event.previous_direction) % 16 == 4 and 1 or -1
-  if kind.shape == "square" then step = 0 end -- it points nowhere
-  change(board, kind.shape, kind.paint, math.floor(event.previous_direction / 4) * 2 + kind.eighth + step)
+  local aim = kind.aim
+  for i, one in ipairs(AIMS) do
+    if one == kind.aim then aim = AIMS[(i - 1 + step) % #AIMS + 1] end
+  end
+  become(board, kind.paint, kind.place, aim)
 end
 
 events[defines.events.on_player_flipped_entity] = function(event)
@@ -251,13 +254,16 @@ events[defines.events.on_player_flipped_entity] = function(event)
   local kind = BOARDS[board.name]
   if not kind then return end
   mirror(board, kind)
-  change(board, kind.shape, kind.paint, aim_of(board))
+  become(board, kind.paint, kind.place, aim_of(board))
 end
 
--- Beside the display panel's own window: the boards of the post, and the aim, shape and paint of the one that is open ----------
+-- Beside the display panel's own window: the boards of the post, and the aim and colour of the one that is open ----------
 
-local ARROWS = {[0] = "up", "up-right", "right", "down-right", "down", "down-left", "left", "up-left"}
-local PAD = {7, 0, 1, 6, false, 2, 5, 4, 3} -- the aims as they lie on a square of three by three
+local PICTURES = {s = "solarpunk-signpost-square"}
+for aim, way in pairs{[1] = "up-right", [2] = "right", [3] = "down-right", [5] = "down-left", [6] = "left", [7] = "up-left"} do
+  PICTURES[aim] = "virtual-signal/" .. way .. "-arrow"
+end
+local PAD = {7, false, 1, 6, "s", 2, 5, false, 3} -- as they lie on a square of three by three
 
 local function close(player)
   local window = player.gui.relative[WINDOW]
@@ -266,7 +272,7 @@ end
 
 local function open(player, board)
   close(player)
-  local now, aim = BOARDS[board.name], aim_of(board)
+  local now = BOARDS[board.name]
   local window = player.gui.relative.add
   {
     type = "frame",
@@ -292,37 +298,38 @@ local function open(player, board)
     local pick = line.add{type = "sprite-button", style = "slot_button", sprite = icon, number = i, tags = {signpost = "board", value = other.unit_number},
       tooltip = {"solarpunk.signpost-pick"}}
     pick.toggled = other == board
-    if kind.shape == "pointed" then
-      local arrow = line.add{type = "sprite", sprite = "virtual-signal/" .. ARROWS[aim_of(other)] .. "-arrow", resize_to_sprite = false}
-      arrow.style.size = 20
-    end
+    local arrow = line.add{type = "sprite", sprite = PICTURES[kind.aim], resize_to_sprite = false}
+    arrow.style.size = 20
+    local colour = line.add{type = "sprite", sprite = "solarpunk-signpost-" .. kind.paint, resize_to_sprite = false}
+    colour.style.size = 20
   end
   local tools = content.add{type = "flow", direction = "horizontal"}
   tools.add{type = "button", caption = {"solarpunk.signpost-add"}, tags = {signpost = "add"}, enabled = #boards < MOST,
     tooltip = #boards < MOST and {"solarpunk.signpost-add-tip"} or {"solarpunk.signpost-full"}}
   tools.add{type = "sprite-button", style = "tool_button_red", sprite = "utility/trash", tags = {signpost = "remove"}, tooltip = {"solarpunk.signpost-remove"}}
 
-  if now.shape == "pointed" then
-    heading("aim")
-    local pad = content.add{type = "table", column_count = 3}
-    pad.style.horizontal_spacing, pad.style.vertical_spacing = 0, 0
-    for _, way in ipairs(PAD) do
-      if way then
-        local button = pad.add{type = "sprite-button", style = "slot_button", sprite = "virtual-signal/" .. ARROWS[way] .. "-arrow", tags = {signpost = "aim", value = way}}
-        button.toggled = way == aim
-      else
-        pad.add{type = "empty-widget"}
-      end
+  local function grid(columns)
+    local buttons = content.add{type = "table", column_count = columns}
+    buttons.style.horizontal_spacing, buttons.style.vertical_spacing = 0, 0
+    return buttons
+  end
+  heading("aim")
+  local pad = grid(3)
+  for _, aim in ipairs(PAD) do
+    if aim then
+      local button = pad.add{type = "sprite-button", style = "slot_button", sprite = PICTURES[aim], tags = {signpost = "aim", value = aim},
+        tooltip = aim == "s" and {"solarpunk.signpost-square"} or nil}
+      button.toggled = aim == now.aim
+    else
+      pad.add{type = "empty-widget"}
     end
   end
-  for _, row in ipairs{{"shape", SHAPES}, {"paint", PAINTS}} do
-    heading(row[1])
-    local pair = content.add{type = "flow", direction = "horizontal"}
-    for _, value in ipairs(row[2]) do
-      local button = pair.add{type = "button", caption = {"solarpunk.signpost-" .. value}, tags = {signpost = row[1], value = value}}
-      button.toggled = now[row[1]] == value
-      button.style.minimal_width = 84
-    end
+  heading("paint")
+  local colours = grid(5)
+  for _, paint in ipairs(paints) do
+    local button = colours.add{type = "sprite-button", style = "slot_button", sprite = "solarpunk-signpost-" .. paint.name,
+      tags = {signpost = "paint", value = paint.name}, tooltip = {"color." .. paint.name}}
+    button.toggled = paint.name == now.paint
   end
 end
 
@@ -398,9 +405,9 @@ events[defines.events.on_gui_click] = function(event)
       if other.unit_number == value then next = other end
     end
   elseif what == "aim" then
-    next = change(board, kind.shape, kind.paint, value)
+    next = become(board, kind.paint, kind.place, value)
   else
-    next = change(board, what == "shape" and value or kind.shape, what == "paint" and value or kind.paint, aim_of(board))
+    next = become(board, value, kind.place, kind.aim)
   end
   if not next then next = board end
   if not next.valid then return end

@@ -3,16 +3,18 @@
 --
 -- The item places a stand-in. scripts/timber-signpost.lua puts a board in its place, and swaps boards for
 -- others of these prototypes as they are turned, reshaped or moved along the post. There is one for each
---   look:   "pointed" or "square", then "-white" or "-old", its paint. A square board points nowhere;
---   place:  from the ground up "a", "b", "c" and "d". A lone board is at "b", which draws the foot of the post, and "over" is
---           the same place once there is an "a" below it;
---   turn:   the game turns display panels by quarters only, and turns a selection box along with its entity, off the post.
---           "0" to "3" have their box turned back by that many quarters. An "x" before it adds an eighth to the direction.
+--   paint:  see scripts/timber-signpost-paints.lua. A prototype each, so blueprints and copies keep the colour;
+--   place:  from the ground up "a", "b", "c" and "d". A lone board is at "b". The names with "top" are the same places with
+--           nothing above, so the post ends there, and "over" is "b" once there is an "a" below it. Each draws its own piece of
+--           the post, and no piece lies over another board, so it doesn't matter which the game draws first;
+--   aim:    1, 2, 3, 5, 6 or 7 eighths of a turn from up, or "s", a square board that points nowhere. The game turns display
+--           panels by quarters only, so the odd aims show their direction plus an eighth. It also turns a selection box along with
+--           its entity, off the post, so each has a box turned back.
 --
 -- A board's box runs from the ground to its own top, and higher boards are picked first. So the topmost one answers for
 -- the whole post, and the highlight goes round all of it.
 --
--- Art: factorio-art examples/timber-signpost (build_signpost.py, then pack.py, which writes the -graphics.lua).
+-- Art: factorio-art examples/timber-signpost (build_signpost.py, then pack.py, which also writes the -graphics.lua).
 
 local NAME = "solarpunk-timber-signpost"
 local path = "__solarpunk__/graphics/entity/" .. NAME .. "/"
@@ -20,11 +22,13 @@ local gfx = require(path .. NAME .. "-graphics")
 local icon = "__solarpunk__/graphics/icons/timber-signpost.png"
 local chest = data.raw["container"]["wooden-chest"]
 local wood = data.raw["item"]["wood"]
-local HEIGHT = {a = 0.46, b = 0.92, over = 0.92, c = 1.38, d = 1.84} -- the middle of the board, in tiles
-local PRIORITY = {a = 51, b = 52, over = 52, c = 53, d = 54} -- against the usual 50
-local LOOKS = {"pointed-white", "pointed-old", "square-white", "square-old"}
+local paints = require("scripts.timber-signpost-paints")
+local HEIGHT = {a = 0.40, b = 1.00, c = 1.60, d = 2.20} -- the middle of the board, in tiles
+local PRIORITY = {a = 51, b = 52, c = 53, d = 54} -- against the usual 50
+local PLACES = {a = "a", b = "b", btop = "b", over = "b", c = "c", ctop = "c", d = "d"} -- the level of each
+local FRAME = {[1] = 0, [2] = 1, [3] = 2, [5] = 3, [6] = 4, [7] = 5, s = 6} -- in the sheets
 
-local function frame(key, way, shadow)
+local function frame(key, aim, shadow, tint)
   local g = gfx[key]
   return
   {
@@ -32,25 +36,32 @@ local function frame(key, way, shadow)
     priority = "high",
     width = g.width,
     height = g.height,
-    x = way * g.width,
+    x = FRAME[aim] * g.width,
     shift = g.shift,
     scale = 0.5,
     draw_as_shadow = shadow,
+    tint = tint,
   }
 end
 
--- Four pictures from the eight ways, which run clockwise from up.
-local function pictures(look, place, first)
-  local key, ways = look .. "-" .. place, {}
+-- What a board shows in each direction. There is no straight up or down: a board turned there leans to the side it had.
+local function pictures(place, paint, aim)
+  local ways = {}
   for i, side in ipairs{"north", "east", "south", "west"} do
-    local way = look:find("^square") and 0 or first + (i - 1) * 2
-    ways[side] = {layers = {frame(key .. "-shadow", way, true), frame(key, way)}}
+    local way = aim
+    if aim ~= "s" then
+      way = (i - 1) * 2 + aim % 2
+      if way == 0 then way = aim < 4 and 1 or 7 elseif way == 4 then way = aim < 4 and 3 or 5 end
+    end
+    local layers = {frame(place .. "-shadow", way, true), frame(place, way)}
+    if paint.tint then layers[3] = frame(PLACES[place] .. "-paint", way, false, paint.tint) end
+    ways[side] = {layers = layers}
   end
   return ways
 end
 
-local function board(name, look, place, first, box)
-  local up = HEIGHT[place]
+local function board(name, place, sprites, box)
+  local up = HEIGHT[PLACES[place]]
   return
   {
     type = "display-panel",
@@ -71,22 +82,27 @@ local function board(name, look, place, first, box)
       not_colliding_with_itself = true,
     },
     selection_box = box,
-    selection_priority = PRIORITY[place],
-    drawing_box_vertical_extension = 1.8,
+    selection_priority = PRIORITY[PLACES[place]],
+    drawing_box_vertical_extension = 2.2,
     open_sound = {filename = "__base__/sound/wooden-chest-open.ogg", volume = 0.5},
     close_sound = {filename = "__base__/sound/wooden-chest-close.ogg", volume = 0.5},
-    sprites = pictures(look, place, first),
+    sprites = sprites,
     max_text_width = 400,
     text_shift = {0, -up - 0.68},
     text_color = {1, 1, 1},
     background_color = {0, 0, 0, 0.4},
-    icon_draw_specification = {shift = {0, 0.1 - up}, scale = 0.5}, -- its shadow: scripts/timber-signpost.lua
+    icon_draw_specification = {shift = {0, 0.1 - up}, scale = 0.42}, -- its shadow: scripts/timber-signpost.lua
     circuit_wire_max_distance = 0, -- no wires: signals are the display panel's job
   }
 end
 
+-- In the hand it points right or left, and right to begin with.
+local right, left = pictures("btop", paints[1], 2), pictures("btop", paints[1], 6)
+local square = "__solarpunk__/graphics/icons/signpost-square.png"
+
 data:extend({
-  board(NAME, "pointed-white", "b", 0, {{-0.5, -1.2}, {0.5, 0.2}}),
+  board(NAME, "btop", {north = right.east, east = right.east, south = left.west, west = left.west}, {{-0.5, -1.3}, {0.5, 0.2}}),
+  {type = "sprite", name = "solarpunk-signpost-square", filename = square, size = 64, flags = {"gui-icon"}},
   {
     type = "item",
     name = NAME,
@@ -114,9 +130,10 @@ data:extend({
   },
 })
 
-for _, look in pairs(LOOKS) do
-  for place, up in pairs(HEIGHT) do
-    local top, bottom, wide = -up - 0.32, 0.2, 0.6
+for _, paint in ipairs(paints) do
+  data:extend({{type = "sprite", name = "solarpunk-signpost-" .. paint.name, filename = square, size = 64, flags = {"gui-icon"}, tint = paint.swatch or paint.tint}})
+  for place, level in pairs(PLACES) do
+    local top, bottom, wide = -HEIGHT[level] - 0.34, 0.2, 0.6
     local boxes =
     {
       {{-wide, top}, {wide, bottom}},
@@ -124,17 +141,14 @@ for _, look in pairs(LOOKS) do
       {{-wide, -bottom}, {wide, -top}},
       {{-bottom, -wide}, {-top, wide}},
     }
-    for first, eighth in pairs{[0] = "", [1] = "x"} do
-      for quarter, box in pairs(boxes) do
-        if first == 0 or look:find("^pointed") then
-          local one = board(NAME .. "-" .. look .. "-" .. place .. "-" .. eighth .. (quarter - 1), look, place, first, box)
-          one.localised_name = {"entity-name." .. NAME}
-          one.localised_description = {"entity-description." .. NAME}
-          one.placeable_by = {item = NAME, count = 1}
-          one.hidden_in_factoriopedia = true
-          data:extend({one})
-        end
-      end
+    for aim in pairs(FRAME) do
+      local quarter = aim == "s" and 0 or math.floor(aim / 2)
+      local one = board(NAME .. "-" .. paint.name .. "-" .. place .. "-" .. aim, place, pictures(place, paint, aim), boxes[quarter + 1])
+      one.localised_name = {"entity-name." .. NAME}
+      one.localised_description = {"entity-description." .. NAME}
+      one.placeable_by = {item = NAME, count = 1}
+      one.hidden_in_factoriopedia = true
+      data:extend({one})
     end
   end
 end
