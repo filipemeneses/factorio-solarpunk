@@ -26,6 +26,7 @@ local paints = require("scripts.timber-signpost-paints")
 local HEIGHT = {a = 0.40, b = 1.00, c = 1.60, d = 2.20} -- the middle of the board, in tiles
 local PRIORITY = {a = 51, b = 52, c = 53, d = 54} -- against the usual 50
 local PLACES = {a = "a", b = "b", btop = "b", over = "b", c = "c", ctop = "c", d = "d"} -- the level of each
+local WAYS = {[1] = "up-right", [2] = "right", [3] = "down-right", [5] = "down-left", [6] = "left", [7] = "up-left"}
 local FRAME = {[1] = 0, [2] = 1, [3] = 2, [5] = 3, [6] = 4, [7] = 5, s = 6} -- in the sheets
 
 local function frame(key, aim, shadow, tint)
@@ -88,7 +89,7 @@ local function board(name, place, sprites, box)
     close_sound = {filename = "__base__/sound/wooden-chest-close.ogg", volume = 0.5},
     sprites = sprites,
     max_text_width = 400,
-    text_shift = {0, -up - 0.68},
+    text_shift = {0, -up - 1.1}, -- above the arrow that scripts/timber-signpost.lua shows
     text_color = {1, 1, 1},
     background_color = {0, 0, 0, 0.4},
     icon_draw_specification = {shift = {0, 0.1 - up}, scale = 0.4}, -- on a dark patch: scripts/timber-signpost.lua
@@ -130,6 +131,21 @@ data:extend({
   },
 })
 
+-- The arrow under the text of the board pointed at, on the same dark ground.
+for aim, way in pairs(WAYS) do
+  data:extend({
+    {
+      type = "sprite",
+      name = "solarpunk-signpost-way-" .. aim,
+      layers =
+      {
+        {filename = "__core__/graphics/white-square.png", size = 10, scale = 1.4, tint = {0, 0, 0, 0.4}},
+        {filename = data.raw["virtual-signal"][way .. "-arrow"].icon, size = 64, scale = 0.2},
+      },
+    },
+  })
+end
+
 for aim, i in pairs(FRAME) do
   data:extend({{type = "sprite", name = "solarpunk-signpost-patch-" .. aim, filename = path .. "patch.png", width = 72, height = 56, x = i * 72, scale = 0.5}})
 end
@@ -150,6 +166,15 @@ for _, paint in ipairs(paints) do
       local one = board(NAME .. "-" .. paint.name .. "-" .. place .. "-" .. aim, place, pictures(place, paint, aim), boxes[quarter + 1])
       one.localised_name = {"entity-name." .. NAME}
       one.localised_description = {"entity-description." .. NAME}
+      if WAYS[aim] then
+        one.custom_tooltip_fields =
+        {
+          {
+            name = {"solarpunk.signpost-aim"},
+            value = {"", "[virtual-signal=" .. WAYS[aim] .. "-arrow] ", {"solarpunk.signpost-" .. WAYS[aim]}},
+          },
+        }
+      end
       one.placeable_by = {item = NAME, count = 1}
       one.hidden_in_factoriopedia = true
       data:extend({one})

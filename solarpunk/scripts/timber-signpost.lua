@@ -71,6 +71,26 @@ local function shade(board)
   script.register_on_object_destroyed(board)
 end
 
+-- Shows a player which way the board they point at points, under its text. Square boards have no arrow.
+local function hint(player, board)
+  storage.signpost_hints = storage.signpost_hints or {}
+  local hints = storage.signpost_hints
+  if hints[player.index] then
+    hints[player.index].destroy()
+    hints[player.index] = nil
+  end
+  local kind = board and BOARDS[board.name]
+  if not kind or kind.aim == "s" then return end
+  hints[player.index] = rendering.draw_sprite
+  {
+    sprite = "solarpunk-signpost-way-" .. kind.aim,
+    surface = board.surface,
+    target = {entity = board, offset = {0, -0.76 - HEIGHT[kind.level]}},
+    players = {player},
+    render_layer = "entity-info-icon-above",
+  }
+end
+
 -- Swaps a board for the prototype with this paint, place and aim, unless it is that already.
 local function become(board, paint, place, aim)
   local name = NAME .. "-" .. paint .. "-" .. place .. "-" .. aim
@@ -93,13 +113,15 @@ local function become(board, paint, place, aim)
   new.health = board.health
   if board.last_user then new.last_user = board.last_user end
   if board.to_be_deconstructed() then new.order_deconstruction(new.force) end
-  local watching = {}
+  local watching, pointing = {}, {}
   for _, player in pairs(game.connected_players) do
     if player.opened == board then watching[#watching + 1] = player end
+    if player.selected == board then pointing[#pointing + 1] = player end
   end
   board.destroy()
   shade(new)
   for _, player in pairs(watching) do player.opened = new end
+  for _, player in pairs(pointing) do hint(player, new) end
   return new
 end
 
@@ -325,6 +347,13 @@ local function open(player, board)
       tags = {signpost = "paint", value = paint.name}, tooltip = {"color." .. paint.name}}
     button.toggled = paint.name == now.paint
   end
+end
+
+events[defines.events.on_selected_entity_changed] = function(event)
+  local player = game.get_player(event.player_index)
+  local board = player.selected
+  local shown = storage.signpost_hints and storage.signpost_hints[player.index]
+  if shown or board and BOARDS[board.name] then hint(player, board) end
 end
 
 events[defines.events.on_gui_opened] = function(event)
