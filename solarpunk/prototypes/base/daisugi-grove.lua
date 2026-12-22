@@ -1,8 +1,8 @@
 -- Daisugi grove: old cedars whose straight poles are cut in turn, while the trees live on. A first version in grey
--- shapes, to try the growth and the crane (see DESIGN.md). Its numbers and recipe are proposals.
+-- shapes, to try the growth and the harvester arm (see DESIGN.md). Its numbers and recipe are proposals.
 --
 -- It is a crafting machine with one fixed recipe, a cut, so the engine does the water, the power, the wood and the
--- waiting. scripts/daisugi-grove.lua only draws the trees and the crane.
+-- waiting. scripts/daisugi-grove.lua only draws the trees and the arm.
 local layout = require("prototypes.base.daisugi-layout")
 
 local name = "solarpunk-daisugi-grove"
@@ -11,7 +11,7 @@ local icon = "__base__/graphics/icons/wood.png"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
 local sheets = require(path .. "sheets")
 
-local SECONDS, WATER, WOOD = 300, 5, 5 -- of one cut, a second, a cut
+local SECONDS, WATER, WOOD = 60, 5, 1 -- of one cut, a second, a cut
 
 local function sheet(key, more)
   local made = table.deepcopy(sheets[key])
@@ -21,12 +21,21 @@ local function sheet(key, more)
 end
 
 local tree = {type = "animation", name = name .. "-tree", layers = {sheet("tree-shadow", {draw_as_shadow = true}), sheet("tree")}}
-local crane = sheet("crane", {type = "animation", name = name .. "-crane"})
-crane.shift[2] = crane.shift[2] - layout.front
+data:extend({tree})
+
+-- The arm's clips. It carries a pole back the way it came, so that turn plays backward.
+local function clip(key, more)
+  local made = sheet(key, more)
+  made.type, made.name = "animation", name .. "-" .. key
+  made.shift[2] = made.shift[2] - layout.front
+  data:extend({made})
+end
+clip("turn")
+clip("turn-loaded", {run_mode = "backward"})
+clip("strip")
+for i = 1, #layout.turns do clip("reach-" .. i) end
 
 data:extend({
-  tree,
-  crane,
   {type = "recipe-category", name = cutting},
   {
     type = "recipe",

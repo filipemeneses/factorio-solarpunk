@@ -1,11 +1,11 @@
--- The daisugi grove: six trees that each keep their own height, cut in turn by the crane, and wait without loss.
--- The pictures are read through the game's rendering list, so nothing of the script's own is trusted.
--- daisugi-grove runs one whole round and two cuts; -Ticks 160000.
+-- The daisugi grove: thirty poles on six trees that each keep their own height, cut in turn by the harvester arm, and
+-- wait without loss. The pictures are read through the game's rendering list, so nothing of the script's own is trusted.
+-- daisugi-grove runs one whole round and two cuts; -Ticks 130000.
 
 return function(say, expect, lab_surface)
   local layout = require("__solarpunk__/prototypes/base/daisugi-layout")
   local G = {}
-  local NAME, CUT, TOP = "solarpunk-daisugi-grove", 300 * 60, layout.stages - 1
+  local NAME, CUT, POLES, PICTURES = "solarpunk-daisugi-grove", 60 * 60, #layout.turns, layout.pictures
 
   local function place(name, x, y, more)
     local new = {name = name, position = {x, y}, force = "player", raise_built = true}
@@ -20,14 +20,14 @@ return function(say, expect, lab_surface)
     place("medium-electric-pole", x + 1.5, y - 1.5)
   end
 
-  -- What is drawn for a grove: the six trees' stages in cutting order, and the crane.
+  -- What is drawn for a grove: the six trees' pictures in cutting order, and the arm.
   local function drawn(machine)
-    local trees, crane, count = {}, nil, 0
+    local trees, arm, count = {}, nil, 0
     for _, object in pairs(rendering.get_all_objects("solarpunk")) do
       local target = object.type == "animation" and object.target
       if target and target.entity == machine then
         count = count + 1
-        if object.animation == NAME .. "-crane" then crane = object
+        if object.animation ~= NAME .. "-tree" then arm = object
         else
           for i, at in pairs(layout.trees) do
             local offset = target.offset
@@ -36,17 +36,20 @@ return function(say, expect, lab_surface)
         end
       end
     end
-    return trees, crane, count
+    return trees, arm, count
   end
+  -- A tree's picture after `cuts` cuts: it starts over when its first pole is cut.
+  local function want(i, cuts, progress) return ((cuts - (i - 1) * layout.poles + progress) % POLES) / POLES * PICTURES end
   local function stages(label, machine, cuts, progress)
-    local trees, crane, count = drawn(machine)
-    expect(count == 7 and crane, label, "seven pictures", count)
+    local trees, arm, count = drawn(machine)
+    expect(count == 7 and arm, label, "seven pictures", count)
     for i = 1, 6 do
-      local want = ((cuts - i) % 6 + progress) / 6 * TOP
-      expect(trees[i] and math.abs(trees[i] - want) <= 0.6, label, "tree", i, "stage", trees[i], "want", want)
+      local off = trees[i] and want(i, cuts, progress) - trees[i]
+      expect(off and off > -0.01 and off < 1.05, label, "tree", i, "picture", trees[i], "want", want(i, cuts, progress))
     end
-    say(label, "stages", table.concat(trees, " "), "crane", crane and crane.animation_offset, "speed", crane and crane.animation_speed)
+    say(label, "trees", table.concat(trees, " "), "arm", arm and arm.animation)
   end
+  local function resting(arm) return arm.animation == NAME .. "-turn" and arm.animation_speed == 0 and arm.animation_offset == 0 end
   local function wood(machine) return machine.get_output_inventory().get_item_count("wood") end
 
   local cut = 0
@@ -71,33 +74,48 @@ return function(say, expect, lab_surface)
       stages("half way", G.good, 0, G.good.crafting_progress)
       return G.start + CUT - 60 - game.tick
     end,
-    -- eight cuts: a whole round, and the first two trees again. Three looks at each: just before, mid swing, after.
+    -- A whole round of poles, and two more. For each: just before, as the arm turns, with the pole in the claw, after.
     function()
-      G.before = {drawn(G.good)}
+      local trees, arm = drawn(G.good)
       expect(G.good.products_finished == cut, "cuts", G.good.products_finished, "want", cut)
-      expect(G.before[2].animation_speed == 0, "the crane is parked before a cut")
-      expect(G.before[1][cut % 6 + 1] == TOP, "the next tree is full grown", G.before[1][cut % 6 + 1])
+      expect(resting(arm), "the arm rests before a cut")
+      G.tree, G.pole = math.floor(cut % POLES / layout.poles) + 1, cut % POLES + 1
+      G.standing = trees[G.tree]
       G.wood = wood(G.good)
-      return 60 + 70
+      return 60 + 61
     end,
     function()
-      local trees, crane = drawn(G.good)
-      expect(crane.animation_speed > 0, "the crane swings", cut + 1)
-      expect(trees[cut % 6 + 1] == TOP, "the tree stands until the saw is there", trees[cut % 6 + 1])
-      return 360
+      local trees, arm = drawn(G.good)
+      expect(arm.animation == NAME .. "-turn" or arm.animation == NAME .. "-reach-" .. G.pole, "the arm goes to pole", G.pole, arm.animation)
+      expect(arm.animation_speed > 0, "the arm moves", cut + 1)
+      expect(trees[G.tree] == G.standing, "the pole stands until it is sawn", trees[G.tree], G.standing)
+      return 10, false
+    end,
+    function()
+      local trees, arm = drawn(G.good)
+      if not arm.animation:find("loaded") then
+        G.saw = G.saw or arm.animation == NAME .. "-reach-" .. G.pole
+        G.looks = (G.looks or 0) + 1
+        if G.looks < 40 then return 10, true end
+      end
+      expect(G.saw, "it fetched pole", G.pole)
+      expect(arm.animation == NAME .. "-turn-loaded", "it carries it back", arm.animation)
+      expect(trees[G.tree] ~= G.standing, "the pole is gone from the tree", trees[G.tree])
+      G.saw, G.looks = nil, nil
+      return 160 + 280 + 30
     end,
     function()
       cut = cut + 1
-      expect(wood(G.good) == G.wood + 5 and G.good.products_finished == cut, "five wood", G.wood, wood(G.good))
+      expect(wood(G.good) == G.wood + 1 and G.good.products_finished == cut, "one wood", G.wood, wood(G.good))
       stages("cut " .. cut, G.good, cut, G.good.crafting_progress)
-      local _, crane = drawn(G.good)
-      expect(crane.animation_speed == 0, "the crane rests")
+      local _, arm = drawn(G.good)
+      expect(resting(arm), "the arm rests again", arm.animation)
       G.good.get_output_inventory().clear()
       return G.start + (cut + 1) * CUT - 60 - game.tick, false
     end,
   }
-  local before, during, after = steps[4], steps[5], steps[6]
-  for _ = 2, 8 do steps[#steps + 1] = before steps[#steps + 1] = during steps[#steps + 1] = after end
+  local each = {steps[4], steps[5], steps[6], steps[7]}
+  for _ = 2, POLES + 2 do for _, step in ipairs(each) do steps[#steps + 1] = step end end
   steps[#steps + 1] = function()
     stages("dry", G.dry, 0, 0)
     stages("dark", G.dark, 0, 0)
@@ -118,7 +136,7 @@ return function(say, expect, lab_surface)
     expect(G.full.products_finished <= G.stuck + 1, "no more cuts", G.full.products_finished, G.stuck)
     G.at = G.full.products_finished
     G.full.get_output_inventory().clear()
-    return 600
+    return 900 -- the arm fetches the pole that waited
   end
   steps[#steps + 1] = function()
     stages("room again", G.full, G.full.products_finished, G.full.crafting_progress)
