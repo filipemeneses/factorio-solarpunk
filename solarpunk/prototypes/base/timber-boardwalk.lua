@@ -121,13 +121,13 @@ local function floor_pair(def)
   })
 end
 
--- Layers 27-30 of the artificial group: over every vanilla and Solarpunk floor there, so the trim always
+-- Layers 39-42 of the artificial group: over every floor there, coloured concrete (28-38) too, so the trim always
 -- shows, and used by no other tile, Space Age's included.
 floor_pair({
   name = MERGE,
   art = "boardwalk",
   order = "b[boardwalk]",
-  layer = 27,
+  layer = 39,
   mask = concrete.collision_mask,
   place = {condition_size = 1, condition = {layers = {water_tile = true}}},
   recipe = {wood = 1, count = 2},
@@ -140,7 +140,7 @@ floor_pair({
   name = "solarpunk-pier",
   art = "pier",
   order = "c[pier]",
-  layer = 29,
+  layer = 41,
   mask = data.raw.tile["water-shallow"].collision_mask,
   fluid = "water", -- a pump takes the pier for water, so it must find some
   place = {condition_size = 1, condition = {layers = {ground_tile = true}}},
