@@ -18,6 +18,12 @@ return function(say, expect)
     end
     expect(false, "never settles", serpent.line(call("status")))
   end
+  -- A chunk that has healed still rests until its next turn, when it is forgotten. Gives every chunk that
+  -- turn, and returns how many are left.
+  local function left_over()
+    call("hurry", call("status").chunks)
+    return call("status").chunks
+  end
   local function kinds(area)
     local count = {}
     for _, t in pairs(C.surface.find_tiles_filtered{area = area or {{-SIZE, -SIZE}, {SIZE, SIZE}}}) do
@@ -104,7 +110,7 @@ return function(say, expect)
         end
       end
       expect(wrong == 0, wrong, "tiles did not come back")
-      expect(call("status").chunks == 0, "healed chunks are forgotten", serpent.line(call("status")))
+      expect(left_over() == 0, "healed chunks are forgotten", serpent.line(call("status")))
       -- A port keeps its land.
       C.port = C.surface.create_entity{name = "solarpunk-restoration-port", position = {-40, -40}, force = "player", raise_built = true}
       pollute(5000)
@@ -124,7 +130,7 @@ return function(say, expect)
       call("set_wear", 0)
       settle()
       expect(C.surface.get_tile(60, -60).name == "grass-1", "turned off, the land heals", C.surface.get_tile(60, -60).name)
-      expect(call("status").chunks == 0, "and nothing is left to do", serpent.line(call("status")))
+      expect(left_over() == 0, "and nothing is left to do", serpent.line(call("status")))
       call("set_wears_out", true)
       C.port.destroy{raise_destroy = true}
       pollute(5000)
