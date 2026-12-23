@@ -1,5 +1,5 @@
 -- The timber signpost: craftable from the start, up to four boards on one post, which close up when one goes, and blueprints
--- that turn or mirror every board with its icon and text. Turning with R and the window need a player, so they are not tested here.
+-- that turn or mirror every board with its icon and text. Its window is in windows.lua. Turning with R is not tested.
 
 local NAME = "solarpunk-timber-signpost"
 local HEIGHT = {a = 0.40, b = 1.00, btop = 1.00, over = 1.00, c = 1.60, ctop = 1.60, d = 2.20}
