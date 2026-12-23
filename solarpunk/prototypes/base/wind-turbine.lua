@@ -31,6 +31,8 @@ local function turbine(spec)
   entity.allow_copy_paste = false
   entity.picture, entity.pictures, entity.animations = nil, nil, nil
   entity.animation = graphics.animation
+  -- Packed as 4x4 pieces: the empty space between the blades stays out of video memory.
+  for _, layer in pairs(entity.animation.layers) do layer.dice = 4 end
   entity.continuous_animation = true
   entity.energy_source =
   {

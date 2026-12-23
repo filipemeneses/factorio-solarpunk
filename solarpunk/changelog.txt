@@ -1,10 +1,13 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.0
-Date: ????
+Date: 2026-12-23
   Features:
     - Timber wall and tall timber gate: a tall wall of upright boards, twice as high as the timber fence, and just as weak. It joins the fence. The gate swings open for people, vehicles and trains, like the low one. 2 wood each, and 4 wood and 2 iron plates for a gate. From the start, and with Space Age on Aquilo too, under snow.
     - Songbirds perch on both.
     - Paint brush: a new shortcut that paints timber walls and their gates in the signpost's ten colours, one piece or many at a time. The right mouse button takes the paint off. It is free, and works on ghosts and from the map.
+  Optimizations:
+    - The solar locomotive, wind turbines, daisugi grove and beetle suit take less video memory: about 70 MB less, or 84 MB with Space Age. They look the same.
+    - The download is about 7 MB smaller, with the same pictures.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------

@@ -1,9 +1,10 @@
 -- The paint brush: walls and gates take each paint and lose it again, keep their health and their place in a row, still give
--- and cost the ordinary item, keep their paint in blueprints, and are painted as ghosts too. (There is no mouse here: the
--- test calls what a click or a drag calls.)
+-- and cost the ordinary item, keep their paint in blueprints, and are painted as ghosts too. A player builds over paint, and
+-- clicks and drags with the brush. (There is no mouse here: the brush's script is loaded a second time and told of them.)
 
 local E, N = defines.direction.east, defines.direction.north
 local WALL, GATE = "solarpunk-timber-wall", "solarpunk-timber-wall-gate"
+local brush = require("__solarpunk__/scripts/paint-brush")
 
 return function(say, expect, lab_surface)
   local s
@@ -85,6 +86,55 @@ return function(say, expect, lab_surface)
       expect(at(21.5, 10.5).direction == E, "a painted ghost keeps its direction")
       for x = 20.5, 22.5 do at(x, 10.5).revive{raise_revive = true} end
       is(20.5, 10.5, WALL .. "-paint-yellow") is(21.5, 10.5, GATE) is(22.5, 10.5, WALL .. "-paint-green")
+      return 1
+    end,
+
+    function()
+      local player = game.players[1]
+      expect(player, "a player") if not player then return end
+      if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end -- the landing
+      player.teleport({40, 6}, s)
+      if not player.character then player.create_character() end
+      -- A piece built over a painted one takes its paint, and only there.
+      build(WALL, 40.5, 0.5) paint(at(40.5, 0.5), "red")
+      player.cursor_stack.set_stack{name = GATE, count = 5}
+      player.build_from_cursor{position = {40.5, 0.5}, direction = E}
+      is(40.5, 0.5, GATE .. "-paint-red")
+      player.cursor_stack.set_stack{name = WALL, count = 5}
+      player.build_from_cursor{position = {40.5, 0.5}}
+      player.build_from_cursor{position = {42.5, 0.5}}
+      is(40.5, 0.5, WALL .. "-paint-red") is(42.5, 0.5, WALL)
+      player.cursor_stack.clear()
+
+      -- Six walls: two are ghosts, one is another force's.
+      local events, e = brush.events, defines.events
+      for x = 44.5, 49.5 do build(WALL, x, 3.5) end
+      for x = 46.5, 47.5 do
+        at(x, 3.5).destroy()
+        s.create_entity{name = "entity-ghost", inner_name = WALL, position = {x, 3.5}, force = "player"}
+      end
+      at(49.5, 3.5).force = "enemy"
+      local function mark(event, x0, y0, x1, y1, item)
+        local area = {left_top = {x = x0, y = y0}, right_bottom = {x = x1, y = y1}}
+        local entities = x0 == x1 and s.find_entities_filtered{type = "wall", position = {x0, y0}} or s.find_entities_filtered{type = "wall", area = area}
+        events[event]{player_index = player.index, item = item or "solarpunk-paint-brush", surface = s, area = area, entities = entities, tiles = {}}
+      end
+      local function row(expected) for i, name in ipairs(expected) do is(43.5 + i, 3.5, WALL .. (name == "" and "" or "-paint-" .. name)) end end
+      local function pick(colour) events[e.on_gui_click]{player_index = player.index, element = {valid = true, tags = {["solarpunk-paint-brush"] = colour}}} end
+      pick("blue")
+      mark(e.on_player_selected_area, 44, 3, 50, 4, "solarpunk-tree-copier")
+      row{"", "", "", "", "", ""}
+      mark(e.on_player_selected_area, 44, 3, 50, 4)
+      row{"blue", "blue", "blue", "blue", "blue", ""}
+      pick("yellow")
+      mark(e.on_player_selected_area, 45.5, 3.5, 45.5, 3.5) -- a click on a wall, and one near the corner of a ghost
+      mark(e.on_player_selected_area, 46.05, 3.05, 46.05, 3.05)
+      row{"blue", "yellow", "yellow", "blue", "blue", ""}
+      mark(e.on_player_reverse_selected_area, 44, 3, 47, 4)
+      row{"", "", "", "blue", "blue", ""}
+      pick("bare")
+      mark(e.on_player_alt_selected_area, 44, 3, 50, 4)
+      row{"", "", "", "", "", ""}
       return 1
     end,
 

@@ -18,6 +18,7 @@ local SECONDS, WATER, WOOD = 60, 5, 1 -- of one cut, a second, a cut
 local function sheet(key, more)
   local made = table.deepcopy(sheets[key])
   made.filename = path .. key .. ".png"
+  made.dice = 4 -- packed as 4x4 pieces: the empty space around the arm stays out of video memory
   for k, v in pairs(more or {}) do made[k] = v end
   return made
 end

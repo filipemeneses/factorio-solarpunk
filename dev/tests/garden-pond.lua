@@ -1,5 +1,5 @@
 -- The garden pond: its shapes and its growth, which blueprints, clones, dirty air and a change of shape must each
--- leave as they should, and the frogs beside it. Its window needs a player: try it in the game.
+-- leave as they should, and the frogs beside it. Its window is in windows.lua.
 
 local shape = require("__solarpunk__/scripts/pond-shape")
 local frogs = require("__solarpunk__/scripts/frogs")

@@ -341,6 +341,7 @@ This needs Windows, Python and the game, and shows no window. It works on a copy
 | Part | Checks |
 |---|---|
 | `fields` | Values in our prototypes that the game never reads, such as misspelled ones |
+| `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, and sheets that could be stored smaller. The last needs Pillow: start it with the Python of factorio-art's `.venv` |
 | `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
 | `old-saves` | Saves of 0.0.25, 0.0.26 and 0.0.27, each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
 | `tests` | Every test and scenario below, on the base game and on Space Age |
@@ -385,7 +386,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `flat-trains` | Trains of every length crawl on with a flat battery | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
-| `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. The window needs a player: try it in the game | `-Ticks 40000`; `-Setup space-age` for where it can stand |
+| `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. Its window is in `windows` | `-Ticks 40000`; `-Setup space-age` for where it can stand |
 | `hot-springs`, `hot-springs-boiler` | The chain from spring to pool: power, water, what stops it, that nothing gets more out of a spring; warm water in a boiler | `-Setup space-age` for quality and the planets |
 | `hot-springs-map` | Springs as the map lays them: where they lie, that one runs an engine, and that walking up to one unlocks it all. Works with Alien Biomes too | `-Ticks 10000` |
 | `sun-lily` | Where it floats, its waves, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
@@ -401,15 +402,15 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `batches` | Scripts that work in batches | |
 | `garden-plots` | Gardens at the edge of the map and on cleared ground | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
-| `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. The window and R need a player: try them in the game | |
-| `windows` | The X of one window does not trip the click handlers of the others, with a stand-in for the player | |
+| `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. Its window is in `windows`; try R in the game | |
+| `windows` | Opens every window and presses everything in it, also with its building gone: no crash, choices take, X and Esc close. A window with no entry in `OPENERS` fails | |
 | `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
 | `unlocks` | Every recipe of the mod can be made once its technology is researched, and the bomb's wood | |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `alien-biomes`, `alien-biomes-fade` | Alien Biomes: what grows on its ground, restoring, wearing out, the sprayer, layers; the desert's return | `-ExtraMods`, `-Ticks 200000`, `1300000` |
 | `timber-fence`, `timber-wall` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
-| `paint-brush` | Every paint on walls, gates, ghosts and blueprints. The brush in the hand and its row of colours need a player: try them in the game | |
+| `paint-brush` | Every paint on walls, gates, ghosts and blueprints. Clicks and drags are told to its script; a real mouse needs the game | |
 
 Some modes run their own long scenarios: `-Mode planter`, `-Mode gardens`, `-Mode restoration` and
 `-Mode restoration-fade`. `-ProfileSuffix <word>` gives a run its own profile folder, so several can go side by side.
@@ -442,6 +443,21 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 | `python art\preview\make_previews.py` | The other item previews, from the sprites. `thumbnail.png` comes from factorio-art's `examples/solarpunk-thumbnail` |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
 | `python art\share_frames.py` | Stores repeated pictures of the daisugi grove once. Run it after packing new grove art |
+
+### Saving space
+
+```powershell
+python art\save_space.py
+```
+
+This lists what each asset takes in the repository, in the zip and in video memory, and which sheets could be stored smaller. It
+changes nothing. After packing new art:
+
+1. `python art\save_space.py --apply` puts more pictures on a row where that makes the zip smaller, and changes the Lua numbers with them.
+2. `python art\save_space.py verify` compares every sprite with the last commit, pixel by pixel. Add a commit or tag to compare with that.
+
+Use the Python of factorio-art's `.venv`, with pngquant and 7-Zip installed. The first run packs every picture and takes some
+minutes; after that only new pictures take time. `dev/publish.py` packs the zip with the same code, `dev/pack_png.py`.
 
 The slideshow (`art/preview/gallery`), the posters and the picture at the top come from `examples/solarpunk-gallery` in the
 factorio-art repository: `mechanics.py` makes the pictures of how systems work, `places.py` the rest. Each is a small factory that

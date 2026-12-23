@@ -304,7 +304,7 @@ end
 local function warm_water(when, strength)
   local tint = {strength, strength, strength, strength}
   show(when, picture("warm", {tint = tint}))
-  show(when, picture("water", {width = 224, height = 238, frame_count = 64, line_length = 8, scale = 1, shift = {0, -0.28125},
+  show(when, picture("water", {width = 224, height = 238, frame_count = 64, line_length = 32, scale = 1, shift = {0, -0.28125},
     animation_speed = 0.25, allow_forced_downscale = true, tint = tint}))
 end
 warm_water(looks_warm, 1)
