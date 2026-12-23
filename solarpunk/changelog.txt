@@ -1,6 +1,10 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.28
 Date: 2026-12-23
+  Compatibility:
+    - Alien Biomes: its land now belongs to the garden too. Restoration ports and the soil sprayer turn its sand and soil of every colour into green grass. Under pollution its land dries out and heals like the rest, and each tile comes back as it was. Snow, ice and volcanic ground stay as they are.
+    - Alien Biomes: without Space Age, seed bombs, saplings and restoration ports plant the trees that grow wild on the ground there: snow pines on snow, palms on sand. With Space Age, tree seeds and saplings take root in all of its sand, soil and grass. Nothing is planted on ice and glowing ground any more.
+    - Alien Biomes: its ground no longer grows over the edges of garden tiles and gravel paths. Those one tile wide had disappeared.
   Changes:
     - Planter boxes in the same chunk together absorb at most 8 pollution/min, as much as 16 boxes. One box still absorbs 0.5, and a garden that fills a chunk needs no more than 16.
   Graphics:
@@ -10,6 +14,8 @@ Date: 2026-12-23
   Bugfixes:
     - Multiplayer games with a pet no longer crash when a player joins or leaves.
     - The biogas digester's bubbling and the daisugi grove's water fade in and out, instead of starting and stopping abruptly.
+  Locale:
+    - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.27
 Date: 2026-12-23

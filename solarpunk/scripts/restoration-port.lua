@@ -155,8 +155,8 @@ end
 -- What restored land was before. One string for each 8x8 cell of the map, with a letter for each tile:
 -- this takes far less room in a save than a table of tiles.
 local CELL, EMPTY = 8, ("."):rep(64)
-local LETTER = {}
-for i, name in ipairs(BARE) do LETTER[name] = string.char(64 + i) end
+local LETTER, MEMORY = {}, bare_ground.MEMORY
+for i, name in ipairs(MEMORY) do LETTER[name] = string.char(64 + i) end
 
 local function in_cell(x, y)
   local cx, cy = math.floor(x / CELL), math.floor(y / CELL)
@@ -167,7 +167,8 @@ local function old_ground(surface_index, x, y)
   local cells = storage.restoration.was[surface_index]
   if not cells then return end
   local cell, at = in_cell(x, y)
-  return cells[cell] and BARE[cells[cell]:byte(at) - 64]
+  local name = cells[cell] and MEMORY[cells[cell]:byte(at) - 64]
+  return STAGE[name] and name or nil -- not the ground of a mod that is gone
 end
 
 -- `name` nil forgets the tile.
@@ -563,12 +564,12 @@ end
 -- The dead trees of a spot that may be replaced, up to CARRY. A tree marked for removal is left to the
 -- robots. A seedling takes more room than a trunk, so one that would press against a building stays.
 local function trees_to_replace(surface, position)
-  local found = {}
+  local found, seedling = {}, needs_seeds()
   local area = {{position.x - SPOT / 2, position.y - SPOT / 2}, {position.x + SPOT / 2, position.y + SPOT / 2}}
   for _, tree in pairs(surface.find_entities_filtered{area = area, type = TREE_TYPES}) do
     if dead_trees.is_dead(tree) and not tree.to_be_deconstructed() then
       local p = tree.position
-      if surface.count_entities_filtered{area = {{p.x - 0.8, p.y - 0.8}, {p.x + 0.8, p.y + 0.8}},
+      if dead_trees.can_live(surface, p, seedling) and surface.count_entities_filtered{area = {{p.x - 0.8, p.y - 0.8}, {p.x + 0.8, p.y + 0.8}},
         force = "neutral", invert = true, limit = 1} == 0 then
         found[#found + 1] = tree
         if #found == CARRY then break end
@@ -842,10 +843,10 @@ local function plant(surface, position, grass)
   if surface.count_entities_filtered{position = spot, radius = 6, force = "neutral", invert = true, limit = 1} > 0 then return end
   local tree =
   {
-    name = script.active_mods["space-age"] and "tree-plant" or dead_trees.random_living(),
+    name = dead_trees.sprout_for(surface, spot),
     position = spot, force = "neutral",
   }
-  if surface.can_place_entity(tree) then surface.create_entity(tree) end
+  if tree.name and surface.can_place_entity(tree) then surface.create_entity(tree) end
 end
 
 -- Moves the bare tiles the water has newly reached one step on, ground under floors included.
@@ -905,7 +906,7 @@ local function replant(flight, all)
     return
   end
   local position, wood = tree.position, 0
-  local name = seeds and "tree-plant" or dead_trees.is_bare(tree) and dead_trees.random_living() or tree.name
+  local name = seeds and "tree-plant" or dead_trees.is_bare(tree) and dead_trees.living_for(surface, position) or tree.name
   for _, product in pairs(tree.prototype.mineable_properties.products or {}) do
     if product.name == WOOD then wood = wood + (product.amount or product.amount_min or 0) end
   end

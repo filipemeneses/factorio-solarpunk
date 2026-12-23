@@ -11,10 +11,10 @@ local dead_trees = require("scripts.dead-trees")
 local NAME, TAG, SEEDLING = "solarpunk-sapling", "solarpunk_tree", "tree-plant"
 
 -- The tag is free text: only the kinds in prototypes/final/sapling.lua count, which are Nauvis's.
-local function kind_of(tags)
+local function kind_of(tags, surface, position)
   local kind, kinds = tags and tags[TAG], prototypes.mod_data["solarpunk-sapling-variations"].data
   if type(kind) == "string" and kinds[kind] and prototypes.entity[kind] then return kind end
-  return prototypes.entity[SEEDLING] and SEEDLING or dead_trees.random_living()
+  return prototypes.entity[SEEDLING] and SEEDLING or dead_trees.living_for(surface, position) or "tree-04"
 end
 
 -- A forced paste over trees that already stand marks them to be felled, to plant the same again. A tree of the
@@ -41,5 +41,5 @@ return {events = built.events({NAME, "entity-ghost"}, function(sapling, event)
   if sapling.name ~= NAME then return end
   local surface, position = sapling.surface, sapling.position
   sapling.destroy()
-  surface.create_entity{name = kind_of(event.tags), position = position, force = "neutral", raise_built = true}
+  surface.create_entity{name = kind_of(event.tags, surface, position), position = position, force = "neutral", raise_built = true}
 end)}

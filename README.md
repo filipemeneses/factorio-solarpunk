@@ -69,6 +69,11 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
+## With Alien Biomes
+
+- Sand and soil of every colour turn into green grass. Snow, ice and volcanic ground stay as they are.
+- New trees are the kinds that grow wild there. With Space Age they are seedlings, on sand, soil and grass only.
+
 **More** · [Recipes, research, options and inspirations](https://github.com/filipemeneses/factorio-solarpunk#more-detail)
 
 **License** · Code: GPLv3. Art and sounds: [CC BY-NC 4.0](https://github.com/filipemeneses/factorio-solarpunk#license).
@@ -386,10 +391,18 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
 | `unlocks` | Every recipe of the mod can be made once its technology is researched, and the bomb's wood | |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
+| `alien-biomes`, `alien-biomes-fade` | Alien Biomes: what grows on its ground, restoring, wearing out, the sprayer, layers; the desert's return | `-ExtraMods`, `-Ticks 200000`, `1300000` |
 | `timber-fence` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 
 Some modes run their own long scenarios: `-Mode planter`, `-Mode gardens`, `-Mode restoration` and
 `-Mode restoration-fade`. `-ProfileSuffix <word>` gives a run its own profile folder, so several can go side by side.
+
+To test with other mods, unpack them outside the repository, each in a folder of its own, and pass the folder that holds
+them. `alien-biomes` and `alien-biomes-fade` need Alien Biomes and Alien Biomes Graphics:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test alien-biomes -Ticks 200000 -ProfileSuffix ab -ExtraMods C:\path\to\mods
+```
 
 Dump `data.raw` to check prototypes:
 

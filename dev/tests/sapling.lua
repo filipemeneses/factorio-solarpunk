@@ -22,7 +22,7 @@ return function(say, expect)
     local found = S.find_entities_filtered{type = TREES, position = {x, y}, radius = 0.1}
     return #found == 1 and found[1].name or #found .. " trees", found[1]
   end
-  local function untagged(kind) if seedlings then return kind == SEEDLING end return LIVING[kind] end
+  local function untagged(kind) if seedlings then return kind == SEEDLING end return LIVING[kind] or script.active_mods["alien-biomes"] and kind:find("^tree%-%a+%-%w+$") end
   local function ghost(kind, x, y)
     return S.create_entity{name = "entity-ghost", inner_name = NAME, position = {x, y}, force = "player",
       tags = kind and {solarpunk_tree = kind}}
@@ -55,7 +55,7 @@ return function(say, expect)
       kinds = prototypes.mod_data["solarpunk-sapling-variations"].data
       local count = 0
       for name, tree in pairs(prototypes.get_entity_filtered{{filter = "type", type = "tree"}}) do
-        local forest = tree.order:find("a[nauvis]", 1, true) ~= nil
+        local forest = tree.order:find("a[nauvis]", 1, true) ~= nil or tree.order:find("b[alien-biomes]", 1, true) ~= nil
         expect((kinds[name] ~= nil) == forest, name, "can be a sapling, want", forest)
         if kinds[name] then
           count = count + 1
