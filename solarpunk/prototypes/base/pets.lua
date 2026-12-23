@@ -1,7 +1,7 @@
 -- Pets: pictures and voices only. scripts/pets.lua draws and moves them, so there is no entity to select, mine or shoot at.
 --
 -- Art: factorio-art examples/pets (its make_sheets.py wrote graphics/pets). Each animal has a body and a coat of neutral grey over it,
--- which the script tints. Voices from art/sound/make_petsounds.py.
+-- which the script tints. Voices: ElevenLabs takes, cut by factorio-art examples/pets/sound.
 
 local PATH = "__solarpunk__/graphics/pets/"
 local sheets = require(PATH .. "sheets")

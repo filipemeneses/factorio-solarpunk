@@ -4,6 +4,8 @@
 local BENCH = "solarpunk-timber-bench"
 local call = function(...) return remote.call("solarpunk-pets", ...) end
 
+local SHEETS = require("__solarpunk__/graphics/pets/sheets")
+
 return function(say, expect, lab_surface)
   local C = {}
 
@@ -132,7 +134,10 @@ return function(say, expect, lab_surface)
       for i = 2, 4 do
         local p, b = pet("bench" .. i), C.benches[i].position
         expect(p.doing == "nap" and p.seat, "naps on bench", i, serpent.line(p))
-        expect(p.y > b.y and math.abs(p.x - b.x) < 0.6, "drawn before the bench", i, p.x - b.x, p.y - b.y)
+        -- A curled animal lies beside its own spot, each way by another distance.
+        local lie = ({[8] = 1, [1] = 2, [2] = 3})[p.way]
+        local middle = p.x - b.x + SHEETS[p.animal .. "-middles"][lie].x
+        expect(p.y > b.y and math.abs(math.abs(middle) - (i == 3 and 0.42 or 0.11)) < 0.02, "drawn before the bench, in the middle of a seat", i, middle, p.y - b.y)
         expect(p.clip:find("-up-", 1, true), "lifted picture", p.clip)
       end
       expect(not call("use_bench", "runner", C.benches[3]), "one pet to a bench")
