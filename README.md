@@ -336,6 +336,16 @@ dev/check.py                 runs every test and check, with one table at the en
 python dev\check.py
 ```
 
+**Run this only when preparing a release.** It keeps the whole computer busy for ten minutes or more. For any other change,
+run only the tests it touches, such as `python dev\check.py tests beehive`. When preparing a release:
+
+1. Merge everything that goes into the release first, so that one run covers it all.
+2. Run the full check once on that commit, with nothing else heavy running, such as GIF captures or renders.
+3. If something fails, fix it and run only the failed tests by name. Then run the full check once more before publishing.
+
+Only one full check runs at a time, whichever worktree starts it: a second one says which it waits for and starts by itself
+when that ends. `tests` without names counts as a full check too. Branches from before this change don't wait yet.
+
 This needs Windows, Python and the game, and shows no window. It works on a copy of the mod made at the start.
 
 | Part | Checks |

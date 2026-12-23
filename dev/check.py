@@ -9,6 +9,10 @@
   python dev/check.py fields           values in our prototypes that the game never reads, such as misspelled ones
   python dev/check.py art              files that nothing uses, pictures outside their sheet, sheets that could be smaller
 
+The first two, without names, are for preparing a release only: they keep the whole computer busy for ten minutes or more.
+For any other change, name the tests it touches. Only one of these long runs goes at a time, whichever worktree starts it;
+the next one waits for its turn by itself.
+
 Add --commit HEAD to check a commit instead of the files in the folder, where other work may be half done.
 
 Every map has the same seed, so a failure comes back. Now and then run `tests --seed random`: some faults depend on
@@ -47,6 +51,28 @@ HARMLESS = {
     r"assembling-machine\.solarpunk-daisugi-grove\.integration_patch\.frame_count": "a still picture",
     r"locomotive\.solarpunk-solar-locomotive\.quality_affects_max_speed": "only read with the quality mod",
 }
+
+
+def take_turn():
+    """Waits until no other worktree of this repository does a long run, and gives the open lock file. Two at once take about
+    three times as long. Windows frees the lock when the process ends, however it ends."""
+    shared = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=REPO, stdout=subprocess.PIPE,
+                            check=True, text=True).stdout.strip()
+    lock, told = open(Path(shared) / "solarpunk-full-check.lock", "a+", encoding="utf8"), False
+    while True:
+        lock.seek(1 << 20)  # far past the text, which others can then still read
+        try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            if not told:
+                lock.seek(0)
+                print(f"Waiting for another long check to end: {lock.read().strip() or 'just started'}", flush=True)
+                told = True
+            time.sleep(2)
+            continue
+        lock.truncate(0)
+        lock.write(f"{REPO}, since {time.strftime('%H:%M')}, process {os.getpid()}")
+        lock.flush()
+        return lock
 
 
 def link(at, folder):
@@ -401,6 +427,7 @@ def main():
     with open(PROFILES / "check.lock", "w") as lock:
         try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError: sys.exit("Another dev/check.py is running in this folder. Wait for it, or use a worktree.")
+        turn = take_turn() if args.what in ("all", "tests") and not args.names else None  # held until the process ends
         start, results = time.time(), Results()
         if args.commit: shutil.rmtree(COPY, ignore_errors=True)  # plain files only, no links
         for folder, to in (("solarpunk", MOD), ("dev/tests", TESTS), ("dev/scenarios", SCENES)):
