@@ -16,9 +16,9 @@ SHARPEN = {64: 70, 32: 60, 16: 40, 8: 0}
 BUILDINGS = {"planter-box", "rainwater-collector", "lamp-post-pole", "wind-pole", "wind-turbine", "wind-turbine-2", "timber-wind-turbine",
              "solar-kiln", "solar-furnace", "sunflower-tracker", "solar-rover", "restoration-port", "solar-locomotive", "charging-post",
              "biogas-digester", "biogas-generator", "timber-canopy", "timber-bench", "timber-fence",
-             "timber-fence-gate"}
+             "timber-fence-gate", "timber-signpost", "garden-pond-rectangle", "garden-pond-bean", "garden-pond-round"}
 SHADOW = {"lamp-post-pole", "wind-pole", "solar-rover", "charging-post", "timber-canopy", "timber-bench",
-          "timber-fence", "timber-fence-gate"}
+          "timber-fence", "timber-fence-gate", "timber-signpost"}
 
 
 def resize(a, w, h):

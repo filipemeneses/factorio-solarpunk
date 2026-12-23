@@ -16,6 +16,9 @@ handler.add_libraries({
   require("scripts.planter-box"),
   require("scripts.planter-window"),
   require("scripts.garden-growth"),
+  require("scripts.garden-pond"),
+  require("scripts.pond-window"),
+  require("scripts.pond-unlock"),
   require("scripts.rainwater-collector"),
   require("scripts.restoration-port"),
   require("scripts.soil-sprayer"),
@@ -26,7 +29,11 @@ handler.add_libraries({
   require("scripts.ambient-life"),
   require("scripts.frogs"),
   require("scripts.timber-fence"),
+  require("scripts.timber-signpost"),
+  require("scripts.timber-bench"),
   require("scripts.sun-boiler"),
   require("scripts.land-health"),
   require("scripts.tree-health"),
+  require("scripts.tree-blueprints"),
+  require("scripts.sapling"), -- last: the building it is told of is gone afterwards
 })
