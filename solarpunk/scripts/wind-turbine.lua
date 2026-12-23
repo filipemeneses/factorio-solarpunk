@@ -4,6 +4,7 @@
 -- more, by quality's usual multiplier, as a solar panel does: the engine doesn't do it for this type.
 
 local built = require("scripts.built")
+local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 local wind = require("scripts.wind")
 
@@ -46,20 +47,17 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity)
+lib.events = built.events(TURBINES, function(entity)
   if not TURBINES[entity.name] then return end
   if storage.wind_turbines then add(entity) else rebuild() end
 end)
 
-lib.on_nth_tick =
-{
-  [UPDATE_TICKS] = function(event)
-    local turbines = storage.wind_turbines
-    if not turbines then return rebuild() end
-    if not turbines.list[1] then return end
-    strength = wind(event.tick)
-    queue.step(turbines, queue.share(turbines, ROUND), visit)
-  end,
-}
+lib.on_nth_tick = own_turn(UPDATE_TICKS, 2, function(event)
+  local turbines = storage.wind_turbines
+  if not turbines then return rebuild() end
+  if not turbines.list[1] then return end
+  strength = wind(event.tick)
+  queue.step(turbines, queue.share(turbines, ROUND), visit)
+end)
 
 return lib

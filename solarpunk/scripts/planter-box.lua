@@ -329,7 +329,7 @@ function lib.on_configuration_changed()
   find_boxes(true)
 end
 
-lib.events = built.events(function(entity, event)
+lib.events = built.events({BOX, SPRINKLER, OLD, TANK}, function(entity, event)
   if entity.name == BOX then
     add(entity, event.tick)
   elseif entity.name == SPRINKLER then

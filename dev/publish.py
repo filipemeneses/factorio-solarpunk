@@ -132,6 +132,7 @@ def build_zip(info):
 def portal_description():
     text = committed("README.md").decode("utf-8").replace("\r\n", "\n").split("\n---\n", 1)[0]
     text = re.sub(r"^# .*\n", "", text, count=1, flags=re.M)  # the portal shows its own title
+    text = re.sub(r"\)\n(?=\[!\[)", ") ", text)  # the portal breaks at each line end: keep a chapter's tiles side by side
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 

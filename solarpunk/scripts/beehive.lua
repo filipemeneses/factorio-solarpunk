@@ -254,7 +254,7 @@ end
 return {
   on_init = find_hives,
   on_configuration_changed = find_hives,
-  events = built.events(function(entity)
+  events = built.events(NAME, function(entity)
     if entity.name == NAME then add(entity) end
   end),
   on_nth_tick =

@@ -376,7 +376,7 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity, event)
+lib.events = built.events({TRACKER, POWER, CONE}, function(entity, event)
   if entity.name == TRACKER then
     add(entity)
   elseif event.name == defines.events.on_entity_cloned

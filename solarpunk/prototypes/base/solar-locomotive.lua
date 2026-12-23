@@ -182,7 +182,8 @@ local recipe =
 }
 
 local prerequisites = {}
-for _, tech in pairs({"railway", "solar-energy", "electric-engine", "battery", "advanced-circuit"}) do
+-- Electric energy distribution 1: the charging post is made of a medium pole.
+for _, tech in pairs({"railway", "solar-energy", "electric-engine", "battery", "advanced-circuit", "electric-energy-distribution-1"}) do
   if data.raw["technology"][tech] then table.insert(prerequisites, tech) end
 end
 local technology =

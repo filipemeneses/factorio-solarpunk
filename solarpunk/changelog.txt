@@ -1,5 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.28
+  Changes:
+    - Planter boxes in the same chunk together absorb at most 8 pollution/min, as much as 16 boxes. One box still absorbs 0.5, and a garden that fills a chunk needs no more than 16.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.27
+Date: 2026-12-23
   Features:
     - Trees in blueprints: blueprints and copies now take an area's trees along. Each one shows as a ghost, and you or your robots plant a sapling there that becomes the same kind of tree. It takes root in natural ground and in gardens. Cutting still leaves trees where they are.
     - Saplings: 4 wood and 1 garden grass each, unlocked by Gardening. With Space Age, 2 tree seeds and 1 garden grass, unlocked by Tree seeding. Until then blueprints ignore trees, as before.
@@ -10,8 +15,21 @@ Version: 0.0.27
     - You can sit on timber benches, two side by side. Press the vehicle key beside one to sit down, and again, or walk, to get up. Sit still, and songbirds may land beside you.
     - Sun lily: a flower of solar panels that floats on water and rides its waves, so it takes up no land. 180 kW at noon, as three solar panels, on 6x4 tiles. Lilies near each other wire themselves, and one electric pole on the shore connects them all. Unlocked by Solar energy. With Space Age, on Nauvis and Gleba.
     - Pets: a stray cat or dog comes to your garden once it has 25 garden tiles near you, one for each player. Click it to make it yours, and to choose cat or dog, one of eight coats and a name. It follows you or wanders around, and naps curled up on benches, in gardens and beside warm machines. If you fly over water or ride off, it waits and joins you again later. Nothing can hurt it, it never gets in the way, and the birds don't mind it. The paw among the shortcuts opens its window from anywhere. Each player can turn pets off during play, there or in the mod settings.
+    - Daisugi grove: six old cedars that are never felled. Every minute an arm saws off one of their thirty straight poles, strips it and stacks it, for 1 wood. It uses 5 water/s and 30 kW. Earned after Gardening and Steel processing, once planter boxes have grown 200 tiles of garden in all.
   Changes:
-    - Planter boxes in the same chunk together absorb at most 8 pollution/min, as much as 16 boxes. One box still absorbs 0.5, and a garden that fills a chunk needs no more than 16.
+    - Without Space Age, a seed bomb takes 10 wood instead of 2. Its trees gave back 12 times the wood it cost.
+    - The timber bench takes 1 iron plate instead of 2 iron sticks, so it can really be made from the start.
+    - Solar locomotive now needs Electric energy distribution 1, for the pole its charging posts are made of.
+    - Gardening now comes after Steam power, which brings the first water for planter boxes.
+    - In existing saves you keep everything you have researched. But Biogas refining, Land restoration and Solar locomotive leave the research queue if you lack what they now need, and progress on Biogas refining may be lost.
+  Optimizations:
+    - Wind poles, turbines, gardens, digesters, rainwater collectors, restoration ports, songbirds and pets no longer all update in the same tick, so big bases and multiplayer games run more evenly.
+    - Building anything takes less script time, and so do restoration drones, charging cables, gardens and beehives.
+    - The textures take less video memory.
+  Graphics:
+    - Clearer icons for the sunflower tracker and the restoration port.
+  Locale:
+    - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22

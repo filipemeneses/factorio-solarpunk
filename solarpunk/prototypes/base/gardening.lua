@@ -8,6 +8,7 @@ data:extend({
     name = "solarpunk-gardening",
     icon = "__solarpunk__/graphics/technology/gardening.png",
     icon_size = 256,
+    prerequisites = {"steam-power"}, -- a planter box's first water comes from the rainwater collector
     effects =
     {
       {type = "unlock-recipe", recipe = "solarpunk-garden-grass"},

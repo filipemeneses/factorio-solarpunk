@@ -225,6 +225,8 @@ local function destroy(object)
   if object and object.valid then object.destroy() end
 end
 
+local FROM, TO = {0, 0}, {0, 0} -- used again for every piece
+
 -- Lays the cable's lines along a curve, in so many steps. Draws them anew if the steps change.
 local function lay_cable(record, curve, steps)
   local lines = record.lines
@@ -251,7 +253,8 @@ local function lay_cable(record, curve, steps)
       -- each piece runs a little into the next, so the joints show no gaps
       local ex, ey = (q.x - p.x) * 0.15, (q.y - p.y) * 0.15
       if i == steps then ex, ey = 0, 0 end
-      local from, to = {p.x, p.y + stroke.shift}, {q.x + ex, q.y + ey + stroke.shift}
+      local from, to = FROM, TO
+      from[1], from[2], to[1], to[2] = p.x, p.y + stroke.shift, q.x + ex, q.y + ey + stroke.shift
       n = n + 1
       if moving then
         local line = lines[n]
@@ -632,7 +635,7 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity)
+lib.events = built.events({LOCO, POST}, function(entity)
   if entity.name == LOCO then
     add_locomotive(entity, true)
   elseif entity.name == POST then

@@ -2,7 +2,7 @@
 
 First round, 2026-12-22, on Factorio 2.1 with the mod as merged for 0.0.27. The tables show the mod as it was then.
 
-**Decided on 2026-12-23:** the user approved the limit on planter boxes (proposal 2), which is in the mod for 0.0.27, and
+**Decided on 2026-12-23:** the user approved the limit on planter boxes (proposal 2), which is in the mod for 0.0.28, and
 turned down turbines that shelter each other (proposal 1): wind stays as it is. Proposal 3, optional, was not taken up.
 
 - **Measured** (M): headless, with `dev/tests/balance.lua`. Its first lines list the tests and their ticks.

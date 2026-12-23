@@ -56,7 +56,7 @@ end
 
 return
 {
-  events = built.events(function(entity, event)
+  events = built.events(POND, function(entity, event)
     if entity.name == POND then add(entity, event.name == defines.events.on_entity_cloned) end
   end),
   on_nth_tick =
