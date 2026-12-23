@@ -8,6 +8,7 @@ Version: 0.0.28
     - Charging cables and the water of restoration drones are drawn only where a player may see them. Free charging posts no longer search for trains; parked trains look for a post.
   Bugfixes:
     - Multiplayer games with a pet no longer crash when a player joins or leaves.
+    - A solar locomotive with a flat battery now crawls on with a long train too. With three wagons or more it stood all but still.
     - The biogas digester's bubbling and the daisugi grove's water fade in and out, instead of starting and stopping abruptly.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.27

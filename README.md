@@ -367,6 +367,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `biogas-aquilo` | Freezing and heating | `-Setup space-age` |
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
+| `flat-trains` | Trains of every length crawl on with a flat battery | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. The window needs a player: try it in the game | `-Ticks 40000`; `-Setup space-age` for where it can stand |
 | `sun-lily` | Where it floats, its waves, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |

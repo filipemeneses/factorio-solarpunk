@@ -6,8 +6,8 @@
 --   braking       RECOVERY of the energy the train loses when it brakes
 --   a post        whatever the post's hidden interface drew from the network, up to 1 MW
 --
--- A flat battery never strands a train: it is held at FLOOR and burns the "-flat" item, whose fuel
--- multipliers bring it down to a crawl, until it is charged to FLAT_EXIT.
+-- A flat battery never strands a train: it is held at FLOOR and burns the "-flat" item, whose top
+-- speed multiplier brings it down to a crawl, until it is charged to FLAT_EXIT.
 --
 -- Electric traction research gives a force a better charge item, for more acceleration and top speed.
 -- Every update looks up the force's level, so undone research or merged forces need no events.

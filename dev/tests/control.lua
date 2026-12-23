@@ -1165,6 +1165,50 @@ local traction_steps =
   end,
 }
 
+-- A flat battery at midnight: every train crawls on, however long, and none goes as fast as a charged one.
+local flat_steps =
+{
+  function()
+    L.surface = lab_surface("flat")
+    L.surface.request_to_generate_chunks({0, 0}, 16)
+    L.surface.force_generate_chunk_requests()
+    L.surface.daytime = 0.5
+    L.runs = {}
+    for i, wagons in ipairs{0, 1, 3, 5, 8} do
+      local y = i * 20 - 39
+      rails(L.surface, y, -499, 499)
+      L.surface.create_entity{name = "train-stop", position = {480, y + 2}, direction = defines.direction.east, force = "player"}.backer_name = "F" .. y
+      local loco = locomotive(-400, y)
+      for n = 1, wagons do
+        L.surface.create_entity{name = "cargo-wagon", position = {-400 - 7 * n, y}, direction = defines.direction.east, force = "player"}
+      end
+      expect(#loco.train.carriages == wagons + 1, "carriages", #loco.train.carriages)
+      L.runs[i] = {loco = loco, station = "F" .. y, wagons = wagons, charged = loco.train.max_forward_speed}
+      loco.burner.remaining_burning_fuel = 0
+    end
+    return 11
+  end,
+  function()
+    for _, r in pairs(L.runs) do
+      expect(burning(r.loco) == LOCO .. "-flat", "flat", burning(r.loco))
+      expect(near(r.loco.train.max_forward_speed, r.charged / 4), "a quarter of the top speed", r.loco.train.max_forward_speed)
+      r.x = r.loco.position.x
+      go(r)
+    end
+    return 1200
+  end,
+  function()
+    for _, r in pairs(L.runs) do
+      local tiles, speed = r.loco.position.x - r.x, r.loco.train.speed
+      say("flat,", r.wagons, "wagons:", tiles, "tiles in 20 s,", speed * 216, "km/h")
+      expect(burning(r.loco) == LOCO .. "-flat", "still flat", burning(r.loco))
+      expect(tiles > 100, "crawls on with", r.wagons, "wagons", tiles)
+      expect(speed <= r.charged / 4 + 1e-6, "no faster than a crawl", speed)
+    end
+    return 1
+  end,
+}
+
 -- Batches: wind machines, gauges and floor decals, whose scripts work through a few at a time -------
 
 local TURBINE, TURBINE_2 = "solarpunk-wind-turbine", "solarpunk-wind-turbine-2"
@@ -1263,6 +1307,7 @@ local tests =
   ["unseen-cable"] = unseen_steps,
   ["solar-locomotive-energy"] = energy_steps,
   ["electric-traction"] = traction_steps,
+  ["flat-trains"] = flat_steps,
   ["batches"] = batch_steps,
   ["sunflower-tracker"] = tracker_steps,
   ["sunflower-petals"] = petal_steps,

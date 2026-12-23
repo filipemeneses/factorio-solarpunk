@@ -41,14 +41,13 @@ A way to limit which poles feed a train, or a script-writable power or efficienc
 
 ## Found on the way
 
-- **A flat battery all but strands a long train today.** At night, with the real mod, distance covered in 60 seconds:
+- **A flat battery all but stranded a long train.** At night, with the real mod, distance covered in 60 seconds:
 
   | Wagons | 0 | 1 | 2 | 3 | 4 | 8 |
   | --- | --- | --- | --- | --- | --- | --- |
   | Tiles | 819 | 436 | 102 | 1.2 | 1.0 | 0.6 |
 
-  A quarter of the motor's power barely beats the friction of three wagons. The current test only crawls a short train.
-- The comment in `solar-locomotive.lua` that a locomotive takes "only burner or void energy" is out of date.
+  A quarter of the motor's power barely beats the friction of three wagons. Fixed the same day: a flat train keeps its pull and only its top speed drops to a quarter. The test `flat-trains` checks up to eight wagons. The crawl in the table above is the old one.
 
 ## Not tested
 
