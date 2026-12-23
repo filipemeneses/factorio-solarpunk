@@ -377,10 +377,10 @@ return {
         for _, chunk in pairs(chunks) do add_chunk(storage.land, game.get_surface(surface_index), chunk[1], chunk[2]) end
       end,
       -- Sets the wear of all known chunks at once, and gives their number. Every tile is then read again,
-      -- unless `trust` is set.
+      -- unless `trust` is set. The time before now no longer counts, or it would heal some of the new wear.
       set_wear = function(wear, trust)
         for _, record in pairs(storage.land and storage.land.list or {}) do
-          record.wear, record.done, record.at = wear, nil, 0
+          record.wear, record.tick, record.done, record.at = wear, game.tick, nil, 0
           if not trust then record.last = nil end
         end
         return storage.land and #storage.land.list or 0
