@@ -189,8 +189,8 @@ local water = (c.pool.products_finished - c.before) * 30 / ((game.tick - c.tick)
         nearest = math.min(nearest, math.sqrt(at.x ^ 2 + at.y ^ 2))
         ground[surface.get_tile(at.x, at.y).name] = true
         if surface.count_tiles_filtered{area = {{at.x - 1.4, at.y - 1.4}, {at.x + 1.4, at.y + 1.4}}, collision_mask = "water_tile"} > 0 then wet = wet + 1 end
-        -- Trees may stand over a spring, as over oil: a player cuts them.
-        for _, tree in pairs(surface.find_entities_filtered{position = at, radius = 4, type = "tree"}) do tree.destroy() end
+        -- Trees and rocks may stand over a spring: a player clears them.
+        for _, tree in pairs(surface.find_entities_filtered{position = at, radius = 4, type = {"tree", "simple-entity"}}) do tree.destroy() end
         if not surface.can_place_entity{name = TAP, position = at, force = "player", build_check_type = defines.build_check_type.ghost_revive, forced = true} then
           blocked = blocked + 1
           local by = {}
