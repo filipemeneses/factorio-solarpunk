@@ -409,6 +409,7 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 | `python art\preview\capture_biogas.py` | Biogas and fertilizer GIFs, and the frozen buildings |
 | `python art\preview\make_previews.py` | The other item previews and `thumbnail.png`, from the sprites |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
+| `python art\share_frames.py` | Stores repeated pictures of the daisugi grove once. Run it after packing new grove art |
 
 The slideshow (`art/preview/gallery`), the posters and the picture at the top come from `examples/solarpunk-gallery/places.py` in the
 factorio-art repository. Each is a small factory that really runs, built in `places.lua`. The top picture
