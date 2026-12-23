@@ -7,6 +7,7 @@
 -- ridden one's 8 frames are a turn of the cranks and advance with the distance it covers.
 --
 -- Measured top speeds (km/h): grass 39, gravel path 62, stone path 67, concrete 79. Walking is 32.
+-- A legendary one: 73, 116, 125 and 147.
 --
 -- Art and sounds: factorio-art examples/bicycle (bicycle.py, make_sheets.py, sound/make_sounds.py). The
 -- script plays the sounds of getting on and off and of crashes. The frame has the rider's colour. The rider is Wube's own model of the engineer, under
@@ -181,7 +182,7 @@ item.icons = nil
 item.place_result = name
 item.order = "b[personal-transport]-_[" .. name .. "]" -- before the car
 
--- Placeholder recipe (DESIGN.md): nothing beyond red science, so no steel and no engine.
+-- Recipe confirmed by the user (DESIGN.md): nothing beyond red science, so no steel and no engine.
 local recipe =
 {
   type = "recipe",

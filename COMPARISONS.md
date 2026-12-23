@@ -4,11 +4,11 @@ How the mod's items compare with the ones you already know. Back to the [mod's p
 
 ## Energy
 
-| Solar | Sunflower tracker | Solar panel |
-|---|---|---|
-| Average power | **53 kW** | 42 kW |
-| Peak | 60 kW | 60 kW |
-| Footprint | 3×3, open to walk under | 3×3 |
+| Solar | Sunflower tracker | Sun lily | Solar panel |
+|---|---|---|---|
+| Average power | **53 kW** | **126 kW** | 42 kW |
+| Peak | 60 kW | 180 kW | 60 kW |
+| Footprint | 3×3, open to walk under | 6×4, on water | 3×3 |
 
 The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 
@@ -36,12 +36,12 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 | Brightness | 0.65, warm | 0.9, white |
 | Light size | 22 | 40 |
 
-| Generators | Biogas generator | Steam engine |
-|---|---|---|
-| Full power | 600 kW | 900 kW |
-| Pollution for 600 kW | **2/min** | 10/min, from its boiler |
-| Water | **None** | 3/s |
-| Footprint | 3×3 | 3×5 |
+| Generators | Biogas generator | Warm engine | Steam engine |
+|---|---|---|---|
+| Full power | 600 kW | 900 kW | 900 kW |
+| Pollution for 600 kW | 2/min | **None** | 10/min, from its boiler |
+| Water | **None** | 30/s from a hot spring, given back | 3/s |
+| Footprint | 3×3 | 3×5, beside a hot spring | 3×5 |
 
 ## Locomotion
 
@@ -103,6 +103,16 @@ The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both 
 | Module slots | 2, no beacons | 2 |
 | Footprint | 3×3 | 3×3 |
 
+## Clean air
+
+| A full chunk of | Pollution absorbed |
+|---|---|
+| Grass, dirt, flagstone lawn, garden tiles of all five tiers | 1.1/min |
+| Grass pavers | 0.55/min |
+| Overgrown concrete, overgrown refined concrete | 0.28/min, 0.14/min |
+| *Concrete* | None |
+| Planter boxes | **0.5/min each, at most 8/min together** |
+
 ## Paths
 
 | Path | Walking speed | Vehicle friction, lower is faster |
@@ -113,4 +123,5 @@ The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both 
 | Timber boardwalk and pier | +30% | 1.1 |
 | *Stone path* | +30% | 1.1 |
 | Grass pavers | +40% | 1.0 |
+| Hexagon pavers | +40% | 0.9 |
 | *Concrete*, plain or overgrown | +40% | 0.8 |

@@ -116,7 +116,7 @@ item.icons = nil
 item.place_result = name
 item.order = item.order .. "-s[" .. name .. "]"
 
--- Placeholder recipe: a solar panel, steel for the cone, gears to fold the petals and circuits to
+-- Recipe confirmed by the user (DESIGN.md): a solar panel, steel for the cone, gears to fold the petals and circuits to
 -- tell them when.
 local recipe =
 {

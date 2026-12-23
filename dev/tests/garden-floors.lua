@@ -1,7 +1,7 @@
--- The three paved garden floors: recipes, where they can be laid, walking speed, pollution, mining, and freezing on Aquilo.
+-- The four paved garden floors: recipes, where they can be laid, walking speed, pollution, mining, and freezing on Aquilo.
 -- Used by control.lua, which passes its helpers.
 return function(say, expect)
-  local FLOORS = {["flagstone-lawn"] = 1.2, ["stone-brick-path"] = 1.3, ["grass-pavers"] = 1.4}
+  local FLOORS = {["flagstone-lawn"] = 1.2, ["stone-brick-path"] = 1.3, ["grass-pavers"] = 1.4, ["hexagon-pavers"] = 1.4}
   local MANUAL = defines.build_check_type.manual
   local S, D = nil, {}
 
@@ -28,13 +28,23 @@ return function(say, expect)
       fill("grass-1", -64, -64, 0, 64)
       fill("water", 0, -64, 64, 64)
       local force = game.forces.player
-      expect(force.recipes["solarpunk-flagstone-lawn"].enabled, "flagstones can be crafted from the start")
-      expect(force.recipes["solarpunk-stone-brick-path"].enabled, "bricks can be crafted from the start")
-      expect(not force.recipes["solarpunk-grass-pavers"].enabled, "pavers need Concrete")
+      for _, art in pairs{"flagstone-lawn", "stone-brick-path"} do
+        expect(not force.recipes["solarpunk-" .. art].enabled, art, "needs Gardening")
+      end
+      force.technologies["solarpunk-gardening"].researched = true
+      for _, art in pairs{"flagstone-lawn", "stone-brick-path"} do
+        expect(force.recipes["solarpunk-" .. art].enabled, art, "comes with Gardening")
+      end
+      for _, art in pairs{"grass-pavers", "hexagon-pavers"} do
+        expect(not force.recipes["solarpunk-" .. art].enabled, art, "need Concrete")
+      end
       force.technologies["concrete"].researched = true
-      expect(force.recipes["solarpunk-grass-pavers"].enabled, "Concrete unlocks the pavers")
+      for _, art in pairs{"grass-pavers", "hexagon-pavers"} do
+        expect(force.recipes["solarpunk-" .. art].enabled, art, "come with Concrete")
+      end
       local grass = prototypes.tile["grass-1"].absorptions_per_second.pollution
-      for art, share in pairs{["flagstone-lawn"] = 1, ["stone-brick-path"] = 0, ["grass-pavers"] = 0.5} do
+      -- Alien Biomes lowers what every tile absorbs, by rules of its own.
+      for art, share in pairs(script.active_mods["alien-biomes"] and {} or {["flagstone-lawn"] = 1, ["stone-brick-path"] = 0, ["grass-pavers"] = 0.5, ["hexagon-pavers"] = 0}) do
         local got = (prototypes.tile["solarpunk-" .. art].absorptions_per_second or {}).pollution or 0
         expect(math.abs(got / grass - share) < 0.01, art, "absorbs its share of grass's pollution", got / grass)
       end

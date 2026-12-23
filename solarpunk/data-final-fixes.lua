@@ -8,3 +8,36 @@ if steam and engine then
     performance.effectivity = performance.effectivity * scale
   end
 end
+
+if mods["alien-biomes"] then require("prototypes.compat.alien-biomes") end
+
+-- Trees grow in gardens too. A plant lists the ground it can be planted on, by hand or by an agricultural
+-- tower: whatever grows on grass, from any mod, also grows on every garden tile. Gardens spread over
+-- landfill, so trees can follow them there.
+local GARDENS =
+{
+  "solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden",
+  "solarpunk-flower-carpet",
+}
+for _, plant in pairs(data.raw["plant"] or {}) do
+  local ground = plant.autoplace and plant.autoplace.tile_restriction
+  local listed = {}
+  for _, tile in pairs(ground or {}) do
+    if type(tile) == "string" then listed[tile] = true end
+  end
+  if listed["grass-1"] or listed["vegetation-green-grass-1"] then -- Alien Biomes swaps one for the other
+    ground = table.deepcopy(ground) -- plants may share one list
+    for _, tile in ipairs(GARDENS) do
+      if not listed[tile] then ground[#ground + 1] = tile end
+    end
+    plant.autoplace.tile_restriction = ground
+  end
+end
+
+-- A better sprinkler is sturdier. It must not drink faster, as better crafting machines work faster.
+local speeds = {}
+for quality in pairs(data.raw["quality"]) do speeds[quality] = 1 end
+data.raw["assembling-machine"]["solarpunk-sprinkler"].crafting_speed_quality_multiplier = speeds
+
+-- Last: it reads the ground of Space Age's trees, gardens included.
+require("prototypes.final.sapling")

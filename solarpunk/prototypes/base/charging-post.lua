@@ -138,7 +138,7 @@ item.icons = nil
 item.place_result = name
 item.order = "a[energy]-b[medium-electric-pole]-t[" .. name .. "]"
 
--- Placeholder recipe (DESIGN.md).
+-- Recipe confirmed by the user (DESIGN.md).
 local recipe =
 {
   type = "recipe",

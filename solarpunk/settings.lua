@@ -25,4 +25,16 @@ data:extend({
     setting_type = "runtime-global",
     default_value = true,
   },
+  {
+    type = "bool-setting",
+    name = "solarpunk-trees-heal",
+    setting_type = "runtime-global",
+    default_value = true,
+  },
+  {
+    type = "bool-setting",
+    name = "solarpunk-pets",
+    setting_type = "runtime-per-user",
+    default_value = true,
+  },
 })

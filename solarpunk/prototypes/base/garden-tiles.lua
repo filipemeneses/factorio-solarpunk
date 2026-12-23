@@ -20,18 +20,18 @@ local function variants(sheet, p2, p4)
   }
 end
 
--- Birdsong, set up as vanilla sets up the daytime critters in its trees: heard zoomed in, silent
--- after dark (darkness_threshold). Each tier brings one bird of its own, and a richer tier's bird
--- sings a little more often, so a garden gains voices as it grows. pause is the mean gap in seconds.
--- At least 25 tiles (5x5) of the tier must be near for its bird to sing.
--- Calls from art/sound/make_birdsong.py.
-local function birdsong(bird, pause)
+-- What lives in a garden is heard as vanilla's trees are: zoomed in, with the daytime critters' and the
+-- night insects' settings. No script: the engine picks the moments and plays each voice only while at
+-- least 25 tiles (5x5) of its tier are near.
+-- darkness: darkness_threshold. Below 0 a voice fades out as darkness climbs to that much, above 0 it
+-- fades in up to it. pause is the mean gap in seconds.
+local function voice(file, takes, quiet, loud, darkness, pause)
   local calls = {}
-  for i = 1, 3 do
+  for i = 1, takes do
     calls[i] = {
-      filename = "__solarpunk__/sound/garden-bird-" .. bird .. "-" .. i .. ".ogg",
-      min_volume = 0.18,
-      max_volume = 0.32, -- vanilla's critters, levelled the same, play at 0.35
+      filename = "__solarpunk__/sound/garden-" .. file .. "-" .. i .. ".ogg",
+      min_volume = quiet,
+      max_volume = loud,
       min_speed = 0.95,
       max_speed = 1.04,
     }
@@ -41,7 +41,7 @@ local function birdsong(bird, pause)
       variations = calls,
       advanced_volume_control = {
         fades = {fade_in = {curve_type = "S-curve", from = {0.5, 0}, to = {1.5, 100}}},
-        darkness_threshold = -0.3,
+        darkness_threshold = darkness,
       },
     },
     radius = 10,
@@ -52,9 +52,20 @@ local function birdsong(bird, pause)
   }
 end
 
+-- By day each tier brings one bird of its own, and a richer tier's bird sings a little more often, so a
+-- garden gains voices as it grows. Calls from art/sound/make_birdsong.py.
+local function birdsong(bird, pause)
+  return voice("bird-" .. bird, 3, 0.18, 0.32, -0.3, pause) -- vanilla's critters, levelled the same, play at 0.35
+end
+
+-- After dark each tier has a night voice instead. The crickets come in while the birds fade, the
+-- nightjar and the nightingale once it is properly dark. An owl hoots over any garden, once in a long
+-- while. The frogs by the water are in frogs.lua. Calls from art/sound/make_nightsong.py.
+local function owl() return voice("night-owl", 3, 0.25, 0.35, 0.8, 900) end
+
 -- Defines the tile, its item and, if it can be crafted, its recipe.
 -- def: name, art (file stem under graphics/), peer (vanilla tile), layer, map_color, order,
--- probability = {p2, p4} for the variant sizes, birdsong, recipe (optional).
+-- probability = {p2, p4} for the variant sizes, birdsong, night (its voice after dark), recipe (optional).
 local function garden_tile(def)
   local peer = data.raw.tile[def.peer]
   local landfill = data.raw.tile["landfill"]
@@ -76,7 +87,7 @@ local function garden_tile(def)
       transitions_between_transitions = copy(peer.transitions_between_transitions),
       walking_sound = copy(peer.walking_sound),
       driving_sound = copy(peer.driving_sound),
-      ambient_sounds = def.birdsong,
+      ambient_sounds = {def.birdsong, def.night, owl()},
       map_color = def.map_color,
       scorch_mark_color = copy(peer.scorch_mark_color),
       absorptions_per_second = copy(peer.absorptions_per_second),
@@ -108,7 +119,7 @@ local function garden_tile(def)
     {
       type = "recipe",
       name = def.name,
-      enabled = true, -- placeholder until the garden technology exists
+      enabled = false, -- until Gardening: prototypes/base/gardening.lua
       energy_required = def.recipe.energy,
       ingredients = def.recipe.ingredients,
       results = {{type = "item", name = def.name, amount = def.recipe.count}},
@@ -122,7 +133,7 @@ end
 -- garden never ties with another ground tile, even when placed on another planet. A higher tier
 -- draws its edge over a lower one, and gardens draw over landfill (60). Paths and concrete are
 -- in the artificial layer group, so they always draw over gardens.
--- Only tier 1 has a recipe, a placeholder until the garden technology exists. The other tiers grow
+-- Only tier 1 has a recipe, unlocked by Gardening. It also grows round planter boxes. The other tiers grow
 -- from it in clean air (scripts/garden-growth.lua). Mining a grown tile gives its own item, so
 -- flowers can be moved.
 
@@ -135,6 +146,7 @@ garden_tile({
   map_color = {55, 57, 13},
   order = "a[garden-grass]",
   birdsong = birdsong("chirp", 40),
+  night = voice("night-cricket", 5, 0.1, 0.17, 0.5, 7),
   probability = {0.7, 0.5},
   recipe = {energy = 0.5, count = 10, ingredients = {{type = "item", name = "wood", amount = 1}}},
 })
@@ -148,6 +160,7 @@ garden_tile({
   map_color = {55, 58, 15},
   order = "b[flower-meadow]",
   birdsong = birdsong("tit", 34),
+  night = voice("night-tree-cricket", 4, 0.09, 0.16, 0.5, 14),
   probability = {0.7, 0.85},
 })
 
@@ -160,6 +173,7 @@ garden_tile({
   map_color = {55, 58, 16},
   order = "c[cottage-garden]",
   birdsong = birdsong("warbler", 28),
+  night = voice("night-bush-cricket", 4, 0.08, 0.14, 0.5, 16),
   probability = {0.7, 0.85},
 })
 
@@ -172,6 +186,7 @@ garden_tile({
   map_color = {59, 62, 21},
   order = "d[flower-garden]",
   birdsong = birdsong("robin", 22),
+  night = voice("night-nightjar", 3, 0.12, 0.2, 0.8, 36),
   probability = {0.7, 0.85},
 })
 
@@ -184,5 +199,6 @@ garden_tile({
   map_color = {60, 61, 32},
   order = "e[flower-carpet]",
   birdsong = birdsong("blackbird", 18),
+  night = voice("night-nightingale", 4, 0.13, 0.23, 0.8, 30),
   probability = {1, 1},
 })

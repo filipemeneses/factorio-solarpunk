@@ -64,15 +64,25 @@ return function(say, expect, lab_surface)
       expect(#copies == 1 and copies[1].name == NAME and copies[1].direction == D.west, "in a blueprint", serpent.line(copies))
       inventory.destroy()
 
+      -- The hidden seat, with someone in it who tries to drive. (scripts/timber-bench.lua makes it for a player.)
+      local spot = C.benches[3].position
+      C.seat = C.surface.create_entity{name = NAME .. "-seat", position = spot, force = "player"}
+      C.seat.set_driver(C.surface.create_entity{name = "character", position = {spot.x, spot.y + 3}, force = "player"})
+      C.seat.set_passenger(C.surface.create_entity{name = "character", position = {spot.x, spot.y + 3}, force = "player"})
+      C.seat.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.right}
+      C.spot = spot
+
       C.benches[1].die()
       C.benches[2].die()
-      return 5
+      return 120
     end,
     function()
       local wrecks = C.surface.find_entities_filtered{name = NAME .. "-remnants"}
       expect(#wrecks == 2, "remnants", #wrecks)
       local faces = {}
       for _, wreck in pairs(wrecks) do faces[wreck.direction] = true end
+      expect(C.seat.get_driver() and C.seat.get_passenger(), "the seat holds two")
+      expect(C.seat.position.x == C.spot.x and C.seat.position.y == C.spot.y and C.seat.orientation == 0, "the seat can't be driven", serpent.line(C.seat.position))
       expect(faces[D.north] and faces[D.east], "remnants lie the way the bench stood", serpent.line(faces))
       if script.active_mods["space-age"] then
         -- The planter box's rule, from Fulgora's 800 hPa up, so not Aquilo (300) or space.

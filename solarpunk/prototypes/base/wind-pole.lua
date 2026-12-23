@@ -87,8 +87,9 @@ local rotor =
   {
     type = "electric",
     usage_priority = "primary-output",
-    buffer_capacity = "2kJ", -- two ticks of full wind
-    output_flow_limit = max_power,
+    -- Room for the better poles, whose rotors make more: the rotor itself is always of normal quality.
+    buffer_capacity = "10kJ",
+    output_flow_limit = "10MW",
     render_no_power_icon = false,
     render_no_network_icon = false,
   },
@@ -107,7 +108,7 @@ item.icons = nil
 item.place_result = name
 item.order = "a[energy]-c[big-electric-pole]-s[" .. name .. "]"
 
--- Placeholder recipe (DESIGN.md): a big pole, gears for the hub and copper for the generator.
+-- Recipe confirmed by the user (DESIGN.md): a big pole, gears for the hub and copper for the generator.
 local recipe =
 {
   type = "recipe",

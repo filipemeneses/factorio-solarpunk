@@ -1,7 +1,8 @@
 -- Where songbirds can stand: on wind poles and on the timber furniture. scripts/ambient-life.lua sends them there.
 --
 -- Each kind has:
---   names: the entities it covers
+--   names: the entities it covers, or for signposts, of which there are hundreds, their type: the game looks up every
+--     name in a search, and that costs more than the search
 --   spots(entity): where birds stand on it as it is drawn now, in tiles from its middle, and a word for that look.
 --     Nothing if they can't. When the word changes, the birds leave: the thing under them moved.
 --   height: how high the spots are above the ground, in tiles
@@ -50,6 +51,27 @@ local BENCH =
   [defines.direction.west] = {{x = 0.43, y = -1.1}, {x = -0.2, y = -1.3}, {x = -0.2, y = 0.05}},
 }
 
+-- Which of those are left when half 1, half 2 or both are taken (scripts/timber-bench.lua).
+local BESIDE =
+{
+  [defines.direction.north] = {{1}, {2}},
+  [defines.direction.east] = {{2}, {3}},
+  [defines.direction.south] = {{2, 3}, {1}},
+  [defines.direction.west] = {{3}, {2}},
+}
+
+local function bench_spots(bench)
+  local way = bench.direction
+  local seat = storage.bench_seats and storage.bench_seats[bench.unit_number]
+  local one, two = seat and seat.sitters[1], seat and seat.sitters[2]
+  if one and two then return end
+  local pet = storage.pet_seats and storage.pet_seats[bench.unit_number] -- it lies on the seat (scripts/pets.lua): the back is free
+  if not (one or two) then return pet and {BENCH[way][1], BENCH[way][2]} or BENCH[way], way end
+  local half, spots = one and 1 or 2, {}
+  for i, spot in ipairs(BESIDE[way][half]) do spots[i] = BENCH[way][spot] end
+  return spots, way .. "-" .. half
+end
+
 -- On the roof's north and south beams, clear of the climbing plants in all four growths.
 local ROOF = {{x = -2.3, y = -5.45}, {x = 1.9, y = -5.45}, {x = 1.3, y = 0.38}, {x = 2.3, y = 0.38}}
 
@@ -78,10 +100,22 @@ GATES[GATE .. "-right-1-5"], GATES[GATE .. "-right-2"] = GATES[GATE .. "-right-1
 local fences = {FENCE}
 for name in pairs(GATES) do fences[#fences + 1] = name end
 
+-- On a signpost's topmost board: the end of the post, and the board's upper edge on the side away from its point if it is level.
+local SIGNPOST, signposts = "solarpunk-timber-signpost", {}
+for _, paint in pairs(require("scripts.timber-signpost-paints")) do
+  for place, up in pairs{btop = 1.00, ctop = 1.60, d = 2.20} do -- the middle of the board, as in its prototypes
+    local top, edge = {x = 0, y = -up - 0.27}, -up - 0.08
+    local left, right = {x = -0.36, y = edge}, {x = 0.36, y = edge}
+    for aim, spots in pairs{[1] = {top}, [2] = {top, left}, [3] = {top}, [5] = {top}, [6] = {top, right}, [7] = {top}, s = {top, left, right}} do
+      signposts[SIGNPOST .. "-" .. paint.name .. "-" .. place .. "-" .. aim] = spots
+    end
+  end
+end
+
 -- Things in one layer are drawn in the order of the ground they stand on, and the game takes a drawing's target for that
 -- ground. So a bird on furniture aims at the ground just before it, with a picture that sits this many tiles higher.
 -- prototypes/base/ambient-life.lua makes one for each of these.
-local LIFTS = {0, 0.6, 1.4, 5.6}
+local LIFTS = {0, 0.6, 1.4, 5.6, 2.6} -- (new ones go last: saves keep their numbers)
 
 local kinds =
 {
@@ -96,12 +130,17 @@ local kinds =
   bench =
   {
     names = "solarpunk-timber-bench", height = 0.8, layer = "object", most = 2, reach = 8,
-    spots = function(bench) return BENCH[bench.direction], bench.direction end,
+    spots = bench_spots,
   },
   canopy =
   {
     names = "solarpunk-timber-canopy", height = 2.5, layer = "above-inserters", most = 3, reach = 8,
     spots = function() return ROOF, "roof" end,
+  },
+  signpost =
+  {
+    type = "display-panel", height = 1.6, layer = "object", most = 2, reach = 8,
+    spots = function(board) return signposts[board.name], board.name end,
   },
   fence =
   {
@@ -123,7 +162,10 @@ return
   picture = function(kind, at, facing)
     local step = 1
     if kind ~= kinds.pole then
-      while at.y + LIFTS[step] < 0.03 do step = step + 1 end
+      step = nil
+      for i, lift in ipairs(LIFTS) do
+        if at.y + lift >= 0.03 and (not step or lift < LIFTS[step]) then step = i end
+      end
     end
     return "solarpunk-bird-perched-" .. facing .. "-" .. step, LIFTS[step]
   end,

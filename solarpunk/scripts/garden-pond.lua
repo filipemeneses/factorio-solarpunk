@@ -1,0 +1,68 @@
+-- Garden ponds grow. A new pond is bare water, and in clean air (scripts/clean-air.lua) lily pads come after about
+-- 10 minutes, rushes and flowers after 50, and it is fully grown after 2 hours. In dirty air it waits. Nothing ever
+-- shrinks back, and changing its shape keeps its growth. The map setting for garden growth speeds it up or stops it.
+--
+-- One pond is looked at each time, and a grown one is no longer looked at, so ponds cost nothing in the long run.
+local built = require("scripts.built")
+local clean_air_limit = require("scripts.clean-air")
+local queue = require("scripts.queue")
+local shape = require("scripts.pond-shape")
+
+local POND = "solarpunk-garden-pond"
+local SPEED = "solarpunk-garden-growth-speed"
+local STAGES = {0, 600, 3000, 7200} -- seconds of clean air until each
+local UPDATE_TICKS = 30
+local MIN_TICKS = 300 -- but no pond more often than this
+
+local function tell(pond, key, light)
+  pond.custom_status = {diode = defines.entity_status_diode[light], label = {"solarpunk." .. key}}
+end
+
+-- `grown`: keep how far it looks, for a pond that was here before or that was cloned.
+local function add(pond, grown)
+  local ponds = storage.ponds or queue.new()
+  storage.ponds = ponds
+  if not grown then shape.set_look(pond, 1) end -- a blueprint remembers the growth of the pond it copied
+  local stage = shape.get_look(pond)
+  if stage == #STAGES then return tell(pond, "pond-grown", "green") end
+  queue.add(ponds, pond.unit_number, {pond = pond, tick = game.tick, seconds = STAGES[stage]})
+  tell(pond, "pond-growing", "green")
+end
+
+local function visit(record)
+  local pond, tick = record.pond, game.tick
+  if not pond.valid then return false end
+  if tick - record.tick < MIN_TICKS then return end
+  local seconds = (tick - record.tick) / 60 * settings.global[SPEED].value
+  record.tick = tick
+  if pond.surface.get_pollution(pond.position) > clean_air_limit() then
+    if not record.dirty then tell(pond, "planter-dirty-air", "yellow") end
+    record.dirty = true
+    return
+  end
+  if record.dirty then
+    record.dirty = nil
+    tell(pond, "pond-growing", "green")
+  end
+  record.seconds = record.seconds + seconds
+  local stage = 1
+  while STAGES[stage + 1] and record.seconds >= STAGES[stage + 1] do stage = stage + 1 end
+  if stage ~= shape.get_look(pond) then shape.set_look(pond, stage) end
+  if stage == #STAGES then
+    tell(pond, "pond-grown", "green")
+    return false
+  end
+end
+
+return
+{
+  events = built.events(POND, function(entity, event)
+    if entity.name == POND then add(entity, event.name == defines.events.on_entity_cloned) end
+  end),
+  on_nth_tick =
+  {
+    [UPDATE_TICKS] = function()
+      if storage.ponds and storage.ponds.list[1] then queue.step(storage.ponds, 1, visit) end
+    end,
+  },
+}

@@ -50,9 +50,9 @@ data:extend({
     },
   },
   {
-    type = "recipe", name = name, enabled = true, energy_required = 2,
+    type = "recipe", name = name, enabled = false, energy_required = 2,
     ingredients = {
-      {type = "item", name = "wood", amount = 2},
+      {type = "item", name = "wood", amount = 10}, -- what Space Age's 5 tree seeds cost; its trees give about 30
       {type = "item", name = "solarpunk-garden-grass", amount = 5},
     },
     results = {{type = "item", name = name, amount = 1}},

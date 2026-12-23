@@ -1,66 +1,279 @@
--- Planter boxes clean a little air, and dry out where there is too much to clean.
+-- Planter boxes drink water, clean a little air and start gardens.
 --
--- Each box holds some water, from 1 (full) to 0. Dirty air (scripts/clean-air.lua) uses it up and
--- clean air brings it back, so a box always recovers by itself. The water shows as three looks: green,
--- wilting and dry. What grows in the box is up to the player (scripts/planter-window.lua) and only for show.
+-- Water comes through a hidden tank on the box's spot (prototypes/base/planter-box.lua), from a rainwater
+-- collector or box right beside it but never by pipe, or as rain from a sprinkler (prototypes/base/sprinkler.lua). Boxes
+-- and sprinklers find each other once, when either is built, and a sprinkler has no script of its own: a
+-- box in reach of one just asks whether it is running. Each box has some vigour, from 1 to 0. Thirst and dirty air
+-- (scripts/clean-air.lua) use it up, and water in clean air brings it back, so a box always recovers by
+-- itself. It shows as three looks: green, wilting and dry.
+--
+-- Once a green box has had SETTLE_SECONDS of water and clean air it grows a garden: the ground within
+-- reach turns into garden grass, a tile at a time, outwards in uneven patches. It takes natural ground
+-- and landfill, under buildings too, and leaves water, ore and every floor the player laid. The garden
+-- stays, whatever becomes of the box, and blooms on by itself (scripts/garden-growth.lua). A box goes on
+-- looking for bare ground in its reach, so what is mined there grows back.
+--
+-- The boxes in one chunk clean the same air, so together they take at most garden.chunk_absorbs. That is as
+-- much as 16 boxes, enough for a garden that fills the chunk; more boxes share it, by how green they are.
+--
+-- Boxes from saves up to 0.0.25, when they needed no water, stay green without it until they are given
+-- some for the first time.
+--
+-- What grows in the box is up to the player (scripts/planter-window.lua) and only for show.
 
 local built = require("scripts.built")
 local clean_air_limit = require("scripts.clean-air")
+local garden = require("prototypes.base.planter-garden")
+local gardening = require("scripts.gardening")
+local own_tiles = require("scripts.own-tiles")
 local queue = require("scripts.queue")
 local planting = require("scripts.planting")
 
 local BOX = "solarpunk-planter-box"
+local TANK = "solarpunk-planter-box-water"
+local SPRINKLER = "solarpunk-sprinkler"
 local OLD = "solarpunk-planter-box-irrigated" -- up to 0.0.8: see prototypes/base/planter-box.lua
+local GRASS = "solarpunk-garden-grass"
+local LANDFILL = "landfill"
 
-local UPDATE_TICKS = 10
-local PER_UPDATE = 20    -- boxes looked at per update, so 120 a second
+local WORKING = defines.entity_status.working
+
+local UPDATE_TICKS = 2     -- small batches often, as growing gardens is too much work for many boxes in one tick
+local PER_UPDATE = 4      -- boxes looked at per update, so 120 a second
+local AIR_TICKS = 60      -- between readings of the clean air limit, which are slow
 local MIN_TICKS = 60     -- but no box more than once a second
 
-local ABSORBED = 0.5 / 60          -- pollution a second, by a green box
-local SHARE = {1, 0.5, 0}          -- of that, by a green, a wilting and a dry box
+local SHARE = {1, 0.5, 0}          -- of what a green box absorbs, by a green, a wilting and a dry one
+local FULL = garden.chunk_absorbs / garden.absorbs -- green boxes that a chunk has air for
 local GREEN, WILTING, DRY = 1, 2, 3
 local DRY_SECONDS = 120            -- from full to dry
 local RECOVER_SECONDS = 240        -- from dry to full
+local SETTLE_SECONDS = 120
+local TILE_SECONDS = 5.5           -- for each tile of garden: about 10 minutes for them all
+local LOOKS_PER_VISIT = 30         -- tiles looked at in a visit, at most
+local REST_TICKS = 3600            -- before a box with nothing left to grow looks round again
+
+-- The tiles in reach, in the order a box takes them: outwards, but further along some sides than others.
+-- Boxes take turns with a few such orders. The numbers must be the same for every player, so they come
+-- from sines and not from math.random.
+local ORDERS = {}
+for i = 1, 8 do
+  local order = {}
+  for x = -garden.reach, garden.reach - 1 do
+    for y = -garden.reach, garden.reach - 1 do
+      local dx, dy = x + 0.5, y + 0.5
+      local distance = math.sqrt(dx * dx + dy * dy)
+      if distance <= garden.reach then
+        local lobes = math.sin(1.1 * dx + 2.4 * i) + math.sin(1.3 * dy + 1.7 * i)
+        local grain = math.sin(12.9 * x + 78.2 * y + i) * 0.6
+        order[#order + 1] = {x = x, y = y, rank = distance + lobes + grain}
+      end
+    end
+  end
+  table.sort(order, function(a, b)
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    if a.x ~= b.x then return a.x < b.x end
+    return a.y < b.y
+  end)
+  ORDERS[i] = order
+end
 
 -- The gaps between the levels keep a box at the edge from flickering between two looks.
-local function next_look(look, water)
-  if water <= 0 then return DRY end
-  if look == DRY and water < 0.1 then return DRY end
-  if look == GREEN then return water < 0.45 and WILTING or GREEN end
-  return water > 0.55 and GREEN or WILTING
+local function next_look(look, vigour)
+  if vigour <= 0 then return DRY end
+  if look == DRY and vigour < 0.1 then return DRY end
+  if look == GREEN then return vigour < 0.45 and WILTING or GREEN end
+  return vigour > 0.55 and GREEN or WILTING
+end
+
+local function add_tank(record)
+  local box = record.box
+  local tank = box.surface.create_entity{name = TANK, position = box.position, force = box.force}
+  if tank then tank.destructible = false end
+  record.tank = tank
+  script.register_on_object_destroyed(box)
+end
+
+-- Both ways round: which boxes a new sprinkler rains on, and which sprinklers reach a new box.
+local function near(entity, name)
+  local x, y, reach = entity.position.x, entity.position.y, garden.rain
+  local found = {}
+  for _, other in pairs(entity.surface.find_entities_filtered{name = name, area = {{x - reach, y - reach}, {x + reach, y + reach}}}) do
+    local dx, dy = other.position.x - x, other.position.y - y
+    if dx * dx + dy * dy <= reach * reach then found[#found + 1] = other end
+  end
+  return found
+end
+
+local function rain_on(record, sprinkler)
+  record.sprinklers = record.sprinklers or {}
+  record.sprinklers[sprinkler.unit_number] = sprinkler
+end
+
+local function add_sprinkler(sprinkler)
+  local planters = storage.planters
+  if not planters then return end
+  for _, box in pairs(near(sprinkler, BOX)) do
+    local at = planters.index[box.unit_number]
+    if at then rain_on(planters.list[at], sprinkler) end -- a box still to come finds the sprinkler itself
+  end
+end
+
+local function rained_on(record)
+  local sprinklers = record.sprinklers
+  if not sprinklers then return false end
+  for id, sprinkler in pairs(sprinklers) do
+    if not sprinkler.valid then
+      sprinklers[id] = nil
+    elseif sprinkler.status == WORKING then
+      return true
+    end
+  end
+  if not next(sprinklers) then record.sprinklers = nil end
+  return false
 end
 
 local function add(box, tick)
   storage.planters = storage.planters or queue.new()
+  if storage.planters.index[box.unit_number] then return end
   planting.set_look(box, GREEN) -- a blueprint remembers the look of the box it copied, as well as its planting
-  queue.add(storage.planters, box.unit_number, {box = box, water = 1, look = GREEN, tick = tick})
+  local record = {box = box, vigour = 1, look = GREEN, tick = tick, settled = 0, next = 1, growth = 0}
+  add_tank(record)
+  for _, sprinkler in pairs(near(box, SPRINKLER)) do rain_on(record, sprinkler) end
+  queue.add(storage.planters, box.unit_number, record)
 end
 
-local limit -- the pollution clean air may hold, read at each update
+-- Drinks for some seconds. Returns whether the box got at least half of what it wanted.
+local function drink(record, seconds)
+  local tank, wanted = record.tank, garden.drinks * seconds
+  if not (tank and tank.valid) then return false end
+  local amount = math.min(tank.get_fluid_count(), wanted)
+  if amount <= 0 then return false end
+  tank.remove_fluid(1, amount)
+  tank.force.get_fluid_production_statistics(tank.surface).on_flow("water", -amount)
+  return amount >= wanted / 2
+end
+
+local grows_on = {} -- by tile name. Worked out from prototypes, so it needs no saving.
+local function takes_grass(tile)
+  local name = tile.name
+  if grows_on[name] == nil then
+    local prototype = tile.prototype
+    grows_on[name] = name == LANDFILL
+      or not (prototype.items_to_place_this and prototype.items_to_place_this[1])
+      and not prototype.mineable_properties.minable
+      and not prototype.collision_mask.layers.water_tile
+  end
+  return grows_on[name]
+end
+
+-- Grows the garden for some seconds. A pass goes once through the tiles in reach; after one that found
+-- nothing to grow the garden is complete, until a later pass finds something.
+local function grow(record, seconds)
+  local tick = game.tick
+  if record.rest and tick < record.rest then return end
+  record.growth = record.growth + seconds
+  local box, order = record.box, ORDERS[record.key % #ORDERS + 1]
+  local surface, at = box.surface, box.position
+  local left, top = math.floor(at.x + 0.5), math.floor(at.y + 0.5)
+  local tiles = {}
+  for _ = 1, LOOKS_PER_VISIT do
+    if record.growth < TILE_SECONDS then break end
+    local offset = order[record.next]
+    local x, y = left + offset.x, top + offset.y
+    local tile = surface.get_tile(x, y)
+    if tile.valid and takes_grass(tile)
+      and surface.count_entities_filtered{area = {{x, y}, {x + 1, y + 1}}, type = "resource", limit = 1} == 0
+    then
+      tiles[#tiles + 1] = {name = GRASS, position = {x, y}}
+      record.growth = record.growth - TILE_SECONDS
+      record.found, record.complete = true, nil
+    end
+    record.next = record.next + 1
+    if record.next > #order then
+      record.next = 1
+      if not record.found then
+        record.complete, record.rest, record.growth = true, tick + REST_TICKS, 0
+        break
+      end
+      record.found = nil
+    end
+  end
+  if not tiles[1] then return end
+  own_tiles.set(surface, tiles, true)
+  for _ = 1, #tiles do gardening.grew(box.force) end
+end
+
+local LIGHTS = {["needs-water"] = "yellow", ["dirty-air"] = "yellow", ["no-water-yet"] = "yellow"}
+local function tell(record, key)
+  if record.told == key then return end
+  record.told = key
+  record.box.custom_status =
+  {
+    diode = defines.entity_status_diode[LIGHTS[key] or "green"], label = {"solarpunk.planter-" .. key},
+  }
+end
+
+-- storage.planters.chunks: the shares of a chunk's boxes added up, by surface and chunk. A record remembers
+-- its chunk, to leave it when the box is gone. It joins at its first visit, in older saves too.
+local function count(record, share)
+  local planters = storage.planters
+  planters.chunks = planters.chunks or {}
+  local total = (planters.chunks[record.chunk] or 0) + share
+  planters.chunks[record.chunk] = total > 0 and total or nil
+end
+
+local function absorb(record, seconds)
+  local surface, position, share = record.box.surface, record.box.position, SHARE[record.look]
+  if not record.chunk then
+    record.chunk = surface.index .. " " .. math.floor(position.x / 32) .. " " .. math.floor(position.y / 32)
+    count(record, share)
+  end
+  if share == 0 then return end
+  local crowd = math.max(1, storage.planters.chunks[record.chunk] / FULL)
+  surface.pollute(position, -garden.absorbs / 60 * share * seconds / crowd, BOX)
+end
+
 local function visit(record)
-  local box = record.box
-  if not box.valid then return false end
   local tick = game.tick
   if tick - record.tick < MIN_TICKS then return end
+  local box = record.box
+  if not box.valid then
+    if record.tank and record.tank.valid then record.tank.destroy() end
+    if record.chunk then count(record, -SHARE[record.look]) end
+    return false
+  end
   local seconds = (tick - record.tick) / 60
   record.tick = tick
 
   local surface, position = box.surface, box.position
-  local clean = surface.get_pollution(position) <= limit
-  local amount = ABSORBED * SHARE[record.look] * seconds
-  if amount > 0 then surface.pollute(position, -amount, BOX) end
+  local clean = surface.get_pollution(position) <= storage.planters.clean
+  absorb(record, seconds)
 
-  if clean then
-    if record.water == 1 then return end
-    record.water = math.min(1, record.water + seconds / RECOVER_SECONDS)
+  local watered = rained_on(record) or drink(record, seconds)
+  if watered then record.old = nil end
+  if clean and (watered or record.old) then
+    record.vigour = math.min(1, record.vigour + seconds / RECOVER_SECONDS)
   else
-    record.water = math.max(0, record.water - seconds / DRY_SECONDS)
+    record.vigour = math.max(0, record.vigour - seconds / DRY_SECONDS)
   end
-  local look = next_look(record.look, record.water)
+  local look = next_look(record.look, record.vigour)
   if look ~= record.look then
+    count(record, SHARE[look] - SHARE[record.look])
     record.look = look
     planting.set_look(box, look)
   end
+
+  if not clean then return tell(record, "dirty-air") end
+  if record.old then return tell(record, "no-water-yet") end
+  if not watered then return tell(record, "needs-water") end
+  if look ~= GREEN then return tell(record, "recovering") end
+  if record.settled < SETTLE_SECONDS then
+    record.settled = record.settled + seconds
+    return tell(record, "settling")
+  end
+  grow(record, seconds)
+  tell(record, record.complete and "complete" or "growing")
 end
 
 -- An irrigated box from an older save, or from a blueprint of one, becomes today's box in place.
@@ -79,40 +292,72 @@ local function replace_old(old)
   if doomed then box.order_deconstruction(box.force) end
 end
 
-local function rebuild()
+-- Finds the boxes the script doesn't know yet. In a save from before boxes drank, `old` spares them.
+local function find_boxes(old)
   for _, surface in pairs(game.surfaces) do
-    for _, old in pairs(surface.find_entities_filtered{name = OLD}) do replace_old(old) end
+    for _, box in pairs(surface.find_entities_filtered{name = OLD}) do replace_old(box) end
     for _, ghost in pairs(surface.find_entities_filtered{ghost_name = OLD}) do
       local new = {name = "entity-ghost", inner_name = BOX, position = ghost.position, force = ghost.force,
         quality = ghost.quality}
       ghost.destroy()
       surface.create_entity(new)
     end
-    for _, box in pairs(surface.find_entities_filtered{name = BOX}) do
-      if not (storage.planters and storage.planters.index[box.unit_number]) then add(box, game.tick) end
-    end
+    for _, box in pairs(surface.find_entities_filtered{name = BOX}) do add(box, game.tick) end
   end
+  if not (old and storage.planters) then return end
+  for _, record in pairs(storage.planters.list) do record.old = true end
 end
 
 local lib = {}
 
-lib.on_init = rebuild
-lib.on_configuration_changed = rebuild
+function lib.on_init()
+  storage.planters = storage.planters or queue.new()
+  storage.planters.drinks = true
+  find_boxes(false)
+end
 
-lib.events = built.events(function(entity, event)
+function lib.on_configuration_changed()
+  local planters = storage.planters or queue.new()
+  storage.planters = planters
+  if planters.drinks then return find_boxes(false) end
+  planters.drinks = true
+  for _, record in pairs(planters.list) do -- up to 0.0.25 a record held only its water, now its vigour
+    record.vigour, record.water = record.water, nil
+    record.settled, record.next, record.growth = 0, 1, 0
+    if record.box.valid then add_tank(record) end
+  end
+  find_boxes(true)
+end
+
+lib.events = built.events({BOX, SPRINKLER, OLD, TANK}, function(entity, event)
   if entity.name == BOX then
     add(entity, event.tick)
+  elseif entity.name == SPRINKLER then
+    add_sprinkler(entity)
   elseif entity.name == OLD then
     replace_old(entity)
+  elseif entity.name == TANK then
+    entity.destroy() -- a clone of a box's tank: the box's own clone brings its own
   end
 end)
+
+lib.events[defines.events.on_object_destroyed] = function(event)
+  local planters = storage.planters
+  local at = planters and event.type == defines.target_type.entity and planters.index[event.useful_id]
+  local tank = at and planters.list[at].tank
+  if tank and tank.valid then tank.destroy() end -- visit() drops the record
+end
 
 lib.on_nth_tick =
 {
   [UPDATE_TICKS] = function()
-    if not (storage.planters and storage.planters.list[1]) then return end
-    limit = clean_air_limit()
-    queue.step(storage.planters, PER_UPDATE, visit)
+    local planters = storage.planters
+    if not (planters and planters.list[1]) then return end
+    planters.clean = planters.clean or clean_air_limit()
+    queue.step(planters, PER_UPDATE, visit)
+  end,
+  [AIR_TICKS] = function()
+    if storage.planters and storage.planters.list[1] then storage.planters.clean = clean_air_limit() end
   end,
 }
 

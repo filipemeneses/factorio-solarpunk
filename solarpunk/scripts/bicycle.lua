@@ -7,6 +7,10 @@
 -- bicycles have twice the drag on rough ground, and gravel path is 57% faster. Any floor a player can
 -- lay counts, vanilla's and other mods' too, if vehicles roll better on it than on dirt.
 --
+-- Quality is a joke here: the better the bicycle, the more absurd its rider's legs. The game gives a better
+-- vehicle no more power, so the script does, and a legendary one keeps up with a car on solid fuel on any
+-- floor (measured on concrete: 147 km/h against 148).
+--
 -- A crash hurts the bicycle and not what it hits. The prototype makes the game's own damage, the same
 -- for both sides, too small to change any health. Its event still tells how hard the crash was.
 
@@ -24,6 +28,7 @@ local CRASH_SCALE = 1e8 -- the prototype's energy_per_hit_point
 local CRASH_LEAST = 0.5 -- energy: about 15 km/h, so leaning on a wall is no crash
 local CRASH_HARD = 10 -- about 70 km/h
 local CRASH_DAMAGE = 1.5 -- of 100 health: 5 at grass speed, 20 on concrete
+local LEGS = 0.58 -- of quality's usual multiplier goes to top speed: legendary has 2.5, so 1.87 times as fast
 local FLOOR_FRICTION = 1.35 -- dirt has 1.4, gravel path 1.3, stone path 1.1, concrete 0.8
 
 local floors = {} -- by tile name, worked out from the prototypes as they come up
@@ -45,6 +50,8 @@ end
 local function track(bicycle)
   storage.bicycles = storage.bicycles or {}
   storage.bicycles[bicycle.unit_number] = bicycle
+  local speed = 1 + LEGS * (bicycle.quality.default_multiplier - 1)
+  bicycle.effectivity_modifier = speed * speed -- top speed goes by the square root of power
 end
 
 local function move_basket(from, to)
@@ -128,7 +135,7 @@ local lib = {}
 
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity, event)
+lib.events = built.events({RIDDEN, PARKED}, function(entity, event)
   if entity.name == RIDDEN then
     track(entity) -- cloned or built from a blueprint
   elseif entity.name == PARKED and event.player_index and not is_painted(entity) then
@@ -149,15 +156,15 @@ lib.events[defines.events.on_entity_damaged] = function(event)
   bicycle.damage(energy * CRASH_DAMAGE, bicycle.force, "impact")
 end
 
--- Everything in the world raises on_entity_damaged. No other script here uses it: one that does must
--- add its entities to this filter.
-local function only_bicycles()
-  local filters = {}
+-- Everything in the world raises on_entity_damaged, and the mod has one filter for it. The other script here that uses
+-- the event is scripts/timber-bench.lua: one more must add its entities too.
+local function only_ours()
+  local filters = {{filter = "name", name = "solarpunk-timber-bench"}, {filter = "name", name = "solarpunk-timber-bench-seat"}}
   for name in pairs(BICYCLES) do filters[#filters + 1] = {filter = "name", name = name} end
   script.set_event_filter(defines.events.on_entity_damaged, filters)
 end
 
-lib.on_load = only_bicycles
+lib.on_load = only_ours
 
 lib.events[defines.events.on_player_driving_changed_state] = function(event)
   local player = game.get_player(event.player_index)
@@ -172,7 +179,7 @@ end
 
 lib.on_init = function()
   rebuild()
-  only_bicycles()
+  only_ours()
 end
 
 lib.on_nth_tick = {[UPDATE_TICKS] = update}

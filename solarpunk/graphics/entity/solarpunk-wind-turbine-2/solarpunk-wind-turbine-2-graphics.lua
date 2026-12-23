@@ -3,8 +3,8 @@
 -- (for non-crafting entities use .animation / .working_visualisations from the returned table)
 
 local path = "__solarpunk__/graphics/entity/solarpunk-wind-turbine-2/"
-local loop_frames = 30
-local animation_speed = 0.4
+local loop_frames = 75
+local animation_speed = 1
 
 local function layer(file, extra)
   extra.priority = extra.priority or "high"
@@ -19,11 +19,11 @@ local graphics = {}
 graphics.animation = {
   layers =
   {
-    layer("solarpunk-wind-turbine-2-base", { repeat_count = 30 }),
-    layer("solarpunk-wind-turbine-2-anim", { frame_count = 30 }),
-    layer("solarpunk-wind-turbine-2-shadow", { repeat_count = 30, draw_as_shadow = true }),
-    layer("solarpunk-wind-turbine-2-anim-shadow", { frame_count = 30, draw_as_shadow = true }),
-    layer("solarpunk-wind-turbine-2-glow", { repeat_count = 30, draw_as_glow = true, blend_mode = "additive" })
+    layer("solarpunk-wind-turbine-2-base", { repeat_count = 75 }),
+    layer("solarpunk-wind-turbine-2-anim", { frame_count = 75 }),
+    layer("solarpunk-wind-turbine-2-shadow", { repeat_count = 75, draw_as_shadow = true }),
+    layer("solarpunk-wind-turbine-2-anim-shadow", { frame_count = 75, draw_as_shadow = true }),
+    layer("solarpunk-wind-turbine-2-glow", { repeat_count = 75, draw_as_glow = true, blend_mode = "additive" })
   }
 }
 

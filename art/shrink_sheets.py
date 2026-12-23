@@ -5,7 +5,7 @@
   darkness, in a coarse format (BC4, Friday Facts 281).
   Not the bicycle's: half size saves 0.1 MB of video memory and blurs the spokes. Nor the timber gate's, which
   lies beside the fence's sharp shadow. Fireflies stay whole too: their bright core turns into a cross.
-- Shadows and fireflies lose their haze: an opacity of 1 or 2 in 255, all over the frame. Nobody sees it, but
+- Shadows, fireflies and garden ponds lose their haze: an opacity of 1 or 2 in 255, all over the frame. Nobody sees it, but
   the game crops a sprite to its first pixel that isn't fully clear, so it kept up to 3 times the area needed.
 - The solar rover's lights get a clear background instead of a black one, for the same reason. They are added
   to the picture, so black and clear look the same.
@@ -36,7 +36,8 @@ SHEETS = {
 
 GRAPHICS = ENTITY.parent
 HAZY = ("entity/solarpunk-solar-locomotive/*-shadow-*.png", "entity/solarpunk-timber-fence/*-shadow.png",
-        "entity/solarpunk-planter-box/*shadow-*.png", "ambient/fireflies-*.png")
+        "entity/solarpunk-planter-box/*shadow-*.png", "ambient/fireflies-*.png",
+        "entity/solarpunk-garden-pond/*.png", "entity/solarpunk-timber-signpost/*-shadow.png", "pets/*-shadow.png")
 LIGHTS = "entity/solarpunk-solar-rover/solarpunk-solar-rover-glow-*.png"
 HAZE = 2  # the most opacity, of 255, that counts as none
 

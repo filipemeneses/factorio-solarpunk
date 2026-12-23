@@ -1,6 +1,6 @@
 -- Garden paths: floors you can place to walk and drive through a garden, and overgrown concrete.
 -- Art comes from the factorio-art soil kit (M:\code\factorio-art, examples/gravel-path,
--- overgrown-concrete, overgrown-refined-concrete; examples/garden-floors for the three paved ones).
+-- overgrown-concrete, overgrown-refined-concrete; examples/garden-floors for the four paved ones).
 -- Each tile borrows from a vanilla peer, as the garden tiles do: the shore toward water, sounds and the
 -- layer group, and the edge toward other ground unless it has its own (edge = true: an overlay and a
 -- mask sheet from the kit's fakit/edges.py). A path's speed, friction and pollution absorption are its own.
@@ -182,9 +182,9 @@ path_tile({
   recipe = {energy = 0.5, count = 2, ingredients = {item("stone", 1)}},
 })
 
--- The three paved paths. Each is four 8 x 8-tile textures, so nothing repeats from tile to tile, worn in patches:
+-- The four paved paths. Each is four 8 x 8-tile textures, so nothing repeats from tile to tile, worn in patches:
 -- stones sunk, cracked or gone, dirt over the lowest, moss and grass in the joints. They lie over stone path (11),
--- concrete (13) and refined concrete (17) at layers 21-23, and frozen at 24-26: used by no other tile, Space Age's
+-- concrete (13) and refined concrete (17) at layers 21-23, and frozen at 24-26; hexagon pavers at 32 and 35: used by no other tile, Space Age's
 -- included. On Aquilo they freeze away from heat, as concrete does.
 local function paved(def)
   def.peer, def.edge, def.material = "stone-path", true, true
@@ -222,7 +222,7 @@ local function paved(def)
 end
 
 -- Flagstone lawn: slabs of limestone and slate laid over garden grass. Their border is a row of whole
--- slabs of uneven size and depth; the floor runs on a little under it.
+-- slabs of uneven size and depth; the floor runs on a little under it. Unlocked with garden grass, by Gardening.
 paved({
   name = "solarpunk-flagstone-lawn",
   art = "flagstone-lawn",
@@ -232,10 +232,12 @@ paved({
   walking_speed = 1.2,
   vehicle_friction = 1.4,
   absorbs = grass,
-  recipe = {energy = 0.5, count = 10, ingredients = {item("solarpunk-garden-grass", 10), item("stone", 5)}},
+  recipe = {energy = 0.5, count = 10, enabled = false,
+            ingredients = {item("solarpunk-garden-grass", 10), item("stone", 5)}},
 })
 
 -- Stone brick path: vanilla's stone bricks re-laid in herringbone and edged with bricks on end, a few missing.
+-- Unlocked by Gardening too.
 paved({
   name = "solarpunk-stone-brick-path",
   art = "stone-brick-path",
@@ -245,7 +247,8 @@ paved({
   order = "c[stone-brick-path]",
   walking_speed = 1.3,
   vehicle_friction = 1.1,
-  recipe = {energy = 0.5, count = 10, ingredients = {item("stone-brick", 10), item("solarpunk-garden-grass", 1)}},
+  recipe = {energy = 0.5, count = 10, enabled = false,
+            ingredients = {item("stone-brick", 10), item("solarpunk-garden-grass", 1)}},
 })
 
 -- Grass pavers: concrete turf blocks in running bond, the lawn growing through them. Unlocked with concrete.
@@ -263,6 +266,23 @@ paved({
             ingredients = {item("concrete", 10), item("solarpunk-garden-grass", 10)}},
 })
 unlock("concrete", "solarpunk-grass-pavers")
+
+-- Hexagon pavers: plain concrete slabs with moss and short grass in the joints, as on old streets (Brazil's bloquete
+-- sextavado, Poland's trylinka). Six sides leave no long straight joint, a road's weakest line. They roll better than
+-- grass pavers. Edged with a concrete kerb. Unlocked with concrete.
+paved({
+  name = "solarpunk-hexagon-pavers",
+  art = "hexagon-pavers",
+  mask = "garden-floor-mask",
+  layer = 32,
+  map_color = {92, 91, 75},
+  order = "d[hexagon-pavers]",
+  walking_speed = 1.4,
+  vehicle_friction = 0.9,
+  recipe = {energy = 1, count = 10, enabled = false,
+            ingredients = {item("concrete", 10), item("solarpunk-garden-grass", 1)}},
+})
+unlock("concrete", "solarpunk-hexagon-pavers")
 
 -- Overgrown concrete: concrete with mould in its seams, cracks, and moss and grass coming up through
 -- them. The tile is vanilla concrete's own material with the art's decals scattered over it; it merges

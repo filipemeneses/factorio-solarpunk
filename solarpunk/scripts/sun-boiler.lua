@@ -150,7 +150,7 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity)
+lib.events = built.events(NAME, function(entity)
   if entity.name ~= NAME then return end
   if storage.sun_boilers then add(entity) else rebuild() end
 end)

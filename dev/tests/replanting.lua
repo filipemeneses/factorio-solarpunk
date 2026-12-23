@@ -51,6 +51,9 @@ return function(say, expect)
       if seeds then
         expect(not recipe.enabled, "the bomb waits for seeds")
         game.forces.player.technologies["tree-seeding"].researched = true
+      else
+        expect(not recipe.enabled, "the bomb waits for Gardening")
+        game.forces.player.technologies["solarpunk-gardening"].researched = true
       end
       expect(recipe.enabled, "the bomb is unlocked")
       D.withered = tree("tree-09", 1, 1, 4, 5)

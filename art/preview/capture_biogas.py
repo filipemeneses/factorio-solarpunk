@@ -23,7 +23,7 @@ GIFS = {
 STILL = "biogas-aquilo.png"
 
 
-def film(space_age, last, script=SCRIPT, name=None):
+def film(space_age, last, script=SCRIPT, name=None, size="1024x768", started=None):
     profile = base.ROOT / "dev/profiles" / (name or ("preview-biogas-space-age" if space_age else "preview-biogas"))
     mods, scenario, frames = profile / "mods", profile / "scenarios/preview", profile / "script-output"
     for folder in (mods, scenario, frames):
@@ -36,16 +36,18 @@ def film(space_age, last, script=SCRIPT, name=None):
         dict(name=n, enabled=space_age or n not in expansion) for n in ("base", "solarpunk", *expansion)]}))
     config = profile / "config.ini"
     config.write_text(f"[path]\nread-data=__PATH__executable__/../../data\nwrite-data={profile.as_posix()}\n"
-                      "[graphics]\nfull-screen=false\n[other]\nautosave-interval=0\n"
+                      "[graphics]\nfull-screen=false\ncache-sprite-atlas=true\n[other]\nautosave-interval=0\n"
                       "enable-blueprint-storage-cloud-sync=false\n")
     (profile / "steam_appid.txt").write_text("427520")
     for old in frames.glob("*.png"):
         old.unlink()
     log = profile / "factorio-current.log"
     log.unlink(missing_ok=True)
-    client = subprocess.Popen([base.EXE, "-c", config, "--disable-audio", "--window-size", "1024x768",
+    client = subprocess.Popen([base.EXE, "-c", config, "--disable-audio", "--window-size", size,
                                "--load-scenario", "preview"], cwd=profile)
     print("Client", client.pid, flush=True)
+    if started:
+        started(client)
     try:
         for _ in range(420):
             time.sleep(1)

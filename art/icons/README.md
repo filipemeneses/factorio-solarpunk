@@ -1,16 +1,16 @@
 # Item icons
 
 Every item icon is modelled for 64 px in one Blender studio, so they match vanilla's and each other.
-`icon_studio.py` makes the garden tiers, paths, overgrown concretes and seed bomb;
+`icon_studio.py` makes the garden tiers, paths, overgrown concretes, seed bomb and sapling;
 `building_icons.py` makes the buildings and the rover.
 
 ```
 blender -b --factory-startup --python art/icons/icon_studio.py -- RENDER_DIR [name ...]
 blender -b --factory-startup --python art/icons/building_icons.py -- RENDER_DIR [name ...]
-python art/icons/grade.py RENDER_DIR solarpunk/graphics/icons
+python art/icons/grade.py RENDER_DIR solarpunk/graphics/icons solarpunk/graphics/technology
 ```
 
-`grade.py` needs numpy and Pillow. The whole set renders in well under a minute on a GPU.
+`grade.py` needs numpy and Pillow. The last folder is for the grove's technology picture. The whole set renders in well under a minute on a GPU.
 
 ## Tiles and the seed bomb
 
@@ -61,6 +61,8 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Flower carpet:** no lawn, each cushion a different colour.
 - **Overgrown concretes:** vanilla's own block shapes, taken over by moss.
 - **Seed bomb:** clay, seeds and crossed twine, with a sprout.
+- **Sapling:** a stem and few big leaves over a tied sack of roots. The stem must show between them, or it is a potted
+  herb. Vanilla's tree icons are dark and have many small leaves; the seeds are acorns.
 - **Solar kiln and furnace:** stone with a pale frame, against a steel tank with a copper frame and a grate.
 - **Wind turbines:** slim blades on steel legs, against broad blades on a stout concrete tower.
 - **Biogas:** a big round body in straw yellow-green, where petroleum gas is a black cross. No red atoms: those are sulfuric acid.
@@ -68,7 +70,16 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Biogas digester:** a khaki steel drum like the storage tank's, told apart by its cream band, black hose, and the dark
   slurry inside a pale ring. Its rust stays brown: orange is the rainwater collector's copper.
 - **Biogas generator:** the only wheel lying flat, in the only copper ring.
-- **Restoration port:** the roboport's hatch and arms round a pool of the game's clear water, with a drone over it.
+- **Restoration port:** the roboport's hatch and arms round a pool of the game's clear water, with a drone over it. It has its own
+  grade in `grade.py`: shadows as dark as the roboport's, strong colour, and a light blur instead of sharpening. Its body, rims, square gate and red wires are the roboport's. Its technology picture is
+  the building's own sprites, from factorio-art's `restoration-port/technology.py MOD`.
+- **Garden pond:** a ring of pale stones round dark blue-green water, with one white lily. The three shapes in its window are
+  the same icon; the item is the rectangle. Keep the gaps between stones thin, or they look like teeth.
+- **Daisugi grove:** the building's real claw and shed, not simplified ones, with the claw three to four times too large. No tree.
+  factorio-art's `daisugi-grove/icon_scene.py` renders `claw`, `shed` and `technology`. `icon_layers.py` there joins the first two
+  with a black shadow between them. Save them as `daisugi-grove.png` and `daisugi-grove-technology.png` for `grade.py`. Don't run that folder's older `icons.py` over them.
+- **Sun lily:** three petals of five big plates each, though the real one has five petals. Smaller plates turn to dots at 32 px.
+- **Sunflower tracker:** six broad petals with one line across, though the real one has ten.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
 - **Solar locomotive:** a smooth moulded nose with a dark windscreen and blue cells on the roof, against the diesel's open grille.
 - **Charging post:** a green drum with four lit bars, copper arms and an orange plug.
@@ -77,3 +88,8 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 
 `graphics/icons/alerts` holds the restoration port's two alert icons, flat triangles like the game's own. They are drawn by
 `examples/solarpunk-alerts/build.py` in the factorio-art repo.
+
+## Shortcuts
+
+`graphics/icons/shortcuts` holds the two tree shortcuts and the tool's cursor icon, flat like the game's own. They are drawn
+by `examples/solarpunk-shortcuts/build.py` in the factorio-art repo.

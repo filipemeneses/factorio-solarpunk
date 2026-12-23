@@ -2,9 +2,11 @@
 -- prototypes/base/wind-pole.lua). When the pole goes, mined or destroyed, the rotor goes with it.
 --
 -- All rotors follow the shared wind in scripts/wind.lua. Each is updated once a second, a sixth of
--- them every UPDATE_TICKS, so a long line of poles never updates in one tick.
+-- them every UPDATE_TICKS, so a long line of poles never updates in one tick. A better
+-- pole's rotor makes more, by quality's usual multiplier, as a solar panel does.
 
 local built = require("scripts.built")
+local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 local wind = require("scripts.wind")
 
@@ -17,7 +19,7 @@ local function max_production() -- joules per tick in full wind
   return prototypes.entity[ROTOR].get_max_energy_production()
 end
 
--- storage.wind_poles: a queue of {rotor}, by the pole's registration number
+-- storage.wind_poles: a queue of {rotor, multiplier}, the multiplier from the pole's quality, by the pole's registration number
 local function add_rotor(pole)
   local id = script.register_on_object_destroyed(pole)
   if storage.wind_poles.index[id] then return end -- built twice: keep its one rotor
@@ -26,8 +28,9 @@ local function add_rotor(pole)
   }
   if not rotor then return end
   rotor.destructible = false
-  rotor.power_production = max_production() * wind(game.tick)
-  queue.add(storage.wind_poles, id, {rotor = rotor})
+  local multiplier = pole.quality.default_multiplier
+  rotor.power_production = max_production() * multiplier * wind(game.tick)
+  queue.add(storage.wind_poles, id, {rotor = rotor, multiplier = multiplier})
 end
 
 -- Matches every pole with exactly one rotor: after a mod update, or when added to a save.
@@ -40,10 +43,10 @@ local function rebuild()
   end
 end
 
-local production -- joules per tick in the wind now, worked out at each update
+local production -- joules per tick of a normal rotor in the wind now, worked out at each update
 local function visit(record)
   if not record.rotor.valid then return false end
-  record.rotor.power_production = production
+  record.rotor.power_production = production * record.multiplier
 end
 
 local lib = {}
@@ -51,7 +54,7 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity, event)
+lib.events = built.events({POLE, ROTOR}, function(entity, event)
   if entity.name == POLE then
     if storage.wind_poles then add_rotor(entity) else rebuild() end
   elseif entity.name == ROTOR and event.name == defines.events.on_entity_cloned then
@@ -67,15 +70,12 @@ lib.events[defines.events.on_object_destroyed] = function(event)
   if rotor.valid then rotor.destroy() end -- its record goes at its next turn
 end
 
-lib.on_nth_tick =
-{
-  [UPDATE_TICKS] = function(event)
-    local poles = storage.wind_poles
-    if not poles then return rebuild() end
-    if not poles.list[1] then return end
-    production = max_production() * wind(event.tick)
-    queue.step(poles, queue.share(poles, ROUND), visit)
-  end,
-}
+lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
+  local poles = storage.wind_poles
+  if not poles then return rebuild() end
+  if not poles.list[1] then return end
+  production = max_production() * wind(event.tick)
+  queue.step(poles, queue.share(poles, ROUND), visit)
+end)
 
 return lib

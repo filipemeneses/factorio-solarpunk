@@ -44,6 +44,10 @@ param(
   # Added to the profile folder's name, so runs of the same setup can go side by side.
   [string]$ProfileSuffix = '',
 
+  # A folder with other mods to load too, each unpacked in a folder of its own. Keep it outside the
+  # repository: they are other people's. Use a -ProfileSuffix with it.
+  [string]$ExtraMods = '',
+
   [string]$Factorio = $(if ($env:FACTORIO_EXE) { $env:FACTORIO_EXE } else { 'D:\SteamLibrary\steamapps\common\Factorio\bin\x64\factorio.exe' })
 )
 
@@ -90,12 +94,35 @@ $modList = @{
     @{ name = $testMod;         enabled = $Mode -eq 'test' }
   )
 }
+
+# Other mods are linked in as well. Those linked by an earlier run and not asked for now are turned off, as the
+# game turns on whatever its list doesn't name.
+$extra = @()
+if ($ExtraMods) {
+  foreach ($folder in Get-ChildItem $ExtraMods -Directory) {
+    $extraLink = Join-Path $modsDir $folder.Name
+    if (-not (Test-Path $extraLink)) { New-Item -ItemType Junction -Path $extraLink -Target $folder.FullName | Out-Null }
+    $extra += $folder.Name
+  }
+}
+foreach ($folder in Get-ChildItem $modsDir -Directory) {
+  if ($folder.Name -notin $modName, $testMod) {
+    $info = Get-Content (Join-Path $folder.FullName 'info.json') -Raw | ConvertFrom-Json
+    $modList.mods += @{ name = $info.name; enabled = $folder.Name -in $extra }
+  }
+}
 [IO.File]::WriteAllText((Join-Path $modsDir 'mod-list.json'), ($modList | ConvertTo-Json -Depth 3), $utf8)
 
 # Point write-data at the profile folder; read-data stays the game's own data folder.
 $config = Join-Path $profileDir 'config.ini'
 $writeData = $profileDir -replace '\\', '/'
-[IO.File]::WriteAllText($config, "[path]`r`nread-data=__PATH__executable__/../../data`r`nwrite-data=$writeData`r`n", $utf8)
+# Once the game has filled the file in, keep it: without its version line, playing starts with a question about
+# invalid contents, and settings changed in the game would be lost.
+$filledIn = (Test-Path $config) -and (Select-String -Path $config -Pattern '^; version=' -Quiet) -and
+  (Select-String -Path $config -Pattern "write-data=$writeData" -SimpleMatch -Quiet)
+if (-not $filledIn) {
+  [IO.File]::WriteAllText($config, "; version=14`r`n[path]`r`nread-data=__PATH__executable__/../../data`r`nwrite-data=$writeData`r`n", $utf8)
+}
 
 $common = @('-c', $config, '--disable-audio')
 $log = Join-Path $profileDir 'factorio-current.log'

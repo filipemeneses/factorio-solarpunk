@@ -98,7 +98,7 @@ local charge_item =
   order = "s[" .. charge .. "]",
 }
 
--- Placeholder recipe (DESIGN.md): a steel frame, a solar panel for the canopy, eight batteries
+-- Recipe confirmed by the user (DESIGN.md): a steel frame, a solar panel for the canopy, eight batteries
 -- (one per cell on the model) and eight electric engine units (hub motors in place of the car's
 -- eight engine units). It takes as long as the car.
 local recipe =

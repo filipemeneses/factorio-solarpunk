@@ -19,6 +19,7 @@
 
 local clean_air_limit = require("scripts.clean-air")
 local own_tiles = require("scripts.own-tiles")
+local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 
 local TIERS = {
@@ -40,7 +41,8 @@ local FEED_PASS = 20 -- and grows by at a time, so what just bloomed spreads too
 local BEES = 1.5
 local SPEED = "solarpunk-garden-growth-speed"
 
-local GROWS, GROWING = {}, {}
+local GROWS, GROWING, TIER_OF = {}, {}, {}
+for tier, name in pairs(TIERS) do TIER_OF[name] = tier end
 for tier = 1, TOP - 1 do
   GROWS[TIERS[tier]] = true
   GROWING[tier] = TIERS[tier]
@@ -78,14 +80,24 @@ local function visit(record)
     if record.bees >= tick then seconds = seconds + own * (BEES - 1) else record.bees = nil end
   end
 
-  local area = {{left - 1, top - 1}, {left + PLOT + 1, top + PLOT + 1}}
+  local get_tile, count = surface.get_tile, 0
+  -- A plot lies in one chunk. Another mod may have deleted it: the plot goes too.
+  if not get_tile(left, top).valid then return false end
+  -- Reading every tile is three times as fast as searching for them and asking each where it is.
   local grid, growing = {}, {}
-  for tier = 1, TOP do
-    for _, tile in pairs(surface.find_tiles_filtered{area = area, name = TIERS[tier]}) do
-      local p = tile.position
-      local x, y = p.x - left + 1, p.y - top + 1
-      grid[y * W + x] = tier
-      if tier < TOP and x >= 1 and x <= PLOT and y >= 1 and y <= PLOT then growing[#growing + 1] = y * W + x end
+  for y = 0, PLOT + 1 do
+    for x = 0, PLOT + 1 do
+      local tile = get_tile(left + x - 1, top + y - 1)
+      local inside = x >= 1 and x <= PLOT and y >= 1 and y <= PLOT
+      -- The row round the plot may lie where the map isn't generated yet; its tiles aren't valid.
+      local tier = (inside or tile.valid) and TIER_OF[tile.name]
+      if tier then
+        grid[y * W + x] = tier
+        if inside and tier < TOP then
+          count = count + 1
+          growing[count] = y * W + x
+        end
+      end
     end
   end
   if not growing[1] then return false end
@@ -192,9 +204,7 @@ return {
       end
     end,
   },
-  on_nth_tick = {
-    [UPDATE_TICKS] = function()
-      if storage.gardens then queue.step(storage.gardens, 1, visit) end
-    end,
-  },
+  on_nth_tick = own_turn(UPDATE_TICKS, 3, function()
+    if storage.gardens then queue.step(storage.gardens, 1, visit) end
+  end),
 }
