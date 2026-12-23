@@ -292,7 +292,7 @@ def old_saves(args, results):
     kept = {(v, setup): OLD_SAVES / f"{v}-{setup}-{hashlib.sha1(recipe + RELEASES[v].encode()).hexdigest()[:10]}.zip" for v in versions for setup in setups}
     OLD_SAVES.mkdir(exist_ok=True)
     # A version of its own, so that the game takes it for an update even before info.json has the next number.
-    new = json.loads((MOD / "info.json").read_text(encoding="utf8")) | {"version": "0.0.999"}
+    new = json.loads((MOD / "info.json").read_text(encoding="utf8")) | {"version": "999.0.0"}
     releases = COPY / "releases"
 
     def build(job):
