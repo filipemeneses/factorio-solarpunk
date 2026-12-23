@@ -195,5 +195,5 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {["bicycle"] = steps, ["bicycle-quality"] = quality_steps}
+  return {["bicycle"] = steps, ["bicycle-quality"] = script.active_mods.quality and quality_steps or nil}
 end

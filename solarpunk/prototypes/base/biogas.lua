@@ -158,13 +158,11 @@ data:extend({
       main_sounds =
       {
         -- slow bubbles: the seep of a crude oil patch
-        {sound = {filename = "__base__/sound/world/resources/crude-oil-1.ogg", volume = 0.5, audible_distance_modifier = 0.4}},
+        {sound = {filename = "__base__/sound/world/resources/crude-oil-1.ogg", volume = 0.5, audible_distance_modifier = 0.4}, fade_in_ticks = 10, fade_out_ticks = 40},
         -- the stirrer: the churn of the chemical plant, slowed down and quiet
-        {sound = {variations = stirring, audible_distance_modifier = 0.4}},
+        {sound = {variations = stirring, audible_distance_modifier = 0.4}, fade_in_ticks = 10, fade_out_ticks = 40},
       },
       max_sounds_per_prototype = 3,
-      fade_in_ticks = 10,
-      fade_out_ticks = 40,
     },
   },
   {

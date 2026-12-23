@@ -127,10 +127,8 @@ data:extend({
     impact_category = "wood",
     working_sound = -- the water; the arm's own sounds are played by the script, clip by clip
     {
-      main_sounds = {{sound = {filename = sound .. "water.ogg", volume = 0.3, audible_distance_modifier = 0.4}}},
+      main_sounds = {{sound = {filename = sound .. "water.ogg", volume = 0.3, audible_distance_modifier = 0.4}, fade_in_ticks = 20, fade_out_ticks = 20}},
       max_sounds_per_prototype = 2,
-      fade_in_ticks = 20,
-      fade_out_ticks = 20,
     },
   },
   {

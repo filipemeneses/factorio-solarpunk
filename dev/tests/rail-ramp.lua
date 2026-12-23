@@ -97,5 +97,5 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {["rail-ramp"] = steps}
+  return {["rail-ramp"] = script.active_mods["elevated-rails"] and steps or nil}
 end

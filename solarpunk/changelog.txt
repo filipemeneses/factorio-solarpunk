@@ -4,6 +4,8 @@ Version: 0.0.28
     - Planter boxes in the same chunk together absorb at most 8 pollution/min, as much as 16 boxes. One box still absorbs 0.5, and a garden that fills a chunk needs no more than 16.
   Graphics:
     - The wind turbines and the biogas generator turn more smoothly, at the same speed as before.
+  Bugfixes:
+    - The biogas digester's bubbling and the daisugi grove's water fade in and out, instead of starting and stopping abruptly.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.27
 Date: 2026-12-23

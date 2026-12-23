@@ -1253,6 +1253,10 @@ for name, steps in pairs(require("daisugi-grove")(say, expect, lab_surface)) do 
 local run = {step = 1, at = 1}
 
 script.on_event(defines.events.on_tick, function(event)
+  if script.test_arg == "list" then -- dev/check.py asks what there is to run
+    for name in pairs(tests) do say("NAME", name) end
+    return script.finish_test(true)
+  end
   local steps = tests[script.test_arg or ""]
   if not steps then return end
   if event.tick < run.at then return end
