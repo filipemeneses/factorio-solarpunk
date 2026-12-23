@@ -103,6 +103,7 @@ MATERIALS = {
     "dark": lambda: paint("#24272a", "#4a4e50", edge=.45, wear="#a8a69c"),
     "pale": lambda: paint("#a3a094", "#cfcbbd", edge=.4, wear="#eeeadc", rough=.5),
     "vane": lambda: paint("#a3a5a1", "#cbcac1", 4, .5, 0),
+    "roboport": lambda: paint("#676461", "#a39f9a", 5, .7, .5, "#ded8d0"),                 # vanilla's roboport: a warm grey, before grade.py adds colour
     "blue": lambda: paint("#34506a", "#6288a4", edge=.6, wear="#c8d4d8"),
     "rust": lambda: paint("#5c3420", "#94583a", edge=.45, wear="#d8b090"),
     "copper": lambda: paint("#8a4422", "#cc7a44", edge=.5, wear="#f0c098", metal=.2, rough=.45),
@@ -717,7 +718,7 @@ def sunflower_tracker(rng, k):
 def restoration_port(rng, k):
     """A round pool with the spiral hatch in front, two charging arms, and a drone over it, dripping."""
     r, z = 1.25, .55
-    k.cyl("blue", (0, 0, 0), (0, 0, z), r, colour=(.8, .85, .9))
+    k.cyl("roboport", (0, 0, 0), (0, 0, z), r, colour=(.8, .8, .8))
     for h in (.06, .34):
         k.ring("rust", (0, 0, h), r + .01, .05)
     k.ring("rust", (0, 0, z), r - .02, .10)
@@ -731,7 +732,7 @@ def restoration_port(rng, k):
     k["glow"].add(np.stack([x, y, np.full_like(x, z + .02)], -1),
                   [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(39) for j in range(n)], c)
     at = Vector((0, -.86, 0))                     # the hatch tower and its five blades
-    k.cyl("blue", at, at + Z * .86, .66, .62)
+    k.cyl("roboport", at, at + Z * .86, .66, .62)
     k.cyl("pale", at + Z * .84, at + Z * .98, .72, .68)
     k.cyl("dark", at + Z * .97, at + Z * .985, .52)
     k.ring("rust", at + Z * .99, .52, .055)
@@ -740,7 +741,7 @@ def restoration_port(rng, k):
         k.tube("steel", [at + Vector((math.cos(a + s * 1.25) * s * .5, math.sin(a + s * 1.25) * s * .5, 1.0)) for s in np.linspace(.08, 1, 9)], .05, (1.25, 1.2, 1.1), 8)
     for s in (-1, 1):                             # charging arms with copper tips
         k.box("steel", (s * 1.32, .12, .35), (.30, .42, .7))
-        k.tube("blue", [(s * 1.34, .12, .6), (s * 1.52, .12, 1.15), (s * 1.30, .06, 1.6)], .10)
+        k.tube("roboport", [(s * 1.34, .12, .6), (s * 1.52, .12, 1.15), (s * 1.30, .06, 1.6)], .10)
         k.tube("copper", [(s * 1.30, .06, 1.6), (s * 1.06, 0, 1.68)], .085)
     d = Vector((0, .22, 1.42))                    # the drone
     k.cyl("glow", d, d + Z * .10, .42, .50, colour=lin("#2f8cc4"))
@@ -1047,82 +1048,12 @@ def sun_lily(rng, k):
     return 0, 52
 
 
-def daisugi_grove(rng, k):
-    """The cutting claw with a pole in its jaws, over an old cedar, beside the shed full of sawn poles."""
-    warm = lin("#f0b468")
-
-    def log(at, r, depth):
-        """A pole that shows its sawn end."""
-        at = Vector(at)
-        k.cyl("wood", at, at + Y * depth, r, r, 20, (.75, .7, .7))
-        k.cyl("plate", at - Y * .03, at, r * .86, r * .86, 20, warm)
-        k.cyl("plate", at - Y * .045, at - Y * .02, r * .34, r * .34, 14, np.array(warm) * .55)
-
-    # the shed: silver boards over two rows of poles
-    c, wide, eave, ridge, deep = .72, .74, 1.00, 1.72, .62
-    k.box("dark", (c, .25, .5), (2 * wide - .1, .5, .9))
-    for x in (-wide, wide):
-        k.box("aged wood", (c + x, -deep, eave / 2), (.17, .17, eave))
-        k.box("aged wood", (c + x, deep, eave / 2), (.17, .17, eave))
-    k.box("aged wood", (c, -deep - .02, eave), (2 * wide + .2, .15, .16))
-    for row, z in enumerate((.24, .66)):
-        for i in range(3):
-            log((c + (i - 1) * .43, -deep + .03 * (i % 2), z), .205, .9)
-    tri = [(c - wide, y, eave) for y in (-deep, deep)] + [(c + wide, y, eave) for y in (-deep, deep)] + [(c, y, ridge) for y in (-deep, deep)]
-    k["wood"].add(tri, [(0, 2, 4), (1, 5, 3), (0, 4, 5, 1), (2, 3, 5, 4)], (.7, .66, .62))
-    for s in (-1, 1):
-        run, drop = wide + .26, ridge - eave + .24
-        tilt = math.degrees(math.atan2(drop, run))
-        length = math.hypot(run, drop) / 3
-        for course in range(3):
-            t = (course + .5) / 3
-            for j in range(3):
-                shade = rng.uniform(.95, 1.25)
-                k.box("aged wood", (c + s * run * t, (j - 1) * .52, ridge + .10 - drop * t + (3 - course) * .02),
-                      (length * 1.16, .50, .09), rot("Y", s * (tilt - 4)), (shade, shade, shade * 1.02))
-    k.box("aged wood", (c, 0, ridge + .17), (.20, 1.62, .12), None, (1.2, 1.2, 1.2))
-    ivy(rng, k, [(c + wide + .02, -deep - .12, .03, .13)])
-
-    # the arm: up from behind the shed and over to the left
-    g = Vector((-.92, -.35, 2.12))                   # where the claw hangs
-    foot, elbow = Vector((-.12, .55, 0)), Vector((-.10, .45, 2.45))
-    k.cyl("rust", foot, foot + Z * .5, .30, .24)
-    k.cyl("yellow", foot, elbow, .19, .15, 8)
-    k.cyl("steel", elbow - Y * .24, elbow + Y * .20, .19)
-    wrist = g + Z * .42
-    k.cyl("yellow", elbow, wrist, .17, .13, 8)
-    k.tube("rubber", [elbow + Vector((.05, -.2, .1)), (elbow + wrist) / 2 + Z * .34, wrist + Vector((.02, -.1, .1))], .05)
-    k.cyl("steel", wrist - Y * .2, wrist + Y * .2, .17)
-    k.cyl("yellow", wrist, g, .20, .30, 8)
-    k.box("yellow", g, (.80, .44, .24))
-    for s in (-1, 1):                                 # two thick jaws
-        jaw = [(.34, .02), (.62, -.22), (.70, -.56), (.54, -.92), (.16, -1.10)]
-        pts = [g + Vector((s * x, -.34, z)) for x, z in jaw]
-        for i, (p, q) in enumerate(zip(pts, pts[1:])):
-            k.cyl("pale", p, q, (.15, .15, .14, .12)[i], (.15, .14, .12, .02)[i], 12, (.70, .74, .78))
-            if i < 3:
-                k.ball("pale", q, (.15, .14, .12)[i], (.70, .74, .78))
-        k.cyl("orange", g + Vector((s * .32, -.30, 0)), g + Vector((s * .32, .24, 0)), .13)
-    log(g + Vector((0, -.50, -.56)), .31, .95)
-
-    # the old cedar under it: a gnarled stool and three straight young poles
-    k["wood"].add(*lump(rng, (-.92, .0, .10), (.46, .32, .20), .3, 2.6)[:2], (.8, .62, .56))
-    for x, y, z, r in ((-1.34, .06, .34, .23), (-.50, .06, .34, .23), (-.92, -.16, .30, .27)):
-        k.tube("wood", [(-.92 + (x + .92) * .3, y, .10), (x, y, .20), (x, y, z + .12)], .085, (.95, .75, .66))
-        for i in range(4):                            # shaggy tiers, each a cone with a ragged hem
-            hem = [Vector((x + math.cos(a) * w, y + math.sin(a) * w, z + .02 + i * .15 + rng.uniform(-.03, .03)))
-                   for a in np.linspace(0, math.tau, 14, False) for w in [r * (1 - .2 * i) * rng.uniform(.8, 1.12)]]
-            k["plate"].add([*hem, (x, y, z + .32 + i * .15)], [(j, (j + 1) % 14, 14) for j in range(14)],
-                           np.array(lin("#86a838")) * (.62 + .24 * i))
-    return 0, 26
-
-
 ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collector, lamp_post_pole, wind_pole, wind_turbine,
                                                    timber_wind_turbine,
                                                    wind_turbine_2, solar_kiln, solar_furnace, solar_rover,
                                                    sunflower_tracker, restoration_port, solar_locomotive, charging_post,
                                                    biogas_digester, biogas_generator, garden_pond_rectangle, garden_pond_bean,
-                                                   garden_pond_round, sun_lily, daisugi_grove)}
+                                                   garden_pond_round, sun_lily)}
 
 
 def frame_up(scene, elev):

@@ -2,7 +2,7 @@
 
     python art/icons/grade.py RENDER_DIR OUT_DIR [TECHNOLOGY_DIR]
 
-Those in TECHNOLOGY are also written there as 256 px technology pictures.
+Those in TECHNOLOGY are written there instead, at 256 px and under the name it gives.
 
 Buildings are graded softer than tiles: they carry more detail. Those in SHADOW stand on a soft dark
 shadow, as vanilla's car and small poles do.
@@ -18,14 +18,14 @@ SHARPEN = {64: 70, 32: 60, 16: 40, 8: 0}
 BUILDINGS = {"planter-box", "rainwater-collector", "lamp-post-pole", "wind-pole", "wind-turbine", "wind-turbine-2", "timber-wind-turbine",
              "solar-kiln", "solar-furnace", "sunflower-tracker", "solar-rover", "restoration-port", "solar-locomotive", "charging-post",
              "biogas-digester", "biogas-generator", "timber-canopy", "timber-bench", "timber-fence",
-             "timber-fence-gate", "timber-signpost", "garden-pond-rectangle", "garden-pond-bean", "garden-pond-round", "sun-lily", "daisugi-grove"}
+             "timber-fence-gate", "timber-signpost", "garden-pond-rectangle", "garden-pond-bean", "garden-pond-round", "sun-lily", "daisugi-grove", "daisugi-grove-technology"}
 SHADOW = {"lamp-post-pole", "wind-pole", "solar-rover", "charging-post", "timber-canopy", "timber-bench",
           "timber-fence", "timber-fence-gate", "timber-signpost"}
 
-TECHNOLOGY = {"restoration-port", "daisugi-grove"}
+TECHNOLOGY = {"daisugi-grove-technology": "daisugi-grove"}
 # Icons with a grade of their own: black and white points, saturation, and a blur in px in place of the sharpening.
 # The port is set against the roboport and offshore pump: near-black shadows, strong colour and soft edges.
-GRADES = {"restoration-port": (.21, .80, 1.2, .45)}
+GRADES = {"restoration-port": (.21, .80, 1.2, .45), "daisugi-grove": (.07, .88, 1.15, 0)}
 
 
 def resize(a, w, h):
@@ -49,7 +49,7 @@ def main(src, out, tech=None):
         a[..., :3] *= a[..., 3:]                     # premultiplied, so edges take no dark fringe
         k = (61 if building else 60) / max(a.shape[:2])
         sheet, x = Image.new("RGBA", (120, 64)), 0
-        for s in (64, 32, 16, 8) + ((256,) if tech and p.stem in TECHNOLOGY else ()):
+        for s in (256,) if p.stem in TECHNOLOGY else (64, 32, 16, 8):
             h, w = (max(1, round(n * k * s / 64)) for n in a.shape[:2])
             b = np.clip(resize(a, w, h), 0, 1)
             pad = np.pad(b, ((2, 2), (2, 2), (0, 0)))    # the edge's own colour, carried past the outline
@@ -71,11 +71,12 @@ def main(src, out, tech=None):
                 under.putalpha(dark)
                 cell = Image.alpha_composite(under, cell)
             if s == 256:
-                cell.save(Path(tech) / p.name, optimize=True)
-                continue
+                cell.save(Path(tech) / f"{TECHNOLOGY[p.stem]}.png", optimize=True)
+                break
             sheet.paste(cell, (x, 0))
             x += s
-        sheet.save(Path(out) / p.name)
+        else:
+            sheet.save(Path(out) / p.name)
 
 
 if __name__ == "__main__":

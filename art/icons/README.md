@@ -10,7 +10,7 @@ blender -b --factory-startup --python art/icons/building_icons.py -- RENDER_DIR 
 python art/icons/grade.py RENDER_DIR solarpunk/graphics/icons solarpunk/graphics/technology
 ```
 
-`grade.py` needs numpy and Pillow. The last folder is for the port's and the grove's technology pictures, which are the same models at 256 px. The whole set renders in well under a minute on a GPU.
+`grade.py` needs numpy and Pillow. The last folder is for the grove's technology picture. The whole set renders in well under a minute on a GPU.
 
 ## Tiles and the seed bomb
 
@@ -71,11 +71,13 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
   slurry inside a pale ring. Its rust stays brown: orange is the rainwater collector's copper.
 - **Biogas generator:** the only wheel lying flat, in the only copper ring.
 - **Restoration port:** the roboport's hatch and arms round a pool of the game's clear water, with a drone over it. It has its own
-  grade in `grade.py`: shadows as dark as the roboport's, strong colour, and a light blur instead of sharpening.
+  grade in `grade.py`: shadows as dark as the roboport's, strong colour, and a light blur instead of sharpening. Its body is the roboport's grey. Its technology picture is
+  the building's own sprites, from factorio-art's `restoration-port/technology.py MOD`.
 - **Garden pond:** a ring of pale stones round dark blue-green water, with one white lily. The three shapes in its window are
   the same icon; the item is the rectangle. Keep the gaps between stones thin, or they look like teeth.
-- **Daisugi grove:** the claw with a pole in its jaws and the shed full of sawn ends come first; the cedar is a small one under the
-  claw. A whole tree by itself looked like a wild one. factorio-art's `daisugi-grove/icons.py` made the first icon: don't run it over this one.
+- **Daisugi grove:** the building's real claw and shed, not simplified ones, with the claw three to four times too large. No tree.
+  factorio-art's `daisugi-grove/icon_scene.py` renders `icon` and `technology`; save them as `daisugi-grove.png` and
+  `daisugi-grove-technology.png` for `grade.py`. Don't run that folder's older `icons.py` over them.
 - **Sun lily:** three petals of five big plates each, though the real one has five petals. Smaller plates turn to dots at 32 px.
 - **Sunflower tracker:** six broad petals with one line across, though the real one has ten.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
