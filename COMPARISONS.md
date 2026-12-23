@@ -84,6 +84,16 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 
 The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both engines take 4×5 tiles, and work together on one ship.
 
+| Armors, in Space Age | Beetle suit | Mech armor |
+|---|---|---|
+| Equipment grid | **12×12** | 10×12 |
+| MK2 shields that fit beside the same other gear | **14** | 8 |
+| Flies | Yes | Yes |
+| Protection | The same | The same |
+| Inventory slots | 50 | 50 |
+
+The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 batteries.
+
 ## Production
 
 | Small furnaces | Solar kiln | Stone furnace |
