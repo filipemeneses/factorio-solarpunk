@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.0
+Date: 2026-12-23
+  Optimizations:
+    - The solar locomotive, wind turbines, daisugi grove and beetle suit take less video memory: about 70 MB less, or 84 MB with Space Age. They look the same.
+    - The download is about 7 MB smaller, with the same pictures.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.30
 Date: 2026-12-23
   Bugfixes:
