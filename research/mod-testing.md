@@ -1,6 +1,6 @@
 # How famous mods test, and what we can learn
 
-Researched on 23 December 2026. The user then chose changes 1, 3 and 4 of [part 6](#6-what-to-adopt-ranked), and they are now in [dev/check.py](../dev/check.py). Parts 1 to 5 describe the state before them. Read with [lua-performance.md](lua-performance.md), which covers how to write fast scripts; this page is about *keeping* the mod correct and fast.
+Researched on 23 December 2026. The user then chose changes 1 to 4 of [part 6](#6-what-to-adopt-ranked), and they are now in [dev/check.py](../dev/check.py). Parts 1 to 5 describe the state before them. Read with [lua-performance.md](lua-performance.md), which covers how to write fast scripts; this page is about *keeping* the mod correct and fast.
 
 **Fame says little about testing, and nothing about speed.** Most of the best-known mods have no public tests at all. Three groups were found that start the real game on every push: Factory Planner, PlanetsLib and Pyanodon. Only one mod, Project Cybersyn, publishes careful speed measurements. Some very popular mods schedule their work in ways we should not copy.
 
@@ -110,7 +110,7 @@ Two quick checks came back clean: all nine translations have all 293 texts, and 
 | 6 | **Each fixed bug gets a test first** | The same bug twice | None, a habit |
 | 7 | **Run 1 and 4 on GitHub** on each push, with the stable and the experimental game | A Factorio update that breaks the mod before players tell us | Medium. Do it once 1 is solid, or it will be red and ignored, as at Pyanodon |
 
-**Changes 1, 3 and 4 are done**, with the sound fades. Next would be 2 and 5.
+**Changes 1 to 4 are done**, with the sound fades. Next would be 5.
 
 ```powershell
 python dev\check.py
@@ -123,11 +123,16 @@ What the building taught:
 - The reload test grew: Space Age too, 3,000 ticks, and also places, health and drawn objects. Over 10,000 values match, in about 25 seconds a setup.
 - The full run on 23 December: 152 passed, none failed, in 24 minutes with six games at a time. 16 of those were long pollution measurements without a check. They are now left out unless named, which should bring it to roughly 8 to 10 minutes (calculated, not timed).
 
-How 2 and 5 could look:
+### Old saves
 
-```powershell
-python dev\check.py release --against 0.0.27
-```
+Checked on 23 December 2026: saves of 0.0.25, 0.0.26 and 0.0.27, on the base game and on Space Age. **All open and go on in today's mod, after one fix.**
+
+- **How:** the old release builds a factory with everything it has, at work, and saves. Today's mod opens it, saves after 10 seconds, and opens that again. It runs for 3 minutes of play, through a night, and then everything is taken away. 6,300 to 11,300 checks a save: buildings, their direction, look and contents, tiles, technologies and recipes of each force, machines at every recipe, blueprints, and that each part still works.
+- **Fast:** a release never changes, so its save is built once and kept. All six take about 20 seconds, side by side.
+- **It found a crash in the released 0.0.27:** in multiplayer, with a pet in sight, the game stopped when any player joined or left. The game refuses `players = nil` on a drawing, though its documentation allows it. No test had a player join. Fixed for 0.0.28.
+- **It can fail:** with the fix from before 0.0.26 taken out, the save of 0.0.25 crashes on opening as it did then. A renamed bicycle and planter boxes that skip their update are caught too. A hive that keeps its old drawing is **not**: looks are only checked for what is left over.
+- **Known and accepted:** restoration ports, collectors and sprinklers lose the water inside them on every update, which the game does. In saves of 0.0.25, a force that never made garden grass must earn Gardening before it can make it, and without Space Age the seed bomb too.
+- **Not covered:** open windows, hand crafting, a queue of research, several real players at once, and other mods beside ours. Research queues and half-made crafts were tested by hand for 0.0.27.
 
 For 1, run once with a random seed now and then and print it: a fixed seed alone would hide faults that depend on the map. For 5, run it on this computer with other games closed. GitHub's shared computers are too uneven for timings.
 

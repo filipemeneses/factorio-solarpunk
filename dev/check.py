@@ -4,13 +4,18 @@
   python dev/check.py tests            every test of dev/tests and dev/scenarios, on the base game and on Space Age
   python dev/check.py tests beehive    only the tests with "beehive" in their name
   python dev/check.py reload           saves and loads a busy base half way: does the mod's state come out the same?
+  python dev/check.py old-saves        opens saves of earlier releases, full of machines at work: is anything lost or broken?
+  python dev/check.py old-saves 0.0.25 only the saves of that release
   python dev/check.py fields           values in our prototypes that the game never reads, such as misspelled ones
+
+Add --commit HEAD to check a commit instead of the files in the folder, where other work may be half done.
 
 Every map has the same seed, so a failure comes back. Now and then run `tests --seed random`: some faults depend on
 the map. The seed is printed. Exits with 1 if anything failed; the logs of failures stay in dev/profiles/check-failed.
 To run one test and read its log, dev/run.ps1 -Mode test is still the quicker way.
 """
-import argparse, json, msvcrt, os, queue, random, re, shutil, socket, subprocess, sys, threading, time
+import argparse, hashlib, io, json, msvcrt, os, queue, random, re, shutil, socket, subprocess, sys, tarfile, threading, time, zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -26,6 +31,7 @@ SETUPS = {  # the built-in mods that are on
     "recycler": ("recycler",),
     "space-age": ("elevated-rails", "quality", "recycler", "space-age"),
 }
+RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27"}  # whose saves must open: version, tag or commit
 SCENARIOS = ("planter", "gardens", "restoration", "restoration-fade", "seed-bomb")
 SLOW = ("dead-trees-port", "restoration-fade", "restoration", "tree-health", "land-health", "daisugi-grove",
         "planter-garden", "dead-trees-bomb", "gardens")  # these start first, so none is left running alone at the end
@@ -65,6 +71,16 @@ def profile(name, setup, mods):
     return root
 
 
+def own_copy(root):
+    """The mod in a profile, with folders linked and loose files copied, so that those can be changed."""
+    copy = root / "mods" / "solarpunk"
+    copy.mkdir(exist_ok=True)
+    for path in MOD.iterdir():
+        if path.is_dir(): link(copy / path.name, path)
+        else: shutil.copy(path, copy)
+    return copy
+
+
 def factorio(root, *args, timeout=300):
     """(exit code, output). The code is None when time ran out; the game is stopped then."""
     try:
@@ -73,6 +89,31 @@ def factorio(root, *args, timeout=300):
         return run.returncode, run.stdout.decode("utf8", "replace")
     except subprocess.TimeoutExpired as late:
         return None, (late.stdout or b"").decode("utf8", "replace")
+
+
+def serve(root, save, until, timeout):
+    """Runs a save on a server of our own until its log matches `until`, and gives the log. A server, as nothing else can save."""
+    (root / "server-settings.json").write_text(json.dumps({
+        "name": "check", "description": "", "visibility": {"public": False, "lan": False}, "max_players": 1,
+        "require_user_verification": False, "auto_pause": False, "autosave_interval": 0}))
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    log = root / "server.txt"
+    with open(log, "wb") as out:
+        game = subprocess.Popen([FACTORIO, "-c", str(root / "config.ini"), "--start-server", str(save), "--server-settings",
+                                 str(root / "server-settings.json"), "--bind", "127.0.0.1", "--port", str(port)],
+                                stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=LOW)
+        end = time.time() + timeout
+        try:
+            while time.time() < end and game.poll() is None:
+                time.sleep(0.3)
+                text = log.read_text(encoding="utf8", errors="replace")
+                if re.search(until, text) or re.search(r"\d Error ", text): break
+        finally:
+            game.kill()
+            game.wait()
+    return log.read_text(encoding="utf8", errors="replace")
 
 
 def errors(output):
@@ -179,28 +220,11 @@ AFTER = SAVE_AT + 10
 # Not covered: anything that needs a real player (windows, bicycles, sitting).
 
 
-def serve(root, save, last, timeout):
-    """Runs a save on a server of our own, until the state of tick `last` is written. A server, as a benchmark can't save."""
+def states_of(root, save, last, timeout):
+    """Runs a save until tick `last`: ({tick: {key: value}}, output)."""
     dumps = root / "script-output"
     shutil.rmtree(dumps, ignore_errors=True)
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    log = root / "server.txt"
-    with open(log, "wb") as out:
-        game = subprocess.Popen([FACTORIO, "-c", str(root / "config.ini"), "--start-server", str(save), "--server-settings",
-                                 str(root / "server-settings.json"), "--bind", "127.0.0.1", "--port", str(port)],
-                                stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=LOW)
-        end = time.time() + timeout
-        try:
-            while time.time() < end and game.poll() is None:
-                time.sleep(0.3)
-                text = log.read_text(encoding="utf8", errors="replace")
-                if f"PROBE {last}" in text or re.search(r"\d Error ", text): break
-        finally:
-            game.kill()
-            game.wait()
-    text = log.read_text(encoding="utf8", errors="replace")
+    text = serve(root, save, f"PROBE {last}", timeout)
     states = {}
     for tick in (AFTER, last):
         file = dumps / f"probe-{tick}.txt"
@@ -214,11 +238,7 @@ def reload(args, results):
         start = time.time()
         root = profile(f"check-reload-{setup}", setup, {"solarpunk": None, "solarpunk-bench-base": None})
         # The mod with one more library, which sees its storage. Everything but control.lua is linked.
-        copy = root / "mods" / "solarpunk"
-        copy.mkdir(exist_ok=True)
-        for path in MOD.iterdir():
-            if path.is_dir(): link(copy / path.name, path)
-            else: shutil.copy(path, copy)
+        copy = own_copy(root)
         control = (MOD / "control.lua").read_text(encoding="utf8")
         hook = "handler.add_libraries({"
         if control.count(hook) != 1:
@@ -232,15 +252,12 @@ def reload(args, results):
         town.mkdir(exist_ok=True)
         for path in (HERE / "bench" / "base").glob("*.*"): shutil.copy(path, town)
         (town / "config.lua").write_text("return {scale = 0.2}\n")
-        (root / "server-settings.json").write_text(json.dumps({
-            "name": "check", "description": "", "visibility": {"public": False, "lan": False}, "max_players": 1,
-            "require_user_verification": False, "auto_pause": False, "autosave_interval": 0}))
         first, middle = root / "saves" / "first.zip", root / "saves" / "middle.zip"
         for save in (first, middle): save.unlink(missing_ok=True)
         code, output = factorio(root, "--create", first, "--map-gen-seed", 1)
         states = again = None
-        if code == 0: states, output = serve(root, first, END, args.timeout)
-        if states and middle.exists(): again, output = serve(root, middle, END, args.timeout)
+        if code == 0: states, output = states_of(root, first, END, args.timeout)
+        if states and middle.exists(): again, output = states_of(root, middle, END, args.timeout)
         if not again:
             results.add(False, setup, "reload", time.time() - start, "the busy base didn't run to the end", output, errors(output))
             continue
@@ -251,6 +268,71 @@ def reload(args, results):
             if other: why.append(f"tick {tick}: {len(other)} of {len(a)} values differ (straight on / after a reload)")
             why += [f"  {key[:100]}: {a.get(key, 'nothing')[:40]} / {b.get(key, 'nothing')[:40]}" for key in other[:12]]
         results.add(not why, setup, "reload", time.time() - start, f"{len(states[END])} values compared", "\n".join(why), why)
+
+
+# Old saves ----------------------------------------------------------------------------------------
+
+SAVED = r"Saving finished|TEST: FAIL not everything"  # the file is written in the background, some time after the script asks
+OLD_SAVES = PROFILES / "old-saves"  # kept: a release never changes, so its saves are only built once
+
+
+def extract(commit, folder, to):
+    """The folder as it is in a commit."""
+    packed = subprocess.run(["git", "archive", commit, folder], cwd=REPO, stdout=subprocess.PIPE, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(packed)) as tar: tar.extractall(to)
+
+
+def old_saves(args, results):
+    if unknown := [v for v in args.names if v not in RELEASES]:
+        return results.add(False, "-", "old-saves", 0, f"not in RELEASES of dev/check.py: {' '.join(unknown)}")
+    mod = HERE / "old-saves"
+    recipe = b"".join((mod / f).read_bytes() for f in ("build.lua", "look.lua", "control.lua"))
+    versions = args.names or list(RELEASES)
+    setups = [args.setup] if args.setup else ["base", "space-age"]
+    kept = {(v, setup): OLD_SAVES / f"{v}-{setup}-{hashlib.sha1(recipe + RELEASES[v].encode()).hexdigest()[:10]}.zip" for v in versions for setup in setups}
+    OLD_SAVES.mkdir(exist_ok=True)
+    # A version of its own, so that the game takes it for an update even before info.json has the next number.
+    new = json.loads((MOD / "info.json").read_text(encoding="utf8")) | {"version": "0.0.999"}
+    releases = COPY / "releases"
+
+    def build(job):
+        version, setup = job
+        start = time.time()
+        root = profile(f"check-old-{setup}-{version}-build", setup, {"solarpunk": releases / version / "solarpunk", "solarpunk-old-saves": mod})
+        first, save = root / "saves" / "first.zip", root / "saves" / "old.zip"
+        for file in (first, save): file.unlink(missing_ok=True)
+        code, output = factorio(root, "--create", first, "--map-gen-seed", 1, timeout=args.timeout)
+        if code == 0: output = serve(root, first, SAVED, args.timeout)
+        if "Saving finished" not in output or "TEST: FAIL" in output or not zipfile.is_zipfile(save):
+            return results.add(False, setup, f"old-saves {version}", time.time() - start, "the old version didn't build its save", output, errors(output))
+        for file in OLD_SAVES.glob(f"{version}-{setup}-*.zip"): file.unlink()
+        shutil.copy(save, kept[job])
+        print(f"built {setup:10}save of {version} {time.time() - start:12.0f} s  kept for the next time", flush=True)
+
+    def check(job):
+        version, setup = job
+        if not kept[job].exists(): return
+        start = time.time()
+        root = profile(f"check-old-{setup}-{version}", setup, {"solarpunk": None, "solarpunk-old-saves": mod})
+        copy = own_copy(root)
+        (copy / "info.json").write_text(json.dumps(new), encoding="utf8")
+        again = root / "saves" / "again.zip"
+        again.unlink(missing_ok=True)
+        # Opened, saved by today's mod after ten seconds, and opened once more.
+        output, code = serve(root, kept[job], SAVED, args.timeout), 1
+        if "Saving finished" in output and again.exists():
+            code, more = factorio(root, "--test-save", again, "--test-ticks", TICKS, timeout=args.timeout)
+            output += more
+        passed = re.search(r"TEST: PASS old-saves (\(.*\))", output)
+        ok = code == 0 and bool(passed)
+        results.add(ok, setup, f"old-saves {version}", time.time() - start, passed[1] if ok else "", output, () if ok else errors(output))
+
+    missing = [job for job, file in kept.items() if not file.exists()]
+    for version in {version for version, _ in missing}: extract(RELEASES[version], "solarpunk", releases / version)
+    with ThreadPoolExecutor(args.jobs) as pool:
+        list(pool.map(build, missing))
+        shutil.rmtree(releases, ignore_errors=True)  # 140 MB each
+        list(pool.map(check, kept))
 
 
 # Fields -------------------------------------------------------------------------------------------
@@ -271,25 +353,30 @@ def fields(args, results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", nargs="?", choices=["all", "tests", "reload", "fields"], default="all")
-    parser.add_argument("names", nargs="*", help="tests: parts of the names to run")
+    parser.add_argument("what", nargs="?", choices=["all", "tests", "reload", "old-saves", "fields"], default="all")
+    parser.add_argument("names", nargs="*", help="tests: parts of the names to run; old-saves: releases")
     parser.add_argument("--setup", choices=list(SETUPS), help="only this setup, with all its tests")
-    parser.add_argument("--jobs", type=int, default=4, help="tests: games at a time")
+    parser.add_argument("--jobs", type=int, default=4, help="games at a time")
     parser.add_argument("--seed", default="1", help="tests: a map seed, or random")
     parser.add_argument("--timeout", type=int, default=900,
                         help="seconds one game may take. The longest needs about 200 with six at a time")
+    parser.add_argument("--commit", help="check this commit instead of the files in the folder")
     parser.add_argument("--plant", action="store_true", help="reload: add a fault on purpose, to see that it is found")
     args = parser.parse_args()
-    if args.names and args.what != "tests": parser.error("only tests takes names")
+    if args.names and args.what not in ("tests", "old-saves"): parser.error("only tests and old-saves take names")
     PROFILES.mkdir(exist_ok=True)
     with open(PROFILES / "check.lock", "w") as lock:
         try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError: sys.exit("Another dev/check.py is running in this folder. Wait for it, or use a worktree.")
         start, results = time.time(), Results()
         shutil.rmtree(COPY, ignore_errors=True) # plain files only, no links
-        for source, to in ((REPO / "solarpunk", MOD), (HERE / "tests", TESTS), (HERE / "scenarios", SCENES)): shutil.copytree(source, to)
-        for what in ["fields", "reload", "tests"] if args.what == "all" else [args.what]:
-            {"tests": tests, "reload": reload, "fields": fields}[what](args, results)
+        for folder, to in (("solarpunk", MOD), ("dev/tests", TESTS), ("dev/scenarios", SCENES)):
+            if args.commit:
+                extract(args.commit, folder, COPY)
+                if folder != "solarpunk": (COPY / folder).rename(to)
+            else: shutil.copytree(REPO / folder, to)
+        for what in ["fields", "reload", "old-saves", "tests"] if args.what == "all" else [args.what]:
+            {"tests": tests, "reload": reload, "old-saves": old_saves, "fields": fields}[what](args, results)
     failed = [row for row in results.rows if not row[0]]
     print(f"\n{len(results.rows) - len(failed)} passed, {len(failed)} failed, in {time.time() - start:.0f} s")
     for _, setup, name, _, note, _ in sorted(failed): print(f"  FAIL  {setup:10}{name:26}{note}")
