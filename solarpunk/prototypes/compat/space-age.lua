@@ -79,6 +79,12 @@ data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditio
   {property = "pressure", min = 1000, max = 2000},
 }
 
+-- And open water that is neither lava, oil nor ammonia for the sun lily.
+data.raw["solar-panel"]["solarpunk-sun-lily"].surface_conditions =
+{
+  {property = "pressure", min = 1000, max = 2000},
+}
+
 -- The restoration port restores Nauvis's own ground, with trees that grow only there.
 data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions =
 {

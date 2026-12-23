@@ -6,6 +6,8 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Sunflower tracker. Full power from first light to last. Footprint: 3×3, open to walk under; room it needs: 3 tiles east and west; unlock: Solar energy; power by quality (kW), from normal to legendary: Average 53/69/85/101/134, Peak 60/78/96/114/150. Recipe: 1 solar panel + 4 steel plate + 5 iron gear wheel + 2 electronic circuit → 1 sunflower tracker (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sunflower-tracker.gif)
 
+![Sun lily. A flower of solar panels that floats on water, so it takes up no land. To connect them all: one pole on the shore; footprint: 6×4; in Space Age: Nauvis and Gleba; unlock: Solar energy; power by quality (kW), from normal to legendary: Average 126/164/202/239/315, Peak 180/234/288/342/450. Recipe: 3 solar panel + 8 steel plate + 8 copper cable + 10 wood → 1 sun lily (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-lily.gif)
+
 ![Wind turbine. Power day and night, rising and falling with the wind. Footprint: 3×3; unlock: Wind turbine; power by quality (kW), from normal to legendary: In a calm 30/39/48/57/75, Average 165/215/264/314/413, Full wind 300/390/480/570/750. Recipe: 20 steel plate + 15 iron gear wheel + 20 copper cable + 5 electronic circuit + 10 concrete → 1 wind turbine (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-wind-turbine.gif)
 
 ![Timber wind turbine. As strong as the steel one, but built mostly of wood. Footprint: 3×3; unlock: Wind turbine; power by quality (kW), from normal to legendary: In a calm 30/39/48/57/75, Average 165/215/264/314/413, Full wind 300/390/480/570/750. Recipe: 60 wood + 5 steel plate + 15 iron gear wheel + 20 copper cable + 5 electronic circuit + 10 stone brick → 1 timber wind turbine (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-wind-turbine.gif)
@@ -98,6 +100,7 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
 - Wind turbines, planter boxes, sprinklers, garden ponds, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- Sun lilies float on Nauvis and Gleba only.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
@@ -235,6 +238,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 ### Inspirations and real counterparts
 
 - **Sunflower tracker**: [SmartFlower](https://smartflower.com/)
+- **Sun lily**: The flower-shaped [floating solar plant](https://en.wikipedia.org/wiki/Floating_solar) on Hapcheon Dam in South Korea
 - **Wind turbines**: Denmark's [Gedser](https://en.wikipedia.org/wiki/Gedser_wind_turbine), [Nibe](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind) turbines, the [wooden tower at Skara](https://www.dezeen.com/2024/01/29/first-full-height-timber-wind-turbine-opens-sweden-design-news/), and [whale-fin blades](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/)
 - **Wind pole**: The [Gorlov turbine](https://en.wikipedia.org/wiki/Gorlov_helical_turbine)
 - **Biogas digester**: [Floating-drum biogas plants](https://energypedia.info/wiki/Floating_Drum_Biogas_Plants)
@@ -363,6 +367,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. The window needs a player: try it in the game | `-Ticks 40000`; `-Setup space-age` for where it can stand |
+| `sun-lily` | Where it floats, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `planter-garden` | Planter boxes drinking, growing a garden and earning Gardening | `-Ticks 100000` |
