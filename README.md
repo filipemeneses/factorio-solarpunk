@@ -84,6 +84,8 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Ambient life. Visitors to your gardens on Nauvis. Only there to look at. By day: butterflies and bees; by night: fireflies; songbirds: on poles and timber furniture; switch it off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ambient-life.gif)
 
+![Pets. A stray cat or dog comes to your garden. Click it to make it yours. Comes to: 25 garden tiles; each player: has one; choose: cat or dog, 8 coats, a name; it: follows you or wanders; switch it off: any time, just for you.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-pets.gif)
+
 ## Terraform
 
 ![Rainwater collector. Water far from any lake, without power. Power draw: none; footprint: 2×2; in Space Age: Nauvis and Gleba; unlock: Steam power; water by quality, from normal to legendary: Water/s 10/13/16/19/25, Planters 10/13/16/19/25. Recipe: 6 iron plate + 4 copper plate + 2 pipe + 4 stone brick → 1 rainwater collector (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-rainwater-collector.gif)

@@ -64,7 +64,8 @@ local function bench_spots(bench)
   local seat = storage.bench_seats and storage.bench_seats[bench.unit_number]
   local one, two = seat and seat.sitters[1], seat and seat.sitters[2]
   if one and two then return end
-  if not (one or two) then return BENCH[way], way end
+  local pet = storage.pet_seats and storage.pet_seats[bench.unit_number] -- it lies on the seat (scripts/pets.lua): the back is free
+  if not (one or two) then return pet and {BENCH[way][1], BENCH[way][2]} or BENCH[way], way end
   local half, spots = one and 1 or 2, {}
   for i, spot in ipairs(BESIDE[way][half]) do spots[i] = BENCH[way][spot] end
   return spots, way .. "-" .. half

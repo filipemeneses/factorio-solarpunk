@@ -1,0 +1,962 @@
+-- A pet cat or dog for each player. It comes as a stray to a garden near the player and naps there. A click makes it theirs
+-- (scripts/pet-window.lua), and it follows them or wanders round a place it calls home.
+--
+-- A pet is only drawn: nothing to hurt, bump into, shoot at or copy into a blueprint, and the birds don't mind it. A player who
+-- turned pets off (a per-player setting) has none and sees none.
+--
+-- Following: the pet goes straight to its owner if the ground between is clear, or else the way they walked, so it needs no
+-- search for a path. The game's path finder is asked only when it wanders, or when that trail is broken: the owner flew over
+-- water, or rode away. Then the pet waits, and once its owner stops somewhere it can walk to, it comes from outside their view.
+-- It never leaves the surface its garden is on, unless the owner stands on another one like Nauvis.
+--
+-- Only pets that move cost anything each tick. The rest are thought about six times a second, and not at all when nobody is near.
+
+local looks = require("scripts.pet-looks")
+local sheets = require("__solarpunk__/graphics/pets/sheets")
+
+local SETTING = "solarpunk-pets"
+local SHORTCUT = "solarpunk-pet"
+local GARDEN = {
+  "solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden", "solarpunk-flower-carpet",
+}
+local GARDEN_TILES = 25     -- near a player before a stray comes
+local GARDEN_REACH = 24
+local BENCH = "solarpunk-timber-bench"
+local WARM = {"furnace", "boiler"}
+local PRESSURE = 1000       -- Nauvis's
+
+local THINK_TICKS = 10
+local VISIT_TICKS = 300
+local VIEW = {x = 36, y = 24} -- tiles from a player: outside this nobody sees a pet come
+local NEAR = 70             -- a pet farther than this from every player rests its head
+
+-- Speeds in tiles a tick
+local STROLL = {cat = 0.017, dog = 0.021}
+local WALK_MOST = 0.04      -- faster than this it runs
+local TROT, FASTEST = 0.07, 0.26
+
+local FOLLOW_AT, STOP_AT = 4, 1.9 -- tiles from the owner
+local CRUMB = 0.6           -- tiles between two points of the owner's trail
+local STRAIGHT = 8          -- tiles it looks ahead for clear ground
+local ROAM = 14             -- tiles from home
+local FRAME_TICKS = 5       -- for sitting down, lying down and getting up
+local TURN_TICKS = 4
+local HOP_TICKS = 22
+local WALKER = {layers = {player = true}}
+local BOX = {{-0.2, -0.15}, {0.2, 0.15}}
+
+local random = math.random
+local floor, abs, min, max = math.floor, math.abs, math.min, math.max
+
+-- storage.pets[player index, or a name for a pet of a test or a scene] =
+--   animal, coat, name: its looks; claimed: clicked by its owner; follows: them, or stays round `home`
+--   surface, x, y: where it stands; way: 1 to 8, north and on clockwise
+--   doing: go, down, sit, up, turn, lie, nap, rise, hop; since: the tick it began; till: when a rest ends
+--   route, step: points still to walk to, and which is next; left: tiles still to go; pace; hurry; travel: tiles walked, for the legs
+--   plan: what it does on arrival: sit, nap or bench; bench, half, seat: the bench it is on or going to
+--   lost: since when its owner is out of reach; crumb: the last point of their trail; tries: paths that weren't there
+--   asked: the path it waits for; body, coating: what is drawn; clip, frame: what they show
+--   asleep: nobody is near; absent: its owner isn't playing, or turned pets off
+--   leader: a character to follow instead of a player (tests and scenes)
+-- storage.pet_asks[path id] = {key, why, from, to, plan, bench, half}
+-- storage.pet_visits[player index] = when their stray sets out
+-- storage.pet_seats[bench's unit number] = the key of the pet on it, or on its way to it
+-- storage.pet_viewers = players who see pets, nil for everybody, false for nobody
+
+local lib = {}
+
+local function pets()
+  storage.pets = storage.pets or {}
+  return storage.pets
+end
+
+local function is_on(player) return settings.get_player_settings(player)[SETTING].value end
+lib.is_on = is_on
+
+-- Drawing ----------------------------------------------------------------------------------------
+
+local function undraw(pet)
+  if pet.body then pet.body.destroy() end
+  if pet.coating then pet.coating.destroy() end
+  pet.body, pet.coating, pet.clip = nil, nil, nil
+end
+
+-- Shows a clip of the pet: a loop the game runs by itself, or one frame of a sheet if `frame` is given.
+local function show(pet, clip, frame)
+  if storage.pet_viewers == false or pet.absent or not pet.surface.valid then return undraw(pet) end
+  local name = "solarpunk-pet-" .. pet.animal .. "-" .. clip
+  local body, coating = pet.body, pet.coating
+  if not (body and body.valid and coating.valid) then
+    undraw(pet)
+    local function draw(animation, tint)
+      return rendering.draw_animation{
+        animation = animation, surface = pet.surface, target = {pet.x, pet.y}, render_layer = "object", tint = tint,
+        players = storage.pet_viewers or nil,
+      }
+    end
+    body, coating = draw(name), draw(name .. "-coat", looks.tints[pet.coat])
+    pet.body, pet.coating = body, coating
+    pet.frame = nil
+  elseif pet.clip ~= clip then
+    body.animation, coating.animation = name, name .. "-coat"
+    pet.frame = nil
+  end
+  if pet.clip ~= clip or pet.frame ~= (frame or -1) then
+    if frame then
+      body.animation_speed, coating.animation_speed = 0, 0
+      body.animation_offset, coating.animation_offset = frame, frame
+    else
+      local offset = random(0, 999)
+      body.animation_speed, coating.animation_speed = 1, 1
+      body.animation_offset, coating.animation_offset = offset, offset
+    end
+    pet.clip, pet.frame = clip, frame or -1
+  end
+end
+
+local function place(pet)
+  if not (pet.body and pet.body.valid) then return end
+  local at = {pet.x, pet.y}
+  pet.body.target, pet.coating.target = at, at
+end
+
+local function layer(pet, name)
+  if pet.body and pet.body.valid then pet.body.render_layer, pet.coating.render_layer = name, name end
+end
+
+-- What a pet at rest shows. On a bench, a picture that is drawn higher than the ground it stands for.
+local function rest_clip(pet, kind)
+  return kind .. "-" .. pet.way .. (pet.seat and pet.seat.lift and "-up-" .. pet.seat.lift or "")
+end
+
+local function redraw(pet)
+  undraw(pet)
+  if not pet.surface.valid then return end
+  if pet.doing == "sit" or pet.doing == "nap" then show(pet, rest_clip(pet, pet.doing)) else show(pet, "down-" .. pet.way, 0) end
+end
+
+-- Players who see pets: those who play and didn't turn them off.
+local function find_viewers()
+  local viewers, all = {}, true
+  for _, player in pairs(game.connected_players) do
+    if is_on(player) then viewers[#viewers + 1] = player.index else all = false end
+  end
+  if all then viewers = nil elseif not viewers[1] then viewers = false end
+  storage.pet_viewers = viewers
+  for _, pet in pairs(storage.pets or {}) do
+    if viewers == false or pet.absent or not (pet.body and pet.body.valid) then redraw(pet) else pet.body.players, pet.coating.players = viewers, viewers end
+  end
+end
+
+-- The ground -------------------------------------------------------------------------------------
+
+local function blocked(surface, x, y)
+  local tile = surface.get_tile(x, y)
+  if not tile.valid or tile.collides_with("player") then return true end
+  for _, thing in pairs(surface.find_entities_filtered{area = {{x - 0.18, y - 0.15}, {x + 0.18, y + 0.15}}, collision_mask = "player"}) do
+    local kind = thing.type
+    if kind ~= "character" and kind ~= "gate" and kind ~= "car" and kind ~= "spider-leg" and kind ~= "unit" then return true end
+  end
+  return false
+end
+
+-- Moving belts and rails are no place to sit.
+local function busy(surface, x, y)
+  return surface.count_entities_filtered{
+    position = {x, y}, radius = 0.5, limit = 1,
+    type = {"transport-belt", "underground-belt", "splitter", "straight-rail", "half-diagonal-rail", "curved-rail-a", "curved-rail-b"},
+  } > 0
+end
+
+local function clear_line(surface, ax, ay, bx, by)
+  local dx, dy = bx - ax, by - ay
+  local steps = math.ceil(math.sqrt(dx * dx + dy * dy) / 0.4)
+  for i = 1, steps - 1 do
+    if blocked(surface, ax + dx * i / steps, ay + dy * i / steps) then return false end
+  end
+  return true
+end
+
+local function distance(ax, ay, bx, by) return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
+
+-- Where it sets out from: from a bench, the ground before it.
+local function foot(pet) return pet.seat and pet.seat.from or pet end
+
+local function is_home_ground(surface)
+  return surface.valid and not surface.platform and surface.get_property("pressure") == PRESSURE
+end
+
+local function seen(surface, x, y)
+  for _, player in pairs(game.connected_players) do
+    local at = player.position
+    if abs(at.x - x) < VIEW.x and abs(at.y - y) < VIEW.y and player.surface == surface then return true end
+  end
+  return false
+end
+
+-- What it does -----------------------------------------------------------------------------------
+
+local function begin(pet, doing, till)
+  pet.doing, pet.since, pet.till = doing, game.tick, till
+end
+
+local function sit(pet)
+  begin(pet, "sit", game.tick + random(480, 1500))
+  show(pet, rest_clip(pet, "sit"))
+end
+
+local function nap(pet)
+  begin(pet, "nap", game.tick + random(2400, 7200))
+  show(pet, rest_clip(pet, "nap"))
+end
+
+-- An animal turns round on the spot before it lies down.
+local function lie_down(pet)
+  pet.nap_way = looks.naps[random(#looks.naps)]
+  begin(pet, "turn")
+end
+
+local function leave_bench(pet)
+  if pet.bench_id and storage.pet_seats then storage.pet_seats[pet.bench_id] = nil end
+  pet.bench, pet.bench_id, pet.half = nil, nil, nil
+end
+
+-- Up to a seat or down from it: x, y as drawn now, `to` as drawn then. seat: the one it gets.
+local function start_hop(pet, x, y, to, seat)
+  local turn = math.atan2(to.x - x, y - to.y) / (2 * math.pi) % 1
+  pet.way = floor(turn * 8 + 0.5) % 8 + 1
+  pet.hop = {x = x, y = y, to = to, seat = seat}
+  pet.seat = nil
+  begin(pet, "hop")
+end
+
+local function measure(pet)
+  local left, x, y = 0, pet.x, pet.y
+  for i = pet.step, #pet.route do
+    local point = pet.route[i]
+    left = left + distance(x, y, point.x, point.y)
+    x, y = point.x, point.y
+  end
+  pet.left = left
+end
+
+-- hurry: true to run, "trot" to trot, or nothing to stroll
+local function set_out(pet, route, plan, hurry)
+  if plan ~= "bench" and not pet.seat and pet.doing ~= "hop" then leave_bench(pet) end
+  pet.route, pet.step, pet.plan, pet.hurry = route, 1, plan, hurry
+  measure(pet)
+  if pet.doing == "go" then return end
+  pet.pace = 0
+  if pet.seat then -- off the bench first
+    start_hop(pet, pet.x, pet.y + pet.seat.dy, pet.seat.from)
+  elseif pet.doing == "sit" then begin(pet, "up")
+  elseif pet.doing == "nap" then begin(pet, "rise")
+  elseif pet.doing ~= "up" and pet.doing ~= "rise" and pet.doing ~= "hop" then begin(pet, "go") end
+end
+
+-- The middle of a pet curled up on half 1 or 2 of a bench, in tiles from the bench's own, as it is drawn. from: the ground before it.
+-- Not on a bench that faces north: its back would hide the pet.
+local SEATS =
+{
+  [defines.direction.east] = {{x = 0.10, y = -0.78}, {x = 0.10, y = -0.10}, from = {x = 1.1, y = 0}},
+  [defines.direction.south] = {{x = 0.42, y = -0.38}, {x = -0.42, y = -0.38}, from = {x = 0, y = 1.0}},
+  [defines.direction.west] = {{x = -0.12, y = -0.10}, {x = -0.12, y = -0.78}, from = {x = -1.1, y = 0}},
+}
+
+local function seat_of(pet, bench, half)
+  local spots, at = SEATS[bench.direction], bench.position
+  local spot, from = spots[half], spots.from
+  local lie = random(#looks.naps)
+  local middle = sheets[pet.animal .. "-middles"][lie]
+  local x, y, lift = spot.x - middle.x, spot.y - middle.y, 1
+  while y + looks.lifts[lift] < 0.03 and looks.lifts[lift + 1] do lift = lift + 1 end
+  return
+  {
+    x = at.x + x, y = at.y + y + looks.lifts[lift], dy = -looks.lifts[lift], lift = lift, way = looks.naps[lie], direction = bench.direction,
+    from = {x = at.x + (from.x == 0 and spot.x or from.x), y = at.y + (from.y == 0 and spot.y + 0.44 or from.y)},
+  }
+end
+
+local function is_taken(bench, half)
+  local seat = storage.bench_seats and storage.bench_seats[bench.unit_number]
+  return seat and seat.sitters[half] ~= nil
+end
+
+local function claim_bench(pet, key, bench, half)
+  leave_bench(pet)
+  storage.pet_seats = storage.pet_seats or {}
+  storage.pet_seats[bench.unit_number] = key
+  pet.bench, pet.bench_id, pet.half = bench, bench.unit_number, half
+end
+
+local function hop_on(pet)
+  local seat = seat_of(pet, pet.bench, pet.half)
+  start_hop(pet, pet.x, pet.y, {x = seat.x, y = seat.y + seat.dy}, seat)
+end
+
+local function arrive(pet)
+  pet.route, pet.pace = nil, 0
+  local plan = pet.plan
+  pet.plan = nil
+  if plan == "bench" then
+    if pet.bench and pet.bench.valid and SEATS[pet.bench.direction] and not is_taken(pet.bench, pet.half) then return hop_on(pet) end
+    leave_bench(pet)
+  elseif plan == "nap" then
+    return lie_down(pet)
+  end
+  begin(pet, "down")
+end
+
+-- Every tick while it moves -----------------------------------------------------------------------
+
+local WAY_OF = {}
+for i = 1, 8 do WAY_OF[i] = (i - 1) / 8 end
+
+local function face(pet, dx, dy, tick)
+  local turn = math.atan2(dx, -dy) / (2 * math.pi) % 1
+  local off = (turn - WAY_OF[pet.way] + 0.5) % 1 - 0.5
+  if abs(off) > 0.08 and tick >= (pet.turned or 0) + TURN_TICKS then -- a little over half an eighth, so that it doesn't dither
+    pet.way = (pet.way - 1 + (off > 0 and 1 or -1)) % 8 + 1
+    pet.turned = tick
+  end
+end
+
+local function go(pet, tick)
+  local point = pet.route and pet.route[pet.step]
+  local stop = pet.plan == "heel" and STOP_AT or 0.02
+  if not point or pet.left <= stop then return arrive(pet) end
+  local left = pet.left - stop
+  local want = pet.hurry == "trot" and TROT or pet.hurry and max(left < 0.8 and WALK_MOST * 0.8 or TROT, min(FASTEST, left * 0.055)) or STROLL[pet.animal]
+  pet.pace = pet.pace < want and min(want, pet.pace + 0.008) or max(want, pet.pace - 0.012)
+  local move = min(pet.pace, left)
+  pet.left, pet.travel = pet.left - move, (pet.travel or 0) + move
+  local dx, dy
+  while true do
+    dx, dy = point.x - pet.x, point.y - pet.y
+    local far = math.sqrt(dx * dx + dy * dy)
+    if far > move then
+      pet.x, pet.y = pet.x + dx / far * move, pet.y + dy / far * move
+      break
+    end
+    pet.x, pet.y, move = point.x, point.y, move - far
+    pet.step = pet.step + 1
+    point = pet.route[pet.step]
+    if not point then
+      pet.left = 0
+      break
+    end
+  end
+  if dx * dx + dy * dy > 1e-4 then face(pet, dx, dy, tick) end
+  local gait = pet.pace > WALK_MOST and "run" or "walk"
+  show(pet, gait .. "-" .. pet.way, floor(pet.travel / looks.strides[pet.animal][gait] * 8) % 8)
+  place(pet)
+end
+
+local MOVES =
+{
+  go = go,
+  down = function(pet, age)
+    if age >= 3 * FRAME_TICKS then return sit(pet) end
+    show(pet, "down-" .. pet.way, floor(age / FRAME_TICKS))
+  end,
+  up = function(pet, age)
+    if age >= 3 * FRAME_TICKS then return begin(pet, "go") end
+    show(pet, "down-" .. pet.way, 2 - floor(age / FRAME_TICKS))
+  end,
+  turn = function(pet, age)
+    if age % (2 * TURN_TICKS) == 0 then
+      if pet.way == pet.nap_way then return begin(pet, "lie") end
+      local off = (pet.nap_way - pet.way) % 8
+      pet.way = (pet.way - 1 + (off <= 4 and 1 or -1)) % 8 + 1
+    end
+    show(pet, "walk-" .. pet.way, floor(age / 4) % 8)
+  end,
+  lie = function(pet, age)
+    if age >= 3 * FRAME_TICKS then return nap(pet) end
+    show(pet, "lie-" .. pet.way, floor(age / FRAME_TICKS))
+  end,
+  rise = function(pet, age)
+    if age >= 3 * FRAME_TICKS then return begin(pet, "go") end
+    show(pet, "lie-" .. pet.way, 2 - floor(age / FRAME_TICKS))
+  end,
+  -- In an arc over everything on the ground.
+  hop = function(pet, age)
+    local hop = pet.hop
+    if age >= HOP_TICKS then
+      layer(pet, "object")
+      pet.hop = nil
+      if not hop.seat then
+        pet.x, pet.y = hop.to.x, hop.to.y
+        place(pet)
+        leave_bench(pet)
+        if pet.route then measure(pet) end
+        return begin(pet, "go")
+      end
+      pet.seat = hop.seat
+      pet.x, pet.y, pet.way = hop.seat.x, hop.seat.y, hop.seat.way
+      nap(pet)
+      return place(pet)
+    end
+    local u = age / HOP_TICKS
+    show(pet, "run-" .. pet.way, u < 0.3 and 2 or u < 0.7 and 3 or 5)
+    layer(pet, "higher-object-under")
+    pet.x, pet.y = hop.x + (hop.to.x - hop.x) * u, hop.y + (hop.to.y - hop.y) * u - math.sin(math.pi * u) * 0.45
+    place(pet)
+  end,
+}
+
+local function move_all(event)
+  local all = storage.pets
+  if not all then return end
+  local tick = event.tick
+  for _, pet in pairs(all) do
+    local doing = pet.doing
+    if doing ~= "sit" and doing ~= "nap" and not pet.asleep then
+      if not pet.surface.valid then -- think() finds it a new place
+      elseif doing == "go" then go(pet, tick)
+      else MOVES[doing](pet, tick - pet.since) end
+    end
+  end
+end
+
+-- Paths ------------------------------------------------------------------------------------------
+
+local function ask(key, pet, why, from, to, radius, extra)
+  local id = pet.surface.request_path{
+    bounding_box = BOX, collision_mask = WALKER, start = from, goal = to, force = "player", radius = radius, can_open_gates = true,
+    path_resolution_modifier = 0, pathfind_flags = {cache = false, low_priority = true},
+  }
+  local record = extra or {}
+  record.key, record.why, record.from, record.to = key, why, from, to
+  storage.pet_asks = storage.pet_asks or {}
+  storage.pet_asks[id] = record
+  pet.asked = id
+end
+
+local function on_foot(player)
+  local vehicle = player.physical_vehicle
+  return not vehicle or vehicle.name == "solarpunk-timber-bench-seat", vehicle
+end
+
+-- Where the one it follows is, if they can be followed at all, and the bench they sit on.
+local function leader_of(key, pet)
+  if not pet.follows then return end
+  if pet.leader then
+    if pet.leader.valid then return pet.leader.position, pet.leader.surface, false, pet.leader_bench end
+    return
+  end
+  local player = game.get_player(key)
+  if not (player and player.connected and player.character) then return end
+  local walks, seat = on_foot(player)
+  if not walks then return nil, nil, true end
+  local bench
+  if seat then bench = seat.surface.find_entities_filtered{name = BENCH, position = seat.position, radius = 0.5, limit = 1}[1] end
+  return player.physical_position, player.physical_surface, false, bench
+end
+
+local function try_bench(key, pet, bench, hurry)
+  if not SEATS[bench.direction] or storage.pet_seats and storage.pet_seats[bench.unit_number] then return false end
+  local life = storage.ambient_life
+  local flock = life and life.flocks[bench.unit_number]
+  if flock and flock.birds and not hurry then return false end -- the birds were first
+  local first = random(2)
+  for _, half in pairs{first, 3 - first} do
+    if not is_taken(bench, half) then
+      local seat = seat_of(pet, bench, half)
+      if not blocked(bench.surface, seat.from.x, seat.from.y) then
+        ask(key, pet, "bench", {x = pet.x, y = pet.y}, seat.from, 0.5, {bench = bench, half = half, hurry = hurry})
+        return true
+      end
+    end
+  end
+  return false
+end
+
+-- Somewhere outside every view from which the pet can come to `goal`, or nil. It tries the pet's own side first.
+local function wings(surface, goal, toward, try)
+  local angle = toward + (random() * 2 - 1) * (0.4 + try * 0.6)
+  local reach = 1 / max(abs(math.cos(angle)) / (VIEW.x + 2), abs(math.sin(angle)) / (VIEW.y + 2))
+  local spot = {x = goal.x + math.cos(angle) * reach, y = goal.y + math.sin(angle) * reach}
+  if not surface.is_chunk_generated{floor(spot.x / 32), floor(spot.y / 32)} then return end
+  spot = surface.find_non_colliding_position("character", spot, 5, 0.5)
+  if spot and not seen(surface, spot.x, spot.y) then return spot end
+end
+
+local function appear(pet, surface, spot)
+  leave_bench(pet)
+  undraw(pet)
+  pet.surface, pet.x, pet.y, pet.seat, pet.hop, pet.route = surface, spot.x, spot.y, nil, nil, nil
+  begin(pet, "go")
+end
+
+local function speak(pet, player)
+  local voice = pet.animal == "cat" and pet.doing == "nap" and "purr" or pet.animal
+  player.play_sound{path = "solarpunk-pet-" .. voice, position = {pet.x, pet.y}}
+end
+
+local function route_of(path, goal)
+  local route = {}
+  for i, point in ipairs(path) do route[i] = {x = point.position.x, y = point.position.y} end
+  if goal then route[#route + 1] = {x = goal.x, y = goal.y} end
+  return route
+end
+
+local ANSWERS =
+{
+  -- Back on its owner's heels.
+  follow = function(_, pet, record, path)
+    if not path then
+      pet.tries = (pet.tries or 0) + 1
+      return
+    end
+    pet.tries, pet.lost, pet.crumb = 0, nil, record.to
+    set_out(pet, route_of(path, record.to), "heel", true)
+  end,
+  -- From outside the view.
+  rejoin = function(_, pet, record, path)
+    if not path then
+      pet.tries = (pet.tries or 0) + 1
+      return
+    end
+    appear(pet, record.surface, record.from)
+    pet.tries, pet.lost, pet.crumb = 0, nil, record.to
+    set_out(pet, route_of(path, record.to), "heel", true)
+  end,
+  stroll = function(_, pet, record, path)
+    if path and pet.doing ~= "hop" then set_out(pet, route_of(path), record.plan, record.hurry) end
+  end,
+  bench = function(key, pet, record, path)
+    if not path or not record.bench.valid or storage.pet_seats and storage.pet_seats[record.bench.unit_number] then return end
+    set_out(pet, route_of(path, record.to), "bench", record.hurry)
+    if not pet.seat then claim_bench(pet, key, record.bench, record.half) else pet.plan = "sit" end
+  end,
+  -- A stray sets out for a garden.
+  visit = function(key, _, record, path)
+    if not path or pets()[key] then return end
+    local pet = record.pet
+    pet.asked, pet.surface = nil, record.surface
+    pets()[key] = pet
+    appear(pet, record.surface, record.from)
+    set_out(pet, route_of(path, record.to), "nap", "trot")
+  end,
+}
+
+local function on_path(event)
+  local record = storage.pet_asks and storage.pet_asks[event.id]
+  if not record then return end
+  storage.pet_asks[event.id] = nil
+  local pet = pets()[record.key]
+  if record.why ~= "visit" then
+    if not pet or pet.asked ~= event.id then return end -- it has other plans by now
+    pet.asked = nil
+    if event.try_again_later or not pet.surface.valid then return end
+  end
+  ANSWERS[record.why](record.key, pet, record, event.path and #event.path > 0 and event.path)
+end
+
+-- Thinking ---------------------------------------------------------------------------------------
+
+-- Its owner is out of reach: it walks to them if it can, or comes from outside their view once they stand still enough.
+local function find_leader(key, pet, at, surface, tick)
+  pet.lost = pet.lost or tick
+  local before = pet.watched
+  if not before or tick - before.tick >= 60 then
+    pet.settled = before and distance(before.x, before.y, at.x, at.y) < 14
+    pet.watched = {x = at.x, y = at.y, tick = tick}
+  end
+  if pet.asked or tick < (pet.ask_at or 0) or blocked(surface, at.x, at.y) then return end
+  pet.ask_at = tick + 60
+  local same = surface == pet.surface
+  local from = foot(pet)
+  local far = same and distance(from.x, from.y, at.x, at.y) or 1e9
+  local tries = pet.tries or 0
+  if far < 45 and tries < 2 then return ask(key, pet, "follow", {x = from.x, y = from.y}, {x = at.x, y = at.y}, 1.5) end
+  if not pet.settled or tick - pet.lost < 180 or not is_home_ground(surface) then return end
+  if same and far < 45 and seen(surface, pet.x, pet.y) and tries < 6 then -- it waits in full view: give it time
+    pet.tries = tries + 1
+    return
+  end
+  if tries < 10 then
+    local toward = same and math.atan2(pet.y - at.y, pet.x - at.x) or random() * 2 * math.pi
+    local spot = wings(surface, at, toward, tries % 5)
+    if not spot then
+      pet.tries = tries + 1
+      return
+    end
+    local home = pet.surface
+    pet.surface = surface -- where the path is asked for
+    ask(key, pet, "rejoin", spot, {x = at.x, y = at.y}, 1.5, {surface = surface})
+    pet.surface = home
+  else -- an island: it is simply there
+    local spot = surface.find_non_colliding_position("character", {at.x + random(-4, 4), at.y + random(-3, 3)}, 8, 0.5)
+    if not spot then return end
+    appear(pet, surface, spot)
+    pet.tries, pet.lost, pet.crumb = 0, nil, {x = at.x, y = at.y}
+    pet.left, pet.plan, pet.pace = 0, "sit", 0
+  end
+end
+
+local function follow(key, pet, at, surface, bench, tick)
+  local from = foot(pet)
+  local far = surface == pet.surface and distance(from.x, from.y, at.x, at.y) or 1e9
+  local resting = pet.doing == "sit" or pet.doing == "nap"
+  local doing = pet.doing
+  if doing == "hop" or doing == "up" or doing == "rise" then return end
+
+  -- Beside an owner who sits on a bench.
+  if bench and far < 12 then
+    if pet.bench == bench then
+      pet.crumb = nil
+      return
+    end
+    if resting and not pet.asked and tick >= (pet.ask_at or 0) then
+      pet.ask_at = tick + 240
+      if try_bench(key, pet, bench, true) then return end
+    end
+    if pet.asked then return end
+  end
+
+  if far > 60 or pet.lost and (pet.asked or not (far <= STRAIGHT and clear_line(surface, from.x, from.y, at.x, at.y))) then
+    return find_leader(key, pet, at, surface, tick)
+  end
+  if blocked(surface, at.x, at.y) and not bench then -- over water, or on a roof of machines
+    if far > FOLLOW_AT then pet.lost = pet.lost or tick end
+    return
+  end
+  pet.lost, pet.tries = nil, 0
+
+  local last = pet.crumb
+  local moved = last and distance(last.x, last.y, at.x, at.y) or 0
+  if far <= STRAIGHT and clear_line(surface, from.x, from.y, at.x, at.y) then
+    pet.crumb, pet.trail = {x = at.x, y = at.y}, nil
+    if doing == "go" and pet.plan == "heel" or far > (moved > CRUMB and FOLLOW_AT - 0.8 or FOLLOW_AT) then
+      set_out(pet, {pet.crumb}, "heel", true)
+    end
+    return
+  end
+  if not last or moved > 5 then -- the trail is broken: they rode, or were moved
+    pet.trail = nil
+    return find_leader(key, pet, at, surface, tick)
+  end
+  if moved > CRUMB then
+    local crumb = {x = at.x, y = at.y}
+    pet.crumb = crumb
+    if doing == "go" and pet.plan == "heel" then
+      pet.route[#pet.route + 1] = crumb
+      pet.left = pet.left + moved
+    else
+      pet.trail = pet.trail or {last}
+      pet.trail[#pet.trail + 1] = crumb
+    end
+  end
+  if doing ~= "go" and far > FOLLOW_AT and pet.trail then
+    local trail = pet.trail
+    pet.trail = nil
+    set_out(pet, trail, "heel", true)
+  end
+end
+
+local function something_warm(pet)
+  local found = pet.surface.find_entities_filtered{type = WARM, position = {pet.home.x, pet.home.y}, radius = ROAM + 6, limit = 20}
+  local machine = found[1] and found[random(#found)]
+  if not machine or machine.status ~= defines.entity_status.working then return end
+  local box = machine.bounding_box
+  return {x = box.left_top.x + random() * (box.right_bottom.x - box.left_top.x), y = box.right_bottom.y + 0.5}
+end
+
+local function garden_spot(surface, at, reach)
+  for _ = 1, 8 do
+    local angle, far = random() * 2 * math.pi, math.sqrt(random()) * reach
+    local x, y = at.x + math.cos(angle) * far, at.y + math.sin(angle) * far
+    local tile = surface.get_tile(x, y)
+    if tile.valid then
+      for _, name in pairs(GARDEN) do
+        if tile.name == name and not blocked(surface, x, y) and not busy(surface, x, y) then return {x = x, y = y} end
+      end
+    end
+  end
+end
+
+-- What a pet without anyone to follow does next: a bench, a warm machine, the garden, or a few steps and a look round.
+local function wander(key, pet, tick)
+  if pet.doing ~= "sit" and pet.doing ~= "nap" or tick < pet.till or pet.asked then return end
+  pet.till = tick + random(240, 600) -- if nothing comes of it
+  local home, here = pet.home, {x = foot(pet).x, y = foot(pet).y}
+  local away = distance(home.x, home.y, here.x, here.y)
+  if away > 120 then
+    if not seen(pet.surface, here.x, here.y) and not seen(pet.surface, home.x, home.y) then
+      local spot = pet.surface.find_non_colliding_position("character", home, 8, 0.5)
+      if spot then
+        appear(pet, pet.surface, spot)
+        pet.left, pet.plan, pet.pace = 0, "nap", 0
+      end
+    end
+    return
+  elseif away > ROAM * 2 then
+    return ask(key, pet, "stroll", here, {x = home.x, y = home.y}, 3, {plan = "sit", hurry = "trot"})
+  end
+  local pick = random()
+  if pick < 0.3 then
+    local benches = pet.surface.find_entities_filtered{name = BENCH, position = {home.x, home.y}, radius = ROAM + 4, limit = 30}
+    if benches[1] and not pet.seat and try_bench(key, pet, benches[random(#benches)]) then return end
+  elseif pick < 0.45 then
+    local spot = something_warm(pet)
+    if spot and not blocked(pet.surface, spot.x, spot.y) and not busy(pet.surface, spot.x, spot.y) then
+      return ask(key, pet, "stroll", here, spot, 0.5, {plan = "nap"})
+    end
+  end
+  local spot = garden_spot(pet.surface, home, ROAM)
+  if not spot or pick > 0.85 then
+    spot = {x = here.x + random(-6, 6), y = here.y + random(-5, 5)}
+    if blocked(pet.surface, spot.x, spot.y) or busy(pet.surface, spot.x, spot.y) then return end
+  end
+  ask(key, pet, "stroll", here, spot, 0.5, {plan = random() < 0.45 and "nap" or "sit"})
+end
+
+-- A rest is over when its place is gone: something was built there, or the bench was taken.
+local function mind_the_place(pet)
+  if pet.seat then
+    local bench = pet.bench
+    if bench and bench.valid and bench.direction == pet.seat.direction and not is_taken(bench, pet.half) then return end
+    local down = pet.seat.from
+    if blocked(pet.surface, down.x, down.y) then down = pet.surface.find_non_colliding_position("character", down, 6, 0.5) or down end
+    pet.seat.from = down
+    return set_out(pet, {{x = down.x, y = down.y + 0.3}}, "sit", false)
+  end
+  local bad = blocked(pet.surface, pet.x, pet.y)
+  if not bad and not (pet.doing == "sit" and busy(pet.surface, pet.x, pet.y)) then return end
+  for try = 1, 12 do
+    local angle, far = random() * 2 * math.pi, 0.8 + try * 0.25
+    local x, y = pet.x + math.cos(angle) * far, pet.y + math.sin(angle) * far
+    if not blocked(pet.surface, x, y) and not busy(pet.surface, x, y) and (bad or clear_line(pet.surface, pet.x, pet.y, x, y)) then
+      return set_out(pet, {{x = x, y = y}}, "sit", bad)
+    end
+  end
+end
+
+local function think(key, pet, tick)
+  if type(key) == "number" then
+    local player = game.get_player(key)
+    local absent = not (player.connected and is_on(player)) or nil
+    if absent ~= pet.absent then
+      pet.absent, pet.asleep = absent, absent
+      redraw(pet)
+    end
+    if absent then return end
+  end
+  if not pet.surface.valid then
+    undraw(pet)
+    leave_bench(pet)
+    pet.surface = game.surfaces[1]
+    pet.x, pet.y, pet.seat, pet.home = 1e5, 1e5, nil, {x = 0, y = 0}
+    begin(pet, "sit", tick)
+  end
+  local at, surface, rides, bench = leader_of(key, pet)
+  if at and surface ~= pet.surface and not is_home_ground(surface) then at = nil end
+  if at then
+    pet.asleep = nil
+    follow(key, pet, at, surface, bench, tick)
+  else
+    -- Nobody near to see it: it keeps still, and costs nothing.
+    if (tick / THINK_TICKS) % 6 == 0 then
+      pet.asleep = not pet.leader and true or nil
+      for _, player in pairs(game.connected_players) do
+        local p = player.position
+        if abs(p.x - pet.x) < NEAR and abs(p.y - pet.y) < NEAR and player.surface == pet.surface then pet.asleep = nil end
+      end
+      if storage.pet_watched then pet.asleep = nil end
+    end
+    if pet.asleep then return end
+    pet.crumb, pet.trail = nil, nil
+    if pet.doing == "go" and pet.plan == "heel" then pet.left = min(pet.left, STOP_AT + 1.5) end -- it gives up the chase
+    if not pet.follows then wander(key, pet, tick) end
+    if rides then pet.lost = pet.lost or tick end
+  end
+  if pet.doing == "sit" or pet.doing == "nap" then
+    if tick % 60 == 0 then mind_the_place(pet) end
+    if pet.follows and pet.doing == "sit" and tick >= pet.till and not pet.asked then lie_down(pet) end
+  end
+end
+
+local function think_all(event)
+  local all = storage.pets
+  if not all then return end
+  for key, pet in pairs(all) do think(key, pet, event.tick) end
+end
+
+-- Strays -----------------------------------------------------------------------------------------
+
+local function new_pet(animal, coat, surface, x, y)
+  return {
+    animal = animal, coat = coat, name = "", surface = surface, x = x, y = y, way = 5, home = {x = x, y = y}, travel = 0, pace = 0,
+    doing = "sit", since = game.tick, till = game.tick + 600,
+  }
+end
+
+-- Sends a stray to a garden round this spot.
+local function send_stray(key, surface, at)
+  local spot = garden_spot(surface, at, GARDEN_REACH * 0.6) or garden_spot(surface, at, GARDEN_REACH)
+  if not spot then return end
+  local from = wings(surface, at, random() * 2 * math.pi, 0)
+  if not from then return end
+  local pet = new_pet(looks.animals[random(#looks.animals)], looks.coats[random(#looks.coats)], surface, spot.x, spot.y)
+  ask(key, pet, "visit", from, spot, 0.5, {pet = pet, surface = surface})
+end
+
+local function has_garden(surface, at)
+  return surface.count_tiles_filtered{name = GARDEN, position = at, radius = GARDEN_REACH, limit = GARDEN_TILES} >= GARDEN_TILES
+end
+
+local function look_for_gardens(event)
+  for _, player in pairs(game.connected_players) do
+    local index = player.index
+    if not pets()[index] and player.character and is_on(player) then
+      local surface, at = player.physical_surface, player.physical_position
+      if is_home_ground(surface) and has_garden(surface, at) then
+        storage.pet_visits = storage.pet_visits or {}
+        local due = storage.pet_visits[index]
+        if not due then
+          storage.pet_visits[index] = event.tick + random(1200, 3600)
+        elseif event.tick >= due then
+          send_stray(index, surface, at) -- tried again next time if there was no way in
+        end
+      end
+    end
+  end
+end
+
+-- Told once, when it has settled in the garden.
+local function announce()
+  for key, pet in pairs(storage.pets or {}) do
+    if not pet.claimed and not pet.told and pet.doing == "nap" and not pet.leader then
+      local player = type(key) == "number" and game.get_player(key)
+      pet.told = true
+      if player and player.connected and is_on(player) then player.print({"solarpunk.pet-stray-" .. pet.animal}, {sound = defines.print_sound.never}) end
+    end
+  end
+end
+
+-- For the window ---------------------------------------------------------------------------------
+
+function lib.get(index) return storage.pets and storage.pets[index] end
+lib.speak = speak
+
+function lib.claim(player, pet)
+  if pet.claimed then return end
+  pet.claimed, pet.told, pet.follows = true, true, true
+  player.set_shortcut_available(SHORTCUT, true)
+end
+
+function lib.set_looks(pet, animal, coat)
+  if animal == pet.animal and coat == pet.coat then return end
+  pet.animal, pet.coat = animal, coat
+  local clip, frame = pet.clip, pet.frame
+  undraw(pet)
+  if clip then show(pet, clip, frame ~= -1 and frame or nil) end
+end
+
+function lib.set_follows(pet, follows)
+  pet.follows = follows
+  pet.lost, pet.tries, pet.crumb, pet.trail = nil, 0, nil, nil
+  if not follows then
+    local from = foot(pet)
+    pet.home = {x = from.x, y = from.y}
+  end
+end
+
+-- The pet under the cursor, or nil: the nearest of those this player sees.
+function lib.at(player, position)
+  local best, key_of, near = nil, nil, 1
+  for key, pet in pairs(storage.pets or {}) do
+    if pet.body and pet.body.valid and pet.surface == player.surface then
+      local dx, dy = abs(position.x - pet.x) / 0.75, abs(position.y - (pet.y + (pet.seat and pet.seat.dy or 0) - 0.3)) / 0.6
+      local off = max(dx, dy)
+      if off < near then best, key_of, near = pet, key, off end
+    end
+  end
+  return best, key_of
+end
+
+local function remove(index)
+  local pet = storage.pets and storage.pets[index]
+  if pet then
+    undraw(pet)
+    leave_bench(pet)
+    storage.pets[index] = nil
+  end
+  if storage.pet_visits then storage.pet_visits[index] = nil end
+end
+
+-- The shortcut waits for its owner to have a pet.
+local function set_shortcut(player)
+  local pet = storage.pets and storage.pets[player.index]
+  player.set_shortcut_available(SHORTCUT, pet and pet.claimed or false)
+end
+
+lib.on_configuration_changed = function()
+  for _, player in pairs(game.players) do set_shortcut(player) end
+  storage.pet_asks = nil
+  for _, pet in pairs(storage.pets or {}) do
+    pet.asked = nil
+    undraw(pet)
+    if not looks.tints[pet.coat] then pet.coat = looks.coats[1] end
+  end
+  find_viewers()
+end
+
+lib.add_remote_interface = function()
+  -- For tests, scenes and trailers. A pet goes by any name instead of a player's index.
+  remote.add_interface("solarpunk-pets", {
+    -- {animal, coat, surface, position, leader = a character to follow, home}
+    add = function(name, options)
+      remove(name)
+      local pet = new_pet(options.animal, options.coat, game.get_surface(options.surface), options.position.x, options.position.y)
+      pet.leader, pet.follows, pet.claimed, pet.way = options.leader, options.leader ~= nil, true, options.way or 5
+      if storage.pet_viewers == false and #game.connected_players == 0 then storage.pet_viewers = nil end
+      pets()[name] = pet
+      sit(pet)
+      storage.pet_watched = true
+    end,
+    remove = remove,
+    get = function(name)
+      local pet = storage.pets and storage.pets[name]
+      return pet and {
+        x = pet.x, y = pet.y, doing = pet.doing, way = pet.way, clip = pet.clip, pace = pet.pace, seat = pet.seat and pet.half,
+        animal = pet.animal, coat = pet.coat, claimed = pet.claimed, follows = pet.follows, lost = pet.lost, surface = pet.surface.index,
+        drawn = pet.body ~= nil and pet.body.valid,
+      }
+    end,
+    set_follows = function(name, follows) lib.set_follows(pets()[name], follows) end,
+    set_looks = function(name, animal, coat) lib.set_looks(pets()[name], animal, coat) end,
+    rest = function(name, till) pets()[name].till = till end, -- when its rest ends
+    -- As if its leader sat on this bench, or on none.
+    set_leader_bench = function(name, bench) pets()[name].leader_bench = bench end,
+    use_bench = function(name, bench) return try_bench(name, pets()[name], bench) end,
+    stray = function(name, surface, position) send_stray(name, game.get_surface(surface), position) end,
+    has_garden = function(surface, position) return has_garden(game.get_surface(surface), position) end,
+  })
+end
+
+lib.events =
+{
+  [defines.events.on_tick] = move_all,
+  [defines.events.on_script_path_request_finished] = on_path,
+  [defines.events.on_player_created] = function(event) set_shortcut(game.get_player(event.player_index)) end,
+  [defines.events.on_player_joined_game] = find_viewers,
+  [defines.events.on_player_left_game] = find_viewers,
+  [defines.events.on_player_removed] = function(event) remove(event.player_index) end,
+  [defines.events.on_runtime_mod_setting_changed] = function(event)
+    if event.setting == SETTING then find_viewers() end
+  end,
+}
+
+lib.on_nth_tick =
+{
+  [THINK_TICKS] = think_all,
+  [VISIT_TICKS] = function(event)
+    look_for_gardens(event)
+    announce()
+  end,
+}
+
+return lib
