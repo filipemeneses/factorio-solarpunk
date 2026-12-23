@@ -113,7 +113,7 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity)
+lib.events = built.events(ROVER, function(entity)
   if entity.name == ROVER then add(entity, true) end
 end)
 

@@ -104,7 +104,10 @@ local function arrange(gate, leaving)
   end
 end
 
-local events = built.events(function(entity)
+local handled = {FENCE, FROZEN_FENCE}
+for name in pairs(GATES) do handled[#handled + 1] = name end
+
+local events = built.events(handled, function(entity)
   local name = entity.name
   if GATES[name] then
     arrange(entity)

@@ -51,13 +51,16 @@ end
 
 local lib = {on_init = rebuild, on_configuration_changed = rebuild}
 
-lib.events = built.events(function(entity, event)
+local handled = {LILY, POWER}
+for name in pairs(prototypes.get_entity_filtered{{filter = "type", type = "electric-pole"}}) do handled[#handled + 1] = name end
+
+lib.events = built.events(handled, function(entity, event)
   local name = entity.name
   if name == LILY then
     if storage.sun_lilies then add_parts(entity) else rebuild() end
   elseif name == POLE or name == POWER then
     if event.name == defines.events.on_entity_cloned then entity.destroy() end -- the cloned lily gets its own
-  elseif entity.type == "electric-pole" then
+  else
     reach_out(entity)
   end
 end)

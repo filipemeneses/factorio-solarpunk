@@ -33,7 +33,7 @@ local function keep_standing(ghost)
   end
 end
 
-return {events = built.events(function(sapling, event)
+return {events = built.events({NAME, "entity-ghost"}, function(sapling, event)
   if sapling.name == "entity-ghost" then
     if sapling.ghost_name == NAME then keep_standing(sapling) end
     return

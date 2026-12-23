@@ -53,7 +53,7 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity, event)
+lib.events = built.events({POLE, ROTOR}, function(entity, event)
   if entity.name == POLE then
     if storage.wind_poles then add_rotor(entity) else rebuild() end
   elseif entity.name == ROTOR and event.name == defines.events.on_entity_cloned then

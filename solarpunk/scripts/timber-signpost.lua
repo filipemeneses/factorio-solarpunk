@@ -19,13 +19,12 @@ local PLACES = {a = 1, b = 2, btop = 2, over = 2, c = 3, ctop = 3, d = 4} -- the
 local MOST = 4
 local WAYS = {[1] = "up-right", [2] = "right", [3] = "down-right", [5] = "down-left", [6] = "left", [7] = "up-left"}
 
-local BOARDS, names = {}, {NAME}
+local BOARDS = {}
 for _, paint in pairs(paints) do
   for place, level in pairs(PLACES) do
     for _, aim in pairs{1, 2, 3, 5, 6, 7, "s"} do
       local name = NAME .. "-" .. paint.name .. "-" .. place .. "-" .. aim
       BOARDS[name] = {paint = paint.name, place = place, level = level, aim = aim}
-      names[#names + 1] = name
     end
   end
 end
@@ -128,14 +127,15 @@ end
 
 local function on_post(surface, position, force, leaving)
   local boards, ghosts, marked = {}, {}, false
-  for _, board in pairs(surface.find_entities_filtered{name = names, position = position, force = force}) do
+  -- By type: with all these names each search would take a millisecond.
+  for _, board in pairs(surface.find_entities_filtered{type = "display-panel", position = position, force = force}) do
     if board ~= leaving and BOARDS[board.name] then
       boards[#boards + 1] = board
       marked = marked or board.to_be_deconstructed()
     end
   end
-  for _, ghost in pairs(surface.find_entities_filtered{ghost_name = names, position = position, force = force}) do
-    if ghost ~= leaving then ghosts[#ghosts + 1] = ghost end
+  for _, ghost in pairs(surface.find_entities_filtered{ghost_type = "display-panel", position = position, force = force}) do
+    if ghost ~= leaving and (BOARDS[ghost.ghost_name] or ghost.ghost_name == NAME) then ghosts[#ghosts + 1] = ghost end
   end
   return boards, ghosts, marked
 end
@@ -220,16 +220,16 @@ local function mirror(entity, kind)
   if kind.aim ~= "s" and kind.aim % 2 == 1 then entity.direction = (entity.direction - 4) % 16 end
 end
 
-local events = built.events(function(entity, event)
+local handled = {NAME, "entity-ghost"}
+for name in pairs(BOARDS) do handled[#handled + 1] = name end
+
+local events = built.events(handled, function(entity, event)
+  local ghost = entity.name == "entity-ghost"
+  local kind = BOARDS[ghost and entity.ghost_name or entity.name]
+  if ghost and not kind then return end
   local player = event.player_index and game.get_player(event.player_index)
-  if entity.type == "entity-ghost" or BOARDS[entity.name] then
-    local kind = BOARDS[entity.type == "entity-ghost" and entity.ghost_name or entity.name]
-    if not kind then return end
-    if player and storage.signpost_mirrored and storage.signpost_mirrored[player.index] == event.tick then mirror(entity, kind) end
-    if entity.type == "entity-ghost" then return end
-  elseif entity.name ~= NAME then
-    return
-  end
+  if kind and player and storage.signpost_mirrored and storage.signpost_mirrored[player.index] == event.tick then mirror(entity, kind) end
+  if ghost then return end
   local surface, position, force = entity.surface, entity.position, entity.force
   local boards, ghosts = on_post(surface, position, force, entity)
   if entity.name == NAME and player and held(player, position) and #boards > 0 then return give_back(entity, player) end

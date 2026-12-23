@@ -16,7 +16,9 @@ local LONGEST = 60 -- bytes in a name: 60 plain letters, or 20 Chinese ones
 local function kind_name(animal) return {"solarpunk.pet-" .. animal} end
 local function name_of(pet) return pet.name ~= "" and pet.name or kind_name(pet.animal) end
 
+-- storage.pet_windows[player index] = true while theirs is open, so that nothing is looked up for the others
 local function close(player)
+  if storage.pet_windows then storage.pet_windows[player.index] = nil end
   local window = player.gui.screen[WINDOW]
   if window then window.destroy() end
 end
@@ -48,6 +50,8 @@ local function open(player)
   local pet = pets.get(player.index)
   close(player)
   local window = player.gui.screen.add{type = "frame", name = WINDOW, direction = "vertical"}
+  storage.pet_windows = storage.pet_windows or {}
+  storage.pet_windows[player.index] = true
 
   local bar = window.add{type = "flow", name = "bar", style = "horizontal_flow"}
   bar.style.horizontal_spacing = 8
@@ -206,10 +210,11 @@ lib.events =
 lib.on_nth_tick =
 {
   [2] = function()
-    for index, pet in pairs(storage.pets or {}) do
-      local player = type(index) == "number" and pet.body and game.get_player(index)
+    for index in pairs(storage.pet_windows or {}) do
+      local player, pet = game.get_player(index), pets.get(index)
       local window = player and player.gui.screen[WINDOW]
-      if window then aim_camera(window.content.view.camera, pet) end
+      if not window then storage.pet_windows[index] = nil
+      elseif pet and pet.body then aim_camera(window.content.view.camera, pet) end
     end
   end,
 }

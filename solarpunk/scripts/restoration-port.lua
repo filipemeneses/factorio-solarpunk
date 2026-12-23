@@ -722,7 +722,7 @@ local ALERTS = {
   wood = {icon = {type = "virtual", name = "solarpunk-no-room-for-wood"}, message = {"solarpunk.port-full-of-wood-alert"}},
 }
 local function alert(port, tick)
-  if tick - port.short_since < ALERT_AFTER or (tick - port.short_since) % ALERT_TICKS ~= 0 then return end
+  if tick - port.short_since < ALERT_AFTER or (tick - port.short_since) % ALERT_TICKS >= UPDATE_TICKS then return end
   local about = ALERTS[port.short]
   for _, player in pairs(port.entity.force.connected_players) do
     player.add_custom_alert(port.entity, about.icon, about.message, true)
@@ -762,7 +762,7 @@ local function mind_seeds(port, all, tick)
   -- Ports that never had a seed keep quiet: not everyone wants their dead trees replaced.
   if short == "wood" or port.seeded then alert(port, tick) end
   -- Bare ground goes first, also while the port waits.
-  if tick % REST_TICKS == 0 then
+  if tick % REST_TICKS < UPDATE_TICKS then
     port.ground_at = (port.ground_at or 0) % #spots + 1
     local position, surface = spot_of(port, port.ground_at), entity.surface
     if is_bare_ground(surface, position, BARE) and not is_taken(all.flights, surface.index, position) then
@@ -793,7 +793,7 @@ local function update_port(port, all, tick)
     if port.resting then set_resting(port, true) end
   end
   if port.resting then
-    if tick % REST_TICKS == 0 then look(port, flights) end
+    if tick % REST_TICKS < UPDATE_TICKS then look(port, flights) end
     return
   end
   for _ = 1, LOOKS do
@@ -1090,7 +1090,7 @@ local function find_ports()
   end
 end
 
-local events = built.events(function(entity)
+local events = built.events(NAME, function(entity)
   if entity.name == NAME then add(entity) end
 end)
 events[defines.events.on_script_trigger_effect] = on_effect
@@ -1128,12 +1128,10 @@ return {
       for id, guest in pairs(all.guests) do
         if (guest.phase or 0) % DRONE_TICKS == turn and not update_guest(guest, all, tick) then all.guests[id] = nil end
       end
-    end,
-    [UPDATE_TICKS] = function(event)
-      local all = storage.restoration
-      if not all then return end
-      for _, port in pairs(all.ports) do
-        if port.entity.valid then update_port(port, all, event.tick) end
+      -- Every port once in UPDATE_TICKS, each in a tick of its own.
+      turn = tick % UPDATE_TICKS
+      for unit, port in pairs(all.ports) do
+        if unit % UPDATE_TICKS == turn and port.entity.valid then update_port(port, all, tick) end
       end
     end,
     [FADE_UPDATE] = function()
