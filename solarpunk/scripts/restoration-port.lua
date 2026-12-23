@@ -10,6 +10,9 @@
 -- the map setting "Restored land needs its port" is on: then the desert slowly returns to land that no
 -- port stands over.
 --
+-- The water also washes away the slime of old nests, wherever it falls, and on the second round the drones go
+-- to slime on green land too. Slime near a nest or worm that still stands stays.
+--
 -- When no bare ground is left, the drones replace dead trees (scripts/dead-trees.lua) with new ones, up to
 -- CARRY on a flight. In the base game that costs only water, and the old tree is used up. With Space Age
 -- each new tree takes a tree seed, and the old tree's wood goes into the port. The port then runs on a
@@ -29,6 +32,7 @@
 local bare_ground = require("scripts.bare-ground")
 local built = require("scripts.built")
 local dead_trees = require("scripts.dead-trees")
+local in_view = require("scripts.in-view")
 local own_tiles = require("scripts.own-tiles")
 
 local NAME = "solarpunk-restoration-port"
@@ -40,7 +44,7 @@ local NEEDS_PORT = "solarpunk-restored-land-needs-port"
 local DESERT, STAGE, BARE = bare_ground.DESERT, bare_ground.STAGE, bare_ground.BARE
 local DESERT_DECALS, TUFTS, TUFT_CHANCE = bare_ground.DESERT_DECALS, bare_ground.TUFTS, bare_ground.TUFT_CHANCE
 local patches, next_tile = bare_ground.patches, bare_ground.next_tile
-local GRASS = bare_ground.GRASS
+local GRASS, SLIME = bare_ground.GRASS, bare_ground.SLIME
 
 local FLIGHT, REPLANTING = "solarpunk-restoration-flight", "solarpunk-replanting-flight"
 local SEED, WOOD, BAG = "tree-seed", "wood", "solarpunk-fertilizer"
@@ -54,6 +58,7 @@ local NEED = 3 -- how far from its middle a spot is checked for bare ground: jus
 -- How far a drone always reaches: past every tile the check above sees. It counts a tile that only touches
 -- its circle, up to 3 by 2 tiles away (3.606); missing one there would keep the port flying for ever.
 local REACH = 3.7
+local NEST_REACH = 15 -- slime lies up to 14.6 tiles from its nest (measured)
 local RAGGED = 1.2 -- how much further a drone reaches in places, so the edges look natural
 local SPEED = 0.15 -- tiles per tick
 local WATER_TICKS = 90
@@ -106,6 +111,11 @@ local function needs_seeds() return prototypes.recipe[REPLANTING] ~= nil end
 
 local use_recipe, set_resting -- below
 
+-- What keeps its slime: nests and worms, and nests a player has captured.
+local NESTS = {}
+for name in pairs(prototypes.get_entity_filtered{{filter = "type", type = "unit-spawner"}, {filter = "type", type = "turret"},
+  {filter = "name", name = "captive-biter-spawner"}}) do NESTS[#NESTS + 1] = name end
+
 -- The spots from the middle outwards, a little out of order so the green doesn't grow as a square.
 -- The same for every port, and never stored: the order is fixed, not random.
 local spots = {}
@@ -154,8 +164,8 @@ end
 -- What restored land was before. One string for each 8x8 cell of the map, with a letter for each tile:
 -- this takes far less room in a save than a table of tiles.
 local CELL, EMPTY = 8, ("."):rep(64)
-local LETTER = {}
-for i, name in ipairs(BARE) do LETTER[name] = string.char(64 + i) end
+local LETTER, MEMORY = {}, bare_ground.MEMORY
+for i, name in ipairs(MEMORY) do LETTER[name] = string.char(64 + i) end
 
 local function in_cell(x, y)
   local cx, cy = math.floor(x / CELL), math.floor(y / CELL)
@@ -166,7 +176,8 @@ local function old_ground(surface_index, x, y)
   local cells = storage.restoration.was[surface_index]
   if not cells then return end
   local cell, at = in_cell(x, y)
-  return cells[cell] and BARE[cells[cell]:byte(at) - 64]
+  local name = cells[cell] and MEMORY[cells[cell]:byte(at) - 64]
+  return STAGE[name] and name or nil -- not the ground of a mod that is gone
 end
 
 -- `name` nil forgets the tile.
@@ -231,14 +242,19 @@ local function lift_pool(port)
   end
 end
 
+-- How far the water over `center` must have spread to get to a tile: up to 1, or it never does.
+local function share_of(center, x, y)
+  local distance = math.sqrt((x + 0.5 - center.x) ^ 2 + (y + 0.5 - center.y) ^ 2)
+  return distance / (REACH + RAGGED * math.max(0, patches(x * 4, y * 4, 3)))
+end
+
 -- The tiles a drone over `center` reaches, nearest first: each with `share`, how far the water must
 -- have spread, up to 1, to get there.
 local function tiles_reached(center)
   local tiles, far = {}, REACH + RAGGED
   for x = math.floor(center.x - far), math.floor(center.x + far) do
     for y = math.floor(center.y - far), math.floor(center.y + far) do
-      local distance = math.sqrt((x + 0.5 - center.x) ^ 2 + (y + 0.5 - center.y) ^ 2)
-      local share = distance / (REACH + RAGGED * math.max(0, patches(x * 4, y * 4, 3)))
+      local share = share_of(center, x, y)
       if share <= 1 then tiles[#tiles + 1] = {x = x, y = y, share = share} end
     end
   end
@@ -451,7 +467,7 @@ local function add(entity)
     position = entity.position,
     first = entity.products_finished,
     launched = entity.products_finished,
-    stage = 1, -- 1: looking for desert; 2: for any bare ground
+    stage = 1, -- 1: looking for desert; 2: for any bare ground, and old slime; 3: for dead trees
     at = 0, -- the last spot looked at
     found = false, -- whether this round has found any work
     lent = entity.is_crafting() and 1 or 0, -- see "The lent bag"; a cloned port may be at work already
@@ -562,12 +578,12 @@ end
 -- The dead trees of a spot that may be replaced, up to CARRY. A tree marked for removal is left to the
 -- robots. A seedling takes more room than a trunk, so one that would press against a building stays.
 local function trees_to_replace(surface, position)
-  local found = {}
+  local found, seedling = {}, needs_seeds()
   local area = {{position.x - SPOT / 2, position.y - SPOT / 2}, {position.x + SPOT / 2, position.y + SPOT / 2}}
   for _, tree in pairs(surface.find_entities_filtered{area = area, type = TREE_TYPES}) do
     if dead_trees.is_dead(tree) and not tree.to_be_deconstructed() then
       local p = tree.position
-      if surface.count_entities_filtered{area = {{p.x - 0.8, p.y - 0.8}, {p.x + 0.8, p.y + 0.8}},
+      if dead_trees.can_live(surface, p, seedling) and surface.count_entities_filtered{area = {{p.x - 0.8, p.y - 0.8}, {p.x + 0.8, p.y + 0.8}},
         force = "neutral", invert = true, limit = 1} == 0 then
         found[#found + 1] = tree
         if #found == CARRY then break end
@@ -593,14 +609,34 @@ local function is_bare_ground(surface, position, names)
   return surface.count_tiles_filtered{position = position, radius = NEED, name = names, limit = 1} > 0
 end
 
+-- Where slime lies whose nest is gone, up to `far` tiles from `center` each way: a list of tiles, or with
+-- `first` only the first. A patch counts by its middle tile. The game also finds those that only reach into the area.
+local function old_slime(surface, center, far, first)
+  local found, area = {}, {{center.x - far, center.y - far}, {center.x + far, center.y + far}}
+  for _, patch in pairs(surface.find_decoratives_filtered{area = area, name = SLIME}) do
+    local at = patch.position
+    if math.abs(at.x + 0.5 - center.x) <= far and math.abs(at.y + 0.5 - center.y) <= far
+      and surface.count_entities_filtered{position = {at.x + 0.5, at.y + 0.5}, radius = NEST_REACH, name = NESTS, limit = 1} == 0 then
+      found[#found + 1] = at
+      if first then break end
+    end
+  end
+  return found
+end
+
+-- Whether a spot has work for water alone: bare ground, or old slime on any ground.
+local function needs_water(surface, position)
+  return is_bare_ground(surface, position, BARE) or old_slime(surface, position, SPOT / 2, true)[1] ~= nil
+end
+
 local function set_target(port, position, trees)
   if port.resting then set_resting(port, false) end
   port.target, port.trees, port.short = position, trees or nil, nil
   use_recipe(port, trees and REPLANTING or FLIGHT)
 end
 
--- Goes on to the next round when one is over: desert, then all bare ground until none is found, then
--- dead trees, then back to the ground. A round of trees that finds none lets the port rest.
+-- Goes on to the next round when one is over: desert, then all bare ground and old slime until none is found,
+-- then dead trees, then back to the ground. A round of trees that finds none lets the port rest.
 local function next_round(port)
   port.at = 0
   if port.stage == 1 then
@@ -625,7 +661,9 @@ local function look(port, flights)
   local trees = port.stage == 3
   if trees then
     if #trees_to_replace(surface, position) == 0 then return end
-  elseif not is_bare_ground(surface, position, port.stage == 1 and DESERT or BARE) then
+  elseif port.stage == 1 then
+    if not is_bare_ground(surface, position, DESERT) then return end
+  elseif not needs_water(surface, position) then
     return
   end
   port.found = true
@@ -765,7 +803,7 @@ local function mind_seeds(port, all, tick)
   if tick % REST_TICKS < UPDATE_TICKS then
     port.ground_at = (port.ground_at or 0) % #spots + 1
     local position, surface = spot_of(port, port.ground_at), entity.surface
-    if is_bare_ground(surface, position, BARE) and not is_taken(all.flights, surface.index, position) then
+    if needs_water(surface, position) and not is_taken(all.flights, surface.index, position) then
       port.stage, port.at, port.found = 1, 0, false
       set_target(port, position)
     elseif #trees_to_replace(surface, port.target) == 0 then
@@ -841,10 +879,22 @@ local function plant(surface, position, grass)
   if surface.count_entities_filtered{position = spot, radius = 6, force = "neutral", invert = true, limit = 1} > 0 then return end
   local tree =
   {
-    name = script.active_mods["space-age"] and "tree-plant" or dead_trees.random_living(),
+    name = dead_trees.sprout_for(surface, spot),
     position = spot, force = "neutral",
   }
-  if surface.can_place_entity(tree) then surface.create_entity(tree) end
+  if tree.name and surface.can_place_entity(tree) then surface.create_entity(tree) end
+end
+
+-- Washes away the old slime the water has newly reached, patch by patch. Listed once a flight, as the tiles are.
+local function wash(flight, share)
+  local surface, center = game.surfaces[flight.surface], flight.position
+  flight.slime = flight.slime or old_slime(surface, center, REACH + RAGGED)
+  for i, at in pairs(flight.slime) do
+    if share_of(center, at.x, at.y) <= share then
+      surface.destroy_decoratives{position = at, name = SLIME}
+      flight.slime[i] = nil
+    end
+  end
 end
 
 -- Moves the bare tiles the water has newly reached one step on, ground under floors included.
@@ -904,7 +954,7 @@ local function replant(flight, all)
     return
   end
   local position, wood = tree.position, 0
-  local name = seeds and "tree-plant" or dead_trees.is_bare(tree) and dead_trees.random_living() or tree.name
+  local name = seeds and "tree-plant" or dead_trees.is_bare(tree) and dead_trees.living_for(surface, position) or tree.name
   for _, product in pairs(tree.prototype.mineable_properties.products or {}) do
     if product.name == WOOD then wood = wood + (product.amount or product.amount_min or 0) end
   end
@@ -981,10 +1031,11 @@ local function update_flight(flight, all, tick)
     draw(DRONE .. "-damp", surface, flight.position, 239, "ground-patch")
     draw(DRONE .. "-mist", surface, flight.position, 99, "smoke")
   end
-  if ticks >= 0 and ticks < WATER_TICKS then spray(flight, ticks) end
+  if ticks >= 0 and ticks < WATER_TICKS and in_view(tick, flight.surface, flight.position) then spray(flight, ticks) end
   if flight.trees and ticks >= WATER_TICKS / 2 and ground_turn then replant(flight, all) end
   if ticks >= 0 and not flight.restored and (ground_turn or ticks >= WATER_TICKS) then
     local share = math.min(1, ticks / WATER_TICKS)
+    wash(flight, share)
     restore(flight, share)
     flight.restored = share == 1
   end

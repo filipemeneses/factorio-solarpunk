@@ -1,0 +1,9 @@
+{
+  "name": "solarpunk-old-saves",
+  "version": "0.0.1",
+  "title": "Solarpunk old saves",
+  "author": "Pseudonimo",
+  "factorio_version": "2.1",
+  "description": "Builds a busy factory in an old version of Solarpunk and checks it in today's. Run by dev/check.py old-saves. Not for players.",
+  "dependencies": ["solarpunk"]
+}

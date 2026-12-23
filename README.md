@@ -49,9 +49,9 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 [![Timber canopy. A see-through roof on one post, for train stops and paths. Roof: 6×6 tiles; fits under it: trains, players, buildings; lamps: glow without power; unlock: Railway. Recipe: 12 wood + 4 steel plate + 2 stone brick + 2 small lamp → 1 timber canopy (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-canopy.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-canopy.gif)
 [![Timber bench. Sit down, alone or with a friend. Songbirds may join you. Faces: four ways; unlock: from the start. Recipe: 4 wood + 1 iron plate → 1 timber bench (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-bench.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-bench.gif)
 [![Timber signpost. Up to four boards on one post, to show the way in your factory. Each board: icon, text, direction, colour; colours: 10, in old paint; unlock: from the start. Recipe: 2 wood + 1 iron plate → 1 timber signpost (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-signpost.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-signpost.gif)
-[![Garden pond. Water lilies come by themselves in clean air. Only there to look at. Shapes: rectangle, bean or circle; choose one: click the pond; first lily pads: after 10 min; fully grown: after 2 h; made in: an assembling machine; footprint: 6×4; in Space Age: not on Aquilo or platforms; unlock: Concrete and Gardening. Recipe: 10 concrete + 5 garden grass + 1000 water → 1 garden pond (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-garden-pond.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-pond.gif)
+[![Garden pond. Water lilies come by themselves in clean air, then fish. Only there to look at. Shapes: rectangle, bean or circle; choose one: click the pond; first lily pads: after 10 min; fully grown: after 2 h; made in: an assembling machine; footprint: 6×4; in Space Age: not on Aquilo or platforms; unlock: Concrete and Gardening. Recipe: 10 concrete + 5 garden grass + 1000 water → 1 garden pond (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-garden-pond.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-pond.gif)
 [![Beeswax lantern. A candle that lights itself at dusk and never burns out. Power draw: none; light: warm, dimmer than a lamp; footprint: 1×1; in Space Age: any planet, no platforms; unlock: from the start. Recipe: 1 beeswax + 8 wood + 4 iron plate → 8 beeswax lantern (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-beeswax-lantern.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beeswax-lantern.gif)
-[![Ambient life. Visitors to your gardens on Nauvis. Only there to look at. By day: butterflies and bees; by night: fireflies; songbirds: on poles and timber furniture; switch it off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ambient-life.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ambient-life.gif)
+[![Ambient life. Visitors to your gardens on Nauvis. Only there to look at. By day: butterflies and bees; by night: fireflies; songbirds: on poles and timber furniture; in healthy woods: birds fly up; switch it off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ambient-life.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ambient-life.gif)
 [![Pets. A stray cat or dog comes to your garden. Click it to make it yours. Comes to: 25 garden tiles; each player: has one; choose: cat or dog, 8 coats, a name; it: follows you or wanders; switch it off: any time, just for you.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-pets.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-pets.gif)
 
 ## Terraform
@@ -69,6 +69,11 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - Sun lilies float on Nauvis and Gleba only.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
+
+## With Alien Biomes
+
+- Sand and soil of every colour turn into green grass. Snow, ice and volcanic ground stay as they are.
+- New trees are the kinds that grow wild there. With Space Age they are seedlings, on sand, soil and grass only.
 
 **More** · [Recipes, research, options and inspirations](https://github.com/filipemeneses/factorio-solarpunk#more-detail)
 
@@ -179,6 +184,12 @@ Optional. With it, sand turns straight into grass.
 | Time | 50 min | 25 min |
 | Water | 24,000 | 12,000 |
 | Fertilizer | none | about a stack |
+
+### Clearing old nests
+
+The restoration port's water also washes away the slime that destroyed nests leave behind, on grass too. Slime near a living nest stays.
+
+![A restoration port where nests stood. As its drones water, the brown slime disappears patch by patch from grass and sand, but not round the nest that still stands.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/restoration-port-slime.gif)
 
 ### Replanting dead trees
 
@@ -314,7 +325,31 @@ solarpunk/                   the mod itself (this folder is what ships)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
+dev/check.py                 runs every test and check, with one table at the end
 ```
+
+### Check everything
+
+```powershell
+python dev\check.py
+```
+
+This needs Windows, Python and the game, and shows no window. It works on a copy of the mod made at the start.
+
+| Part | Checks |
+|---|---|
+| `fields` | Values in our prototypes that the game never reads, such as misspelled ones |
+| `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
+| `old-saves` | Saves of 0.0.25, 0.0.26 and 0.0.27, each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
+| `tests` | Every test and scenario below, on the base game and on Space Age |
+
+Run one part with `python dev\check.py reload`, and some tests with `python dev\check.py tests beehive`. All maps have the
+same seed. The long measurements `balance-cloud-*` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
+one that needs Space Age is left out of the list its file returns when the mod is not on.
+
+After each release, add its version and tag to `RELEASES` in `dev/check.py`. Its save is built once, in about 10 seconds,
+and kept in `dev/profiles/old-saves`. The factory is in `dev/old-saves/build.lua` and takes along every new item, recipe and
+technology by itself. `--commit HEAD` checks a commit instead of the files in the folder.
 
 ### Test profiles
 
@@ -342,15 +377,18 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `sunflower-tracker`, `sunflower-petals` | Power and shading; petals and walking under it | |
 | `biogas`, `fertilizer` | The biogas chain; growth from a bag | `-Ticks 90000` for `biogas` |
 | `port-fertilizer`, `port-fertilizer-full` | Fertilizer in the restoration port: use, nothing lost or gained; a whole desert | `-Ticks 80000`, `250000` |
+| `nest-slime` | The restoration port clears the slime of destroyed nests on sand and grass, not near living ones | `-Ticks 300000` |
 | `biogas-aquilo` | Freezing and heating | `-Setup space-age` |
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
+| `flat-trains` | Trains of every length crawl on with a flat battery | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. The window needs a player: try it in the game | `-Ticks 40000`; `-Setup space-age` for where it can stand |
 | `hot-springs`, `hot-springs-boiler` | The chain from spring to pool: power, water, what stops it, that nothing gets more out of a spring; warm water in a boiler. Walking up to a spring needs a player: try it in the game | `-Setup space-age` for quality and the planets |
 | `sun-lily` | Where it floats, its waves, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
+| `ambient-woods` | Birds that rise from healthy woods, and from no others | `-Ticks 30000` |
 | `planter-garden` | Planter boxes drinking, growing a garden, earning Gardening and the Daisugi grove | `-Ticks 100000` |
 | `planter-chunk` | What planter boxes in one chunk absorb together | `-Ticks 60000` |
 | `daisugi-grove` | A whole round of thirty poles and two more: water, power, wood, each pole's height, the arm, clones | `-Ticks 135000` |
@@ -365,10 +403,18 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
 | `unlocks` | Every recipe of the mod can be made once its technology is researched, and the bomb's wood | |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
+| `alien-biomes`, `alien-biomes-fade` | Alien Biomes: what grows on its ground, restoring, wearing out, the sprayer, layers; the desert's return | `-ExtraMods`, `-Ticks 200000`, `1300000` |
 | `timber-fence` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 
 Some modes run their own long scenarios: `-Mode planter`, `-Mode gardens`, `-Mode restoration` and
 `-Mode restoration-fade`. `-ProfileSuffix <word>` gives a run its own profile folder, so several can go side by side.
+
+To test with other mods, unpack them outside the repository, each in a folder of its own, and pass the folder that holds
+them. `alien-biomes` and `alien-biomes-fade` need Alien Biomes and Alien Biomes Graphics:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test alien-biomes -Ticks 200000 -ProfileSuffix ab -ExtraMods C:\path\to\mods
+```
 
 Dump `data.raw` to check prototypes:
 
@@ -384,9 +430,11 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 | Command | Makes |
 |---|---|
 | `python art\preview\capture.py [name.gif ...]` | Previews filmed in the game: factory, bicycle, lamp-post, collector, tracker, port, locomotive, timber canopy, boardwalk, bench and fence |
+| `python art\preview\capture_woods.py` | Birds from the woods and fish in the ponds, filmed in the game |
 | `python art\preview\capture_port_hud.py FOLDER base` | The restoration port's window and info panel, to look at |
 | `python art\preview\capture_biogas.py` | Biogas and fertilizer GIFs, and the frozen buildings |
-| `python art\preview\make_previews.py` | The other item previews and `thumbnail.png`, from the sprites |
+| `python art\preview\capture_slime.py` | The restoration port clearing old nests |
+| `python art\preview\make_previews.py` | The other item previews, from the sprites. `thumbnail.png` comes from factorio-art's `examples/solarpunk-thumbnail` |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
 | `python art\share_frames.py` | Stores repeated pictures of the daisugi grove once. Run it after packing new grove art |
 

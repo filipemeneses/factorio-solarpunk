@@ -1,4 +1,4 @@
-"""Build sprite previews and the mod thumbnail. For gameplay GIFs use capture.py.
+"""Build sprite previews. For gameplay GIFs use capture.py; factorio-art's examples/solarpunk-thumbnail makes the thumbnail.
 
 Needs Pillow, numpy and ffmpeg on PATH. Set FACTORIO_DATA if the game is not in the Steam folder.
 
@@ -153,8 +153,8 @@ FLICKER = flicker_gains()
 ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
 TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow", "glow")}
            for t in ("wind-turbine", "timber-wind-turbine", "wind-turbine-2")}
-TURBINE_FRAMES = 30  # one rotor loop, a third of a turn
-TRACKER = {k: sheet("sunflower-tracker", k) for k in ("base", "anim", "shadow", "anim-shadow")}
+TURBINE_FRAMES = 30  # a GIF's rotor loop, a third of a turn, picked from the game's longer one
+TURBINE_SHEET_FRAMES = {"wind-turbine": 60, "timber-wind-turbine": 66, "wind-turbine-2": 75}
 
 # Wire points in tiles from the pole's position (the prototypes' connection_points, copper only).
 WIND_POLE_WIRE = {"wire": (0.0, -203 / 64), "shadow": (272.4 / 64, 16.7 / 64)}  # direction 0
@@ -425,16 +425,6 @@ def furnace(canvas, pos, frame, layer="body", working=True, sheets=FURNACE):
                 canvas.sprite(sheets["light"], 0, pos, "add", gain=FLICKER[frame % 64])
 
 
-def sunflower_tracker(canvas, pos, frame, layer="body"):
-    """Frames 0-31 are the open petals' sway, 32-47 the fold (47 is the night's still)."""
-    if layer == "shadow":
-        canvas.sprite(TRACKER["shadow"], 0, pos, "shadow")
-        canvas.sprite(TRACKER["anim-shadow"], frame, pos, "shadow")
-    elif layer == "body":
-        canvas.sprite(TRACKER["base"], 0, pos)
-        canvas.sprite(TRACKER["anim"], frame, pos)
-
-
 def rover(canvas, pos, direction, layer="body", tint=None):
     if layer == "shadow":
         canvas.sprite(ROVER["shadow"], direction, pos, "shadow")
@@ -446,12 +436,13 @@ def rover(canvas, pos, direction, layer="body", tint=None):
 
 def wind_turbine(canvas, tier, pos, frame, layer="body"):
     sheets = TURBINE[tier]
+    frame = frame % TURBINE_FRAMES * TURBINE_SHEET_FRAMES[tier] // TURBINE_FRAMES
     if layer == "shadow":
         canvas.sprite(sheets["shadow"], 0, pos, "shadow")
-        canvas.sprite(sheets["anim-shadow"], frame % TURBINE_FRAMES, pos, "shadow")
+        canvas.sprite(sheets["anim-shadow"], frame, pos, "shadow")
     elif layer == "body":
         canvas.sprite(sheets["base"], 0, pos)
-        canvas.sprite(sheets["anim"], frame % TURBINE_FRAMES, pos)
+        canvas.sprite(sheets["anim"], frame, pos)
         canvas.sprite(sheets["glow"], 0, pos, "add")
 
 
@@ -873,21 +864,6 @@ def turbine_tech_icons():
         print(f"{path.relative_to(HERE.parents[1])}: {path.stat().st_size / 1e3:.0f} kB")
 
 
-def thumbnail():
-    """The mod's 144x144 thumbnail: a sunflower tracker with its petals open on a flower carpet."""
-    canvas = Canvas(4, 4, 72)
-    floor = ground(canvas, [("flower-carpet", cells(canvas, True))], seed=19)
-    canvas.rgb = floor.copy()
-    pos = (1.9, 2.55)
-    sunflower_tracker(canvas, pos, 14, "shadow")
-    canvas.apply_shadows()
-    sunflower_tracker(canvas, pos, 14)
-    im = Image.fromarray(canvas.finish()).resize((144, 144), Image.LANCZOS)
-    path = MOD / "thumbnail.png"
-    im.save(path, optimize=True)
-    print(f"{path.relative_to(HERE.parents[1])}: {path.stat().st_size / 1e3:.0f} kB")
-
-
 def header_icons():
     """The 32x32 level of each item icon, for the README's headers."""
     for path in sorted((GFX / "icons").glob("*.png")):
@@ -912,7 +888,6 @@ SCENES = {
     "timber-wind-turbine": lambda: turbine_scene("timber-wind-turbine", (13, 10.5), (4, 8), 27, 22),
     "wind-turbine-2": lambda: turbine_scene("wind-turbine-2", (13, 14), (5, 11), 24, 23),
     "turbine-tech": turbine_tech_icons,
-    "thumbnail": thumbnail,
 }
 
 if __name__ == "__main__":

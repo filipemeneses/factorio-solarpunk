@@ -792,6 +792,7 @@ end
 local cable_steps =
 {
   function()
+    remote.call("solarpunk-view", "always", true) -- a headless game has no players to draw for
     L.surface = lab_surface("cable")
     L.surface.daytime = 0.5
     rails(L.surface, 1, -101, 101)
@@ -896,6 +897,58 @@ local cable_steps =
   function()
     local all, lines = drawn()
     expect(all == 1 and lines == 0, "and hangs its cable again", all, lines)
+    return 1
+  end,
+}
+
+-- Where nobody looks, a swinging cable isn't drawn anew every tick. Everything else goes on as ever.
+local unseen_steps =
+{
+  function()
+    L.surface = lab_surface("unseen")
+    L.surface.daytime = 0.5
+    rails(L.surface, 1, -101, 101)
+    source(-2, 6, 5e6)
+    L.near = post(-2.5, 3.5)
+    L.a = locomotive(0, 1)
+    return 1
+  end,
+  wait_for_plug(true),
+  function() L.at = plug_at() return 15 end,
+  function()
+    local at = plug_at()
+    expect(at.x == L.at.x and at.y == L.at.y and not plugged(L.a), "not drawn on its way")
+    return 30
+  end,
+  function()
+    local at = plug_at()
+    local _, lines = drawn()
+    expect(plugged(L.a) and (at.x ~= L.at.x or at.y ~= L.at.y) and lines == LINES, "but drawn in its socket", lines)
+    expect(burner_charge(L.a) > FULL * 0.10, "charges unseen", burner_charge(L.a))
+    L.a.train.speed = 0.2
+    return 100
+  end,
+  function()
+    local all, lines = drawn()
+    expect(all == 1 and lines == 0, "the cable is home, unseen", all, lines)
+    L.a.destroy()
+    -- Two trains with a post each, and one more train that finds both taken.
+    L.a, L.b = locomotive(0, 1), locomotive(20, 1)
+    L.second = post(17.5, 3.5)
+    return 90
+  end,
+  function()
+    expect(plugged(L.a) and plugged(L.b), "one post each")
+    L.c = locomotive(-20, 1)
+    return 90
+  end,
+  function()
+    expect(not plugged(L.c), "no post, no plug")
+    L.third = post(-22.5, 3.5) -- a post that comes after its train
+    return 90
+  end,
+  function()
+    expect(plugged(L.c), "a new post is found")
     return 1
   end,
 }
@@ -1112,6 +1165,50 @@ local traction_steps =
   end,
 }
 
+-- A flat battery at midnight: every train crawls on, however long, and none goes as fast as a charged one.
+local flat_steps =
+{
+  function()
+    L.surface = lab_surface("flat")
+    L.surface.request_to_generate_chunks({0, 0}, 16)
+    L.surface.force_generate_chunk_requests()
+    L.surface.daytime = 0.5
+    L.runs = {}
+    for i, wagons in ipairs{0, 1, 3, 5, 8} do
+      local y = i * 20 - 39
+      rails(L.surface, y, -499, 499)
+      L.surface.create_entity{name = "train-stop", position = {480, y + 2}, direction = defines.direction.east, force = "player"}.backer_name = "F" .. y
+      local loco = locomotive(-400, y)
+      for n = 1, wagons do
+        L.surface.create_entity{name = "cargo-wagon", position = {-400 - 7 * n, y}, direction = defines.direction.east, force = "player"}
+      end
+      expect(#loco.train.carriages == wagons + 1, "carriages", #loco.train.carriages)
+      L.runs[i] = {loco = loco, station = "F" .. y, wagons = wagons, charged = loco.train.max_forward_speed}
+      loco.burner.remaining_burning_fuel = 0
+    end
+    return 11
+  end,
+  function()
+    for _, r in pairs(L.runs) do
+      expect(burning(r.loco) == LOCO .. "-flat", "flat", burning(r.loco))
+      expect(near(r.loco.train.max_forward_speed, r.charged / 4), "a quarter of the top speed", r.loco.train.max_forward_speed)
+      r.x = r.loco.position.x
+      go(r)
+    end
+    return 1200
+  end,
+  function()
+    for _, r in pairs(L.runs) do
+      local tiles, speed = r.loco.position.x - r.x, r.loco.train.speed
+      say("flat,", r.wagons, "wagons:", tiles, "tiles in 20 s,", speed * 216, "km/h")
+      expect(burning(r.loco) == LOCO .. "-flat", "still flat", burning(r.loco))
+      expect(tiles > 100, "crawls on with", r.wagons, "wagons", tiles)
+      expect(speed <= r.charged / 4 + 1e-6, "no faster than a crawl", speed)
+    end
+    return 1
+  end,
+}
+
 -- Batches: wind machines, gauges and floor decals, whose scripts work through a few at a time -------
 
 local TURBINE, TURBINE_2 = "solarpunk-wind-turbine", "solarpunk-wind-turbine-2"
@@ -1207,8 +1304,10 @@ local tests =
 {
   ["solar-locomotive"] = loco_steps,
   ["charging-cable"] = cable_steps,
+  ["unseen-cable"] = unseen_steps,
   ["solar-locomotive-energy"] = energy_steps,
   ["electric-traction"] = traction_steps,
+  ["flat-trains"] = flat_steps,
   ["batches"] = batch_steps,
   ["sunflower-tracker"] = tracker_steps,
   ["sunflower-petals"] = petal_steps,
@@ -1246,6 +1345,8 @@ for name, steps in pairs(require("unlocks")(say, expect)) do tests[name] = steps
 for name, steps in pairs(require("quality-power")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("planter-chunk")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("balance")(say, expect, lab_surface)) do tests[name] = steps end
+if script.active_mods["alien-biomes"] then for name, steps in pairs(require("alien-biomes")(say, expect)) do tests[name] = steps end end
+for name, steps in pairs(require("nest-slime")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("daisugi-grove")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("hot-springs")(say, expect, lab_surface)) do tests[name] = steps end
 
@@ -1254,6 +1355,10 @@ for name, steps in pairs(require("hot-springs")(say, expect, lab_surface)) do te
 local run = {step = 1, at = 1}
 
 script.on_event(defines.events.on_tick, function(event)
+  if script.test_arg == "list" then -- dev/check.py asks what there is to run
+    for name in pairs(tests) do say("NAME", name) end
+    return script.finish_test(true)
+  end
   local steps = tests[script.test_arg or ""]
   if not steps then return end
   if event.tick < run.at then return end

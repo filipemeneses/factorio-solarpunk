@@ -145,7 +145,8 @@ local function find_viewers()
   if all then viewers = nil elseif not viewers[1] then viewers = false end
   storage.pet_viewers = viewers
   for _, pet in pairs(storage.pets or {}) do
-    if viewers == false or pet.absent or not (pet.body and pet.body.valid) then redraw(pet) else pet.body.players, pet.coating.players = viewers, viewers end
+    if viewers == false or pet.absent or not (pet.body and pet.body.valid) then redraw(pet)
+    else pet.body.players, pet.coating.players = viewers or {}, viewers or {} end -- {}: everybody. The game refuses nil here, whatever its documentation says
   end
 end
 
