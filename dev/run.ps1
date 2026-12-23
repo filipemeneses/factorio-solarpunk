@@ -116,7 +116,13 @@ foreach ($folder in Get-ChildItem $modsDir -Directory) {
 # Point write-data at the profile folder; read-data stays the game's own data folder.
 $config = Join-Path $profileDir 'config.ini'
 $writeData = $profileDir -replace '\\', '/'
-[IO.File]::WriteAllText($config, "[path]`r`nread-data=__PATH__executable__/../../data`r`nwrite-data=$writeData`r`n", $utf8)
+# Once the game has filled the file in, keep it: without its version line, playing starts with a question about
+# invalid contents, and settings changed in the game would be lost.
+$filledIn = (Test-Path $config) -and (Select-String -Path $config -Pattern '^; version=' -Quiet) -and
+  (Select-String -Path $config -Pattern "write-data=$writeData" -SimpleMatch -Quiet)
+if (-not $filledIn) {
+  [IO.File]::WriteAllText($config, "; version=14`r`n[path]`r`nread-data=__PATH__executable__/../../data`r`nwrite-data=$writeData`r`n", $utf8)
+}
 
 $common = @('-c', $config, '--disable-audio')
 $log = Join-Path $profileDir 'factorio-current.log'
