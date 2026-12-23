@@ -1,0 +1,71 @@
+-- What a technology of the mod unlocks can be made with it and what comes before it, and nothing that is there
+-- from the start waits for research.
+
+return function(say, expect)
+  -- Mined, pumped, grown or gathered without a recipe.
+  local FOUND = {"iron-ore", "copper-ore", "stone", "coal", "wood", "water", "crude-oil", "raw-fish", "steam", "spoilage",
+    "solarpunk-garden-grass", "solarpunk-honey", "solarpunk-beeswax"}
+  -- Lamp costs 10 red science. Requiring it would change the game's own technologies, so these two stay (user, 2026-12-22).
+  local ACCEPTED = {["solarpunk-lamp-post-pole"] = "small-lamp", ["solarpunk-timber-canopy"] = "small-lamp"}
+
+  local function missing(force, recipe)
+    local have, more = {}, true
+    for _, name in pairs(FOUND) do have[name] = true end
+    local function lacks(r)
+      for _, i in pairs(r.ingredients) do if not have[i.name] then return i.name end end
+    end
+    while more do
+      more = false
+      for _, r in pairs(force.recipes) do
+        if r.enabled and not r.hidden and not lacks(r) then
+          for _, p in pairs(r.products) do if not have[p.name] then have[p.name], more = true, true end end
+        end
+      end
+    end
+    return lacks(recipe)
+  end
+
+  return {unlocks = {
+    function()
+      local force = game.create_force("unlocks")
+      local count = 0
+      for name, recipe in pairs(force.recipes) do
+        if recipe.enabled and not recipe.hidden and name:find("^solarpunk%-") then
+          count = count + 1
+          expect(not missing(force, recipe), name, "is there from the start but needs", missing(force, recipe))
+        end
+      end
+      say(count, "recipes from the start")
+
+      local function research(technology)
+        for _, p in pairs(technology.prerequisites) do if not p.researched then research(p) end end
+        technology.researched = true
+      end
+      for name, technology in pairs(force.technologies) do
+        local ours = {}
+        for _, effect in pairs(technology.prototype.effects) do
+          local recipe = effect.type == "unlock-recipe" and effect.recipe
+          if recipe and recipe:find("^solarpunk%-") and not recipe:find("%-barrel$") and not recipe:find("%-recycling$") then ours[#ours + 1] = recipe end
+        end
+        if ours[1] then
+          for _, t in pairs(force.technologies) do t.researched = false end
+          research(technology)
+          for _, recipe in pairs(ours) do
+            local lack = force.recipes[recipe].enabled and missing(force, force.recipes[recipe])
+            expect(not lack or lack == ACCEPTED[recipe], recipe, "comes with", name, "but needs", lack)
+            count = count + 1
+          end
+        end
+      end
+      say(count, "recipes in all")
+
+      -- A bomb's trees give about 30 wood, so it must not be much cheaper than Space Age's seeds.
+      local wood = 0
+      for _, i in pairs(prototypes.recipe["solarpunk-seed-bomb"].ingredients) do
+        wood = wood + (i.name == "wood" and i.amount or i.name == "tree-seed" and 2 * i.amount or 0)
+      end
+      expect(wood == 10, "a seed bomb costs 10 wood, or as much in seeds:", wood)
+      return 1
+    end,
+  }}
+end

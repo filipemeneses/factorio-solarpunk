@@ -179,7 +179,7 @@ data:extend({
     name = name,
     icon = "__solarpunk__/graphics/technology/daisugi-grove.png",
     icon_size = 256,
-    prerequisites = {"solarpunk-gardening"},
+    prerequisites = {"solarpunk-gardening", "steel-processing"}, -- it is built of steel
     effects = {{type = "unlock-recipe", recipe = name}},
     research_trigger =
     {

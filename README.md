@@ -76,7 +76,7 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Timber canopy. A see-through roof on one post, for train stops and paths. Roof: 6×6 tiles; fits under it: trains, players, buildings; lamps: glow without power; unlock: Railway. Recipe: 12 wood + 4 steel plate + 2 stone brick + 2 small lamp → 1 timber canopy (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-canopy.gif)
 
-![Timber bench. Sit down, alone or with a friend. Songbirds may join you. Faces: four ways; unlock: from the start. Recipe: 4 wood + 2 iron stick → 1 timber bench (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-bench.gif)
+![Timber bench. Sit down, alone or with a friend. Songbirds may join you. Faces: four ways; unlock: from the start. Recipe: 4 wood + 1 iron plate → 1 timber bench (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-bench.gif)
 
 ![Timber signpost. Up to four boards on one post, to show the way in your factory. Each board: icon, text, direction, colour; colours: 10, in old paint; unlock: from the start. Recipe: 2 wood + 1 iron plate → 1 timber signpost (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-signpost.gif)
 
@@ -96,7 +96,7 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Soil sprayer. Sprays water that turns desert green and puts out fires. It harms nobody. Grass comes up: in 10 to 30 s; one canister: 5 s, up to 150 tiles; range: 15 tiles; in Space Age: greens Nauvis only; unlock: Landfill. Recipe: 10 copper plate + 5 iron gear wheel + 5 pipe → 1 soil sprayer (10 s); 1 landfill + 4 iron plate + 400 water → 2 soil tonic (3 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-soil-sprayer.gif)
 
-![Seed bomb. Throw it on Nauvis to revive dead trees or plant new ones. New trees: fully grown; unlock: Gardening; in Space Age: needs Tree seeding and seeds; seedlings: grow in 10 min. Recipe: 2 wood + 5 garden grass → 1 seed bomb (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-seed-bomb.gif)
+![Seed bomb. Throw it on Nauvis to revive dead trees or plant new ones. New trees: fully grown; unlock: Gardening; in Space Age: needs Tree seeding and seeds; seedlings: grow in 10 min. Recipe: 10 wood + 5 garden grass → 1 seed bomb (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-seed-bomb.gif)
 
 ![Sapling. Blueprints and copies take trees along. Each one is a sapling to plant. Planted by: you or construction robots; becomes: the same kind of tree; takes root: in natural ground and gardens; shortcuts: copy only trees, or leave them out; unlock: Gardening; in Space Age: needs Tree seeding and seeds. Recipe: 4 wood + 1 garden grass → 1 sapling (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sapling.gif)
 
@@ -123,6 +123,11 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 All ten are in [art/preview/posters](art/preview/posters), at 1200×1800.
 
 ## More detail
+
+### Gardening and the daisugi grove
+
+These two technologies take no science packs. Grow 50 tiles of garden around planter boxes to earn Gardening, and 200 in
+all for the Daisugi grove, once you also have Steel processing.
 
 ### Biogas recipes
 
@@ -153,7 +158,7 @@ A chemical plant melts beeswax into lubricant, once Lubricant is researched.
 | | Without Space Age | With Space Age |
 |---|---|---|
 | Unlock | Gardening | Tree seeding |
-| Recipe (2 s) | 2 wood + 5 garden grass | 5 tree seeds + 5 garden grass |
+| Recipe (2 s) | 10 wood + 5 garden grass | 5 tree seeds + 5 garden grass |
 | New trees | Fully grown | Grow in 10 minutes |
 
 ### Map settings
@@ -385,6 +390,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. The window and R need a player: try them in the game | |
 | `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
+| `unlocks` | Every recipe of the mod can be made once its technology is researched, and the bomb's wood | |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `timber-fence` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 
