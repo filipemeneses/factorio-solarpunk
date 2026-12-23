@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.29
+  Features:
+    - Hot springs: rare pools of steaming water, only on Nauvis and never near the start. A spring tap on one feeds a warm engine, which makes 900 kW without fuel, as much as a steam engine, and the spring never weakens. The engine only borrows the heat: its water comes out at 40 °C and needs somewhere to go, such as a warm pool, sprinklers or a boiler, which then needs a sixth less fuel. Walk up to a spring after Fluid handling to unlock all three. In saves you already have, springs appear in land you have not explored yet.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.28
   Changes:
     - Planter boxes in the same chunk together absorb at most 8 pollution/min, as much as 16 boxes. One box still absorbs 0.5, and a garden that fills a chunk needs no more than 16.

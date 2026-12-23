@@ -7,8 +7,7 @@
 -- the engine stops when it has nowhere to go. scripts/hot-springs.lua unlocks the technology and brings springs to
 -- old saves. Study and measurements: research/hot-springs.md.
 --
--- Art: factorio-art, examples/hot-springs. PLACEHOLDERS: the fluid's icon and the technology's
--- picture are vanilla's, tinted, and the wrecks are vanilla's. Not for release.
+-- Art and sounds: factorio-art, examples/hot-springs.
 local autoplace = require("resource-autoplace")
 
 local spring, water = "solarpunk-hot-spring", "solarpunk-hot-spring-water"
@@ -16,10 +15,8 @@ local tap, engine, pool = "solarpunk-spring-tap", "solarpunk-warm-engine", "sola
 local seeping = "solarpunk-warm-pool-seeping"
 local FLOW = 30 -- a second, through all of the chain
 local HOT, WARM = 90, 40 -- °C
-local TINT = {0.55, 0.9, 0.85}
 local STEADY = 300000 -- the size of every spring: the game calls it 100%
 
-local function tinted(icon, size) return {{icon = "__base__/graphics/" .. icon .. ".png", icon_size = size or 64, tint = TINT}} end
 local function own_icon(name) return {{icon = "__solarpunk__/graphics/icons/" .. name .. ".png", icon_size = 64}} end
 local ENTITY = "__solarpunk__/graphics/entity/"
 
@@ -37,6 +34,40 @@ local function four_ways(name, frames, speed)
     if frames > 1 then table.insert(ways[way].layers, 2, layer(suffix .. "-anim", {frame_count = frames})) end
   end
   return ways
+end
+
+-- What is left of a destroyed building, for 15 minutes as in vanilla. `ways`: the pictures on its sheet, when it lies two ways.
+local function wreck(name, width, height, subgroup, order, picture, ways)
+  picture.scale, picture.direction_count = 0.5, ways and 4 or 1
+  if ways then
+    local both = {filename = ENTITY .. name .. "/wreck.png", width_in_frames = 1, height_in_frames = ways}
+    picture.stripes = {both, both} -- north and south lie alike, and east and west
+  else
+    picture.filename = ENTITY .. name .. "/wreck.png"
+  end
+  return
+  {
+    type = "corpse",
+    name = name .. "-remnants",
+    icons = own_icon((name:gsub("^solarpunk%-", ""))),
+    flags = {"placeable-neutral", "not-on-map"},
+    hidden_in_factoriopedia = true,
+    subgroup = subgroup,
+    order = order,
+    selection_box = {{-width / 2, -height / 2}, {width / 2, height / 2}},
+    tile_width = width,
+    tile_height = height,
+    selectable_in_game = false,
+    time_before_removed = 60 * 60 * 15,
+    expires = false,
+    final_render_layer = "remnants",
+    remove_on_tile_placement = false,
+    animation = picture,
+  }
+end
+
+local function loop(name, volume, reach)
+  return {filename = "__solarpunk__/sound/" .. name .. ".ogg", volume = volume, audible_distance_modifier = reach}
 end
 
 -- Steam is the vapour that vanilla's oil gives off, by reference, but white. `size` 1 is as large as over oil.
@@ -75,7 +106,7 @@ data:extend({
   {
     type = "fluid",
     name = water,
-    icons = tinted("icons/fluid/water"),
+    icons = own_icon("hot-spring-water"),
     subgroup = "fluid",
     order = "a[fluid]-a[water]-b[hot-spring-water]",
     default_temperature = 15, -- as water: the engine's power is counted from here
@@ -151,7 +182,7 @@ data:extend({
     flags = {"placeable-neutral", "player-creation"},
     minable = {mining_time = 0.5, result = tap},
     max_health = 200,
-    corpse = "pumpjack-remnants",
+    corpse = tap .. "-remnants",
     dying_explosion = "pumpjack-explosion",
     collision_box = {{-1.2, -1.2}, {1.2, 1.2}},
     selection_box = {{-1.5, -1.5}, {1.5, 1.5}},
@@ -175,10 +206,11 @@ data:extend({
     graphics_set = {animation = four_ways(tap, 1)},
     radius_visualisation_picture = pumpjack.radius_visualisation_picture,
     impact_category = "metal",
-    working_sound = {sound = {filename = "__base__/sound/world/resources/crude-oil-1.ogg", volume = 0.5, audible_distance_modifier = 0.4}},
+    working_sound = {sound = loop("spring-tap", 0.6, 0.5), max_sounds_per_prototype = 2, fade_in_ticks = 60, fade_out_ticks = 180},
     circuit_connector = pumpjack.circuit_connector,
     circuit_wire_max_distance = pumpjack.circuit_wire_max_distance,
   },
+  wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 322, height = 280}),
   item(tap, tap_icons, "extraction-machine", "b[fluids]-b[" .. tap .. "]", 20),
   recipe(tap, 3, {{"steel-plate", 10}, {"stone-brick", 10}, {"pipe", 10}, {"iron-gear-wheel", 5}}),
 })
@@ -195,7 +227,7 @@ data:extend({
     flags = {"placeable-neutral", "player-creation"},
     minable = {mining_time = 0.3, result = engine},
     max_health = 400,
-    corpse = "steam-engine-remnants",
+    corpse = engine .. "-remnants",
     dying_explosion = "steam-engine-explosion",
     alert_icon_shift = util.by_pixel(0, -12),
     collision_box = {{-1.25, -2.35}, {1.25, 2.35}},
@@ -224,7 +256,7 @@ data:extend({
     close_sound = steam_engine.close_sound,
     working_sound =
     {
-      sound = {filename = "__base__/sound/steam-engine-90bpm.ogg", volume = 0.35, speed = 0.75, speed_smoothing_window_size = 60, audible_distance_modifier = 0.6},
+      sound = loop("warm-engine", 0.6, 0.6),
       match_speed_to_activity = true,
       max_sounds_per_prototype = 3,
       fade_in_ticks = 4,
@@ -232,6 +264,7 @@ data:extend({
     },
     perceived_performance = {minimum = 0.25, performance_to_activity_rate = 2},
   },
+  wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 448, height = 486}, 2),
   item(engine, engine_icons, "energy", "b[steam-power]-e[" .. engine .. "]", 10),
   recipe(engine, 5, {{"engine-unit", 8}, {"steel-plate", 10}, {"copper-plate", 20}, {"pipe", 10}, {"electronic-circuit", 5}}),
 })
@@ -304,7 +337,7 @@ data:extend({
     flags = {"placeable-neutral", "player-creation"},
     minable = {mining_time = 0.5, result = pool},
     max_health = 350,
-    corpse = "big-remnants",
+    corpse = pool .. "-remnants",
     dying_explosion = "big-explosion",
     collision_box = {{-3.2, -3.2}, {3.2, 3.2}},
     selection_box = {{-3.5, -3.5}, {3.5, 3.5}},
@@ -334,14 +367,23 @@ data:extend({
       states = states,
     },
     impact_category = "stone",
+    working_sound =
+    {
+      sound = loop("warm-pool", 0.6, 0.5),
+      max_sounds_per_prototype = 2,
+      fade_in_ticks = 60,
+      fade_out_ticks = 180, -- it drinks by the second: with little water the trickle ebbs rather than stops
+    },
     custom_tooltip_fields = {{name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(FLOW)}}},
   },
+  wreck(pool, 7, 7, "production-machine-remnants", "z[" .. pool .. "]", {width = 512, height = 512}),
   item(pool, pool_icons, "terrain", "c[landfill]-w[" .. pool .. "]", 10),
   recipe(pool, 5, {{"stone-brick", 30}, {"wood", 10}, {"pipe", 5}}),
   {
     type = "technology",
     name = "solarpunk-hot-springs",
-    icons = tinted("technology/steam-power", 256),
+    icon = "__solarpunk__/graphics/technology/hot-springs.png",
+    icon_size = 256,
     prerequisites = {"fluid-handling"},
     effects =
     {
