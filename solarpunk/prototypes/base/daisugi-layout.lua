@@ -39,10 +39,10 @@ return
   on_tree = 5, -- poles on each tree
   kinds = 5, -- different poles
   stages = 60, -- pictures of a pole's growth, after an empty first one
-  turns = {16, 39, 54, 64, 74, 90}, -- the picture of the turning arm at each tree
-  turn = 91, -- pictures of the arm turning, clockwise from the shed
-  reach = 20, -- pictures of it unfolding to a pole, cutting it and lifting it off
-  sawn = 16, -- the picture of those from which the pole is off the tree
+  turns = {15, 38, 53, 63, 74, 89}, -- the picture of the turning arm at each tree
+  turn = 90, -- pictures of the arm turning, clockwise from the shed
+  reach = 26, -- pictures of it unfolding to a pole, cutting it and lifting it off
+  sawn = 20, -- the picture of those from which the pole is off the tree
   back = 8, -- pictures of it folding again with a pole
   strip = 72, -- pictures of stripping it into the shed
   height = 0.7071, -- a pole's sheet is drawn from its foot, which is one tile up: this far on the screen
