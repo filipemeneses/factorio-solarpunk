@@ -50,8 +50,8 @@ for i = 1, #layout.trees do
   clip("back-" .. i)
 end
 
--- The water runs while the grove works and stands still while it does not: the engine plays all of this. The basin at
--- the foot of the arm is one animation, with the shed beside it, and the yard's pipes have small patches that move.
+-- The pipes tremble while the grove works and stand still while it does not: the engine plays all of this. The basin at
+-- the foot of the arm is one animation, with the shed beside it, and the yard's moving parts lie over it.
 local LOOP, FLOW = sheets["mast"].frame_count, 1 -- pictures, and their speed: measured, a new one every second tick
 local grounds = {}
 for _, key in pairs({"mast", "shed"}) do
