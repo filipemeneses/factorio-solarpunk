@@ -8,7 +8,7 @@ ships palette PNGs too. Then, without changing a pixel:
   from its neighbours. That is 4 to 9% smaller. Sprites come out bigger that way, so each image takes what suits it.
 Every packed image is unpacked again and compared before it is used.
 
-Results are kept in a folder of the system's temporary files, so only new images take time: about two minutes for all of
+Results are kept in a folder of the system's temporary files, so only new images take time: about six minutes for all of
 them, seconds after that. Needs Pillow and numpy, pngquant and 7-Zip; whatever is missing is left out, and said.
 """
 import hashlib
@@ -33,7 +33,7 @@ PNGQUANT = shutil.which("pngquant")
 SEVEN_ZIP = shutil.which("7z") or next((p for p in (r"C:\Program Files\7-Zip\7z.exe",) if os.path.exists(p)), None)
 MISSING = [name for name, tool in (("Pillow and numpy", np), ("pngquant", PNGQUANT), ("7-Zip", SEVEN_ZIP)) if not tool]
 CACHE = Path(tempfile.gettempdir()) / "solarpunk-png-cache"
-VERSION = "2" + "".join(MISSING)  # raise the number when this file packs differently
+VERSION = "3" + "".join(MISSING)  # raise the number when this file packs differently
 SMALL = 100_000  # bytes of pixels. Below that, starting 7-Zip takes longer than the few bytes it saves are worth
 JOBS = min(8, max(1, (os.cpu_count() or 2) - 2))
 
@@ -143,21 +143,33 @@ def squeeze(data):
 
 
 def smallest_png(data):
-    kept = CACHE / f"{hashlib.sha1(data).hexdigest()}-{VERSION}.png"
+    kept = CACHE / f"{hashlib.sha1(data).hexdigest()}-{VERSION}.packed"
     if kept.exists():
-        return kept.read_bytes()
+        stored = kept.read_bytes()
+        check, png = stored[:20], stored[20:]
+        if hashlib.sha1(png).digest() == check: return png  # a crash once left files full of zeros
     versions = [data]
     if np: versions.append(lossless_png(data))
     if PNGQUANT: versions.append(palette_png(data))
     out = squeeze(min((v for v in versions if v), key=len))
     CACHE.mkdir(exist_ok=True)
     part = kept.with_suffix(f".{os.getpid()}-{id(data)}.part")  # another run may be writing the same picture
-    part.write_bytes(out)
+    part.write_bytes(hashlib.sha1(out).digest() + out)
     try:
         os.replace(part, kept)
     except PermissionError:  # the other run is reading or writing it just now, with the same result
         part.unlink()
     return out
+
+
+def looks_like(packed, data):
+    """Is a packed picture the original, give or take what a palette of 256 colours changes?"""
+    new, old = (Image.open(io.BytesIO(d)).convert("RGBA") for d in (packed, data))
+    if new.size != old.size: return False
+    new, old = (np.asarray(im).astype(np.int32) for im in (new, old))
+    new, old = (np.concatenate([a[..., :3] * a[..., 3:] // 255, a[..., 3:]], axis=2) for a in (new, old))
+    seen = (new[..., 3] > 0) | (old[..., 3] > 0)
+    return not seen.any() or float(((new - old)[seen] ** 2).mean()) < 65  # 30 dB; the most that pngquant changes is 36 to 38
 
 
 def smallest_pngs(images):

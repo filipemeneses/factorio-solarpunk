@@ -77,7 +77,10 @@ def build_zip(info):
 
     def pack(path):
         data = committed(path)
-        return path, len(data), pack_png.smallest_png(data) if path.lower().endswith(".png") else data
+        if not path.lower().endswith(".png"): return path, len(data), data
+        packed = pack_png.smallest_png(data)
+        if pack_png.np and not pack_png.looks_like(packed, data): sys.exit(f"{path} came out of the packing broken. Nothing was sent.")
+        return path, len(data), packed
 
     if pack_png.MISSING: print(f"textures:    larger than need be, without {', '.join(pack_png.MISSING)}")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, ThreadPoolExecutor(pack_png.JOBS) as pool:
