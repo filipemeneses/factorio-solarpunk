@@ -248,8 +248,8 @@ end
 local warm =
 {
   {fadeout = true, animation = picture("warm")},
-  {fadeout = true, animation = picture("water", {width = 224, height = 240, frame_count = 64, line_length = 8, scale = 1,
-    shift = {0, -0.25}, animation_speed = 0.25, allow_forced_downscale = true})},
+  {fadeout = true, animation = picture("water", {width = 224, height = 238, frame_count = 64, line_length = 8, scale = 1,
+    shift = {0, -0.28125}, animation_speed = 0.25, allow_forced_downscale = true})},
 }
 for _, place in pairs{{-1.5, -1.1, 0.75, 0.17}, {0.9, -1.5, 0.65, 0.2}, {-0.2, 0.2, 0.9, 0.15}, {-1.4, 1.2, 0.6, 0.21}, {1.7, 0.3, 0.6, 0.18}} do
   table.insert(warm, {fadeout = true, render_layer = "smoke", animation = steam(place[1], place[2], place[3], place[4], 0.13)[1]})
