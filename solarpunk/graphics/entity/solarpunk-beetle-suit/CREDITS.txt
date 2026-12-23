@@ -1,0 +1,9 @@
+The man in the beetle suit's pictures (all but light, rise-*, shine, ripple and spark) is made from "Factorio Player Character" by Wube Software
+(published by Project Bass on Printables, 25 September 2026): https://www.printables.com/@WubeSoftware/models
+
+That model is licensed under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0):
+https://creativecommons.org/licenses/by-nc/4.0/
+
+Changes: the model was simplified, cut at its joints, dressed in the suit, posed, painted and rendered as sprites.
+The pictures are shared under the same CC BY-NC 4.0 licence, like the rest of
+this mod's art (see COPYRIGHT.md). Wube has not endorsed this mod.
