@@ -1,6 +1,9 @@
 # Balance: power and clean air
 
-First round, 2026-12-22, on Factorio 2.1 with the mod as merged for 0.0.27. Nothing in the mod has changed yet.
+First round, 2026-12-22, on Factorio 2.1 with the mod as merged for 0.0.27. The tables show the mod as it was then.
+
+**Decided on 2026-12-23:** the user approved the limit on planter boxes (proposal 2), which is in the mod for 0.0.27, and
+turned down turbines that shelter each other (proposal 1): wind stays as it is. Proposal 3, optional, was not taken up.
 
 - **Measured** (M): headless, with `dev/tests/balance.lua`. Its first lines list the tests and their ticks.
 - **Calculated** (C): from the prototypes of a data dump and from the scripts' formulas.
@@ -152,11 +155,29 @@ Yes, checked in the game's client:
 - The planter box shows "Absorbs pollution: 0.5/m".
 - The pollution statistics list planter boxes with what they really took.
 
-Missing: `COMPARISONS.md` has no table for clean air, and the flagstone lawn's "still cleans the air" doesn't say how little that is.
+Since added: a limit for a whole chunk in the box's tooltip, and a table for clean air in `COMPARISONS.md`. Still missing: the flagstone lawn's "still cleans the air" doesn't say how little that is.
+
+### With the limit in the mod
+
+Measured again on 2026-12-23 (M), with at most 8 pollution a minute for each chunk's boxes:
+
+| | Before | With the limit |
+|---|---|---|
+| One box, a minute | 0.5 | 0.5 |
+| 16 boxes in a chunk | 8 | 8.0 |
+| 240 boxes in a chunk | 118 | 8.0 |
+| Starter base, 960 boxes in 4 chunks: polluted chunks | 61 | 410, as with grass alone |
+| Starter base, 1,440 boxes in 6 chunks | 29 | 410 |
+| Starter base, 2,880 boxes in 12 chunks | 23 | 408 |
+| Mid-game base, 2,880 boxes | 1,454 | 1,473 |
+| Mid-game base, 4,800 boxes a chunk further out | 1,396 | 1,470 |
+
+Beside a base the boxes now end up dry, since they no longer keep their own air clean. So planter boxes start
+gardens and no longer replace trees and distance.
 
 ## Proposed changes, in order
 
-### 1. Turbines shelter each other
+### 1. Turbines shelter each other (turned down)
 
 A natural limit, like the tracker's shade: real wind farms space their turbines too. Recipes and ratings stay.
 
@@ -180,7 +201,7 @@ Distances are from middle to middle. What that gives (C):
 - **Old saves:** a packed field would lose up to 60% overnight. I propose that turbines already standing keep full wind
   until they are rebuilt.
 
-### 2. Planter boxes share the dirt in the air
+### 2. Planter boxes share the dirt in the air (approved, in the mod)
 
 | | Now | Proposed |
 |---|---|---|
@@ -192,7 +213,7 @@ Distances are from middle to middle. What that gives (C):
   of boxes would take at most 96 of its 450 instead of 423.
 - Everything else about the box stays: water, garden, looks and recipe.
 
-### 3. Richer gardens clean a little more (optional)
+### 3. Richer gardens clean a little more (optional, not taken up)
 
 | Tier | Now, a minute for a chunk | Proposed |
 |---|---|---|

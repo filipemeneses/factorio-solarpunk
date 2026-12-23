@@ -1242,6 +1242,7 @@ for name, steps in pairs(require("garden-trees")(say, expect)) do tests[name] = 
 for name, steps in pairs(require("sapling")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("tree-blueprints")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("quality-power")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("planter-chunk")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("balance")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
