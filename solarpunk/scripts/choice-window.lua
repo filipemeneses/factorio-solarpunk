@@ -130,6 +130,7 @@ lib.events =
   end,
 
   [defines.events.on_gui_click] = function(event)
+    if not event.element.valid then return end -- it closed another of our windows (scripts share this event)
     local tags = event.element.tags
     if not tags[WINDOW] then return end
     local player = game.get_player(event.player_index)
