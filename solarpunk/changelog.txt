@@ -1,7 +1,11 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.29
+  Changes:
+    - Restoration ports wash away the slime that destroyed nests and worms leave on the ground, on grass as well as on desert. It goes patch by patch where the drones water. Slime near a nest or worm that still stands stays.
   Bugfixes:
     - A solar locomotive with a flat battery now crawls on with a long train too. With three wagons or more it stood all but still.
+  Locale:
+    - The new text comes in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.28
 Date: 2026-12-23

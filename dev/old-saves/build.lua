@@ -116,6 +116,17 @@ local function desert(s, e)
   else e.ports[2].insert{name = "wood", count = 40} e.ports[2].insert{name = P .. "seed-bomb", count = 20} end
 end
 
+-- Slime of old nests on the first port's desert, and all round a port on grassland that has nothing to do and rests.
+local function slime(s, e)
+  local patches = {}
+  for x = -170, -130, 10 do for y = 105, 145, 10 do patches[#patches + 1] = {name = "enemy-decal", position = {x, y}, amount = 1} end end
+  e.resting = put(s, P .. "restoration-port", 200, 165)
+  e.resting.insert_fluid{name = "water", amount = 1000}
+  put(s, "substation", 206, 165) put(s, "electric-energy-interface", 206, 171)
+  for x = 170, 230, 5 do for y = 135, 195, 5 do patches[#patches + 1] = {name = "enemy-decal-transparent", position = {x, y}, amount = 1} end end
+  s.create_decoratives{check_collision = false, decoratives = patches}
+end
+
 local function garden(s, e)
   e.boxes = {}
   for k = 1, 6 do e.boxes[k] = put(s, P .. "planter-box", 60 + k * 14, 110) end
@@ -183,7 +194,7 @@ local function setup()
   fill(s, -260, -220, 260, 220, "grass-1") s.destroy_decoratives{}
   s.freeze_daytime, s.daytime, s.peaceful_mode = true, 0, true
   game.map_settings.enemy_expansion.enabled = false
-  forces(s) one_of_each(s) workshop() railway(s, e) desert(s, e) garden(s, e) machines(s, e)
+  forces(s) one_of_each(s) workshop() railway(s, e) desert(s, e) slime(s, e) garden(s, e) machines(s, e)
   -- dirty air over grass and trees, and trees greyed by it in clean air
   for x = -255, -190, 5 do for y = 100, 215, 10 do
     local t = s.create_entity{name = "tree-01", position = {x, y}}
@@ -214,6 +225,7 @@ function build.tend()
   if e.furnace.get_item_count("iron-ore") < 10 then e.furnace.insert{name = "iron-ore", count = 20} end
   if e.sprinkler then e.sprinkler.insert_fluid{name = "water", amount = 10} end
   for n = 1, 2 do e.ports[n].insert_fluid{name = "water", amount = 50} end
+  if e.resting.valid then e.resting.insert_fluid{name = "water", amount = 50} end
   if e.parked.burner.remaining_burning_fuel > 30e6 then e.parked.burner.remaining_burning_fuel = 1e6 end
   e.rover.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.right}
   e.bicycle.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.left}
@@ -250,6 +262,7 @@ function build.tick(tick)
   if tick < 2400 or tick % 60 ~= 20 then return end
   local work = look.work()
   local ready = work.drones > 2 and work.cables > 0 and work.birds > 0 and work.insects > 0 and work.honey > 0 and work.digested > 0
+    and storage.e.resting.disabled_by_script
   if tick > 20000 then look.say("FAIL not everything came to work in the old version:", serpent.line(work)) storage.saved_by = "none" return end
   if not ready then return end
   if not storage.rang then -- turn the benches and take some poles away: birds in the air are worth saving too
@@ -269,7 +282,7 @@ function build.tick(tick)
     end
     return
   end
-  storage.before = {counts = look.counts(), tiles = look.tiles(), buildings = look.buildings(), forces = look.forces(), workshop = look.workshop(), work = work}
+  storage.before = {counts = look.counts(), tiles = look.tiles(), buildings = look.buildings(), forces = look.forces(), workshop = look.workshop(), work = work, slime = look.slime()}
   storage.saved_by = script.active_mods.solarpunk
   look.say("saving", serpent.line(work), "buildings", table_size(storage.before.buildings), "recipes", table_size(storage.workshop), "forces", #game.forces)
   game.server_save("old")
