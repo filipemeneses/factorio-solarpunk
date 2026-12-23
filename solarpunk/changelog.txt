@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.27
+Date: 2026-12-23
   Features:
     - Trees in blueprints: blueprints and copies now take an area's trees along. Each one shows as a ghost, and you or your robots plant a sapling there that becomes the same kind of tree. It takes root in natural ground and in gardens. Cutting still leaves trees where they are.
     - Saplings: 4 wood and 1 garden grass each, unlocked by Gardening. With Space Age, 2 tree seeds and 1 garden grass, unlocked by Tree seeding. Until then blueprints ignore trees, as before.
@@ -16,8 +17,15 @@ Version: 0.0.27
     - The timber bench takes 1 iron plate instead of 2 iron sticks, so it can really be made from the start.
     - Solar locomotive now needs Electric energy distribution 1, for the pole its charging posts are made of.
     - Gardening now comes after Steam power, which brings the first water for planter boxes.
+    - In existing saves you keep everything you have researched. But Biogas refining, Land restoration and Solar locomotive leave the research queue if you lack what they now need, and progress on Biogas refining may be lost.
   Optimizations:
-    - Wind lamp posts, turbines, gardens, digesters and rainwater collectors no longer all update in the same tick, so big bases run more evenly. Restoration drones, charging cables, gardens and beehives take less time.
+    - Wind poles, turbines, gardens, digesters, rainwater collectors, restoration ports, songbirds and pets no longer all update in the same tick, so big bases and multiplayer games run more evenly.
+    - Building anything takes less script time, and so do restoration drones, charging cables, gardens and beehives.
+    - The textures take less video memory.
+  Graphics:
+    - Clearer icons for the sunflower tracker and the restoration port.
+  Locale:
+    - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22
