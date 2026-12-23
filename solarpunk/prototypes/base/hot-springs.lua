@@ -7,7 +7,8 @@
 -- the engine stops when it has nowhere to go. scripts/hot-springs.lua unlocks the technology and brings springs to
 -- old saves. Study and measurements: research/hot-springs.md.
 --
--- PLACEHOLDER ART: vanilla's pictures, tinted, and flat drawings of the spring and the pool. Not for release.
+-- Still pictures, made in factorio-art, examples/hot-springs. PLACEHOLDERS: the icons and the technology's picture are
+-- vanilla's, tinted, and the wrecks are vanilla's. Not for release.
 local autoplace = require("resource-autoplace")
 
 local spring, water = "solarpunk-hot-spring", "solarpunk-hot-spring-water"
@@ -19,14 +20,17 @@ local TINT = {0.55, 0.9, 0.85}
 local STEADY = 300000 -- the size of every spring: the game calls it 100%
 
 local function tinted(icon, size) return {{icon = "__base__/graphics/" .. icon .. ".png", icon_size = size or 64, tint = TINT}} end
-local function painted(picture)
-  picture = table.deepcopy(picture)
-  local function paint(part)
-    if part.filename and not part.draw_as_shadow then part.tint = TINT end
-    for _, inner in pairs(part) do if type(inner) == "table" then paint(inner) end end
+-- A still picture and its shadow, both centred on the building, 64 pixels a tile.
+local function still(name, file, size)
+  local function layer(part, shadow)
+    return {filename = "__solarpunk__/graphics/entity/" .. name .. "/" .. part .. ".png", width = size[1], height = size[2], scale = 0.5, draw_as_shadow = shadow}
   end
-  paint(picture)
-  return picture
+  return {layers = {layer(file), layer(file == "cold" and "shadow" or file .. "-shadow", true)}}
+end
+local function four_ways(name, sizes)
+  local ways = {}
+  for way, size in pairs(sizes) do ways[way] = still(name, way, size) end
+  return ways
 end
 
 -- The spring ----------------------------------------------------------------------------------------
@@ -85,10 +89,11 @@ data:extend({
     selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
     autoplace = placing,
     stage_counts = {0},
-    stages = {sheet = {filename = "__solarpunk__/graphics/entity/" .. spring .. "/placeholder.png", priority = "extra-high",
+    stages = {sheet = {filename = "__solarpunk__/graphics/entity/" .. spring .. "/spring.png", priority = "extra-high",
       size = 320, frame_count = 4, variation_count = 1, scale = 0.5}},
     map_color = {0.2, 0.95, 0.9},
     map_grid = false,
+    remove_decoratives = "true", -- no grass on the water
   },
 })
 
@@ -138,9 +143,9 @@ data:extend({
       volume = 10 * FLOW,
       filter = water,
       pipe_covers = pipecoverspictures(),
-      pipe_connections = {{flow_direction = "output", direction = defines.direction.north, positions = {{1, -1}, {1, 1}, {-1, 1}, {-1, -1}}}},
+      pipe_connections = {{flow_direction = "output", direction = defines.direction.north, position = {0, -1}}}, -- the middle: spring, engine and pool stand in one row
     },
-    graphics_set = painted(pumpjack.graphics_set),
+    graphics_set = {animation = four_ways(tap, {north = {384, 320}, east = {384, 256}, south = {320, 320}, west = {320, 320}})},
     radius_visualisation_picture = pumpjack.radius_visualisation_picture,
     impact_category = "metal",
     working_sound = {sound = {filename = "__base__/sound/world/resources/crude-oil-1.ogg", volume = 0.5, audible_distance_modifier = 0.4}},
@@ -152,7 +157,8 @@ data:extend({
 })
 
 local steam_engine = data.raw["generator"]["steam-engine"]
-local upright, lying = painted(steam_engine.pictures.north), painted(steam_engine.pictures.east)
+local engine_pictures = four_ways(engine, {north = {448, 512}, east = {512, 384}, south = {448, 512}, west = {512, 384}})
+for way, picture in pairs(engine_pictures) do engine_pictures[way] = {animation = picture} end
 
 data:extend({
   {
@@ -185,7 +191,7 @@ data:extend({
     effectivity = 0.2, -- of 4.5 MW: 900 kW
     -- Before steam engines and turbines, after solar panels: the spring flows anyway, and fuel is saved.
     energy_source = {type = "electric", usage_priority = "primary-output"},
-    pictures = {north = upright, east = lying, south = upright, west = lying},
+    pictures = engine_pictures,
     impact_category = "metal-large",
     open_sound = steam_engine.open_sound,
     close_sound = steam_engine.close_sound,
@@ -204,7 +210,7 @@ data:extend({
 })
 
 -- The pool is a crafting machine without power, like the sprinkler, whose one recipe turns warm water into nothing.
-local function picture(file) return {filename = "__solarpunk__/graphics/entity/" .. pool .. "/" .. file .. ".png", size = 384, scale = 0.5 * 7 / 6} end
+local function picture(file) return {filename = "__solarpunk__/graphics/entity/" .. pool .. "/" .. file .. ".png", size = 512, scale = 0.5} end
 
 data:extend({
   {
@@ -255,8 +261,8 @@ data:extend({
     },
     graphics_set =
     {
-      animation = picture("placeholder"),
-      working_visualisations = {{fadeout = true, always_draw = false, animation = picture("placeholder-warm")}},
+      animation = still(pool, "cold", {512, 512}),
+      working_visualisations = {{fadeout = true, always_draw = false, animation = picture("warm")}},
     },
     impact_category = "stone",
     custom_tooltip_fields = {{name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(FLOW)}}},

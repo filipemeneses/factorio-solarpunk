@@ -176,6 +176,6 @@ early base, and can't replace a power plant.
 ## Build order, if B is chosen
 
 1. Springs in the world, with old saves, and tests for ore that doesn't move.
-2. Tap, engine and pool with placeholder pictures, so the setup can be played.
-3. The spring's look, then tap, engine and pool, in factorio-art.
+2. Tap, engine and pool with placeholder pictures, so the setup can be played. *(Done.)*
+3. The spring's look, then tap, engine and pool, in factorio-art. *(Stills done 2026-12-23. The tap's pipe moved to the middle, so all of it stands in one row.)*
 4. Rim, birds and sitting.

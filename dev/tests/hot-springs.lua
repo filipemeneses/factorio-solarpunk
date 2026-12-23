@@ -28,9 +28,9 @@ return function(say, expect, lab_surface)
     extra = extra or {}
     local c = {}
     c.spring = surface.create_entity{name = SPRING, position = {x + 0.5, 0.5}, amount = 300000}
-    c.tap = put(TAP, x + 0.5, 0.5) -- its pipe leaves to the north at x + 1.5
-    c.engine = put(ENGINE, x + 1.5, -3.5, {quality = extra.quality})
-    if not extra.open then c.pool = put(POOL, x + 1.5, -9.5) end
+    c.tap = put(TAP, x + 0.5, 0.5)
+    c.engine = put(ENGINE, x + 0.5, -3.5, {quality = extra.quality})
+    if not extra.open then c.pool = put(POOL, x + 0.5, -9.5) end
     c.sink, c.pole = load(x - 1.5, -4.5, kw)
     return c
   end
