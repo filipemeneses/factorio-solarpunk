@@ -31,7 +31,7 @@ SETUPS = {  # the built-in mods that are on
     "recycler": ("recycler",),
     "space-age": ("elevated-rails", "quality", "recycler", "space-age"),
 }
-RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27"}  # whose saves must open: version, tag or commit
+RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28"}  # whose saves must open: version, tag or commit
 SCENARIOS = ("planter", "gardens", "restoration", "restoration-fade", "seed-bomb")
 SLOW = ("dead-trees-port", "restoration-fade", "restoration", "tree-health", "land-health", "daisugi-grove",
         "planter-garden", "dead-trees-bomb", "gardens")  # these start first, so none is left running alone at the end

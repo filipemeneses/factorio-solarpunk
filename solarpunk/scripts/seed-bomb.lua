@@ -9,13 +9,17 @@ local function restore(surface, center)
   local count = 0
   for _, tree in pairs(surface.find_entities_filtered{position = center, radius = RADIUS, type = {"tree", "plant"}}) do
     if not tree.to_be_deconstructed() then
-      if dead_trees.is_dead(tree) then count = count + 1 end
       if dead_trees.is_bare(tree) then
         local position = tree.position
-        tree.destroy{raise_destroy = true}
-        surface.create_entity{name = dead_trees.random_living(), position = position, force = "neutral"}
-      elseif dead_trees.withering(tree) > 0 then
-        tree.tree_stage_index, tree.tree_gray_stage_index = 1, 0
+        local name = dead_trees.living_for(surface, position)
+        if name then
+          count = count + 1
+          tree.destroy{raise_destroy = true}
+          surface.create_entity{name = name, position = position, force = "neutral"}
+        end
+      else
+        if dead_trees.is_dead(tree) then count = count + 1 end
+        if dead_trees.withering(tree) > 0 then tree.tree_stage_index, tree.tree_gray_stage_index = 1, 0 end
       end
     end
   end
@@ -38,10 +42,10 @@ local function plant(event)
     local radius = RADIUS * math.sqrt(math.random())
     local position = {center.x + radius * math.cos(angle), center.y + radius * math.sin(angle)}
     local tree = {
-      name = space_age and "tree-plant" or dead_trees.random_living(),
+      name = dead_trees.sprout_for(surface, position),
       position = position, force = "neutral",
     }
-    local planted = surface.can_place_entity(tree) and surface.create_entity(tree)
+    local planted = tree.name and surface.can_place_entity(tree) and surface.create_entity(tree)
     if planted then
       if space_age then
         surface.create_entity{name = "solarpunk-seed-dust", position = planted.position}
