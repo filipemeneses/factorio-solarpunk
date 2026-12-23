@@ -55,6 +55,12 @@ data.raw["simple-entity-with-owner"]["solarpunk-garden-pond"].surface_conditions
   {property = "pressure", min = 400},
 }
 
+-- And so do the daisugi grove's cedars.
+data.raw["assembling-machine"]["solarpunk-daisugi-grove"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
 -- And so do the moss and grass at the timber bench's feet.
 data.raw["simple-entity-with-owner"]["solarpunk-timber-bench"].surface_conditions =
 {

@@ -42,6 +42,8 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Solar furnace. Smelts by daylight, twice as fast as the kiln. Rests at night. Energy: sunlight; pollution: none; module slots: 2, no beacons; footprint: 3×3; unlock: Solar energy; crafting speed by quality, from normal to legendary: Speed 2/2.6/3.2/3.8/5. Recipe: 10 steel plate + 10 stone brick + 10 copper plate + 5 iron gear wheel → 1 solar furnace (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-furnace.gif)
 
+![Daisugi grove. Six old cedars that are never felled. An arm takes their straight poles in turn. Wood: 1/min; each pole: grows back in 30 min; water: 5/s; power draw: 30 kW; footprint: 7×7; in Space Age: not on Aquilo or platforms; unlock: Grow 200 garden tiles. Recipe: 40 wood + 20 stone brick + 10 steel plate + 10 iron gear wheel → 1 daisugi grove (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-daisugi-grove.gif)
+
 ![Beehive. Wild bees move in where flowers grow in clean air. They make honey, and gardens near them bloom faster. Honey: up to 1/min by day; beeswax: 1 for every 20 honey; gardens within 12 tiles: 1.5× as fast; a swarm comes: in 2 to 4 min; footprint: 2×2; in Space Age: works on Nauvis; unlock: from the start. Recipe: 10 wood + 2 iron plate → 1 beehive (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beehive.gif)
 
 ![Honey and beeswax. Take them from a hive by hand or with inserters. Eat honey: heals 120 health in 30 s; honey in a digester: 30 biogas; beeswax in an empty hive: lures a swarm; beeswax in a chemical plant: 80 lubricant; made by: the beehive.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-honey.gif)
@@ -101,7 +103,7 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 ## With Space Age
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
-- Wind turbines, planter boxes, sprinklers, garden ponds, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- Wind turbines, planter boxes, sprinklers, garden ponds, daisugi groves, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - Sun lilies float on Nauvis and Gleba only.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
@@ -251,6 +253,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 - **Charging post**: [Battery trains](https://en.wikipedia.org/wiki/Battery_electric_multiple_unit)
 - **Steam thruster and sun boiler**: [Solar thermal rockets](https://en.wikipedia.org/wiki/Solar_thermal_rocket)
 - **Solar furnace**: Jelle Seegers' [Solar Metal Smelter](https://www.thisiscolossal.com/2022/11/jelle-seegers-solar-metal-smelter/) and Markus Kayser's [Solar Sinter](https://www.dezeen.com/2011/06/28/the-solar-sinter-by-markus-kayser/)
+- **Daisugi grove**: [Daisugi](https://en.wikipedia.org/wiki/Daisugi), the Japanese way of growing straight poles on old cedars, and tree harvesters
 - **Beehive**: [Langstroth hives](https://en.wikipedia.org/wiki/Langstroth_hive)
 - **Garden tiles**: [Ecological succession](https://en.wikipedia.org/wiki/Ecological_succession)
 - **Fertilizer**: [Digestate](https://en.wikipedia.org/wiki/Digestate)
@@ -372,7 +375,8 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `sun-lily` | Where it floats, its waves, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
-| `planter-garden` | Planter boxes drinking, growing a garden and earning Gardening | `-Ticks 100000` |
+| `planter-garden` | Planter boxes drinking, growing a garden, earning Gardening and the Daisugi grove | `-Ticks 100000` |
+| `daisugi-grove` | A whole round of thirty poles and two more: water, power, wood, each pole's height, the arm, clones | `-Ticks 135000` |
 | `sprinkler` | Rain on planter boxes, running dry, clones | `-Ticks 60000` |
 | `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy`, `ambient-signpost` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
