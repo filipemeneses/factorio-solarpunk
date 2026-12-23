@@ -1,10 +1,8 @@
 -- Written by factorio-art, examples/daisugi-grove/pack_grove.py.
 return
 {
-  ["yard"] = {width = 446, height = 446, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.078125, 0.046875}},
-  ["water-1"] = {width = 446, height = 254, line_length = 8, frame_count = 32, scale = 0.5, shift = {-0.015625, -1.546875}},
-  ["water-2"] = {width = 260, height = 214, line_length = 8, frame_count = 32, scale = 0.5, shift = {-1.25, 1.921875}},
-  ["water-3"] = {width = 28, height = 32, line_length = 8, frame_count = 32, scale = 0.5, shift = {1.34375, 3.0625}},
+  ["yard"] = {width = 450, height = 452, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.046875, 0.03125}},
+  ["water-1"] = {width = 10, height = 10, line_length = 8, frame_count = 32, scale = 0.5, shift = {0.015625, 1.078125}},
   ["shed"] = {width = 158, height = 224, line_length = 1, frame_count = 1, scale = 0.5, shift = {2.140625, 1.46875}},
   ["shed-shadow"] = {width = 214, height = 134, line_length = 1, frame_count = 1, scale = 0.5, shift = {2.765625, 2.234375}},
   ["mast"] = {width = 166, height = 148, line_length = 32, frame_count = 32, scale = 0.5, shift = {0.015625, -0.40625}},
