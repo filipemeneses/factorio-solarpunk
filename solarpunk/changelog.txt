@@ -2,6 +2,8 @@
 Version: 0.0.28
   Changes:
     - Planter boxes in the same chunk together absorb at most 8 pollution/min, as much as 16 boxes. One box still absorbs 0.5, and a garden that fills a chunk needs no more than 16.
+  Optimizations:
+    - Charging cables and the water of restoration drones are drawn only where a player may see them. Free charging posts no longer search for trains; parked trains look for a post.
   Bugfixes:
     - Multiplayer games with a pet no longer crash when a player joins or leaves.
     - The biogas digester's bubbling and the daisugi grove's water fade in and out, instead of starting and stopping abruptly.

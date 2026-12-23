@@ -22,6 +22,7 @@ local function find_players()
     found[i] = setmetatable({
       index = i, connected = true, valid = true, object_name = "LuaPlayer", name = "bench-" .. i, character = person,
       render_mode = defines.render_mode.game, controller_type = defines.controllers.character, driving = false,
+      zoom = 1, display_resolution = {width = 1920, height = 1080},
       gui = {screen = {}, relative = {}}, color = {1, 1, 1, 1},
       play_sound = nothing, print = nothing, set_shortcut_available = nothing, add_custom_alert = nothing,
     }, {__index = function(_, key)
