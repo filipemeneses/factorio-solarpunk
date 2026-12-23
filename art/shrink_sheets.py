@@ -7,7 +7,7 @@
   lies beside the fence's sharp shadow. Fireflies stay whole too: their bright core turns into a cross.
 - Shadows, fireflies and garden ponds lose their haze: an opacity of 1 or 2 in 255, all over the frame. Nobody sees it, but
   the game crops a sprite to its first pixel that isn't fully clear, so it kept up to 3 times the area needed.
-- The solar rover's lights get a clear background instead of a black one, for the same reason. They are added
+- The lights of the solar rover and the beetle suit get a clear background instead of a black one, for the same reason. They are added
   to the picture, so black and clear look the same.
   (Empty borders cost nothing: a big frame around a small glow, like the train's headlamps, is fine as it is.)
 
@@ -38,7 +38,8 @@ GRAPHICS = ENTITY.parent
 HAZY = ("entity/solarpunk-solar-locomotive/*-shadow-*.png", "entity/solarpunk-timber-fence/*-shadow.png",
         "entity/solarpunk-planter-box/*shadow-*.png", "ambient/fireflies-*.png",
         "entity/solarpunk-garden-pond/*.png", "entity/solarpunk-timber-signpost/*-shadow.png", "pets/*-shadow.png")
-LIGHTS = "entity/solarpunk-solar-rover/solarpunk-solar-rover-glow-*.png"
+LIGHTS = ("entity/solarpunk-solar-rover/solarpunk-solar-rover-glow-*.png", "entity/solarpunk-beetle-suit/*glow.png",
+          "entity/solarpunk-beetle-suit/*light.png", "entity/solarpunk-beetle-suit/*shine.png")
 HAZE = 2  # the most opacity, of 255, that counts as none
 
 
@@ -116,8 +117,14 @@ def clear_haze(png):
 def clear_black(png):
     """Makes the black around lights clear. A brightness of 1 or 2 in 255 counts as black."""
     image = Image.open(png)
-    if image.mode == "RGBA":
+    if "transparency" in image.info or image.mode == "RGBA" and image.getchannel("A").getextrema()[0] < 255:
         print(f"{png.stem}: done already")
+        return
+    if image.mode == "P":  # no pixel changes, only what the dark colours of the palette are
+        palette = image.getpalette("RGB")
+        clear = bytes(255 if max(palette[i:i + 3]) > HAZE else 0 for i in range(0, len(palette), 3))
+        image.save(png, transparency=clear, optimize=True)
+        print(f"{png.stem}: black cleared")
         return
     colour = np.asarray(image.convert("RGB"))
     lit = colour.max(axis=2, keepdims=True) > HAZE
@@ -131,5 +138,6 @@ if __name__ == "__main__":
     for pattern in HAZY:
         for sheet in sorted(GRAPHICS.glob(pattern)):
             clear_haze(sheet)
-    for sheet in sorted(GRAPHICS.glob(LIGHTS)):
-        clear_black(sheet)
+    for pattern in LIGHTS:
+        for sheet in sorted(GRAPHICS.glob(pattern)):
+            clear_black(sheet)
