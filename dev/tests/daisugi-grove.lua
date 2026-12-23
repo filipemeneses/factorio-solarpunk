@@ -69,6 +69,10 @@ return function(say, expect, lab_surface)
   {
     function()
       G.surface = lab_surface("daisugi")
+      expect(not game.forces.player.recipes[NAME].enabled, "its recipe waits for the gardens")
+      for _, key in pairs{"cut", "strip", "turn-1", "turn-6"} do expect(helpers.is_valid_sound_path(NAME .. "-" .. key), "sound", key) end
+      local rules = prototypes.entity[NAME].surface_conditions
+      expect((rules ~= nil and rules[1].min == 400) == (script.active_mods["space-age"] ~= nil), "neither on Aquilo nor in space")
       G.good, G.dry, G.dark, G.full = place(NAME, 0.5, 0.5), place(NAME, 20.5, 0.5), place(NAME, 0.5, 20.5), place(NAME, 20.5, 20.5)
       water(0.5, 4.5) water(0.5, 24.5) water(20.5, 24.5)
       power(5, 1) power(25, 1) power(25, 21)

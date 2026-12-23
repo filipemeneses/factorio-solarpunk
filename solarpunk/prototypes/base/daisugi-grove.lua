@@ -1,15 +1,17 @@
--- Daisugi grove: old cedars whose straight poles are cut in turn, while the trees live on (see DESIGN.md). Its numbers
--- and recipe are proposals.
+-- Daisugi grove: old cedars whose straight poles are cut in turn, while the trees live on (see DESIGN.md).
 --
 -- It is a crafting machine with one fixed recipe, a cut, so the engine does the water, the power, the wood and the
 -- waiting. scripts/daisugi-grove.lua only draws the trees and the arm.
 local layout = require("prototypes.base.daisugi-layout")
+local garden = require("prototypes.base.planter-garden")
 
 local name = "solarpunk-daisugi-grove"
 local cutting = "solarpunk-daisugi-cutting"
-local icon = "__base__/graphics/icons/wood.png"
+local icon = "__solarpunk__/graphics/icons/daisugi-grove.png"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
 local sheets = require(path .. "sheets")
+
+local sound = "__solarpunk__/sound/daisugi-grove-"
 
 local SECONDS, WATER, WOOD = 60, 5, 1 -- of one cut, a second, a cut
 
@@ -78,10 +80,11 @@ data:extend({
     name = cutting,
     localised_name = {"entity-name." .. name},
     categories = {cutting},
-    icon = icon,
+    icon = "__base__/graphics/icons/wood.png",
     icon_size = 64,
     subgroup = "raw-resource",
     hidden = true,
+    hidden_in_factoriopedia = false, -- so that the page of wood says where it comes from
     hide_from_player_crafting = true,
     allow_productivity = false,
     allow_quality = false,
@@ -98,6 +101,8 @@ data:extend({
     flags = {"placeable-neutral", "player-creation", "not-rotatable"},
     minable = {mining_time = 1, result = name},
     max_health = 400,
+    corpse = "big-remnants",
+    dying_explosion = "big-explosion",
     collision_box = {{-3.3, -3.3}, {3.3, 3.3}},
     selection_box = {{-3.5, -3.5}, {3.5, 3.5}},
     drawing_box_vertical_extension = 2,
@@ -120,6 +125,13 @@ data:extend({
     integration_patch_render_layer = "ground-patch",
     graphics_set = {animation = {layers = grounds}, working_visualisations = running},
     impact_category = "wood",
+    working_sound = -- the water; the arm's own sounds are played by the script, clip by clip
+    {
+      main_sounds = {{sound = {filename = sound .. "water.ogg", volume = 0.3, audible_distance_modifier = 0.4}}},
+      max_sounds_per_prototype = 2,
+      fade_in_ticks = 20,
+      fade_out_ticks = 20,
+    },
   },
   {
     type = "item",
@@ -134,7 +146,7 @@ data:extend({
   {
     type = "recipe",
     name = name,
-    enabled = true, -- while it is tried out; later by a deed, after Gardening
+    enabled = false,
     energy_required = 5,
     ingredients =
     {
@@ -144,5 +156,37 @@ data:extend({
       {type = "item", name = "iron-gear-wheel", amount = 10},
     },
     results = {{type = "item", name = name, amount = 1}},
+  },
+})
+
+-- The arm's sounds. Each is as long as the clip it goes with, so a turn to each tree has one of its own.
+local function heard(key, volume, variations)
+  local files = {}
+  for i = 1, variations or 1 do files[i] = {filename = sound .. key .. (variations and "-" .. i or "") .. ".ogg", volume = volume} end
+  return
+  {
+    type = "sound", name = name .. "-" .. key, category = "environment", variations = files,
+    audible_distance_modifier = 0.6, aggregation = {max_count = 2, remove = true},
+  }
+end
+data:extend({heard("cut", 0.5, 2), heard("strip", 0.5, 2)})
+for i = 1, #layout.trees do data:extend({heard("turn-" .. i, 0.4)}) end
+
+-- Earned with planter boxes' gardens, after Gardening (scripts/gardening.lua).
+data:extend({
+  {
+    type = "technology",
+    name = name,
+    icon = "__solarpunk__/graphics/technology/daisugi-grove.png",
+    icon_size = 256,
+    prerequisites = {"solarpunk-gardening"},
+    effects = {{type = "unlock-recipe", recipe = name}},
+    research_trigger =
+    {
+      type = "scripted",
+      icon = "__solarpunk__/graphics/icons/planter-box.png",
+      icon_size = 64,
+      trigger_description = {"solarpunk.gardening-trigger", tostring(garden.grove_tiles)},
+    },
   },
 })

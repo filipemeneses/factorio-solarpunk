@@ -27,7 +27,8 @@ for i = 1, POLES do
   turn_of[ahead[i]] = i
 end
 
--- What the arm does for each pole: clips of {animation, first picture, speed, ticks}. Every clip ends on an update.
+-- What the arm does for each pole: clips of {animation, first picture, speed, ticks}, some with a sound.
+-- Every clip ends on an update.
 local work = {}
 for i = 1, POLES do
   local tree = math.ceil(i / layout.on_tree)
@@ -36,12 +37,12 @@ for i = 1, POLES do
   local ticks = math.ceil(heading / TURN_SPEED / UPDATE_TICKS) * UPDATE_TICKS
   work[i] =
   {
-    {NAME .. "-turn", 0, heading / ticks, ticks},
-    {reach, first, SPEED, layout.sawn / SPEED},
+    {NAME .. "-turn", 0, heading / ticks, ticks, sound = NAME .. "-turn-" .. tree},
+    {reach, first, SPEED, layout.sawn / SPEED, sound = NAME .. "-cut"}, -- it lasts until the arm is folded again
     {reach, first + layout.sawn, SPEED, (layout.reach - layout.sawn) / SPEED, sawn = true},
     {NAME .. "-back-" .. tree, 0, SPEED, layout.back / SPEED},
-    {NAME .. "-turn-loaded", layout.turn - 1 - heading, heading / ticks, ticks},
-    {NAME .. "-strip", 0, SPEED, layout.strip / SPEED},
+    {NAME .. "-turn-loaded", layout.turn - 1 - heading, heading / ticks, ticks, sound = NAME .. "-turn-" .. tree},
+    {NAME .. "-strip", 0, SPEED, layout.strip / SPEED, sound = NAME .. "-strip"},
   }
 end
 
@@ -113,6 +114,7 @@ local function play(grove, n, tick)
   arm.animation = clip[1]
   arm.animation_speed = clip[3]
   arm.animation_offset = clip[2] - tick * clip[3]
+  if clip.sound then grove.machine.surface.play_sound{path = clip.sound, position = grove.machine.position} end
   if clip.sawn then -- until then the pole still stands
     grove.standing = nil
     grove.poles[grove.pole].animation_offset = stage(grove.pole, grove.now)
