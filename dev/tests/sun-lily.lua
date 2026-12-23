@@ -1,7 +1,9 @@
 -- Sun lilies: where they float, the power they give, the cables that wire themselves, landfill and quality.
 -- Used by control.lua, which passes its helpers. The game's own rule for deep and shallow water is in the prototype.
+local swell = require("__solarpunk__/prototypes/base/swell")
+
 return function(say, expect, lab_surface)
-  local NAME, POLE = "solarpunk-sun-lily", "solarpunk-sun-lily-pole"
+  local NAME, POLE, POWER = "solarpunk-sun-lily", "solarpunk-sun-lily-pole", "solarpunk-sun-lily-power"
   local S, D = nil, {}
 
   local function put(x, y, more)
@@ -42,6 +44,9 @@ return function(say, expect, lab_surface)
       expect(not fits(-50, 35), "not where people can wade")
       expect(not fits(-35, 35), "not on the pier")
 
+      -- neighbours are out of step
+      expect(swell.variation{x = 0, y = 0} ~= swell.variation{x = 6, y = 0}, "the wave runs from lily to lily")
+
       -- a row out from the shore, and a pole beside the first
       for i = 0, 3 do expect(put(0, -28 + i * 4), "lily", i) end
       D.sink = S.create_entity{name = "solarpunk-tests-sink", position = {0, -32.5}, force = "player"}
@@ -77,6 +82,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect(S.count_entities_filtered{name = POLE} == D.count - 2, "their poles are gone", S.count_entities_filtered{name = POLE})
+      expect(S.count_entities_filtered{name = POWER} == D.count - 2, "and their panels", S.count_entities_filtered{name = POWER})
       expect(S.count_entities_filtered{name = NAME .. "-remnants"} == 1, "a wreck is left")
 
       -- built twice, cloned
@@ -84,7 +90,8 @@ return function(say, expect, lab_surface)
       script.raise_script_built{entity = lily}
       S.clone_area{source_area = {{-3, -30}, {3, -18}}, destination_area = {{-23, -20}, {-17, -8}}, clone_tiles = false, clone_decoratives = false}
       local lilies, poles = S.count_entities_filtered{name = NAME}, S.count_entities_filtered{name = POLE}
-      expect(lilies == 6 and poles == 6, "one pole each after cloning", lilies, poles)
+      local panels = S.count_entities_filtered{name = POWER}
+      expect(lilies == 6 and poles == 6 and panels == 6, "one pole and one panel each after cloning", lilies, poles, panels)
       expect(net(-20, -18) and net(-20, -18) == net(-20, -10), "the clones are wired")
 
       -- landfill and the pier stay out from under it
@@ -128,8 +135,8 @@ return function(say, expect, lab_surface)
         end
         S.set_property("pressure", 1000)
         local better = put(20, 10, {quality = "legendary"})
-        say("legendary makes", better.prototype.get_max_energy_production("legendary") * 60 / 1000, "kW")
-        expect(better.prototype.get_max_energy_production("legendary") * 60 > 440000, "legendary makes 2.5 times as much")
+        local panel = S.find_entity({name = POWER, quality = "legendary"}, better.position)
+        expect(panel and panel.prototype.get_max_energy_production(panel.quality) * 60 > 440000, "legendary makes 2.5 times as much")
       end
       return 5
     end,

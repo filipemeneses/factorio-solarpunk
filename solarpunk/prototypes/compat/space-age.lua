@@ -80,7 +80,7 @@ data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditio
 }
 
 -- And open water that is neither lava, oil nor ammonia for the sun lily.
-data.raw["solar-panel"]["solarpunk-sun-lily"].surface_conditions =
+data.raw["simple-entity-with-owner"]["solarpunk-sun-lily"].surface_conditions =
 {
   {property = "pressure", min = 1000, max = 2000},
 }

@@ -8,7 +8,7 @@ Version: 0.0.27
     - Timber signpost: up to four boards on one post, each with its own icon, text, direction and colour of old, flaking paint. Click it to add and change boards, or press R to turn the top one. Blueprints keep it all, and songbirds perch on it.
     - Garden pond: a lily pond of 6x4 tiles in an old concrete rim, there only for its look. Click it to choose its shape: a rectangle, a bean or a circle. It starts as bare water, and in clean air lily pads, rushes and flowers come by themselves over about 2 hours. In dirty air they wait. Copy and paste carry the shape from pond to pond, blueprints keep it, and at night frogs may call from it. 10 concrete, 5 garden grass and 1000 water, made in an assembling machine. It unlocks once you have both Concrete and Gardening.
     - You can sit on timber benches, two side by side. Press the vehicle key beside one to sit down, and again, or walk, to get up. Sit still, and songbirds may land beside you.
-    - Sun lily: a flower of solar panels that floats on water, so it takes up no land. 180 kW at noon, as three solar panels, on 6x4 tiles. Lilies near each other wire themselves, and one electric pole on the shore connects them all. Unlocked by Solar energy. With Space Age, on Nauvis and Gleba.
+    - Sun lily: a flower of solar panels that floats on water and rides its waves, so it takes up no land. 180 kW at noon, as three solar panels, on 6x4 tiles. Lilies near each other wire themselves, and one electric pole on the shore connects them all. Unlocked by Solar energy. With Space Age, on Nauvis and Gleba.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22

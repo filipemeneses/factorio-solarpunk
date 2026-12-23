@@ -1,30 +1,37 @@
--- The cables of the sun lilies. Poles can't stand in water, so each lily gets a hidden electric pole on its hub (see
--- prototypes/base/sun-lily.lua). The game wires a new one to the poles in reach, as it does for a pole placed by hand:
--- the next lily, or a pole on the shore. When the lily goes, mined or destroyed, its pole goes too.
+-- The hidden parts of the sun lilies (prototypes/base/sun-lily.lua): each gets a solar panel, which makes its power, and
+-- an electric pole on its hub, as poles can't stand in water. The game wires a new pole to those in reach, as it does
+-- for one placed by hand: the next lily, or a pole on the shore. When the lily goes, mined or destroyed, so do its parts.
 
 local built = require("scripts.built")
+local swell = require("prototypes.base.swell")
 
 local LILY = "solarpunk-sun-lily"
+local POWER = "solarpunk-sun-lily-power"
 local POLE = "solarpunk-sun-lily-pole"
 
--- storage.sun_lilies: the hidden pole of each lily, by the lily's registration number
-local function add_pole(lily)
+-- storage.sun_lilies: {pole, power} of each lily, by the lily's registration number
+local function add_parts(lily)
   local id = script.register_on_object_destroyed(lily)
-  local old = storage.sun_lilies[id]
-  if old and old.valid then return end -- built twice
-  local pole = lily.surface.create_entity{
-    name = POLE, position = lily.position, force = lily.force, create_build_effect_smoke = false,
-  }
-  if not pole then return end
-  pole.destructible = false
-  storage.sun_lilies[id] = pole
+  local parts = storage.sun_lilies[id] or {}
+  storage.sun_lilies[id] = parts
+  for key, name in pairs({pole = POLE, power = POWER}) do
+    if not (parts[key] and parts[key].valid) then -- built twice: keep what it has
+      local part = lily.surface.create_entity{
+        name = name, position = lily.position, force = lily.force, quality = key == "power" and lily.quality or nil,
+        create_build_effect_smoke = false,
+      }
+      if part then part.destructible = false end
+      parts[key] = part
+    end
+  end
+  lily.graphics_variation = swell.variation(lily.position)
 end
 
--- Gives every lily its one pole. Those that stand keep theirs, and so their wires.
+-- Gives every lily its parts. Poles that stand are kept, and so their wires.
 local function rebuild()
   storage.sun_lilies = storage.sun_lilies or {}
   for _, surface in pairs(game.surfaces) do
-    for _, lily in pairs(surface.find_entities_filtered{name = LILY}) do add_pole(lily) end
+    for _, lily in pairs(surface.find_entities_filtered{name = LILY}) do add_parts(lily) end
   end
 end
 
@@ -45,23 +52,22 @@ end
 local lib = {on_init = rebuild, on_configuration_changed = rebuild}
 
 lib.events = built.events(function(entity, event)
-  if entity.type ~= "electric-pole" and entity.name ~= LILY then return end
-  if not storage.sun_lilies then rebuild() end
-  if entity.name == LILY then
-    add_pole(entity)
-  elseif entity.name ~= POLE then
+  local name = entity.name
+  if name == LILY then
+    if storage.sun_lilies then add_parts(entity) else rebuild() end
+  elseif name == POLE or name == POWER then
+    if event.name == defines.events.on_entity_cloned then entity.destroy() end -- the cloned lily gets its own
+  elseif entity.type == "electric-pole" then
     reach_out(entity)
-  elseif event.name == defines.events.on_entity_cloned then
-    entity.destroy() -- the cloned lily gets its own
   end
 end)
 
 lib.events[defines.events.on_object_destroyed] = function(event)
-  local poles = storage.sun_lilies
-  local pole = poles and poles[event.registration_number]
-  if not pole then return end
-  if pole.valid then pole.destroy() end
-  poles[event.registration_number] = nil
+  local lilies = storage.sun_lilies
+  local parts = lilies and lilies[event.registration_number]
+  if not parts then return end
+  for _, part in pairs(parts) do if part.valid then part.destroy() end end
+  lilies[event.registration_number] = nil
 end
 
 return lib

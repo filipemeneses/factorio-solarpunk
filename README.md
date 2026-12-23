@@ -6,7 +6,7 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Sunflower tracker. Full power from first light to last. Footprint: 3×3, open to walk under; room it needs: 3 tiles east and west; unlock: Solar energy; power by quality (kW), from normal to legendary: Average 53/69/85/101/134, Peak 60/78/96/114/150. Recipe: 1 solar panel + 4 steel plate + 5 iron gear wheel + 2 electronic circuit → 1 sunflower tracker (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sunflower-tracker.gif)
 
-![Sun lily. A flower of solar panels that floats on water, so it takes up no land. To connect them all: one pole on the shore; footprint: 6×4; in Space Age: Nauvis and Gleba; unlock: Solar energy; power by quality (kW), from normal to legendary: Average 126/164/202/239/315, Peak 180/234/288/342/450. Recipe: 3 solar panel + 8 steel plate + 8 copper cable + 10 wood → 1 sun lily (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-lily.gif)
+![Sun lily. A flower of solar panels that rides the waves, so it takes up no land. To connect them all: one pole on the shore; footprint: 6×4; in Space Age: Nauvis and Gleba; unlock: Solar energy; power by quality (kW), from normal to legendary: Average 126/164/202/239/315, Peak 180/234/288/342/450. Recipe: 3 solar panel + 8 steel plate + 8 copper cable + 10 wood → 1 sun lily (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-lily.gif)
 
 ![Wind turbine. Power day and night, rising and falling with the wind. Footprint: 3×3; unlock: Wind turbine; power by quality (kW), from normal to legendary: In a calm 30/39/48/57/75, Average 165/215/264/314/413, Full wind 300/390/480/570/750. Recipe: 20 steel plate + 15 iron gear wheel + 20 copper cable + 5 electronic circuit + 10 concrete → 1 wind turbine (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-wind-turbine.gif)
 
@@ -367,7 +367,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. The window needs a player: try it in the game | `-Ticks 40000`; `-Setup space-age` for where it can stand |
-| `sun-lily` | Where it floats, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
+| `sun-lily` | Where it floats, its waves, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `planter-garden` | Planter boxes drinking, growing a garden and earning Gardening | `-Ticks 100000` |

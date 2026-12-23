@@ -1,16 +1,21 @@
--- Sun lily: a flower of solar panels that floats on water. The engine runs it as a solar panel, so day and night,
--- each planet's sunlight and quality need no script.
+-- Sun lily: a flower of solar panels that floats on water and rides its waves.
 --
--- Poles can't stand in water, so each lily carries a hidden electric pole on its hub (scripts/sun-lily.lua). They wire
--- themselves from lily to lily and to a pole on the shore.
+-- It takes three entities at one position, and scripts/sun-lily.lua keeps them together:
+--   the lily   a simple-entity-with-owner, since a solar panel's picture can't move. The engine plays its loop.
+--   -power     a hidden solar panel, which makes the power: so day and night, each planet's sunlight and quality need
+--              no script.
+--   -pole      a hidden electric pole on its hub, since poles can't stand in water. They wire themselves from lily to
+--              lily and to a pole on the shore.
 --
 -- Art: factorio-art, examples/sun-lily (build.py, then sheet.py final), after the floating flowers on Hapcheon Dam.
 local unlock = require("prototypes.unlock")
+local swell = require("prototypes.base.swell")
 
 local name = "solarpunk-sun-lily"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/sun-lily"
 local icon = "__solarpunk__/graphics/icons/sun-lily.png"
 local panel = data.raw["solar-panel"]["solar-panel"]
+local POWER = 180 -- kW at noon
 local order = "d[solar-panel]-b[sun-lily]"
 
 local pier = "solarpunk_pier"
@@ -19,9 +24,38 @@ for _, tile in pairs(data.raw["tile"]) do
   if tile.name:find("^solarpunk%-pier") then tile.collision_mask.layers[pier] = true end
 end
 
-local function sprite(suffix, shadow)
-  return {filename = path .. suffix .. ".png", priority = "high", width = 448, height = 320, scale = 0.5, draw_as_shadow = shadow}
+-- The loop, once for each variation: the same pictures, started a bit later.
+local animations = {}
+for phase = 0, swell.phases - 1 do
+  local sequence = {}
+  for i = 0, swell.frames - 1 do sequence[i + 1] = (i + phase * swell.frames / swell.phases) % swell.frames + 1 end
+  animations[phase + 1] = {layers =
+  {
+    {
+      filename = path .. "-shadow.png", width = 448, height = 320, scale = 0.5, draw_as_shadow = true,
+      repeat_count = swell.frames, animation_speed = swell.speed,
+    },
+    {
+      filename = path .. ".png", width = 448, height = 320, scale = 0.5,
+      frame_count = swell.frames, line_length = 8, frame_sequence = sequence, animation_speed = swell.speed,
+    },
+  }}
 end
+
+-- What the game says of a solar panel, as the lily isn't one.
+local function kilowatts(multiplier)
+  return {"", string.format("%.4g ", POWER * multiplier), {"si-prefix-symbol-kilo"}, {"si-unit-symbol-watt"}}
+end
+local output = {name = {"description.maximum-power-output"}, value = kilowatts(1), quality_header = "quality-tooltip.maximum-power-output", quality_values = {}}
+for quality, spec in pairs(data.raw["quality"]) do
+  output.quality_values[quality] = kilowatts(spec.default_multiplier or 1 + 0.3 * spec.level)
+end
+
+local hidden_flags =
+{
+  "not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game", "not-upgradable",
+  "not-in-kill-statistics", "placeable-off-grid", "hide-alt-info",
+}
 
 local wreck = table.deepcopy(data.raw["corpse"]["solar-panel-remnants"])
 wreck.name = name .. "-remnants"
@@ -41,7 +75,7 @@ item.stack_size = 10
 
 data:extend({
   {
-    type = "solar-panel",
+    type = "simple-entity-with-owner",
     name = name,
     icon = icon,
     icon_size = 64,
@@ -70,11 +104,26 @@ data:extend({
       -- Only water too deep to wade through, or people would walk over the panels.
       {area = {{-2.9, -1.9}, {2.9, 1.9}}, required_tiles = {layers = {player = true}}, colliding_tiles = {layers = {}}},
     },
-    energy_source = {type = "electric", usage_priority = "solar"},
-    production = "180kW",
-    picture = {layers = {sprite(""), sprite("-shadow", true)}},
+    render_layer = "object",
+    random_variation_on_create = false, -- the script picks it, so that a wave runs from lily to lily
+    animations = animations,
+    custom_tooltip_fields = {output},
   },
   wreck,
+  {
+    type = "solar-panel",
+    name = name .. "-power",
+    localised_name = {"entity-name." .. name}, -- the electric stats list it as the lily
+    icon = icon,
+    icon_size = 64,
+    hidden = true,
+    flags = hidden_flags,
+    collision_box = {{-2.85, -1.85}, {2.85, 1.85}},
+    collision_mask = {layers = {}},
+    energy_source = {type = "electric", usage_priority = "solar"},
+    production = POWER .. "kW",
+    picture = util.empty_sprite(),
+  },
   {
     type = "electric-pole",
     name = name .. "-pole",
@@ -82,8 +131,7 @@ data:extend({
     icon = icon,
     icon_size = 64,
     hidden = true,
-    flags = {"not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game", "not-upgradable",
-             "not-in-kill-statistics", "placeable-off-grid"},
+    flags = hidden_flags,
     collision_box = {{-0.1, -0.1}, {0.1, 0.1}},
     collision_mask = {layers = {}},
     maximum_wire_distance = 10, -- the next lily is 6 tiles off sideways, 4 up or down
