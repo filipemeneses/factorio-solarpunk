@@ -22,11 +22,11 @@ local function sheet(key, more)
   return made
 end
 
--- A picture with its shadow.
+-- A picture with its shadow, and what moves over it if that has a sheet of its own (art/share_frames.py).
 local function both(key, more)
   local shadow = sheet(key .. "-shadow", more)
   shadow.draw_as_shadow = true
-  return shadow, sheet(key, more)
+  return shadow, sheet(key, more), sheets[key .. "-moving"] and sheet(key .. "-moving", more)
 end
 
 -- The old trunks never change. They lie behind their own poles, which each have a picture of their own.
@@ -54,7 +54,7 @@ end
 
 -- The water in the basin circles while the grove works and stands still while it does not: the engine plays it. The
 -- basin at the foot of the arm is one animation, with the shed beside it. In the yard only the gauge's needle moves.
-local LOOP, FLOW = sheets["mast"].frame_count, 1 -- pictures, and their speed: measured, a new one every second tick
+local LOOP, FLOW = sheets["mast-moving"].frame_count, 1 -- pictures, and their speed: measured, a new one every second tick
 local grounds = {}
 for _, key in pairs({"mast", "shed"}) do
   for _, layer in pairs({both(key)}) do
@@ -179,7 +179,7 @@ data:extend({
     name = name,
     icon = "__solarpunk__/graphics/technology/daisugi-grove.png",
     icon_size = 256,
-    prerequisites = {"solarpunk-gardening"},
+    prerequisites = {"solarpunk-gardening", "steel-processing"}, -- it is built of steel
     effects = {{type = "unlock-recipe", recipe = name}},
     research_trigger =
     {

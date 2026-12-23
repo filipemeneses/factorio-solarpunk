@@ -63,7 +63,7 @@ lib.events =
     local count = storage.gardening and storage.gardening[force.index]
     if not count then return end
     if finished(force) then storage.gardening[force.index] = nil
-    elseif event.research.name == TECHNOLOGY then award(force, count) end
+    else award(force, count) end -- it may have been the prerequisite that earned tiles were waiting for
   end,
 }
 
