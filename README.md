@@ -79,9 +79,9 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 
 ## Posters
 
-[![Ten posters of the mod, each a small factory built with its items: a whole base, before and after, a smelting terrace, a windy ridge, a timber train stop, a waterfront, a biogas farm, the edge of a desert, a bee garden at dusk and a steam-powered space platform](art/preview/posters.jpg)](art/preview/posters)
+[![Ten posters of the mod: a whole base, then how its systems work: clean air heals the land, rain makes a garden, gardens bloom with time, bees and flowers feed each other, nothing goes to waste, desert turns green again, power around the clock, trains charge while they load and sunlight pushes the ship](art/preview/posters.jpg)](art/preview/posters)
 
-All ten are in [art/preview/posters](art/preview/posters), at 1200×1800.
+All ten are in [art/preview/posters](art/preview/posters), at 1200×1800. Older ones, of small bases, are in [bases](art/preview/posters/bases).
 
 ## More detail
 
@@ -386,8 +386,9 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
 | `python art\share_frames.py` | Stores repeated pictures of the daisugi grove once. Run it after packing new grove art |
 
-The slideshow (`art/preview/gallery`), the posters and the picture at the top come from `examples/solarpunk-gallery/places.py` in the
-factorio-art repository. Each is a small factory that really runs, built in `places.lua`. The top picture
+The slideshow (`art/preview/gallery`), the posters and the picture at the top come from `examples/solarpunk-gallery` in the
+factorio-art repository: `mechanics.py` makes the pictures of how systems work, `places.py` the rest. Each is a small factory that
+really runs, built in `places.lua`. The top picture
 (`places.py capture --only world`, then `places.py world`) has the logo standing in it as an entity of a filming-only mod. It is 1094 px wide like the cards. The older banner reuses the spinning logo,
 `art/preview/solarpunk.gif`.
 
