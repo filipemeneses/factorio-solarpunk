@@ -6,6 +6,8 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Sunflower tracker. Full power from first light to last. Footprint: 3×3, open to walk under; room it needs: 3 tiles east and west; unlock: Solar energy; power by quality (kW), from normal to legendary: Average 53/69/85/101/134, Peak 60/78/96/114/150. Recipe: 1 solar panel + 4 steel plate + 5 iron gear wheel + 2 electronic circuit → 1 sunflower tracker (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sunflower-tracker.gif)
 
+![Sun lily. A flower of solar panels that rides the waves, so it takes up no land. To connect them all: one pole on the shore; footprint: 6×4; in Space Age: Nauvis and Gleba; unlock: Solar energy; power by quality (kW), from normal to legendary: Average 126/164/202/239/315, Peak 180/234/288/342/450. Recipe: 3 solar panel + 8 steel plate + 8 copper cable + 10 wood → 1 sun lily (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-lily.gif)
+
 ![Wind turbine. Power day and night, rising and falling with the wind. Footprint: 3×3; unlock: Wind turbine; power by quality (kW), from normal to legendary: In a calm 30/39/48/57/75, Average 165/215/264/314/413, Full wind 300/390/480/570/750. Recipe: 20 steel plate + 15 iron gear wheel + 20 copper cable + 5 electronic circuit + 10 concrete → 1 wind turbine (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-wind-turbine.gif)
 
 ![Timber wind turbine. As strong as the steel one, but built mostly of wood. Footprint: 3×3; unlock: Wind turbine; power by quality (kW), from normal to legendary: In a calm 30/39/48/57/75, Average 165/215/264/314/413, Full wind 300/390/480/570/750. Recipe: 60 wood + 5 steel plate + 15 iron gear wheel + 20 copper cable + 5 electronic circuit + 10 stone brick → 1 timber wind turbine (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-wind-turbine.gif)
@@ -72,11 +74,17 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Timber canopy. A see-through roof on one post, for train stops and paths. Roof: 6×6 tiles; fits under it: trains, players, buildings; lamps: glow without power; unlock: Railway. Recipe: 12 wood + 4 steel plate + 2 stone brick + 2 small lamp → 1 timber canopy (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-canopy.gif)
 
-![Timber bench. Only there to look at. Faces: four ways; unlock: from the start. Recipe: 4 wood + 2 iron stick → 1 timber bench (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-bench.gif)
+![Timber bench. Sit down, alone or with a friend. Songbirds may join you. Faces: four ways; unlock: from the start. Recipe: 4 wood + 2 iron stick → 1 timber bench (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-bench.gif)
+
+![Timber signpost. Up to four boards on one post, to show the way in your factory. Each board: icon, text, direction, colour; colours: 10, in old paint; unlock: from the start. Recipe: 2 wood + 1 iron plate → 1 timber signpost (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-signpost.gif)
+
+![Garden pond. Water lilies come by themselves in clean air. Only there to look at. Shapes: rectangle, bean or circle; choose one: click the pond; first lily pads: after 10 min; fully grown: after 2 h; made in: an assembling machine; footprint: 6×4; in Space Age: not on Aquilo or platforms; unlock: Concrete and Gardening. Recipe: 10 concrete + 5 garden grass + 1000 water → 1 garden pond (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-pond.gif)
 
 ![Beeswax lantern. A candle that lights itself at dusk and never burns out. Power draw: none; light: warm, dimmer than a lamp; footprint: 1×1; in Space Age: any planet, no platforms; unlock: from the start. Recipe: 1 beeswax + 8 wood + 4 iron plate → 8 beeswax lantern (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beeswax-lantern.gif)
 
 ![Ambient life. Visitors to your gardens on Nauvis. Only there to look at. By day: butterflies and bees; by night: fireflies; songbirds: on poles and timber furniture; switch it off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ambient-life.gif)
+
+![Pets. A stray cat or dog comes to your garden. Click it to make it yours. Comes to: 25 garden tiles; each player: has one; choose: cat or dog, 8 coats, a name; it: follows you or wanders; switch it off: any time, just for you.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-pets.gif)
 
 ## Terraform
 
@@ -88,10 +96,13 @@ See how each item [compares with Factorio's own items](https://github.com/filipe
 
 ![Seed bomb. Throw it on Nauvis to revive dead trees or plant new ones. New trees: fully grown; unlock: Gardening; in Space Age: needs Tree seeding and seeds; seedlings: grow in 10 min. Recipe: 2 wood + 5 garden grass → 1 seed bomb (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-seed-bomb.gif)
 
+![Sapling. Blueprints and copies take trees along. Each one is a sapling to plant. Planted by: you or construction robots; becomes: the same kind of tree; takes root: in natural ground and gardens; shortcuts: copy only trees, or leave them out; unlock: Gardening; in Space Age: needs Tree seeding and seeds. Recipe: 4 wood + 1 garden grass → 1 sapling (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sapling.gif)
+
 ## With Space Age
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
-- Wind turbines, planter boxes, sprinklers, timber canopies and timber benches don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- Wind turbines, planter boxes, sprinklers, garden ponds, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- Sun lilies float on Nauvis and Gleba only.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
@@ -229,6 +240,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 ### Inspirations and real counterparts
 
 - **Sunflower tracker**: [SmartFlower](https://smartflower.com/)
+- **Sun lily**: The flower-shaped [floating solar plant](https://en.wikipedia.org/wiki/Floating_solar) on Hapcheon Dam in South Korea
 - **Wind turbines**: Denmark's [Gedser](https://en.wikipedia.org/wiki/Gedser_wind_turbine), [Nibe](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind) turbines, the [wooden tower at Skara](https://www.dezeen.com/2024/01/29/first-full-height-timber-wind-turbine-opens-sweden-design-news/), and [whale-fin blades](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/)
 - **Wind pole**: The [Gorlov turbine](https://en.wikipedia.org/wiki/Gorlov_helical_turbine)
 - **Biogas digester**: [Floating-drum biogas plants](https://energypedia.info/wiki/Floating_Drum_Biogas_Plants)
@@ -251,7 +263,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 
 The code is under the [GNU GPL v3](LICENSE). The art and sounds, and the pictures in `art/`, are under
 [CC BY-NC 4.0](LICENSE-ART): share and change them with credit, but not commercially.
-The bicycle's rider is made from Wube's [player model](https://www.printables.com/@WubeSoftware/models)
+The bicycle's rider and the people on the bench are made from Wube's [player model](https://www.printables.com/@WubeSoftware/models)
 ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)).
 [COPYRIGHT.md](solarpunk/COPYRIGHT.md) has the details and credits. Releases up to 0.0.22 were wholly under the GPL.
 
@@ -356,14 +368,17 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
+| `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. The window needs a player: try it in the game | `-Ticks 40000`; `-Setup space-age` for where it can stand |
+| `sun-lily` | Where it floats, its waves, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `planter-garden` | Planter boxes drinking, growing a garden and earning Gardening | `-Ticks 100000` |
 | `sprinkler` | Rain on planter boxes, running dry, clones | `-Ticks 60000` |
-| `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
+| `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy`, `ambient-signpost` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
 | `batches` | Scripts that work in batches | |
-| `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants | |
+| `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
+| `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. The window and R need a player: try them in the game | |
 | `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |

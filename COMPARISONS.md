@@ -4,11 +4,11 @@ How the mod's items compare with the ones you already know. Back to the [mod's p
 
 ## Energy
 
-| Solar | Sunflower tracker | Solar panel |
-|---|---|---|
-| Average power | **53 kW** | 42 kW |
-| Peak | 60 kW | 60 kW |
-| Footprint | 3×3, open to walk under | 3×3 |
+| Solar | Sunflower tracker | Sun lily | Solar panel |
+|---|---|---|---|
+| Average power | **53 kW** | **126 kW** | 42 kW |
+| Peak | 60 kW | 180 kW | 60 kW |
+| Footprint | 3×3, open to walk under | 6×4, on water | 3×3 |
 
 The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 

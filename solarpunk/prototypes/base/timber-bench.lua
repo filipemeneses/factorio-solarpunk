@@ -1,6 +1,8 @@
--- Timber bench: a 2x1 bench in four directions, there only for its look. No script and no power.
+-- Timber bench: a 2x1 bench in four directions, there only for its look. Players can sit on it, two side by side:
+-- scripts/timber-bench.lua makes the hidden seat below and draws them.
 --
--- Art: factorio-art examples/timber-bench (run.sh, then pack.py, which writes the -graphics.lua).
+-- Art: factorio-art examples/timber-bench (run.sh, then pack.py, which writes the -graphics.lua). The sitters are Wube's
+-- own model of the engineer, under CC BY-NC 4.0: see graphics/entity/solarpunk-timber-bench/CREDITS.txt.
 
 local name = "solarpunk-timber-bench"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
@@ -85,4 +87,48 @@ data:extend({
     },
     results = {{type = "item", name = name, amount = 1}},
   },
+  -- What a sitter gets into: a car with no picture, no trunk and no power to move.
+  {
+    type = "car",
+    name = name .. "-seat",
+    localised_name = {"entity-name." .. name},
+    localised_description = {"entity-description." .. name},
+    icon = icon,
+    icon_size = 64,
+    flags = {"placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable", "not-repairable", "not-flammable", "no-copy-paste"},
+    hidden = true,
+    hidden_in_factoriopedia = true,
+    selectable_in_game = false,
+    collision_box = {{-0.3, -0.3}, {0.3, 0.3}},
+    collision_mask = {layers = {}},
+    max_health = 100,
+    is_military_target = true, -- or enemies would leave alone whoever sits
+    energy_source = {type = "void"},
+    consumption = "1W",
+    effectivity = 0.001,
+    weight = 1e6,
+    friction_force = 1,
+    braking_force = 1e6,
+    rotation_speed = 0,
+    energy_per_hit_point = 1e8,
+    inventory_size = 0,
+    animation = {filename = "__core__/graphics/empty.png", size = 1, direction_count = 1},
+  },
+  {type = "custom-input", name = name .. "-sit", key_sequence = "", linked_game_control = "toggle-driving"},
 })
+
+for _, way in pairs({"up", "down", "left", "right"}) do -- a walking key gets a sitter up
+  data:extend({{type = "custom-input", name = name .. "-" .. way, key_sequence = "", linked_game_control = "move-" .. way}})
+end
+
+for half = 1, 2 do
+  for way in pairs(ways) do
+    local sitter = "sitter-" .. half .. "-" .. way
+    local paint = picture(sitter .. "-mask")
+    paint.type, paint.name = "sprite", name .. "-" .. sitter .. "-mask" -- the script tints it in the player's colour
+    data:extend({
+      {type = "sprite", name = name .. "-" .. sitter, layers = {picture(sitter .. "-shadow", {draw_as_shadow = true}), picture(sitter)}},
+      paint,
+    })
+  end
+end

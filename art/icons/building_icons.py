@@ -13,7 +13,7 @@ import numpy as np
 from mathutils import Matrix, Vector, noise
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from icon_studio import Mesh, ball, blades, crumbs, head, leaf, lin, link, lump, studio, tube  # noqa: E402
+from icon_studio import Mesh, ball, blades, crumbs, head, leaf, lin, link, lump, petals, studio, tube  # noqa: E402
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
@@ -117,6 +117,7 @@ MATERIALS = {
     "stone": lambda: paint("#6e6450", "#aa9e80", 7, .9, .35, "#efe6cc", bump=.4),
     "concrete": lambda: paint("#7c745f", "#b0a688", 6, .85, .5, "#efe8d4", bump=.3),
     "rubber": lambda: paint("#1a1a1a", "#38362f", edge=.4, wear="#8a8474", rough=.8),
+    "cell": lambda: paint("#16264a", "#2c4880", 4, .3, .25, "#8ea6c8"),
     "soil": lambda: paint("#2c1c10", "#5a3c22", 8, .95, 0),
     "glass": lambda: paint("#c4c4c0", "#f4f4f0", 3, .34, .02, bump=0),
     "bloom": lambda: paint("#dcdcdc", "#ffffff", 9, .5, 0, bump=0),
@@ -953,11 +954,104 @@ def biogas_generator(rng, k):
     return 0, 46
 
 
+def pond(rng, k, line, stones, pads, flower, rush):
+    """A pond in a ring of a few thick stones: dark water, big lily pads, one white flower and a rush. `line` is a closed outline."""
+    line = [Vector((*p, 0)) for p in line]
+    n = len(line)
+    out = []
+    for i in range(n):
+        a, b = (line[i] - line[i - 1]).normalized(), (line[(i + 1) % n] - line[i]).normalized()
+        q = Vector((a.y + b.y, -a.x - b.x, 0)).normalized()
+        out.append(q / max(.6, q.dot(Vector((a.y, -a.x, 0)))))
+    T, H = .15, .34
+    ends = [round(i * n / stones) for i in range(stones + 1)]
+    for a, b in zip(ends, ends[1:]):
+        idx = range(a, b + 1)
+        c, up = rng.uniform(.86, 1.12), rng.uniform(-.02, .02)
+        pts = [line[i % n].copy() for i in idx]
+        pts[0], pts[-1] = pts[0].lerp(pts[1], .11), pts[-1].lerp(pts[-2], .11)
+        k.slab("concrete", [(p + out[i % n] * -T).xy for i, p in zip(idx, pts)], [(p + out[i % n] * T).xy for i, p in zip(idx, pts)], 0, H + up, (c * .84, c * .89, c * .97))
+        if rng.random() < .4:                        # moss on the outer foot
+            i = (a + b) // 2 % n
+            v, f = lump(rng, line[i] + out[i] * T * 1.05 + Z * .06, (.16, .13, .09), .3, 2, 2)
+            k["bloom"].add(v, f, lin("#4c6018"))
+    k["glow"].add([(*p.xy, .12) for p in line], [tuple(range(n))], lin("#174c56"))
+    for x, y, w in ((-.35, .30, .30), (.18, .12, .22), (.55, .38, .18), (-.1, -.28, .2)):
+        k.ball("glow", (x, y, .122), (w, .018, .002), lin("#3d98a6"))
+    for x, y, r, turn in pads:
+        m = 22
+        v = [(x, y, .17)] + [(x + r * math.cos(turn + t), y + r * math.sin(turn + t), .20) for t in np.linspace(.35, math.tau - .35, m)]
+        c = np.array(lin("#7f9a36")) * rng.uniform(.85, 1.15)
+        k["bloom"].add(v, [(0, i, i + 1) for i in range(1, m)], [c * .55] + [c] * m)
+    x, y = flower
+    R = np.array(Matrix.Identity(3))
+    petals(k["bloom"], (x, y, .30), R, .27, 8, .5, .2, .55, .35, "#e6ddd0", "#fffaf0")
+    petals(k["bloom"], (x, y, .32), R, .27, 6, .42, .2, .32, .95, "#f0e6da", "#fffaf0")
+    k.ball("bloom", (x, y, .40), .075, lin("#eeb020"))
+    x, y = rush
+    for dx, h in ((-.10, .72), (.09, .92)):
+        k.tube("bloom", [(x, y, .1), (x + dx, y, h)], .022, lin("#7d8c3a"))
+        k.cyl("bloom", (x + dx * .8, y, h - .30), (x + dx, y, h), .055, colour=lin("#6e3d1c"))
+    blades(rng, k["bloom"], (x, y, .1), (.1, .1, .05), 14, .55, .035, "#4a5c18", "#93a53c", .25)
+    return 0, 47
+
+
+def garden_pond_rectangle(rng, k):
+    w, d = 1.32, .98
+    line = [(-w + 2 * w * i / 12, -d) for i in range(12)] + [(w, -d + 2 * d * i / 9) for i in range(9)]
+    line += [(-x, -y) for x, y in line]
+    return pond(rng, k, line, 14, ((-.75, -.42, .33, 1), (-.22, -.60, .22, 4), (.62, -.48, .36, 2.6), (-.72, .42, .26, 5)), (.62, -.40), (.82, .45))
+
+
+def garden_pond_bean(rng, k):
+    p = [(-1.42, .12), (-1.05, .78), (-.3, .98), (.5, .78), (1.2, .25), (1.4, -.45), (1.0, -.98), (.45, -.92), (0, -.5), (-.55, -.42), (-1.15, -.36)][::-1]
+    line = []
+    for i in range(len(p)):
+        a, b, c, e = (Vector(p[(i + j) % len(p)]) for j in (-1, 0, 1, 2))
+        line += [tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t ** 3)) for t in (0, .25, .5, .75)]
+    return pond(rng, k, line, 13, ((-.85, .08, .32, 1), (-.32, .50, .26, 4), (.82, -.50, .33, 2.6)), (.80, -.42), (.55, .30))
+
+
+def garden_pond_round(rng, k):
+    line = [(1.3 * math.cos(t), 1.3 * math.sin(t)) for t in np.linspace(0, math.tau, 48, False)]
+    return pond(rng, k, line, 13, ((-.60, -.40, .36, 1), (-.02, -.72, .24, 4), (.62, -.38, .36, 2.6), (-.62, .40, .27, 5)), (.62, -.30), (.55, .58))
+
+
+def sun_lily(rng, k):
+    """Five petals of floating solar panels round an orange hub, on a round patch of water."""
+    k.cyl("glass", (0, 0, -.06), (0, 0, 0), 1.62, 1.62, 64, lin("#2a6a74"))
+    size, gap = .30, .325
+    for i in range(5):
+        a = math.tau * i / 5 + math.tau / 4
+        cx, cy = math.cos(a) * .93, math.sin(a) * .93
+        for row in range(-2, 3):
+            for col in range(-2, 3):
+                x, y = cx + (col + .5 * (row % 2)) * gap, cy + row * gap * .86
+                r, b = math.hypot(x, y), (math.atan2(y, x) - a + math.pi) % math.tau - math.pi
+                off = r * math.sin(b)
+                if not .50 < r < 1.46 or abs(off) > min(.60, r * .62) - .06:
+                    continue
+                R = rot("X", 14)
+                tone = rng.uniform(.85, 1.15)
+                k.box("pale", (x, y, .06), (size + .02, size * .86 + .02, .05), R)
+                k.box("cell", (x, y, .092), (size - .035, size * .86 - .035, .02), R, (tone, tone, tone))
+        s = a + math.tau / 10
+        c = Vector((math.cos(s), math.sin(s), 0))
+        turn = Matrix.Rotation(s, 3, "Z")
+        k.box("aged wood", c * .95 + Vector((0, 0, .06)), (.95, .13, .06), turn)
+        k.box("yellow", c * .42 + Vector((0, 0, .10)), (.36, .15, .09), turn)
+        k.ball("orange", c * 1.46 + Vector((0, 0, .08)), .10)
+    k.cyl("orange", (0, 0, 0), (0, 0, .20), .34, .30, 10)
+    k.cyl("pale", (0, 0, .20), (0, 0, .26), .17, .15, 24)
+    return 0, 52
+
+
 ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collector, lamp_post_pole, wind_pole, wind_turbine,
                                                    timber_wind_turbine,
                                                    wind_turbine_2, solar_kiln, solar_furnace, solar_rover,
                                                    sunflower_tracker, restoration_port, solar_locomotive, charging_post,
-                                                   biogas_digester, biogas_generator)}
+                                                   biogas_digester, biogas_generator, garden_pond_rectangle, garden_pond_bean,
+                                                   garden_pond_round, sun_lily)}
 
 
 def frame_up(scene, elev):

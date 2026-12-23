@@ -49,11 +49,22 @@ data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"].surface_conditio
   {property = "pressure", min = 400},
 }
 
+-- So do the garden pond's lilies: its water would be ice on Aquilo.
+data.raw["simple-entity-with-owner"]["solarpunk-garden-pond"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
 -- And so do the moss and grass at the timber bench's feet.
 data.raw["simple-entity-with-owner"]["solarpunk-timber-bench"].surface_conditions =
 {
   {property = "pressure", min = 400},
 }
+
+-- And the timber signpost, for its moss and grass.
+for name, board in pairs(data.raw["display-panel"]) do
+  if name:find("^solarpunk%-timber%-signpost") then board.surface_conditions = {{property = "pressure", min = 400}} end
+end
 
 -- The timber fence and gate stand on every planet, Aquilo too (scripts/timber-fence.lua dresses them in snow), but not in space.
 for _, kind in pairs{"wall", "gate"} do
@@ -64,6 +75,12 @@ end
 
 -- Among the vanilla planets, only Nauvis and Gleba have rainwater to collect.
 data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditions =
+{
+  {property = "pressure", min = 1000, max = 2000},
+}
+
+-- And open water that is neither lava, oil nor ammonia for the sun lily.
+data.raw["simple-entity-with-owner"]["solarpunk-sun-lily"].surface_conditions =
 {
   {property = "pressure", min = 1000, max = 2000},
 }
@@ -110,21 +127,29 @@ end
 data.raw["furnace"]["solarpunk-solar-furnace"].surface_conditions = sunlit_conditions()
 data.raw["furnace"]["solarpunk-solar-kiln"].surface_conditions = sunlit_conditions()
 
--- Here a seed bomb is made of tree seeds, and comes with them: after Gleba.
+-- Here seed bombs and saplings are made of tree seeds, and come with them: after Gleba. A sapling takes two:
+-- they cost the 4 wood its tree gives.
 local bomb = data.raw["recipe"]["solarpunk-seed-bomb"]
 bomb.ingredients =
 {
   {type = "item", name = "tree-seed", amount = 5},
   {type = "item", name = "solarpunk-garden-grass", amount = 5},
 }
+data.raw["recipe"]["solarpunk-sapling"].ingredients =
+{
+  {type = "item", name = "tree-seed", amount = 2},
+  {type = "item", name = "solarpunk-garden-grass", amount = 1},
+}
 local seeding = data.raw["technology"]["tree-seeding"]
-if seeding then -- another mod may have removed it: then the bomb stays with Gardening
+if seeding then -- another mod may have removed it: then both stay with Gardening
   local effects = data.raw["technology"]["solarpunk-gardening"].effects
   for i = #effects, 1, -1 do
-    if effects[i].recipe == "solarpunk-seed-bomb" then table.remove(effects, i) end
+    local recipe = effects[i].recipe
+    if recipe == "solarpunk-seed-bomb" or recipe == "solarpunk-sapling" then table.remove(effects, i) end
   end
   seeding.effects = seeding.effects or {}
   table.insert(seeding.effects, {type = "unlock-recipe", recipe = "solarpunk-seed-bomb"})
+  table.insert(seeding.effects, {type = "unlock-recipe", recipe = "solarpunk-sapling"})
 end
 data.raw.capsule["solarpunk-seed-bomb"].localised_description = {"item-description.solarpunk-seed-bomb-seedlings"}
 

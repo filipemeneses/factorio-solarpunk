@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.27
+  Features:
+    - Trees in blueprints: blueprints and copies now take an area's trees along. Each one shows as a ghost, and you or your robots plant a sapling there that becomes the same kind of tree. It takes root in natural ground and in gardens. Cutting still leaves trees where they are.
+    - Saplings: 4 wood and 1 garden grass each, unlocked by Gardening. With Space Age, 2 tree seeds and 1 garden grass, unlocked by Tree seeding. Until then blueprints ignore trees, as before.
+    - Copy trees: a shortcut that copies the trees of an area and nothing else.
+    - Leave trees out of blueprints: a switch among the shortcuts, for when you only want the buildings.
+    - Timber signpost: up to four boards on one post, each with its own icon, text, direction and colour of old, flaking paint. Click it to add and change boards, or press R to turn the top one. Blueprints keep it all, and songbirds perch on it.
+    - Garden pond: a lily pond of 6x4 tiles in an old concrete rim, there only for its look. Click it to choose its shape: a rectangle, a bean or a circle. It starts as bare water, and in clean air lily pads, rushes and flowers come by themselves over about 2 hours. In dirty air they wait. Copy and paste carry the shape from pond to pond, blueprints keep it, and at night frogs may call from it. 10 concrete, 5 garden grass and 1000 water, made in an assembling machine. It unlocks once you have both Concrete and Gardening.
+    - You can sit on timber benches, two side by side. Press the vehicle key beside one to sit down, and again, or walk, to get up. Sit still, and songbirds may land beside you.
+    - Sun lily: a flower of solar panels that floats on water and rides its waves, so it takes up no land. 180 kW at noon, as three solar panels, on 6x4 tiles. Lilies near each other wire themselves, and one electric pole on the shore connects them all. Unlocked by Solar energy. With Space Age, on Nauvis and Gleba.
+    - Pets: a stray cat or dog comes to your garden once it has 25 garden tiles near you, one for each player. Click it to make it yours, and to choose cat or dog, one of eight coats and a name. It follows you or wanders around, and naps curled up on benches, in gardens and beside warm machines. If you fly over water or ride off, it waits and joins you again later. Nothing can hurt it, it never gets in the way, and the birds don't mind it. The paw among the shortcuts opens its window from anywhere. Each player can turn pets off during play, there or in the mod settings.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22
   Features:
