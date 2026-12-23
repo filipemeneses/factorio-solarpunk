@@ -28,6 +28,8 @@ handler.add_libraries({
   require("scripts.beehive"),
   require("scripts.ambient-life"),
   require("scripts.frogs"),
+  require("scripts.pets"),
+  require("scripts.pet-window"),
   require("scripts.timber-fence"),
   require("scripts.timber-signpost"),
   require("scripts.timber-bench"),
