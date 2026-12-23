@@ -7,10 +7,10 @@ Every item icon is modelled for 64 px in one Blender studio, so they match vanil
 ```
 blender -b --factory-startup --python art/icons/icon_studio.py -- RENDER_DIR [name ...]
 blender -b --factory-startup --python art/icons/building_icons.py -- RENDER_DIR [name ...]
-python art/icons/grade.py RENDER_DIR solarpunk/graphics/icons
+python art/icons/grade.py RENDER_DIR solarpunk/graphics/icons solarpunk/graphics/technology
 ```
 
-`grade.py` needs numpy and Pillow. The whole set renders in well under a minute on a GPU.
+`grade.py` needs numpy and Pillow. The last folder is for the port's and the grove's technology pictures, which are the same models at 256 px. The whole set renders in well under a minute on a GPU.
 
 ## Tiles and the seed bomb
 
@@ -70,9 +70,14 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Biogas digester:** a khaki steel drum like the storage tank's, told apart by its cream band, black hose, and the dark
   slurry inside a pale ring. Its rust stays brown: orange is the rainwater collector's copper.
 - **Biogas generator:** the only wheel lying flat, in the only copper ring.
-- **Restoration port:** the roboport's hatch and arms round a pool of the game's clear water, with a drone over it.
+- **Restoration port:** the roboport's hatch and arms round a pool of the game's clear water, with a drone over it. It has its own
+  grade in `grade.py`: shadows as dark as the roboport's, strong colour, and a light blur instead of sharpening.
 - **Garden pond:** a ring of pale stones round dark blue-green water, with one white lily. The three shapes in its window are
   the same icon; the item is the rectangle. Keep the gaps between stones thin, or they look like teeth.
+- **Daisugi grove:** the claw with a pole in its jaws and the shed full of sawn ends come first; the cedar is a small one under the
+  claw. A whole tree by itself looked like a wild one. factorio-art's `daisugi-grove/icons.py` made the first icon: don't run it over this one.
+- **Sun lily:** three petals of five big plates each, though the real one has five petals. Smaller plates turn to dots at 32 px.
+- **Sunflower tracker:** six broad petals with one line across, though the real one has ten.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
 - **Solar locomotive:** a smooth moulded nose with a dark windscreen and blue cells on the roof, against the diesel's open grille.
 - **Charging post:** a green drum with four lit bars, copper arms and an orange plug.

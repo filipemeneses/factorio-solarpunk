@@ -685,14 +685,14 @@ def sunflower_tracker(rng, k):
     ivy(rng, k, [(-.46, -.34, .02, .17), (.46, -.34, .02, .17)])
     R = facing(22, 38)
     c = Vector((0, -.10, 1.50))
-    petals, n, m = 10, 14, 9
+    petals, n, m = 6, 14, 15               # the real one has ten, too thin to tell apart at 32 px
     for i in range(petals):
         a0 = math.tau * i / petals
         v, col, rim = [], [], []
-        tone = .82 + .3 * (i % 2)
+        tone = 1.0
         for r in range(n):
             t = r / (n - 1)
-            half = math.pi / petals * .97 * math.sqrt(max(0, 1 - max(0, (t - .80) / .20) ** 2))
+            half = math.pi / petals * .94 * math.sqrt(max(0, 1 - max(0, (t - .62) / .38) ** 2))
             q = .24 + .92 * t
             for j in range(m):
                 a = a0 + half * (j / (m - 1) * 2 - 1)
@@ -706,9 +706,9 @@ def sunflower_tracker(rng, k):
                            for r in range(n - 1) for j in range(m - 1)], np.clip(col, 0, 1))
         k["dark"].add([p - R @ Vector((0, 0, .03)) for p in v], [(r * m + j, r * m + j + 1, (r + 1) * m + j + 1, (r + 1) * m + j)
                                                                  for r in range(n - 1) for j in range(m - 1)])
-        k.tube("steel", [x[0] for x in rim] + [x[1] for x in rim[::-1]], .036, (1.2, 1.2, 1.2), 8)
-        for r in (5, 9):                         # the rows of cells
-            k.tube("steel", v[r * m:(r + 1) * m], .017, (1.1, 1.1, 1.1), 6)
+        k.tube("steel", [x[0] for x in rim] + [x[1] for x in rim[::-1]], .05, (1.25, 1.25, 1.25), 8)
+        for r in (7,):                           # one row between the cells
+            k.tube("steel", v[r * m:(r + 1) * m], .028, (1.1, 1.1, 1.1), 6)
     k.cyl("copper", c - R @ Vector((0, 0, .10)), c + R @ Vector((0, 0, .10)), .25, .22)
     k.cyl("steel", c + R @ Vector((0, 0, .10)), c + R @ Vector((0, 0, .20)), .14, .08)
     return 0, 30
@@ -721,13 +721,15 @@ def restoration_port(rng, k):
     for h in (.06, .34):
         k.ring("rust", (0, 0, h), r + .01, .05)
     k.ring("rust", (0, 0, z), r - .02, .10)
-    n = 40                                       # the game's clear water, with a few broad glints
-    u, v = np.meshgrid(np.linspace(0, 1, 14), np.linspace(0, math.tau, n + 1), indexing="ij")
+    n = 120                                      # the game's clear water, with a few broad, soft glints, dark under the rim
+    u, v = np.meshgrid(np.linspace(0, 1, 40), np.linspace(0, math.tau, n + 1), indexing="ij")
     x, y = (u * np.cos(v) * (r - .06)).ravel(), (u * np.sin(v) * (r - .06)).ravel()
     wave = np.sin(x * 5 + np.sin(y * 4) * 1.3) * np.sin(y * 7 + x * 2)
-    c = np.where(wave[:, None] > .55, lin("#30c4dc"), np.array(lin("#1a6c79")) * (1 + .25 * wave[:, None]))
+    glint = np.clip((wave[:, None] - .25) / .6, 0, 1) ** 2
+    deep = np.array(lin("#157c90")) * (1 + .25 * wave[:, None]) * (1 - .55 * u.ravel()[:, None] ** 5)
+    c = deep * (1 - glint) + np.array(lin("#3fd2e6")) * glint
     k["glow"].add(np.stack([x, y, np.full_like(x, z + .02)], -1),
-                  [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(13) for j in range(n)], c)
+                  [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(39) for j in range(n)], c)
     at = Vector((0, -.86, 0))                     # the hatch tower and its five blades
     k.cyl("blue", at, at + Z * .86, .66, .62)
     k.cyl("pale", at + Z * .84, at + Z * .98, .72, .68)
@@ -1018,32 +1020,101 @@ def garden_pond_round(rng, k):
 
 
 def sun_lily(rng, k):
-    """Five petals of floating solar panels round an orange hub, on a round patch of water."""
+    """Three petals of a few big solar plates round an orange hub, on a round patch of water. The real one has five petals:
+    their small plates turned to dots at 32 px."""
     k.cyl("glass", (0, 0, -.06), (0, 0, 0), 1.62, 1.62, 64, lin("#2a6a74"))
-    size, gap = .30, .325
-    for i in range(5):
-        a = math.tau * i / 5 + math.tau / 4
-        cx, cy = math.cos(a) * .93, math.sin(a) * .93
-        for row in range(-2, 3):
-            for col in range(-2, 3):
-                x, y = cx + (col + .5 * (row % 2)) * gap, cy + row * gap * .86
-                r, b = math.hypot(x, y), (math.atan2(y, x) - a + math.pi) % math.tau - math.pi
-                off = r * math.sin(b)
-                if not .50 < r < 1.46 or abs(off) > min(.60, r * .62) - .06:
-                    continue
-                R = rot("X", 14)
-                tone = rng.uniform(.85, 1.15)
-                k.box("pale", (x, y, .06), (size + .02, size * .86 + .02, .05), R)
-                k.box("cell", (x, y, .092), (size - .035, size * .86 - .035, .02), R, (tone, tone, tone))
-        s = a + math.tau / 10
+
+    def plate(mat, r0, r1, a0, a1, z0, z1, colour=(1, 1, 1)):
+        turn = np.linspace(a0, a1, 9)
+        k.slab(mat, [(math.cos(t) * r0, math.sin(t) * r0) for t in turn], [(math.cos(t) * r1, math.sin(t) * r1) for t in turn], z0, z1, colour)
+
+    for i in range(3):
+        a = math.tau * i / 3 + math.tau / 4
+        half = math.radians(49)
+        plate("pale", .42, 1.50, a - half, a + half, .02, .09)
+        for (r0, r1), n in (((.48, .92), 2), ((.99, 1.44), 3)):
+            for c in range(n):
+                lo, hi, gap = a - half + 2 * half * c / n, a - half + 2 * half * (c + 1) / n, .036 / ((r0 + r1) / 2)
+                tone = (1.55, 1.25)[(c + n) % 2]
+                plate("cell", r0, r1, lo + gap, hi - gap, .09, .12, (tone * .9, tone, tone * 1.1))
+        s = a + math.tau / 6
         c = Vector((math.cos(s), math.sin(s), 0))
         turn = Matrix.Rotation(s, 3, "Z")
-        k.box("aged wood", c * .95 + Vector((0, 0, .06)), (.95, .13, .06), turn)
-        k.box("yellow", c * .42 + Vector((0, 0, .10)), (.36, .15, .09), turn)
-        k.ball("orange", c * 1.46 + Vector((0, 0, .08)), .10)
-    k.cyl("orange", (0, 0, 0), (0, 0, .20), .34, .30, 10)
-    k.cyl("pale", (0, 0, .20), (0, 0, .26), .17, .15, 24)
+        k.box("aged wood", c * .95 + Vector((0, 0, .08)), (1.0, .17, .10), turn)
+        k.ball("orange", c * 1.46 + Vector((0, 0, .10)), .15)
+    k.cyl("orange", (0, 0, 0), (0, 0, .24), .44, .38, 12)
+    k.cyl("pale", (0, 0, .24), (0, 0, .31), .23, .20, 24)
     return 0, 52
+
+
+def daisugi_grove(rng, k):
+    """The cutting claw with a pole in its jaws, over an old cedar, beside the shed full of sawn poles."""
+    warm = lin("#f0b468")
+
+    def log(at, r, depth):
+        """A pole that shows its sawn end."""
+        at = Vector(at)
+        k.cyl("wood", at, at + Y * depth, r, r, 20, (.75, .7, .7))
+        k.cyl("plate", at - Y * .03, at, r * .86, r * .86, 20, warm)
+        k.cyl("plate", at - Y * .045, at - Y * .02, r * .34, r * .34, 14, np.array(warm) * .55)
+
+    # the shed: silver boards over two rows of poles
+    c, wide, eave, ridge, deep = .72, .74, 1.00, 1.72, .62
+    k.box("dark", (c, .25, .5), (2 * wide - .1, .5, .9))
+    for x in (-wide, wide):
+        k.box("aged wood", (c + x, -deep, eave / 2), (.17, .17, eave))
+        k.box("aged wood", (c + x, deep, eave / 2), (.17, .17, eave))
+    k.box("aged wood", (c, -deep - .02, eave), (2 * wide + .2, .15, .16))
+    for row, z in enumerate((.24, .66)):
+        for i in range(3):
+            log((c + (i - 1) * .43, -deep + .03 * (i % 2), z), .205, .9)
+    tri = [(c - wide, y, eave) for y in (-deep, deep)] + [(c + wide, y, eave) for y in (-deep, deep)] + [(c, y, ridge) for y in (-deep, deep)]
+    k["wood"].add(tri, [(0, 2, 4), (1, 5, 3), (0, 4, 5, 1), (2, 3, 5, 4)], (.7, .66, .62))
+    for s in (-1, 1):
+        run, drop = wide + .26, ridge - eave + .24
+        tilt = math.degrees(math.atan2(drop, run))
+        length = math.hypot(run, drop) / 3
+        for course in range(3):
+            t = (course + .5) / 3
+            for j in range(3):
+                shade = rng.uniform(.95, 1.25)
+                k.box("aged wood", (c + s * run * t, (j - 1) * .52, ridge + .10 - drop * t + (3 - course) * .02),
+                      (length * 1.16, .50, .09), rot("Y", s * (tilt - 4)), (shade, shade, shade * 1.02))
+    k.box("aged wood", (c, 0, ridge + .17), (.20, 1.62, .12), None, (1.2, 1.2, 1.2))
+    ivy(rng, k, [(c + wide + .02, -deep - .12, .03, .13)])
+
+    # the arm: up from behind the shed and over to the left
+    g = Vector((-.92, -.35, 2.12))                   # where the claw hangs
+    foot, elbow = Vector((-.12, .55, 0)), Vector((-.10, .45, 2.45))
+    k.cyl("rust", foot, foot + Z * .5, .30, .24)
+    k.cyl("yellow", foot, elbow, .19, .15, 8)
+    k.cyl("steel", elbow - Y * .24, elbow + Y * .20, .19)
+    wrist = g + Z * .42
+    k.cyl("yellow", elbow, wrist, .17, .13, 8)
+    k.tube("rubber", [elbow + Vector((.05, -.2, .1)), (elbow + wrist) / 2 + Z * .34, wrist + Vector((.02, -.1, .1))], .05)
+    k.cyl("steel", wrist - Y * .2, wrist + Y * .2, .17)
+    k.cyl("yellow", wrist, g, .20, .30, 8)
+    k.box("yellow", g, (.80, .44, .24))
+    for s in (-1, 1):                                 # two thick jaws
+        jaw = [(.34, .02), (.62, -.22), (.70, -.56), (.54, -.92), (.16, -1.10)]
+        pts = [g + Vector((s * x, -.34, z)) for x, z in jaw]
+        for i, (p, q) in enumerate(zip(pts, pts[1:])):
+            k.cyl("pale", p, q, (.15, .15, .14, .12)[i], (.15, .14, .12, .02)[i], 12, (.70, .74, .78))
+            if i < 3:
+                k.ball("pale", q, (.15, .14, .12)[i], (.70, .74, .78))
+        k.cyl("orange", g + Vector((s * .32, -.30, 0)), g + Vector((s * .32, .24, 0)), .13)
+    log(g + Vector((0, -.50, -.56)), .31, .95)
+
+    # the old cedar under it: a gnarled stool and three straight young poles
+    k["wood"].add(*lump(rng, (-.92, .0, .10), (.46, .32, .20), .3, 2.6)[:2], (.8, .62, .56))
+    for x, y, z, r in ((-1.34, .06, .34, .23), (-.50, .06, .34, .23), (-.92, -.16, .30, .27)):
+        k.tube("wood", [(-.92 + (x + .92) * .3, y, .10), (x, y, .20), (x, y, z + .12)], .085, (.95, .75, .66))
+        for i in range(4):                            # shaggy tiers, each a cone with a ragged hem
+            hem = [Vector((x + math.cos(a) * w, y + math.sin(a) * w, z + .02 + i * .15 + rng.uniform(-.03, .03)))
+                   for a in np.linspace(0, math.tau, 14, False) for w in [r * (1 - .2 * i) * rng.uniform(.8, 1.12)]]
+            k["plate"].add([*hem, (x, y, z + .32 + i * .15)], [(j, (j + 1) % 14, 14) for j in range(14)],
+                           np.array(lin("#86a838")) * (.62 + .24 * i))
+    return 0, 26
 
 
 ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collector, lamp_post_pole, wind_pole, wind_turbine,
@@ -1051,7 +1122,7 @@ ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collec
                                                    wind_turbine_2, solar_kiln, solar_furnace, solar_rover,
                                                    sunflower_tracker, restoration_port, solar_locomotive, charging_post,
                                                    biogas_digester, biogas_generator, garden_pond_rectangle, garden_pond_bean,
-                                                   garden_pond_round, sun_lily)}
+                                                   garden_pond_round, sun_lily, daisugi_grove)}
 
 
 def frame_up(scene, elev):
