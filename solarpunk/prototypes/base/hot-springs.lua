@@ -7,8 +7,8 @@
 -- the engine stops when it has nowhere to go. scripts/hot-springs.lua unlocks the technology and brings springs to
 -- old saves. Study and measurements: research/hot-springs.md.
 --
--- Still pictures, made in factorio-art, examples/hot-springs. PLACEHOLDERS: the icons and the technology's picture are
--- vanilla's, tinted, and the wrecks are vanilla's. Not for release.
+-- Art: factorio-art, examples/hot-springs. PLACEHOLDERS: the fluid's icon and the technology's
+-- picture are vanilla's, tinted, and the wrecks are vanilla's. Not for release.
 local autoplace = require("resource-autoplace")
 
 local spring, water = "solarpunk-hot-spring", "solarpunk-hot-spring-water"
@@ -20,17 +20,36 @@ local TINT = {0.55, 0.9, 0.85}
 local STEADY = 300000 -- the size of every spring: the game calls it 100%
 
 local function tinted(icon, size) return {{icon = "__base__/graphics/" .. icon .. ".png", icon_size = size or 64, tint = TINT}} end
--- A still picture and its shadow, both centred on the building, 64 pixels a tile.
-local function still(name, file, size)
-  local function layer(part, shadow)
-    return {filename = "__solarpunk__/graphics/entity/" .. name .. "/" .. part .. ".png", width = size[1], height = size[2], scale = 0.5, draw_as_shadow = shadow}
+local function own_icon(name) return {{icon = "__solarpunk__/graphics/icons/" .. name .. ".png", icon_size = 64}} end
+local ENTITY = "__solarpunk__/graphics/entity/"
+
+-- The four facings of a building made with factorio-art's kit: still parts, moving parts if it has any, shadow.
+local function four_ways(name, frames, speed)
+  local path = ENTITY .. name .. "/" .. name
+  local function layer(sheet, extra)
+    extra.scale, extra.animation_speed = 0.5, speed
+    if extra.frame_count then extra.allow_forced_downscale = true else extra.repeat_count = frames end
+    return util.sprite_load(path .. sheet, extra)
   end
-  return {layers = {layer(file), layer(file == "cold" and "shadow" or file .. "-shadow", true)}}
-end
-local function four_ways(name, sizes)
   local ways = {}
-  for way, size in pairs(sizes) do ways[way] = still(name, way, size) end
+  for way, suffix in pairs{north = "", east = "-east", south = "-south", west = "-west"} do
+    ways[way] = {layers = {layer(suffix .. "-base", {}), layer(suffix .. "-shadow", {draw_as_shadow = true})}}
+    if frames > 1 then table.insert(ways[way].layers, 2, layer(suffix .. "-anim", {frame_count = frames})) end
+  end
   return ways
+end
+
+-- Steam is the vapour that vanilla's oil gives off, by reference, but white. `size` 1 is as large as over oil.
+local function steam(x, y, size, speed, strength)
+  local function puff(file, width, height, foot)
+    return
+    {
+      filename = "__base__/graphics/entity/crude-oil/oil-smoke-" .. file .. ".png",
+      width = width, height = height, frame_count = 47, line_length = 16, scale = 1.5 * size, animation_speed = speed,
+      shift = {x, y - foot * size / 32}, tint = util.multiply_color({0.85, 0.9, 0.9}, strength),
+    }
+  end
+  return {puff("outer", 90, 188, 128), puff("inner", 40, 84, 54)}
 end
 
 -- The spring ----------------------------------------------------------------------------------------
@@ -45,6 +64,7 @@ local placing = autoplace.resource_autoplace_settings
 }
 placing.richness_expression = tostring(STEADY)
 
+local over_spring = steam(0, 0.1, 0.8, 0.22, 0.2)
 local pumpjack, oil = data.raw["mining-drill"]["pumpjack"], data.raw["resource"]["crude-oil"]
 
 data:extend({
@@ -68,7 +88,7 @@ data:extend({
   {
     type = "resource",
     name = spring,
-    icons = tinted("icons/crude-oil-resource"),
+    icons = own_icon("hot-spring"),
     flags = {"placeable-neutral"},
     category = spring,
     subgroup = "mineable-fluids",
@@ -89,8 +109,16 @@ data:extend({
     selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
     autoplace = placing,
     stage_counts = {0},
-    stages = {sheet = {filename = "__solarpunk__/graphics/entity/" .. spring .. "/spring.png", priority = "extra-high",
-      size = 320, frame_count = 4, variation_count = 1, scale = 0.5}},
+    stages = {sheet = {filename = ENTITY .. spring .. "/spring.png", priority = "extra-high",
+      width = 256, height = 192, frame_count = 4, variation_count = 1, scale = 0.5}},
+    draw_stateless_visualisation_under_building = true, -- the tap is an open frame: the water shows and steams through it
+    stateless_visualisation =
+    {
+      {count = 1, render_layer = "decorative", animation = {filename = ENTITY .. spring .. "/water.png", priority = "extra-high",
+        width = 80, height = 64, frame_count = 32, line_length = 8, scale = 0.5, shift = {0, -0.0625}, animation_speed = 0.25}},
+      {count = 1, render_layer = "smoke", animation = over_spring[1]},
+      {count = 1, render_layer = "smoke", animation = over_spring[2]},
+    },
     map_color = {0.2, 0.95, 0.9},
     map_grid = false,
     remove_decoratives = "true", -- no grass on the water
@@ -113,8 +141,7 @@ local function recipe(name, seconds, ingredients)
 end
 local function pipe(flow, side, x, y) return {flow_direction = flow, direction = defines.direction[side], position = {x, y}} end
 
-local tap_icons, engine_icons, pool_icons = tinted("icons/pumpjack"), tinted("icons/steam-engine"),
-  {{icon = "__solarpunk__/graphics/icons/warm-pool.png", icon_size = 64}}
+local tap_icons, engine_icons, pool_icons = own_icon("spring-tap"), own_icon("warm-engine"), own_icon("warm-pool")
 
 data:extend({
   {
@@ -145,7 +172,7 @@ data:extend({
       pipe_covers = pipecoverspictures(),
       pipe_connections = {{flow_direction = "output", direction = defines.direction.north, position = {0, -1}}}, -- the middle: spring, engine and pool stand in one row
     },
-    graphics_set = {animation = four_ways(tap, {north = {384, 320}, east = {384, 256}, south = {320, 320}, west = {320, 320}})},
+    graphics_set = {animation = four_ways(tap, 1)},
     radius_visualisation_picture = pumpjack.radius_visualisation_picture,
     impact_category = "metal",
     working_sound = {sound = {filename = "__base__/sound/world/resources/crude-oil-1.ogg", volume = 0.5, audible_distance_modifier = 0.4}},
@@ -157,7 +184,7 @@ data:extend({
 })
 
 local steam_engine = data.raw["generator"]["steam-engine"]
-local engine_pictures = four_ways(engine, {north = {448, 512}, east = {512, 384}, south = {448, 512}, west = {512, 384}})
+local engine_pictures = four_ways(engine, 32, 0.5) -- fans over the condenser and the gearbox turn
 for way, picture in pairs(engine_pictures) do engine_pictures[way] = {animation = picture} end
 
 data:extend({
@@ -210,7 +237,23 @@ data:extend({
 })
 
 -- The pool is a crafting machine without power, like the sprinkler, whose one recipe turns warm water into nothing.
-local function picture(file) return {filename = "__solarpunk__/graphics/entity/" .. pool .. "/" .. file .. ".png", size = 512, scale = 0.5} end
+local function picture(file, extra)
+  extra = extra or {}
+  extra.filename, extra.scale = ENTITY .. pool .. "/" .. file .. ".png", extra.scale or 0.5
+  extra.width, extra.height = extra.width or 512, extra.height or 512
+  return extra
+end
+
+-- Warm water: the shore stands still, the middle moves at half the resolution, and steam rises in five places.
+local warm =
+{
+  {fadeout = true, animation = picture("warm")},
+  {fadeout = true, animation = picture("water", {width = 224, height = 238, frame_count = 64, line_length = 8, scale = 1,
+    shift = {0, -0.21875}, animation_speed = 0.25, allow_forced_downscale = true})},
+}
+for _, place in pairs{{-1.5, -1.1, 0.75, 0.17}, {0.9, -1.5, 0.65, 0.2}, {-0.2, 0.2, 0.9, 0.15}, {-1.4, 1.2, 0.6, 0.21}, {1.7, 0.3, 0.6, 0.18}} do
+  table.insert(warm, {fadeout = true, render_layer = "smoke", animation = steam(place[1], place[2], place[3], place[4], 0.13)[1]})
+end
 
 data:extend({
   {
@@ -261,8 +304,8 @@ data:extend({
     },
     graphics_set =
     {
-      animation = still(pool, "cold", {512, 512}),
-      working_visualisations = {{fadeout = true, always_draw = false, animation = picture("warm")}},
+      animation = {layers = {picture("cold"), picture("shadow", {draw_as_shadow = true})}},
+      working_visualisations = warm,
     },
     impact_category = "stone",
     custom_tooltip_fields = {{name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(FLOW)}}},
@@ -283,7 +326,7 @@ data:extend({
     research_trigger =
     {
       type = "scripted",
-      icons = tinted("icons/crude-oil-resource"),
+      icons = own_icon("hot-spring"),
       trigger_description = {"solarpunk.hot-springs-trigger"},
     },
   },

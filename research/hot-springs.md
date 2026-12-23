@@ -177,5 +177,5 @@ early base, and can't replace a power plant.
 
 1. Springs in the world, with old saves, and tests for ore that doesn't move.
 2. Tap, engine and pool with placeholder pictures, so the setup can be played. *(Done.)*
-3. The spring's look, then tap, engine and pool, in factorio-art. *(Stills done 2026-12-23. The tap's pipe moved to the middle, so all of it stands in one row.)*
+3. The spring's look, then tap, engine and pool, in factorio-art. *(Done 2026-12-23, look not approved yet. The tap's pipe moved to the middle, so all of it stands in one row. The first spring was flat and five tiles wide; vanilla's fluid resources are about 2.2 tiles with real relief, so it was made again in 3D. The engine follows small binary plants, which warm a closed loop of another fluid: evaporator, turbine with gearbox and generator, fan-cooled condenser, no flywheel and no steam let out.)*
 4. Rim, birds and sitting.
