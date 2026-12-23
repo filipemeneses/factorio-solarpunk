@@ -1,5 +1,6 @@
 -- Hot springs: tap, warm engine and warm pool in one chain, what stops them, what they are used before, and that
--- nothing gets more out of a spring. Walking up to one needs a player: try it in the game.
+-- nothing gets more out of a spring. Then springs as the map lays them (hot-springs-map): where they lie, that a chain
+-- runs on one, and that walking up to one unlocks it all. It works with Alien Biomes too: dev/run.ps1 -ExtraMods.
 return function(say, expect, lab_surface)
   local SPRING, WATER = "solarpunk-hot-spring", "solarpunk-hot-spring-water"
   local TAP, ENGINE, POOL = "solarpunk-spring-tap", "solarpunk-warm-engine", "solarpunk-warm-pool"
@@ -168,5 +169,94 @@ local water = (c.pool.products_finished - c.before) * 30 / ((game.tick - c.tick)
       return 1
     end,
   }
-  return {["hot-springs"] = steps, ["hot-springs-boiler"] = boiler}
+
+  -- Springs the map has laid by itself. Most maps have some within 900 tiles, and nearly all within 1,500.
+  local M = {}
+  local map = {
+    function()
+      surface = game.surfaces["nauvis"]
+      surface.peaceful_mode = true
+      for _, reach in ipairs{29, 38, 47} do
+        surface.request_to_generate_chunks({0, 0}, reach)
+        surface.force_generate_chunk_requests()
+        M.springs = surface.find_entities_filtered{name = SPRING}
+        M.reach = reach
+        if #M.springs > 0 then break end
+      end
+      local nearest, wet, blocked, ground = math.huge, 0, 0, {}
+      for _, spring in pairs(M.springs) do
+        local at = spring.position
+        nearest = math.min(nearest, math.sqrt(at.x ^ 2 + at.y ^ 2))
+        ground[surface.get_tile(at.x, at.y).name] = true
+        if surface.count_tiles_filtered{area = {{at.x - 1.4, at.y - 1.4}, {at.x + 1.4, at.y + 1.4}}, collision_mask = "water_tile"} > 0 then wet = wet + 1 end
+        -- Trees may stand over a spring, as over oil: a player cuts them.
+        for _, tree in pairs(surface.find_entities_filtered{position = at, radius = 4, type = "tree"}) do tree.destroy() end
+        if not surface.can_place_entity{name = TAP, position = at, force = "player", build_check_type = defines.build_check_type.ghost_revive, forced = true} then
+          blocked = blocked + 1
+          local by = {}
+          for _, thing in pairs(surface.find_entities_filtered{area = {{at.x - 1.2, at.y - 1.2}, {at.x + 1.2, at.y + 1.2}}}) do
+            if thing ~= spring then by[#by + 1] = thing.name .. " at " .. thing.position.x - at.x .. "," .. thing.position.y - at.y end
+          end
+          say("no room for a tap at", at.x, at.y, "for", table.concat(by, "; "))
+        end
+        expect(spring.amount == 300000, "every spring has the same strength:", spring.amount)
+      end
+      expect(#M.springs > 0, "the map has springs within", M.reach * 32, "tiles")
+      expect(nearest > 200, "none near the start:", nearest)
+      expect(wet == 0, "none in water:", wet)
+      expect(blocked == 0, "a tap can go on every one:", blocked, "can't")
+      local names = {}
+      for name in pairs(ground) do names[#names + 1] = name end
+      say(#M.springs, "springs within", M.reach * 32, "tiles, the nearest at", math.floor(nearest), "on", table.concat(names, " "))
+
+      -- The chain on the first one with dry land to its north.
+      for _, spring in pairs(M.springs) do
+        local x, y = spring.position.x, spring.position.y
+        local area = {{x - 5, y - 14}, {x + 5, y + 3}}
+        if surface.count_tiles_filtered{area = area, collision_mask = "water_tile"} == 0 then
+          for _, thing in pairs(surface.find_entities_filtered{area = area, type = {"tree", "cliff", "simple-entity", "turret", "unit", "unit-spawner"}}) do thing.destroy() end
+          M.spring, M.engine = spring, nil
+          put(TAP, x, y)
+          M.engine = put(ENGINE, x, y - 4)
+          put(POOL, x, y - 10)
+          load(x - 2, y - 5, 2000)
+          break
+        end
+      end
+      expect(M.engine, "some spring has room for the chain")
+      return 1200
+    end,
+    function()
+      if M.engine then expect(near(made(M.engine), 900), "a spring of the map runs an engine:", made(M.engine)) end
+
+      -- Walking up to one: before Fluid handling it is only remembered.
+      M.player, M.technology = game.players[1], game.forces.player.technologies["solarpunk-hot-springs"]
+      if M.player.controller_type == defines.controllers.cutscene then M.player.exit_cutscene() end
+      expect(not M.technology.researched, "the technology is not there yet")
+      M.player.teleport({0, 0}, surface)
+      if not M.player.character then
+        M.player.set_controller{type = defines.controllers.character, character = surface.create_entity{name = "character", position = {0, 0}, force = "player"}}
+      end
+      M.player.character.destructible = false
+      game.forces.player.technologies["fluid-handling"].research_recursive()
+      return 200
+    end,
+    function()
+      expect(not M.technology.researched, "far from a spring nothing happens")
+      game.forces.player.technologies["fluid-handling"].researched = false
+      if M.spring then M.player.teleport({M.spring.position.x + 8, M.spring.position.y + 8}, surface) end
+      return 200
+    end,
+    function()
+      expect(not M.technology.researched, "beside one, Fluid handling is needed first")
+      M.player.teleport({0, 0}, surface)
+      game.forces.player.technologies["fluid-handling"].researched = true
+      return 200
+    end,
+    function()
+      expect(M.technology.researched, "and then the spring found earlier counts")
+      return 1
+    end,
+  }
+  return {["hot-springs"] = steps, ["hot-springs-boiler"] = boiler, ["hot-springs-map"] = map}
 end

@@ -520,7 +520,37 @@ return function(say, expect, lab_surface)
     function() expect(flying() == 0, "nothing stays behind", flying()) return 1 end,
   }
 
-  local tests = {["ambient-life"] = garden, ["ambient-birds"] = birds, ["ambient-woods"] = woods}
+  -- A train that goes to and fro through a wood.
+  local train = {
+    function()
+      A.surface = lab_surface("ambient-woods-train")
+      wood(0, 0)
+      for x = -79, 79, 2 do put("straight-rail", x, 7, E) end
+      A.train = {put("locomotive", 0, 7, E), put("cargo-wagon", -7, 7, E)}
+      expect(A.train[1].train == A.train[2].train, "a train with a wagon")
+      watch{0, 0}
+      return 900
+    end,
+    function()
+      expect(flying() == 0, "a parked train startles nobody", flying())
+      A.way = 1
+      return 1
+    end,
+    wait_for("a passing train startles them", 6000, 2, function()
+      local x = A.train[1].position.x
+      if x > 40 then A.way = -1 elseif x < -30 then A.way = 1 end
+      A.train[1].train.speed = 0.4 * A.way
+      return flying() > 0
+    end),
+    function()
+      expect(flying() >= 3 and flying() <= 5, "one flock", flying())
+      A.train[1].train.speed = 0
+      return 200
+    end,
+    function() expect(flying() == 0, "gone out of sight", flying()) return 1 end,
+  }
+
+  local tests = {["ambient-life"] = garden, ["ambient-birds"] = birds, ["ambient-woods"] = woods, ["ambient-woods-train"] = train}
   tests["ambient-pole"] = on_perches("pole", function() for i = 0, 5 do put(POLE, -40 + i * 16, 0) end end)
   tests["ambient-canopy"] = on_perches("canopy", function() for i = 0, 3 do put("solarpunk-timber-canopy", i * 6 + 0.5, 0.5) end end)
   tests["ambient-bench"] = on_perches("bench", function()
