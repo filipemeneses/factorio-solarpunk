@@ -83,6 +83,23 @@ have the usual sliders, down to none.
 
 **Not tested:** Alien Biomes, the map preview, other planets, and what hot water does in a vanilla boiler.
 
+## Chosen: B, and what changed while building it
+
+The user chose B on 2026-12-23. Measured with the real mod (tests `hot-springs` and `hot-springs-boiler`, and maps made
+with and without it):
+
+- **Ore:** the same in every tile with and without springs, on both setups, near the start and 2,400 tiles away.
+- **Old saves:** springs come in unexplored land. A map made with springs switched off stays without them.
+- **Rarity:** on seven seeds, one to three places within about 900 tiles, the nearest 381 to 561 tiles from the start.
+- **Quality doesn't help a spring.** A legendary engine has room for the water of two and a half springs (2,250 kW), but
+  on one it still makes 900 kW. So the proposal below of 30% more a level from the same water is dropped: the engine
+  allows no such thing, and the spring stays the limit.
+- **The warm engine goes before steam engines** (`primary-output`), after solar panels. Otherwise it would share the
+  load with them and burn coal while the spring runs to waste.
+- **Warm water saves fuel:** a boiler makes a fifth more steam from it for the same coal.
+- **The pool is 7×7,** not 6×6: only an odd size has a middle for the pipe, so the engine lines up with it.
+- **Cold water doesn't run the pool.** It would hide a mistake in the pipes.
+
 ## Three designs
 
 ### A. Steam cap

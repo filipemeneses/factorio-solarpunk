@@ -345,6 +345,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. The window needs a player: try it in the game | `-Ticks 40000`; `-Setup space-age` for where it can stand |
+| `hot-springs`, `hot-springs-boiler` | The chain from spring to pool: power, water, what stops it, that nothing gets more out of a spring; warm water in a boiler. Walking up to a spring needs a player: try it in the game | `-Setup space-age` for quality and the planets |
 | `sun-lily` | Where it floats, its waves, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |

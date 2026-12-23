@@ -1247,6 +1247,7 @@ for name, steps in pairs(require("quality-power")(say, expect, lab_surface)) do 
 for name, steps in pairs(require("planter-chunk")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("balance")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("daisugi-grove")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("hot-springs")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 
