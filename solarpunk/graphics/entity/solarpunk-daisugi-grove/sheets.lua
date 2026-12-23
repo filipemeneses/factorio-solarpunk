@@ -1,11 +1,20 @@
 -- Written by factorio-art, examples/daisugi-grove/pack_grove.py.
 return
 {
-  ["yard"] = {width = 444, height = 444, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.03125, 0.03125}},
+  ["yard"] = {width = 446, height = 450, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.046875, 0.046875}},
+  ["water-1"] = {width = 162, height = 102, line_length = 8, frame_count = 32, scale = 0.5, shift = {-2.171875, -0.484375}},
+  ["water-2"] = {width = 140, height = 146, line_length = 8, frame_count = 32, scale = 0.5, shift = {-2.15625, 1.796875}},
+  ["water-3"] = {width = 242, height = 104, line_length = 8, frame_count = 32, scale = 0.5, shift = {-0.953125, -2.65625}},
+  ["water-4"] = {width = 20, height = 20, line_length = 8, frame_count = 32, scale = 0.5, shift = {-1.09375, -1.53125}},
+  ["water-5"] = {width = 30, height = 54, line_length = 8, frame_count = 32, scale = 0.5, shift = {-0.140625, 2.671875}},
+  ["water-6"] = {width = 28, height = 16, line_length = 8, frame_count = 32, scale = 0.5, shift = {0.0, -1.65625}},
+  ["water-7"] = {width = 36, height = 20, line_length = 8, frame_count = 32, scale = 0.5, shift = {0.21875, 1.0}},
+  ["water-8"] = {width = 170, height = 120, line_length = 8, frame_count = 32, scale = 0.5, shift = {1.984375, -0.6875}},
+  ["water-9"] = {width = 106, height = 78, line_length = 8, frame_count = 32, scale = 0.5, shift = {2.203125, -2.546875}},
   ["shed"] = {width = 158, height = 224, line_length = 1, frame_count = 1, scale = 0.5, shift = {2.140625, 1.46875}},
   ["shed-shadow"] = {width = 214, height = 134, line_length = 1, frame_count = 1, scale = 0.5, shift = {2.765625, 2.234375}},
-  ["mast"] = {width = 164, height = 146, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.0, -0.421875}},
-  ["mast-shadow"] = {width = 200, height = 108, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.375, -0.09375}},
+  ["mast"] = {width = 166, height = 148, line_length = 32, frame_count = 32, scale = 0.5, shift = {0.015625, -0.40625}},
+  ["mast-shadow"] = {width = 202, height = 110, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.359375, -0.078125}},
   ["turn"] = {width = 266, height = 274, line_length = 30, frame_count = 91, scale = 0.5, shift = {-0.015625, -1.546875}},
   ["turn-shadow"] = {width = 178, height = 96, line_length = 44, frame_count = 91, scale = 1.0, shift = {1.71875, -0.0625}},
   ["turn-loaded"] = {width = 298, height = 302, line_length = 26, frame_count = 91, scale = 0.5, shift = {-0.015625, -1.765625}},

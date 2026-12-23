@@ -50,8 +50,26 @@ for i = 1, #layout.trees do
   clip("back-" .. i)
 end
 
-local grounds = {both("mast")}
-for _, layer in pairs({both("shed")}) do grounds[#grounds + 1] = layer end
+-- The water runs while the grove works and stands still while it does not: the engine plays all of this. The basin at
+-- the foot of the arm is one animation, with the shed beside it, and the yard's pipes have small patches that move.
+local LOOP, FLOW = sheets["mast"].frame_count, 1 -- pictures, and their speed: measured, a new one every second tick
+local grounds = {}
+for _, key in pairs({"mast", "shed"}) do
+  for _, layer in pairs({both(key)}) do
+    layer.repeat_count = LOOP / layer.frame_count
+    layer.animation_speed = FLOW
+    grounds[#grounds + 1] = layer
+  end
+end
+local running = {}
+while sheets["water-" .. #running + 1] do
+  running[#running + 1] =
+  {
+    always_draw = true,
+    render_layer = "ground-patch-higher",
+    animation = sheet("water-" .. #running + 1, {animation_speed = FLOW}),
+  }
+end
 
 data:extend({
   {type = "recipe-category", name = cutting},
@@ -100,7 +118,7 @@ data:extend({
     },
     integration_patch = sheet("yard"),
     integration_patch_render_layer = "ground-patch",
-    graphics_set = {animation = {layers = grounds}},
+    graphics_set = {animation = {layers = grounds}, working_visualisations = running},
     impact_category = "wood",
   },
   {
