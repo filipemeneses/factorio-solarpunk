@@ -46,7 +46,7 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity)
+lib.events = built.events(TURBINES, function(entity)
   if not TURBINES[entity.name] then return end
   if storage.wind_turbines then add(entity) else rebuild() end
 end)

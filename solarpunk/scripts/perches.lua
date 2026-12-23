@@ -1,7 +1,8 @@
 -- Where songbirds can stand: on wind poles and on the timber furniture. scripts/ambient-life.lua sends them there.
 --
 -- Each kind has:
---   names: the entities it covers
+--   names: the entities it covers, or for signposts, of which there are hundreds, their type: the game looks up every
+--     name in a search, and that costs more than the search
 --   spots(entity): where birds stand on it as it is drawn now, in tiles from its middle, and a word for that look.
 --     Nothing if they can't. When the word changes, the birds leave: the thing under them moved.
 --   height: how high the spots are above the ground, in tiles
@@ -110,8 +111,6 @@ for _, paint in pairs(require("scripts.timber-signpost-paints")) do
     end
   end
 end
-local signpost_names = {}
-for name in pairs(signposts) do signpost_names[#signpost_names + 1] = name end
 
 -- Things in one layer are drawn in the order of the ground they stand on, and the game takes a drawing's target for that
 -- ground. So a bird on furniture aims at the ground just before it, with a picture that sits this many tiles higher.
@@ -140,7 +139,7 @@ local kinds =
   },
   signpost =
   {
-    names = signpost_names, height = 1.6, layer = "object", most = 2, reach = 8,
+    type = "display-panel", height = 1.6, layer = "object", most = 2, reach = 8,
     spots = function(board) return signposts[board.name], board.name end,
   },
   fence =

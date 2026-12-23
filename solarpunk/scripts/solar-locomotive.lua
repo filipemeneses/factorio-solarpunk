@@ -632,7 +632,7 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity)
+lib.events = built.events({LOCO, POST}, function(entity)
   if entity.name == LOCO then
     add_locomotive(entity, true)
   elseif entity.name == POST then

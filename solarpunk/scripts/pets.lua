@@ -9,7 +9,8 @@
 -- water, or rode away. Then the pet waits, and once its owner stops somewhere it can walk to, it comes from outside their view.
 -- It never leaves the surface its garden is on, unless the owner stands on another one like Nauvis.
 --
--- Only pets that move cost anything each tick. The rest are thought about six times a second, and not at all when nobody is near.
+-- Only pets that move cost anything each tick. The rest are thought about six times a second, each in a tick of its own, and
+-- not at all when nobody is near. A pet beside an owner who stands still looks for nothing.
 
 local looks = require("scripts.pet-looks")
 local sheets = require("__solarpunk__/graphics/pets/sheets")
@@ -150,14 +151,26 @@ end
 
 -- The ground -------------------------------------------------------------------------------------
 
-local function blocked(surface, x, y)
+local WIDE, HIGH = 0.18, 0.15 -- half of the ground it needs
+local GIVES_WAY = {["character"] = true, ["gate"] = true, ["car"] = true, ["spider-leg"] = true, ["unit"] = true}
+
+local function bad_tile(surface, x, y)
   local tile = surface.get_tile(x, y)
-  if not tile.valid or tile.collides_with("player") then return true end
-  for _, thing in pairs(surface.find_entities_filtered{area = {{x - 0.18, y - 0.15}, {x + 0.18, y + 0.15}}, collision_mask = "player"}) do
-    local kind = thing.type
-    if kind ~= "character" and kind ~= "gate" and kind ~= "car" and kind ~= "spider-leg" and kind ~= "unit" then return true end
+  return not tile.valid or tile.collides_with("player")
+end
+
+-- What stands in its way in an area.
+local function obstacles(surface, left, top, right, bottom)
+  local found = surface.find_entities_filtered{area = {{left, top}, {right, bottom}}, collision_mask = "player"}
+  local solid = {}
+  for _, thing in pairs(found) do
+    if not GIVES_WAY[thing.type] then solid[#solid + 1] = thing end
   end
-  return false
+  return solid
+end
+
+local function blocked(surface, x, y)
+  return bad_tile(surface, x, y) or obstacles(surface, x - WIDE, y - HIGH, x + WIDE, y + HIGH)[1] ~= nil
 end
 
 -- Moving belts and rails are no place to sit.
@@ -168,11 +181,31 @@ local function busy(surface, x, y)
   } > 0
 end
 
+-- The same as asking blocked() at each step between two places, but with one search for all of them.
 local function clear_line(surface, ax, ay, bx, by)
   local dx, dy = bx - ax, by - ay
   local steps = math.ceil(math.sqrt(dx * dx + dy * dy) / 0.4)
+  if steps < 2 then return true end
+  local column, row
   for i = 1, steps - 1 do
-    if blocked(surface, ax + dx * i / steps, ay + dy * i / steps) then return false end
+    local x, y = ax + dx * i / steps, ay + dy * i / steps
+    if floor(x) ~= column or floor(y) ~= row then
+      column, row = floor(x), floor(y)
+      if bad_tile(surface, x, y) then return false end
+    end
+  end
+  local solid = obstacles(surface, min(ax, bx) - WIDE, min(ay, by) - HIGH, max(ax, bx) + WIDE, max(ay, by) + HIGH)
+  for _, thing in pairs(solid) do
+    local box = thing.bounding_box
+    local from, to, turned = box.left_top, box.right_bottom, box.orientation
+    for i = 1, steps - 1 do
+      local x, y = ax + dx * i / steps, ay + dy * i / steps
+      if turned and turned ~= 0 then -- the game knows best where a turned box is
+        if obstacles(surface, x - WIDE, y - HIGH, x + WIDE, y + HIGH)[1] then return false end
+      elseif x + WIDE > from.x and x - WIDE < to.x and y + HIGH > from.y and y - HIGH < to.y then
+        return false
+      end
+    end
   end
   return true
 end
@@ -405,11 +438,18 @@ local MOVES =
   end,
 }
 
+local think -- below
+
+-- Each pet has a tick of its own to think in, so that the pets of many players don't all do it at once.
+local function turn_of(key) return type(key) == "number" and key % THINK_TICKS or 0 end
+
 local function move_all(event)
   local all = storage.pets
   if not all then return end
   local tick = event.tick
-  for _, pet in pairs(all) do
+  local turn = tick % THINK_TICKS
+  for key, pet in pairs(all) do
+    if turn_of(key) == turn then think(key, pet, tick) end
     local doing = pet.doing
     if doing ~= "sit" and doing ~= "nap" and not pet.asleep then
       if not pet.surface.valid then -- think() finds it a new place
@@ -603,6 +643,10 @@ local function follow(key, pet, at, surface, bench, tick)
   local doing = pet.doing
   if doing == "hop" or doing == "up" or doing == "rise" then return end
 
+  -- Both stay where they were at its last look.
+  local crumb = pet.crumb
+  if resting and crumb and crumb.x == at.x and crumb.y == at.y and far <= FOLLOW_AT and not (pet.lost or bench or pet.asked) then return end
+
   -- Beside an owner who sits on a bench.
   if bench and far < 12 then
     if pet.bench == bench then
@@ -734,7 +778,8 @@ local function mind_the_place(pet)
   end
 end
 
-local function think(key, pet, tick)
+function think(key, pet, tick)
+  local round = (tick - turn_of(key)) / THINK_TICKS -- counts its turns
   if type(key) == "number" then
     local player = game.get_player(key)
     local absent = not (player.connected and is_on(player)) or nil
@@ -758,7 +803,7 @@ local function think(key, pet, tick)
     follow(key, pet, at, surface, bench, tick)
   else
     -- Nobody near to see it: it keeps still, and costs nothing.
-    if (tick / THINK_TICKS) % 6 == 0 then
+    if round % 6 == 0 then
       pet.asleep = not pet.leader and true or nil
       for _, player in pairs(game.connected_players) do
         local p = player.position
@@ -773,15 +818,9 @@ local function think(key, pet, tick)
     if rides then pet.lost = pet.lost or tick end
   end
   if pet.doing == "sit" or pet.doing == "nap" then
-    if tick % 60 == 0 then mind_the_place(pet) end
+    if round % 6 == 0 then mind_the_place(pet) end
     if pet.follows and pet.doing == "sit" and tick >= pet.till and not pet.asked then lie_down(pet) end
   end
-end
-
-local function think_all(event)
-  local all = storage.pets
-  if not all then return end
-  for key, pet in pairs(all) do think(key, pet, event.tick) end
 end
 
 -- Strays -----------------------------------------------------------------------------------------
@@ -952,7 +991,6 @@ lib.events =
 
 lib.on_nth_tick =
 {
-  [THINK_TICKS] = think_all,
   [VISIT_TICKS] = function(event)
     look_for_gardens(event)
     announce()

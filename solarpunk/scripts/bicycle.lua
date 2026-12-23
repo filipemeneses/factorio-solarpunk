@@ -135,7 +135,7 @@ local lib = {}
 
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity, event)
+lib.events = built.events({RIDDEN, PARKED}, function(entity, event)
   if entity.name == RIDDEN then
     track(entity) -- cloned or built from a blueprint
   elseif entity.name == PARKED and event.player_index and not is_painted(entity) then

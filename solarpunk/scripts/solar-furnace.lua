@@ -46,7 +46,7 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events(function(entity)
+lib.events = built.events(FURNACES, function(entity)
   if IS_FURNACE[entity.name] then add(entity) end
 end)
 
