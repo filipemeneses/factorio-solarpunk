@@ -6,6 +6,8 @@
   python dev/bench/bench.py base --by-handler  which script and handler it goes to, with four stand-in players
   python dev/bench/bench.py base --inside pets which functions of one script
   python dev/bench/bench.py compare FOLDER...  this mod against other mod folders, on the same save
+  python dev/bench/bench.py woods FOLDER...    the same where someone watches healthy woods with cars, trees are felled and many
+                                               ponds are fully grown
 
 Each run is a process of its own. Close other games first: another Factorio slows this one 2 to 3 times.
 """
@@ -194,15 +196,16 @@ def base(args):
 
 def compare(args):
     """Other mod folders against this one: the same save for all, taking turns so that a slow moment hits them alike."""
+    scene = f"solarpunk-bench-{'woods' if args.what == 'woods' else 'base'}"
     config = f"return {{scale = {args.scale}}}\n"
     folders = [REPO / "solarpunk"] + [Path(folder).resolve() for folder in args.folders]
-    roots = [profile(f"bench-compare-{i}", {"solarpunk-bench-base": None}) for i in range(len(folders))]
+    roots = [profile(f"bench-{args.what}-{i}", {scene: None}) for i in range(len(folders))]
     for root, folder in zip(roots, folders):
         link = root / "mods" / "solarpunk"
         if link.exists():
             os.rmdir(link)  # the link only: rmdir refuses a real folder with files in it
-        profile(root.name, {"solarpunk": folder, "solarpunk-bench-base": None})
-        copied(root, "solarpunk-bench-base", config)
+        profile(root.name, {"solarpunk": folder, scene: None})
+        copied(root, scene, config)
     save = roots[0] / "saves" / "base.zip"
     factorio(roots[0], "--create", save, "--map-gen-seed", 1)
     for root in roots[1:]:
@@ -223,11 +226,23 @@ def compare(args):
         least = [min(v) for v in ticks.values()]
         print(f"{st.mean(least):25.3f}{st.median(least):9.3f}{quantile(least, .95):9.3f}{quantile(least, .99):9.3f}"
               f"{max(least):9.3f}   " + " ".join(f"{m:.3f}" for m in mean) + f"   {folder}")
+    if args.what != "woods":
+        return
+    felled = {}
+    for run in range(args.runs):
+        for i in sorted(range(len(roots)), key=lambda i: (i + run) % len(roots)):
+            factorio(roots[i], "--test-save", roots[i] / "saves" / "base.zip", "--test-ticks", 2000)
+            text = (roots[i] / "factorio-current.log").read_text(encoding="utf8", errors="replace")
+            for what, count, ms in re.findall(r"BENCHW\|(.*?)\|(\d+)\|.*?([\d.]+)ms", text):
+                felled.setdefault((what, i), []).append(float(ms) * 1000 / int(count))
+    print("\nmicroseconds for each tree, with what the game does for it: least and median of all rounds of 500")
+    for (what, i), us in sorted(felled.items()):
+        print(f"{what:16}{min(us):9.2f}{st.median(us):9.2f}   {folders[i]}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["micro", "base", "compare"])
+    parser.add_argument("what", choices=["micro", "base", "compare", "woods"])
     parser.add_argument("folders", nargs="*", help="compare: the other mod folders")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--only")
@@ -243,4 +258,4 @@ if __name__ == "__main__":
     parser.add_argument("--space-age", action="store_true")
     parser.add_argument("--fresh", action="store_true", help="base: build the base again")
     args = parser.parse_args()
-    {"micro": micro, "base": base, "compare": compare}[args.what](args)
+    {"micro": micro, "base": base, "compare": compare, "woods": compare}[args.what](args)

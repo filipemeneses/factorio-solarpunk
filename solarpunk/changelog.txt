@@ -1,5 +1,8 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.28
+  Features:
+    - Birds of the woods: a few birds rise when you fell a tree by hand, or when a car or train passes a healthy forest. Woods greyed by pollution stay silent until they heal. The map setting for ambient life turns them off.
+    - Fish: three koi swim in a garden pond once it is fully grown, in ponds you already have too. They are only there to look at.
   Changes:
     - Planter boxes in the same chunk together absorb at most 8 pollution/min, as much as 16 boxes. One box still absorbs 0.5, and a garden that fills a chunk needs no more than 16.
   Graphics:

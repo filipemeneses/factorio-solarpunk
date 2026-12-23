@@ -6,21 +6,26 @@
 -- The water is a loop of 64 pictures that the engine draws, not a water tile: the game's shore would spill past
 -- the rim, and tiles would need a script to lay and lift them. So nothing here is water to the rest of the game.
 --
--- Art: factorio-art, examples/water-garden (build_pond.py, then assemble.py, which writes the -graphics.lua).
+-- A fully grown pond has three fish. Their swimming is part of the same loop, three rounds of the water long, so they
+-- cost no script time and ponds in old saves have them too. Like the lilies they are part of the pond's look: the map
+-- setting for ambient life, which is about what the script draws, leaves them alone. Nothing can catch or harm them.
+--
+-- Art: factorio-art, examples/water-garden (build_pond.py, then assemble.py, which writes the
+-- -graphics.lua, then fish.py, which writes the -fish.lua).
 local ponds = require("prototypes.base.ponds")
 local unlock = require("prototypes.unlock")
 
 local name = "solarpunk-garden-pond"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
-local water = require(path .. name .. "-graphics")
+local water, fish = require(path .. name .. "-graphics"), require(path .. name .. "-fish")
 local icon = "__solarpunk__/graphics/icons/garden-pond.png"
 local wall, concrete = data.raw["wall"]["stone-wall"], data.raw["item"]["concrete"]
 local FRAMES, SPEED = 64, 0.25
 
-local function still(file, shadow)
+local function still(file, frames, shadow)
   return {
     filename = path .. file .. ".png", width = 448, height = 320, scale = 0.5,
-    repeat_count = FRAMES, animation_speed = SPEED, draw_as_shadow = shadow,
+    repeat_count = frames, animation_speed = SPEED, draw_as_shadow = shadow,
   }
 end
 
@@ -28,15 +33,25 @@ local animations, buttons = {}, {}
 for _, shape in ipairs(ponds.shapes) do
   local loop = water[shape]
   for stage = 0, ponds.stages - 1 do
-    animations[#animations + 1] = {layers =
+    local grown = stage == ponds.stages - 1
+    local frames = grown and fish.frames or FRAMES -- layers must all have as many
+    local layers =
     {
-      still(shape .. "-shadow", true),
+      still(shape .. "-shadow", frames, true),
       {
         filename = path .. shape .. "-water.png", width = loop.width, height = loop.height, shift = loop.shift,
-        frame_count = FRAMES, line_length = 8, animation_speed = SPEED,
+        frame_count = FRAMES, repeat_count = frames / FRAMES, line_length = 8, animation_speed = SPEED,
       },
-      still(shape .. "-" .. stage),
-    }}
+    }
+    for i, one in ipairs(grown and fish[shape] or {}) do
+      layers[#layers + 1] =
+      {
+        filename = path .. shape .. "-fish-" .. i .. ".png", width = one.width, height = one.height, shift = one.shift,
+        frame_count = frames, line_length = fish.line_length, animation_speed = SPEED,
+      }
+    end
+    layers[#layers + 1] = still(shape .. "-" .. stage, frames) -- the leaves and the rim, over the fish
+    animations[#animations + 1] = {layers = layers}
   end
   buttons[#buttons + 1] =
   {
