@@ -109,7 +109,12 @@ return function(say, expect, lab_surface)
     end,
     function()
       status("grown", P.a, "complete")
-      expect(game.forces.player.technologies[GROVE].researched and game.forces.player.recipes[GROVE].enabled, "200 tiles earned the daisugi grove")
+      local force = game.forces.player
+      expect(not force.technologies[GROVE].researched, "200 tiles, but the grove waits for steel")
+      force.technologies["automation-science-pack"].researched = true
+      expect(not force.technologies[GROVE].researched, "not for any other research")
+      force.technologies["steel-processing"].researched = true
+      expect(force.technologies[GROVE].researched and force.recipes[GROVE].enabled, "steel brings the grove the tiles had earned")
       local reach = 0
       for x = -6, 5 do for y = -6, 5 do
         if (x + 0.5) ^ 2 + (y + 0.5) ^ 2 <= 36 then reach = reach + 1 end

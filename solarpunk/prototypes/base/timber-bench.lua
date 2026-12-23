@@ -83,7 +83,7 @@ data:extend({
     ingredients =
     {
       {type = "item", name = "wood", amount = 4},
-      {type = "item", name = "iron-stick", amount = 2},
+      {type = "item", name = "iron-plate", amount = 1}, -- no iron sticks: they are locked at the start
     },
     results = {{type = "item", name = name, amount = 1}},
   },
