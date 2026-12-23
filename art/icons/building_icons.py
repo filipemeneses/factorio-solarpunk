@@ -720,8 +720,8 @@ def restoration_port(rng, k):
     r, z = 1.25, .55
     k.cyl("roboport", (0, 0, 0), (0, 0, z), r, colour=(.8, .8, .8))
     for h in (.06, .34):
-        k.ring("rust", (0, 0, h), r + .01, .05)
-    k.ring("rust", (0, 0, z), r - .02, .10)
+        k.ring("roboport", (0, 0, h), r + .01, .05)
+    k.ring("roboport", (0, 0, z), r - .02, .10)
     n = 120                                      # the game's clear water, with a few broad, soft glints, dark under the rim
     u, v = np.meshgrid(np.linspace(0, 1, 40), np.linspace(0, math.tau, n + 1), indexing="ij")
     x, y = (u * np.cos(v) * (r - .06)).ravel(), (u * np.sin(v) * (r - .06)).ravel()
@@ -734,20 +734,26 @@ def restoration_port(rng, k):
     at = Vector((0, -.86, 0))                     # the hatch tower and its five blades
     k.cyl("roboport", at, at + Z * .86, .66, .62)
     k.cyl("pale", at + Z * .84, at + Z * .98, .72, .68)
-    k.cyl("dark", at + Z * .97, at + Z * .985, .52)
-    k.ring("rust", at + Z * .99, .52, .055)
+    top = at + Z * .985                           # the roboport's gate: a pale lid cut by five thin dark curves, in a thick rim
+    k.cyl("roboport", at + Z * .95, top, .62, colour=(1.3, 1.2, 1.1))
+    square = [Vector((math.copysign(abs(math.cos(t)) ** .62, math.cos(t)), math.copysign(abs(math.sin(t)) ** .62, math.sin(t)), 0)) for t in np.linspace(0, math.tau, 65)]
+    k.tube("dark", [at + Z * 1.0 + p * .55 for p in square], .055, (.4, .4, .4))
+    k.tube("roboport", [at + Z * 1.05 + p * .65 for p in square], .10, (1.6, 1.36, 1.18))
     for b in range(5):
         a = math.tau * b / 5
-        k.tube("steel", [at + Vector((math.cos(a + s * 1.25) * s * .5, math.sin(a + s * 1.25) * s * .5, 1.0)) for s in np.linspace(.08, 1, 9)], .05, (1.25, 1.2, 1.1), 8)
+        k.tube("dark", [top + Vector((math.cos(a + q * 1.5) * q * .52, math.sin(a + q * 1.5) * q * .52, .01)) for q in np.linspace(.10, 1, 12)], .024, (.12, .12, .12), 6)
     for s in (-1, 1):                             # charging arms with copper tips
         k.box("steel", (s * 1.32, .12, .35), (.30, .42, .7))
         k.tube("roboport", [(s * 1.34, .12, .6), (s * 1.52, .12, 1.15), (s * 1.30, .06, 1.6)], .10)
         k.tube("copper", [(s * 1.30, .06, 1.6), (s * 1.06, 0, 1.68)], .085)
+        for bow, x in ((.24, .06),):              # a red wire hangs from each to the tower, as the roboport's do
+            k.tube("red", [Vector((s * (1.44 - x), -.10, 1.22)).lerp(Vector((s * (.66 + x), -.98, .72)), q) + Vector((s * .16, -.10, -bow)) * math.sin(math.pi * q)
+                            for q in np.linspace(0, 1, 14)], .042, (2.0, 1.3, 1.3), 8)
     d = Vector((0, .22, 1.42))                    # the drone
     k.cyl("glow", d, d + Z * .10, .42, .50, colour=lin("#2f8cc4"))
     k.cyl("glow", d + Z * .10, d + Z * .30, .50, .52, colour=lin("#3ba0dc"))
     k.cyl("pale", d + Z * .30, d + Z * .74, .57, .60)
-    k.ring("rust", d + Z * .30, .555, .045)
+    k.ring("roboport", d + Z * .30, .555, .045)
     k.cyl("dark", d + Z * .73, d + Z * .76, .50)
     k.ring("steel", d + Z * .77, .50, .06)
     for b in range(7):

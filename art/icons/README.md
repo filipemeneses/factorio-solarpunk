@@ -71,13 +71,13 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
   slurry inside a pale ring. Its rust stays brown: orange is the rainwater collector's copper.
 - **Biogas generator:** the only wheel lying flat, in the only copper ring.
 - **Restoration port:** the roboport's hatch and arms round a pool of the game's clear water, with a drone over it. It has its own
-  grade in `grade.py`: shadows as dark as the roboport's, strong colour, and a light blur instead of sharpening. Its body is the roboport's grey. Its technology picture is
+  grade in `grade.py`: shadows as dark as the roboport's, strong colour, and a light blur instead of sharpening. Its body, rims, square gate and red wires are the roboport's. Its technology picture is
   the building's own sprites, from factorio-art's `restoration-port/technology.py MOD`.
 - **Garden pond:** a ring of pale stones round dark blue-green water, with one white lily. The three shapes in its window are
   the same icon; the item is the rectangle. Keep the gaps between stones thin, or they look like teeth.
 - **Daisugi grove:** the building's real claw and shed, not simplified ones, with the claw three to four times too large. No tree.
-  factorio-art's `daisugi-grove/icon_scene.py` renders `icon` and `technology`; save them as `daisugi-grove.png` and
-  `daisugi-grove-technology.png` for `grade.py`. Don't run that folder's older `icons.py` over them.
+  factorio-art's `daisugi-grove/icon_scene.py` renders `claw`, `shed` and `technology`. `icon_layers.py` there joins the first two
+  with a black shadow between them. Save them as `daisugi-grove.png` and `daisugi-grove-technology.png` for `grade.py`. Don't run that folder's older `icons.py` over them.
 - **Sun lily:** three petals of five big plates each, though the real one has five petals. Smaller plates turn to dots at 32 px.
 - **Sunflower tracker:** six broad petals with one line across, though the real one has ten.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
