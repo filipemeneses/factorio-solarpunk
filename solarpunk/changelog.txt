@@ -1,5 +1,8 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.29
+  Features:
+    - Birds of the woods: a few birds rise when you fell a tree by hand, or when a car or train passes a healthy forest. Woods greyed by pollution stay silent until they heal. The map setting for ambient life turns them off.
+    - Fish: three koi swim in a garden pond once it is fully grown, in ponds you already have too. They are only there to look at.
   Changes:
     - Restoration ports wash away the slime that destroyed nests and worms leave on the ground, on grass as well as on desert. It goes patch by patch where the drones water. Slime near a nest or worm that still stands stays.
   Bugfixes:
