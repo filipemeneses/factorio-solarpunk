@@ -327,11 +327,16 @@ This needs Windows, Python and the game, and shows no window. It works on a copy
 |---|---|
 | `fields` | Values in our prototypes that the game never reads, such as misspelled ones |
 | `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
+| `old-saves` | Saves of 0.0.25, 0.0.26 and 0.0.27, each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
 | `tests` | Every test and scenario below, on the base game and on Space Age |
 
 Run one part with `python dev\check.py reload`, and some tests with `python dev\check.py tests beehive`. All maps have the
 same seed. The long measurements `balance-cloud-*` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
 one that needs Space Age is left out of the list its file returns when the mod is not on.
+
+After each release, add its version and tag to `RELEASES` in `dev/check.py`. Its save is built once, in about 10 seconds,
+and kept in `dev/profiles/old-saves`. The factory is in `dev/old-saves/build.lua` and takes along every new item, recipe and
+technology by itself. `--commit HEAD` checks a commit instead of the files in the folder.
 
 ### Test profiles
 
