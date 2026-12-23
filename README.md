@@ -340,6 +340,7 @@ This needs Windows, Python and the game, and shows no window. It works on a copy
 | Part | Checks |
 |---|---|
 | `fields` | Values in our prototypes that the game never reads, such as misspelled ones |
+| `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, and sheets that could be stored smaller. The last needs Pillow: start it with the Python of factorio-art's `.venv` |
 | `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
 | `old-saves` | Saves of 0.0.25, 0.0.26 and 0.0.27, each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
 | `tests` | Every test and scenario below, on the base game and on Space Age |
@@ -439,6 +440,21 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 | `python art\preview\make_previews.py` | The other item previews, from the sprites. `thumbnail.png` comes from factorio-art's `examples/solarpunk-thumbnail` |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
 | `python art\share_frames.py` | Stores repeated pictures of the daisugi grove once. Run it after packing new grove art |
+
+### Saving space
+
+```powershell
+python art\save_space.py
+```
+
+This lists what each asset takes in the repository, in the zip and in video memory, and which sheets could be stored smaller. It
+changes nothing. After packing new art:
+
+1. `python art\save_space.py --apply` puts more pictures on a row where that makes the zip smaller, and changes the Lua numbers with them.
+2. `python art\save_space.py verify` compares every sprite with the last commit, pixel by pixel. Add a commit or tag to compare with that.
+
+Use the Python of factorio-art's `.venv`, with pngquant and 7-Zip installed. The first run packs every picture and takes some
+minutes; after that only new pictures take time. `dev/publish.py` packs the zip with the same code, `dev/pack_png.py`.
 
 The slideshow (`art/preview/gallery`), the posters and the picture at the top come from `examples/solarpunk-gallery` in the
 factorio-art repository: `mechanics.py` makes the pictures of how systems work, `places.py` the rest. Each is a small factory that

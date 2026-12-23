@@ -7,6 +7,7 @@
   python dev/check.py old-saves        opens saves of earlier releases, full of machines at work: is anything lost or broken?
   python dev/check.py old-saves 0.0.25 only the saves of that release
   python dev/check.py fields           values in our prototypes that the game never reads, such as misspelled ones
+  python dev/check.py art              files that nothing uses, pictures outside their sheet, sheets that could be smaller
 
 Add --commit HEAD to check a commit instead of the files in the folder, where other work may be half done.
 
@@ -351,9 +352,28 @@ def fields(args, results):
                     output, ["the game never reads " + v for v in new])
 
 
+# Art ----------------------------------------------------------------------------------------------
+
+def art(args, results):
+    sys.path.insert(0, str(HERE.parent / "art"))
+    import save_space
+    start = time.time()
+    data = save_space.dumps(MOD, "check-art")
+    found = save_space.faults(MOD, data)
+    results.add(not found, "both", "art files", time.time() - start, "", "\n".join(found), found)
+    if save_space.pack_png.MISSING:
+        print(f"      Not checked if sheets could be smaller: {', '.join(save_space.pack_png.MISSING)} missing. Pillow and numpy are in "
+              "factorio-art's .venv: start this with its Python")
+        return
+    start = time.time()
+    save_space.MOD = MOD
+    found = [save_space.rows_advice(change) for change in save_space.plan(data, save_space.packed())]
+    results.add(not found, "both", "art space", time.time() - start, "see art/save_space.py", "\n".join(found), found)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", nargs="?", choices=["all", "tests", "reload", "old-saves", "fields"], default="all")
+    parser.add_argument("what", nargs="?", choices=["all", "tests", "reload", "old-saves", "fields", "art"], default="all")
     parser.add_argument("names", nargs="*", help="tests: parts of the names to run; old-saves: releases")
     parser.add_argument("--setup", choices=list(SETUPS), help="only this setup, with all its tests")
     parser.add_argument("--jobs", type=int, default=4, help="games at a time")
@@ -375,8 +395,8 @@ def main():
                 extract(args.commit, folder, COPY)
                 if folder != "solarpunk": (COPY / folder).rename(to)
             else: shutil.copytree(REPO / folder, to)
-        for what in ["fields", "reload", "old-saves", "tests"] if args.what == "all" else [args.what]:
-            {"tests": tests, "reload": reload, "old-saves": old_saves, "fields": fields}[what](args, results)
+        for what in ["fields", "art", "reload", "old-saves", "tests"] if args.what == "all" else [args.what]:
+            {"tests": tests, "reload": reload, "old-saves": old_saves, "fields": fields, "art": art}[what](args, results)
     failed = [row for row in results.rows if not row[0]]
     print(f"\n{len(results.rows) - len(failed)} passed, {len(failed)} failed, in {time.time() - start:.0f} s")
     for _, setup, name, _, note, _ in sorted(failed): print(f"  FAIL  {setup:10}{name:26}{note}")

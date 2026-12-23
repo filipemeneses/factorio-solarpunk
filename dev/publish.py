@@ -22,16 +22,12 @@ sent again, and others are taken off it. The slides are built by examples/solarp
 factorio-art repo.
 
 Textures are compressed into the zip only; the repo keeps the sprites as factorio-art made them.
-Each PNG ships as the smallest of: the original; re-saved at full compression with invisible
-pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 80 or better, 70 for big
-sheets (needs pngquant, and is skipped for any image it can't keep at that quality). Vanilla ships
-palette PNGs too. This only makes the download smaller: the game unpacks every PNG and compresses
+dev/pack_png.py does it and says how. This only makes the download smaller: the game unpacks every PNG and compresses
 it again on the graphics card (YCoCg-DXT, 1.5 bytes a pixel, Friday Facts 281), so only fewer
-pixels save video memory. The upload uses curl when it is installed, since the portal can be slow to read it.
+pixels save video memory. art/save_space.py reports both. The upload uses curl when it is installed, since the portal can be slow to read it.
 """
 import argparse
 import hashlib
-import io
 import json
 import os
 import re
@@ -46,6 +42,8 @@ import uuid
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import pack_png
 
 REPO = Path(__file__).resolve().parents[1]
 MOD = REPO / "solarpunk"
@@ -70,45 +68,6 @@ def committed(path):
     return git("show", f"HEAD:{path}", text=False)
 
 
-def lossless_png(data):
-    """The PNG re-saved at full compression with fully transparent pixels made black, or None."""
-    try:
-        from PIL import Image
-    except ImportError:
-        return None
-    im = Image.open(io.BytesIO(data))
-    mode = im.mode
-    if mode in ("RGBA", "LA"):
-        rgba = im.convert("RGBA")
-        visible = rgba.getchannel("A").point(lambda a: 255 if a else 0)
-        im = Image.composite(rgba, Image.new("RGBA", rgba.size, (0, 0, 0, 0)), visible).convert(mode)
-    out = io.BytesIO()
-    im.save(out, "PNG", optimize=True, compress_level=9)
-    return out.getvalue()
-
-
-def palette_png(data):
-    """pngquant's 256-colour version at quality 80 or better, or None. At 80 no difference shows at
-    twice the game's size, and the large animations and flower tiles shrink to about a third; at 90 most
-    of them were refused. A big sheet may go down to 70, which the bicycle's (73 and 78) and the watering drone's need: at 37 dB
-    it is still as close as the others, and about what the game's own compression loses."""
-    pngquant = shutil.which("pngquant")
-    if not pngquant:
-        return None
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "in.png"
-        path.write_bytes(data)
-        out = Path(tmp) / "out.png"
-        result = subprocess.run([pngquant, f"--quality={70 if len(data) > 100_000 else 80}-100", "--speed=1", "--strip", "--force",
-                                 "--output", str(out), str(path)], capture_output=True)
-        return out.read_bytes() if result.returncode == 0 and out.exists() else None
-
-
-def smallest_png(data):
-    candidates = [data, lossless_png(data), palette_png(data)]
-    return min((c for c in candidates if c), key=len)
-
-
 def build_zip(info):
     top = f"{info['name']}_{info['version']}"
     DIST.mkdir(exist_ok=True)
@@ -118,9 +77,10 @@ def build_zip(info):
 
     def pack(path):
         data = committed(path)
-        return path, len(data), smallest_png(data) if path.lower().endswith(".png") else data
+        return path, len(data), pack_png.smallest_png(data) if path.lower().endswith(".png") else data
 
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, ThreadPoolExecutor(6) as pool:
+    if pack_png.MISSING: print(f"textures:    larger than need be, without {', '.join(pack_png.MISSING)}")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, ThreadPoolExecutor(pack_png.JOBS) as pool:
         for path, size, data in pool.map(pack, files):
             if path.lower().endswith(".png"):
                 before += size
