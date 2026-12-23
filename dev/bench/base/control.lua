@@ -1,0 +1,173 @@
+-- A large, busy base with every part of the mod that has a script, for dev/bench/bench.py base.
+-- bench.py writes config.lua beside this file: {scale = how many times the counts below}.
+--
+-- The surface "bench", from west to east: polluted grey woods, the town with its gardens, players and machines (the
+-- railway to the north, ponds of sun lilies to the south), and a desert that restoration ports are greening.
+
+local scale = require("config").scale
+local floor, random = math.floor, math.random
+local function count(n) return math.max(1, floor(n * scale + 0.5)) end
+
+local MACHINES = -- in rows south of the gardens
+{
+  {"solarpunk-wind-pole", 1000}, {"solarpunk-wind-turbine", 200}, {"solarpunk-timber-wind-turbine", 100},
+  {"solarpunk-sunflower-tracker", 500}, {"solarpunk-solar-furnace", 200}, {"solarpunk-solar-kiln", 100},
+  {"solarpunk-rainwater-collector", 100}, {"solarpunk-biogas-digester", 60}, {"solarpunk-daisugi-grove", 20},
+  {"solarpunk-planter-box", 300}, {"solarpunk-solar-rover", 10},
+}
+local IN_GARDENS = -- scattered over them
+{
+  {"solarpunk-beehive", 60}, {"solarpunk-timber-fence", 300}, {"solarpunk-timber-bench", 60}, {"solarpunk-timber-signpost", 40},
+  {"solarpunk-garden-pond", 20}, {"solarpunk-wind-pole", 60}, {"solarpunk-planter-box", 60},
+}
+local PORTS, TRAINS, LILIES = 16, 30, 100
+local PLAYERS = 4
+local GARDEN = 96 -- tiles from the middle to the edge of the gardens
+
+local surface
+local function make(name, x, y, options)
+  local new = {name = name, position = {x, y}, force = "player", raise_built = true}
+  for key, value in pairs(options or {}) do new[key] = value end
+  return surface.create_entity(new)
+end
+
+local function fill(name, left, top, right, bottom)
+  local tiles = {}
+  for x = left, right - 1 do for y = top, bottom - 1 do tiles[#tiles + 1] = {name = name, position = {x, y}} end end
+  surface.set_tiles(tiles, false, false, false, true)
+end
+
+local WATERED =
+{
+  ["solarpunk-daisugi-grove"] = 1e5, ["solarpunk-restoration-port"] = 1e6,
+}
+
+local function machines()
+  local y = GARDEN + 20
+  for _, kind in ipairs(MACHINES) do
+    local prototype = prototypes.entity[kind[1]]
+    local wide, high, x = prototype.tile_width + 1, prototype.tile_height + 1, -200
+    local made = 0
+    for _ = 1, count(kind[2]) do
+      local machine = make(kind[1], x + wide / 2, y + high / 2)
+      if machine then
+        made = made + 1
+        if WATERED[kind[1]] then machine.insert_fluid{name = "water", amount = WATERED[kind[1]]} end
+        if prototype.type == "furnace" and kind[1]:find("solar") then machine.insert{name = "iron-ore", count = 50} end
+      end
+      x = x + wide
+      if x > 200 then x, y = -200, y + high end
+    end
+    y = y + high + 2
+    log("BENCHBASE " .. kind[1] .. " " .. made)
+  end
+  for x = -198, 198, 16 do
+    for row = GARDEN + 18, y, 16 do
+      local at = surface.find_non_colliding_position("substation", {x, row}, 8, 1)
+      if at then make("substation", at.x, at.y, {raise_built = false}) end
+    end
+  end
+  return y
+end
+
+local function gardens()
+  -- Lawns that still grow, with older flowers in the middle.
+  fill("solarpunk-garden-grass", -GARDEN, -GARDEN, GARDEN, GARDEN)
+  fill("solarpunk-flower-meadow", -64, -64, 64, 64)
+  fill("solarpunk-flower-carpet", -32, -32, 32, 32)
+  for _, kind in ipairs(IN_GARDENS) do
+    for _ = 1, count(kind[2]) do
+      local at = {random(-GARDEN, GARDEN), random(-GARDEN, GARDEN)}
+      if surface.can_place_entity{name = kind[1], position = at, force = "player"} then make(kind[1], at[1], at[2]) end
+    end
+  end
+end
+
+local function railway()
+  for i = 1, count(TRAINS) do
+    local y = -GARDEN - 15 - i * 12
+    if y < -560 then break end
+    for x = -101, 101, 2 do make("straight-rail", x, y, {direction = defines.direction.east, raise_built = false}) end
+    for _, stop in pairs{{x = 97, side = 2, direction = defines.direction.east}, {x = -97, side = -2, direction = defines.direction.west}} do
+      make("train-stop", stop.x, y + stop.side, {direction = stop.direction}).backer_name = "bench-" .. i .. "-" .. stop.side
+    end
+    -- Trains of a real railway don't all leave in the same tick.
+    local wait, at = {{type = "time", ticks = 240 + i * 53 % 190}}, i * 37 % 60 * 2 - 60
+    local first = make("solarpunk-solar-locomotive", at, y, {direction = defines.direction.east})
+    make("solarpunk-solar-locomotive", at - 7, y, {direction = defines.direction.west})
+    for _, x in pairs{91, 84, -91, -84} do make("solarpunk-charging-post", x - 0.5, y + 3.5) end
+    first.train.schedule = {current = i % 2 + 1, records =
+      {{station = "bench-" .. i .. "-2", wait_conditions = wait}, {station = "bench-" .. i .. "--2", wait_conditions = wait}}}
+    first.train.manual_mode = false
+  end
+end
+
+local function desert()
+  local side = math.ceil(math.sqrt(count(PORTS)))
+  fill("sand-1", 260, -220, 260 + side * 110, -220 + side * 110)
+  for i = 0, count(PORTS) - 1 do
+    local x, y = 260 + 55 + i % side * 110, -220 + 55 + floor(i / side) * 110
+    local port = make("solarpunk-restoration-port", x, y)
+    make("substation", x + 6, y + 6, {raise_built = false})
+    make("electric-energy-interface", x + 10, y + 6, {raise_built = false})
+    port.insert_fluid{name = "water", amount = 1e6}
+    make("infinity-pipe", x + 2.5, y - 0.5, {raise_built = false}).set_infinity_pipe_filter{name = "water", percentage = 1}
+  end
+end
+
+local function woods()
+  for x = -600, -240, 5 do
+    for y = -200, 200, 5 do
+      local tree = surface.create_entity{name = "tree-01", position = {x, y}}
+      -- Half stand in the cloud. The others, in clean air, are on the mend.
+      if tree then tree.tree_gray_stage_index, tree.tree_stage_index = tree.tree_gray_stage_index_max, 3 end
+    end
+  end
+  for x = -600, -430, 32 do for y = -200, 200, 32 do surface.pollute({x, y}, 5000) end end
+end
+
+local function lilies(y)
+  fill("water", -200, y + 10, 200, y + 60)
+  for i = 0, count(LILIES) - 1 do make("solarpunk-sun-lily", -190 + i % 40 * 9.5, y + 18 + floor(i / 40) * 9) end
+end
+
+local function people()
+  storage.people = {}
+  for i = 1, PLAYERS do
+    local person = make("character", ((i - 1) % 2 - 0.5) * 60, (floor((i - 1) / 2) - 0.5) * 60, {raise_built = false})
+    storage.people[i] = person
+    remote.call("solarpunk-pets", "add", "bench-" .. i, {
+      animal = i % 2 == 0 and "cat" or "dog", coat = "ginger", surface = "bench", leader = person,
+      position = {x = person.position.x + 2, y = person.position.y},
+    })
+  end
+end
+
+script.on_init(function()
+  game.map_settings.enemy_expansion.enabled = false
+  surface = game.create_surface("bench", {
+    default_enable_all_autoplace_controls = false, starting_area = 1, water = 0, width = 1800, height = 1800,
+    autoplace_settings = {
+      entity = {treat_missing_as_default = false}, decorative = {treat_missing_as_default = false},
+      tile = {treat_missing_as_default = false, settings = {["grass-1"] = {}}},
+    },
+  })
+  surface.request_to_generate_chunks({0, 0}, 24)
+  surface.force_generate_chunk_requests()
+  surface.daytime = 0.2 -- dusk begins at 0.25, tick 1250: the trackers and furnaces change in the measured time
+  gardens()
+  lilies(machines())
+  railway()
+  desert()
+  woods()
+  people()
+end)
+
+-- The players walk about, with short stops.
+local WAYS = {0, 2, 4, 6, 8, 10, 12, 14}
+script.on_nth_tick(60, function(event)
+  for i, person in ipairs(storage.people) do
+    local turn = floor(event.tick / 60)
+    if person.valid then person.walking_state = {walking = (turn + i) % 6 ~= 0, direction = WAYS[(turn + i * 3) % 8 + 1]} end
+  end
+end)
