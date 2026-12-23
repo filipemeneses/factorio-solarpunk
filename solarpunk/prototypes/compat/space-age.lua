@@ -72,10 +72,10 @@ for name, board in pairs(data.raw["display-panel"]) do
   if name:find("^solarpunk%-timber%-signpost") then board.surface_conditions = {{property = "pressure", min = 400}} end
 end
 
--- The timber fence and gate stand on every planet, Aquilo too (scripts/timber-fence.lua dresses them in snow), but not in space.
+-- The timber fence and wall and their gates stand on every planet, Aquilo too (scripts/timber-fence.lua dresses them in snow), but not in space.
 for _, kind in pairs{"wall", "gate"} do
   for name, piece in pairs(data.raw[kind]) do
-    if name:find("^solarpunk%-.*timber%-fence") then piece.surface_conditions = {{property = "pressure", min = 10}} end
+    if name:find("^solarpunk%-.*timber%-fence") or name:find("^solarpunk%-.*timber%-wall") then piece.surface_conditions = {{property = "pressure", min = 10}} end
   end
 end
 

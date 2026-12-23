@@ -1,11 +1,11 @@
--- The timber fence and gate: they cost what they should, stop people but let them, a car and a train through the
+-- The timber fence and wall with their gates, one test each: they cost what they should, stop people but let them, a car and a train through the
 -- gate, fall long before a stone wall, never replace one, and wear snow on Aquilo only. The tiles of a gate share out its
 -- leaves: a pair on the outer posts, by the gate's width.
 
-local FENCE, GATE = "solarpunk-timber-fence", "solarpunk-timber-fence-gate"
 local E, N = defines.direction.east, defines.direction.north
 
-return function(say, expect, lab_surface)
+local function test(say, expect, lab_surface, KIND)
+  local FENCE, GATE, FROZEN = "solarpunk-" .. KIND, "solarpunk-" .. KIND .. "-gate", "solarpunk-frozen-" .. KIND
   local C = {}
 
   -- Where the script swaps in another piece, the entity made here is gone by the time the game would return it.
@@ -33,7 +33,7 @@ return function(say, expect, lab_surface)
   local steps =
   {
     function()
-      local s = lab_surface("timber-fence")
+      local s = lab_surface(KIND)
       C.surface = s
       local recipes = game.forces.player.recipes
       expect(recipes[FENCE].enabled and recipes[GATE].enabled, "both from the start")
@@ -141,6 +141,13 @@ return function(say, expect, lab_surface)
     -- A gate the other way round beside one is a gate of its own.
     build(GATE, 0.5, 100.5, E) build(GATE, 1.5, 100.5, N)
     expect(parts({{0, 100}, {2, 101}}) == " ", "crosswise neighbours stay apart")
+    -- Nor are a low gate and a tall one the same gate, though either may stand in for the other.
+    local other = KIND == "timber-fence" and "solarpunk-timber-wall" or "solarpunk-timber-fence"
+    build(GATE, 0.5, 104.5, E) build(other .. "-gate", 1.5, 104.5, E) build(GATE, 2.5, 104.5, E)
+    for x, name in pairs{[0.5] = GATE, [1.5] = other .. "-gate", [2.5] = GATE} do
+      expect(s.count_entities_filtered{name = name, position = {x, 104.5}} == 1, "low and tall gates stay apart at", x)
+    end
+    expect(s.can_fast_replace{name = other, position = {-30.5, 4.5}, force = "player"}, "fence and wall replace each other")
     -- A blueprint of any part asks for the ordinary gate, and its row comes out right again.
     local stack = game.create_inventory(1)
     stack[1].set_stack("blueprint")
@@ -181,22 +188,27 @@ return function(say, expect, lab_surface)
         if direction then expect(here[1].direction == direction, "its direction kept") end
         return here[1]
       end
-      local frozen = only(s, "solarpunk-frozen-timber-fence", 0.5, 0.5)
-      only(s, "solarpunk-frozen-timber-fence-gate", 1.5, 0.5, E)
+      local frozen = only(s, FROZEN, 0.5, 0.5)
+      only(s, FROZEN .. "-gate", 1.5, 0.5, E)
       swapped(GATE, 2.5, 0.5, E, s)
-      only(s, "solarpunk-frozen-timber-fence-gate", 1.5, 0.5, E)
-      only(s, "solarpunk-frozen-timber-fence-gate-right-1", 2.5, 0.5, E)
+      only(s, FROZEN .. "-gate", 1.5, 0.5, E)
+      only(s, FROZEN .. "-gate-right-1", 2.5, 0.5, E)
       -- Mined, the twin gives the ordinary fence; built on Nauvis, it thaws.
       local inventory = game.create_inventory(1)
       frozen.mine{inventory = inventory}
       expect(inventory[1].valid_for_read and inventory[1].name == FENCE, "a frozen fence mined gives a fence")
       inventory.destroy()
-      swapped("solarpunk-frozen-timber-fence", 0.5, 44.5, nil, lab)
-      swapped("solarpunk-frozen-timber-fence-gate", 1.5, 44.5, E, lab)
+      swapped(FROZEN, 0.5, 44.5, nil, lab)
+      swapped(FROZEN .. "-gate", 1.5, 44.5, E, lab)
       only(lab, FENCE, 0.5, 44.5)
       only(lab, GATE, 1.5, 44.5, E)
       return 1
     end
   end
-  return {["timber-fence"] = steps}
+  return steps
+end
+
+return function(...)
+  local say, expect, lab_surface = ...
+  return {["timber-fence"] = test(say, expect, lab_surface, "timber-fence"), ["timber-wall"] = test(say, expect, lab_surface, "timber-wall")}
 end

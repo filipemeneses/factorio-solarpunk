@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.31
+Date: ????
+  Features:
+    - Timber wall and tall timber gate: a tall wall of upright boards, twice as high as the timber fence, and just as weak. It joins the fence. The gate swings open for people, vehicles and trains, like the low one. 2 wood each, and 4 wood and 2 iron plates for a gate. From the start, and with Space Age on Aquilo too, under snow.
+    - Songbirds perch on both.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.30
 Date: 2026-12-23
   Bugfixes:

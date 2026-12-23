@@ -1,16 +1,19 @@
--- The timber fence and gate: gives each tile of a gate its part of the leaves, and puts snow on both on Aquilo.
+-- The timber fence and wall and their gates: gives each tile of a gate its part of the leaves, and puts snow on both on Aquilo.
 --
 -- The tiles of a gate share one animation, so a leaf that swings needs an entity of its own (prototypes/base/timber-fence.lua).
 -- Whenever a gate is built or goes, its row is dealt out again: one leaf for a single tile, a pair on the outer posts for
--- two to four. A wider row becomes several such gates side by side.
+-- two to four. A wider row becomes several such gates side by side. A low gate and a tall one are never one row.
 --
 -- Walls and gates can't freeze in the engine either, so on a planet cold enough to freeze buildings (Aquilo) each piece
 -- becomes its snowy twin, and a twin built anywhere else, from a blueprint, thaws. The snow stays beside heat.
 
 local built = require("scripts.built")
 
-local FENCE, GATE = "solarpunk-timber-fence", "solarpunk-timber-fence-gate"
-local FROZEN_FENCE, FROZEN_GATE = "solarpunk-frozen-timber-fence", "solarpunk-frozen-timber-fence-gate"
+local KINDS =
+{
+  {wall = "solarpunk-timber-fence", frozen = "solarpunk-frozen-timber-fence"},
+  {wall = "solarpunk-timber-wall", frozen = "solarpunk-frozen-timber-wall"},
+}
 local snow = script.active_mods["space-age"] ~= nil
 
 -- What each tile of a gate is, by the gate's width, from west to east or north to south.
@@ -21,14 +24,22 @@ local PARTS =
   {"-left-1-5", "-span", "-right-1-5"},
   {"-left-2", "-span", "-span", "-right-2"},
 }
-local GATES, names = {}, {}
-for _, parts in pairs(PARTS) do
-  for _, part in pairs(parts) do
-    GATES[GATE .. part] = true
-    if snow then GATES[FROZEN_GATE .. part] = true end
+local WALLS, GATES, names = {}, {}, {} -- the kind each entity is of; the names of all gates
+for _, kind in pairs(KINDS) do
+  kind.names = {} -- of its own gates
+  WALLS[kind.wall] = kind
+  if snow then WALLS[kind.frozen] = kind end
+  for _, parts in pairs(PARTS) do
+    for _, part in pairs(parts) do
+      GATES[kind.wall .. "-gate" .. part] = kind
+      if snow then GATES[kind.frozen .. "-gate" .. part] = kind end
+    end
   end
 end
-for name in pairs(GATES) do names[#names + 1] = name end
+for name, kind in pairs(GATES) do
+  names[#names + 1] = name
+  kind.names[#kind.names + 1] = name
+end
 
 local function cold(surface)
   local planet = surface.planet
@@ -63,12 +74,12 @@ local function across(gate)
 end
 
 -- The gates that follow (x, y) along a row without a break, `step` tiles at a time.
-local function following(surface, force, x, y, horizontal, step)
+local function following(kind, surface, force, x, y, horizontal, step)
   local found = {}
   while true do
     if horizontal then x = x + step else y = y + step end
     local here
-    for _, gate in pairs(surface.find_entities_filtered{name = names, position = {x, y}, force = force}) do
+    for _, gate in pairs(surface.find_entities_filtered{name = kind.names, position = {x, y}, force = force}) do
       if across(gate) == horizontal then here = gate end
     end
     if not here then return found end
@@ -88,10 +99,10 @@ end
 
 -- Deals out the rows a gate stands in, or, when it is about to go, the two it leaves behind.
 local function arrange(gate, leaving)
-  local surface, x, y = gate.surface, gate.position.x, gate.position.y
-  local before = following(surface, gate.force, x, y, across(gate), -1)
-  local after = following(surface, gate.force, x, y, across(gate), 1)
-  local base = cold(surface) and FROZEN_GATE or GATE
+  local kind, surface, x, y = GATES[gate.name], gate.surface, gate.position.x, gate.position.y
+  local before = following(kind, surface, gate.force, x, y, across(gate), -1)
+  local after = following(kind, surface, gate.force, x, y, across(gate), 1)
+  local base = (cold(surface) and kind.frozen or kind.wall) .. "-gate"
   local row = {}
   for i = #before, 1, -1 do row[#row + 1] = before[i] end
   if leaving then
@@ -104,15 +115,17 @@ local function arrange(gate, leaving)
   end
 end
 
-local handled = {FENCE, FROZEN_FENCE}
+local handled = {}
+for name in pairs(WALLS) do handled[#handled + 1] = name end
 for name in pairs(GATES) do handled[#handled + 1] = name end
 
 local events = built.events(handled, function(entity)
   local name = entity.name
   if GATES[name] then
     arrange(entity)
-  elseif snow and (name == FENCE or name == FROZEN_FENCE) then
-    swap(entity, cold(entity.surface) and FROZEN_FENCE or FENCE)
+  elseif snow then
+    local kind = WALLS[name]
+    swap(entity, cold(entity.surface) and kind.frozen or kind.wall)
   end
 end)
 

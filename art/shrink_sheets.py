@@ -35,7 +35,7 @@ SHEETS = {
 }
 
 GRAPHICS = ENTITY.parent
-HAZY = ("entity/solarpunk-solar-locomotive/*-shadow-*.png", "entity/solarpunk-timber-fence/*-shadow.png",
+HAZY = ("entity/solarpunk-solar-locomotive/*-shadow-*.png", "entity/solarpunk-timber-fence/*-shadow.png", "entity/solarpunk-timber-wall/*-shadow.png",
         "entity/solarpunk-planter-box/*shadow-*.png", "ambient/fireflies-*.png",
         "entity/solarpunk-garden-pond/*.png", "entity/solarpunk-timber-signpost/*-shadow.png", "pets/*-shadow.png")
 LIGHTS = ("entity/solarpunk-solar-rover/solarpunk-solar-rover-glow-*.png", "entity/solarpunk-beetle-suit/*glow.png",

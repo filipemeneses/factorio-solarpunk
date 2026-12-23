@@ -18,9 +18,9 @@ SHARPEN = {64: 70, 32: 60, 16: 40, 8: 0}
 BUILDINGS = {"planter-box", "rainwater-collector", "lamp-post-pole", "wind-pole", "wind-turbine", "wind-turbine-2", "timber-wind-turbine",
              "solar-kiln", "solar-furnace", "sunflower-tracker", "solar-rover", "restoration-port", "solar-locomotive", "charging-post",
              "biogas-digester", "biogas-generator", "timber-canopy", "timber-bench", "timber-fence",
-             "timber-fence-gate", "timber-signpost", "garden-pond-rectangle", "garden-pond-bean", "garden-pond-round", "sun-lily", "daisugi-grove", "daisugi-grove-technology"}
+             "timber-fence-gate", "timber-wall", "timber-wall-gate", "timber-signpost", "garden-pond-rectangle", "garden-pond-bean", "garden-pond-round", "sun-lily", "daisugi-grove", "daisugi-grove-technology"}
 SHADOW = {"lamp-post-pole", "wind-pole", "solar-rover", "charging-post", "timber-canopy", "timber-bench",
-          "timber-fence", "timber-fence-gate", "timber-signpost"}
+          "timber-fence", "timber-fence-gate", "timber-wall", "timber-wall-gate", "timber-signpost"}
 
 TECHNOLOGY = {"daisugi-grove-technology": "daisugi-grove"}
 # Icons with a grade of their own: black and white points, saturation, and a blur in px in place of the sharpening.

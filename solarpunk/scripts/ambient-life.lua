@@ -1,6 +1,6 @@
 -- Ambient life, only to look at: butterflies and bees over gardens in full bloom by day, fireflies over
 -- gardens and round lamp-posts and planter boxes at night, songbirds that perch on wind poles
--- and on the timber bench, fence and canopy, and a few that rise from healthy woods.
+-- and on the timber bench, fence, wall and canopy, and a few that rise from healthy woods.
 --
 -- All of it is drawn with rendering: no entities, so nothing to select, shoot or blueprint. Nothing is ever
 -- searched for in the whole world, only near where players look (VIEW). Butterflies, bees and fireflies
@@ -271,7 +271,7 @@ end
 
 local function take_wing(life, flock, spot, home, delay, angle)
   local at = flock.spots[spot]
-  local flight = launch(life, flock.surface, flock.position.x + at.x, flock.position.y + at.y, perches.kinds[flock.kind].height, delay, angle)
+  local flight = launch(life, flock.surface, flock.position.x + at.x, flock.position.y + at.y, at.height or perches.kinds[flock.kind].height, delay, angle)
   flight.home, flight.flock, flight.spot, flight.facing = home, flock.id, spot, random(3)
   move(flight, game.tick)
 end

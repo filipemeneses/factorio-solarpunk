@@ -5,11 +5,12 @@
 --     name in a search, and that costs more than the search
 --   spots(entity): where birds stand on it as it is drawn now, in tiles from its middle, and a word for that look.
 --     Nothing if they can't. When the word changes, the birds leave: the thing under them moved.
---   height: how high the spots are above the ground, in tiles
+--   height: how high the spots are above the ground, in tiles, unless a spot has a height of its own
 --   layer: what the birds are drawn in, the furniture's own, so that what stands before it hides them too
 --   most: birds in a flock; reach: how far round a random spot the script looks for one (furniture only)
 
 local FENCE, GATE = "solarpunk-timber-fence", "solarpunk-timber-fence-gate"
+local WALL, TALL_GATE = "solarpunk-timber-wall", "solarpunk-timber-wall-gate"
 
 -- Which of its four pictures the game draws a pole with. Scripts can't ask, but it follows from the wires:
 -- each votes for the picture nearest its own line, and against the others by how far they are turned from
@@ -77,14 +78,16 @@ local ROOF = {{x = -2.3, y = -5.45}, {x = 1.9, y = -5.45}, {x = 1.3, y = 0.38}, 
 
 -- On the post, and on the top rail to a neighbour in the west or east.
 local POST, WEST, EAST = {x = 0.01, y = -0.55}, {x = -0.45, y = -0.37}, {x = 0.45, y = -0.37}
+local BOARDS = {{x = 0.01, y = -1.17, height = 1.2}} -- the tall wall's post stands above its boards
 local FENCES = {post = {POST}, west = {POST, WEST}, east = {POST, EAST}, both = {POST, WEST, EAST}}
 
 local function fence_spots(fence)
   local west, east
   for side, other in pairs(fence.wall_neighbours) do
     if other.type == "gate" then return end -- the stout gatepost is drawn over this one
-    if other.name == FENCE then west, east = west or side == "west", east or side == "east" end
+    if other.name == FENCE or other.name == WALL then west, east = west or side == "west", east or side == "east" end
   end
+  if fence.name == WALL then return BOARDS, "boards" end
   local look = west and east and "both" or west and "west" or east and "east" or "post"
   return FENCES[look], look
 end
@@ -97,7 +100,13 @@ local GATES =
 }
 GATES[GATE .. "-left-1-5"], GATES[GATE .. "-left-2"] = GATES[GATE], GATES[GATE]
 GATES[GATE .. "-right-1-5"], GATES[GATE .. "-right-2"] = GATES[GATE .. "-right-1"], GATES[GATE .. "-right-1"]
-local fences = {FENCE}
+-- On the tall gate, on the ends of its boards.
+local high = {across = {{x = -0.2, y = -0.99, height = 1}, {x = 0.25, y = -0.99, height = 1}}, along = {{x = 0, y = -1.43, height = 1}}}
+local high_right = {across = {{x = 0.2, y = -0.99, height = 1}, {x = -0.25, y = -0.99, height = 1}}, along = {{x = 0, y = -0.55, height = 1}}}
+for part, spots in pairs{[""] = high, ["-left-1-5"] = high, ["-left-2"] = high, ["-right-1"] = high_right, ["-right-1-5"] = high_right, ["-right-2"] = high_right} do
+  GATES[TALL_GATE .. part] = spots
+end
+local fences = {FENCE, WALL}
 for name in pairs(GATES) do fences[#fences + 1] = name end
 
 -- On a signpost's topmost board: the end of the post, and the board's upper edge on the side away from its point if it is level.
