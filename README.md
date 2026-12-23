@@ -349,6 +349,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `planter-garden` | Planter boxes drinking, growing a garden, earning Gardening and the Daisugi grove | `-Ticks 100000` |
+| `planter-chunk` | What planter boxes in one chunk absorb together | `-Ticks 60000` |
 | `daisugi-grove` | A whole round of thirty poles and two more: water, power, wood, each pole's height, the arm, clones | `-Ticks 135000` |
 | `sprinkler` | Rain on planter boxes, running dry, clones | `-Ticks 60000` |
 | `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy`, `ambient-signpost` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |

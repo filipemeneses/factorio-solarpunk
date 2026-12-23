@@ -103,6 +103,16 @@ The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both 
 | Module slots | 2, no beacons | 2 |
 | Footprint | 3×3 | 3×3 |
 
+## Clean air
+
+| A full chunk of | Pollution absorbed |
+|---|---|
+| Grass, dirt, flagstone lawn, garden tiles of all five tiers | 1.1/min |
+| Grass pavers | 0.55/min |
+| Overgrown concrete, overgrown refined concrete | 0.28/min, 0.14/min |
+| *Concrete* | None |
+| Planter boxes | **0.5/min each, at most 8/min together** |
+
 ## Paths
 
 | Path | Walking speed | Vehicle friction, lower is faster |

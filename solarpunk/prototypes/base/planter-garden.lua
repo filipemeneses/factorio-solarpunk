@@ -3,6 +3,8 @@ return
 {
   connection = "solarpunk-planter-box", -- the kind of water connection boxes and collectors share, and pipes lack
   drinks = 1,       -- water a second
+  absorbs = 0.5,    -- pollution a minute, by a green box
+  chunk_absorbs = 8, -- pollution a minute, by all the boxes in one chunk together
   reach = 6,        -- tiles from the box's middle that its garden fills
   unlock_tiles = 50, -- of garden grown round planter boxes earn the Gardening technology
   grove_tiles = 200, -- and these the Daisugi grove, counted from the first tile
