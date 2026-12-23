@@ -1244,6 +1244,7 @@ for name, steps in pairs(require("sapling")(say, expect)) do tests[name] = steps
 for name, steps in pairs(require("tree-blueprints")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("unlocks")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("quality-power")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("alien-biomes")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("daisugi-grove")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------

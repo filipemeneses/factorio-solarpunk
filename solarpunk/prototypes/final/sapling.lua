@@ -1,6 +1,7 @@
 -- The sapling's ground and its pictures, once every mod has added its tiles and trees.
 
 local sapling = data.raw["simple-entity-with-owner"]["solarpunk-sapling"]
+local alien_ground = require("scripts.alien-ground")
 local seedling = (data.raw["plant"] or {})["tree-plant"] -- Space Age's; another mod may have removed it
 
 -- Ground: where Space Age's tree seeds grow, gardens included (data-final-fixes.lua adds them first), and
@@ -16,6 +17,14 @@ local ground = seedling and seedling.autoplace and seedling.autoplace.tile_restr
   "solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden",
   "solarpunk-flower-carpet",
 }
+-- Alien Biomes: wherever its own trees grow. With Space Age the seedling's ground has its tiles by now
+-- (prototypes/compat/alien-biomes.lua).
+if mods["alien-biomes"] and not seedling then
+  for name in pairs(data.raw["tile"]) do
+    local kind = alien_ground.kind(name)
+    if kind and kind ~= "barren" then ground[#ground + 1] = name end
+  end
+end
 data:extend({{type = "collision-layer", name = LAYER}})
 for _, name in pairs(ground) do
   local tile = type(name) == "string" and data.raw["tile"][name] -- a pair of names is a border between two tiles
@@ -59,6 +68,7 @@ end
 local function in_forests(tree)
   local control = tree.autoplace and tree.autoplace.control
   if control and control ~= "trees" then return false end
+  if (tree.order or ""):find("[gleba]", 1, true) then return false end -- Alien Biomes takes water cane's control away
   local minable = tree.minable
   for _, product in pairs(minable and (minable.results or {{name = minable.result}}) or {}) do
     if product.name ~= "wood" then return false end

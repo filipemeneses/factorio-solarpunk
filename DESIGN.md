@@ -307,7 +307,14 @@ Always optional: spent cells stay harmless, and vanilla reprocessing doesn't cha
 - **Factorio:** 2.1 (developed against 2.1.25).
 - **Required:** `base >= 2.1.0`.
 - **Optional:** `space-age`, `recycler`. In 2.1, Recycler is its own built-in mod and depends only on base.
-- **Later:** Alien Biomes. Its tile names differ from vanilla, so any tile checks must handle both.
+- **Alien Biomes** (optional, 0.8 for 2.1, tested with 0.8.1). It swaps Nauvis's ground for about 130 tiles of its own, whose
+  names are regular, so `scripts/alien-ground.lua` tells sand, soil, grass, snow and volcanic ground apart by pattern. The user chose:
+  restored land always turns into green grass; snow, ice and volcanic ground are healthy landscapes and stay; without Space Age,
+  trees are kinds that grow wild on that ground, and with it seedlings on sand, soil and grass only, not on snow or volcanic ground.
+  - It rewrites tree seeds' ground, tile layers and what tiles absorb in its data-final-fixes, so ours must run after it:
+    `prototypes/compat/alien-biomes.lua`. Without the optional dependency, mods without Space Age load the other way round.
+  - Its settings can remove any tile, so never name one without checking that it exists; vanilla's always do.
+  - Saves keep old ground by its place in `MEMORY` (`scripts/bare-ground.lua`). Add names only at the end.
 
 ## Technical notes (checked against the 2.1.25 data files and API docs)
 

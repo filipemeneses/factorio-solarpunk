@@ -44,6 +44,10 @@ param(
   # Added to the profile folder's name, so runs of the same setup can go side by side.
   [string]$ProfileSuffix = '',
 
+  # A folder with other mods to load too, each unpacked in a folder of its own. Keep it outside the
+  # repository: they are other people's. Use a -ProfileSuffix with it.
+  [string]$ExtraMods = '',
+
   [string]$Factorio = $(if ($env:FACTORIO_EXE) { $env:FACTORIO_EXE } else { 'D:\SteamLibrary\steamapps\common\Factorio\bin\x64\factorio.exe' })
 )
 
@@ -89,6 +93,23 @@ $modList = @{
     @{ name = $modName;         enabled = $true },
     @{ name = $testMod;         enabled = $Mode -eq 'test' }
   )
+}
+
+# Other mods are linked in as well. Those linked by an earlier run and not asked for now are turned off, as the
+# game turns on whatever its list doesn't name.
+$extra = @()
+if ($ExtraMods) {
+  foreach ($folder in Get-ChildItem $ExtraMods -Directory) {
+    $extraLink = Join-Path $modsDir $folder.Name
+    if (-not (Test-Path $extraLink)) { New-Item -ItemType Junction -Path $extraLink -Target $folder.FullName | Out-Null }
+    $extra += $folder.Name
+  }
+}
+foreach ($folder in Get-ChildItem $modsDir -Directory) {
+  if ($folder.Name -notin $modName, $testMod) {
+    $info = Get-Content (Join-Path $folder.FullName 'info.json') -Raw | ConvertFrom-Json
+    $modList.mods += @{ name = $info.name; enabled = $folder.Name -in $extra }
+  }
 }
 [IO.File]::WriteAllText((Join-Path $modsDir 'mod-list.json'), ($modList | ConvertTo-Json -Depth 3), $utf8)
 

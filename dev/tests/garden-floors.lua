@@ -43,7 +43,8 @@ return function(say, expect)
         expect(force.recipes["solarpunk-" .. art].enabled, art, "come with Concrete")
       end
       local grass = prototypes.tile["grass-1"].absorptions_per_second.pollution
-      for art, share in pairs{["flagstone-lawn"] = 1, ["stone-brick-path"] = 0, ["grass-pavers"] = 0.5, ["hexagon-pavers"] = 0} do
+      -- Alien Biomes lowers what every tile absorbs, by rules of its own.
+      for art, share in pairs(script.active_mods["alien-biomes"] and {} or {["flagstone-lawn"] = 1, ["stone-brick-path"] = 0, ["grass-pavers"] = 0.5, ["hexagon-pavers"] = 0}) do
         local got = (prototypes.tile["solarpunk-" .. art].absorptions_per_second or {}).pollution or 0
         expect(math.abs(got / grass - share) < 0.01, art, "absorbs its share of grass's pollution", got / grass)
       end
