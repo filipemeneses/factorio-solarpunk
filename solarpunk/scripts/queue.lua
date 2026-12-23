@@ -26,13 +26,18 @@ end
 function queue.share(q, steps) return math.ceil(#q.list / steps) end
 
 -- Calls visit(record) for the next `count` records at most. A visit that returns false drops its record.
+-- The length is read once: past 1024 records #list is slow.
 function queue.step(q, count, visit)
-  for _ = 1, math.min(count, #q.list) do
-    q.at = q.at % #q.list + 1
-    if visit(q.list[q.at]) == false then
-      remove(q, q.at)
-      q.at = q.at - 1 -- the record moved into the gap is next
-      if #q.list == 0 then return end
+  local list = q.list
+  local n = #list
+  for _ = 1, math.min(count, n) do
+    local at = q.at % n + 1
+    q.at = at
+    if visit(list[at]) == false then
+      remove(q, at)
+      q.at = at - 1 -- the record moved into the gap is next
+      n = #list
+      if n == 0 then return end
     end
   end
 end

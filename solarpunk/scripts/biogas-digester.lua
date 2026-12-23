@@ -14,6 +14,7 @@
 -- the script feeds it to the pit as spoilage, or sets it aside in the trash slot until the pit is free.
 
 local built = require("scripts.built")
+local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 
 local NAME = "solarpunk-biogas-digester"
@@ -143,12 +144,9 @@ end)
 lib.events[defines.events.on_player_rotated_entity] = turned
 lib.events[defines.events.on_player_flipped_entity] = turned
 
-lib.on_nth_tick =
-{
-  [UPDATE_TICKS] = function()
-    if not storage.digesters then return rebuild() end
-    queue.step(storage.digesters, PER_UPDATE, visit)
-  end,
-}
+lib.on_nth_tick = own_turn(UPDATE_TICKS, 6, function()
+  if not storage.digesters then return rebuild() end
+  queue.step(storage.digesters, PER_UPDATE, visit)
+end)
 
 return lib

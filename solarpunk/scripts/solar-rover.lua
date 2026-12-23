@@ -12,6 +12,7 @@
 -- always crawl home. It leaves reserve once the sun has charged it to RESERVE_EXIT.
 
 local built = require("scripts.built")
+local own_turn = require("scripts.own-turn")
 local sunlight = require("scripts.sunlight")
 
 local ROVER = "solarpunk-solar-rover"
@@ -117,6 +118,6 @@ lib.events = built.events(ROVER, function(entity)
   if entity.name == ROVER then add(entity, true) end
 end)
 
-lib.on_nth_tick = {[UPDATE_TICKS] = update}
+lib.on_nth_tick = own_turn(UPDATE_TICKS, 7, update)
 
 return lib

@@ -6,6 +6,7 @@
 -- pole's rotor makes more, by quality's usual multiplier, as a solar panel does.
 
 local built = require("scripts.built")
+local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 local wind = require("scripts.wind")
 
@@ -69,15 +70,12 @@ lib.events[defines.events.on_object_destroyed] = function(event)
   if rotor.valid then rotor.destroy() end -- its record goes at its next turn
 end
 
-lib.on_nth_tick =
-{
-  [UPDATE_TICKS] = function(event)
-    local poles = storage.wind_poles
-    if not poles then return rebuild() end
-    if not poles.list[1] then return end
-    production = max_production() * wind(event.tick)
-    queue.step(poles, queue.share(poles, ROUND), visit)
-  end,
-}
+lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
+  local poles = storage.wind_poles
+  if not poles then return rebuild() end
+  if not poles.list[1] then return end
+  production = max_production() * wind(event.tick)
+  queue.step(poles, queue.share(poles, ROUND), visit)
+end)
 
 return lib

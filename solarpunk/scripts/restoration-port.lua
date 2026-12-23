@@ -920,9 +920,13 @@ end
 
 -- Drops thrown from the head in three slowly turning jets, ever further out as the ground changes.
 -- `ticks` is how long it has watered. Each starts a little along its way, so they don't come in bursts.
+-- The tables are filled anew for each drop, as making new ones takes longer.
+local AT, WAY = {0, 0}, {0, 0}
+local DROP = {name = DRONE .. "-drop", position = AT, movement = WAY, frame_speed = 0}
 local function spray(flight, ticks)
   local surface, center = game.surfaces[flight.surface], flight.position
   local share = math.min(1, (ticks + DRONE_TICKS) / WATER_TICKS)
+  local create_particle = surface.create_particle
   for i = 1, 8 + math.floor(14 * share) do
     local far, along = (0.2 + share * (REACH - 0.2)) * math.sqrt(math.random()), math.random() * DRONE_TICKS
     local angle = i % 4 == 0 and math.random() * 2 * math.pi
@@ -931,11 +935,9 @@ local function spray(flight, ticks)
     local up, height = 0.004 + math.random() * 0.018, HEIGHT + RISE - HEAD
     local time = (up + math.sqrt(up * up + 0.02 * height)) / 0.01 -- until it lands, falling at 0.01 (the prototype's)
     local dx, dy = (math.cos(angle) * far - x) / time, (math.sin(angle) * far - y) / time
-    surface.create_particle{
-      name = DRONE .. "-drop", position = {center.x + x + dx * along, center.y + y + dy * along},
-      height = height + up * along - 0.005 * along * along, movement = {dx, dy},
-      vertical_speed = up - 0.01 * along, frame_speed = 0,
-    }
+    AT[1], AT[2], WAY[1], WAY[2] = center.x + x + dx * along, center.y + y + dy * along, dx, dy
+    DROP.height, DROP.vertical_speed = height + up * along - 0.005 * along * along, up - 0.01 * along
+    create_particle(DROP)
   end
 end
 

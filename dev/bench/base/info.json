@@ -1,0 +1,8 @@
+{
+  "name": "solarpunk-bench-base",
+  "version": "0.0.1",
+  "title": "Solarpunk busy base for benchmarks",
+  "author": "Solarpunk",
+  "factorio_version": "2.1",
+  "dependencies": ["base", "solarpunk"]
+}

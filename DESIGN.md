@@ -330,7 +330,9 @@ Always optional: spent cells stay harmless, and vanilla reprocessing doesn't cha
   `prototypes/compat/<mod>.lua`, loaded behind `if mods["<mod>"]`. At runtime, check
   `script.active_mods`.
 - Prefix every prototype name with `solarpunk-`.
-- Never use `on_tick`. Use `on_nth_tick` and do work in batches.
+- Never use `on_tick`. Use `on_nth_tick` and do work in batches. Give each feature ticks of its own with
+  `scripts/own-turn.lua`: `on_nth_tick[10]` falls in the same tick for all. See
+  [research/lua-performance.md](research/lua-performance.md) for a checklist and how to measure.
 - Don't change vanilla prototypes, apart from adding to them where a feature clearly needs it.
 
 ## Open questions

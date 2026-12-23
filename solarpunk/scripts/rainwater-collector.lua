@@ -6,6 +6,7 @@
 -- each update: the first PER_UPDATE collectors move every time, and a big field a little slower.
 
 local built = require("scripts.built")
+local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 
 local NAME = "solarpunk-rainwater-collector"
@@ -119,12 +120,9 @@ lib.events = built.events(NAME, function(entity)
   if storage.rainwater then add(entity) else rebuild() end
 end)
 
-lib.on_nth_tick =
-{
-  [UPDATE_TICKS] = function()
-    if not storage.rainwater then return rebuild() end
-    queue.step(storage.rainwater, PER_UPDATE, visit)
-  end,
-}
+lib.on_nth_tick = own_turn(UPDATE_TICKS, 4, function()
+  if not storage.rainwater then return rebuild() end
+  queue.step(storage.rainwater, PER_UPDATE, visit)
+end)
 
 return lib
