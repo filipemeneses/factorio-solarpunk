@@ -117,11 +117,13 @@ local function desert(s, e)
 end
 
 -- Slime of old nests on the first port's desert, and all round a port on grassland that has nothing to do and rests.
+-- Since 0.0.29 ports wash slime away, so that one is saved at work.
 local function slime(s, e)
   local patches = {}
   for x = -170, -130, 10 do for y = 105, 145, 10 do patches[#patches + 1] = {name = "enemy-decal", position = {x, y}, amount = 1} end end
   e.resting = put(s, P .. "restoration-port", 200, 165)
   e.resting.insert_fluid{name = "water", amount = 1000}
+  storage.washes = helpers.compare_versions(script.active_mods.solarpunk, "0.0.29") >= 0
   put(s, "substation", 206, 165) put(s, "electric-energy-interface", 206, 171)
   for x = 170, 230, 5 do for y = 135, 195, 5 do patches[#patches + 1] = {name = "enemy-decal-transparent", position = {x, y}, amount = 1} end end
   s.create_decoratives{check_collision = false, decoratives = patches}
@@ -262,7 +264,7 @@ function build.tick(tick)
   if tick < 2400 or tick % 60 ~= 20 then return end
   local work = look.work()
   local ready = work.drones > 2 and work.cables > 0 and work.birds > 0 and work.insects > 0 and work.honey > 0 and work.digested > 0
-    and storage.e.resting.disabled_by_script
+    and (storage.washes or storage.e.resting.disabled_by_script)
   if tick > 20000 then look.say("FAIL not everything came to work in the old version:", serpent.line(work)) storage.saved_by = "none" return end
   if not ready then return end
   if not storage.rang then -- turn the benches and take some poles away: birds in the air are worth saving too

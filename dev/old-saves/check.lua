@@ -47,7 +47,8 @@ return function(t, look)
       end
     end
     knowledge("on opening")
-    expect(e.resting.disabled_by_script and before.slime.desert == 25 and before.slime.rest == 169, "on opening: a port at rest among slime", serpent.line(before.slime))
+    if storage.washes then expect(before.slime.desert > 0 and before.slime.rest > 0 and before.slime.rest < 169, "on opening: a port half way through the slime", serpent.line(before.slime))
+    else expect(e.resting.disabled_by_script and before.slime.desert == 25 and before.slime.rest == 169, "on opening: a port at rest among slime", serpent.line(before.slime)) end
     for name, m in pairs(storage.workshop) do expect(m.valid and m.get_recipe() and m.get_recipe().name == name, "on opening: a machine forgot its recipe", name) end
   elseif t == AGAIN then game.server_save("again")
   elseif t == 5400 then
