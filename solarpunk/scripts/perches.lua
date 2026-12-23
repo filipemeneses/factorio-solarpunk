@@ -1,7 +1,7 @@
 -- Where songbirds can stand: on wind poles and on the timber furniture. scripts/ambient-life.lua sends them there.
 --
 -- Each kind has:
---   names: the entities it covers, or for signposts, of which there are hundreds, their type: the game looks up every
+--   names: the entities it covers, or for signposts, walls and gates, of which there are hundreds, their type: the game looks up every
 --     name in a search, and that costs more than the search
 --   spots(entity): where birds stand on it as it is drawn now, in tiles from its middle, and a word for that look.
 --     Nothing if they can't. When the word changes, the birds leave: the thing under them moved.
@@ -81,13 +81,13 @@ local POST, WEST, EAST = {x = 0.01, y = -0.55}, {x = -0.45, y = -0.37}, {x = 0.4
 local BOARDS = {{x = 0.01, y = -1.17, height = 1.2}} -- the tall wall's post stands above its boards
 local FENCES = {post = {POST}, west = {POST, WEST}, east = {POST, EAST}, both = {POST, WEST, EAST}}
 
-local function fence_spots(fence)
+local function fence_spots(fence, name)
   local west, east
   for side, other in pairs(fence.wall_neighbours) do
     if other.type == "gate" then return end -- the stout gatepost is drawn over this one
-    if other.name == FENCE or other.name == WALL then west, east = west or side == "west", east or side == "east" end
+    if other.name:find("^solarpunk%-timber%-") then west, east = west or side == "west", east or side == "east" end
   end
-  if fence.name == WALL then return BOARDS, "boards" end
+  if name == WALL then return BOARDS, "boards" end
   local look = west and east and "both" or west and "west" or east and "east" or "post"
   return FENCES[look], look
 end
@@ -106,8 +106,16 @@ local high_right = {across = {{x = 0.2, y = -0.99, height = 1}, {x = -0.25, y = 
 for part, spots in pairs{[""] = high, ["-left-1-5"] = high, ["-left-2"] = high, ["-right-1"] = high_right, ["-right-1-5"] = high_right, ["-right-2"] = high_right} do
   GATES[TALL_GATE .. part] = spots
 end
-local fences = {FENCE, WALL}
-for name in pairs(GATES) do fences[#fences + 1] = name end
+-- Paint changes nothing for them.
+local BARE = {}
+for _, name in pairs{FENCE, WALL} do BARE[name] = name end
+for name in pairs(GATES) do BARE[name] = name end
+for _, paint in pairs(require("scripts.timber-signpost-paints")) do
+  BARE[WALL .. "-paint-" .. paint.name] = WALL
+  for name in pairs(GATES) do
+    if name:find(TALL_GATE, 1, true) then BARE[name .. "-paint-" .. paint.name] = name end
+  end
+end
 
 -- On a signpost's topmost board: the end of the post, and the board's upper edge on the side away from its point if it is level.
 local SIGNPOST, signposts = "solarpunk-timber-signpost", {}
@@ -153,12 +161,14 @@ local kinds =
   },
   fence =
   {
-    names = fences, height = 0.5, layer = "object", most = 2, reach = 3,
+    type = {"wall", "gate"}, height = 0.5, layer = "object", most = 2, reach = 3,
     spots = function(piece)
-      if piece.type == "wall" then return fence_spots(piece) end
+      local name = BARE[piece.name]
+      if not name then return end
+      if piece.type == "wall" then return fence_spots(piece, name) end
       if not piece.is_closed() then return end
       local across = piece.direction == defines.direction.east or piece.direction == defines.direction.west
-      return GATES[piece.name][across and "across" or "along"], "closed"
+      return GATES[name][across and "across" or "along"], "closed"
     end,
   },
 }

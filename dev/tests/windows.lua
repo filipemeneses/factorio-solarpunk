@@ -5,7 +5,7 @@
 return function(say, expect)
   -- Everything that listens to on_gui_click, in the order of control.lua.
   local libraries = {}
-  for i, name in ipairs{"planter-window", "pond-window", "pet-window", "timber-signpost"} do
+  for i, name in ipairs{"planter-window", "pond-window", "pet-window", "paint-brush", "timber-signpost"} do
     libraries[i] = {name = name, click = require("__solarpunk__/scripts/" .. name).events[defines.events.on_gui_click]}
   end
 

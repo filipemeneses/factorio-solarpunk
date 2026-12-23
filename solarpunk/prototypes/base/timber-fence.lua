@@ -12,6 +12,9 @@
 --
 -- Walls can't freeze, so on Aquilo scripts/timber-fence.lua swaps in the snowy twins made here.
 --
+-- The wall comes in the signpost's paints too (scripts/paint-brush.lua). Neither walls nor gates take a colour from a script,
+-- so each paint is a twin of every piece: the same sheets, under a layer of old paint that is tinted here.
+--
 -- Art: factorio-art examples/timber-fence (run.sh, then pack.py, which writes the -graphics.lua).
 --
 -- scripts/timber-fence.lua and scripts/perches.lua know both kinds by name.
@@ -19,7 +22,7 @@
 local KINDS =
 {
   {name = "solarpunk-timber-fence", wood = 1, made = 2, gate_wood = 2, gate_iron = 1},
-  {name = "solarpunk-timber-wall", wood = 2, made = 1, gate_wood = 4, gate_iron = 2},
+  {name = "solarpunk-timber-wall", wood = 2, made = 1, gate_wood = 4, gate_iron = 2, paints = require("scripts.timber-signpost-paints")},
 }
 
 local chest = data.raw["container"]["wooden-chest"]
@@ -36,6 +39,7 @@ for _, kind in ipairs(KINDS) do
   local FROZEN = FENCE:gsub("^solarpunk%-", "solarpunk-frozen-")
   local path = "__solarpunk__/graphics/entity/" .. FENCE .. "/"
   local gfx = require(path .. FENCE .. "-graphics")
+  for key, g in pairs(kind.paints and require(path .. FENCE .. "-paint") or {}) do gfx[key] = g end
 
   -- One sheet, with its variations or its frames counted under `counted`.
   local function sheet(key, counted, extra)
@@ -55,10 +59,16 @@ for _, kind in ipairs(KINDS) do
     return sprite
   end
 
-  local function pair(key, look, counted, extra)
+  local function pair(key, look, tint, counted, extra)
     local shade = table.deepcopy(extra or {})
     shade.draw_as_shadow = true
-    return {layers = {sheet(key .. "-shadow", counted, shade), sheet(key .. look, counted, extra)}}
+    local layers = {sheet(key .. "-shadow", counted, shade), sheet(key .. look, counted, extra)}
+    local paint = key .. look .. "-paint"
+    if tint and gfx[paint] then -- a post alone has nothing to paint
+      layers[3] = sheet(paint, counted, extra)
+      layers[3].tint = tint
+    end
+    return {layers = layers}
   end
 
   local function health(name, icon)
@@ -83,14 +93,14 @@ for _, kind in ipairs(KINDS) do
     return base
   end
 
-  local function fence(look)
+  local function fence(look, tint)
     local pictures = {}
     for _, piece in pairs{"single", "straight_vertical", "straight_horizontal", "corner_right_down", "corner_left_down",
                           "t_up", "ending_right", "ending_left"} do
-      pictures[piece] = pair(piece:gsub("_", "-"), look, "variation_count")
+      pictures[piece] = pair((piece:gsub("_", "-")), look, tint, "variation_count")
     end
     -- Beside a gate: a stout post with a steel band. The sheet runs north, east, south, west.
-    pictures.gate_connection_patch = {sheets = pair("gate-patch", look).layers}
+    pictures.gate_connection_patch = {sheets = pair("gate-patch", look, tint).layers}
     return merge(health(FENCE, FENCE:sub(#"solarpunk-" + 1)),
     {
       type = "wall",
@@ -101,16 +111,16 @@ for _, kind in ipairs(KINDS) do
     })
   end
 
-  local function gate(look, leaf)
+  local function gate(look, leaf, tint)
     local across, along
     if leaf then
-      across, along = pair("gate-x-" .. leaf, look, "frame_count"), pair("gate-y-" .. leaf, look, "frame_count")
+      across, along = pair("gate-x-" .. leaf, look, tint, "frame_count"), pair("gate-y-" .. leaf, look, tint, "frame_count")
     else
       across = {filename = "__core__/graphics/empty.png", size = 1, repeat_count = FRAMES}
       along = across
     end
     -- The game leaves the gatepost south of a gate to the gate: the north patch of the fence there, one tile down.
-    local patch = pair("gate-patch", look, nil, {repeat_count = FRAMES, line_length = 1})
+    local patch = pair("gate-patch", look, tint, nil, {repeat_count = FRAMES, line_length = 1})
     for _, layer in pairs(patch.layers) do layer.shift = {layer.shift[1], layer.shift[2] + 1} end
     return merge(health(GATE, GATE:sub(#"solarpunk-" + 1)),
     {
@@ -214,9 +224,44 @@ for _, kind in ipairs(KINDS) do
     data:extend({entity})
   end
 
-  for suffix, leaf in pairs(LEAVES) do
-    if suffix ~= "" then twin(gate("", leaf), GATE .. suffix) end
-    if mods["space-age"] then twin(gate("-frozen", leaf), FROZEN .. "-gate" .. suffix) end
+  local function twins(tint, coat)
+    if tint then twin(fence("", tint), FENCE .. coat) end
+    for suffix, leaf in pairs(LEAVES) do
+      if tint or suffix ~= "" then twin(gate("", leaf, tint), GATE .. suffix .. coat) end
+      if mods["space-age"] then twin(gate("-frozen", leaf, tint), FROZEN .. "-gate" .. suffix .. coat) end
+    end
+    if mods["space-age"] then twin(fence("-frozen", tint), FROZEN .. coat) end
   end
-  if mods["space-age"] then twin(fence("-frozen"), FROZEN) end
+  twins(nil, "")
+  for _, paint in ipairs(kind.paints or {}) do
+    twins(paint.tint or {1, 0.97, 0.88}, "-paint-" .. paint.name) -- white is brighter than on a signpost: it lies on silver wood
+  end
 end
+
+-- The paint brush, and the shortcut that puts it in the hand.
+local BRUSH, icons = "solarpunk-paint-brush", "__solarpunk__/graphics/icons/shortcuts/paint-brush"
+local painted = {"entity-ghost"}
+for _, kind in pairs{"wall", "gate"} do
+  for name in pairs(data.raw[kind]) do
+    if name:find("^solarpunk%-.*timber%-wall") then painted[#painted + 1] = name end
+  end
+end
+local function selects(colour)
+  return
+  {
+    border_color = colour, cursor_box_type = "copy", mode = {"any-entity", "same-force"}, entity_filters = painted,
+    started_sound = {filename = "__core__/sound/upgrade-select-start.ogg"}, ended_sound = {filename = "__core__/sound/upgrade-select-end.ogg"},
+  }
+end
+data:extend({
+  {
+    type = "selection-tool", name = BRUSH, icon = icons .. "-tool.png", icon_size = 64,
+    flags = {"only-in-cursor", "not-stackable", "spawnable"}, hidden = true, stack_size = 1,
+    select = selects({0.9, 0.7, 0.3}), alt_select = selects({0.9, 0.7, 0.3}), reverse_select = selects({0.7, 0.7, 0.7}),
+  },
+  {
+    type = "shortcut", name = BRUSH, order = "s[solarpunk]-b[paint-brush]", action = "spawn-item", item_to_spawn = BRUSH,
+    localised_description = {"item-description." .. BRUSH},
+    icon = icons .. "-x56.png", icon_size = 56, small_icon = icons .. "-x24.png", small_icon_size = 24,
+  },
+})

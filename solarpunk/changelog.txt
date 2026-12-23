@@ -1,9 +1,10 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.0.31
+Version: 0.1.0
 Date: ????
   Features:
     - Timber wall and tall timber gate: a tall wall of upright boards, twice as high as the timber fence, and just as weak. It joins the fence. The gate swings open for people, vehicles and trains, like the low one. 2 wood each, and 4 wood and 2 iron plates for a gate. From the start, and with Space Age on Aquilo too, under snow.
     - Songbirds perch on both.
+    - Paint brush: a new shortcut that paints timber walls and their gates in the signpost's ten colours, one piece or many at a time. The right mouse button takes the paint off. It is free, and works on ghosts and from the map.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
