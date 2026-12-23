@@ -47,5 +47,5 @@ return function(say, expect)
       return 1
     end,
   }
-  return {["garden-trees"] = steps}
+  return {["garden-trees"] = script.active_mods["space-age"] and steps or nil} -- they need its tree seeds
 end

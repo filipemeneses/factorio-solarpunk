@@ -312,7 +312,26 @@ solarpunk/                   the mod itself (this folder is what ships)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
+dev/check.py                 runs every test and check, with one table at the end
 ```
+
+### Check everything
+
+```powershell
+python dev\check.py
+```
+
+This needs Windows, Python and the game, and shows no window. It works on a copy of the mod made at the start.
+
+| Part | Checks |
+|---|---|
+| `fields` | Values in our prototypes that the game never reads, such as misspelled ones |
+| `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
+| `tests` | Every test and scenario below, on the base game and on Space Age |
+
+Run one part with `python dev\check.py reload`, and some tests with `python dev\check.py tests beehive`. All maps have the
+same seed. The long measurements `balance-cloud-*` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
+one that needs Space Age is left out of the list its file returns when the mod is not on.
 
 ### Test profiles
 
