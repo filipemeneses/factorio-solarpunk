@@ -16,6 +16,8 @@ Version: 0.0.27
     - The timber bench takes 1 iron plate instead of 2 iron sticks, so it can really be made from the start.
     - Solar locomotive now needs Electric energy distribution 1, for the pole its charging posts are made of.
     - Gardening now comes after Steam power, which brings the first water for planter boxes.
+  Optimizations:
+    - Wind lamp posts, turbines, gardens, digesters and rainwater collectors no longer all update in the same tick, so big bases run more evenly. Restoration drones, charging cables, gardens and beehives take less time.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.26
 Date: 2026-12-22

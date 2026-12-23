@@ -1,25 +1,25 @@
 # Faster Lua for the mod
 
-Researched and measured on 23 December 2026 with Factorio 2.1.28 on an i7-8700. The mod's code was not changed.
+Researched and measured on 23 December 2026 with Factorio 2.1.28 on an i7-8700. The user then chose changes 1 to 5 of [part 4](#4-changes-for-this-mod-ranked), and they are in the mod.
 
 **The scripts are already cheap.** In a large, busy base they take 0.6 to 0.7 ms a tick on average, about 4% of the 16.7 ms a tick has at 60 UPS. In a base three times larger they take about 1.1 to 1.3 ms, or 7 to 8%. No script needs saving. What is left to gain is mostly in the *spikes*: several features do their batch on the same tick.
 
-A prototype with the first five changes in [part 4](#4-changes-for-this-mod-ranked) was measured against the present mod on the same save:
+The mod with the five changes, measured against the mod before them on the same save:
 
 | Script ms a tick | average | 95% of ticks under | 99% under | worst |
 |---|---|---|---|---|
-| Large base, now | 0.570 | 1.53 | 1.96 | 2.26 |
-| Large base, five changes | 0.526 (-8%) | 0.97 (-37%) | 1.26 (-35%) | 1.69 (-25%) |
-| Three times larger, now | 1.119 | 2.84 | 3.66 | 7.43 |
-| Three times larger, five changes | 0.928 (-17%) | 1.84 (-35%) | 2.28 (-38%) | 2.61 (-65%) |
+| Large base, before | 0.572 | 1.50 | 1.98 | 3.43 |
+| Large base, after | 0.499 (-13%) | 0.87 (-42%) | 1.07 (-46%) | 1.51 (-56%) |
+| Three times larger, before | 1.072 | 2.72 | 3.89 | 5.71 |
+| Three times larger, after | 0.924 (-14%) | 1.93 (-29%) | 2.43 (-38%) | 2.61 (-54%) |
 
-Four runs each at the normal size and three at the large size, taking turns. The averages of single runs lay within 6% of each other. A worst tick is a single tick, so trust it least.
+Four runs each at the normal size and three at the large size, taking turns. The averages of single runs lay within 4% of each other. A prototype measured earlier gave -8% and -17% for the average, and -35% and -38% for the 99% line. A worst tick is a single tick, so trust it least.
 
 ## 1. Checklist for a new script
 
 1. Can a prototype do it? Animations, particles, trigger effects, power by sunlight and fluid boxes cost no script time.
 2. Work in batches with `queue.lua`, a few records an update, however many there are.
-3. Give the feature a tick of its own. `on_nth_tick[10]` always runs on the ticks that divide by 10, together with every other such feature.
+3. Give the feature a tick of its own with `own-turn.lua`. `on_nth_tick[10]` always runs on the ticks that divide by 10, together with every other such feature.
 4. Let players, flocks and machines take turns.
 5. Read each engine value once and keep it in a local. One property read costs as much as 10 to 20 plain Lua steps.
 6. Keep in `storage` what never changes: the position, the unit number, the surface index.
@@ -145,7 +145,7 @@ Tools: a linter does not find slow code. `luacheck` or `selene` can catch accide
 
 ## 4. Changes for this mod, ranked
 
-### Where the time goes
+### Where the time went, before the changes
 
 Large base: 1,000 wind lamp posts, 300 turbines, 500 trackers, 360 planter boxes, 100 sun lilies, 60 hives, 60 digesters, 100 rainwater collectors, 30 moving solar trains, 16 restoration ports, gardens, ponds, groves and four players with pets. Ticks 600 to 1,800, with the profiler on, which adds a little.
 
@@ -174,17 +174,17 @@ Gains 1 to 6 were measured on prototypes with the same save, two to four runs ea
 |---|---|---|---|---|
 | 1 | **Give each batch feature its own tick**: wind posts, turbines, rainwater, digesters, rovers and gardens run on different ticks out of 10 or 15 | Of all scripts, on top of 2 to 5: 99% line -29%, slowest twentieth -26%. Average the same | Small, 6 files | Low. Work moves by less than a quarter second. Timing in the tests may need a look |
 | 2 | **Reuse argument tables** in the charging cable and the drones' water | Locomotive average -11%, 99% line -21%. Ports average -15%, 99% line -19% | Very small, 2 files | Very low. The picture stays the same |
-| 3 | **Read garden plots tile by tile** instead of three searches | Gardens average -24%, worst tick 1.45 to 0.72 ms | Small, 1 file | Low. Tiles are listed in another order, so other tiles grow first |
+| 3 | **Read garden plots tile by tile** instead of three searches | Gardens average -24%, worst tick 1.45 to 0.72 ms | Small, 1 file | Low. The chances to grow are the same |
 | 4 | **Keep the clean-air limit for 10 seconds**, in `storage` | Hives average -33%, gardens -11%, ponds -72% (from very little) | Very small, 1 file | Low. A changed map setting is noticed up to 10 seconds later |
 | 5 | **Read the list length once** in `queue.lua` | Nothing up to 1,024 records. Wind posts -34% with 3,000 | Very small, 1 file | Very low |
 | 6 | Charging posts look for trains every second, not every half second | Locomotive -6.5% | Tiny | Players may see it: a train can plug in half a second later |
 | 7 | Number keys for garden plots and drone targets | A few µs per tile built | Medium | Old saves need a migration |
 
-**Recommendation: 1 to 5 together**, tested with the usual tests and an old save. Leave 6, as it can be seen, and 7, as it gains too little.
+**Changes 1 to 5 are done.** All tests pass on both setups they are made for, and saves from eight older test profiles still load and run. 6 is left out, as it can be seen, and 7, as it gains too little.
 
-Not worth doing: the polygon cable, filters on build events, removing idle handlers, and swapping `math` functions for locals through the whole mod.
+Not worth doing either: the polygon cable, filters on build events, removing idle handlers, and swapping `math` functions for locals through the whole mod.
 
-The Alien Biomes and power balance work may also touch `restoration-port.lua`, the garden scripts and the wind scripts. Merge that first, then apply these.
+The Alien Biomes and power balance work may also touch `restoration-port.lua`, the garden scripts and the wind scripts. Watch for that when merging.
 
 ### Limits of these numbers
 
