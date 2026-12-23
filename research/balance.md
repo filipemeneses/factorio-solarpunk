@@ -71,7 +71,7 @@ They stay level at every planet, as both follow the sunlight.
 
 | Source | Verdict | Why |
 |---|---|---|
-| Wind turbines, all three | **Too strong** | 4 to 7 times solar's power on the same land, at 37 to 63% of its cost, and at night. Nothing makes the player leave room |
+| Wind turbines, all three | **Too strong** | 4 to 7 times solar's power on the same land, at 37 to 61% of its cost, and at night. Nothing makes the player leave room |
 | Sunflower tracker | Fair | Dearer than a panel, for 43% fewer accumulators. Only trackers shade, so a solar panel fits its gap |
 | Sun lily | Fair | 18% dearer than panels with storage, and saves the land. The numbers can be confirmed |
 | Wind pole | Fair | A small extra on a pole you need anyway. As a power field it is poor |
@@ -96,7 +96,7 @@ measured minute held 56 of the game's updates.
 | Water | 1.54 | 1.4× |
 | Restored desert: grass and 19 trees (M) | 2.3 | 2× |
 | Wild Nauvis, trees only (M, 1,024 chunks) | 1.8 on average, 5.5 in one of ten, 15.6 at most | |
-| A garden with planter boxes just close enough to fill it, about 9 | 5.6 | 5× |
+| A garden with planter boxes just close enough to fill it: 16, one every 8 tiles | 9.1 | 8× |
 | **240 planter boxes and 16 sprinklers** | **120** (118 M) | **108×** |
 
 - One planter box takes 0.5 a minute, as much as 8.3 healthy trees or 463 tiles of grass.
@@ -185,11 +185,11 @@ Distances are from middle to middle. What that gives (C):
 | | Now | Proposed |
 |---|---|---|
 | One box | 0.5 a minute | No change |
-| Boxes in one chunk, together | No limit: 120 with 240 boxes | At most 5 a minute, as ten boxes |
+| Boxes in one chunk, together | No limit: 120 with 240 boxes | At most 8 a minute, as 16 boxes |
 
-- A garden that fills a whole chunk needs about nine boxes, so it loses nothing.
-- Five a minute is about what the leafiest tenth of wild chunks take. The starter base's 12 chunks of boxes would take
-  60 of its 450 instead of 423.
+- A garden that fills a whole chunk needs a box every 8 tiles, so 16. It loses nothing.
+- Eight a minute lies between a leafy wild chunk (5.5) and the densest forest found (15.6). The starter base's 12 chunks
+  of boxes would take at most 96 of its 450 instead of 423.
 - Everything else about the box stays: water, garden, looks and recipe.
 
 ### 3. Richer gardens clean a little more (optional)
