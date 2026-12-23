@@ -18,9 +18,11 @@
 -- sets off, without holding the train up.
 --
 -- Every locomotive and post has its turn once in UPDATE_TICKS ticks, a tenth of them each tick, so a
--- big railway costs a little all the time and never stutters. Only a swinging cable moves every tick.
+-- big railway costs a little all the time and never stutters. Only a swinging cable moves every tick, and
+-- it is drawn only where a player may see it. Parked trains look for posts, so a free post costs nothing.
 
 local built = require("scripts.built")
+local in_view = require("scripts.in-view")
 local sunlight = require("scripts.sunlight")
 
 local LOCO = "solarpunk-solar-locomotive"
@@ -31,7 +33,7 @@ local POWER = POST .. "-power"
 local HUM = POST .. "-hum"
 
 local UPDATE_TICKS = 10
-local SEARCH_TICKS = 30      -- how often a free post looks for a train
+local SEARCH_TICKS = 30      -- how often a parked train looks for a free post
 local SOLAR_POWER = 20000    -- watts in full sun on Nauvis: a third of a solar panel, for a third of its area
 local RECOVERY = 1 / 3       -- of the energy lost in braking
 local JOULES = 1000          -- the motor spends per weight * tile per tick gained (measured: dev/tests); not squared
@@ -525,7 +527,7 @@ local function remove_post(unit)
   swinging_cables()[unit] = nil
 end
 
-local function swing_cables()
+local function swing_cables(tick)
   local swinging = swinging_cables()
   for unit in pairs(swinging) do
     local record = storage.charging_posts[unit]
@@ -538,7 +540,7 @@ local function swing_cables()
         swinging[unit] = nil
         clear_cable(record)
         hang_cable(record)
-      else
+      elseif progress == 1 or in_view(tick, record.entity.surface_index, record.path.a) then -- it always lands
         local curve = cable_curve(record.path, progress)
         lay_cable(record, curve, progress == 1 and CABLE_STEPS or SWING_STEPS)
         if record.plug.valid then record.plug.target = plug_target(record, curve) end
@@ -561,7 +563,32 @@ local function rebuild()
   end
 end
 
-local function update_locomotives(turn)
+-- A parked train tells the free posts round it to look for trains.
+local round = {name = POST, area = {{0, 0}, {0, 0}}}
+local widest -- how far from a train's middle a post can reach it, at the best quality
+local function call_posts(loco_record)
+  if not widest then
+    widest = 0
+    for _, quality in pairs(prototypes.quality) do
+      widest = math.max(widest, prototypes.entity[POST].get_supply_area_distance(quality))
+    end
+    widest = widest + 3 -- the sockets are 2.8 tiles from the middle
+  end
+  local loco = loco_record.entity
+  local at, area = loco.position, round.area
+  area[1][1], area[1][2], area[2][1], area[2][2] = at.x - widest, at.y - widest, at.x + widest, at.y + widest
+  round.force = loco.force_index
+  for _, post in pairs(loco.surface.find_entities_filtered(round)) do
+    local unit = post.unit_number
+    local record = storage.charging_posts[unit]
+    if record and not record.loco and not record.lines then
+      look_for_train(record, unit)
+      if loco_record.post then return end
+    end
+  end
+end
+
+local function update_locomotives(turn, tick)
   local suns, levels = {}, {} -- per surface and force index, worked out once a tick
   for unit, record in pairs(turn) do
     local loco = record.entity
@@ -585,12 +612,16 @@ local function update_locomotives(turn)
       record.level = level
       local burner = loco.burner
       local before = burner.remaining_burning_fuel
-      set_charge(record, before + gain + recovered(record, math.abs(loco.speed)), burner, before)
+      local speed = math.abs(loco.speed)
+      set_charge(record, before + gain + recovered(record, speed), burner, before)
+      if speed == 0 and not record.post and (tick - unit) % SEARCH_TICKS == 0 and next(storage.charging_posts) then
+        call_posts(record)
+      end
     end
   end
 end
 
-local function update_posts(turn, tick)
+local function update_posts(turn)
   local locomotives, swinging = storage.solar_locomotives, swinging_cables()
   for unit, record in pairs(turn) do
     if not record.entity.valid then
@@ -602,8 +633,6 @@ local function update_posts(turn, tick)
       else
         unplug(record)
       end
-    elseif not record.lines and (tick - unit) % SEARCH_TICKS == 0 and next(locomotives) then
-      look_for_train(record, unit)
     end
   end
 end
@@ -612,9 +641,9 @@ local function update(event)
   if not storage.locomotive_turns then rebuild() end -- a save from before the turns, at the same mod version
   local tick = event.tick
   local turn = tick % UPDATE_TICKS
-  update_locomotives(storage.locomotive_turns[turn])
-  update_posts(storage.post_turns[turn], tick)
-  swing_cables()
+  update_locomotives(storage.locomotive_turns[turn], tick)
+  update_posts(storage.post_turns[turn])
+  swing_cables(tick)
 end
 
 -- A train that sets off is let go at once, not at the next update.

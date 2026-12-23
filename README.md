@@ -402,7 +402,7 @@ The GIFs need Windows, the Factorio 2.1 client, Python with Pillow and numpy, an
 | `python art\preview\capture.py [name.gif ...]` | Previews filmed in the game: factory, bicycle, lamp-post, collector, tracker, port, locomotive, timber canopy, boardwalk, bench and fence |
 | `python art\preview\capture_port_hud.py FOLDER base` | The restoration port's window and info panel, to look at |
 | `python art\preview\capture_biogas.py` | Biogas and fertilizer GIFs, and the frozen buildings |
-| `python art\preview\make_previews.py` | The other item previews and `thumbnail.png`, from the sprites |
+| `python art\preview\make_previews.py` | The other item previews, from the sprites. `thumbnail.png` comes from factorio-art's `examples/solarpunk-thumbnail` |
 | `python art\shrink_sheets.py` | Smaller rotor and shadow sheets. Run it after copying new art |
 | `python art\share_frames.py` | Stores repeated pictures of the daisugi grove once. Run it after packing new grove art |
 

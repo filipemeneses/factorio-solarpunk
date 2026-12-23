@@ -29,6 +29,7 @@
 local bare_ground = require("scripts.bare-ground")
 local built = require("scripts.built")
 local dead_trees = require("scripts.dead-trees")
+local in_view = require("scripts.in-view")
 local own_tiles = require("scripts.own-tiles")
 
 local NAME = "solarpunk-restoration-port"
@@ -981,7 +982,7 @@ local function update_flight(flight, all, tick)
     draw(DRONE .. "-damp", surface, flight.position, 239, "ground-patch")
     draw(DRONE .. "-mist", surface, flight.position, 99, "smoke")
   end
-  if ticks >= 0 and ticks < WATER_TICKS then spray(flight, ticks) end
+  if ticks >= 0 and ticks < WATER_TICKS and in_view(tick, flight.surface, flight.position) then spray(flight, ticks) end
   if flight.trees and ticks >= WATER_TICKS / 2 and ground_turn then replant(flight, all) end
   if ticks >= 0 and not flight.restored and (ground_turn or ticks >= WATER_TICKS) then
     local share = math.min(1, ticks / WATER_TICKS)

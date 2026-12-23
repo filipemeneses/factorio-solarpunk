@@ -40,6 +40,7 @@ local function shot(s, name, x, y, size, zoom, gui)
 end
 
 script.on_event(defines.events.on_player_created, function(event)
+  remote.call("solarpunk-view", "always", true) -- the camera is no player
   local player = game.get_player(event.player_index)
   player.set_controller{type = defines.controllers.spectator}
   local s = game.surfaces[1]

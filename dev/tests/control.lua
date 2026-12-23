@@ -792,6 +792,7 @@ end
 local cable_steps =
 {
   function()
+    remote.call("solarpunk-view", "always", true) -- a headless game has no players to draw for
     L.surface = lab_surface("cable")
     L.surface.daytime = 0.5
     rails(L.surface, 1, -101, 101)
@@ -896,6 +897,58 @@ local cable_steps =
   function()
     local all, lines = drawn()
     expect(all == 1 and lines == 0, "and hangs its cable again", all, lines)
+    return 1
+  end,
+}
+
+-- Where nobody looks, a swinging cable isn't drawn anew every tick. Everything else goes on as ever.
+local unseen_steps =
+{
+  function()
+    L.surface = lab_surface("unseen")
+    L.surface.daytime = 0.5
+    rails(L.surface, 1, -101, 101)
+    source(-2, 6, 5e6)
+    L.near = post(-2.5, 3.5)
+    L.a = locomotive(0, 1)
+    return 1
+  end,
+  wait_for_plug(true),
+  function() L.at = plug_at() return 15 end,
+  function()
+    local at = plug_at()
+    expect(at.x == L.at.x and at.y == L.at.y and not plugged(L.a), "not drawn on its way")
+    return 30
+  end,
+  function()
+    local at = plug_at()
+    local _, lines = drawn()
+    expect(plugged(L.a) and (at.x ~= L.at.x or at.y ~= L.at.y) and lines == LINES, "but drawn in its socket", lines)
+    expect(burner_charge(L.a) > FULL * 0.10, "charges unseen", burner_charge(L.a))
+    L.a.train.speed = 0.2
+    return 100
+  end,
+  function()
+    local all, lines = drawn()
+    expect(all == 1 and lines == 0, "the cable is home, unseen", all, lines)
+    L.a.destroy()
+    -- Two trains with a post each, and one more train that finds both taken.
+    L.a, L.b = locomotive(0, 1), locomotive(20, 1)
+    L.second = post(17.5, 3.5)
+    return 90
+  end,
+  function()
+    expect(plugged(L.a) and plugged(L.b), "one post each")
+    L.c = locomotive(-20, 1)
+    return 90
+  end,
+  function()
+    expect(not plugged(L.c), "no post, no plug")
+    L.third = post(-22.5, 3.5) -- a post that comes after its train
+    return 90
+  end,
+  function()
+    expect(plugged(L.c), "a new post is found")
     return 1
   end,
 }
@@ -1207,6 +1260,7 @@ local tests =
 {
   ["solar-locomotive"] = loco_steps,
   ["charging-cable"] = cable_steps,
+  ["unseen-cable"] = unseen_steps,
   ["solar-locomotive-energy"] = energy_steps,
   ["electric-traction"] = traction_steps,
   ["batches"] = batch_steps,

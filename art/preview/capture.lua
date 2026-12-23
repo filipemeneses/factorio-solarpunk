@@ -250,6 +250,7 @@ end
 script.on_event(defines.events.on_player_created,function(event)
   local player = game.get_player(event.player_index)
   player.set_controller{type=defines.controllers.spectator}
+  remote.call("solarpunk-view", "always", true) -- the camera is no player
   storage.scene = game.create_surface("preview",{seed=712})
   prepare(storage.scene)
   prepare_collector(storage.scene)
