@@ -6,6 +6,7 @@ local handler = require("__core__/lualib/event_handler")
 handler.add_libraries({
   require("scripts.seed-bomb"),
   require("scripts.wind-pole"),
+  require("scripts.sun-lily"),
   require("scripts.solar-furnace"),
   require("scripts.bicycle"),
   require("scripts.solar-rover"),

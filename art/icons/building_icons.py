@@ -117,6 +117,7 @@ MATERIALS = {
     "stone": lambda: paint("#6e6450", "#aa9e80", 7, .9, .35, "#efe6cc", bump=.4),
     "concrete": lambda: paint("#7c745f", "#b0a688", 6, .85, .5, "#efe8d4", bump=.3),
     "rubber": lambda: paint("#1a1a1a", "#38362f", edge=.4, wear="#8a8474", rough=.8),
+    "cell": lambda: paint("#16264a", "#2c4880", 4, .3, .25, "#8ea6c8"),
     "soil": lambda: paint("#2c1c10", "#5a3c22", 8, .95, 0),
     "glass": lambda: paint("#c4c4c0", "#f4f4f0", 3, .34, .02, bump=0),
     "bloom": lambda: paint("#dcdcdc", "#ffffff", 9, .5, 0, bump=0),
@@ -1016,12 +1017,41 @@ def garden_pond_round(rng, k):
     return pond(rng, k, line, 13, ((-.60, -.40, .36, 1), (-.02, -.72, .24, 4), (.62, -.38, .36, 2.6), (-.62, .40, .27, 5)), (.62, -.30), (.55, .58))
 
 
+def sun_lily(rng, k):
+    """Five petals of floating solar panels round an orange hub, on a round patch of water."""
+    k.cyl("glass", (0, 0, -.06), (0, 0, 0), 1.62, 1.62, 64, lin("#2a6a74"))
+    size, gap = .30, .325
+    for i in range(5):
+        a = math.tau * i / 5 + math.tau / 4
+        cx, cy = math.cos(a) * .93, math.sin(a) * .93
+        for row in range(-2, 3):
+            for col in range(-2, 3):
+                x, y = cx + (col + .5 * (row % 2)) * gap, cy + row * gap * .86
+                r, b = math.hypot(x, y), (math.atan2(y, x) - a + math.pi) % math.tau - math.pi
+                off = r * math.sin(b)
+                if not .50 < r < 1.46 or abs(off) > min(.60, r * .62) - .06:
+                    continue
+                R = rot("X", 14)
+                tone = rng.uniform(.85, 1.15)
+                k.box("pale", (x, y, .06), (size + .02, size * .86 + .02, .05), R)
+                k.box("cell", (x, y, .092), (size - .035, size * .86 - .035, .02), R, (tone, tone, tone))
+        s = a + math.tau / 10
+        c = Vector((math.cos(s), math.sin(s), 0))
+        turn = Matrix.Rotation(s, 3, "Z")
+        k.box("aged wood", c * .95 + Vector((0, 0, .06)), (.95, .13, .06), turn)
+        k.box("yellow", c * .42 + Vector((0, 0, .10)), (.36, .15, .09), turn)
+        k.ball("orange", c * 1.46 + Vector((0, 0, .08)), .10)
+    k.cyl("orange", (0, 0, 0), (0, 0, .20), .34, .30, 10)
+    k.cyl("pale", (0, 0, .20), (0, 0, .26), .17, .15, 24)
+    return 0, 52
+
+
 ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collector, lamp_post_pole, wind_pole, wind_turbine,
                                                    timber_wind_turbine,
                                                    wind_turbine_2, solar_kiln, solar_furnace, solar_rover,
                                                    sunflower_tracker, restoration_port, solar_locomotive, charging_post,
                                                    biogas_digester, biogas_generator, garden_pond_rectangle, garden_pond_bean,
-                                                   garden_pond_round)}
+                                                   garden_pond_round, sun_lily)}
 
 
 def frame_up(scene, elev):
