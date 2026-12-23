@@ -244,15 +244,40 @@ local function picture(file, extra)
   return extra
 end
 
+-- The pool takes a second's water at a time, so with less than a full flow it stops and starts, and a look that followed
+-- it would jump every second. So it warms up in a second and stays warm for 9 s after the last water, then cools in 5 s.
+-- The states hold that: `fadeout` would override them, and a step is shorter than a crafting, to miss none.
+local STEPS, STAYS = 8, 14
+local states, looks_warm = {{name = "cold", duration = 1, next_active = "warming-1", next_inactive = "cold"}}, {"warm"}
+local function state(name, duration, active, inactive)
+  table.insert(states, {name = name, duration = duration, next_active = active, next_inactive = inactive or active})
+end
+state("warm", 40, "warm", "resting-1")
+for i = 1, STAYS do
+  state("resting-" .. i, 40, "warm", i < STAYS and "resting-" .. i + 1 or "cooling-" .. STEPS)
+  table.insert(looks_warm, "resting-" .. i)
+end
+for i = 1, STEPS do
+  local warmer = i < STEPS and "warming-" .. i + 1 or "warm"
+  state("warming-" .. i, 8, warmer)
+  state("cooling-" .. i, 40, warmer, i > 1 and "cooling-" .. i - 1 or "cold")
+end
+
 -- Warm water: the shore stands still, the middle moves at half the resolution, and steam rises in five places.
-local warm =
-{
-  {fadeout = true, animation = picture("warm")},
-  {fadeout = true, animation = picture("water", {width = 224, height = 238, frame_count = 64, line_length = 8, scale = 1,
-    shift = {0, -0.28125}, animation_speed = 0.25, allow_forced_downscale = true})},
-}
+local warm = {}
+local function show(when, animation, layer)
+  table.insert(warm, {always_draw = true, draw_in_states = when, constant_speed = true, render_layer = layer, animation = animation})
+end
+local function warm_water(when, strength)
+  local tint = {strength, strength, strength, strength}
+  show(when, picture("warm", {tint = tint}))
+  show(when, picture("water", {width = 224, height = 238, frame_count = 64, line_length = 8, scale = 1, shift = {0, -0.28125},
+    animation_speed = 0.25, allow_forced_downscale = true, tint = tint}))
+end
+warm_water(looks_warm, 1)
+for i = 1, STEPS do warm_water({"warming-" .. i, "cooling-" .. i}, i / (STEPS + 1)) end
 for _, place in pairs{{-1.5, -1.1, 0.75, 0.17}, {0.9, -1.5, 0.65, 0.2}, {-0.2, 0.2, 0.9, 0.15}, {-1.4, 1.2, 0.6, 0.21}, {1.7, 0.3, 0.6, 0.18}} do
-  table.insert(warm, {fadeout = true, render_layer = "smoke", animation = steam(place[1], place[2], place[3], place[4], 0.13)[1]})
+  show(looks_warm, steam(place[1], place[2], place[3], place[4], 0.13)[1], "smoke")
 end
 
 data:extend({
@@ -306,6 +331,7 @@ data:extend({
     {
       animation = {layers = {picture("cold"), picture("shadow", {draw_as_shadow = true})}},
       working_visualisations = warm,
+      states = states,
     },
     impact_category = "stone",
     custom_tooltip_fields = {{name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(FLOW)}}},
