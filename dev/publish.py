@@ -58,6 +58,7 @@ CATEGORY = "content"
 LICENSE = "custom_6b29f7f91f3870e4a5ee57ba"
 TAGS = ["environment", "power", "manufacturing", "fluids", "transportation"]
 GALLERY = "art/preview/gallery"
+UPLOAD_LIMIT = 2 * 3600  # seconds. The portal takes about 55 KB/s, so 110 MB need over half an hour
 
 
 def git(*args, text=True):
@@ -172,9 +173,9 @@ def upload(url, fields, archive):
     """Sends the zip to the portal's one-time upload URL (no key needed there). curl if possible."""
     curl = shutil.which("curl")
     if not curl:
-        return request(url, fields, archive, timeout=1800)
+        return request(url, fields, archive, timeout=UPLOAD_LIMIT)
     with tempfile.TemporaryDirectory() as tmp:
-        args = [curl, "-sS", "--max-time", "1800", "-A", "solarpunk-publish-script", "-w", "\n%{http_code}"]
+        args = [curl, "-sS", "--max-time", str(UPLOAD_LIMIT), "-A", "solarpunk-publish-script", "-w", "\n%{http_code}"]
         for name, value in fields:
             if name == "description":  # long markdown: read from a file
                 text = Path(tmp) / "description.md"
