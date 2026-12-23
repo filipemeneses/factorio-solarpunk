@@ -1229,6 +1229,7 @@ for name, steps in pairs(require("steam-propulsion")(say, expect)) do tests[name
 for name, steps in pairs(require("soil-sprayer")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("steam-edge")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("land-health")(say, expect)) do tests[name] = steps end
+for name, steps in pairs(require("beetle-suit")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 
