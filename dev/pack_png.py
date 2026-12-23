@@ -33,7 +33,10 @@ PNGQUANT = shutil.which("pngquant")
 SEVEN_ZIP = shutil.which("7z") or next((p for p in (r"C:\Program Files\7-Zip\7z.exe",) if os.path.exists(p)), None)
 MISSING = [name for name, tool in (("Pillow and numpy", np), ("pngquant", PNGQUANT), ("7-Zip", SEVEN_ZIP)) if not tool]
 CACHE = Path(tempfile.gettempdir()) / "solarpunk-png-cache"
-VERSION = "3" + "".join(MISSING)  # raise the number when this file packs differently
+# pngquant stops adding colours to a picture once it is this good, of 100. 100 always takes all 256. Measured on 2026-12-23 for the
+# whole zip: 95 saves about 9 MB and 90 about 14 MB, but at 90 the garden pond gets specks and the floors lose their rust tint.
+MOST = 100
+VERSION = ("3" if MOST == 100 else f"3-{MOST}") + "".join(MISSING)  # raise the number when this file packs differently
 SMALL = 100_000  # bytes of pixels. Below that, starting 7-Zip takes longer than the few bytes it saves are worth
 JOBS = min(8, max(1, (os.cpu_count() or 2) - 2))
 
@@ -56,7 +59,7 @@ def palette_png(data):
     twice the game's size, and the large animations and flower tiles shrink to about a third; at 90 most
     of them were refused. A big sheet may go down to 70, which the bicycle's (73 and 78) and the watering drone's need: at 37 dB
     it is still as close as the others, and about what the game's own compression loses."""
-    result = subprocess.run([PNGQUANT, f"--quality={70 if len(data) > 100_000 else 80}-100", "--speed=1", "--strip", "-"],
+    result = subprocess.run([PNGQUANT, f"--quality={70 if len(data) > 100_000 else 80}-{MOST}", "--speed=1", "--strip", "-"],
                             input=data, capture_output=True)
     return result.stdout if result.returncode == 0 and result.stdout else None
 
