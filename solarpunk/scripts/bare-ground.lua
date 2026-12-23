@@ -20,6 +20,13 @@ local SOILS, GRASSES = {}, {}
 -- Vanilla's marks of sand and mud, cleared from ground that has turned to grass.
 bare_ground.DESERT_DECALS = {"red-desert-decal", "sand-decal", "sand-dune-decal", "cracked-mud-decal", "light-mud-decal"}
 
+-- What biter and spitter nests and worms leave on the ground for good. On Nauvis nothing else puts these there.
+-- The mud, crotons and pitas round a nest also grow wild, so they stay.
+bare_ground.SLIME = {}
+for _, name in ipairs({"enemy-decal", "enemy-decal-transparent", "worms-decal", "shroom-decal", "lichen-decal", "muddy-stump"}) do
+  if prototypes.decorative[name] then bare_ground.SLIME[#bare_ground.SLIME + 1] = name end
+end
+
 -- Alien Biomes: its sands turn to soil of their own colour, and all soil to green grass. Its settings can leave
 -- any of it out, and vanilla's then stands in. Snow, ice and volcanic ground are no wasteland, and stay.
 if script.active_mods["alien-biomes"] then

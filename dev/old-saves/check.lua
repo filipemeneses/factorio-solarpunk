@@ -47,6 +47,7 @@ return function(t, look)
       end
     end
     knowledge("on opening")
+    expect(e.resting.disabled_by_script and before.slime.desert == 25 and before.slime.rest == 169, "on opening: a port at rest among slime", serpent.line(before.slime))
     for name, m in pairs(storage.workshop) do expect(m.valid and m.get_recipe() and m.get_recipe().name == name, "on opening: a machine forgot its recipe", name) end
   elseif t == AGAIN then game.server_save("again")
   elseif t == 5400 then
@@ -73,6 +74,10 @@ return function(t, look)
   elseif t == 11000 then
     expect(storage.west < -30 and storage.east > 30, "the train no longer goes to and fro:", storage.west, storage.east)
     none_fewer("after 3 minutes", before.counts, look.counts())
+    local slime = look.slime()
+    look.say("slime left", serpent.line(slime), "of", serpent.line(before.slime))
+    expect(slime.desert < before.slime.desert, "after 3 minutes: a port at work washed no slime away")
+    expect(slime.rest < before.slime.rest, "after 3 minutes: a port at rest never noticed the slime")
     for name, was in pairs(before.workshop) do
       if was.busy then expect(storage.workshop[name].products_finished > was.made, "after 3 minutes: never finished", name, "of which", was.made, "were made:", look.status(storage.workshop[name])) end
     end

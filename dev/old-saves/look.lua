@@ -93,6 +93,12 @@ function look.drawn()
   return on, loose
 end
 
+-- Patches of slime left on the desert and round the port at rest.
+function look.slime()
+  local function count(area) return #game.surfaces.nauvis.find_decoratives_filtered{area = area, name = {"enemy-decal", "enemy-decal-transparent"}} end
+  return {desert = count{{-180, 95}, {-120, 155}}, rest = count{{160, 125}, {240, 205}}}
+end
+
 -- Whether each part of the mod is at work: one number for each.
 function look.work()
   local e, s = storage.e, game.surfaces.nauvis
