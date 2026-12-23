@@ -1348,6 +1348,7 @@ for name, steps in pairs(require("balance")(say, expect, lab_surface)) do tests[
 if script.active_mods["alien-biomes"] then for name, steps in pairs(require("alien-biomes")(say, expect)) do tests[name] = steps end end
 for name, steps in pairs(require("nest-slime")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("daisugi-grove")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("hot-springs")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 

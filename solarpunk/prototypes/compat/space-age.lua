@@ -97,6 +97,11 @@ data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions 
   {property = "pressure", min = 1000, max = 1000},
 }
 
+-- Hot springs come up on Nauvis alone, and so what is built on them. Free heat would spoil Aquilo.
+for kind, name in pairs({["mining-drill"] = "solarpunk-spring-tap", generator = "solarpunk-warm-engine", ["assembling-machine"] = "solarpunk-warm-pool"}) do
+  data.raw[kind][name].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
+end
+
 -- Here the port replaces dead trees too, for tree seeds (scripts/restoration-port.lua). The script gives
 -- it one of two recipes: water alone for bare ground, water and a seed for dead trees. Both have a slot
 -- for the old trees' wood, which the script puts there when a tree is felled: no craft ever makes any.

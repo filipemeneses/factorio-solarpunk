@@ -36,12 +36,12 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 | Brightness | 0.65, warm | 0.9, white |
 | Light size | 22 | 40 |
 
-| Generators | Biogas generator | Steam engine |
-|---|---|---|
-| Full power | 600 kW | 900 kW |
-| Pollution for 600 kW | **2/min** | 10/min, from its boiler |
-| Water | **None** | 3/s |
-| Footprint | 3×3 | 3×5 |
+| Generators | Biogas generator | Warm engine | Steam engine |
+|---|---|---|---|
+| Full power | 600 kW | 900 kW | 900 kW |
+| Pollution for 600 kW | 2/min | **None** | 10/min, from its boiler |
+| Water | **None** | 30/s from a hot spring, given back | 3/s |
+| Footprint | 3×3 | 3×5, beside a hot spring | 3×5 |
 
 ## Locomotion
 

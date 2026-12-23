@@ -1,6 +1,7 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.29
   Features:
+    - Hot springs: rare pools of steaming water, only on Nauvis and never near the start. A spring tap on one feeds a warm engine, which makes 900 kW without fuel, as much as a steam engine, and the spring never weakens. The engine only borrows the heat: its water comes out at 40 °C and needs somewhere to go, such as a warm pool, sprinklers or a boiler, which then needs a sixth less fuel. Walk up to a spring after Fluid handling to unlock all three. In saves you already have, springs appear in land you have not explored yet.
     - Birds of the woods: a few birds rise when you fell a tree by hand, or when a car or train passes a healthy forest. Woods greyed by pollution stay silent until they heal. The map setting for ambient life turns them off.
     - Fish: three koi swim in a garden pond once it is fully grown, in ponds you already have too. They are only there to look at.
   Changes:
@@ -8,7 +9,7 @@ Version: 0.0.29
   Bugfixes:
     - A solar locomotive with a flat battery now crawls on with a long train too. With three wagons or more it stood all but still.
   Locale:
-    - The new text comes in all nine translations.
+    - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.28
 Date: 2026-12-23
