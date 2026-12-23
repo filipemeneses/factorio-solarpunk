@@ -153,7 +153,8 @@ FLICKER = flicker_gains()
 ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
 TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow", "glow")}
            for t in ("wind-turbine", "timber-wind-turbine", "wind-turbine-2")}
-TURBINE_FRAMES = 30  # one rotor loop, a third of a turn
+TURBINE_FRAMES = 30  # a GIF's rotor loop, a third of a turn, picked from the game's longer one
+TURBINE_SHEET_FRAMES = {"wind-turbine": 60, "timber-wind-turbine": 66, "wind-turbine-2": 75}
 TRACKER = {k: sheet("sunflower-tracker", k) for k in ("base", "anim", "shadow", "anim-shadow")}
 
 # Wire points in tiles from the pole's position (the prototypes' connection_points, copper only).
@@ -446,12 +447,13 @@ def rover(canvas, pos, direction, layer="body", tint=None):
 
 def wind_turbine(canvas, tier, pos, frame, layer="body"):
     sheets = TURBINE[tier]
+    frame = frame % TURBINE_FRAMES * TURBINE_SHEET_FRAMES[tier] // TURBINE_FRAMES
     if layer == "shadow":
         canvas.sprite(sheets["shadow"], 0, pos, "shadow")
-        canvas.sprite(sheets["anim-shadow"], frame % TURBINE_FRAMES, pos, "shadow")
+        canvas.sprite(sheets["anim-shadow"], frame, pos, "shadow")
     elif layer == "body":
         canvas.sprite(sheets["base"], 0, pos)
-        canvas.sprite(sheets["anim"], frame % TURBINE_FRAMES, pos)
+        canvas.sprite(sheets["anim"], frame, pos)
         canvas.sprite(sheets["glow"], 0, pos, "add")
 
 
