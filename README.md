@@ -385,7 +385,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `flat-trains` | Trains of every length crawl on with a flat battery | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
-| `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. The window needs a player: try it in the game | `-Ticks 40000`; `-Setup space-age` for where it can stand |
+| `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. Its window is in `windows` | `-Ticks 40000`; `-Setup space-age` for where it can stand |
 | `hot-springs`, `hot-springs-boiler` | The chain from spring to pool: power, water, what stops it, that nothing gets more out of a spring; warm water in a boiler | `-Setup space-age` for quality and the planets |
 | `hot-springs-map` | Springs as the map lays them: where they lie, that one runs an engine, and that walking up to one unlocks it all. Works with Alien Biomes too | `-Ticks 10000` |
 | `sun-lily` | Where it floats, its waves, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
@@ -401,7 +401,8 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `batches` | Scripts that work in batches | |
 | `garden-plots` | Gardens at the edge of the map and on cleared ground | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
-| `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. The window and R need a player: try them in the game | |
+| `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. Its window is in `windows`; try R in the game | |
+| `windows` | Opens every window and presses everything in it, also with its building gone: no crash, choices take, X and Esc close. A window with no entry in `OPENERS` fails | |
 | `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
 | `unlocks` | Every recipe of the mod can be made once its technology is researched, and the bomb's wood | |

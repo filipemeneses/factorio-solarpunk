@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.30
+Date: 2026-12-23
+  Bugfixes:
+    - Closing the window of a planter box or garden pond with its X button no longer crashes the game.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.29
 Date: 2026-12-23
   Features:

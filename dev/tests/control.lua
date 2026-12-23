@@ -1350,6 +1350,7 @@ for name, steps in pairs(require("nest-slime")(say, expect)) do tests[name] = st
 for name, steps in pairs(require("daisugi-grove")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("hot-springs")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("beetle-suit")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("windows")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 
