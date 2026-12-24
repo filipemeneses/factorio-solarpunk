@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.2.0
+Date: 2026-12-23
+  Features:
+    - Tips and tricks has a section called Solarpunk, with six new pages: what the mod is about, a first garden, gardens in bloom, greening the desert, trees in blueprints, and charging solar trains. Living land is now a page in it. Three of the new pages have a small moving scene. All are in the list from the start.
+  Locale:
+    - The new pages come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.0
 Date: 2026-12-23
   Features:

@@ -10,6 +10,7 @@ local FULL = prototypes.item[LOCO .. "-charge"].fuel_value
 local surface = game.surfaces[1]
 game.simulation.camera_position = {0, -1}
 game.simulation.camera_zoom = 1.4
+remote.call("solarpunk-view", "always", true) -- the window has no player to draw the cable for
 
 for x = -3, 2 do for y = -1, 0 do surface.set_chunk_generated_status({x, y}, defines.chunk_generated_status.entities) end end
 for _, entity in pairs(surface.find_entities_filtered{}) do entity.destroy() end

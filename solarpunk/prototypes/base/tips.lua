@@ -15,7 +15,7 @@ local pages =
   {name = "solarpunk-charging-trains", tag = "[item=solarpunk-charging-post]", scene = "charging-trains"},
 }
 
-data:extend({{type = "tips-and-tricks-item-category", name = "solarpunk", order = "m-[solarpunk]"}}) -- after the game's own
+data:extend({{type = "tips-and-tricks-item-category", name = "solarpunk", order = "n-[solarpunk]"}}) -- after the game's own
 
 for i, page in ipairs(pages) do
   data:extend({{
