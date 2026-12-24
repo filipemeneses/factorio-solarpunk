@@ -1,11 +1,35 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.14.0
+Version: 0.15.0
 Date: 2026-12-24
   Features:
-    - Topiary: a hedge that grows into a biter, a locomotive, a rocket or a gear. Click it to choose the shape. A new one is a shaggy bush. In clean air the shape shows through after about 10 minutes, is rough after 30, and is clipped after 2 hours. Dirty air slows it down, and it never shrinks back. Unlocked by Gardening. The map setting for garden growth speeds it up or stops it.
+    - Topiary: a hedge that starts as a shaggy bush. Click it to clip it at once into one of 18 other shapes, as often as you like: a spidertron, a locomotive, a rocket, a gear, an inserter, a tank, a pipe to ground, a pipe elbow, a science flask, a fish, a cat, a dog, a bee, a beehive, a spiral, stacked balls, a cone or a peacock. In polluted air it thins, browns and ends as bare twigs, within an hour at 120 pollution and faster in dirtier air. It never dies of it: clean air brings it back within an hour. Unlocked by Gardening. The map setting for garden growth speeds both up or stops them.
     - Hedge: a clipped garden hedge from 2 wood, from the start, in three shapes, flat, cloud and on stilts, on a steel trough, a stone kerb or grown in. Point at it and press R to change the shape of the whole connected hedge or N to change its foot; with Shift they change one piece. A car drives straight through it, but a gentle bump does it no lasting harm.
+    - Garden clutter: things left standing about, so that a place looks lived in. One small item with 19 looks: click it to choose a watering can, a wheelbarrow, muddy boots, a tea break, a pipe flamingo, a retired inserter, a game of chess and more. Point at it and press R to turn it. 4 wood and 1 iron plate, from the start.
   Locale:
     - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
+Version: 0.14.0
+Date: 2026-12-24
+  Graphics:
+    - New art for thirteen buildings and the hot spring, with more wear, dirt and plants, and shapes that tell what each part does. Eight of the buildings have new wrecks too. Only the look changes, and nothing you built has to be replaced.
+    - Solar kiln and solar furnace: a pale ringed lens, whose light turns with it and gathers on the crucible.
+    - Biogas digester: a feed tank that shows what it eats, a motor that slowly turns the stirrer, and steam while it works.
+    - Hot spring and warm pool: milky water with a pale crust, and soft steam.
+    - Spring tap and warm engine: a dark wellhead with a thick copper line, and turning fans on a bare generator. Their pipes, and those of the warm pool, now meet the game's own.
+    - Charging post: a square steel cabinet in the accumulator's colours, with a yellow cable.
+    - Restoration port: arms like the roboport's, a fertilizer hopper, a pump and leafier plants.
+    - Sprinkler: a weathered bamboo tower that rains softly in four jets.
+    - Rainwater collector: aged copper and a dark strainer.
+    - Sun lily: float pipes round the petals, algae and rust.
+    - Daisugi grove: cedars with hanging boughs, and an ochre arm that is easy to follow.
+    - Timber wind turbine: a cracked, overgrown foundation and ivy up the tower, without the door and the red lamp.
+  Changes:
+    - The warm pool warms up and cools down slowly, in about half a minute.
+    - The spring tap's circuit wires join it in the same place whichever way its outlet faces.
+  Bugfixes:
+    - The charging cable's plug and the charge lights no longer float beside a solar locomotive on a diagonal track.
+  Locale:
+    - The new text comes in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.13.0
 Date: 2026-12-24
