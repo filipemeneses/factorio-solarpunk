@@ -24,12 +24,8 @@ local wood = data.raw["item"]["wood"]
 local FOLDER = "__solarpunk__/graphics/entity/solarpunk-hedge/"
 local SHEETS = require("graphics.entity.solarpunk-hedge.hedge-sheets")
 
--- How a look's sheets begin: with its shape and its foot. PLACEHOLDER: until those are drawn, with the shape alone.
-local function art(look)
-  local shape = STYLES.shapes[look.shape].name
-  local whole = shape .. "-" .. STYLES.feet[look.foot].name
-  return SHEETS[whole .. "-single"] and whole or shape
-end
+-- How a look's sheets begin: with its shape and its foot.
+local function art(look) return STYLES.shapes[look.shape].name .. "-" .. STYLES.feet[look.foot].name end
 
 -- A sheet's variations lie side by side.
 local function sprite(key, shadow)
