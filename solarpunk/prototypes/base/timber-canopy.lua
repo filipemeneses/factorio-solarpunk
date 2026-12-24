@@ -2,7 +2,7 @@
 -- apart meet edge to edge. It is there for its look, and lights the ground softly at night.
 --
 -- Only the post is solid and selectable, so rails, trains, buildings and players all fit under the
--- roof and stay in reach of the mouse. One entity draws both parts without a script: lower_pictures
+-- roof and stay in reach of the mouse. One entity draws both parts: lower_pictures
 -- (the post) sorts with the other buildings, and pictures (the roof) draws over trains, train stops
 -- and inserters. Elevated rails still pass above it.
 --
@@ -12,6 +12,7 @@
 -- Art: factorio-art examples/timber-canopy (run.sh, then pack.py, which writes the -graphics.lua).
 
 local unlock = require("prototypes.unlock")
+local vines = require("scripts.canopy-vines")
 
 local name = "solarpunk-timber-canopy"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
@@ -27,19 +28,27 @@ local function picture(key, extra)
   return sprite
 end
 
--- Four growths of the climbing plants, so that a row of sections does not repeat.
+-- Four vines, so that a row of sections does not repeat, each in four stages from a bare roof to a full one
+-- (scripts/timber-canopy.lua). The timber is one picture, and the vines a layer over it.
 -- The game shows the visualisation of the same number as the picture, so the lamps repeat too.
 local roofs, posts, lamps = {}, {}, {}
-for i = 1, 4 do
-  roofs[i] = picture("roof-" .. i)
-  posts[i] = {layers = {picture("shadow-" .. i, {draw_as_shadow = true}), picture("post")}}
-  lamps[i] =
-  {
-    count = 1,
-    render_layer = "above-inserters",
-    light = {intensity = 0.65, size = 18, color = {1, 0.72, 0.38}},
-    animation = picture("lamps", {draw_as_light = true, blend_mode = "additive"}),
-  }
+for _, vine in ipairs(vines.names) do
+  for stage = 1, vines.stages do
+    local own = "-" .. vine .. "-" .. stage
+    local shadow = stage < 3 and "shadow" or "shadow" .. own -- the first leaves are too few to change it
+    local roof = {picture("roof")}
+    if stage > 1 then roof[2] = picture("vines" .. own) end
+    local i = #roofs + 1
+    roofs[i] = {layers = roof}
+    posts[i] = {layers = {picture(shadow, {draw_as_shadow = true}), picture(stage == 1 and "post-bare" or "post")}}
+    lamps[i] =
+    {
+      count = 1,
+      render_layer = "above-inserters",
+      light = {intensity = 0.65, size = 18, color = {1, 0.72, 0.38}},
+      animation = picture("lamps", {draw_as_light = true, blend_mode = "additive"}),
+    }
+  end
 end
 
 local wrecks = {}

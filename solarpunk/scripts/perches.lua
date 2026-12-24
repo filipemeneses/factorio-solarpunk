@@ -107,14 +107,12 @@ for part, spots in pairs{[""] = high, ["-left-1-5"] = high, ["-left-2"] = high, 
   GATES[TALL_GATE .. part] = spots
 end
 -- Paint changes nothing for them.
-local BARE = {}
-for _, name in pairs{FENCE, WALL} do BARE[name] = name end
+local BARE = {[FENCE] = FENCE, [WALL] = WALL}
 for name in pairs(GATES) do BARE[name] = name end
-for _, paint in pairs(require("scripts.timber-signpost-paints")) do
-  BARE[WALL .. "-paint-" .. paint.name] = WALL
-  for name in pairs(GATES) do
-    if name:find(TALL_GATE, 1, true) then BARE[name .. "-paint-" .. paint.name] = name end
-  end
+local bare = {}
+for name in pairs(BARE) do bare[#bare + 1] = name end
+for _, name in pairs(bare) do
+  for _, paint in pairs(require("scripts.timber-signpost-paints")) do BARE[name .. "-paint-" .. paint.name] = name end
 end
 
 -- On a signpost's topmost board: the end of the post, and the board's upper edge on the side away from its point if it is level.

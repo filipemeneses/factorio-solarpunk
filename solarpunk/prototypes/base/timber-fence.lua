@@ -12,7 +12,7 @@
 --
 -- Walls can't freeze, so on Aquilo scripts/timber-fence.lua swaps in the snowy twins made here.
 --
--- The wall comes in the signpost's paints too (scripts/paint-brush.lua). Neither walls nor gates take a colour from a script,
+-- Both come in the signpost's paints too (scripts/paint-brush.lua). Neither walls nor gates take a colour from a script,
 -- so each paint is a twin of every piece: the same sheets, under a layer of old paint that is tinted here.
 --
 -- Art: factorio-art examples/timber-fence (run.sh, then pack.py, which writes the -graphics.lua).
@@ -22,8 +22,9 @@
 local KINDS =
 {
   {name = "solarpunk-timber-fence", wood = 1, made = 2, gate_wood = 2, gate_iron = 1},
-  {name = "solarpunk-timber-wall", wood = 2, made = 1, gate_wood = 4, gate_iron = 2, paints = require("scripts.timber-signpost-paints")},
+  {name = "solarpunk-timber-wall", wood = 2, made = 1, gate_wood = 4, gate_iron = 2},
 }
+local PAINTS = require("scripts.timber-signpost-paints")
 
 local chest = data.raw["container"]["wooden-chest"]
 local wood = data.raw["item"]["wood"]
@@ -39,7 +40,7 @@ for _, kind in ipairs(KINDS) do
   local FROZEN = FENCE:gsub("^solarpunk%-", "solarpunk-frozen-")
   local path = "__solarpunk__/graphics/entity/" .. FENCE .. "/"
   local gfx = require(path .. FENCE .. "-graphics")
-  for key, g in pairs(kind.paints and require(path .. FENCE .. "-paint") or {}) do gfx[key] = g end
+  for key, g in pairs(require(path .. FENCE .. "-paint")) do gfx[key] = g end
 
   -- One sheet, with its variations or its frames counted under `counted`.
   local function sheet(key, counted, extra)
@@ -64,7 +65,7 @@ for _, kind in ipairs(KINDS) do
     shade.draw_as_shadow = true
     local layers = {sheet(key .. "-shadow", counted, shade), sheet(key .. look, counted, extra)}
     local paint = key .. look .. "-paint"
-    if tint and gfx[paint] then -- a post alone has nothing to paint
+    if tint and gfx[paint] then -- a wall's post alone has nothing to paint
       layers[3] = sheet(paint, counted, extra)
       layers[3].tint = tint
     end
@@ -233,7 +234,7 @@ for _, kind in ipairs(KINDS) do
     if mods["space-age"] then twin(fence("-frozen", tint), FROZEN .. coat) end
   end
   twins(nil, "")
-  for _, paint in ipairs(kind.paints or {}) do
+  for _, paint in ipairs(PAINTS) do
     twins(paint.tint or {1, 0.97, 0.88}, "-paint-" .. paint.name) -- white is brighter than on a signpost: it lies on silver wood
   end
 end
@@ -243,7 +244,7 @@ local BRUSH, icons = "solarpunk-paint-brush", "__solarpunk__/graphics/icons/shor
 local painted = {"entity-ghost"}
 for _, kind in pairs{"wall", "gate"} do
   for name in pairs(data.raw[kind]) do
-    if name:find("^solarpunk%-.*timber%-wall") then painted[#painted + 1] = name end
+    if name:find("^solarpunk%-.*timber%-wall") or name:find("^solarpunk%-.*timber%-fence") then painted[#painted + 1] = name end
   end
 end
 local function selects(colour)

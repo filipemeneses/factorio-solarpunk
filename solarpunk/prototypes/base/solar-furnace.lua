@@ -18,6 +18,7 @@
 -- mods/fa-solar-kiln and mods/fa-solar-furnace-steel, copied with their paths renamed).
 
 local unlock = require("prototypes.unlock")
+local wires = require("prototypes.circuit-wires")
 
 -- The focused sunlight lights the ground in front of the mouth while it works: the first working
 -- visualisation flickers and carries the light. `body_light`, a sheet of the fire's light on the
@@ -49,8 +50,7 @@ local function solar_furnace(spec)
   furnace.graphics_set = light_the_mouth(require(spec.graphics), spec.light, spec.body_light)
   furnace.graphics_set_flipped = nil
   furnace.water_reflection = nil
-  furnace.circuit_connector = nil -- vanilla's is placed for its own sprite
-  furnace.circuit_wire_max_distance = nil
+  furnace.circuit_connector = wires(spec.wires) -- vanilla's is placed for its own sprite
   furnace.crafting_categories = {"smelting"}
   furnace.crafting_speed = spec.crafting_speed
   furnace.energy_source = {type = "void"}
@@ -89,6 +89,7 @@ solar_furnace
   icon = "__solarpunk__/graphics/icons/solar-kiln.png",
   graphics = "__solarpunk__/graphics/entity/solarpunk-solar-kiln/solarpunk-solar-kiln-graphics",
   light = {{intensity = 0.9, size = 2.1, shift = {0.012, 1.366}, color = {1, 0.5, 0.15}}},
+  wires = {26, 18, 16.5, 8},
   crafting_speed = 1,
   heating_energy = "50kW", -- on Aquilo; vanilla's 2x2 machines would take this, by their size
   overrides =
@@ -115,6 +116,7 @@ solar_furnace
   graphics = "__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-graphics",
   light = {{intensity = 0.9, size = 3.2, shift = {0, 1.999}, color = {1, 0.5, 0.15}}},
   body_light = "__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-light",
+  wires = {24, -17, 6.5, 8},
   crafting_speed = 2,
   heating_energy = "100kW", -- on Aquilo, as vanilla's electric furnace
   overrides =

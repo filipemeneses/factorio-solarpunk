@@ -7,7 +7,7 @@
 -- Walls and gates can't freeze in the engine either, so on a planet cold enough to freeze buildings (Aquilo) each piece
 -- becomes its snowy twin, and a twin built anywhere else, from a blueprint, thaws. The snow stays beside heat.
 --
--- The wall's paints are twins too, with the paint at the end of the name; `paint` puts one on, for scripts/paint-brush.lua.
+-- The paints are twins too, with the paint at the end of the name; `paint` puts one on, for scripts/paint-brush.lua.
 -- A row of gates is one colour. A piece built over a painted one takes its paint, as a gate set into a painted wall.
 
 local built = require("scripts.built")
@@ -15,8 +15,9 @@ local built = require("scripts.built")
 local KINDS =
 {
   {wall = "solarpunk-timber-fence", frozen = "solarpunk-frozen-timber-fence"},
-  {wall = "solarpunk-timber-wall", frozen = "solarpunk-frozen-timber-wall", paints = require("scripts.timber-signpost-paints")},
+  {wall = "solarpunk-timber-wall", frozen = "solarpunk-frozen-timber-wall"},
 }
+local PAINTS = require("scripts.timber-signpost-paints")
 local snow = script.active_mods["space-age"] ~= nil
 
 -- What each tile of a gate is, by the gate's width, from west to east or north to south.
@@ -33,7 +34,7 @@ local function coat(paint) return paint and "-paint-" .. paint or "" end
 for _, kind in pairs(KINDS) do
   local function add(list, name)
     list[name] = kind
-    for _, paint in pairs(kind.paints or {}) do
+    for _, paint in pairs(PAINTS) do
       local twin = name .. coat(paint.name)
       list[twin], PAINT[twin], BARE[twin] = kind, paint.name, name
     end
@@ -138,7 +139,7 @@ local covered
 local events = built.events(handled, function(entity, event)
   local name, paint = entity.name, nil
   local kind = GATES[name] or WALLS[name]
-  if covered and event.player_index and kind.paints and not PAINT[name] then
+  if covered and event.player_index and not PAINT[name] then
     local at = entity.position
     if covered.tick == game.tick and covered.x == at.x and covered.y == at.y then paint = covered.paint end
   end
@@ -156,8 +157,7 @@ events[defines.events.on_pre_build] = function(event)
   local stack = player.cursor_stack
   local held = stack and stack.valid_for_read and stack.name
   if not (held and prototypes.item[held].place_result) then return end
-  local kind = WALLS[held] or GATES[held]
-  if not (kind and kind.paints) then return end
+  if not (WALLS[held] or GATES[held]) then return end
   for _, piece in pairs(player.surface.find_entities_filtered{type = {"wall", "gate"}, position = event.position}) do
     local paint = PAINT[piece.name]
     if paint then
@@ -190,7 +190,7 @@ local function paint(entity, colour)
   local ghost = entity.type == "entity-ghost"
   local name = ghost and entity.ghost_name or entity.name
   local kind = WALLS[name] or GATES[name]
-  if not (kind and kind.paints) or PAINT[name] == colour then return false end
+  if not kind or PAINT[name] == colour then return false end
   local wanted = (BARE[name] or name) .. coat(colour)
   if ghost then
     local spec =

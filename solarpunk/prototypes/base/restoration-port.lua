@@ -16,6 +16,7 @@
 -- Art: factorio-art examples/restoration-port and examples/restoration-drone (make_renders.py, then
 -- make_sheets.py). The sheets' rows are the drone's 16 directions, clockwise from north.
 local sounds = require("__base__.prototypes.entity.sounds")
+local wires = require("prototypes.circuit-wires")
 
 local name = "solarpunk-restoration-port"
 local flight = "solarpunk-restoration-flight"
@@ -252,6 +253,8 @@ data:extend({
       reset_animation_when_frozen = true,
     },
     impact_category = "metal",
+    circuit_connector = wires{26, 11.5, 31.5, 5},
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
     working_sound =
     {
       sound = {filename = "__base__/sound/roboport-working.ogg", volume = 0.4, audible_distance_modifier = 0.75},

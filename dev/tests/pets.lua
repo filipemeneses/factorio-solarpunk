@@ -116,7 +116,7 @@ return function(say, expect, lab_surface)
       C.time = C.time + 10
       if (pet("runner").x < 31 or far("runner", {x = 60, y = 0}) > 4) and C.time < 2400 then return 10, true end
       say("rejoined after", C.time)
-      expect(far("runner", {x = 60, y = 0}) < 4, "rejoins", serpent.line(pet("runner")))
+      expect(far("runner", {x = 60, y = 0}) <= 4, "rejoins", serpent.line(pet("runner")))
 
       -- Benches: one free, one with a sitter on half 1.
       C.benches = {}
@@ -267,5 +267,158 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {pets = steps}
+
+  -- Riding along on the bicycle and the rover.
+  local RIDDEN, ROVER = "solarpunk-bicycle-ridden", "solarpunk-solar-rover"
+  local R = {}
+  local function vehicle(name, x, y)
+    local car = C.surface.create_entity{name = name, position = {x, y}, direction = defines.direction.east, force = "player", raise_built = true}
+    car.orientation = 0.25
+    return car
+  end
+  local function drive(car) car.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.straight} end
+  local rides =
+  {
+    function()
+      C.surface = lab_surface("pet-rides")
+      C.surface.request_to_generate_chunks({0, 0}, 6)
+      C.surface.force_generate_chunk_requests()
+      R.bike, R.rider = vehicle(RIDDEN, -60, 0), person(-60, 3)
+      R.bike.set_driver(R.rider) -- an empty one is parked at once
+      add("bike", -66, 1, R.rider)
+      R.rover, R.driver, R.mate = vehicle(ROVER, -60, 20), person(-60, 24), person(-58, 24)
+      add("rover1", -65, 21, R.driver)
+      add("rover2", -65, 19, R.mate, {animal = "dog", coat = "tan"})
+      add("rover3", -65, 23, R.mate)
+      R.fast, R.racer = vehicle(ROVER, -60, 40), person(-60, 44)
+      add("late", -66, 40, R.racer)
+      R.wall, R.shut = vehicle(ROVER, -60, 60), person(-60, 64)
+      R.wall.set_driver(R.shut) -- or it would walk round before
+      for y = 55, 65 do C.surface.create_entity{name = "stone-wall", position = {-63.5, y + 0.5}, force = "player"} end
+      add("behind", -66, 60, R.shut)
+      drive(R.bike) -- off at once: the pet has to catch up
+      return 60
+    end,
+    function()
+      R.rover.set_driver(R.driver)
+      R.rover.set_passenger(R.mate)
+      R.fast.set_driver(R.racer)
+      R.fast.speed = 0.5
+      return 100
+    end,
+    function()
+      local p = pet("bike")
+      say("bicycle at", R.bike.position.x, "km/h", R.bike.speed * 216, serpent.line(p))
+      expect(p.doing == "ride" and p.ride == R.bike.unit_number, "catches up with a bicycle and hops on", serpent.line(p))
+      local seats = {}
+      for i = 1, 3 do
+        local q = pet("rover" .. i)
+        if q.doing == "ride" then seats[q.on] = (seats[q.on] or 0) + 1 end
+      end
+      expect(seats[1] == 1 and seats[2] == 1, "two pets on a rover, each on a seat of its own", serpent.line(seats))
+      p = pet("late")
+      expect(p.doing ~= "ride" and not p.ride and p.lost, "waits if it can't catch up", serpent.line(p))
+      expect(pet("behind").doing ~= "ride" and pet("behind").x < -63, "doesn't run through a wall", serpent.line(pet("behind")))
+      -- It turns with its vehicle, and is drawn before or behind it as the seat is.
+      R.wrong, R.turned = 0, {}
+      drive(R.bike)
+      R.time = 0
+      return 1
+    end,
+    function()
+      R.time = R.time + 1
+      R.bike.orientation = R.time / 160 % 1
+      R.last = pet("bike")
+      R.turned[R.last.way] = true
+      if R.last.doing ~= "ride" or not R.last.drawn then R.wrong = R.wrong + 1 end
+      if math.sqrt((R.last.x - R.bike.position.x) ^ 2 + (R.last.y - R.bike.position.y) ^ 2) > 1.8 then R.wrong = R.wrong + 1 end
+      if R.time == 80 then R.south = R.last.y - R.bike.position.y end
+      if R.time == 160 then R.north = R.last.y - R.bike.position.y end
+      if R.time < 165 then return 1, true end
+      expect(R.wrong == 0, "stays on through a full turn", R.wrong)
+      local ways = 0
+      for _ in pairs(R.turned) do ways = ways + 1 end
+      expect(ways == 8, "looks ahead all the way round", ways)
+      expect(R.south < -0.1 and R.north > 0.1, "behind the rider going south, before them going north", R.south, R.north)
+
+      R.bike.speed = 0
+      R.bike.set_driver(nil) -- the mod parks it: another vehicle
+      R.rover.set_driver(nil)
+      R.rover.destroy()
+      call("set_follows", "late", false)
+      return 90
+    end,
+    function()
+      local p = pet("bike")
+      expect(not p.ride and p.drawn and p.doing ~= "ride" and not in_something(p), "hops off with its owner", serpent.line(p))
+      for i = 1, 2 do
+        local q = pet("rover" .. i)
+        expect(not q.ride and q.drawn and q.doing ~= "ride", "is fine when its vehicle is gone", i, serpent.line(q))
+      end
+      -- A pet told to wander hops off a moving rover.
+      R.cab, R.boss = vehicle(ROVER, 0, -40), person(0, -37)
+      R.cab.set_driver(R.boss)
+      add("loner", -4, -40, R.boss)
+      return 90
+    end,
+    function()
+      expect(pet("loner").doing == "ride", "rides", serpent.line(pet("loner")))
+      call("set_follows", "loner", false)
+      return 60
+    end,
+    function()
+      expect(not pet("loner").ride and pet("loner").doing ~= "ride", "gets off when told to wander", serpent.line(pet("loner")))
+      -- From a bench.
+      local bench = C.surface.create_entity{name = BENCH, position = {20, -39.5}, direction = defines.direction.south, force = "player", raise_built = true}
+      R.guest = person(22, -36)
+      add("sleeper", 20, -36, nil)
+      call("use_bench", "sleeper", bench)
+      return 240
+    end,
+    function()
+      expect(pet("sleeper").seat, "naps on the bench", serpent.line(pet("sleeper")))
+      call("set_leader", "sleeper", R.guest)
+      R.taxi = vehicle(ROVER, 26, -36)
+      R.taxi.set_driver(R.guest)
+      return 200
+    end,
+    function()
+      expect(pet("sleeper").doing == "ride" and not pet("sleeper").seat, "leaves a bench to ride along", serpent.line(pet("sleeper")))
+
+      -- The game's own car, and vehicles that take no pets.
+      R.all = {}
+      for i, name in ipairs{"car", "tank", "spidertron", "locomotive", "solarpunk-solar-locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon"} do
+        local x, y = -71 + i * 16, 81
+        for k = -4, 4, 2 do C.surface.create_entity{name = "straight-rail", position = {x + k, y}, direction = defines.direction.east, force = "player"} end
+        local car = C.surface.create_entity{name = name, position = {x, y}, direction = defines.direction.east, force = "player", raise_built = true}
+        local who = person(x, y + 5)
+        car.set_driver(who)
+        R.all[name] = car
+        add("on-" .. name, x - 3, y + 4, who)
+      end
+      R.sitter = person(60, -36)
+      local bench = C.surface.create_entity{name = "solarpunk-timber-bench-seat", position = {60, -38}, force = "player"}
+      bench.set_driver(R.sitter)
+      add("polite", 57, -36, R.sitter)
+      return 150
+    end,
+  }
+  rides[#rides + 1] = function()
+    for name, car in pairs(R.all) do
+      local p = pet("on-" .. name)
+      if name ~= "car" then expect(not p.ride and p.doing ~= "ride" and p.drawn, "waits by", name, serpent.line(p)) else
+      expect(p.doing == "ride" and p.ride == car.unit_number and p.drawn, "rides on", name, serpent.line(p)) end
+      car.set_driver(nil)
+    end
+    expect(not pet("polite").ride, "a bench is no vehicle", serpent.line(pet("polite")))
+    return 60
+  end
+  rides[#rides + 1] = function()
+    for name in pairs(R.all) do
+      local p = pet("on-" .. name)
+      expect(not p.ride and p.drawn and p.doing ~= "ride" and not in_something(p), "gets off", name, serpent.line(p))
+    end
+    return 1
+  end
+  return {pets = steps, ["pet-rides"] = rides}
 end

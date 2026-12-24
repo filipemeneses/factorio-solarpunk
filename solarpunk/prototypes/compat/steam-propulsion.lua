@@ -1,5 +1,6 @@
 -- Steam propulsion (Space Age): the sun boiler boils water with mirrors, and the steam thruster pushes
 -- a platform with nothing but that steam. Numbers and their reasons are in DESIGN.md.
+local wires = require("prototypes.circuit-wires")
 local technology = "solarpunk-steam-propulsion"
 local boiler, thruster = "solarpunk-sun-boiler", "solarpunk-steam-thruster"
 local boiling = "solarpunk-sun-boiling"
@@ -45,6 +46,8 @@ local boiler_entity =
   dying_explosion = "medium-explosion",
   damaged_trigger_effect = table.deepcopy(data.raw["assembling-machine"]["chemical-plant"].damaged_trigger_effect),
   impact_category = "metal",
+  circuit_connector = wires{26, -55.5, 57.5, 3},
+  circuit_wire_max_distance = default_circuit_wire_max_distance,
   collision_box = {{-2.2, -2.2}, {2.2, 2.2}},
   selection_box = {{-2.5, -2.5}, {2.5, 2.5}},
   drawing_box_vertical_extension = 1.6,

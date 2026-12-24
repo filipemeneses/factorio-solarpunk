@@ -1318,6 +1318,7 @@ for name, steps in pairs(require("replanting")(say, expect, lab_surface)) do tes
 for name, steps in pairs(require("port-fertilizer")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("port-progress")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("beehive")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("beehive-quality")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("planter-garden")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("sprinkler")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("ambient-life")(say, expect, lab_surface)) do tests[name] = steps end
@@ -1353,6 +1354,7 @@ for name, steps in pairs(require("daisugi-grove")(say, expect, lab_surface)) do 
 for name, steps in pairs(require("hot-springs")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("beetle-suit")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("weather-vane")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("circuit-wires")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("windows")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------

@@ -7,7 +7,8 @@
 -- stops the honey.
 --
 -- Hives in reach of each other share the flowers between them, by how much of their ground overlaps, so a
--- garden gives about as much honey however many hives stand in it.
+-- garden gives about as much honey however many hives stand in it. A hive of better quality makes more of its share,
+-- by quality's usual multiplier, and with the honey the beeswax. An upgraded hive keeps its bees.
 --
 -- Hives are looked at one by one, each about every ROUND_TICKS. How many share a hive's flowers is worked out
 -- anew only after a swarm moved in or a hive was moved or lost: storage.beehives.changes counts those.
@@ -181,10 +182,10 @@ local function work(record, seconds)
     tell(record, "yellow", "no-flowers")
     return false
   end
-  local share = math.min(1, nectar / crowd(record) / FULL_NECTAR)
+  local rate = math.min(1, nectar / crowd(record) / FULL_NECTAR) * HONEY_PER_SECOND * hive.quality.default_multiplier
   gardens.pollinate(surface, area_round(hive.position), game.tick + 2 * ROUND_TICKS)
-  if make_honey(record, seconds, share * HONEY_PER_SECOND) then
-    tell(record, "green", "foraging", string.format("%.2f", share * HONEY_PER_SECOND * 60))
+  if make_honey(record, seconds, rate) then
+    tell(record, "green", "foraging", string.format("%.2f", rate * 60))
   else
     tell(record, "yellow", "full")
   end
@@ -206,6 +207,20 @@ local function visit(record)
   show_bees(record, record.busy)
 end
 
+-- An upgrade to another quality takes the hive away and puts a new one in its place in the same tick. The bees stay, with
+-- the honey they had begun. Returns whether there was a hive just before.
+local function take_over(record)
+  for _, old in pairs(storage.beehives.list) do -- one that is gone stays listed until its next visit
+    if old ~= record and old.x == record.x and old.y == record.y and old.surface == record.surface and not old.hive.valid then
+      record.settled, record.swarm, record.lured = old.settled, old.swarm, old.lured
+      record.honey, record.wax = old.honey, old.wax
+      old.settled = false -- so the neighbours don't count both
+      return true
+    end
+  end
+  return false
+end
+
 local function add(hive)
   storage.beehives = storage.beehives or queue.new()
   if storage.beehives.index[hive.unit_number] then return end
@@ -221,6 +236,10 @@ local function add(hive)
   tell(record, "yellow", "empty")
   paint_boxes(hive)
   lay_weight(hive)
+  if take_over(record) then
+    record.busy = work(record, 0)
+    show_bees(record, record.busy)
+  end
 end
 
 -- Hives from before the art changed get new paint, a new weight and, at their next visit, new bees: the old

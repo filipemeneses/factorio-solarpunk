@@ -275,6 +275,12 @@ end
 
 local function slots(port) return port.entity.get_inventory(defines.inventory.crafter_input) end
 
+-- Whether a circuit or the logistic network has switched the port off.
+local function switched_off(entity)
+  local behavior = entity.get_control_behavior()
+  return behavior and behavior.disabled or false
+end
+
 -- What the port's window says: a key of STATUS, or nil for the game's own words. `percent` goes with those that show it.
 local function tell(port, status, percent)
   local told = percent and status .. percent or status or false
@@ -289,7 +295,7 @@ end
 -- raises an event when a craft ends, before the next one takes its bag, so the count in the slot stays still.
 local function will_craft(port)
   local entity = port.entity
-  if entity.disabled_by_script or entity.is_crafting() or entity.frozen or entity.energy == 0
+  if entity.disabled_by_script or switched_off(entity) or entity.is_crafting() or entity.frozen or entity.energy == 0
     or entity.get_fluid_count("water") < FLIGHT_WATER then return false end
   local recipe = entity.get_recipe()
   if not recipe or recipe.name == REPLANTING and slots(port).get_item_count(SEED) == 0 then return false end
@@ -799,6 +805,7 @@ end
 -- game would name the fertilizer as missing too.
 local STALLED = {[defines.entity_status.fluid_ingredient_shortage] = true, [defines.entity_status.item_ingredient_shortage] = true}
 local function running(port, tick)
+  if switched_off(port.entity) then return end -- the game says so itself
   local status = port.entity.status
   if status == defines.entity_status.working then
     local percent = land_progress(port, tick)
@@ -827,12 +834,13 @@ local function mind_seeds(port, all, tick)
   local hold = paid or not port.target or not room
   if entity.disabled_by_script ~= hold then entity.disabled_by_script = hold end
   -- The game itself would call a port with wood inside and no seeds "Output full".
-  if short then tell(port, short == "wood" and "full" or "no_seeds")
-  elseif hold then tell(port, "working")
+  local off = switched_off(entity)
+  if short and not off then tell(port, short == "wood" and "full" or "no_seeds")
+  elseif hold and not off then tell(port, "working")
   else tell(port, running(port, tick)) end
   if not short then return true end
   -- Ports that never had a seed keep quiet: not everyone wants their dead trees replaced.
-  if short == "wood" or port.seeded then alert(port, tick) end
+  if not off and (short == "wood" or port.seeded) then alert(port, tick) end
   -- Bare ground goes first, also while the port waits.
   if tick % REST_TICKS < UPDATE_TICKS then
     port.ground_at = (port.ground_at or 0) % #spots + 1

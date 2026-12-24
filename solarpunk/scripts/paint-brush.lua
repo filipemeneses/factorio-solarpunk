@@ -1,4 +1,4 @@
--- The paint brush: paints timber walls and their gates in the signpost's colours, one piece or many at a time.
+-- The paint brush: paints timber fences, timber walls and their gates in the signpost's colours, one piece or many at a time.
 --
 -- It is a selection tool, handed out by a shortcut. While a player holds it, a row of paints stands above their quickbar.
 -- A click or a drag paints, and with the right button it takes the paint off. It costs nothing and works on ghosts and
