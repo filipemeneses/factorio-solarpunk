@@ -1,9 +1,10 @@
--- Robots upgrade buildings to another quality: a pond keeps its shape and its lilies, a canopy its vine, a planter box its
+-- Robots upgrade buildings to another quality: a pond keeps its shape and its lilies, a canopy its vine, a topiary its shape, a planter box its
 -- planting, its health and its water, and a restoration port its pool. What is built anew on an old spot starts afresh.
 return function(say, expect, lab_surface)
   local POND, CANOPY, BOX, PORT = "solarpunk-garden-pond", "solarpunk-timber-canopy", "solarpunk-planter-box", "solarpunk-restoration-port"
+  local TOPIARY = "solarpunk-topiary"
   local TANK, POOL = "solarpunk-planter-box-water", "solarpunk-restoration-port-pool"
-  local AT = {[POND] = {0, 0}, [CANOPY] = {12.5, 0.5}, [BOX] = {-14, 0}, [PORT] = {-10, 14}}
+  local AT = {[POND] = {0, 0}, [CANOPY] = {12.5, 0.5}, [BOX] = {-14, 0}, [PORT] = {-10, 14}, [TOPIARY] = {0, -10}}
   local s, new, before = nil, {}, {}
 
   local function put(name, at)
@@ -23,6 +24,7 @@ return function(say, expect, lab_surface)
         for name, at in pairs(AT) do new[name] = put(name, at) end
         new[POND].graphics_variation = 9 -- a round one
         new[BOX].graphics_variation = 7 -- the third planting
+        new[TOPIARY].graphics_variation = 5 -- a locomotive
         put("solarpunk-rainwater-collector", {-16.5, -0.5})
         s.find_entity(TANK, AT[BOX]).set_fluid(1, {name = "water", amount = 100})
         return 7200
@@ -39,6 +41,7 @@ return function(say, expect, lab_surface)
           expect(new[name].order_upgrade{target = {name = name, quality = "legendary"}, force = "player"}, name, "can be marked")
         end
         expect(before[POND] == 10 and before[CANOPY] % 4 == 3, "grown", before[POND], before[CANOPY])
+        expect(before[TOPIARY] == 7, "a rough locomotive", before[TOPIARY])
         expect(pool() == 6, "a pool under the port", pool())
         return 1200
       end,

@@ -2,7 +2,9 @@
 Version: 0.14.0
 Date: 2026-12-24
   Features:
-    - Hedge: a clipped garden hedge from 2 wood, from the start, in three styles: flat, cloud and on stilts. Point at it and press R to change the whole connected hedge, or Shift+R to change one piece. A car drives straight through it, but a gentle bump does it no lasting harm.
+    - Topiary: a hedge that grows into a biter, a locomotive, a rocket or a gear. Click it to choose the shape. A new one is a shaggy bush. In clean air the shape shows through after about 10 minutes, is rough after 30, and is clipped after 2 hours. Dirty air slows it down, and it never shrinks back. Unlocked by Gardening. The map setting for garden growth speeds it up or stops it.
+  Locale:
+    - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.13.0
 Date: 2026-12-24

@@ -58,6 +58,7 @@ return function(say, expect, lab_surface)
   {
     ["solarpunk-planter-box-open"] = building("solarpunk-planter-box"),
     ["solarpunk-garden-pond-open"] = building("solarpunk-garden-pond"),
+    ["solarpunk-topiary-open"] = building("solarpunk-topiary"),
     ["solarpunk-timber-bench-open"] = building("solarpunk-timber-bench"),
     ["solarpunk-pet-open"] =
     {

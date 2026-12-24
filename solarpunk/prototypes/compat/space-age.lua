@@ -65,6 +65,12 @@ data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"].surface_conditio
   {property = "pressure", min = 400},
 }
 
+-- So does the topiary.
+data.raw["simple-entity-with-owner"]["solarpunk-topiary"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
 -- So do the garden pond's lilies: its water would be ice on Aquilo.
 data.raw["simple-entity-with-owner"]["solarpunk-garden-pond"].surface_conditions =
 {

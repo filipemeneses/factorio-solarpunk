@@ -69,7 +69,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
 - Under a weaker sun the solar kiln and furnace work less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo.
-- Wind turbines, planter boxes, sprinklers, garden ponds, daisugi groves, timber canopies, timber benches, timber signposts and hedges don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- Wind turbines, planter boxes, sprinklers, garden ponds, topiaries, daisugi groves, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
 - Sun lilies float on Nauvis and Gleba only.
 - The steam thruster and the sun boiler work only on space platforms.
@@ -409,6 +409,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `flat-trains` | Trains of every length crawl on with a flat battery | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. Its window is in `windows` | `-Ticks 40000`; `-Setup space-age` for where it can stand |
+| `topiary` | Its unlock, shapes, growth in clean, dirty and very dirty air, clones, blueprints. Its window is in `windows` | `-Ticks 20000`; `-Setup space-age` for where it can stand |
 | `pond-water` | Ponds water the planter boxes in reach: built before or after, clones, ponds that go | `-Ticks 20000` |
 | `pond-growth` | Gardens grow faster round a pond with lilies, not beyond its reach or round a bare one | `-Ticks 40000` |
 | `hot-springs`, `hot-springs-boiler` | The chain from spring to pool: power, water, what stops it, that nothing gets more out of a spring; warm water in a boiler | `-Setup space-age` for quality and the planets |
