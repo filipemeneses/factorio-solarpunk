@@ -46,8 +46,8 @@ end
 
 for _, animal in ipairs(looks.animals) do
   for way = 1, 8 do
-    clip(animal, "walk-" .. way, "walk", way - 1, 0, {frame_count = 8})
-    clip(animal, "run-" .. way, "run", way - 1, 0, {frame_count = 8})
+    clip(animal, "walk-" .. way, "walk", way - 1, 0, {frame_count = looks.steps.walk})
+    clip(animal, "run-" .. way, "run", way - 1, 0, {frame_count = looks.steps.run})
     clip(animal, "down-" .. way, "rest", way - 1, 0, {frame_count = 3})
     clip(animal, "sit-" .. way, "rest", way - 1, 0, {column = 3, frame_count = 4, frame_sequence = SITTING, animation_speed = 0.1})
   end

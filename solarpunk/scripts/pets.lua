@@ -386,7 +386,7 @@ local function go(pet, tick)
   end
   if dx * dx + dy * dy > 1e-4 then face(pet, dx, dy, tick) end
   local gait = pet.pace > WALK_MOST and "run" or "walk"
-  show(pet, gait .. "-" .. pet.way, floor(pet.travel / looks.strides[pet.animal][gait] * 8) % 8)
+  show(pet, gait .. "-" .. pet.way, floor(pet.travel / looks.strides[pet.animal][gait] * looks.steps[gait]) % looks.steps[gait])
   place(pet)
 end
 
@@ -407,7 +407,7 @@ local MOVES =
       local off = (pet.nap_way - pet.way) % 8
       pet.way = (pet.way - 1 + (off <= 4 and 1 or -1)) % 8 + 1
     end
-    show(pet, "walk-" .. pet.way, floor(age / 4) % 8)
+    show(pet, "walk-" .. pet.way, floor(age / 2) % looks.steps.walk)
   end,
   lie = function(pet, age)
     if age >= 3 * FRAME_TICKS then return nap(pet) end

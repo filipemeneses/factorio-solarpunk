@@ -1,9 +1,9 @@
 -- Written by factorio-art examples/pets/make_sheets.py: each sheet's frame size and shift in tiles.
 return
 {
-  ["cat-walk"] = {width = 108, height = 126, line_length = 8, shift = {0.0000, -0.4531}},
-  ["cat-walk-coat"] = {width = 108, height = 126, line_length = 8, shift = {0.0000, -0.4531}},
-  ["cat-walk-shadow"] = {width = 170, height = 84, line_length = 8, shift = {0.4844, 0.0000}},
+  ["cat-walk"] = {width = 120, height = 124, line_length = 16, shift = {0.0000, -0.4375}},
+  ["cat-walk-coat"] = {width = 120, height = 124, line_length = 16, shift = {0.0000, -0.4375}},
+  ["cat-walk-shadow"] = {width = 172, height = 88, line_length = 16, shift = {0.5000, -0.0312}},
   ["cat-run"] = {width = 152, height = 130, line_length = 8, shift = {0.0000, -0.4531}},
   ["cat-run-coat"] = {width = 152, height = 130, line_length = 8, shift = {0.0000, -0.4531}},
   ["cat-run-shadow"] = {width = 184, height = 106, line_length = 8, shift = {0.4688, -0.0156}},
@@ -13,9 +13,9 @@ return
   ["cat-nap"] = {width = 90, height = 84, line_length = 6, shift = {-0.2344, -0.2812}},
   ["cat-nap-coat"] = {width = 90, height = 84, line_length = 6, shift = {-0.2344, -0.2812}},
   ["cat-nap-shadow"] = {width = 134, height = 74, line_length = 6, shift = {0.2344, 0.0781}},
-  ["dog-walk"] = {width = 140, height = 130, line_length = 8, shift = {0.0000, -0.4219}},
-  ["dog-walk-coat"] = {width = 140, height = 130, line_length = 8, shift = {0.0000, -0.4219}},
-  ["dog-walk-shadow"] = {width = 176, height = 100, line_length = 8, shift = {0.5000, -0.0312}},
+  ["dog-walk"] = {width = 144, height = 124, line_length = 16, shift = {0.0000, -0.3750}},
+  ["dog-walk-coat"] = {width = 140, height = 124, line_length = 16, shift = {0.0000, -0.3750}},
+  ["dog-walk-shadow"] = {width = 168, height = 102, line_length = 16, shift = {0.4375, -0.0156}},
   ["dog-run"] = {width = 144, height = 134, line_length = 8, shift = {0.0000, -0.4531}},
   ["dog-run-coat"] = {width = 144, height = 132, line_length = 8, shift = {0.0000, -0.4375}},
   ["dog-run-shadow"] = {width = 186, height = 102, line_length = 8, shift = {0.4531, -0.0156}},
