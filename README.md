@@ -442,6 +442,8 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `garden-clutter` | Its nineteen looks from four sides, clones, ghosts, blueprints, turning it. R is told to its script; real keys need the game. Its window is in `windows` | `-Setup space-age` for where it can stand |
 | `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. Its window is in `windows`; try R in the game | |
 | `windows` | Opens every window and presses everything in it, also with its building gone: no crash, choices take, X and Esc close. A window with no entry in `OPENERS` fails | |
+| `port-upgrade` | Robots upgrade a restoration port that holds seeds and fertilizer and has drones out: nothing is lost or made | `-Setup space-age` |
+| `rough-play` | Everything mods and players can do to our buildings, in random order: no crash, and no hidden part left behind. `--seed random` plays another game | |
 | `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
 | `unlocks` | Every recipe of the mod can be made once its technology is researched, and the bomb's wood | |

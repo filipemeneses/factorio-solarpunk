@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.1
+Date: 2026-12-24
+  Bugfixes:
+    - A restoration port that robots upgrade to a better quality keeps the tree seeds it had set aside and the flights left from an open bag of fertilizer. Its drones that are out come home to the new port, with their wood and leftover seeds.
+    - A restoration port that another mod or an editor copied together with its ground no longer leaves its pool behind when it is removed.
+    - A restoration port that another mod moves no longer earns the achievement for restored land with what it restored at its old place.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.0
 Date: 2026-12-24
   Features:
