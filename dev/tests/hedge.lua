@@ -1,4 +1,4 @@
--- The hedge: cars, tanks and rovers break through at speed, a slow car and a bicycle don't, biters leave it alone, and nothing but
+-- The hedge: cars, tanks and rovers break through at speed, or slowly with a foot on the gas; a slow car that rolls and a bicycle don't, biters leave it alone, and nothing but
 -- clippings is left. The three styles join each other and nothing else, cost and give one item, and stay in blueprints. R and
 -- Shift+R, and what a hedge placed by hand looks like. (There are no keys here: the script is loaded a second time and told of them.)
 
@@ -32,6 +32,7 @@ return function(say, expect, lab_surface)
     {name = "solarpunk-solar-rover", x = -10, speed = 0.25, y = 2.6, breaks = true},
     {name = "tank", x = 0, speed = 0.05, y = 2.8, breaks = true}, -- 11 km/h
     {name = "solarpunk-bicycle", x = 10, speed = 0.2, y = 2.2, breaks = false},
+    {name = "car", x = 20, speed = 0, y = 2.4, breaks = true, driven = true}, -- from a standstill, as far as it takes
   }
 
   return {["hedge"] =
@@ -43,8 +44,15 @@ return function(say, expect, lab_surface)
         for x = v.x - 3, v.x + 3 do build(CLOUD, x + 0.5, 0.5) end
         v.entity = assert(s.create_entity{name = v.name, position = {v.x + 0.5, v.y}, direction = N, force = "player"}, v.name)
         v.health = v.entity.health
+        if v.driven then
+          v.entity.insert{name = "coal", count = 5}
+          v.entity.set_driver(s.create_entity{name = "character", position = {v.x + 3, 6}, force = "player"})
+          v.entity.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.straight}
+        end
         v.entity.speed = v.speed
       end
+      s.create_entity{name = "straight-rail", position = {1, 51}, direction = N, force = "player"}
+      expect(not s.can_place_entity{name = HEDGE, position = {0.5, 50.5}, force = "player"}, "no hedge on rails, so trains never meet one")
       for x = 40, 48 do build(FLAT, x + 0.5, -19.5) end
       for i = 1, 5 do s.create_entity{name = "small-biter", position = {40 + 1.5 * i, -16.5}, force = "enemy"} end
       return 120

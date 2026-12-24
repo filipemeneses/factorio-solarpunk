@@ -4,8 +4,10 @@
 -- apart from stone walls and timber fences. Gates join any wall in the engine, so they fit a hedge too.
 --
 -- Its health is what decides how fast a car must go to break through, and no script is needed for it: a crash does
--- weight * speed^2 / energy_per_hit_point damage (speed in tiles a tick), so with 10 health a car or a solar rover needs about
--- 26 km/h and a tank 3. A bicycle's crashes hurt only the bicycle. Below that the hedge stops the car, and heals.
+-- weight * speed^2 / energy_per_hit_point damage (speed in tiles a tick), so with 10 health a car or a solar rover breaks one
+-- piece from 27 km/h and a tank from 4. A car meets two or three pieces at once, so rolling it gets through from about 40 to 45.
+-- With a foot on the gas it pushes through from any speed, in a second and a half from a standstill (all measured in 2.1.28).
+-- Otherwise the hedge stops it, and heals. A bicycle's crashes hurt only the bicycle, and no hedge can stand on rails.
 --
 -- The game can't change a wall's look, so each style is an entity of its own that costs and gives the one item, and
 -- scripts/hedge.lua swaps them.

@@ -2,7 +2,7 @@
 Version: 0.14.0
 Date: 2026-12-24
   Features:
-    - Hedge: a clipped garden hedge from 2 wood, from the start, in three styles: flat, cloud and on stilts. Point at it and press R to change the whole connected hedge, or Shift+R to change one piece. A car with some speed drives straight through it, a slow one is stopped.
+    - Hedge: a clipped garden hedge from 2 wood, from the start, in three styles: flat, cloud and on stilts. Point at it and press R to change the whole connected hedge, or Shift+R to change one piece. A car drives straight through it, but a gentle bump does it no lasting harm.
 ---------------------------------------------------------------------------------------------------
 Version: 0.13.0
 Date: 2026-12-24
