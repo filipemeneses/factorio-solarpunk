@@ -1,10 +1,12 @@
--- Garden pond: a pond of 6x4 tiles in an old concrete rim, there only for its look. The player picks its shape in
+-- Garden pond: a pond of 6x4 tiles in an old concrete rim. It waters the planter boxes round it, and once it has lilies
+-- the garden there grows faster (scripts/planter-box.lua, scripts/garden-growth.lua). The player picks its shape in
 -- a window (scripts/pond-window.lua), and in clean air water lilies and rushes come by themselves
 -- (scripts/garden-pond.lua). Shape and growth are both held in the entity's graphics variation, so saves and
 -- blueprints keep them.
 --
 -- The water is a loop of 64 pictures that the engine draws, not a water tile: the game's shore would spill past
--- the rim, and tiles would need a script to lay and lift them. So nothing here is water to the rest of the game.
+-- the rim, and tiles would need a script to lay and lift them. So nothing here is water to the rest of the game,
+-- and no pump or pipe can draw from it.
 --
 -- A fully grown pond has three fish. Their swimming is part of the same loop, three rounds of the water long, so they
 -- cost no script time and ponds in old saves have them too. Like the lilies they are part of the pond's look: the map
@@ -12,6 +14,7 @@
 --
 -- Art: factorio-art, examples/water-garden (build_pond.py, then assemble.py, which writes the
 -- -graphics.lua, then fish.py, which writes the -fish.lua).
+local garden = require("prototypes.base.planter-garden")
 local ponds = require("prototypes.base.ponds")
 local unlock = require("prototypes.unlock")
 
@@ -21,6 +24,7 @@ local water, fish = require(path .. name .. "-graphics"), require(path .. name .
 local icon = "__solarpunk__/graphics/icons/garden-pond.png"
 local wall, concrete = data.raw["wall"]["stone-wall"], data.raw["item"]["concrete"]
 local FRAMES, SPEED = 64, 0.25
+local CIRCLE = garden.pond_reach / garden.rain -- how much larger than the sprinkler's, whose picture it is
 
 local function still(file, frames, shadow)
   return {
@@ -85,6 +89,17 @@ data:extend({
     render_layer = "object",
     random_variation_on_create = false,
     animations = animations,
+    custom_tooltip_fields =
+    {
+      {name = {"solarpunk.pond-reach"}, value = {"solarpunk.tiles", tostring(garden.pond_reach)}},
+      {name = {"solarpunk.pond-growth"}, value = string.format("+%d%%", (garden.pond_growth - 1) * 100)},
+    },
+    -- The boxes it waters and the garden it hurries.
+    radius_visualisation_specification =
+    {
+      sprite = {filename = "__solarpunk__/graphics/entity/solarpunk-sprinkler/reach.png", size = 480, scale = CIRCLE},
+      distance = (garden.rain + 1) * CIRCLE, -- the picture has a tile of margin
+    },
   },
   {
     type = "item",

@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.8.0
+Date: 2026-12-23
+  Features:
+    - Garden ponds water the planter boxes within 8 tiles, without a pipe or power, and never run dry. Ponds that stand already do so too, so a dry box near one starts to grow a garden.
+    - Once a garden pond has lilies, the garden within 8 tiles of it grows into richer tiles 50% faster. Bees add to that. More ponds in the same place do not.
+    - Placing a garden pond, or pointing at one, shows how far it reaches.
+  Locale:
+    - The changed texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-12-23
   Features:

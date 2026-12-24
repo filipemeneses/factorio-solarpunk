@@ -58,6 +58,10 @@ return function(t, look)
     for _, key in pairs{"drones", "cables", "birds", "insects", "steam"} do if before.work[key] then expect(work[key] > 0, "after 90 s: no", key) end end
     expect(work.garden >= before.work.garden, "after 90 s: less garden")
     knowledge("after 90 s")
+    if e.pond then
+      local says = e.thirsty.custom_status.label[1]
+      expect(says ~= "solarpunk.planter-needs-water" and says ~= "solarpunk.planter-no-water-yet", "after 90 s: the old pond waters no box:", says)
+    end
     storage.west, storage.east = nil, nil
     -- the blueprint made in the old version
     local s, stack = game.surfaces.nauvis, e.chest.get_inventory(1)[1]

@@ -16,10 +16,16 @@
 --
 -- Bees (scripts/beehive.lua) make a plot's own growth BEES times as fast while they work it. They don't
 -- hurry fertilizer.
+--
+-- A garden pond with lilies makes the tiles in its reach grow garden.pond_growth times as fast by themselves, on top of
+-- what bees add. More ponds in reach add nothing. A plot knows the ponds that reach into it (storage.pond_plots), as
+-- they join when they are built (scripts/garden-pond.lua).
 
 local clean_air_limit = require("scripts.clean-air")
+local garden = require("prototypes.base.planter-garden")
 local own_tiles = require("scripts.own-tiles")
 local own_turn = require("scripts.own-turn")
+local pond_shape = require("scripts.pond-shape")
 local queue = require("scripts.queue")
 
 local TIERS = {
@@ -56,6 +62,32 @@ end
 
 local function add_tile(surface_index, position)
   add_plot(surface_index, math.floor(position.x / PLOT), math.floor(position.y / PLOT))
+end
+
+-- A new pond joins the plots it reaches into.
+local function add_pond(pond)
+  storage.pond_plots = storage.pond_plots or {}
+  local at, reach = pond.position, garden.pond_reach
+  for x = math.floor((at.x - reach) / PLOT), math.ceil((at.x + reach) / PLOT) - 1 do
+    for y = math.floor((at.y - reach) / PLOT), math.ceil((at.y + reach) / PLOT) - 1 do
+      local key = pond.surface_index .. ":" .. x .. ":" .. y
+      storage.pond_plots[key] = storage.pond_plots[key] or {}
+      storage.pond_plots[key][pond.unit_number] = pond
+    end
+  end
+end
+
+-- The middles of the ponds with lilies that reach into a plot, or nothing.
+local function lily_ponds(key)
+  local ponds = storage.pond_plots and storage.pond_plots[key]
+  if not ponds then return end
+  local found = {}
+  for id, pond in pairs(ponds) do
+    if not pond.valid then ponds[id] = nil
+    elseif pond_shape.get_look(pond) > 1 then found[#found + 1] = pond.position end
+  end
+  if not next(ponds) then storage.pond_plots[key] = nil end
+  return found[1] and found
 end
 
 -- One plot's growth. Tiles are looked up in a grid of the plot and the row of tiles round it, W wide.
@@ -103,11 +135,28 @@ local function visit(record)
   if not growing[1] then return false end
 
   -- The chance to rise in one pass, by tier and by how many sides touch a richer tile.
-  local chance = {}
-  for tier = 1, TOP - 1 do
-    chance[tier] = {}
-    for sides = 0, 4 do
-      chance[tier][sides] = 1 - math.exp(-(1 / ALONE[tier] + sides / BESIDE[tier]) * seconds / passes)
+  local function chances(time)
+    local chance = {}
+    for tier = 1, TOP - 1 do
+      chance[tier] = {}
+      for sides = 0, 4 do
+        chance[tier][sides] = 1 - math.exp(-(1 / ALONE[tier] + sides / BESIDE[tier]) * time / passes)
+      end
+    end
+    return chance
+  end
+  local usual, by_pond, near_pond = chances(seconds), nil, {}
+  local ponds = lily_ponds(record.key)
+  if ponds then
+    by_pond = chances(seconds + own * (garden.pond_growth - 1))
+    local reach = garden.pond_reach * garden.pond_reach
+    for _, at in pairs(growing) do
+      local x = at % W
+      local tile_x, tile_y = left + x - 0.5, top + (at - x) / W - 0.5
+      for _, pond in pairs(ponds) do
+        local dx, dy = tile_x - pond.x, tile_y - pond.y
+        if dx * dx + dy * dy <= reach then near_pond[at] = true break end
+      end
     end
   end
 
@@ -122,6 +171,7 @@ local function visit(record)
         if (grid[at + W] or 0) > tier then sides = sides + 1 end
         if (grid[at - 1] or 0) > tier then sides = sides + 1 end
         if (grid[at + 1] or 0) > tier then sides = sides + 1 end
+        local chance = near_pond[at] and by_pond or usual
         if random() < chance[tier][sides] then risen[at] = tier + 1 end
       end
     end
@@ -187,6 +237,7 @@ end
 return {
   feed = feed,
   pollinate = pollinate,
+  add_pond = add_pond,
   -- For scenarios and other mods, which can't change our setting themselves: 0 to 100, 1 is normal.
   add_remote_interface = function()
     remote.add_interface("solarpunk-gardens", {

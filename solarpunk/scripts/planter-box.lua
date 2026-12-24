@@ -1,9 +1,9 @@
 -- Planter boxes drink water, clean a little air and start gardens.
 --
 -- Water comes through a hidden tank on the box's spot (prototypes/base/planter-box.lua), from a rainwater
--- collector or box right beside it but never by pipe, or as rain from a sprinkler (prototypes/base/sprinkler.lua). Boxes
--- and sprinklers find each other once, when either is built, and a sprinkler has no script of its own: a
--- box in reach of one just asks whether it is running. Each box has some vigour, from 1 to 0. Thirst and dirty air
+-- collector or box right beside it but never by pipe, as rain from a sprinkler (prototypes/base/sprinkler.lua), or from a
+-- garden pond nearby, which never runs dry. Boxes find sprinklers and ponds once, when either is built, and neither
+-- needs a script for it: a box in reach of a sprinkler just asks whether it is running. Each box has some vigour, from 1 to 0. Thirst and dirty air
 -- (scripts/clean-air.lua) use it up, and water in clean air brings it back, so a box always recovers by
 -- itself. It shows as three looks: green, wilting and dry.
 --
@@ -31,7 +31,7 @@ local planting = require("scripts.planting")
 
 local BOX = "solarpunk-planter-box"
 local TANK = "solarpunk-planter-box-water"
-local SPRINKLER = "solarpunk-sprinkler"
+local SPRINKLER, POND = "solarpunk-sprinkler", "solarpunk-garden-pond"
 local OLD = "solarpunk-planter-box-irrigated" -- up to 0.0.8: see prototypes/base/planter-box.lua
 local GRASS = "solarpunk-garden-grass"
 local LANDFILL = "landfill"
@@ -94,9 +94,16 @@ local function add_tank(record)
   script.register_on_object_destroyed(box)
 end
 
--- Both ways round: which boxes a new sprinkler rains on, and which sprinklers reach a new box.
-local function near(entity, name)
-  local x, y, reach = entity.position.x, entity.position.y, garden.rain
+-- What waters boxes from a distance: how far it reaches, and where a box's record keeps those that reach it.
+local SOURCES =
+{
+  [SPRINKLER] = {reach = garden.rain, list = "sprinklers"},
+  [POND] = {reach = garden.pond_reach, list = "ponds"},
+}
+
+-- Both ways round: which boxes a new sprinkler or pond reaches, and which of those reach a new box.
+local function near(entity, name, reach)
+  local x, y = entity.position.x, entity.position.y
   local found = {}
   for _, other in pairs(entity.surface.find_entities_filtered{name = name, area = {{x - reach, y - reach}, {x + reach, y + reach}}}) do
     local dx, dy = other.position.x - x, other.position.y - y
@@ -105,18 +112,29 @@ local function near(entity, name)
   return found
 end
 
-local function rain_on(record, sprinkler)
-  record.sprinklers = record.sprinklers or {}
-  record.sprinklers[sprinkler.unit_number] = sprinkler
+local function link(record, source, list)
+  record[list] = record[list] or {}
+  record[list][source.unit_number] = source
 end
 
-local function add_sprinkler(sprinkler)
-  local planters = storage.planters
+local function add_source(entity)
+  local planters, source = storage.planters, SOURCES[entity.name]
   if not planters then return end
-  for _, box in pairs(near(sprinkler, BOX)) do
+  for _, box in pairs(near(entity, BOX, source.reach)) do
     local at = planters.index[box.unit_number]
-    if at then rain_on(planters.list[at], sprinkler) end -- a box still to come finds the sprinkler itself
+    if at then link(planters.list[at], entity, source.list) end -- a box still to come finds the source itself
   end
+end
+
+local function by_pond(record)
+  local ponds = record.ponds
+  if not ponds then return false end
+  for id, pond in pairs(ponds) do
+    if pond.valid then return true end
+    ponds[id] = nil
+  end
+  record.ponds = nil
+  return false
 end
 
 local function rained_on(record)
@@ -139,7 +157,9 @@ local function add(box, tick)
   planting.set_look(box, GREEN) -- a blueprint remembers the look of the box it copied, as well as its planting
   local record = {box = box, vigour = 1, look = GREEN, tick = tick, settled = 0, next = 1, growth = 0}
   add_tank(record)
-  for _, sprinkler in pairs(near(box, SPRINKLER)) do rain_on(record, sprinkler) end
+  for name, source in pairs(SOURCES) do
+    for _, entity in pairs(near(box, name, source.reach)) do link(record, entity, source.list) end
+  end
   queue.add(storage.planters, box.unit_number, record)
 end
 
@@ -250,7 +270,7 @@ local function visit(record)
   local clean = surface.get_pollution(position) <= storage.planters.clean
   absorb(record, seconds)
 
-  local watered = rained_on(record) or drink(record, seconds)
+  local watered = by_pond(record) or rained_on(record) or drink(record, seconds)
   if watered then record.old = nil end
   if clean and (watered or record.old) then
     record.vigour = math.min(1, record.vigour + seconds / RECOVER_SECONDS)
@@ -308,6 +328,13 @@ local function find_boxes(old)
   for _, record in pairs(storage.planters.list) do record.old = true end
 end
 
+-- Up to 0.7.0 ponds watered nothing, so boxes that stood near one don't know it.
+local function find_ponds()
+  for _, surface in pairs(game.surfaces) do
+    for _, pond in pairs(surface.find_entities_filtered{name = POND}) do add_source(pond) end
+  end
+end
+
 local lib = {}
 
 -- For the scene in Tips and tricks: lets time pass for the boxes alone. They still need real water.
@@ -335,7 +362,7 @@ function lib.on_init()
   find_boxes(false)
 end
 
-function lib.on_configuration_changed()
+local function update_boxes()
   local planters = storage.planters or queue.new()
   storage.planters = planters
   if planters.drinks then return find_boxes(false) end
@@ -348,11 +375,16 @@ function lib.on_configuration_changed()
   find_boxes(true)
 end
 
-lib.events = built.events({BOX, SPRINKLER, OLD, TANK}, function(entity, event)
+function lib.on_configuration_changed()
+  update_boxes()
+  find_ponds()
+end
+
+lib.events = built.events({BOX, SPRINKLER, POND, OLD, TANK}, function(entity, event)
   if entity.name == BOX then
     add(entity, event.tick)
-  elseif entity.name == SPRINKLER then
-    add_sprinkler(entity)
+  elseif SOURCES[entity.name] then
+    add_source(entity)
   elseif entity.name == OLD then
     replace_old(entity)
   elseif entity.name == TANK then
