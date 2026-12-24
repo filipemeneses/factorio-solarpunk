@@ -92,7 +92,7 @@ local function prepare(s)
   farm.disconnect_all()
   assert(farm.connect_to(posts[#posts]))
   -- A timber canopy over the boardwalk, then benches in the open: one by a planter box, one by the pond.
-  s.create_entity{name="solarpunk-timber-canopy",position={4.5,19.5},force="player",variation=2,create_build_effect_smoke=false}
+  s.create_entity{name="solarpunk-timber-canopy",position={4.5,19.5},force="player",create_build_effect_smoke=false}.graphics_variation = 8 -- in full leaf
   place(s,"solarpunk-timber-bench",11,18.5,defines.direction.south)
   place(s,"solarpunk-timber-bench",23.5,20,defines.direction.west)
   storage.beds = {}

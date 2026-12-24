@@ -1,5 +1,6 @@
 -- The garden pond: its shapes and its growth, which blueprints, clones, dirty air and a change of shape must each
 -- leave as they should, and the frogs beside it. Its window is in windows.lua.
+-- pond-water: the planter boxes it waters. pond-growth: the garden it hurries once it has lilies.
 
 local shape = require("__solarpunk__/scripts/pond-shape")
 local frogs = require("__solarpunk__/scripts/frogs")
@@ -134,5 +135,138 @@ return function(say, expect, lab_surface)
     end,
     function() return 5 end,
   }
-  return {["garden-pond"] = steps}
+
+  local BOX, P = "solarpunk-planter-box", {}
+  local reach = require("__solarpunk__/prototypes/base/planter-garden").pond_reach
+  local function ground(name, x0, y0, x1, y1)
+    local tiles = {}
+    for x = x0, x1 - 1 do for y = y0, y1 - 1 do tiles[#tiles + 1] = {name = name, position = {x, y}} end end
+    surface.set_tiles(tiles, false, false, true, true)
+  end
+  local function box(x, y)
+    return surface.create_entity{name = BOX, position = {x, y}, force = "player", raise_built = true}
+  end
+  local function says(label, planter, want)
+    expect(status(planter) == "solarpunk.planter-" .. want, label, "says", status(planter), "want", want)
+  end
+  local water =
+  {
+    function()
+      surface = lab_surface("pond-water")
+      surface.request_to_generate_chunks({0, 0}, 4)
+      surface.force_generate_chunk_requests()
+      ground("dirt-1", -96, -96, 96, 96)
+      P.near, P.edge, P.out = box(4, 0), box(0, reach), box(6, 6) -- built before the pond
+      P.pond = place(0, 0)
+      P.late = box(-4, 0)
+      P.left, P.right = place(40, 0), place(52, 0)
+      P.shared = box(46, 0)
+      P.dry = box(0, 60)
+      return 1800
+    end,
+    function()
+      says("beside it", P.near, "settling")
+      says("at the edge", P.edge, "settling")
+      says("just out of reach", P.out, "needs-water")
+      says("built later", P.late, "settling")
+      says("between two", P.shared, "settling")
+      says("far from any", P.dry, "needs-water")
+      P.left.destroy()
+      surface.clone_area{source_area = {{-6, -10}, {6, 10}}, destination_area = {{-66, -70}, {-54, -50}}, clone_tiles = false}
+      P.twin = surface.find_entities_filtered{name = BOX, position = {-56, -60}, radius = 1}[1]
+      return 1800
+    end,
+    function()
+      says("the other pond takes over", P.shared, "settling")
+      expect(P.twin and status(P.twin) == "solarpunk.planter-settling", "a clone drinks from the cloned pond", P.twin and status(P.twin))
+      return 5400
+    end,
+    function()
+      says("a garden grows", P.near, "growing")
+      expect(surface.count_tiles_filtered{name = "solarpunk-garden-grass", area = {{-2, -8}, {12, 8}}} > 0, "and there is some")
+      expect(game.forces.player.get_fluid_production_statistics(surface).get_output_count("water") < 100 * 8, "no water out of the boxes' own tanks",
+        game.forces.player.get_fluid_production_statistics(surface).get_output_count("water"))
+      P.pond.die()
+      P.right.destroy()
+      return 600
+    end,
+    function()
+      says("its pond gone", P.near, "needs-water")
+      says("both gone", P.shared, "needs-water")
+      place(0, 0)
+      return 600
+    end,
+    function()
+      expect(status(P.near) ~= "solarpunk.planter-needs-water", "a new pond takes over", status(P.near))
+      expect(#P.near.surface.find_entities_filtered{name = "solarpunk-planter-box-water", position = P.near.position} == 1, "still one tank")
+    end,
+  }
+
+  -- Lawns of 22x22 with a pond in the middle, or none. Every third row is flowers, so most tiles bloom by themselves and
+  -- chance evens out. The three kinds take turns: plots grow one after another, so a kind laid in one go would have had
+  -- up to a round more time than the next.
+  local LAWNS, HALF, KINDS = 60, 11, {"grown", "bare", "none"}
+  local RICHER = {"solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden", "solarpunk-flower-carpet"}
+  local function lawn(i) -- its kind and its middle, off the plots' grid, so that a pond reaches into several
+    local column, row = i % 20, math.floor(i / 20)
+    return KINDS[(column + row) % 3 + 1], column * 24 - 235, row * 24 - 21
+  end
+  local function richer() -- by kind: in the circle, and outside it
+    local found = {grown = {0, 0}, bare = {0, 0}, none = {0, 0}}
+    for i = 0, LAWNS - 1 do
+      local kind, cx, cy = lawn(i)
+      for _, tile in pairs(surface.find_tiles_filtered{name = RICHER, area = {{cx - HALF, cy - HALF}, {cx + HALF, cy + HALF}}}) do
+        local dx, dy = tile.position.x + 0.5 - cx, tile.position.y + 0.5 - cy
+        local at = dx * dx + dy * dy <= reach * reach and 1 or 2
+        found[kind][at] = found[kind][at] + 1
+      end
+    end
+    return found
+  end
+  local growth =
+  {
+    function()
+      surface = lab_surface("pond-growth")
+      surface.request_to_generate_chunks({0, 0}, 10)
+      surface.force_generate_chunk_requests()
+      ground("refined-concrete", -280, -60, 260, 60)
+      for i = 0, LAWNS - 1 do
+        local kind, x, y = lawn(i)
+        if kind == "grown" then place(x, y) end
+      end
+      speed(100)
+      return 7200
+    end,
+    function()
+      for _, pond in pairs(surface.find_entities_filtered{name = NAME}) do expect(shape.get_look(pond) > 1, "it has lilies", shape.get_look(pond)) end
+      speed(0)
+      for i = 0, LAWNS - 1 do
+        local kind, cx, cy = lawn(i)
+        ground("solarpunk-garden-grass", cx - HALF, cy - HALF, cx + HALF, cy + HALF)
+        for y = cy - HALF + 1, cy + HALF - 1, 3 do ground("solarpunk-flower-meadow", cx - HALF, y, cx + HALF, y + 1) end
+        if kind == "bare" then place(cx, cy) end
+      end
+      P.from = richer()
+      return 60
+    end,
+    function()
+      speed(1)
+      return 10800 -- 3 minutes: the bare ponds have no lilies until 10
+    end,
+    function()
+      local got = richer()
+      for kind, now in pairs(got) do
+        for at = 1, 2 do now[at] = now[at] - P.from[kind][at] end
+        say(kind, "bloomed in 3 minutes: in reach", now[1], "beyond", now[2])
+      end
+      local function ratio(kind, at) return got[kind][at] / got.none[at] end
+      expect(ratio("grown", 1) > 1.2 and ratio("grown", 1) < 1.6, "lilies hurry the garden in reach", ratio("grown", 1))
+      expect(math.abs(ratio("grown", 2) - 1) < 0.15, "and not beyond it", ratio("grown", 2))
+      expect(math.abs(ratio("bare", 1) - 1) < 0.15, "a bare pond does not", ratio("bare", 1))
+      for _, pond in pairs(surface.find_entities_filtered{name = NAME}) do pond.destroy() end
+      return 1800 -- plots forget their ponds
+    end,
+    function() return 5 end,
+  }
+  return {["garden-pond"] = steps, ["pond-water"] = water, ["pond-growth"] = growth}
 end

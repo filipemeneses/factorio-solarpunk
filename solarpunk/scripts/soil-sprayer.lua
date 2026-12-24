@@ -2,8 +2,10 @@
 -- waters the nearest bare tile: desert becomes damp soil at once, and grass comes up 10 to 30 seconds later, in
 -- patches, with the tufts after it. The green stays for good: it is never the restoration port's to take back.
 -- Where something burns, the water puts that out first: on the ground, on trees, and on whoever is alight.
+-- Planter boxes it lands on are soaked as well (scripts/planter-box.lua), without taking water from the ground.
 local bare_ground = require("scripts.bare-ground")
 local own_tiles = require("scripts.own-tiles")
+local planter_box = require("scripts.planter-box")
 local restoration_port = require("scripts.restoration-port")
 
 local STREAM, STEAM = "solarpunk-soil-sprayer-stream", "solarpunk-soil-sprayer-steam"
@@ -196,6 +198,7 @@ return {events = {[defines.events.on_script_trigger_effect] = function(event)
   local index = event.surface_index
   local surface = game.surfaces[index]
   if not surface or douse(surface, center) then return end
+  planter_box.soak(surface, center, REACH)
   local x, y, done = math.floor(center.x), math.floor(center.y), last.done
   if not (done and done.x == x and done.y == y and done.index == index and tick < done.tick + 60)
     and not water(surface, index, x, y, tick) then

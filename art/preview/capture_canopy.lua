@@ -34,7 +34,7 @@ script.on_event(defines.events.on_tick, function(event)
     s.set_tiles(laid)
     for x = -99, 99, 2 do put("straight-rail", x, 1, E) end
     for _, y in pairs({-2.5, 3.5}) do
-      for i = 0, 3 do put(SP .. "timber-canopy", -8.5 + 6 * i, y, nil, {variation = (i + (y > 0 and 2 or 0)) % 4 + 1}) end
+      for i = 0, 3 do put(SP .. "timber-canopy", -8.5 + 6 * i, y).graphics_variation = (i + (y > 0 and 2 or 0)) % 4 * 4 + 4 end -- in full leaf
     end
     put("train-stop", 7, 3, E)
     for _, x in pairs({-5, 1, 6}) do put(SP .. "planter-box", x, -3) end

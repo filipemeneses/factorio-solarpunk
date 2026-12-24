@@ -1,5 +1,6 @@
 -- Average rainfall fills the connected network without a weather script.
 local unlock = require("prototypes.unlock")
+local wires = require("prototypes.circuit-wires")
 local name = "solarpunk-rainwater-collector"
 local collection = "solarpunk-rainwater-collection"
 local joins = {"default", require("prototypes.base.planter-garden").connection} -- pipes, and planter boxes right beside it
@@ -69,6 +70,8 @@ data:extend({
       shift = {0, 0.25},
     },
     integration_patch_render_layer = "lower-object-above-shadow",
+    circuit_connector = wires{27, 17, -2, 3},
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
     graphics_set =
     {
       animation = {layers =
