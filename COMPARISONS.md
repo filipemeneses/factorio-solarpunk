@@ -97,8 +97,11 @@ The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both 
 |---|---|---|
 | Equipment grid | **12×12** | 10×12 |
 | MK2 shields that fit beside the same other gear | **14** | 8 |
+| A behemoth biter's bite, 90 damage, takes | 59 | **40** |
+| Bites until death, with those shields | 40 | 37 |
+| The same with 8 shields in both | 25 | **37** |
+| Acid stopped | 50% | **70%** |
 | Flies | Yes | Yes |
-| Protection | The same | The same |
 | Inventory slots | 50 | 50 |
 
 The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 batteries.

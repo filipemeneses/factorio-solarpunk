@@ -60,9 +60,17 @@ return function(say, expect, lab_surface)
       expect(mine.width == 12 and mine.height == 12, "12x12 grid", mine.width, mine.height)
       expect(mine.slots == mech.slots, "the mech's slots", mine.slots, mech.slots)
       for _, kind in ipairs({"physical", "fire", "acid", "explosion"}) do
-        expect(math.abs(mine[kind] - mech[kind]) < 0.01, "takes", kind, "as the mech", mine[kind], mech[kind])
+        expect(mine[kind] > mech[kind] * 1.3, "stops less than the mech", kind, mine[kind], mech[kind])
       end
-      expect(mech.physical < mk2.physical, "both stop more than the MK2")
+      expect(mech.physical < mk2.physical, "the mech stops more than the MK2")
+      -- Quality widens the grids and adds slots, but stops no more.
+      for name, size in pairs({[NAME] = {17, 17}, [MECH] = {15, 17}}) do
+        local man = wearer({name = name, quality = "legendary"}, 40, 0)
+        expect(man.grid.width == size[1] and man.grid.height == size[2], "legendary grid", name, man.grid.width, man.grid.height)
+        man.damage(100, "enemy", "physical")
+        expect(math.abs(man.max_health - man.health - C.result[name].physical) < 0.01, "legendary stops as much", name, man.health)
+        man.destroy()
+      end
       local made_from = {}
       for _, item in pairs(prototypes.recipe[NAME].ingredients) do made_from[item.name] = item.amount end
       expect(made_from[MECH] == 1 and not made_from[MK2], "made from a mech armor", serpent.line(made_from))
@@ -75,19 +83,32 @@ return function(say, expect, lab_surface)
       for name, man in pairs(C.packed) do
         local r = C.result[name]
         r.even_slots = #man.get_main_inventory()
-        for _, kind in ipairs({"physical", "acid"}) do
+        local function count(kind, damage)
           man.health = man.max_health
           for _, piece in pairs(man.grid.equipment) do if piece.max_shield > 0 then piece.shield = piece.max_shield end end
           local hits = 0
-          while man.health > 60 do man.damage(100, "enemy", kind) hits = hits + 1 end
-          r[kind .. "_hits"] = hits
+          while man.health > 60 do man.damage(damage, "enemy", kind) hits = hits + 1 end
+          return hits
         end
+        r.physical_hits, r.acid_hits, r.bites = count("physical", 100), count("acid", 100), count("physical", 90)
+        -- And with no more shields than the mech has, the extra room being for other things.
+        local shields = 0
+        for _, piece in pairs(man.grid.equipment) do
+          if piece.max_shield > 0 then
+            shields = shields + 1
+            if shields > C.result[MECH].even["energy-shield-mk2-equipment"] then man.grid.take{equipment = piece} end
+          end
+        end
+        r.bites_same_shields = count("physical", 90)
         say(name, serpent.line(r, {comment = false}))
         man.destroy()
       end
-      for _, kind in ipairs({"physical_hits", "acid_hits"}) do
-        expect(C.result[NAME][kind] > C.result[MECH][kind], "lasts longer than the mech", kind, C.result[NAME][kind], C.result[MECH][kind])
+      -- A choice: level with the mech when all the extra room goes to shields, behind it when it goes to anything else.
+      local mine, mech = C.result[NAME], C.result[MECH]
+      for _, kind in ipairs({"physical_hits", "acid_hits", "bites"}) do
+        expect(math.abs(mine[kind] / mech[kind] - 1) < 0.15, "lasts about as long as the mech", kind, mine[kind], mech[kind])
       end
+      expect(mine.bites_same_shields < mech.bites_same_shields * 0.75, "falls sooner with the same shields", mine.bites_same_shields, mech.bites_same_shields)
 
       -- Water ten tiles wide for each: the fliers cross it, the MK2 can't.
       local tiles = {}

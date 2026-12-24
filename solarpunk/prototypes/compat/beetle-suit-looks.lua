@@ -65,6 +65,9 @@ local idle_sequence = {}
 for _ = 1, 3 do for _, frame in ipairs(BREATH) do table.insert(idle_sequence, frame) end end
 for _, frame in ipairs({7, 8, 9, 10, 10, 10, 10, 11, 12, 13, 14, 14, 14, 14, 15, 16}) do table.insert(idle_sequence, frame) end -- a look right, then left
 for frame = 24, 1, -1 do table.insert(BACKWARDS, frame) end
+-- His body has 5 pictures in the air and his lights 20. Not `repeat_count`: with `dice` the game draws only the first round.
+local HOVER = {}
+for _ = 1, 4 do for frame = 1, 5 do table.insert(HOVER, frame) end end
 
 local function animations(name)
   local rise, sink = {animation_speed = 0.6}, {animation_speed = 0.6, frame_sequence = BACKWARDS}
@@ -79,7 +82,7 @@ local function animations(name)
     mining_with_tool_particles_animation_positions = {19},
     take_off = add_downwash(man("take-off", 8, rise), "rise-", rise),
     landing = add_downwash(man("take-off", 8, sink), "rise-", sink),
-    idle_with_gun_in_air = add_downwash(man("air", 8, {animation_speed = 0.2, repeat_count = 4}, {animation_speed = 0.2}), "", {animation_speed = 0.2}),
+    idle_with_gun_in_air = add_downwash(man("air", 8, {animation_speed = 0.2, frame_sequence = HOVER}, {animation_speed = 0.2}), "", {animation_speed = 0.2}),
     smoke_in_air = -- fireflies in place of the mech's exhaust
     {
       {
