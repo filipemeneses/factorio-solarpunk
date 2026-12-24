@@ -24,6 +24,10 @@ return function(say, expect, lab_surface)
     end
   end
   local function part(name) return s.find_entities_filtered{name = name}[1] end
+  local function dry(name)
+    local status = all[name].custom_status
+    return status and status.label[1] == "solarpunk.planter-needs-water"
+  end
   local function pool() return s.count_tiles_filtered{name = "solarpunk-restoration-port-pool"} end
 
   return
@@ -88,6 +92,46 @@ return function(say, expect, lab_surface)
           for _, name in pairs(parts) do expect(s.count_entities_filtered{name = name} == 0, "nothing stays", name) end
         end
         expect(pool() == 0, "nor the pool", pool())
+      end,
+    },
+    -- What waters boxes from a distance: those round its old place go dry, and those round its new place drink.
+    ["moved-water"] =
+    {
+      function()
+        s = lab_surface("moved-water")
+        s.request_to_generate_chunks({0, 0}, 3)
+        s.force_generate_chunk_requests()
+        local ground = {}
+        for x = -80, 79 do for y = -64, 63 do ground[#ground + 1] = {name = "dirt-1", position = {x, y}} end end
+        s.set_tiles(ground)
+        all = {pond = put("solarpunk-garden-pond", 0, -20), rain = put("solarpunk-sprinkler", 50.5, -19.5)}
+        for _, y in pairs{-18.5, 21.5} do -- a tap beside each place
+          put("infinity-pipe", 50.5, y).set_infinity_pipe_filter{name = "water", percentage = 1, mode = "at-least"}
+        end
+        for name, x in pairs{pond = 0, rain = 50} do
+          all[name .. " old"], all[name .. " new"] = put("solarpunk-planter-box", x + 4, -20), put("solarpunk-planter-box", x + 4, 20)
+        end
+        return 1200
+      end,
+      function()
+        for _, name in pairs{"pond", "rain"} do
+          expect(not dry(name .. " old"), name, "waters the box beside it")
+          expect(dry(name .. " new"), name, "and not one far away")
+          expect(all[name].teleport(0, 40, true), name, "moves")
+        end
+        return 1200
+      end,
+      function()
+        for _, name in pairs{"pond", "rain"} do
+          expect(dry(name .. " old"), name, "leaves its old box dry")
+          expect(not dry(name .. " new"), name, "waters the box at its new place")
+          -- A short way, so that a box stays in reach.
+          expect(all[name].teleport(0, -1, true), name, "moves a little")
+        end
+        return 1200
+      end,
+      function()
+        expect(not dry("pond new"), "the pond still waters the box in reach")
       end,
     },
   }

@@ -65,15 +65,21 @@ upgrade.remember(POND, function(pond)
   return {variation = pond.graphics_variation, seconds = at and ponds.list[at].seconds}
 end)
 
+local events = built.events(POND, function(entity, event)
+  if entity.name ~= POND then return end
+  local old = upgrade.taken(entity)
+  if old then entity.graphics_variation = old.variation end
+  add(entity, old or event.name == defines.events.on_entity_cloned, old and old.seconds)
+  gardens.add_pond(entity)
+end)
+
+events[defines.events.script_raised_teleported] = function(event)
+  if event.entity.name == POND then gardens.move_pond(event.entity) end
+end
+
 return
 {
-  events = built.events(POND, function(entity, event)
-    if entity.name ~= POND then return end
-    local old = upgrade.taken(entity)
-    if old then entity.graphics_variation = old.variation end
-    add(entity, old or event.name == defines.events.on_entity_cloned, old and old.seconds)
-    gardens.add_pond(entity)
-  end),
+  events = events,
   -- Up to 0.7.0 ponds were only there to look at, so gardens don't know the ones that stand already.
   on_configuration_changed = function()
     for _, surface in pairs(game.surfaces) do

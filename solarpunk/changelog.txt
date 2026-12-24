@@ -14,6 +14,7 @@ Date: 2026-12-24
     - Fixed a crash when another mod reported new tiles where the map isn't generated yet.
     - Gardens on land that another mod copied grow, as others do.
     - Wind poles, charging posts, sunflower trackers, planter boxes, sun lilies and restoration ports that another mod moves, as Even Pickier Dollies does, take their hidden parts along and work in their new place.
+    - Sprinklers and garden ponds that another mod moves water the planter boxes round their new place, and no longer those round the old one. A pond's lilies hurry the garden round its new place too.
     - A pet's name that is too long loses only the letters that don't fit, and not one more, when they are accented, Chinese or the like.
   Locale:
     - The new texts come in all nine translations.

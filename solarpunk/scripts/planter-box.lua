@@ -457,10 +457,19 @@ lib.events[defines.events.on_object_destroyed] = function(event)
   if tank and tank.valid then tank.destroy() end -- visit() drops the record
 end
 
--- Another mod moved the box: its tank comes along with the water, and it looks round its new place for water and bare ground.
+-- Another mod moved a box: its tank comes along with the water, and it looks round its new place for water and bare ground.
+-- Or it moved a sprinkler or a pond: every box forgets it, and those in reach of its new place find it.
 lib.events[defines.events.script_raised_teleported] = function(event)
   local box, planters = event.entity, storage.planters
-  local at = box.name == BOX and planters and planters.index[box.unit_number]
+  if not planters then return end
+  local source = SOURCES[box.name]
+  if source then
+    for _, record in pairs(planters.list) do
+      if record[source.list] then record[source.list][box.unit_number] = nil end
+    end
+    return add_source(box)
+  end
+  local at = box.name == BOX and planters.index[box.unit_number]
   if not at then return end
   local record = planters.list[at]
   if record.tank and record.tank.valid then record.tank.teleport(box.position) end

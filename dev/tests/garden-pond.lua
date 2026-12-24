@@ -226,22 +226,26 @@ return function(say, expect, lab_surface)
     end
     return found
   end
-  local growth =
+  -- `away`: how far south the ponds grow their lilies, before another mod moves them to their lawns.
+  local function growth(name, away) return
   {
     function()
-      surface = lab_surface("pond-growth")
+      surface = lab_surface(name)
       surface.request_to_generate_chunks({0, 0}, 10)
       surface.force_generate_chunk_requests()
       ground("refined-concrete", -280, -60, 260, 60)
       for i = 0, LAWNS - 1 do
         local kind, x, y = lawn(i)
-        if kind == "grown" then place(x, y) end
+        if kind == "grown" then place(x, y + away) end
       end
       speed(100)
       return 7200
     end,
     function()
-      for _, pond in pairs(surface.find_entities_filtered{name = NAME}) do expect(shape.get_look(pond) > 1, "it has lilies", shape.get_look(pond)) end
+      for _, pond in pairs(surface.find_entities_filtered{name = NAME}) do
+        expect(shape.get_look(pond) > 1, "it has lilies", shape.get_look(pond))
+        if away > 0 then expect(pond.teleport(0, -away, true), "it moves") end
+      end
       speed(0)
       for i = 0, LAWNS - 1 do
         local kind, cx, cy = lawn(i)
@@ -270,6 +274,6 @@ return function(say, expect, lab_surface)
       return 1800 -- plots forget their ponds
     end,
     function() return 5 end,
-  }
-  return {["garden-pond"] = steps, ["pond-water"] = water, ["pond-growth"] = growth}
+  } end
+  return {["garden-pond"] = steps, ["pond-water"] = water, ["pond-growth"] = growth("pond-growth", 0), ["moved-pond"] = growth("moved-pond", 120)}
 end
