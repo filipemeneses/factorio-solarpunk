@@ -650,25 +650,26 @@ def solar_locomotive(rng, k):
 
 
 def charging_post(rng, k):
-    """A stout green cabinet with a lit gauge, two sprung arms holding the wire, and the plug on its cable."""
+    """A stout steel cabinet in the accumulator's blue-grey, with a lit gauge, a blue and a red wire, and the plug on its yellow cable."""
+    body, blue, red, hose = lin("#8e9cb2"), lin("#2f55d0"), lin("#c8321e"), lin("#e6b018")
     k.box("concrete", (0, 0, .08), (1.30, 1.10, .20))
-    k.box("steel", (0, 0, .26), (1.10, .92, .18))
-    k.cyl("teal", (0, 0, .32), (0, 0, 1.46), .50)
-    k.ball("teal", (0, 0, 1.46), (.50, .50, .34))
-    for z in (.42, 1.44):
-        k.ring("steel", (0, 0, z), .51, .055)
-    k.box("dark", (-.08, -.46, .96), (.44, .16, .74))                 # gauge: four lit bars
+    k.box("plate", (0, 0, .90), (.98, .82, 1.44), None, body)
+    k.box("steel", (0, 0, 1.36), (1.04, .88, .09))
+    k.box("plate", (0, 0, 1.68), (.88, .72, .16), None, body)
+    k.box("dark", (.10, -.42, .82), (.50, .12, .78))                 # gauge: four lit bars
     for i in range(4):
-        k.box("glow", (-.08, -.55, .72 + i * .16), (.30, .04, .11), None, lin("#59e46a"))
-    k.cyl("steel", (0, 0, 1.70), (0, 0, 2.06), .12)
-    for s in (-1, 1):
-        k.tube("copper", [(0, 0, 1.98), (s * .52, 0, 2.18), (s * .60, 0, 2.62)], .075)
-        insulator(k, (s * .60, 0, 2.56), 1.35)
-    k.tube("steel", [(.44, -.18, 1.28), (.78, -.34, 1.26), (.92, -.42, 1.00), (.92, -.44, .60), (.76, -.46, .38),
-                      (.58, -.50, .46), (.52, -.52, .70)], .085)
-    k.cyl("orange", (.52, -.52, .66), (.50, -.52, .98), .15, .13)     # the plug, hung on its hook
-    k.cyl("steel", (.50, -.52, .98), (.49, -.52, 1.12), .09)
-    return 18, 26
+        k.box("glow", (.10, -.49, .56 + i * .17), (.35, .04, .12), None, lin("#59e46a"))
+    k.cyl("steel", (0, .22, 1.70), (0, .22, 2.40), .075)
+    k.box("steel", (0, .22, 2.36), (1.16, .11, .11))
+    for s, wire in ((-1, blue), (1, red)):
+        insulator(k, (s * .54, .22, 2.40), 1.25)
+        k.tube("plate", [(s * .54, .18, 2.62), (s * .72, .12, 2.40), (s * .56, .06, 2.12), (s * .36, 0, 1.98), (s * .32, 0, 1.74)], .055, wire)
+    k.cyl("steel", (0, -.14, 1.74), (0, -.14, 1.90), .17, .12)
+    k.tube("plate", [(0, -.14, 1.86), (-.10, -.18, 2.04), (-.40, -.20, 2.06), (-.72, -.20, 1.84), (-.90, -.20, 1.40), (-.94, -.24, .80), (-.90, -.36, .34),
+                     (-.76, -.46, .24), (-.64, -.48, .44)], .085, hose)
+    k.cyl("orange", (-.64, -.46, .42), (-.66, -.40, .90), .17, .16)   # the plug, hung under its hood on the sunny side
+    k.box("steel", (-.66, -.28, 1.06), (.36, .56, .14))
+    return 14, 30
 
 
 def sunflower_tracker(rng, k):
@@ -772,8 +773,11 @@ def biogas_digester(rng, k):
         m = max(0, 1 - min(abs(math.degrees(a) - at) for at in (205, 262, 334)) / 11)
         return np.array([1, 1, 1]) * (1 - m) + np.array(lin("#8fa052")) * m
 
+    def soiled(a):                                   # sludge run over the wall here and there
+        return 1.55 - .95 * min(1, max(0, noise.noise(Vector((math.cos(a) * 5, math.sin(a) * 5, 9))) * 3 + .25)) * np.array([.8, .95, 1.1])
+
     k.lathe("concrete", [(R - .02, 0), (R, .22), (R, H - .05), (R - .05, H), (R - .22, H), (R - .26, H - .04), (R - .26, .1)], 72,
-            lambda a, z: plaster(a) * 1.7 if z > .25 else np.array(lin("#c08a70")) * .9)
+            lambda a, z: plaster(a) * soiled(a) if z > .25 else np.array(lin("#c08a70")) * .9)
     for i in range(18):                              # joints in the coping, and brick where the plaster has gone
         a = math.tau * (i + .5) / 18
         d = Vector((math.cos(a), math.sin(a), 0))
@@ -846,19 +850,28 @@ def biogas_digester(rng, k):
         t = T @ Y
         k.cyl("steel", d * 1.26 + Z * .74 - t * .09, d * 1.26 + Z * .74 + t * .09, .12)
 
-    c = Vector((-1.16, -1.22, -.08))                 # the feed: a basin of chopped wood and a fish
+    c = Vector((-1.16, -1.24, -.02))                 # the feed tank: logs, a fish and honeycomb on dark waste
     for s in (-1, 1):
-        k.box("concrete", c + Vector((s * .34, 0, .22)), (.10, .78, .44), None, (1.1, 1.05, 1.0))
-        k.box("concrete", c + Vector((0, s * .34, .22)), (.78, .10, .44), None, (1.1, 1.05, 1.0))
-    k.box("soil", c + Z * .26, (.6, .6, .1))
-    for _ in range(16):
-        k.box("wood", c + Vector((rng.uniform(-.2, .2), rng.uniform(-.2, .2), rng.uniform(.36, .43))), (.24, .09, .07),
-              rot("Z", rng.uniform(0, 180)) @ rot("Y", rng.uniform(-20, 20)), (1.7, 2.0, 2.3))
+        k.box("concrete", c + Vector((s * .47, 0, .30)), (.12, 1.06, .62), None, (1.05, 1.0, .9))
+        k.box("concrete", c + Vector((0, s * .47, .30)), (1.06, .12, .62), None, (1.05, 1.0, .9))
+    for x, z, w in ((-.30, .10, .30), (.08, .10, .34), (.38, .10, .20), (-.12, .28, .30), (.24, .28, .28)):   # bare brick below
+        k.box("plate", c + Vector((x, -.53, z)), (w - .03, .04, .15), None, np.array(lin("#b0593c")) * rng.uniform(.6, .95))
+    k.box("soil", c + Z * .44, (.86, .86, .16), None, (.7, .6, .5))
+    for x, y, z in ((-.26, .10, .60), (.02, .12, .60), (-.12, .16, .80)):
+        k.cyl("wood", c + Vector((x, y - .22, z)), c + Vector((x, y + .28, z)), .135, colour=(1.0, .75, .55))
+        k.cyl("glow", c + Vector((x, y - .235, z)), c + Vector((x, y - .22, z)), .115, colour=np.array(lin("#d8b478")) * .75)
+    k.box("glow", c + Vector((-.24, -.26, .56)), (.30, .24, .10), rot("Z", 12), np.array(lin("#e08a1c")) * .8)
     v, f = ball(3)
-    q = rot("Z", 24)
-    k["bloom"].add((v * np.array([.25, .10, .08])) @ np.array(q).T + np.array(c + Vector((.0, -.02, .50))), f, lin("#c4d0d8"))
-    k["bloom"].add([c + Vector((0, -.02, .50)) + q @ Vector(p)
-                    for p in ((.20, 0, 0), (.36, .12, .02), (.32, 0, .02), (.36, -.12, .02))], [(0, 1, 2), (0, 2, 3)], lin("#aebcc6"))
+    q = rot("Z", -14)
+    k["bloom"].add((v * np.array([.25, .11, .09])) @ np.array(q).T + np.array(c + Vector((.16, -.22, .60))), f, lin("#b9c9a0"))
+    k["bloom"].add([c + Vector((.16, -.22, .60)) + q @ Vector(p)
+                    for p in ((.20, 0, 0), (.36, .13, .02), (.32, 0, .02), (.36, -.13, .02))], [(0, 1, 2), (0, 2, 3)], lin("#c8705c"))
+
+    foot, tip = Vector((1.28, .62, .42)), Vector((1.52, .92, 1.62))      # the stirrer: a ribbed motor on its slanted shaft
+    k.cyl("steel", foot, tip, .07)
+    k.cyl("dark", foot.lerp(tip, .45), tip, .17, colour=(1.5, 1.5, 1.5))
+    for i in range(4):
+        k.cyl("steel", foot.lerp(tip, .55 + .12 * i), foot.lerp(tip, .60 + .12 * i), .215)
 
     c = Vector((1.14, -1.14, 0))                     # the compost, sliding down its chute
     T = rot("Z", -45)
