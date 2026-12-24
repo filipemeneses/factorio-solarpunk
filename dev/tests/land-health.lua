@@ -140,8 +140,11 @@ return function(say, expect)
       -- Reading only the tiles that should have changed gives the same land as reading them all.
       C.surface.clear_pollution()
       for _, wear in pairs({0.1, 0.3, 0.6, 0.9, 0.7, 0.4, 0.2, 0}) do
-        call("set_wear", wear, true)
+        local count = call("set_wear", wear, true)
         settle()
+        -- Both looks must go by the very same wear, or a tile on the brink of changing differs.
+        local sum = call("status").wear
+        expect(math.abs(sum - wear * count) < 1e-6, "wear stays as set", wear, "in", count, "chunks, sum", sum)
         local quick, differ = snapshot(), 0
         call("set_wear", wear)
         settle()

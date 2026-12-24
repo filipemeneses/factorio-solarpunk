@@ -1,0 +1,8 @@
+{
+  "name": "solarpunk-bench-profile",
+  "version": "0.0.1",
+  "title": "Solarpunk script profiler",
+  "author": "Solarpunk",
+  "factorio_version": "2.1",
+  "dependencies": ["base"]
+}

@@ -40,6 +40,7 @@ end
 script.on_event(defines.events.on_tick, function(event)
   local s, t = game.surfaces[1], event.tick
   if t == 5 then
+    remote.call("solarpunk-view", "always", true) -- the camera is no player
     local player = game.connected_players[1]
     if player then player.set_controller{type = defines.controllers.spectator} end
     s.request_to_generate_chunks({0, 0}, 4)

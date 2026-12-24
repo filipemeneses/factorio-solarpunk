@@ -35,5 +35,6 @@ script.on_nth_tick(90, function(event)
   end
   assert(count >= 5 and count <= 10, "Grove size " .. count)
   assert(s.count_entities_filtered{area = {{24, 0}, {48, 24}}, type = {"tree", "plant"}} == 0)
+  log("PASS seed-bomb") -- running out of ticks ends well too, so dev/check.py asks for this
   script.finish_test()
 end)

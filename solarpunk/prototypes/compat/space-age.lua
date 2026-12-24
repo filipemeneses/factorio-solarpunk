@@ -49,16 +49,33 @@ data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"].surface_conditio
   {property = "pressure", min = 400},
 }
 
+-- So do the garden pond's lilies: its water would be ice on Aquilo.
+data.raw["simple-entity-with-owner"]["solarpunk-garden-pond"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
+-- And so do the daisugi grove's cedars.
+data.raw["assembling-machine"]["solarpunk-daisugi-grove"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
 -- And so do the moss and grass at the timber bench's feet.
 data.raw["simple-entity-with-owner"]["solarpunk-timber-bench"].surface_conditions =
 {
   {property = "pressure", min = 400},
 }
 
--- The timber fence and gate stand on every planet, Aquilo too (scripts/timber-fence.lua dresses them in snow), but not in space.
+-- And the timber signpost, for its moss and grass.
+for name, board in pairs(data.raw["display-panel"]) do
+  if name:find("^solarpunk%-timber%-signpost") then board.surface_conditions = {{property = "pressure", min = 400}} end
+end
+
+-- The timber fence and wall and their gates stand on every planet, Aquilo too (scripts/timber-fence.lua dresses them in snow), but not in space.
 for _, kind in pairs{"wall", "gate"} do
   for name, piece in pairs(data.raw[kind]) do
-    if name:find("^solarpunk%-.*timber%-fence") then piece.surface_conditions = {{property = "pressure", min = 10}} end
+    if name:find("^solarpunk%-.*timber%-fence") or name:find("^solarpunk%-.*timber%-wall") then piece.surface_conditions = {{property = "pressure", min = 10}} end
   end
 end
 
@@ -68,11 +85,22 @@ data.raw["assembling-machine"]["solarpunk-rainwater-collector"].surface_conditio
   {property = "pressure", min = 1000, max = 2000},
 }
 
+-- And open water that is neither lava, oil nor ammonia for the sun lily.
+data.raw["simple-entity-with-owner"]["solarpunk-sun-lily"].surface_conditions =
+{
+  {property = "pressure", min = 1000, max = 2000},
+}
+
 -- The restoration port restores Nauvis's own ground, with trees that grow only there.
 data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions =
 {
   {property = "pressure", min = 1000, max = 1000},
 }
+
+-- Hot springs come up on Nauvis alone, and so what is built on them. Free heat would spoil Aquilo.
+for kind, name in pairs({["mining-drill"] = "solarpunk-spring-tap", generator = "solarpunk-warm-engine", ["assembling-machine"] = "solarpunk-warm-pool"}) do
+  data.raw[kind][name].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
+end
 
 -- Here the port replaces dead trees too, for tree seeds (scripts/restoration-port.lua). The script gives
 -- it one of two recipes: water alone for bare ground, water and a seed for dead trees. Both have a slot

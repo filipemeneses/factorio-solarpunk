@@ -2,9 +2,9 @@
 -- only slows the drain; the battery fills at a charging post (charging-post.lua) while it stands at
 -- a stop. Two thirds of a locomotive's power, no fuel and no smoke. scripts/solar-locomotive.lua.
 --
--- A locomotive takes only burner or void energy, so like the solar rover its motor burns a hidden
--- charge item. A second item, burnt when the battery is flat, slows it to a crawl through its fuel
--- multipliers (a locomotive has no effectivity_modifier).
+-- Like the solar rover its motor burns a hidden charge item. An electric energy source would charge from
+-- any pole and leave no room for research levels (research/electric-locomotive.md). A second item, burnt
+-- when the battery is flat, slows it to a crawl through its top speed multiplier.
 --
 -- Art: factorio-art examples/solar-locomotive, written by examples/charging-post/export_sprites.py.
 -- 256 directions, as vanilla has, and with Elevated Rails 160 more for ramps. The game draws the wheels;
@@ -18,7 +18,9 @@ local sound = "__solarpunk__/sound/solar-locomotive-"
 
 -- The battery's capacity: the script reads it back from the item, so change it only here.
 local CAPACITY = "40MJ"
-local FLAT = 0.25 -- of its acceleration and top speed, when the battery is flat
+-- Of its top speed, when the battery is flat. It keeps its pull: a quarter of that barely beats the friction
+-- of three wagons, and they would stand all but still (measured).
+local FLAT = 0.25
 
 -- Electric traction, the research that improves every solar locomotive. A level is a better charge item
 -- for the motor to burn, as rocket fuel is for a locomotive. A quicker train takes less from the battery
@@ -47,6 +49,7 @@ local function rotated(kind, extra, sheets)
   sheet.priority = "very-low"
   sheet.allow_low_quality_rotation = not sheets
   sheet.usage = "train"
+  sheet.dice = 4 -- packed as 4x4 pieces, as vanilla: the empty corners stay out of video memory (measured: 21 MB less)
   for k, v in pairs(extra or {}) do sheet[k] = v end
   return sheet
 end
@@ -182,7 +185,8 @@ local recipe =
 }
 
 local prerequisites = {}
-for _, tech in pairs({"railway", "solar-energy", "electric-engine", "battery", "advanced-circuit"}) do
+-- Electric energy distribution 1: the charging post is made of a medium pole.
+for _, tech in pairs({"railway", "solar-energy", "electric-engine", "battery", "advanced-circuit", "electric-energy-distribution-1"}) do
   if data.raw["technology"][tech] then table.insert(prerequisites, tech) end
 end
 local technology =
@@ -236,7 +240,7 @@ remnants.animation =
   },
 }
 
-data:extend({train, remnants, item, charge_item("-charge", 1, 1), charge_item("-flat", FLAT, FLAT), recipe, technology})
+data:extend({train, remnants, item, charge_item("-charge", 1, 1), charge_item("-flat", 1, FLAT), recipe, technology})
 
 -- What a level adds to the one before, as the technology screen words it.
 local function effect(key, overlay, gain)

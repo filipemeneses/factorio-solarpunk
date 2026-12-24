@@ -22,16 +22,12 @@ sent again, and others are taken off it. The slides are built by examples/solarp
 factorio-art repo.
 
 Textures are compressed into the zip only; the repo keeps the sprites as factorio-art made them.
-Each PNG ships as the smallest of: the original; re-saved at full compression with invisible
-pixels cleared (needs Pillow); or pngquant's 256-colour palette at quality 80 or better, 70 for big
-sheets (needs pngquant, and is skipped for any image it can't keep at that quality). Vanilla ships
-palette PNGs too. This only makes the download smaller: the game unpacks every PNG and compresses
+dev/pack_png.py does it and says how. This only makes the download smaller: the game unpacks every PNG and compresses
 it again on the graphics card (YCoCg-DXT, 1.5 bytes a pixel, Friday Facts 281), so only fewer
-pixels save video memory. The upload uses curl when it is installed, since the portal can be slow to read it.
+pixels save video memory. art/save_space.py reports both. The upload uses curl when it is installed, since the portal can be slow to read it.
 """
 import argparse
 import hashlib
-import io
 import json
 import os
 import re
@@ -47,6 +43,8 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import pack_png
+
 REPO = Path(__file__).resolve().parents[1]
 MOD = REPO / "solarpunk"
 DIST = REPO / "dist"
@@ -58,6 +56,7 @@ CATEGORY = "content"
 LICENSE = "custom_6b29f7f91f3870e4a5ee57ba"
 TAGS = ["environment", "power", "manufacturing", "fluids", "transportation"]
 GALLERY = "art/preview/gallery"
+UPLOAD_LIMIT = 2 * 3600  # seconds. The portal takes about 55 KB/s, so 110 MB need over half an hour
 
 
 def git(*args, text=True):
@@ -69,45 +68,6 @@ def committed(path):
     return git("show", f"HEAD:{path}", text=False)
 
 
-def lossless_png(data):
-    """The PNG re-saved at full compression with fully transparent pixels made black, or None."""
-    try:
-        from PIL import Image
-    except ImportError:
-        return None
-    im = Image.open(io.BytesIO(data))
-    mode = im.mode
-    if mode in ("RGBA", "LA"):
-        rgba = im.convert("RGBA")
-        visible = rgba.getchannel("A").point(lambda a: 255 if a else 0)
-        im = Image.composite(rgba, Image.new("RGBA", rgba.size, (0, 0, 0, 0)), visible).convert(mode)
-    out = io.BytesIO()
-    im.save(out, "PNG", optimize=True, compress_level=9)
-    return out.getvalue()
-
-
-def palette_png(data):
-    """pngquant's 256-colour version at quality 80 or better, or None. At 80 no difference shows at
-    twice the game's size, and the large animations and flower tiles shrink to about a third; at 90 most
-    of them were refused. A big sheet may go down to 70, which the bicycle's (73 and 78) and the watering drone's need: at 37 dB
-    it is still as close as the others, and about what the game's own compression loses."""
-    pngquant = shutil.which("pngquant")
-    if not pngquant:
-        return None
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "in.png"
-        path.write_bytes(data)
-        out = Path(tmp) / "out.png"
-        result = subprocess.run([pngquant, f"--quality={70 if len(data) > 100_000 else 80}-100", "--speed=1", "--strip", "--force",
-                                 "--output", str(out), str(path)], capture_output=True)
-        return out.read_bytes() if result.returncode == 0 and out.exists() else None
-
-
-def smallest_png(data):
-    candidates = [data, lossless_png(data), palette_png(data)]
-    return min((c for c in candidates if c), key=len)
-
-
 def build_zip(info):
     top = f"{info['name']}_{info['version']}"
     DIST.mkdir(exist_ok=True)
@@ -117,9 +77,13 @@ def build_zip(info):
 
     def pack(path):
         data = committed(path)
-        return path, len(data), smallest_png(data) if path.lower().endswith(".png") else data
+        if not path.lower().endswith(".png"): return path, len(data), data
+        packed = pack_png.smallest_png(data)
+        if pack_png.np and not pack_png.looks_like(packed, data): sys.exit(f"{path} came out of the packing broken. Nothing was sent.")
+        return path, len(data), packed
 
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, ThreadPoolExecutor(6) as pool:
+    if pack_png.MISSING: print(f"textures:    larger than need be, without {', '.join(pack_png.MISSING)}")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, ThreadPoolExecutor(pack_png.JOBS) as pool:
         for path, size, data in pool.map(pack, files):
             if path.lower().endswith(".png"):
                 before += size
@@ -132,6 +96,7 @@ def build_zip(info):
 def portal_description():
     text = committed("README.md").decode("utf-8").replace("\r\n", "\n").split("\n---\n", 1)[0]
     text = re.sub(r"^# .*\n", "", text, count=1, flags=re.M)  # the portal shows its own title
+    text = re.sub(r"\)\n(?=\[!\[)", ") ", text)  # the portal breaks at each line end: keep a chapter's tiles side by side
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
@@ -171,9 +136,9 @@ def upload(url, fields, archive):
     """Sends the zip to the portal's one-time upload URL (no key needed there). curl if possible."""
     curl = shutil.which("curl")
     if not curl:
-        return request(url, fields, archive, timeout=1800)
+        return request(url, fields, archive, timeout=UPLOAD_LIMIT)
     with tempfile.TemporaryDirectory() as tmp:
-        args = [curl, "-sS", "--max-time", "1800", "-A", "solarpunk-publish-script", "-w", "\n%{http_code}"]
+        args = [curl, "-sS", "--max-time", str(UPLOAD_LIMIT), "-A", "solarpunk-publish-script", "-w", "\n%{http_code}"]
         for name, value in fields:
             if name == "description":  # long markdown: read from a file
                 text = Path(tmp) / "description.md"

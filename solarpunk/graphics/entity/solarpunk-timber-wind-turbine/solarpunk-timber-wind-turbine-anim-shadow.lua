@@ -4,5 +4,5 @@ return
   height = 124,
   shift = util.by_pixel( 134.5, 10.0),
   scale = 1,
-  line_length = 6,
+  line_length = 11,
 }

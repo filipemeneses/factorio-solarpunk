@@ -57,7 +57,8 @@ data:extend({
     pictures = pictures,
     custom_tooltip_fields =
     {
-      {name = {"solarpunk.absorbs-pollution"}, value = {"solarpunk.per-minute", "0.5"}},
+      {name = {"solarpunk.absorbs-pollution"}, value = {"solarpunk.per-minute", tostring(garden.absorbs)}},
+      {name = {"solarpunk.absorbs-together"}, value = {"solarpunk.per-minute", tostring(garden.chunk_absorbs)}},
       {name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(garden.drinks)}},
       {name = {"solarpunk.garden-reach"}, value = {"solarpunk.tiles", tostring(garden.reach)}},
     },

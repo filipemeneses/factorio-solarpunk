@@ -18,7 +18,7 @@ local function sheet(name, file, width, height, x, y, extra)
     width = width, height = height, shift = util.by_pixel(x, y), scale = 0.5,
   }
   for key, value in pairs(extra or {}) do layer[key] = value end
-  if layer.frame_count then layer.line_length = 8 end
+  if layer.frame_count then layer.line_length = layer.line_length or 8 end
   return layer
 end
 
@@ -135,7 +135,7 @@ engine.graphics_set =
   animation = {layers =
   {
     engine_sheet("base", 304, 370, 0, 9.5, {repeat_count = 32}),
-    engine_sheet("anim", 222, 486, 2, 40, {frame_count = 32}),
+    engine_sheet("anim", 222, 486, 2, 40, {frame_count = 32, line_length = 32}),
     engine_sheet("shadow", 36, 220, 72.5, -18, {repeat_count = 32, draw_as_shadow = true}),
   }},
   working_visualisations =
@@ -149,7 +149,7 @@ engine.graphics_set =
     {always_draw = true, render_layer = "higher-object-above", animation = engine_sheet("hood", 304, 133, 0, 128.25, {frame_count = 32})},
     {
       fadeout = true, render_layer = "higher-object-above",
-      animation = engine_sheet("glow", 210, 380, 0.5, 64.5, {frame_count = 32, draw_as_glow = true, blend_mode = "additive"}),
+      animation = engine_sheet("glow", 210, 380, 0.5, 64.5, {frame_count = 32, line_length = 32, draw_as_glow = true, blend_mode = "additive"}),
     },
   },
   integration_patch = sheet(thruster, "patch", 324, 342, 1, -4),

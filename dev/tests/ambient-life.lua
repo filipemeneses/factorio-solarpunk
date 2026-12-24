@@ -1,6 +1,7 @@
 -- Ambient life: butterflies and bees by day over gardens in full bloom and clean air, fireflies at night
 -- over gardens and by lanterns, songbirds on wind poles that fly from a passing rover and come back, and
--- songbirds on the timber furniture, a test for each kind (ambient-bench and so on).
+-- songbirds on the timber furniture, a test for each kind (ambient-bench and so on). Birds that rise from healthy woods when
+-- a tree is felled by hand or a car passes, and from no others (ambient-woods).
 -- Headless runs have no players, so the mod's "watch" stands in for one.
 
 local perches = require("__solarpunk__/scripts/perches")
@@ -384,7 +385,172 @@ return function(say, expect, lab_surface)
   end
   local FENCE, GATE = "solarpunk-timber-fence", "solarpunk-timber-fence-gate"
 
-  local tests = {["ambient-life"] = garden, ["ambient-birds"] = birds}
+  -- Each wood is out of reach of the others, as birds rise only now and then from the same one.
+  local function wood(x, y, gray, stage, across)
+    across = across or 5
+    for i = 0, across * across - 1 do
+      local tree = A.surface.create_entity{name = "tree-0" .. i % 2 + 1, position = {x + (i % across - 2) * 2, y + (math.floor(i / across) - 2) * 2}}
+      tree.tree_gray_stage_index, tree.tree_stage_index = gray or 0, stage or 1
+    end
+  end
+  local function tree_at(x, y) return A.surface.find_entities_filtered{type = "tree", position = {x, y}, radius = 6, limit = 1}[1] end
+  local function fell(x, y)
+    A.player.teleport({x, y + 8}, A.surface)
+    expect(A.player.mine_entity(tree_at(x, y), true), "the player fells a tree")
+    return flying()
+  end
+  local function drive(x, y) -- to and fro through a wood
+    if not (A.car and A.car.valid) then A.car = build("car", x, y + 7) A.car.orientation = 0.25 end
+    A.car.teleport{x, y + 7}
+    A.car.speed = 0.1
+  end
+  local woods = {
+    function()
+      A.surface, A.player = lab_surface("ambient-woods"), game.players[1]
+      if A.player.controller_type == defines.controllers.cutscene then A.player.exit_cutscene() end
+      A.player.set_controller{type = defines.controllers.god}
+      wood(-90, -90)
+      wood(0, -90, 9, 2) -- ill
+      wood(90, -90, 0, 1, 2) -- four trees are no wood
+      wood(-90, 0)
+      wood(0, 0)
+      wood(90, 0)
+      wood(-90, 90)
+      wood(0, 90, 9, 2)
+      for i = 0, 24 do A.surface.create_entity{name = "dry-tree", position = {88 + i % 5 * 2, 88 + math.floor(i / 5) * 2}} end
+      local function count() return A.surface.count_entities_filtered{type = "corpse", invert = true} end -- a tree leaves its stump
+      local entities = count()
+      A.up = fell(-90, -90)
+      expect(A.up >= 3 and A.up <= 5, "a few birds rise from a healthy wood", A.up)
+      expect(count() == entities - 1, "no entities made", count(), entities)
+      for _ = 1, 6 do fell(-90, -90) end
+      expect(flying() == A.up, "and no more for the next trees", flying())
+      expect(perched() == 0, "nobody perches in a wood")
+      return 60
+    end,
+    function()
+      for _, bird in pairs(drawn("bird-flying")) do expect(bird.color.a > 0, "seen on the wing") end
+      return 140
+    end,
+    function()
+      expect(flying() == 0, "gone out of sight", flying())
+      expect(fell(0, -90) == 0, "none from a grey wood")
+      expect(fell(90, -90) == 0, "none from a few trees")
+      expect(fell(90, 90) == 0, "none from dead trees")
+      tree_at(-90, 0).die()
+      tree_at(-90, 0).destroy{raise_destroy = true}
+      expect(flying() == 0, "none from a tree that burns, or that a machine takes")
+      A.surface.daytime = 0.5
+      expect(fell(-90, 0) == 0, "none at night")
+      A.surface.daytime = 0
+      A.surface.set_property("pressure", 4000)
+      expect(fell(-90, 0) == 0, "none in another planet's air")
+      A.surface.set_property("pressure", 1000)
+      remote.call("solarpunk-ambient-life", "switch", false)
+      expect(fell(-90, 0) == 0, "none when switched off")
+      remote.call("solarpunk-ambient-life", "switch", true)
+      expect(fell(-90, 0) > 0, "but then they rise")
+      for _, tree in pairs(A.surface.find_entities_filtered{type = "tree", position = {0, -90}, radius = 12}) do
+        tree.tree_gray_stage_index, tree.tree_stage_index = 0, 1
+      end
+      local before = flying()
+      expect(fell(0, -90) > before, "they are back in a wood that has healed")
+      return 200
+    end,
+    function()
+      -- Something driving by. First nothing does, and then a car that is parked.
+      A.player.teleport({0, 0}, A.surface)
+      watch{0, 0}
+      return 900
+    end,
+    function()
+      expect(flying() == 0, "an undisturbed wood is still", flying())
+      drive(0, 0)
+      A.car.speed = 0
+      return 900
+    end,
+    function()
+      expect(flying() == 0, "a parked car startles nobody", flying())
+      A.car.destroy()
+      A.car = build("solarpunk-bicycle", 0, 7)
+      A.rounds = 0
+      return 1
+    end,
+    function()
+      A.rounds = A.rounds + 1
+      drive(0, 0)
+      expect(flying() == 0, "nor does a bicycle", flying())
+      return 20, A.rounds < 40
+    end,
+    function() A.car.destroy() return 1 end,
+    wait_for("a passing car startles them", 4000, 10, function() drive(0, 0) return flying() > 0 end),
+    function()
+      expect(flying() >= 3 and flying() <= 5, "one flock", flying())
+      A.rounds = 0
+      return 200
+    end,
+    function()
+      A.rounds = A.rounds + 1
+      drive(0, 0)
+      expect(flying() == 0, "then the wood is quiet for a while", flying())
+      return 20, A.rounds < 100
+    end,
+    function()
+      A.player.teleport({0, 90}, A.surface)
+      watch{0, 90}
+      A.rounds = 0
+      return 1
+    end,
+    function()
+      A.rounds = A.rounds + 1
+      drive(0, 90)
+      expect(flying() == 0, "a grey wood stays silent when a car passes", flying())
+      return 20, A.rounds < 100
+    end,
+    function()
+      -- However many are felled at once, few birds are in the air.
+      watch(nil)
+      A.car.destroy()
+      A.surface = lab_surface("ambient-woods-2")
+      for i = 0, 8 do wood(-90 + i % 3 * 90, -90 + math.floor(i / 3) * 90) end
+      for i = 0, 8 do fell(-90 + i % 3 * 90, -90 + math.floor(i / 3) * 90) end
+      expect(flying() > 7 and flying() <= 12, "a limit on birds in the air", flying())
+      return 220
+    end,
+    function() expect(flying() == 0, "nothing stays behind", flying()) return 1 end,
+  }
+
+  -- A train that goes to and fro through a wood.
+  local train = {
+    function()
+      A.surface = lab_surface("ambient-woods-train")
+      wood(0, 0)
+      for x = -79, 79, 2 do put("straight-rail", x, 7, E) end
+      A.train = {put("locomotive", 0, 7, E), put("cargo-wagon", -7, 7, E)}
+      expect(A.train[1].train == A.train[2].train, "a train with a wagon")
+      watch{0, 0}
+      return 900
+    end,
+    function()
+      expect(flying() == 0, "a parked train startles nobody", flying())
+      A.way = 1
+      return 1
+    end,
+    wait_for("a passing train startles them", 6000, 2, function()
+      local x = A.train[1].position.x
+      if x > 40 then A.way = -1 elseif x < -30 then A.way = 1 end
+      A.train[1].train.speed = 0.4 * A.way
+      return flying() > 0
+    end),
+    function()
+      expect(flying() >= 3 and flying() <= 5, "one flock", flying())
+      A.train[1].train.speed = 0
+      return 200
+    end,
+    function() expect(flying() == 0, "gone out of sight", flying()) return 1 end,
+  }
+
+  local tests = {["ambient-life"] = garden, ["ambient-birds"] = birds, ["ambient-woods"] = woods, ["ambient-woods-train"] = train}
   tests["ambient-pole"] = on_perches("pole", function() for i = 0, 5 do put(POLE, -40 + i * 16, 0) end end)
   tests["ambient-canopy"] = on_perches("canopy", function() for i = 0, 3 do put("solarpunk-timber-canopy", i * 6 + 0.5, 0.5) end end)
   tests["ambient-bench"] = on_perches("bench", function()
@@ -392,6 +558,19 @@ return function(say, expect, lab_surface)
   end, {
     function() A.perch.rotate() return 45 end,
     function() expect(flying() > 0, "a bench that turns loses its birds", flying()) return 200 end,
+  })
+  -- Birds only take the topmost board of a post, and leave when another goes on top. (A fourth goes below, and they stay.)
+  tests["ambient-signpost"] = on_perches("signpost", function()
+    for i = 0, 5 do for _ = 0, i % 2 do put("solarpunk-timber-signpost", -40.5 + i * 14, 0.5) end end
+  end, {
+    function()
+      for _, board in pairs(A.surface.find_entities_filtered{type = "display-panel", position = A.perch.position}) do
+        expect(board.prototype.selection_priority <= A.perch.prototype.selection_priority, "birds on the topmost board", A.perch.name)
+      end
+      put("solarpunk-timber-signpost", A.perch.position.x, A.perch.position.y)
+      return 45
+    end,
+    function() expect(flying() > 0, "a post that gets another board loses its birds", flying()) return 200 end,
   })
   tests["ambient-fence"] = on_perches("fence", function()
     for x = -45, 45 do put(FENCE, x + 0.5, 0.5) put("stone-wall", x + 0.5, 20.5) end
@@ -413,12 +592,13 @@ return function(say, expect, lab_surface)
         return (a.position.x - at.x) ^ 2 + (a.position.y - at.y) ^ 2 < (b.position.x - at.x) ^ 2 + (b.position.y - at.y) ^ 2
       end)
       local middle = piece[1].position
+      A.railless = middle.y > 1 -- a fence that runs north has no rail to sit on, and its birds stay on the post
       for _, other in pairs(A.surface.find_entities_filtered{name = FENCE, position = middle, radius = 1.1}) do
         if other ~= piece[1] then other.destroy() end
       end
       return 45
     end,
-    function() expect(flying() > 0, "a fence that lost its rails loses its birds", flying()) return 200 end,
+    function() expect(A.railless or flying() > 0, "a fence that lost its rails loses its birds", flying()) return 200 end,
   })
   tests["ambient-gate"] = on_perches("fence", function()
     for i = 0, 5 do

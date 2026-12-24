@@ -158,13 +158,11 @@ data:extend({
       main_sounds =
       {
         -- slow bubbles: the seep of a crude oil patch
-        {sound = {filename = "__base__/sound/world/resources/crude-oil-1.ogg", volume = 0.5, audible_distance_modifier = 0.4}},
+        {sound = {filename = "__base__/sound/world/resources/crude-oil-1.ogg", volume = 0.5, audible_distance_modifier = 0.4}, fade_in_ticks = 10, fade_out_ticks = 40},
         -- the stirrer: the churn of the chemical plant, slowed down and quiet
-        {sound = {variations = stirring, audible_distance_modifier = 0.4}},
+        {sound = {variations = stirring, audible_distance_modifier = 0.4}, fade_in_ticks = 10, fade_out_ticks = 40},
       },
       max_sounds_per_prototype = 3,
-      fade_in_ticks = 10,
-      fade_out_ticks = 40,
     },
   },
   {
@@ -281,7 +279,7 @@ data:extend({
 
 -- Generator -----------------------------------------------------------------------------------------
 
-local engine = sheets(generator, 32, 0.3)
+local engine = sheets(generator, 64, 0.6)
 
 local function engine_picture(way)
   return
@@ -289,7 +287,7 @@ local function engine_picture(way)
     animation = {layers =
     {
       engine(way .. "-base", {}),
-      engine("-anim", {frame_count = 32}), -- the flywheel looks the same in both
+      engine("-anim", {frame_count = 64}), -- the flywheel looks the same in both
       engine(way .. "-shadow", {draw_as_shadow = true}),
     }},
     frozen_patch = freezes and engine(way .. "-frozen", {}) or nil,

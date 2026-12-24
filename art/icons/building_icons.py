@@ -13,7 +13,7 @@ import numpy as np
 from mathutils import Matrix, Vector, noise
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from icon_studio import Mesh, ball, blades, crumbs, head, leaf, lin, link, lump, studio, tube  # noqa: E402
+from icon_studio import Mesh, ball, blades, crumbs, head, leaf, lin, link, lump, petals, studio, tube  # noqa: E402
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
@@ -103,6 +103,7 @@ MATERIALS = {
     "dark": lambda: paint("#24272a", "#4a4e50", edge=.45, wear="#a8a69c"),
     "pale": lambda: paint("#a3a094", "#cfcbbd", edge=.4, wear="#eeeadc", rough=.5),
     "vane": lambda: paint("#a3a5a1", "#cbcac1", 4, .5, 0),
+    "roboport": lambda: paint("#676461", "#a39f9a", 5, .7, .5, "#ded8d0"),                 # vanilla's roboport: a warm grey, before grade.py adds colour
     "blue": lambda: paint("#34506a", "#6288a4", edge=.6, wear="#c8d4d8"),
     "rust": lambda: paint("#5c3420", "#94583a", edge=.45, wear="#d8b090"),
     "copper": lambda: paint("#8a4422", "#cc7a44", edge=.5, wear="#f0c098", metal=.2, rough=.45),
@@ -117,6 +118,7 @@ MATERIALS = {
     "stone": lambda: paint("#6e6450", "#aa9e80", 7, .9, .35, "#efe6cc", bump=.4),
     "concrete": lambda: paint("#7c745f", "#b0a688", 6, .85, .5, "#efe8d4", bump=.3),
     "rubber": lambda: paint("#1a1a1a", "#38362f", edge=.4, wear="#8a8474", rough=.8),
+    "cell": lambda: paint("#16264a", "#2c4880", 4, .3, .25, "#8ea6c8"),
     "soil": lambda: paint("#2c1c10", "#5a3c22", 8, .95, 0),
     "glass": lambda: paint("#c4c4c0", "#f4f4f0", 3, .34, .02, bump=0),
     "bloom": lambda: paint("#dcdcdc", "#ffffff", 9, .5, 0, bump=0),
@@ -684,14 +686,14 @@ def sunflower_tracker(rng, k):
     ivy(rng, k, [(-.46, -.34, .02, .17), (.46, -.34, .02, .17)])
     R = facing(22, 38)
     c = Vector((0, -.10, 1.50))
-    petals, n, m = 10, 14, 9
+    petals, n, m = 6, 14, 15               # the real one has ten, too thin to tell apart at 32 px
     for i in range(petals):
         a0 = math.tau * i / petals
         v, col, rim = [], [], []
-        tone = .82 + .3 * (i % 2)
+        tone = 1.0
         for r in range(n):
             t = r / (n - 1)
-            half = math.pi / petals * .97 * math.sqrt(max(0, 1 - max(0, (t - .80) / .20) ** 2))
+            half = math.pi / petals * .94 * math.sqrt(max(0, 1 - max(0, (t - .62) / .38) ** 2))
             q = .24 + .92 * t
             for j in range(m):
                 a = a0 + half * (j / (m - 1) * 2 - 1)
@@ -705,9 +707,9 @@ def sunflower_tracker(rng, k):
                            for r in range(n - 1) for j in range(m - 1)], np.clip(col, 0, 1))
         k["dark"].add([p - R @ Vector((0, 0, .03)) for p in v], [(r * m + j, r * m + j + 1, (r + 1) * m + j + 1, (r + 1) * m + j)
                                                                  for r in range(n - 1) for j in range(m - 1)])
-        k.tube("steel", [x[0] for x in rim] + [x[1] for x in rim[::-1]], .036, (1.2, 1.2, 1.2), 8)
-        for r in (5, 9):                         # the rows of cells
-            k.tube("steel", v[r * m:(r + 1) * m], .017, (1.1, 1.1, 1.1), 6)
+        k.tube("steel", [x[0] for x in rim] + [x[1] for x in rim[::-1]], .05, (1.25, 1.25, 1.25), 8)
+        for r in (7,):                           # one row between the cells
+            k.tube("steel", v[r * m:(r + 1) * m], .028, (1.1, 1.1, 1.1), 6)
     k.cyl("copper", c - R @ Vector((0, 0, .10)), c + R @ Vector((0, 0, .10)), .25, .22)
     k.cyl("steel", c + R @ Vector((0, 0, .10)), c + R @ Vector((0, 0, .20)), .14, .08)
     return 0, 30
@@ -716,34 +718,42 @@ def sunflower_tracker(rng, k):
 def restoration_port(rng, k):
     """A round pool with the spiral hatch in front, two charging arms, and a drone over it, dripping."""
     r, z = 1.25, .55
-    k.cyl("blue", (0, 0, 0), (0, 0, z), r, colour=(.8, .85, .9))
+    k.cyl("roboport", (0, 0, 0), (0, 0, z), r, colour=(.8, .8, .8))
     for h in (.06, .34):
-        k.ring("rust", (0, 0, h), r + .01, .05)
-    k.ring("rust", (0, 0, z), r - .02, .10)
-    n = 40                                       # the game's clear water, with a few broad glints
-    u, v = np.meshgrid(np.linspace(0, 1, 14), np.linspace(0, math.tau, n + 1), indexing="ij")
+        k.ring("roboport", (0, 0, h), r + .01, .05)
+    k.ring("roboport", (0, 0, z), r - .02, .10)
+    n = 120                                      # the game's clear water, with a few broad, soft glints, dark under the rim
+    u, v = np.meshgrid(np.linspace(0, 1, 40), np.linspace(0, math.tau, n + 1), indexing="ij")
     x, y = (u * np.cos(v) * (r - .06)).ravel(), (u * np.sin(v) * (r - .06)).ravel()
     wave = np.sin(x * 5 + np.sin(y * 4) * 1.3) * np.sin(y * 7 + x * 2)
-    c = np.where(wave[:, None] > .55, lin("#30c4dc"), np.array(lin("#1a6c79")) * (1 + .25 * wave[:, None]))
+    glint = np.clip((wave[:, None] - .25) / .6, 0, 1) ** 2
+    deep = np.array(lin("#157c90")) * (1 + .25 * wave[:, None]) * (1 - .55 * u.ravel()[:, None] ** 5)
+    c = deep * (1 - glint) + np.array(lin("#3fd2e6")) * glint
     k["glow"].add(np.stack([x, y, np.full_like(x, z + .02)], -1),
-                  [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(13) for j in range(n)], c)
+                  [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(39) for j in range(n)], c)
     at = Vector((0, -.86, 0))                     # the hatch tower and its five blades
-    k.cyl("blue", at, at + Z * .86, .66, .62)
+    k.cyl("roboport", at, at + Z * .86, .66, .62)
     k.cyl("pale", at + Z * .84, at + Z * .98, .72, .68)
-    k.cyl("dark", at + Z * .97, at + Z * .985, .52)
-    k.ring("rust", at + Z * .99, .52, .055)
+    top = at + Z * .985                           # the roboport's gate: a pale lid cut by five thin dark curves, in a thick rim
+    k.cyl("roboport", at + Z * .95, top, .62, colour=(1.3, 1.2, 1.1))
+    square = [Vector((math.copysign(abs(math.cos(t)) ** .62, math.cos(t)), math.copysign(abs(math.sin(t)) ** .62, math.sin(t)), 0)) for t in np.linspace(0, math.tau, 65)]
+    k.tube("dark", [at + Z * 1.0 + p * .55 for p in square], .055, (.4, .4, .4))
+    k.tube("roboport", [at + Z * 1.05 + p * .65 for p in square], .10, (1.6, 1.36, 1.18))
     for b in range(5):
         a = math.tau * b / 5
-        k.tube("steel", [at + Vector((math.cos(a + s * 1.25) * s * .5, math.sin(a + s * 1.25) * s * .5, 1.0)) for s in np.linspace(.08, 1, 9)], .05, (1.25, 1.2, 1.1), 8)
+        k.tube("dark", [top + Vector((math.cos(a + q * 1.5) * q * .52, math.sin(a + q * 1.5) * q * .52, .01)) for q in np.linspace(.10, 1, 12)], .024, (.12, .12, .12), 6)
     for s in (-1, 1):                             # charging arms with copper tips
         k.box("steel", (s * 1.32, .12, .35), (.30, .42, .7))
-        k.tube("blue", [(s * 1.34, .12, .6), (s * 1.52, .12, 1.15), (s * 1.30, .06, 1.6)], .10)
+        k.tube("roboport", [(s * 1.34, .12, .6), (s * 1.52, .12, 1.15), (s * 1.30, .06, 1.6)], .10)
         k.tube("copper", [(s * 1.30, .06, 1.6), (s * 1.06, 0, 1.68)], .085)
+        for bow, x in ((.24, .06),):              # a red wire hangs from each to the tower, as the roboport's do
+            k.tube("red", [Vector((s * (1.44 - x), -.10, 1.22)).lerp(Vector((s * (.66 + x), -.98, .72)), q) + Vector((s * .16, -.10, -bow)) * math.sin(math.pi * q)
+                            for q in np.linspace(0, 1, 14)], .042, (2.0, 1.3, 1.3), 8)
     d = Vector((0, .22, 1.42))                    # the drone
     k.cyl("glow", d, d + Z * .10, .42, .50, colour=lin("#2f8cc4"))
     k.cyl("glow", d + Z * .10, d + Z * .30, .50, .52, colour=lin("#3ba0dc"))
     k.cyl("pale", d + Z * .30, d + Z * .74, .57, .60)
-    k.ring("rust", d + Z * .30, .555, .045)
+    k.ring("roboport", d + Z * .30, .555, .045)
     k.cyl("dark", d + Z * .73, d + Z * .76, .50)
     k.ring("steel", d + Z * .77, .50, .06)
     for b in range(7):
@@ -953,11 +963,103 @@ def biogas_generator(rng, k):
     return 0, 46
 
 
+def pond(rng, k, line, stones, pads, flower, rush):
+    """A pond in a ring of a few thick stones: dark water, big lily pads, one white flower and a rush. `line` is a closed outline."""
+    line = [Vector((*p, 0)) for p in line]
+    n = len(line)
+    out = []
+    for i in range(n):
+        a, b = (line[i] - line[i - 1]).normalized(), (line[(i + 1) % n] - line[i]).normalized()
+        q = Vector((a.y + b.y, -a.x - b.x, 0)).normalized()
+        out.append(q / max(.6, q.dot(Vector((a.y, -a.x, 0)))))
+    T, H = .15, .34
+    ends = [round(i * n / stones) for i in range(stones + 1)]
+    for a, b in zip(ends, ends[1:]):
+        idx = range(a, b + 1)
+        c, up = rng.uniform(.86, 1.12), rng.uniform(-.02, .02)
+        pts = [line[i % n].copy() for i in idx]
+        pts[0], pts[-1] = pts[0].lerp(pts[1], .11), pts[-1].lerp(pts[-2], .11)
+        k.slab("concrete", [(p + out[i % n] * -T).xy for i, p in zip(idx, pts)], [(p + out[i % n] * T).xy for i, p in zip(idx, pts)], 0, H + up, (c * .84, c * .89, c * .97))
+        if rng.random() < .4:                        # moss on the outer foot
+            i = (a + b) // 2 % n
+            v, f = lump(rng, line[i] + out[i] * T * 1.05 + Z * .06, (.16, .13, .09), .3, 2, 2)
+            k["bloom"].add(v, f, lin("#4c6018"))
+    k["glow"].add([(*p.xy, .12) for p in line], [tuple(range(n))], lin("#174c56"))
+    for x, y, w in ((-.35, .30, .30), (.18, .12, .22), (.55, .38, .18), (-.1, -.28, .2)):
+        k.ball("glow", (x, y, .122), (w, .018, .002), lin("#3d98a6"))
+    for x, y, r, turn in pads:
+        m = 22
+        v = [(x, y, .17)] + [(x + r * math.cos(turn + t), y + r * math.sin(turn + t), .20) for t in np.linspace(.35, math.tau - .35, m)]
+        c = np.array(lin("#7f9a36")) * rng.uniform(.85, 1.15)
+        k["bloom"].add(v, [(0, i, i + 1) for i in range(1, m)], [c * .55] + [c] * m)
+    x, y = flower
+    R = np.array(Matrix.Identity(3))
+    petals(k["bloom"], (x, y, .30), R, .27, 8, .5, .2, .55, .35, "#e6ddd0", "#fffaf0")
+    petals(k["bloom"], (x, y, .32), R, .27, 6, .42, .2, .32, .95, "#f0e6da", "#fffaf0")
+    k.ball("bloom", (x, y, .40), .075, lin("#eeb020"))
+    x, y = rush
+    for dx, h in ((-.10, .72), (.09, .92)):
+        k.tube("bloom", [(x, y, .1), (x + dx, y, h)], .022, lin("#7d8c3a"))
+        k.cyl("bloom", (x + dx * .8, y, h - .30), (x + dx, y, h), .055, colour=lin("#6e3d1c"))
+    blades(rng, k["bloom"], (x, y, .1), (.1, .1, .05), 14, .55, .035, "#4a5c18", "#93a53c", .25)
+    return 0, 47
+
+
+def garden_pond_rectangle(rng, k):
+    w, d = 1.32, .98
+    line = [(-w + 2 * w * i / 12, -d) for i in range(12)] + [(w, -d + 2 * d * i / 9) for i in range(9)]
+    line += [(-x, -y) for x, y in line]
+    return pond(rng, k, line, 14, ((-.75, -.42, .33, 1), (-.22, -.60, .22, 4), (.62, -.48, .36, 2.6), (-.72, .42, .26, 5)), (.62, -.40), (.82, .45))
+
+
+def garden_pond_bean(rng, k):
+    p = [(-1.42, .12), (-1.05, .78), (-.3, .98), (.5, .78), (1.2, .25), (1.4, -.45), (1.0, -.98), (.45, -.92), (0, -.5), (-.55, -.42), (-1.15, -.36)][::-1]
+    line = []
+    for i in range(len(p)):
+        a, b, c, e = (Vector(p[(i + j) % len(p)]) for j in (-1, 0, 1, 2))
+        line += [tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t ** 3)) for t in (0, .25, .5, .75)]
+    return pond(rng, k, line, 13, ((-.85, .08, .32, 1), (-.32, .50, .26, 4), (.82, -.50, .33, 2.6)), (.80, -.42), (.55, .30))
+
+
+def garden_pond_round(rng, k):
+    line = [(1.3 * math.cos(t), 1.3 * math.sin(t)) for t in np.linspace(0, math.tau, 48, False)]
+    return pond(rng, k, line, 13, ((-.60, -.40, .36, 1), (-.02, -.72, .24, 4), (.62, -.38, .36, 2.6), (-.62, .40, .27, 5)), (.62, -.30), (.55, .58))
+
+
+def sun_lily(rng, k):
+    """Three petals of a few big solar plates round an orange hub, on a round patch of water. The real one has five petals:
+    their small plates turned to dots at 32 px."""
+    k.cyl("glass", (0, 0, -.06), (0, 0, 0), 1.62, 1.62, 64, lin("#2a6a74"))
+
+    def plate(mat, r0, r1, a0, a1, z0, z1, colour=(1, 1, 1)):
+        turn = np.linspace(a0, a1, 9)
+        k.slab(mat, [(math.cos(t) * r0, math.sin(t) * r0) for t in turn], [(math.cos(t) * r1, math.sin(t) * r1) for t in turn], z0, z1, colour)
+
+    for i in range(3):
+        a = math.tau * i / 3 + math.tau / 4
+        half = math.radians(49)
+        plate("pale", .42, 1.50, a - half, a + half, .02, .09)
+        for (r0, r1), n in (((.48, .92), 2), ((.99, 1.44), 3)):
+            for c in range(n):
+                lo, hi, gap = a - half + 2 * half * c / n, a - half + 2 * half * (c + 1) / n, .036 / ((r0 + r1) / 2)
+                tone = (1.55, 1.25)[(c + n) % 2]
+                plate("cell", r0, r1, lo + gap, hi - gap, .09, .12, (tone * .9, tone, tone * 1.1))
+        s = a + math.tau / 6
+        c = Vector((math.cos(s), math.sin(s), 0))
+        turn = Matrix.Rotation(s, 3, "Z")
+        k.box("aged wood", c * .95 + Vector((0, 0, .08)), (1.0, .17, .10), turn)
+        k.ball("orange", c * 1.46 + Vector((0, 0, .10)), .15)
+    k.cyl("orange", (0, 0, 0), (0, 0, .24), .44, .38, 12)
+    k.cyl("pale", (0, 0, .24), (0, 0, .31), .23, .20, 24)
+    return 0, 52
+
+
 ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collector, lamp_post_pole, wind_pole, wind_turbine,
                                                    timber_wind_turbine,
                                                    wind_turbine_2, solar_kiln, solar_furnace, solar_rover,
                                                    sunflower_tracker, restoration_port, solar_locomotive, charging_post,
-                                                   biogas_digester, biogas_generator)}
+                                                   biogas_digester, biogas_generator, garden_pond_rectangle, garden_pond_bean,
+                                                   garden_pond_round, sun_lily)}
 
 
 def frame_up(scene, elev):

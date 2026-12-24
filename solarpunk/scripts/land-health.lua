@@ -23,6 +23,7 @@
 -- own withering in the game, and scripts/tree-health.lua heals it. A restoration port keeps the land
 -- around it green.
 
+local alien_ground = require("scripts.alien-ground")
 local clean_air_limit = require("scripts.clean-air")
 local own_tiles = require("scripts.own-tiles")
 local polluted_surfaces = require("scripts.polluted-surfaces")
@@ -55,13 +56,50 @@ local LEVEL =
   ["sand-1"] = 4, ["sand-2"] = 4, ["sand-3"] = 4,
   ["red-desert-0"] = 4, ["red-desert-1"] = 4, ["red-desert-2"] = 4, ["red-desert-3"] = 4,
 }
+-- What worn ground turns into at each level: one of two, in patches.
+local WORN = {{"grass-4", "grass-4"}, {"dry-dirt", "dry-dirt"}, {"dirt-4", "dirt-6"}, {"sand-2", "sand-1"}}
+local GREEN = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-bush-mini"}
+local PLANTS = GREEN -- all that is cleared from ground that dries out
+-- Alien Biomes' ground wears the same way, and so that it still looks like it, mineral ground keeps its colour.
+-- Its settings can leave any tile out, and vanilla's then stands in. By name, where it isn't the above:
+local WORN_OF, TUFTS_OF = {}, {}
+if script.active_mods["alien-biomes"] then
+  local tiles, decoratives, by_colour = prototypes.tile, prototypes.decorative, {}
+  local function pair(level, a, b)
+    local other = WORN[level]
+    return {tiles[a] and a or other[1], tiles[b] and b or other[2]}
+  end
+  PLANTS = {table.unpack(GREEN)}
+  for name in pairs(tiles) do
+    local kind, colour = alien_ground.kind(name)
+    if alien_ground.FERTILE[kind] then
+      LEVEL[name] = kind == "sand" and 4 or name == "mineral-tan-dirt-6" and 2 or kind == "dirt" and 3
+        or name:find("[34]$") and 1 or 0
+      local mineral = kind == "grass" and "tan" or colour
+      local soil, sand = "mineral-" .. mineral .. "-dirt-", "mineral-" .. mineral .. "-sand-"
+      WORN_OF[name] =
+      {
+        pair(1, "vegetation-green-grass-4", "vegetation-green-grass-4"),
+        pair(2, "mineral-tan-dirt-6", "mineral-tan-dirt-6"),
+        pair(3, soil .. 3, soil .. 5), pair(4, sand .. 2, sand .. 1),
+      }
+      if kind == "grass" and not by_colour[colour] then
+        local tufts = {}
+        for _, plant in pairs({"hairy-grass-", "carpet-grass-", "small-grass-", "bush-mini-"}) do
+          if decoratives[plant .. colour] then tufts[#tufts + 1] = plant .. colour; PLANTS[#PLANTS + 1] = plant .. colour end
+        end
+        by_colour[colour] = tufts[1] and tufts or GREEN
+      end
+      if kind == "grass" then TUFTS_OF[name] = by_colour[colour] end
+    end
+  end
+end
 local TOP = 4
 local CAN_WEAR, GROUND = {}, {} -- names: what can wear further, and all of it
 for name, level in pairs(LEVEL) do
   GROUND[#GROUND + 1] = name
   if level < TOP then CAN_WEAR[#CAN_WEAR + 1] = name end
 end
-local GREEN = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-bush-mini"}
 -- Only what never grows on grass by itself, so that healing can clear it.
 local DRY = {"brown-fluff-dry", "brown-asterisk-mini", "sand-decal"}
 local TUFT_CHANCE, DRY_CHANCE = 0.25, 0.04
@@ -83,12 +121,10 @@ local function dryness(wear, held)
   return (wear <= 0 or v <= 0) and 0 or min(TOP, 1 + floor(v / 0.17))
 end
 
-local function worn_tile(level, x, y)
-  if level == 1 then return "grass-4" end
-  if level == 2 then return "dry-dirt" end
-  local other = sin(x * 0.17 + 2 * sin(y * 0.09)) * sin(y * 0.19 + 1) > 0.1
-  if level == 3 then return other and "dirt-4" or "dirt-6" end
-  return other and "sand-2" or "sand-1"
+-- `name` is what the ground was before it wore.
+local function worn_tile(name, level, x, y)
+  local two = (WORN_OF[name] or WORN)[level]
+  return sin(x * 0.17 + 2 * sin(y * 0.09)) * sin(y * 0.19 + 1) > 0.1 and two[1] or two[2]
 end
 
 -- storage.land = {list, index, at} (scripts/queue.lua), limit, surfaces and until_tick: the
@@ -155,12 +191,13 @@ local function lay(surface, tiles, memory, greened, dried)
   for _, m in pairs(memory) do surface.set_hidden_tile(m.position, m.name) end
   local plants, random = {}, math.random
   for _, position in pairs(dried) do
-    surface.destroy_decoratives{position = position, name = GREEN}
+    surface.destroy_decoratives{position = position, name = PLANTS}
     if random() < DRY_CHANCE then plants[#plants + 1] = {name = DRY[random(#DRY)], position = position, amount = 1} end
   end
-  for _, position in pairs(greened) do
+  for _, tile in pairs(greened) do
+    local position, tufts = tile.position, TUFTS_OF[tile.name] or GREEN
     surface.destroy_decoratives{position = position, name = DRY}
-    if random() < TUFT_CHANCE then plants[#plants + 1] = {name = GREEN[random(#GREEN)], position = position, amount = 1} end
+    if random() < TUFT_CHANCE then plants[#plants + 1] = {name = tufts[random(#tufts)], position = position, amount = 1} end
   end
   if plants[1] then surface.create_decoratives{check_collision = true, decoratives = plants} end
 end
@@ -212,10 +249,10 @@ local function work(record, surface)
           local position = {x, y}
           if want == own then tiles[#tiles + 1] = {name = before, position = position}
           else
-            tiles[#tiles + 1] = {name = worn_tile(want, x, y), position = position}
+            tiles[#tiles + 1] = {name = worn_tile(before or name, want, x, y), position = position}
             memory[#memory + 1] = {name = before or name, position = position}
           end
-          if want < level then if want == own and want < 2 then greened[#greened + 1] = position end
+          if want < level then if want == own and want < 2 then greened[#greened + 1] = tiles[#tiles] end
           elseif want > 2 then dried[#dried + 1] = position end
         end
       end
@@ -340,10 +377,10 @@ return {
         for _, chunk in pairs(chunks) do add_chunk(storage.land, game.get_surface(surface_index), chunk[1], chunk[2]) end
       end,
       -- Sets the wear of all known chunks at once, and gives their number. Every tile is then read again,
-      -- unless `trust` is set.
+      -- unless `trust` is set. The time before now no longer counts, or it would heal some of the new wear.
       set_wear = function(wear, trust)
         for _, record in pairs(storage.land and storage.land.list or {}) do
-          record.wear, record.done, record.at = wear, nil, 0
+          record.wear, record.tick, record.done, record.at = wear, game.tick, nil, 0
           if not trust then record.last = nil end
         end
         return storage.land and #storage.land.list or 0

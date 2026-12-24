@@ -9,6 +9,8 @@ if steam and engine then
   end
 end
 
+if mods["alien-biomes"] then require("prototypes.compat.alien-biomes") end
+
 -- Trees grow in gardens too. A plant lists the ground it can be planted on, by hand or by an agricultural
 -- tower: whatever grows on grass, from any mod, also grows on every garden tile. Gardens spread over
 -- landfill, so trees can follow them there.
@@ -23,7 +25,7 @@ for _, plant in pairs(data.raw["plant"] or {}) do
   for _, tile in pairs(ground or {}) do
     if type(tile) == "string" then listed[tile] = true end
   end
-  if listed["grass-1"] then
+  if listed["grass-1"] or listed["vegetation-green-grass-1"] then -- Alien Biomes swaps one for the other
     ground = table.deepcopy(ground) -- plants may share one list
     for _, tile in ipairs(GARDENS) do
       if not listed[tile] then ground[#ground + 1] = tile end

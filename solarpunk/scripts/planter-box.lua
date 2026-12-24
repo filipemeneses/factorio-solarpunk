@@ -13,6 +13,9 @@
 -- stays, whatever becomes of the box, and blooms on by itself (scripts/garden-growth.lua). A box goes on
 -- looking for bare ground in its reach, so what is mined there grows back.
 --
+-- The boxes in one chunk clean the same air, so together they take at most garden.chunk_absorbs. That is as
+-- much as 16 boxes, enough for a garden that fills the chunk; more boxes share it, by how green they are.
+--
 -- Boxes from saves up to 0.0.25, when they needed no water, stay green without it until they are given
 -- some for the first time.
 --
@@ -40,8 +43,8 @@ local PER_UPDATE = 4      -- boxes looked at per update, so 120 a second
 local AIR_TICKS = 60      -- between readings of the clean air limit, which are slow
 local MIN_TICKS = 60     -- but no box more than once a second
 
-local ABSORBED = 0.5 / 60          -- pollution a second, by a green box
-local SHARE = {1, 0.5, 0}          -- of that, by a green, a wilting and a dry box
+local SHARE = {1, 0.5, 0}          -- of what a green box absorbs, by a green, a wilting and a dry one
+local FULL = garden.chunk_absorbs / garden.absorbs -- green boxes that a chunk has air for
 local GREEN, WILTING, DRY = 1, 2, 3
 local DRY_SECONDS = 120            -- from full to dry
 local RECOVER_SECONDS = 240        -- from dry to full
@@ -211,12 +214,33 @@ local function tell(record, key)
   }
 end
 
+-- storage.planters.chunks: the shares of a chunk's boxes added up, by surface and chunk. A record remembers
+-- its chunk, to leave it when the box is gone. It joins at its first visit, in older saves too.
+local function count(record, share)
+  local planters = storage.planters
+  planters.chunks = planters.chunks or {}
+  local total = (planters.chunks[record.chunk] or 0) + share
+  planters.chunks[record.chunk] = total > 0 and total or nil
+end
+
+local function absorb(record, seconds)
+  local surface, position, share = record.box.surface, record.box.position, SHARE[record.look]
+  if not record.chunk then
+    record.chunk = surface.index .. " " .. math.floor(position.x / 32) .. " " .. math.floor(position.y / 32)
+    count(record, share)
+  end
+  if share == 0 then return end
+  local crowd = math.max(1, storage.planters.chunks[record.chunk] / FULL)
+  surface.pollute(position, -garden.absorbs / 60 * share * seconds / crowd, BOX)
+end
+
 local function visit(record)
   local tick = game.tick
   if tick - record.tick < MIN_TICKS then return end
   local box = record.box
   if not box.valid then
     if record.tank and record.tank.valid then record.tank.destroy() end
+    if record.chunk then count(record, -SHARE[record.look]) end
     return false
   end
   local seconds = (tick - record.tick) / 60
@@ -224,8 +248,7 @@ local function visit(record)
 
   local surface, position = box.surface, box.position
   local clean = surface.get_pollution(position) <= storage.planters.clean
-  local amount = ABSORBED * SHARE[record.look] * seconds
-  if amount > 0 then surface.pollute(position, -amount, BOX) end
+  absorb(record, seconds)
 
   local watered = rained_on(record) or drink(record, seconds)
   if watered then record.old = nil end
@@ -236,6 +259,7 @@ local function visit(record)
   end
   local look = next_look(record.look, record.vigour)
   if look ~= record.look then
+    count(record, SHARE[look] - SHARE[record.look])
     record.look = look
     planting.set_look(box, look)
   end
@@ -324,7 +348,7 @@ function lib.on_configuration_changed()
   find_boxes(true)
 end
 
-lib.events = built.events(function(entity, event)
+lib.events = built.events({BOX, SPRINKLER, OLD, TANK}, function(entity, event)
   if entity.name == BOX then
     add(entity, event.tick)
   elseif entity.name == SPRINKLER then

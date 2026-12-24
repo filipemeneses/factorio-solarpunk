@@ -9,3 +9,6 @@ dist/
 
 # @napi-rs/canvas for art/preview/recipes.cjs
 node_modules/
+
+# Python bytecode
+__pycache__/

@@ -4,11 +4,11 @@ How the mod's items compare with the ones you already know. Back to the [mod's p
 
 ## Energy
 
-| Solar | Sunflower tracker | Solar panel |
-|---|---|---|
-| Average power | **53 kW** | 42 kW |
-| Peak | 60 kW | 60 kW |
-| Footprint | 3×3, open to walk under | 3×3 |
+| Solar | Sunflower tracker | Sun lily | Solar panel |
+|---|---|---|---|
+| Average power | **53 kW** | **126 kW** | 42 kW |
+| Peak | 60 kW | 180 kW | 60 kW |
+| Footprint | 3×3, open to walk under | 6×4, on water | 3×3 |
 
 The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 
@@ -36,12 +36,12 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 | Brightness | 0.65, warm | 0.9, white |
 | Light size | 22 | 40 |
 
-| Generators | Biogas generator | Steam engine |
-|---|---|---|
-| Full power | 600 kW | 900 kW |
-| Pollution for 600 kW | **2/min** | 10/min, from its boiler |
-| Water | **None** | 3/s |
-| Footprint | 3×3 | 3×5 |
+| Generators | Biogas generator | Warm engine | Steam engine |
+|---|---|---|---|
+| Full power | 600 kW | 900 kW | 900 kW |
+| Pollution for 600 kW | 2/min | **None** | 10/min, from its boiler |
+| Water | **None** | 30/s from a hot spring, given back | 3/s |
+| Footprint | 3×3 | 3×5, beside a hot spring | 3×5 |
 
 ## Locomotion
 
@@ -84,6 +84,16 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 
 The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both engines take 4×5 tiles, and work together on one ship.
 
+| Armors, in Space Age | Beetle suit | Mech armor |
+|---|---|---|
+| Equipment grid | **12×12** | 10×12 |
+| MK2 shields that fit beside the same other gear | **14** | 8 |
+| Flies | Yes | Yes |
+| Protection | The same | The same |
+| Inventory slots | 50 | 50 |
+
+The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 batteries.
+
 ## Production
 
 | Small furnaces | Solar kiln | Stone furnace |
@@ -102,6 +112,16 @@ The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both 
 | Works at night | No | **Yes** |
 | Module slots | 2, no beacons | 2 |
 | Footprint | 3×3 | 3×3 |
+
+## Clean air
+
+| A full chunk of | Pollution absorbed |
+|---|---|
+| Grass, dirt, flagstone lawn, garden tiles of all five tiers | 1.1/min |
+| Grass pavers | 0.55/min |
+| Overgrown concrete, overgrown refined concrete | 0.28/min, 0.14/min |
+| *Concrete* | None |
+| Planter boxes | **0.5/min each, at most 8/min together** |
 
 ## Paths
 

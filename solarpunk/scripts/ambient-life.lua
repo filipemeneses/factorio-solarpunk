@@ -1,6 +1,6 @@
 -- Ambient life, only to look at: butterflies and bees over gardens in full bloom by day, fireflies over
--- gardens and round lamp-posts and planter boxes at night, and songbirds that perch on wind poles
--- and on the timber bench, fence and canopy.
+-- gardens and round lamp-posts and planter boxes at night, songbirds that perch on wind poles
+-- and on the timber bench, fence, wall and canopy, and a few that rise from healthy woods.
 --
 -- All of it is drawn with rendering: no entities, so nothing to select, shoot or blueprint. Nothing is ever
 -- searched for in the whole world, only near where players look (VIEW). Butterflies, bees and fireflies
@@ -10,12 +10,22 @@
 -- A flock of birds belongs to its perch (scripts/perches.lua). It flies off when someone on foot comes close,
 -- when a train or a car (the rover too) passes, at dusk, or with its perch. Birds return to the same pole when all
 -- is quiet, while on furniture each flock picks a place of its own: random spots are tried, as for the
--- insects, so a long fence gets no more birds than a short one. Only birds on the wing are moved by script.
+-- insects, so a long fence gets no more birds than a short one. A bench someone sits
+-- on always gets some. Only birds on the wing are moved by script.
+--
+-- Birds of the woods are never seen until they rise: by day, when a player fells a tree by hand, or when a car or
+-- a train passes. None live in woods that pollution has greyed or thinned, so silent woods are ill ones, and
+-- birds tell that they have healed. Nothing is kept about the woods: one random spot in each view is tried
+-- every LOOK_TICKS. After birds rise, the woods around stay still for a minute or two, and few are in the air at once. Trees felled
+-- by robots, fire, guns or machines raise none, so clearing a forest costs nothing. They make no sound.
+--
+-- Players take turns, and so do flocks: each is looked after every LOOK_TICKS, but not all in one tick.
 --
 -- It lives where Nauvis's own trees would: surfaces with Nauvis's air pressure. Other planets and space
 -- platforms stay as they are.
 
 local clean_air_limit = require("scripts.clean-air")
+local dead_trees = require("scripts.dead-trees")
 local perches = require("scripts.perches")
 
 local SETTING = "solarpunk-ambient-life"
@@ -25,13 +35,17 @@ local GARDEN = {
   ["solarpunk-flower-garden"] = true, [BLOOM] = true,
 }
 local LANTERNS = {"solarpunk-lamp-post-pole", "solarpunk-planter-box", "solarpunk-beeswax-lantern"}
+local DRIVEN = {"locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon", "car"}
 local MOVERS = {"locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon", "car", "character"}
 -- The birds stay for these.
 local QUIET = {["solarpunk-bicycle"] = true, ["solarpunk-bicycle-ridden"] = true, ["solarpunk-bicycle-fallen"] = true}
 
 local PRESSURE = 1000     -- Nauvis's
 local DAY, NIGHT = 0.3, 0.5 -- darkness: up to DAY butterflies come out, from NIGHT fireflies; between them neither
-local LOOK_TICKS = 30
+local LOOK_TICKS = 30     -- between two looks at the same view, or at the same flock
+local TURN_TICKS = 3      -- between two turns
+local TURNS = LOOK_TICKS / TURN_TICKS
+local LIMIT_TICKS = 600   -- how long the clean air limit is kept
 local VIEW = {x = 34, y = 20} -- tiles from a player: a 1080p screen at normal zoom, and a little over
 
 -- Insects
@@ -46,24 +60,43 @@ local FADE_TICKS = 60
 -- Birds
 local FLOCK_VIEW = {x = 50, y = 34}
 local FLOCKS = 6          -- on poles, at most, for a player
-local FURNITURE = {"bench", "canopy", "fence"}
+local FURNITURE = {"bench", "canopy", "fence", "signpost"}
 local ON_FURNITURE = 4    -- flocks at most, for a player
 local APART = 12          -- tiles between two of these
 local FLOCK_CHANCE = 0.6  -- of a pole having birds
 local SCARE_REACH = 7
 local WALK_REACH = 5      -- the same for someone on foot, moving or not
 local STEP = 2            -- ticks between two positions of a flying bird
+local TEND_TICKS = 10     -- for insects to fade, and flocks to watch over their perches: a fifth of them each step
+local PARTS = TEND_TICKS / STEP
 local FLIGHT = 160        -- ticks from the pole to out of sight
 local CLIMB = 3.5         -- tiles on screen
+local WOODS =
+{
+  types = {"tree", "plant"}, -- Space Age's planted trees are plants
+  reach = 5, read = 12,     -- tiles round a spot, and trees read there at most
+  least = 6, well = 0.75,   -- so many trees make a wood, and this share of them must be well
+  withering = 2,            -- a tree is well up to this much (scripts/dead-trees.lua): full of leaves, hardly greyed
+  startle = 9,              -- tiles from a passing car or train
+  birds = {3, 5}, in_air = 12, -- in a flock, and from all woods at once
+  rest = {3600, 7200}, apart = 40, -- ticks that woods this many tiles around stay still after a flock
+  pause = {600, 1200},      -- ticks until something driving by can startle others, anywhere
+  height = 2,               -- of the crowns
+}
 local SHADOW = {x = 1.114, y = -0.1} -- where a shadow falls, for each tile of height, as the pole's own does
 
 -- storage.ambient_life =
 --   insects: a list of {object, surface, x, y, cell, born, ends}, and cells[cell] = true for the room each takes
---   flocks[its perch's unit number] = {kind, perch, surface, position, spots, look, birds, due, quiet, seen}, near a view
+--   flocks[its perch's unit number] = {kind, perch, surface, index = the surface's, position, spots, look, birds, due, quiet, seen}, near a view
 --     kind, spots, look: see scripts/perches.lua; birds: the drawn birds while they sit there; quiet: this pole has none;
 --     due: the tick they come back to a pole, or furniture round here may have birds again;
 --     seen: the last tick someone was near
+--   perched: the numbers of the flocks that had birds at their perches a moment ago
 --   flights: a list of birds on the wing
+--   rests: a list of {surface = its index, x, y, ends}, where birds of the woods rose a while ago
+--   woods_after: the tick from which something driving by may startle birds again
+--   limit, limit_until: the clean air limit, and when to read it again
+--   views[turn]: what the players of that turn saw at their last one: a list of {surface, index, position, darkness}
 --   watch: {surface, position} to treat as one more player's view (see the remote interface)
 local function reset()
   local old = storage.ambient_life
@@ -77,26 +110,29 @@ local function reset()
       flight.shadow.destroy()
     end
   end
-  storage.ambient_life = {insects = {}, cells = {}, flocks = {}, flights = {}, watch = old and old.watch}
+  storage.ambient_life = {insects = {}, cells = {}, flocks = {}, flights = {}, views = {}, watch = old and old.watch}
 end
 
 local random = math.random
 
 local function fade(object, alpha) object.color = {alpha, alpha, alpha, alpha} end
 
--- Everyone's view now, on surfaces where ambient life belongs: {surface, position, darkness}.
-local function views()
-  if not settings.global[SETTING].value then return {} end
+local function lives_on(surface) return not surface.platform and surface.get_property("pressure") == PRESSURE end
+
+-- What the players of a turn see now, on surfaces where ambient life belongs.
+local function views(turn)
+  local players, watch = game.connected_players, turn == 0 and storage.ambient_life.watch
+  if not (players[turn + 1] or watch) or not settings.global[SETTING].value then return {} end
   local found = {}
   local function add(surface, position)
-    if surface.valid and not surface.platform and surface.get_property("pressure") == PRESSURE then
-      found[#found + 1] = {surface = surface, position = position, darkness = surface.darkness}
+    if surface.valid and lives_on(surface) then
+      found[#found + 1] = {surface = surface, index = surface.index, position = position, darkness = surface.darkness}
     end
   end
-  for _, player in pairs(game.connected_players) do
+  for i = turn + 1, #players, TURNS do
+    local player = players[i]
     if player.render_mode ~= defines.render_mode.chart then add(player.surface, player.position) end
   end
-  local watch = storage.ambient_life.watch
   if watch then add(watch.surface, watch.position) end
   return found
 end
@@ -117,16 +153,11 @@ local function add_insect(life, view, kind, x, y, animation)
   return true
 end
 
-local function look_for_insects()
-  local life = storage.ambient_life
-  if not life then return end
-  local seen_by = views()
-  if not seen_by[1] then return end
-  local limit
+local function look_for_insects(life, seen_by)
   for _, view in pairs(seen_by) do
     local day = view.darkness <= DAY
     local kind = day and BY_DAY or view.darkness >= NIGHT and BY_NIGHT
-    local count, index, at = 0, view.surface.index, view.position
+    local count, index, at = 0, view.index, view.position
     for _, insect in pairs(life.insects) do -- whoever they came for: players side by side share them
       if insect.surface == index and math.abs(insect.x - at.x) <= VIEW.x and math.abs(insect.y - at.y) <= VIEW.y then
         count = count + 1
@@ -142,8 +173,11 @@ local function look_for_insects()
         local added = false
         if day then
           if name == BLOOM then
-            limit = limit or clean_air_limit()
-            if surface.get_pollution{x, y} <= limit then
+            local tick = game.tick
+            if tick >= (life.limit_until or 0) then -- it is slow to read
+              life.limit, life.limit_until = clean_air_limit(), tick + LIMIT_TICKS
+            end
+            if surface.get_pollution{x, y} <= life.limit then
               added = add_insect(life, view, kind, x, y, random(3) == 1 and "solarpunk-bee" or BUTTERFLIES[random(3)])
             end
           end
@@ -162,10 +196,9 @@ local function look_for_insects()
 end
 
 -- Insects come and go softly.
-local function tend_insects(tick)
-  local life = storage.ambient_life
+local function tend_insects(life, tick)
   local insects = life.insects
-  for i = #insects, 1, -1 do
+  for i = #insects - tick / STEP % PARTS, 1, -PARTS do
     local insect = insects[i]
     if tick >= insect.ends then
       life.cells[insect.cell] = nil
@@ -206,7 +239,8 @@ local function move(flight, tick)
   if u < 0 then return end -- still to come
   if flight.home then u = 1 - u end
   local x, y, climb = along(flight, u)
-  local alpha = math.max(0, math.min(1, (1 - u) * 5))
+  local alpha = math.max(0, math.min(1, (1 - u) * 5, flight.woods and u * 20 or 1)) -- out from among the leaves
+  local shade = alpha * math.min(1, climb) -- at the perch it is lost in the perch's own
   local height = flight.height + climb
   local object, shadow = flight.object, flight.shadow
   -- The way it faces, as the crow flies: on the ground, so without the climb.
@@ -214,26 +248,32 @@ local function move(flight, tick)
   local orientation = math.atan2(ax - x, (y + climb) - (ay + ac)) / (2 * math.pi) % 1
   object.target, shadow.target = {x, y}, {x + SHADOW.x * height, y + height + SHADOW.y * height}
   object.orientation, shadow.orientation = orientation, orientation
-  fade(object, alpha)
-  fade(shadow, alpha * math.min(1, climb)) -- at the perch it is lost in the perch's own
+  -- For most of the way both are in full colour, and stay so.
+  if flight.alpha ~= alpha then fade(object, alpha) flight.alpha = alpha end
+  if flight.shade ~= shade then fade(shadow, shade) flight.shade = shade end
 end
 
-local function take_wing(life, flock, spot, home, delay, angle)
-  local at = flock.spots[spot]
+local function launch(life, surface, x, y, height, delay, angle)
   local flight = {
-    x = flock.position.x + at.x, y = flock.position.y + at.y, dx = math.cos(angle), dy = math.sin(angle),
-    far = 24 + random() * 8, bend = (random() * 2 - 1) * 4, start = game.tick + delay, home = home,
-    flock = flock.id, spot = spot, facing = random(3), height = perches.kinds[flock.kind].height,
+    x = x, y = y, dx = math.cos(angle), dy = math.sin(angle),
+    far = 24 + random() * 8, bend = (random() * 2 - 1) * 4, start = game.tick + delay, height = height,
   }
   local function draw(animation, layer)
     return rendering.draw_animation{
-      animation = animation, surface = flock.surface, target = {flight.x, flight.y}, render_layer = layer,
+      animation = animation, surface = surface, target = {flight.x, flight.y}, render_layer = layer,
       tint = {0, 0, 0, 0}, animation_offset = random(0, 31),
     }
   end
   flight.object, flight.shadow = draw("solarpunk-bird-flying", "air-object"), draw("solarpunk-bird-flying-shadow", "air-object")
-  move(flight, game.tick)
   life.flights[#life.flights + 1] = flight
+  return flight
+end
+
+local function take_wing(life, flock, spot, home, delay, angle)
+  local at = flock.spots[spot]
+  local flight = launch(life, flock.surface, flock.position.x + at.x, flock.position.y + at.y, at.height or perches.kinds[flock.kind].height, delay, angle)
+  flight.home, flight.flock, flight.spot, flight.facing = home, flock.id, spot, random(3)
+  move(flight, game.tick)
 end
 
 -- A flock flies off, each its own way but away from `from` if that is given.
@@ -256,8 +296,10 @@ local function scatter(life, flock, tick, from)
   flock.due = tick + random(2400, 5400)
 end
 
-local function passing(flock)
-  for _, mover in pairs(flock.surface.find_entities_filtered{position = flock.position, radius = SCARE_REACH, type = MOVERS}) do
+local function passing(flock, reach, movers)
+  for _, mover in pairs(flock.surface.find_entities_filtered{
+    position = flock.position, radius = reach or SCARE_REACH, type = movers or MOVERS,
+  }) do
     if mover.type == "character" then
       local at = mover.position
       if (at.x - flock.position.x) ^ 2 + (at.y - flock.position.y) ^ 2 <= WALK_REACH ^ 2 and not mover.vehicle then return at end
@@ -269,8 +311,10 @@ end
 
 local function in_view(view, flock, margin)
   local p, at = view.position, flock.position
-  return math.abs(p.x - at.x) <= FLOCK_VIEW.x + margin and math.abs(p.y - at.y) <= FLOCK_VIEW.y + margin
-    and view.surface == flock.surface -- last, as it costs the most
+  local dx, dy = p.x - at.x, p.y - at.y
+  local wide, high = FLOCK_VIEW.x + margin, FLOCK_VIEW.y + margin
+  return dx <= wide and dx >= -wide and dy <= high and dy >= -high
+    and view.index == flock.index
 end
 
 -- A flock comes to its perch: it flies in where someone may see it, and is just there where nobody can.
@@ -292,7 +336,7 @@ end
 
 local function add_flock(life, kind, entity, tick)
   local flock = {
-    id = entity.unit_number, kind = kind, perch = entity, surface = entity.surface, position = entity.position,
+    id = entity.unit_number, kind = kind, perch = entity, surface = entity.surface, index = entity.surface_index, position = entity.position,
     due = tick, seen = tick, new = true,
   }
   life.flocks[flock.id] = flock
@@ -301,7 +345,7 @@ end
 
 -- Finds the wind poles near each view, a third of it at a time, and gives some of them a flock.
 local function look_for_poles(life, seen_by, tick)
-  local third = tick / LOOK_TICKS % 3
+  local third = math.floor(tick / LOOK_TICKS) % 3
   for _, view in pairs(seen_by) do
     if view.darkness <= DAY then
       local flocks = 0
@@ -337,13 +381,18 @@ local function look_for_furniture(life, seen_by, tick)
         local kind, p = perches.kinds[name], view.position
         local found = view.surface.find_entities_filtered{
           position = {p.x + (random() * 2 - 1) * FLOCK_VIEW.x, p.y + (random() * 2 - 1) * FLOCK_VIEW.y},
-          radius = kind.reach, name = kind.names,
+          radius = kind.reach, name = kind.names, type = kind.type,
         }
+        if kind.type then -- not all of them are ours, nor good to stand on
+          local good = {}
+          for _, one in pairs(found) do if kind.spots(one) then good[#good + 1] = one end end
+          found = good
+        end
         local entity = found[1] and found[random(#found)]
         if entity and kind.spots(entity) then
           local at, free = entity.position, true
           for _, flock in pairs(life.flocks) do
-            if flock.kind ~= "pole" and flock.surface == view.surface
+            if flock.kind ~= "pole" and flock.index == view.index
               and (flock.position.x - at.x) ^ 2 + (flock.position.y - at.y) ^ 2 < APART ^ 2 then free = false end
           end
           if free and not passing{surface = view.surface, position = at} then
@@ -356,47 +405,170 @@ local function look_for_furniture(life, seen_by, tick)
   end
 end
 
-local function look_for_birds(event)
+-- A bench someone sits on (scripts/timber-bench.lua) gets birds once they have sat for a while, whatever birds are near.
+local function look_for_sitters(life, seen_by, tick)
+  for id, seat in pairs(storage.bench_seats or {}) do
+    local bench = seat.bench
+    if not life.flocks[id] and bench.valid then
+      for _, view in pairs(seen_by) do
+        if view.darkness <= DAY and in_view(view, {position = bench.position, index = bench.surface_index}, 0) then
+          add_flock(life, "bench", bench, tick).due = tick + random(2400, 4200)
+          break
+        end
+      end
+    end
+  end
+end
+
+-- One flock's turn, with all views.
+local function look_after(life, id, flock, seen_by, tick)
+  if not flock.birds and not flock.perch.valid then -- tend_birds sees to those with birds
+    life.flocks[id] = nil
+    return
+  end
+  local day, on_screen
+  for _, view in pairs(seen_by) do
+    if in_view(view, flock, 4) then
+      flock.seen, day = tick, view.darkness <= DAY
+      on_screen = on_screen or math.abs(view.position.x - flock.position.x) < VIEW.x + 4
+        and math.abs(view.position.y - flock.position.y) < VIEW.y + 8
+    end
+  end
+  if tick - flock.seen > 1800 and tick >= flock.due then -- long out of sight
+    for _, bird in pairs(flock.birds or {}) do bird.destroy() end
+    life.flocks[id] = nil
+  elseif flock.kind ~= "pole" and not flock.birds and not flock.new and tick >= flock.due
+    and not (storage.bench_seats and storage.bench_seats[id]) then
+    life.flocks[id] = nil -- the next birds may choose another place
+  elseif day and not flock.quiet and flock.perch.valid then
+    if flock.birds then
+      local _, look = perches.kinds[flock.kind].spots(flock.perch)
+      if look ~= flock.look then scatter(life, flock, tick) end -- a pole rewired, a bench turned, a rail gone
+    elseif tick >= flock.due and not passing(flock) then
+      come(life, flock, on_screen or not flock.new)
+    end
+  end
+  flock.new = nil
+end
+
+-- Birds of the woods ------------------------------------------------------------------------------
+
+local function resting(life, index, x, y, tick)
+  local rests = life.rests
+  if not rests then return false end
+  local found, far = false, WOODS.apart
+  for i = #rests, 1, -1 do
+    local rest = rests[i]
+    if tick >= rest.ends then
+      rests[i] = rests[#rests]
+      rests[#rests] = nil
+    elseif rest.surface == index and math.abs(rest.x - x) < far and math.abs(rest.y - y) < far then
+      found = true
+    end
+  end
+  return found
+end
+
+-- The healthy trees of a wood round this spot, or nothing if there is no wood or it is ill.
+local function healthy_wood(surface, x, y)
+  local trees = surface.find_entities_filtered{position = {x, y}, radius = WOODS.reach, type = WOODS.types, limit = WOODS.read}
+  local count, well = #trees, {}
+  if count < WOODS.least then return end
+  for _, tree in pairs(trees) do
+    if not dead_trees.is_bare(tree) and dead_trees.withering(tree) <= WOODS.withering then well[#well + 1] = tree end
+  end
+  if #well >= count * WOODS.well then return well end
+end
+
+-- A few birds rise from the crowns, away from what startled them.
+local function rise(life, surface, x, y, trees, from, tick)
+  life.rests = life.rests or {}
+  life.rests[#life.rests + 1] = {surface = surface.index, x = x, y = y, ends = tick + random(WOODS.rest[1], WOODS.rest[2])}
+  local away, first = math.atan2(y - from.y, x - from.x) + random() - 0.5, random(#trees)
+  for i = 1, random(WOODS.birds[1], WOODS.birds[2]) do
+    local at = trees[(first + i) % #trees + 1].position
+    launch(life, surface, at.x + random() - 0.5, at.y - WOODS.height, WOODS.height, random(0, 24), away + random() - 0.5).woods = true
+  end
+end
+
+local function room_in_air(life)
+  local flying = 0
+  for _, flight in pairs(life.flights) do if flight.woods then flying = flying + 1 end end
+  return flying + WOODS.birds[2] <= WOODS.in_air
+end
+
+-- Tries one spot in each view: is it in healthy woods, and does something drive by?
+local function look_for_woods(life, seen_by, tick)
+  if tick < (life.woods_after or 0) then return end
+  for _, view in pairs(seen_by) do
+    if view.darkness <= DAY then
+      local at = view.position
+      local x, y = at.x + (random() * 2 - 1) * VIEW.x, at.y + (random() * 2 - 1) * VIEW.y
+      if not resting(life, view.index, x, y, tick) then
+        local trees = healthy_wood(view.surface, x, y)
+        local from = trees and passing({surface = view.surface, position = {x = x, y = y}}, WOODS.startle, DRIVEN)
+        if from and room_in_air(life) then
+          life.woods_after = tick + random(WOODS.pause[1], WOODS.pause[2])
+          return rise(life, view.surface, x, y, trees, from, tick)
+        end
+      end
+    end
+  end
+end
+
+-- A player felled a tree by hand.
+local function on_mined(event)
+  local tree, life = event.entity, storage.ambient_life
+  local kind = tree.type
+  if kind ~= "tree" and kind ~= "plant" or not life then return end
+  local surface, at, tick = tree.surface, tree.position, event.tick
+  if resting(life, surface.index, at.x, at.y, tick) or surface.darkness > DAY or not settings.global[SETTING].value
+    or not lives_on(surface) or not room_in_air(life) then return end
+  local trees = healthy_wood(surface, at.x, at.y)
+  for i, one in pairs(trees or {}) do -- it still stands
+    if one == tree then trees[i] = trees[#trees] trees[#trees] = nil break end
+  end
+  if trees then rise(life, surface, at.x, at.y, trees, game.get_player(event.player_index).position, tick) end
+end
+
+local function look(event)
   local life, tick = storage.ambient_life, event.tick
   if not life then return end
-  for id, flock in pairs(life.flocks) do -- tend_birds sees to those with birds
-    if not flock.birds and not flock.perch.valid then life.flocks[id] = nil end
+  local turn = tick / TURN_TICKS % TURNS
+  local seen_by = views(turn)
+  life.views = life.views or {}
+  life.views[turn] = seen_by[1] and seen_by or nil
+  if seen_by[1] then
+    look_for_insects(life, seen_by)
+    look_for_poles(life, seen_by, tick)
+    look_for_furniture(life, seen_by, tick)
+    look_for_sitters(life, seen_by, tick)
+    look_for_woods(life, seen_by, tick)
   end
-  local seen_by = views()
-  look_for_poles(life, seen_by, tick)
-  look_for_furniture(life, seen_by, tick)
+  if not next(life.flocks) then return end
+  local all = {}
+  for _, some in pairs(life.views) do
+    for _, view in pairs(some) do all[#all + 1] = view end
+  end
   for id, flock in pairs(life.flocks) do
-    local day, on_screen
-    for _, view in pairs(seen_by) do
-      if in_view(view, flock, 4) then
-        flock.seen, day = tick, view.darkness <= DAY
-        on_screen = on_screen or math.abs(view.position.x - flock.position.x) < VIEW.x + 4
-          and math.abs(view.position.y - flock.position.y) < VIEW.y + 8
-      end
-    end
-    if tick - flock.seen > 1800 and tick >= flock.due then -- long out of sight
-      for _, bird in pairs(flock.birds or {}) do bird.destroy() end
-      life.flocks[id] = nil
-    elseif flock.kind ~= "pole" and not flock.birds and not flock.new and tick >= flock.due then
-      life.flocks[id] = nil -- the next birds may choose another place
-    elseif day and not flock.quiet and flock.perch.valid then
-      if flock.birds then
-        local _, look = perches.kinds[flock.kind].spots(flock.perch)
-        if look ~= flock.look then scatter(life, flock, tick) end -- a pole rewired, a bench turned, a rail gone
-      elseif tick >= flock.due and not passing(flock) then
-        come(life, flock, on_screen or not flock.new)
-      end
-    end
-    flock.new = nil
+    if id % TURNS == turn then look_after(life, id, flock, all, tick) end
   end
 end
 
 -- Each flock keeps watch every second time, 20 ticks apart: a train is longer than what that misses.
-local function tend_birds(tick)
-  local life = storage.ambient_life
-  local turn = tick / 10 % 2
-  for id, flock in pairs(life.flocks) do
-    if not flock.birds then -- most poles: nothing to watch over
+local function tend_birds(life, tick)
+  if not next(life.flocks) then return end
+  local part, turn = tick / STEP % PARTS, math.floor(tick / TEND_TICKS) % 2
+  if part == 0 or not life.perched then
+    life.perched = {}
+    for id, flock in pairs(life.flocks) do
+      if flock.birds then life.perched[#life.perched + 1] = id end
+    end
+  end
+  for i = part + 1, #life.perched, PARTS do
+    local id = life.perched[i]
+    local flock = life.flocks[id]
+    if not (flock and flock.birds) then -- they left since
     elseif not flock.surface.valid then
       life.flocks[id] = nil
     elseif not flock.perch.valid then
@@ -411,10 +583,8 @@ local function tend_birds(tick)
   end
 end
 
-local function move_birds(event)
-  local life = storage.ambient_life
-  local flights = life and life.flights
-  if not (flights and flights[1]) then return end
+local function move_birds(life, event)
+  local flights = life.flights
   for i = #flights, 1, -1 do
     local flight = flights[i]
     local valid = flight.object.valid and flight.shadow.valid
@@ -453,17 +623,16 @@ return {
     [defines.events.on_runtime_mod_setting_changed] = function(event)
       if event.setting == SETTING then reset() end
     end,
+    [defines.events.on_player_mined_entity] = on_mined,
   },
   on_nth_tick = {
-    [STEP] = move_birds,
-    [10] = function(event)
-      if not storage.ambient_life then return end
-      tend_insects(event.tick)
-      tend_birds(event.tick)
+    [STEP] = function(event)
+      local life = storage.ambient_life
+      if not life then return end
+      move_birds(life, event)
+      tend_insects(life, event.tick)
+      tend_birds(life, event.tick)
     end,
-    [LOOK_TICKS] = function(event)
-      look_for_insects()
-      look_for_birds(event)
-    end,
+    [TURN_TICKS] = look,
   },
 }

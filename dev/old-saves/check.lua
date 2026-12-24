@@ -1,0 +1,107 @@
+-- What must hold when today's mod opens the save, and after it has run on. t: ticks since it was first opened.
+local P = "solarpunk-"
+local AGAIN = 600 -- dev/check.py saves here with today's mod, and goes on from that save, as a player would
+
+-- What updates are known to do, and why that is no fault.
+local LOSES_FLUID = -- the engine empties machines with a fixed recipe on any change of version
+{
+  [P .. "restoration-port"] = true, [P .. "rainwater-collector"] = true, [P .. "sprinkler"] = true,
+}
+-- Until 0.0.25 everyone could make these from the start. Now they wait for Gardening, unless the force has made garden grass.
+local WAITS_FOR_GARDENING = {[P .. "garden-grass"] = true, [P .. "seed-bomb"] = true}
+local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true}
+
+return function(t, look)
+  local before, e = storage.before, storage.e
+  local function expect(ok, ...)
+    storage.checks = (storage.checks or 0) + 1
+    if ok then return end
+    storage.failed = (storage.failed or 0) + 1
+    if storage.failed <= 40 then look.say("FAIL", ...) end
+  end
+  local function none_fewer(when, was, now)
+    for k, v in pairs(was) do expect((now[k] or 0) >= v, when .. ":", k, "was", v, "is", now[k] or 0) end
+  end
+  local function knowledge(when)
+    local now = look.forces()
+    for name, force in pairs(before.forces) do
+      for kind, list in pairs(force) do for k in pairs(list) do
+        local waits = NEVER_MADE_GRASS[name] and storage.saved_by == "0.0.25" and WAITS_FOR_GARDENING[k]
+        if (prototypes.recipe[k] or prototypes.technology[k]) and not waits then expect(now[name][kind][k], when .. ":", name, "lost", kind, k) end
+        if k:find("^solarpunk") then expect(prototypes.recipe[k] or prototypes.technology[k], when .. ": no longer exists:", k) end
+      end end
+    end
+  end
+
+  if t == 0 then
+    look.say("saved by", storage.saved_by, "opened by", script.active_mods.solarpunk)
+    none_fewer("on opening", before.counts, look.counts())
+    none_fewer("on opening", before.tiles, look.tiles())
+    local now = look.buildings()
+    for id, was in pairs(before.buildings) do
+      local is = now[id]
+      expect(is, "on opening: gone:", was.name)
+      for _, key in pairs(is and {"name", "direction", "variation", "items", "text"} or {}) do expect(is[key] == was[key], "on opening:", was.name, key, "was", was[key], "is", is[key]) end
+      if is and not LOSES_FLUID[was.name:match("/(.*)")] then
+        for fluid, amount in pairs(was.fluids) do expect((is.fluids[fluid] or 0) > amount * 0.95 - 5, "on opening:", was.name, "had", amount, fluid, "has", is.fluids[fluid] or 0) end
+      end
+    end
+    knowledge("on opening")
+    if storage.washes then expect(before.slime.desert > 0 and before.slime.rest > 0 and before.slime.rest < 169, "on opening: a port half way through the slime", serpent.line(before.slime))
+    else expect(e.resting.disabled_by_script and before.slime.desert == 25 and before.slime.rest == 169, "on opening: a port at rest among slime", serpent.line(before.slime)) end
+    for name, m in pairs(storage.workshop) do expect(m.valid and m.get_recipe() and m.get_recipe().name == name, "on opening: a machine forgot its recipe", name) end
+  elseif t == AGAIN then game.server_save("again")
+  elseif t == 5400 then
+    local work = look.work()
+    look.say("players", #game.players, "connected", #game.connected_players) look.say("before", serpent.line(before.work)) look.say("after 90 s", serpent.line(work))
+    for _, key in pairs{"flights", "honey", "digested", "furnaces"} do expect(work[key] > before.work[key], "after 90 s: no more", key) end
+    for _, key in pairs{"drones", "cables", "birds", "insects", "steam"} do if before.work[key] then expect(work[key] > 0, "after 90 s: no", key) end end
+    expect(work.garden >= before.work.garden, "after 90 s: less garden")
+    knowledge("after 90 s")
+    storage.west, storage.east = nil, nil
+    -- the blueprint made in the old version
+    local s, stack = game.surfaces.nauvis, e.chest.get_inventory(1)[1]
+    for _, tile in pairs{"grass-1"} do local tiles = {} for x = -40, 59 do for y = 160, 214 do tiles[#tiles + 1] = {name = tile, position = {x, y}} end end s.set_tiles(tiles) end
+    local made = 0
+    for _, ghost in pairs(stack.build_blueprint{surface = s, force = "player", position = {10, 188}, build_mode = defines.build_mode.forced}) do
+      if ghost.valid and ghost.type == "entity-ghost" and select(2, ghost.silent_revive{raise_revive = true}) then made = made + 1 end
+    end
+    expect(made == storage.printed, "the old blueprint built", made, "of", storage.printed)
+    for _, surface in pairs(game.surfaces) do surface.freeze_daytime, surface.daytime = true, 0.5 end
+  elseif t == 7200 then
+    expect(look.work().fireflies > 0, "at night: no fireflies")
+    for _, surface in pairs(game.surfaces) do surface.daytime = 0 end
+    remote.call("solarpunk-ambient-life", "watch", nil)
+  elseif t == 11000 then
+    expect(storage.west < -30 and storage.east > 30, "the train no longer goes to and fro:", storage.west, storage.east)
+    none_fewer("after 3 minutes", before.counts, look.counts())
+    local slime = look.slime()
+    look.say("slime left", serpent.line(slime), "of", serpent.line(before.slime))
+    expect(slime.desert < before.slime.desert, "after 3 minutes: a port at work washed no slime away")
+    expect(slime.rest < before.slime.rest, "after 3 minutes: a port at rest never noticed the slime")
+    for name, was in pairs(before.workshop) do
+      if was.busy then expect(storage.workshop[name].products_finished > was.made, "after 3 minutes: never finished", name, "of which", was.made, "were made:", look.status(storage.workshop[name])) end
+    end
+    -- take everything away: what then is still there belongs to nothing
+    storage.cleared = true
+    -- --test-save plays with a player of its own, who draws insects and a stray: off to where nothing lives
+    for _, player in pairs(game.players) do
+      player.set_controller{type = defines.controllers.god}
+      player.teleport({0, 0}, "workshop")
+      remote.call("solarpunk-pets", "remove", player.index)
+    end
+    for _, animal in pairs{"cat", "dog"} do remote.call("solarpunk-pets", "remove", "old " .. animal) end
+    for _, vehicle in pairs{e.rover, e.bicycle} do local driver = vehicle.valid and vehicle.get_driver() if driver then driver.destroy() end end
+    for _, s in pairs(game.surfaces) do for _, x in pairs(s.find_entities_filtered{force = "player"}) do
+      if x.valid and x.name:find("^solarpunk") and prototypes.entity[x.name].mineable_properties.minable and (not x.prototype.hidden or x.type == "car") then x.destroy{raise_destroy = true}
+      elseif x.valid and x.name == "character" then x.destroy() end
+    end end
+  elseif t == 13400 then
+    local on, loose = look.drawn()
+    for what, list in pairs{["a drawing on"] = on, ["a drawing"] = loose, ["an entity"] = look.counts()} do
+      for k, n in pairs(list) do expect(false, "all was taken away, but there is still", what, k, n) end
+    end
+    look.say(storage.failed and "FAILED" or "PASS", "old-saves (" .. storage.checks .. " checks, " .. (storage.failed or 0) .. " failed)")
+    script.finish_test(not storage.failed)
+  end
+end
