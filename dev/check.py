@@ -36,7 +36,7 @@ SETUPS = {  # the built-in mods that are on
     "recycler": ("recycler",),
     "space-age": ("elevated-rails", "quality", "recycler", "space-age"),
 }
-RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0"}  # whose saves must open: version, tag or commit
+RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0"}  # whose saves must open: version, tag or commit
 SCENARIOS = ("planter", "gardens", "restoration", "restoration-fade", "seed-bomb")
 SLOW = ("restoration-fade", "dead-trees-port", "balance-power", "port-fertilizer-full", "restoration", "tree-health", "daisugi-grove",
         "beehive", "gardens", "land-health", "fertilizer", "planter-garden", "dead-trees-bomb")  # these start first, so none is left running alone at the end
