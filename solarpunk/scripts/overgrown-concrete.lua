@@ -13,7 +13,8 @@ local DECALS = {
 -- Clears our decals whose centres lie on these tile positions, but those of the tile now there.
 local function clear(surface, positions)
   for _, p in pairs(positions) do
-    local keep = DECALS[surface.get_tile(p.x, p.y).name]
+    local tile = surface.get_tile(p.x, p.y)
+    local keep = tile.valid and DECALS[tile.name] -- another mod may name tiles where the map isn't generated yet
     for _, decal in pairs(DECALS) do
       if decal ~= keep then
         surface.destroy_decoratives{area = {{p.x, p.y}, {p.x + 1, p.y + 1}}, name = decal}

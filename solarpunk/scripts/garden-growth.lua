@@ -217,20 +217,23 @@ local function pollinate(surface, area, till)
   end
 end
 
--- Finds the gardens in the world: when the mod is added or changed.
-local function find_gardens()
-  for _, surface in pairs(game.surfaces) do
-    local seen = {}
-    for _, tile in pairs(surface.find_tiles_filtered{name = GROWING}) do
-      local p = tile.position
-      local x, y = math.floor(p.x / PLOT), math.floor(p.y / PLOT)
-      local key = x .. ":" .. y
-      if not seen[key] then
-        seen[key] = true
-        add_plot(surface.index, x, y)
-      end
+-- Finds the gardens on a surface, or in an area of it.
+local function find_on(surface, area)
+  local seen = {}
+  for _, tile in pairs(surface.find_tiles_filtered{area = area, name = GROWING}) do
+    local p = tile.position
+    local x, y = math.floor(p.x / PLOT), math.floor(p.y / PLOT)
+    local key = x .. ":" .. y
+    if not seen[key] then
+      seen[key] = true
+      add_plot(surface.index, x, y)
     end
   end
+end
+
+-- Finds the gardens in the world: when the mod is added or changed.
+local function find_gardens()
+  for _, surface in pairs(game.surfaces) do find_on(surface) end
 end
 
 local function built_tiles(event)
@@ -256,6 +259,19 @@ return {
     [defines.events.script_raised_set_tiles] = function(event)
       for _, tile in pairs(event.tiles) do
         if GROWS[tile.name] then add_tile(event.surface_index, tile.position) end
+      end
+    end,
+    -- Another mod copied land: the game raises no event for its tiles.
+    [defines.events.on_area_cloned] = function(event)
+      if event.clone_tiles then find_on(event.destination_surface, event.destination_area) end
+    end,
+    [defines.events.on_brush_cloned] = function(event)
+      if not event.clone_tiles then return end
+      local surface, from, to = event.destination_surface, event.source_offset, event.destination_offset
+      for _, at in pairs(event.source_positions) do
+        local x, y = at.x - from.x + to.x, at.y - from.y + to.y
+        local tile = surface.get_tile(x, y)
+        if tile.valid and GROWS[tile.name] then add_tile(surface.index, {x = x, y = y}) end
       end
     end,
   },

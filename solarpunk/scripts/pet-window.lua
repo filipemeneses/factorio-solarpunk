@@ -5,11 +5,11 @@
 -- A pet is no entity, so the game knows nothing of such a click. The script waits a tick: if the game opened something, that
 -- was meant.
 
+local fitting_name = require("scripts.pet-name")
 local pets = require("scripts.pets")
 local looks = require("scripts.pet-looks")
 
 local WINDOW, SHORTCUT, SETTING = "solarpunk-pet", "solarpunk-pet", "solarpunk-pets"
-local LONGEST = 60 -- bytes in a name: 60 plain letters, or 20 Chinese ones
 
 -- storage.pet_clicks[player index] = {tick, position}
 
@@ -192,9 +192,7 @@ lib.events =
     if event.element.tags[WINDOW] ~= "name" then return end
     local pet = pets.get(event.player_index)
     if not pet then return end
-    local name = event.element.text
-    if #name > LONGEST then name = name:sub(1, LONGEST):gsub("[\192-\255][\128-\191]*$", "") end -- never half a letter
-    pet.name = name
+    pet.name = fitting_name(event.element.text)
     refresh(game.get_player(event.player_index))
   end,
 

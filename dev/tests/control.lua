@@ -1312,6 +1312,7 @@ local tests =
   ["sunflower-tracker"] = tracker_steps,
   ["sunflower-petals"] = petal_steps,
 }
+for name, steps in pairs(require("clones")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("biogas")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("rail-ramp")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("replanting")(say, expect, lab_surface)) do tests[name] = steps end

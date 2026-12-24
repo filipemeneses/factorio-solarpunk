@@ -23,6 +23,8 @@ return function(say, expect)
       surface.set_tiles(tiles, false, false, false, true)
       expect(count() == 1024, "garden laid", count())
       expect(not valid(left - 1, 0), "nothing beside it")
+      -- Another mod may tell of tiles that aren't there: overgrown concrete looks at each.
+      script.raise_script_set_tiles{surface_index = surface.index, tiles = {{name = "landfill", position = {x = left - 1, y = 0}}}}
       return 900
     end,
     function()

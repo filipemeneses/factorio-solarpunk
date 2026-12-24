@@ -428,6 +428,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `beehive-quality` | Honey by quality, and an upgraded hive that keeps its bees. Needs Space Age | `-Ticks 200000` |
 | `batches` | Scripts that work in batches | |
 | `garden-plots` | Gardens at the edge of the map and on cleared ground | |
+| `cloned-post`, `cloned-garden` | Land that another mod copies: a charging post at work, and gardens | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
 | `retired-machines` | Every retired machine: as big as the real one, made of it and 5 wood as soon as it can be, built by hand, turned, mined back and kept by blueprints, with room for birds | |
 | `achievements` | Every achievement is gained once, by the deed itself, and not by laid flowers or a port with little to do | |

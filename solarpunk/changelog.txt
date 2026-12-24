@@ -9,6 +9,11 @@ Date: 2026-12-24
     - With Space Age there are four more: the heating tower, the electromagnetic plant, the big mining drill and the foundry.
     - Songbirds perch on retired machines, and cats and dogs nap beside them.
     - Five achievements for doing something for the first time: a swarm moves into a beehive, a garden grows a flower carpet, a stray becomes yours, and a restoration port restores all of its land, at least a quarter of it bare at first. The fifth is a secret. What your save already has counts too, except restored land.
+  Bugfixes:
+    - A charging post that another mod or an editor copied while it charged a train no longer leaves its hum behind for good. Hums left in your save go too.
+    - Fixed a crash when another mod reported new tiles where the map isn't generated yet.
+    - Gardens on land that another mod copied grow, as others do.
+    - A pet's name that is too long loses only the letters that don't fit, and not one more, when they are accented, Chinese or the like.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------

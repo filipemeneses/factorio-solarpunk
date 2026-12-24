@@ -5,6 +5,7 @@ local BENCH = "solarpunk-timber-bench"
 local call = function(...) return remote.call("solarpunk-pets", ...) end
 
 local pet_window = require("__solarpunk__/scripts/pet-window")
+local fitting_name = require("__solarpunk__/scripts/pet-name")
 local SHEETS = require("__solarpunk__/graphics/pets/sheets")
 
 return function(say, expect, lab_surface)
@@ -32,6 +33,14 @@ return function(say, expect, lab_surface)
   local steps =
   {
     function()
+      for bytes, letter in pairs{"a", "\195\169", "\228\184\173", "\240\159\144\177"} do
+        local most = 60 / bytes
+        for typed = most - 1, most + 2 do
+          local name = fitting_name(letter:rep(typed))
+          expect(name == letter:rep(math.min(typed, most)), typed, "letters of", bytes, "bytes make a name of", #name / bytes)
+        end
+      end
+      expect(fitting_name("a" .. ("\228\184\173"):rep(20)) == "a" .. ("\228\184\173"):rep(19), "half a letter goes")
       C.surface = lab_surface("pets")
       C.surface.request_to_generate_chunks({0, 0}, 6)
       C.surface.force_generate_chunk_requests()

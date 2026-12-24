@@ -509,13 +509,14 @@ local function add_locomotive(entity, new)
   end
 end
 
-local function add_post(entity)
+-- A cloned post makes an interface of its own, as the clones of the hidden parts go (see lib.events).
+local function add_post(entity, cloned)
   local unit = entity.unit_number
   local record = storage.charging_posts[unit] or {entity = entity}
   storage.charging_posts[unit] = record
   storage.post_turns[unit % UPDATE_TICKS][unit] = record
   if not (record.power and record.power.valid) then
-    record.power = entity.surface.find_entity(POWER, entity.position) or entity.surface.create_entity
+    record.power = not cloned and entity.surface.find_entity(POWER, entity.position) or entity.surface.create_entity
     {
       name = POWER, position = entity.position, force = entity.force, create_build_effect_smoke = false,
     }
@@ -568,6 +569,8 @@ local function rebuild()
   for unit, record in pairs(storage.solar_locomotives) do storage.locomotive_turns[unit % UPDATE_TICKS][unit] = record end
   for unit, record in pairs(storage.charging_posts) do storage.post_turns[unit % UPDATE_TICKS][unit] = record end
   for _, surface in pairs(game.surfaces) do
+    -- Up to 0.14.0 a post cloned while it charged left a hum behind for good. Those that belong come back by themselves.
+    for _, hum in pairs(surface.find_entities_filtered{name = HUM}) do hum.destroy() end
     for _, loco in pairs(surface.find_entities_filtered{name = LOCO}) do add_locomotive(loco, false) end
     for _, post in pairs(surface.find_entities_filtered{name = POST}) do add_post(post) end
   end
@@ -674,11 +677,14 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events({LOCO, POST}, function(entity)
+lib.events = built.events({LOCO, POST, POWER, HUM}, function(entity, event)
+  local cloned = event.name == defines.events.on_entity_cloned
   if entity.name == LOCO then
     add_locomotive(entity, true)
   elseif entity.name == POST then
-    add_post(entity)
+    add_post(entity, cloned)
+  elseif cloned then
+    entity.destroy() -- a hidden part of a post: the cloned post gets its own
   end
 end)
 lib.events[defines.events.on_train_changed_state] = train_changed_state
