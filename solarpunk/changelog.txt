@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.9.0
+Date: 2026-12-23
+  Features:
+    - Circuit wires on our machines: the solar kiln and furnace, rainwater collector, sprinkler, restoration port, daisugi grove, warm pool, biogas digester and sun boiler take red and green wires, as vanilla machines do. Switch them on and off by a signal, or read what is in them. A beehive sends its honey and beeswax.
+  Changes:
+    - The spring tap's wires join it at its rim, not in the steam above it.
+---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-12-23
   Features:

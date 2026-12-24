@@ -105,6 +105,7 @@ takes no side.
 | 2026-12-23 | **The quarry pond is dropped, though it was built and worked.** A worked-out mine filled with water by itself. The user found that invasive, and saw that ore in Factorio lies on top of the ground: a mine leaves flat land and no hole, so there is nothing for water to fill. It stays on branch `quarry-pond`, not for main. Nothing should change the player's land unasked. |
 | 2026-12-23 | **A weather vane instead, for 0.3.0.** It gives wind, sun and biogas a reason to work together: a circuit can start machines in a strong wind and generators in a calm. It does something only where it is placed. |
 | 2026-12-23 | **The timber bench gets five more looks.** The user asked for more choice and approved all five from a sheet: painted palings, iron scrolls, one winding old pipe, living willow and solar glass. Cob, and gears among the pipes, were turned down. One item and one recipe, and a click on the bench picks the look, as in the planter box. |
+| 2026-12-23 | **Circuit wires on our machines, for 0.9.0.** The user asked for them and placed every connector by hand. Each machine whose kind the game can wire takes them, and the beehive tells its contents. The game wires no generators, thrusters or simple entities, so the planter box, pond, tracker and wind turbines stay without. The lantern, fence and signpost stay without by choice. |
 
 ### Non-goals
 

@@ -3,6 +3,7 @@
 -- Art: factorio-art examples/beehive.
 
 local unlock = require("prototypes.unlock")
+local wires = require("prototypes.circuit-wires")
 local hive = "solarpunk-beehive"
 local honey = "solarpunk-honey"
 local wax = "solarpunk-beeswax"
@@ -56,6 +57,8 @@ data:extend({
     open_sound = data.raw["container"]["wooden-chest"].open_sound,
     close_sound = data.raw["container"]["wooden-chest"].close_sound,
     impact_category = "wood",
+    circuit_connector = {wires{18, 8, -0.5, 3}[1]},
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
     picture = {layers =
     {
       {filename = path .. "shadow.png", width = 176, height = 72, scale = 0.5, shift = util.by_pixel(24, 10), draw_as_shadow = true},

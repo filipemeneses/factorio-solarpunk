@@ -9,6 +9,7 @@
 -- and cost no script. A box in the rain only asks whether the machine is working (scripts/planter-box.lua).
 -- Art and sound come from factorio-art, examples/sprinkler.
 local garden = require("prototypes.base.planter-garden")
+local wires = require("prototypes.circuit-wires")
 
 local name = "solarpunk-sprinkler"
 local raining = "solarpunk-sprinkling"
@@ -157,6 +158,8 @@ data:extend({
       },
     },
     impact_category = "metal",
+    circuit_connector = wires{27, 4.5, -9, 2},
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
     working_sound =
     {
       main_sounds = {{sound = {filename = "__core__/sound/silence-1sec.ogg"}}}, -- the game wants one, and a burst has none
