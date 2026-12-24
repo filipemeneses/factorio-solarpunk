@@ -82,7 +82,7 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Sunflower tracker:** six broad petals with one line across, though the real one has ten.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
 - **Solar locomotive:** a smooth moulded nose with a dark windscreen and blue cells on the roof, against the diesel's open grille.
-- **Charging post:** a green drum with four lit bars, copper arms and an orange plug.
+- **Charging post:** a blue-grey steel cabinet with four lit bars, a blue and a red wire, and an orange plug on a yellow cable, after the accumulator.
 
 ## Alerts
 
