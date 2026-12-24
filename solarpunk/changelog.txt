@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.13.0
+Date: ????
+  Balance:
+    - Under a sun weaker than Nauvis's, the solar kiln and the solar furnace work as much less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo. Nothing changes on Nauvis and Vulcanus. Smelters on the other planets slow down, so check them after the update.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.12.0
 Date: 2026-12-24
   Changes:

@@ -129,7 +129,8 @@ data:extend({replanting, alert("no-tree-seeds", "port-out-of-seeds"), alert("no-
 data.raw["assembling-machine"]["solarpunk-restoration-port"].fixed_recipe = nil
 
 -- Sun-powered buildings run without fuel, so they need some sunlight: every planet of Space Age
--- has it, down to Aquilo's 1%, where they also freeze unless heated (their heating_energy, set in
+-- has it, down to Aquilo's 1%. Under a sun weaker than Nauvis's they work as much less
+-- (scripts/solar-furnace.lua), and their texts say so. On Aquilo they also freeze unless heated (their heating_energy, set in
 -- prototypes/base/solar-furnace.lua). Like vanilla furnaces they also need air (pressure), which
 -- keeps them off space platforms. Planned sun-powered machines should use the same rule.
 local function sunlit_conditions()
@@ -142,6 +143,9 @@ end
 
 data.raw["furnace"]["solarpunk-solar-furnace"].surface_conditions = sunlit_conditions()
 data.raw["furnace"]["solarpunk-solar-kiln"].surface_conditions = sunlit_conditions()
+for _, name in pairs({"solarpunk-solar-kiln", "solarpunk-solar-furnace"}) do
+  data.raw["furnace"][name].localised_description = {"", {"entity-description." .. name}, " ", {"solarpunk.weak-sun-planets"}}
+end
 
 -- Here seed bombs and saplings are made of tree seeds, and come with them: after Gleba. A sapling takes two:
 -- they cost the 4 wood its tree gives.

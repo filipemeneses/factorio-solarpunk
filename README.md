@@ -68,6 +68,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 ## With Space Age
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
+- Under a weaker sun the solar kiln and furnace work less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo.
 - Wind turbines, planter boxes, sprinklers, garden ponds, daisugi groves, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - Sun lilies float on Nauvis and Gleba only.
 - The steam thruster and the sun boiler work only on space platforms.
@@ -394,6 +395,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `sunflower-tracker`, `sunflower-petals` | Power and shading; petals and walking under it | |
 | `biogas`, `fertilizer` | The biogas chain; growth from a bag | `-Ticks 90000` for `biogas` |
 | `port-fertilizer`, `port-fertilizer-full` | Fertilizer in the restoration port: use, nothing lost or gained; a whole desert | `-Ticks 80000`, `250000` |
+| `solar-furnace` | Solar kilns and furnaces smelt in step with the sunlight, rest in the dark, and take turns under a weak sun | `-Ticks 40000`; `-Setup space-age` for the planets |
 | `port-progress` | The percentage a restoration port shows agrees with the land, only goes up, and goes away when it rests | `-Ticks 80000` |
 | `nest-slime` | The restoration port clears the slime of destroyed nests on sand and grass, not near living ones | `-Ticks 300000` |
 | `biogas-aquilo` | Freezing and heating | `-Setup space-age` |
