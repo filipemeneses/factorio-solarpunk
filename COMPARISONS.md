@@ -18,6 +18,15 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 | Range | 30–300 kW | 100 kW–1 MW | 0–60 kW |
 | Footprint | 3×3 | 4×4 | 3×3 |
 
+With Space Age, by planet:
+
+| Average power | Wind turbine, steel or timber | Wind turbine 2 | Solar panel |
+|---|---|---|---|
+| Nauvis | **165 kW** | **550 kW** | 42 kW |
+| Vulcanus | 165 kW | **550 kW** | **168 kW** |
+| Gleba | **99 kW** | **330 kW** | 21 kW |
+| Fulgora | **66 kW** | **220 kW** | 8.4 kW |
+
 | Big poles | Wind pole | Big electric pole |
 |---|---|---|
 | Power | **3–30 kW** | None |
