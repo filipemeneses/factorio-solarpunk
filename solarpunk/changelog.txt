@@ -1,7 +1,7 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.4.0
   Features:
-    - Pets ride along. Get on the bicycle or into the solar rover, and your cat or dog runs after you and hops onto the rack or into the rover's bed. It looks where you are going, and hops off when you do. Two pets fit in a rover. If you drive off too fast for it, it waits and joins you again later, as before.
+    - Pets ride along. Get on the bicycle, or into the solar rover or a car, and your cat or dog runs after you and hops on the back. It looks where you are going, and hops off when you do. Two pets fit on a rover or a car. If you drive off too fast for it, it waits and joins you again later, as before.
 ---------------------------------------------------------------------------------------------------
 Version: 0.3.0
 Date: 2026-12-23

@@ -7,7 +7,7 @@
 -- Following: the pet goes straight to its owner if the ground between is clear, or else the way they walked, so it needs no
 -- search for a path. The game's path finder is asked only when it wanders, or when that trail is broken: the owner flew over
 -- water, or rode away. Then the pet waits, and once its owner stops somewhere it can walk to, it comes from outside their view.
--- On the bicycle and the rover it rides along: it runs after them, hops on if it can catch up, and hops off when its owner does.
+-- On the bicycle, the rover and the car it rides along: it runs after them, hops on if it can catch up, and hops off when its owner does.
 -- It never leaves the surface its garden is on, unless the owner stands on another one like Nauvis.
 --
 -- Only pets that move cost anything each tick. The rest are thought about six times a second, each in a tick of its own, and
@@ -497,7 +497,7 @@ end
 -- Up in an arc, to a seat that may be moving.
 function MOVES.mount(pet, age)
   local ride, hop = pet.ride, pet.hop
-  if not ride.car.valid then
+  if not ride.car.valid or ride.car.surface ~= pet.surface then
     layer(pet, "object")
     pet.hop = nil
     return get_off(pet)
@@ -523,11 +523,7 @@ end
 function MOVES.ride(pet)
   local ride = pet.ride
   local car = ride.car
-  if not car.valid then return get_off(pet) end
-  if pet.surface ~= car.surface then
-    undraw(pet)
-    pet.surface = car.surface
-  end
+  if not car.valid or car.surface ~= pet.surface then return get_off(pet) end -- it never leaves its surface
   local x, y, kind = seat_on(ride)
   local at = car.position
   pet.x, pet.y = at.x + x, at.y + y

@@ -384,8 +384,41 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect(pet("sleeper").doing == "ride" and not pet("sleeper").seat, "leaves a bench to ride along", serpent.line(pet("sleeper")))
-      return 1
+
+      -- The game's own car, and vehicles that take no pets.
+      R.all = {}
+      for i, name in ipairs{"car", "tank", "spidertron", "locomotive", "solarpunk-solar-locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon"} do
+        local x, y = -71 + i * 16, 81
+        for k = -4, 4, 2 do C.surface.create_entity{name = "straight-rail", position = {x + k, y}, direction = defines.direction.east, force = "player"} end
+        local car = C.surface.create_entity{name = name, position = {x, y}, direction = defines.direction.east, force = "player", raise_built = true}
+        local who = person(x, y + 5)
+        car.set_driver(who)
+        R.all[name] = car
+        add("on-" .. name, x - 3, y + 4, who)
+      end
+      R.sitter = person(60, -36)
+      local bench = C.surface.create_entity{name = "solarpunk-timber-bench-seat", position = {60, -38}, force = "player"}
+      bench.set_driver(R.sitter)
+      add("polite", 57, -36, R.sitter)
+      return 150
     end,
   }
+  rides[#rides + 1] = function()
+    for name, car in pairs(R.all) do
+      local p = pet("on-" .. name)
+      if name ~= "car" then expect(not p.ride and p.doing ~= "ride" and p.drawn, "waits by", name, serpent.line(p)) else
+      expect(p.doing == "ride" and p.ride == car.unit_number and p.drawn, "rides on", name, serpent.line(p)) end
+      car.set_driver(nil)
+    end
+    expect(not pet("polite").ride, "a bench is no vehicle", serpent.line(pet("polite")))
+    return 60
+  end
+  rides[#rides + 1] = function()
+    for name in pairs(R.all) do
+      local p = pet("on-" .. name)
+      expect(not p.ride and p.drawn and p.doing ~= "ride" and not in_something(p), "gets off", name, serpent.line(p))
+    end
+    return 1
+  end
   return {pets = steps, ["pet-rides"] = rides}
 end

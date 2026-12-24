@@ -13,7 +13,7 @@ return
   naps = {8, 1, 2}, -- the ways an animal can lie curled up: north-west, north and north-east
   -- As for birds (scripts/perches.lua): a pet on a bench aims at the ground before it, with a picture this many tiles higher.
   lifts = {0.35, 0.75, 1.15},
-  -- Vehicles a pet rides on: the bicycle's rear rack and the rover's bed. In tiles from the vehicle's middle as it is drawn:
+  -- Vehicles a pet rides on: the bicycle's rear rack, the rover's bed and the back of the car. The user wants no others. In tiles from the vehicle's middle as it is drawn:
   --   back: how far behind it the pet sits; side: how far off centre the picture is; seats: to the right of the middle
   --   front: how far to the south it is sorted, so that nothing of the vehicle covers it: the rider does on a bicycle, the bed never does
   --   lift: how high the seat is drawn over the spot the pet is sorted by; high: the seat over the ground, for the shadow
@@ -21,5 +21,6 @@ return
   {
     ["solarpunk-bicycle-ridden"] = {clip = "rack", back = 0.64, side = -0.42, lift = 0.20, front = 0, high = 0.62, seats = {0}},
     ["solarpunk-solar-rover"] = {clip = "bed", back = 0.90, side = 0, lift = 1.33, front = 0.9, high = 0.60, seats = {-0.32, 0.32}},
+    ["car"] = {clip = "car", back = 0.68, side = 0, lift = 1.33, front = 0.88, high = 0.60, seats = {-0.25, 0.25}}, -- the game's own; only the pet is drawn, the car stays as it is
   },
 }
