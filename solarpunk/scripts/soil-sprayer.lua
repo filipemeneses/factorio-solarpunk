@@ -3,33 +3,44 @@
 -- patches, with the tufts after it. The green stays for good: it is never the restoration port's to take back.
 -- Where something burns, the water puts that out first: on the ground, on trees, and on whoever is alight.
 -- Planter boxes it lands on are soaked as well (scripts/planter-box.lua), without taking water from the ground.
+-- The solar rover's sprayer does the same with a wider jet.
 local bare_ground = require("scripts.bare-ground")
 local own_tiles = require("scripts.own-tiles")
 local planter_box = require("scripts.planter-box")
 local restoration_port = require("scripts.restoration-port")
 
-local STREAM, STEAM = "solarpunk-soil-sprayer-stream", "solarpunk-soil-sprayer-steam"
-local REACH = 2.6 -- how far from the drop, as in the prototype
+local STEAM = "solarpunk-soil-sprayer-steam"
 local EVERY = 2 -- ticks from one step to the next, for each shooter
-local FLAMES = 2 -- how many flames a step puts out
+-- What a step of each jet does, by the effect its stream raises: how far from the drop it reaches, how many bare tiles
+-- it waters, how many flames it puts out, how many drops a planter box gets, and the size of the stain.
+-- At full speed (20 tiles/s) the rover's leaves a strip 8 to 9 tiles wide, and soaks the boxes it passes for good.
+local JETS =
+{
+  ["solarpunk-soil-sprayer-stream"] = {reach = 2.6, tiles = 1, flames = 2, drops = 1, stain = 1},
+  ["solarpunk-solar-rover-sprayer-stream"] = {reach = 4.5, tiles = 6, flames = 6, drops = 5, stain = 1.7},
+}
 local SPROUT, SPREAD = 600, 1200 -- ticks until the first grass, and from the first to the last
 local TUFT, TUFT_SPREAD = 300, 600 -- the same for the tufts, from when a tile's grass came up
 local UPDATE = 15
 local DAMP = "solarpunk-restoration-drone-damp" -- the ground darkens and dries, in 240 ticks
 
 -- The tiles round a drop, nearest first.
-local around = {}
-for x = -3, 3 do
-  for y = -3, 3 do
-    local far = math.sqrt(x * x + y * y)
-    if far <= REACH then around[#around + 1] = {x = x, y = y, far = far} end
+local function tiles_around(reach)
+  local around, edge = {}, math.ceil(reach)
+  for x = -edge, edge do
+    for y = -edge, edge do
+      local far = math.sqrt(x * x + y * y)
+      if far <= reach then around[#around + 1] = {x = x, y = y, far = far} end
+    end
   end
+  table.sort(around, function(a, b)
+    if a.far ~= b.far then return a.far < b.far end
+    if a.x ~= b.x then return a.x < b.x end
+    return a.y < b.y
+  end)
+  return around
 end
-table.sort(around, function(a, b)
-  if a.far ~= b.far then return a.far < b.far end
-  if a.x ~= b.x then return a.x < b.x end
-  return a.y < b.y
-end)
+for _, jet in pairs(JETS) do jet.around = tiles_around(jet.reach) end
 
 -- The game's own fires and other mods', by what they do: biters' acid puddles are of the type "fire" too.
 local fires
@@ -45,11 +56,11 @@ local function burning()
 end
 
 -- Puts out a few flames near a drop, the nearest first. False when nothing burns there.
-local function douse(surface, center)
+local function douse(surface, center, jet)
   if not burning()[1] then return false end
-  local found = surface.find_entities_filtered{position = center, radius = REACH, name = fires}
+  local found = surface.find_entities_filtered{position = center, radius = jet.reach, name = fires}
   if not found[1] then return false end
-  for _ = 1, math.min(FLAMES, #found) do
+  for _ = 1, math.min(jet.flames, #found) do
     local flame = surface.get_closest(center, found)
     for i, other in ipairs(found) do
       if other == flame then table.remove(found, i) break end
@@ -83,28 +94,31 @@ local function plan(all, tick, index, kind, x, y)
   list[#list + 1] = y
 end
 
--- Waters the bare tile nearest to the middle of tile (cx, cy) that isn't watered yet. False when none is left.
-local function water(surface, index, cx, cy, tick)
+-- Waters the bare tiles nearest to the middle of tile (cx, cy) that aren't watered yet, as many as the jet can. False
+-- when none is left.
+local function water(surface, index, cx, cy, tick, jet)
   local all, STAGE = state(), bare_ground.STAGE
   local wet = all.wet[index] or {}
-  for _, offset in ipairs(around) do
+  local left, soil = jet.tiles, {}
+  for _, offset in ipairs(jet.around) do
     local x, y = cx + offset.x, cy + offset.y
     local id = key(x, y)
     local tile = not wet[id] and surface.get_tile(x, y)
     local name = tile and tile.valid and tile.name
     if STAGE[name] then
-      if STAGE[name] == 1 then
-        own_tiles.set(surface, {{name = bare_ground.next_tile(name, x, y), position = {x, y}}}, true)
-      end
+      if STAGE[name] == 1 then soil[#soil + 1] = {name = bare_ground.next_tile(name, x, y), position = {x, y}} end
       wet[id] = true
-      all.wet[index] = wet
       -- Patches a few tiles wide come up together, but no two tiles quite at once.
       local late = 0.35 * (1 + bare_ground.patches(x * 4, y * 4, 5)) + 0.3 * math.random()
       plan(all, tick + SPROUT + SPREAD * late, index, "grass", x, y)
-      return true
+      left = left - 1
+      if left == 0 then break end
     end
   end
-  return false
+  if left == jet.tiles then return false end
+  all.wet[index] = wet
+  if soil[1] then own_tiles.set(surface, soil, true) end
+  return true
 end
 
 local function grown(name, x, y)
@@ -179,16 +193,17 @@ local function remember(shooter, tick)
 end
 
 -- The ground darkens where the water lands. One stain for a spot at a time, or they would add up to black.
-local function stain(surface, center, last, tick)
+local function stain(surface, center, last, tick, size)
   local old = last.stain
-  if old and tick < old.tick + 80 and (center.x - old.x) ^ 2 + (center.y - old.y) ^ 2 < 6 then return end
+  if old and tick < old.tick + 80 and (center.x - old.x) ^ 2 + (center.y - old.y) ^ 2 < 6 * size * size then return end
   last.stain = {x = center.x, y = center.y, tick = tick}
   rendering.draw_animation{animation = DAMP, surface = surface, target = center, render_layer = "ground-patch",
-    animation_frame = 1, time_to_live = 239}
+    x_scale = size, y_scale = size, animation_frame = 1, time_to_live = 239}
 end
 
 return {events = {[defines.events.on_script_trigger_effect] = function(event)
-  if event.effect_id ~= STREAM then return end
+  local jet = JETS[event.effect_id]
+  if not jet then return end
   local tick, center = event.tick, event.target_position
   -- A steady aim lands one drop every other tick, but the game starts another stream each time the aim moves, and
   -- they all land. Without this, sweeping would water three times as much with the same tonic.
@@ -197,12 +212,12 @@ return {events = {[defines.events.on_script_trigger_effect] = function(event)
   last.tick = tick
   local index = event.surface_index
   local surface = game.surfaces[index]
-  if not surface or douse(surface, center) then return end
-  planter_box.soak(surface, center, REACH)
+  if not surface or douse(surface, center, jet) then return end
+  planter_box.soak(surface, center, jet.reach, jet.drops)
   local x, y, done = math.floor(center.x), math.floor(center.y), last.done
   if not (done and done.x == x and done.y == y and done.index == index and tick < done.tick + 60)
-    and not water(surface, index, x, y, tick) then
+    and not water(surface, index, x, y, tick, jet) then
     last.done = {x = x, y = y, index = index, tick = tick}
   end
-  stain(surface, center, last, tick)
+  stain(surface, center, last, tick, jet.stain)
 end}, on_nth_tick = {[UPDATE] = update}}

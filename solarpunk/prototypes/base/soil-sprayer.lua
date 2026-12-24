@@ -53,9 +53,18 @@ data:extend({
     ammo_category = tonic,
     ammo_type =
     {
-      target_type = "position",
-      clamp_position = true,
-      action = {type = "direct", action_delivery = {type = "stream", stream = stream}},
+      {
+        source_type = "default",
+        target_type = "position",
+        clamp_position = true,
+        action = {type = "direct", action_delivery = {type = "stream", stream = stream}},
+      },
+      { -- from the solar rover (rover-sprayer.lua)
+        source_type = "vehicle",
+        target_type = "position",
+        clamp_position = true,
+        action = {type = "direct", action_delivery = {type = "stream", stream = "solarpunk-solar-rover-sprayer-stream"}},
+      },
     },
     magazine_size = 300, -- five seconds, some 150 tiles of desert
     subgroup = "ammo",

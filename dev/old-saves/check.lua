@@ -60,10 +60,23 @@ return function(t, look)
       end
     end
     knowledge("on opening")
+    -- Rovers from before 0.16.0 had no sprayer.
+    local slot = e.rover.valid and e.rover.get_inventory(defines.inventory.car_ammo)
+    expect(slot and #slot == 1 and slot.can_insert{name = P .. "soil-tonic"}, "on opening: the rover has no sprayer")
+    expect(e.rover.valid and e.rover.get_driver() and e.rover.get_item_count("wood") == 30, "on opening: the rover lost its driver or its cargo")
+    local charge = e.rover.valid and e.rover.burner.remaining_burning_fuel or 0
+    look.say("the rover's charge", charge)
+    expect(charge > 1e6, "on opening: the rover lost its charge", charge)
+    if slot then
+      slot.insert{name = P .. "soil-tonic", count = 1}
+      e.rover.get_driver().shooting_state = {state = defines.shooting.shooting_selected, position = {e.rover.position.x, e.rover.position.y + 8}}
+    end
     if storage.washes then expect(before.slime.desert > 0 and before.slime.rest > 0 and before.slime.rest < 169, "on opening: a port half way through the slime", serpent.line(before.slime))
     else expect(e.resting.disabled_by_script and before.slime.desert == 25 and before.slime.rest == 169, "on opening: a port at rest among slime", serpent.line(before.slime)) end
     for name, m in pairs(storage.workshop) do expect(m.valid and m.get_recipe() and m.get_recipe().name == name, "on opening: a machine forgot its recipe", name) end
-  elseif t == AGAIN then game.server_save("again")
+  elseif t == AGAIN then
+    expect(e.rover.get_inventory(defines.inventory.car_ammo).get_item_count() == 0 or e.rover.get_inventory(defines.inventory.car_ammo)[1].ammo < 300, "after 10 s: the old rover sprays no tonic")
+    game.server_save("again")
   elseif t == 5400 then
     local work = look.work()
     look.say("players", #game.players, "connected", #game.connected_players) look.say("before", serpent.line(before.work)) look.say("after 90 s", serpent.line(work))

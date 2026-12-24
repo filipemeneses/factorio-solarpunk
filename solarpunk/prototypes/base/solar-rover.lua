@@ -1,5 +1,5 @@
 -- Solar rover: an open-frame buggy under a solar shade. Slower than a car and with a smaller cargo
--- bed, and it carries no gun. Its canopy charges a battery by day (scripts/solar-rover.lua), so it
+-- bed. Instead of a gun it carries a soil sprayer (rover-sprayer.lua). Its canopy charges a battery by day (scripts/solar-rover.lua), so it
 -- never needs fuel. Flat at night, it runs on reserve at reduced power: it never strands you.
 --
 -- A car with a burner that takes no items: no fuel slot, only a hidden "charge" item that the
@@ -33,7 +33,8 @@ rover.animation = graphics.animation
 rover.turret_animation = nil
 rover.light_animation = nil
 rover.water_reflection = nil
-rover.guns = nil
+rover.guns = {"solarpunk-solar-rover-sprayer"}
+rover.turret_rotation_speed = 3 / 60 -- turns a tick: the jet follows the aim at once, where the car's gun takes a second or more
 rover.energy_source =
 {
   type = "burner",
