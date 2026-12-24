@@ -151,7 +151,7 @@ def flicker_gains(n=64, seed=5):
 
 FLICKER = flicker_gains()
 ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
-TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow", "glow")}
+TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow") + ("glow",) * (t != "timber-wind-turbine")}  # no lamp on the timber one
            for t in ("wind-turbine", "timber-wind-turbine", "wind-turbine-2")}
 TURBINE_FRAMES = 30  # a GIF's rotor loop, a third of a turn, picked from the game's longer one
 TURBINE_SHEET_FRAMES = {"wind-turbine": 60, "timber-wind-turbine": 66, "wind-turbine-2": 75}
@@ -444,7 +444,8 @@ def wind_turbine(canvas, tier, pos, frame, layer="body"):
     elif layer == "body":
         canvas.sprite(sheets["base"], 0, pos)
         canvas.sprite(sheets["anim"], frame, pos)
-        canvas.sprite(sheets["glow"], 0, pos, "add")
+        if "glow" in sheets:
+            canvas.sprite(sheets["glow"], 0, pos, "add")
 
 
 # --- output ------------------------------------------------------------------------------------
