@@ -188,6 +188,8 @@ Optional. With it, sand turns straight into grass.
 | Water | 24,000 | 12,000 |
 | Fertilizer | none | about a stack |
 
+While the port works, its status shows how much of the land is restored, in percent.
+
 ### Clearing old nests
 
 The restoration port's water also washes away the slime that destroyed nests leave behind, on grass too. Slime near a living nest stays.
@@ -391,6 +393,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `sunflower-tracker`, `sunflower-petals` | Power and shading; petals and walking under it | |
 | `biogas`, `fertilizer` | The biogas chain; growth from a bag | `-Ticks 90000` for `biogas` |
 | `port-fertilizer`, `port-fertilizer-full` | Fertilizer in the restoration port: use, nothing lost or gained; a whole desert | `-Ticks 80000`, `250000` |
+| `port-progress` | The percentage a restoration port shows agrees with the land, only goes up, and goes away when it rests | `-Ticks 80000` |
 | `nest-slime` | The restoration port clears the slime of destroyed nests on sand and grass, not near living ones | `-Ticks 300000` |
 | `biogas-aquilo` | Freezing and heating | `-Setup space-age` |
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |

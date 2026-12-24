@@ -81,9 +81,9 @@ return function(say, expect)
       for _, key in pairs{"fed", "plain", "soil", "dark"} do watch(P[key]) end
       P.n = (P.n or 0) + 1
       if P.n == 1200 then
-        expect(label(P.fed) == "solarpunk.port-fertilized", "the port says it works with fertilizer", label(P.fed))
-        expect(label(P.plain) == nil, "a port without says only that it works", label(P.plain))
-        expect(label(P.soil) == nil, "and so does one on soil", label(P.soil))
+        expect(label(P.fed) == "solarpunk.port-restoring-fertilized", "the port says it works with fertilizer", label(P.fed))
+        expect(label(P.plain) == "solarpunk.port-restoring", "a port without doesn't", label(P.plain))
+        expect(label(P.soil) == "solarpunk.port-restoring", "nor does one on soil", label(P.soil))
         expect(label(P.dry) == "solarpunk.port-out-of-water", "out of water", label(P.dry))
         expect(bags(P.dry) == 3 and P.dry.port.products_finished == 0, "a dry port keeps its bags", bags(P.dry))
         flow(P.dry.pipe, true)

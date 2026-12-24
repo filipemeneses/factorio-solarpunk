@@ -24,6 +24,8 @@
 -- The slot is there because both recipes ask for a bag, and the script lends the machine one for each
 -- craft: see "The lent bag" below.
 --
+-- While it works the port says how much of its land is restored: see land_progress.
+--
 -- The rest is for the eye. A drone comes up out of the hatch, or sets off from a charging arm when the
 -- hatch is in use. Over its spot it rises, lowers its sprinkler head and waters. Back at the port it
 -- refills at the tube, charges at an arm and goes down the hatch. In the pool lies the game's own
@@ -96,11 +98,16 @@ local FADE_TICKS = 70 * 60 -- how long one spot takes to dry out; one starts whe
 local FADE_LAG = 40 -- a spot dries to soil this many spots before it is desert again
 local FADE_UPDATE = 300
 
+local COUNT_TICKS = 30 * 60 -- a port at work counts its land this often; a full desert takes about this long for each 1%
+
 local STATUS =
 {
   restored = {diode = defines.entity_status_diode.green, label = {"solarpunk.land-restored"}},
   working = {diode = defines.entity_status_diode.green, label = {"entity-status.working"}},
   fertilized = {diode = defines.entity_status_diode.green, label = {"solarpunk.port-fertilized"}},
+  -- With how much of the land is restored, in percent, after the label's name.
+  restoring = {diode = defines.entity_status_diode.green, label = {"solarpunk.port-restoring"}},
+  restoring_fertilized = {diode = defines.entity_status_diode.green, label = {"solarpunk.port-restoring-fertilized"}},
   no_water = {diode = defines.entity_status_diode.red, label = {"solarpunk.port-out-of-water"}},
   no_seeds = {diode = defines.entity_status_diode.yellow, label = {"solarpunk.port-out-of-seeds"}},
   full = {diode = defines.entity_status_diode.yellow, label = {"solarpunk.port-full-of-wood"}},
@@ -268,11 +275,13 @@ end
 
 local function slots(port) return port.entity.get_inventory(defines.inventory.crafter_input) end
 
--- What the port's window says: a key of STATUS, or nil for the game's own words.
-local function tell(port, status)
-  status = status or false
-  if port.told == status then return end
-  port.told, port.entity.custom_status = status, STATUS[status]
+-- What the port's window says: a key of STATUS, or nil for the game's own words. `percent` goes with those that show it.
+local function tell(port, status, percent)
+  local told = percent and status .. percent or status or false
+  if port.told == told then return end
+  local shown = STATUS[status]
+  if percent then shown = {diode = shown.diode, label = {shown.label[1], tostring(percent)}} end
+  port.told, port.entity.custom_status = told, shown
 end
 
 -- The lent bag. Every craft eats a bag from the slot, so the script puts one there just before, and the
@@ -561,7 +570,7 @@ local function open_hatch(port, tick)
 end
 
 function set_resting(port, resting)
-  port.resting = resting or nil
+  port.resting, port.count_at = resting or nil, nil
   port.entity.disabled_by_script = resting
   tell(port, resting and "restored" or nil)
 end
@@ -767,12 +776,35 @@ local function alert(port, tick)
   end
 end
 
--- What to say while the port is neither resting nor waiting. Without water the game would name the
--- fertilizer as missing too.
+-- How much of the port's land is restored, in whole percent, or nil when no bare ground is left. Desert that has become
+-- soil counts as half done, as it needs one more visit. Only ground that is bare or grass counts, not water, floors or
+-- gardens. The work of every port and player shows, as this looks at the land itself.
+local GREEN = {}
+for name in pairs(GRASS) do GREEN[#GREEN + 1] = name end
+
+local function land_progress(port, tick)
+  if port.count_at and tick < port.count_at then return port.progress end
+  port.count_at, port.progress = tick + COUNT_TICKS, nil
+  local surface, center = port.entity.surface, port.position
+  local area = {{center.x - RADIUS, center.y - RADIUS}, {center.x + RADIUS, center.y + RADIUS}}
+  local bare = surface.count_tiles_filtered{area = area, name = BARE}
+  if bare > 0 then
+    local desert, green = surface.count_tiles_filtered{area = area, name = DESERT}, surface.count_tiles_filtered{area = area, name = GREEN}
+    port.progress = math.floor((green + (bare - desert) / 2) / (green + bare) * 100)
+  end
+  return port.progress
+end
+
+-- What to say while the port is neither resting nor waiting, and the percentage that goes with it. Without water the
+-- game would name the fertilizer as missing too.
 local STALLED = {[defines.entity_status.fluid_ingredient_shortage] = true, [defines.entity_status.item_ingredient_shortage] = true}
-local function running(port)
+local function running(port, tick)
   local status = port.entity.status
-  if status == defines.entity_status.working then return port.feeding and "fertilized" or nil end
+  if status == defines.entity_status.working then
+    local percent = land_progress(port, tick)
+    if percent then return port.feeding and "restoring_fertilized" or "restoring", percent end
+    return port.feeding and "fertilized" or nil
+  end
   return STALLED[status] and port.entity.get_fluid_count("water") < FLIGHT_WATER and "no_water" or nil
 end
 
@@ -782,7 +814,7 @@ local function mind_seeds(port, all, tick)
   local entity = port.entity
   local recipe = entity.get_recipe()
   if not recipe or recipe.name ~= REPLANTING then
-    tell(port, running(port))
+    tell(port, running(port, tick))
     return true
   end
   if port.stash and port.stash > 0 then return_seeds(port, 0) end
@@ -795,7 +827,9 @@ local function mind_seeds(port, all, tick)
   local hold = paid or not port.target or not room
   if entity.disabled_by_script ~= hold then entity.disabled_by_script = hold end
   -- The game itself would call a port with wood inside and no seeds "Output full".
-  tell(port, short == "wood" and "full" or short == "seeds" and "no_seeds" or hold and "working" or running(port))
+  if short then tell(port, short == "wood" and "full" or "no_seeds")
+  elseif hold then tell(port, "working")
+  else tell(port, running(port, tick)) end
   if not short then return true end
   -- Ports that never had a seed keep quiet: not everyone wants their dead trees replaced.
   if short == "wood" or port.seeded then alert(port, tick) end
@@ -844,7 +878,7 @@ local function update_port(port, all, tick)
     lend(port, tick)
     if not ready then return end
   else
-    tell(port, running(port))
+    tell(port, running(port, tick))
     lend(port, tick)
   end
   if port.target and port.entity.products_finished > port.launched then launch(port, all, tick) end
