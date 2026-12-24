@@ -78,6 +78,12 @@ local function add_pond(pond)
   end
 end
 
+-- Another mod moved a pond.
+local function move_pond(pond)
+  for _, ponds in pairs(storage.pond_plots or {}) do ponds[pond.unit_number] = nil end
+  add_pond(pond)
+end
+
 -- The middles of the ponds with lilies that reach into a plot, or nothing.
 local function lily_ponds(key)
   local ponds = storage.pond_plots and storage.pond_plots[key]
@@ -245,6 +251,7 @@ return {
   feed = feed,
   pollinate = pollinate,
   add_pond = add_pond,
+  move_pond = move_pond,
   -- For scenarios and other mods, which can't change our setting themselves: 0 to 100, 1 is normal.
   add_remote_interface = function()
     remote.add_interface("solarpunk-gardens", {
