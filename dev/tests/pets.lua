@@ -116,7 +116,7 @@ return function(say, expect, lab_surface)
       C.time = C.time + 10
       if (pet("runner").x < 31 or far("runner", {x = 60, y = 0}) > 4) and C.time < 2400 then return 10, true end
       say("rejoined after", C.time)
-      expect(far("runner", {x = 60, y = 0}) < 4, "rejoins", serpent.line(pet("runner")))
+      expect(far("runner", {x = 60, y = 0}) <= 4, "rejoins", serpent.line(pet("runner")))
 
       -- Benches: one free, one with a sitter on half 1.
       C.benches = {}

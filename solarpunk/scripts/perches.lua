@@ -146,7 +146,7 @@ local kinds =
   },
   bench =
   {
-    names = "solarpunk-timber-bench", height = 0.8, layer = "object", most = 2, reach = 8,
+    names = require("scripts.bench-look").entities, height = 0.8, layer = "object", most = 2, reach = 8,
     spots = bench_spots,
   },
   canopy =

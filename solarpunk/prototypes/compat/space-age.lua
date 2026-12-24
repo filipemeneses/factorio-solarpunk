@@ -65,10 +65,12 @@ data.raw["assembling-machine"]["solarpunk-daisugi-grove"].surface_conditions =
 }
 
 -- And so do the moss and grass at the timber bench's feet.
-data.raw["simple-entity-with-owner"]["solarpunk-timber-bench"].surface_conditions =
-{
-  {property = "pressure", min = 400},
-}
+for i, look in ipairs(require("prototypes.base.bench-looks")) do
+  data.raw["simple-entity-with-owner"]["solarpunk-timber-bench" .. (i > 1 and "-" .. look or "")].surface_conditions =
+  {
+    {property = "pressure", min = 400},
+  }
+end
 
 -- And the timber signpost, for its moss and grass.
 for name, board in pairs(data.raw["display-panel"]) do

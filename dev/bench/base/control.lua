@@ -131,6 +131,16 @@ local function lilies(y)
   for i = 0, count(LILIES) - 1 do make("solarpunk-sun-lily", -190 + i % 40 * 9.5, y + 18 + floor(i / 40) * 9) end
 end
 
+-- One of them drives in circles with a pet on the back of the car.
+local function driver()
+  local car = make("car", -700, -700, {raise_built = false})
+  car.insert{name = "coal", count = 50}
+  local person = make("character", -700, -697, {raise_built = false})
+  remote.call("solarpunk-pets", "add", "bench-rider", {animal = "dog", coat = "tan", surface = "bench", leader = person, position = {x = -702, y = -697}})
+  car.set_driver(person)
+  car.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.right}
+end
+
 local function people()
   storage.people = {}
   for i = 1, PLAYERS do
@@ -161,6 +171,7 @@ script.on_init(function()
   desert()
   woods()
   people()
+  driver()
 end)
 
 -- The players walk about, with short stops.

@@ -1,12 +1,14 @@
 -- Timber bench: a 2x1 bench in four directions, there only for its look. Players can sit on it, two side by side:
--- scripts/timber-bench.lua makes the hidden seat below and draws them.
+-- scripts/timber-bench.lua makes the hidden seat below and draws them. A placed bench can take on one of six looks
+-- (bench-looks.lua), each a prototype of its own that passes for the bench.
 --
--- Art: factorio-art examples/timber-bench (run.sh, then pack.py, which writes the -graphics.lua). The sitters are Wube's
+-- Art: factorio-art examples/timber-bench (run.sh and run_variants.sh, then pack.py and pack_variants.py, which write the graphics lists). The sitters are Wube's
 -- own model of the engineer, under CC BY-NC 4.0: see graphics/entity/solarpunk-timber-bench/CREDITS.txt.
 
 local name = "solarpunk-timber-bench"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
 local gfx = require(path .. name .. "-graphics")
+local looks, look_gfx = require("prototypes.base.bench-looks"), require(path .. "looks-graphics")
 local icon = "__solarpunk__/graphics/icons/timber-bench.png"
 local chest = data.raw["container"]["wooden-chest"]
 local wood = data.raw["item"]["wood"]
@@ -131,4 +133,53 @@ for half = 1, 2 do
       paint,
     })
   end
+end
+
+-- The other looks: everything of one is on a single sheet.
+local function cut(look, key, extra)
+  local sprite = {filename = path .. look .. ".png", scale = 0.5, dice = 4} -- packed as 4x4 pieces: 1.2 MB less video memory
+  for k, v in pairs(look_gfx[look][key]) do sprite[k] = v end
+  for k, v in pairs(extra or {}) do sprite[k] = v end
+  return sprite
+end
+
+for i, look in ipairs(looks) do
+  data:extend({{type = "sprite", name = "solarpunk-bench-" .. look, filename = "__solarpunk__/graphics/gui/bench-" .. look .. ".png", size = 64, flags = {"gui-icon"}}})
+  if i > 1 then
+    local bench, wreck = table.deepcopy(data.raw["simple-entity-with-owner"][name]), table.deepcopy(remnants)
+    bench.name, wreck.name = name .. "-" .. look, name .. "-" .. look .. "-remnants"
+    bench.localised_name = {"entity-name." .. name}
+    bench.localised_description = {"entity-description." .. name}
+    bench.placeable_by = {item = name, count = 1}
+    bench.hidden_in_factoriopedia = true
+    bench.corpse = wreck.name
+    bench.picture = {}
+    for way in pairs(ways) do
+      bench.picture[way] = {layers = {cut(look, "shadow-" .. way, {draw_as_shadow = true}), cut(look, way)}}
+    end
+    wreck.localised_name = {"entity-name." .. wreck.name}
+    wreck.hidden_in_factoriopedia = true
+    wreck.animation.layers =
+    {
+      cut(look, "remnants-shadow", {draw_as_shadow = true, direction_count = 4, line_length = 1}),
+      cut(look, "remnants", {direction_count = 4, line_length = 1}),
+    }
+    data:extend({bench, wreck})
+    for half = 1, 2 do
+      for way in pairs(ways) do
+        local sitter = "sitter-" .. half .. "-" .. way
+        local paint = cut(look, sitter .. "-mask")
+        paint.type, paint.name = "sprite", bench.name .. "-" .. sitter .. "-mask"
+        data:extend({
+          {type = "sprite", name = bench.name .. "-" .. sitter, layers = {picture(sitter .. "-shadow", {draw_as_shadow = true}), cut(look, sitter)}},
+          paint,
+        })
+      end
+    end
+  end
+end
+
+-- The game has no window for this kind of entity, so the script listens to the game's own controls.
+for action, control in pairs({open = "open-gui", copy = "copy-entity-settings", paste = "paste-entity-settings"}) do
+  data:extend({{type = "custom-input", name = name .. "-" .. action, key_sequence = "", linked_game_control = control}})
 end

@@ -38,6 +38,7 @@ handler.add_libraries({
   require("scripts.paint-brush"),
   require("scripts.timber-signpost"),
   require("scripts.timber-bench"),
+  require("scripts.bench-window"),
   require("scripts.sun-boiler"),
   require("scripts.land-health"),
   require("scripts.tree-health"),

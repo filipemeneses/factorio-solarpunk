@@ -4,6 +4,8 @@
 --
 -- options:
 --   entity: its name. The prototype adds the custom inputs ENTITY-open, -copy and -paste
+--   entities: the names of all its prototypes, if it has one for each choice. choice.set then gives the new entity
+--   leaves(player, position): true for a click that is not for this window. Optional
 --   window: the window's name
 --   choice: from scripts/choice.lua
 --   prefix: of the choices' sprites ("solarpunk-" .. prefix .. name) and names ({"solarpunk." .. prefix .. name})
@@ -13,6 +15,8 @@ return function(options)
 local ENTITY, WINDOW, WINDOWS, COPIED = options.entity, options.window, options.windows, options.copied
 local choice, prefix = options.choice, options.prefix
 local CHECK_TICKS = 15
+local OURS = {}
+for _, name in pairs(options.entities or {ENTITY}) do OURS[name] = true end
 
 local function name_of(index) return {"solarpunk." .. prefix .. choice.names[index]} end
 
@@ -23,7 +27,7 @@ end
 -- The building or ghost under the player's empty hand.
 local function pointed_at(player)
   local entity = player.is_cursor_empty() and player.selected
-  if entity and (entity.name == ENTITY or entity.type == "entity-ghost" and entity.ghost_name == ENTITY) and reaches(player, entity) then
+  if entity and (OURS[entity.name] or entity.type == "entity-ghost" and OURS[entity.ghost_name]) and reaches(player, entity) then
     return entity
   end
 end
@@ -44,6 +48,24 @@ local function refresh(entity)
       for i, button in ipairs(window.content.slots.choices.children) do button.toggled = i == current end
     end
   end
+end
+
+-- Gives the building its new look. Where that takes another entity, every window open on the old one goes over to it.
+local function choose(entity, index)
+  local watching = {}
+  for i, shown in pairs(storage[WINDOWS] or {}) do
+    if shown == entity then watching[#watching + 1] = i end
+  end
+  local now = choice.set(entity, index) or entity
+  if not now.valid then return end
+  if now ~= entity then
+    for _, i in pairs(watching) do
+      storage[WINDOWS][i] = now
+      local window = game.get_player(i).gui.screen[WINDOW]
+      if window then window.content.preview.shown.entity = now end
+    end
+  end
+  refresh(now)
 end
 
 local LIGHTS = {[defines.entity_status_diode.green] = "utility/status_working", [defines.entity_status_diode.yellow] = "utility/status_yellow"}
@@ -75,7 +97,7 @@ local function open(player, entity)
   line.style.bottom_margin = 4
   line.add{type = "sprite", name = "light"}
   line.add{type = "label", name = "label"}
-  local preview = content.add{type = "frame", style = "deep_frame_in_shallow_frame"}.add{type = "entity-preview", style = "wide_entity_button"}
+  local preview = content.add{type = "frame", name = "preview", style = "deep_frame_in_shallow_frame"}.add{type = "entity-preview", name = "shown", style = "wide_entity_button"}
   preview.entity = entity
   local label = content.add{type = "label", name = "choice", style = "semibold_label"}
   label.style.top_margin, label.style.bottom_margin = 8, 4
@@ -106,7 +128,7 @@ lib.events =
   [ENTITY .. "-open"] = function(event)
     local player = game.get_player(event.player_index)
     local entity = pointed_at(player)
-    if entity then open(player, entity) end
+    if entity and not (options.leaves and options.leaves(player, event.cursor_position)) then open(player, entity) end
   end,
 
   [ENTITY .. "-copy"] = function(event)
@@ -124,8 +146,7 @@ lib.events =
     local player = game.get_player(event.player_index)
     local entity = pointed_at(player)
     if not entity then return end
-    choice.set(entity, copied)
-    refresh(entity)
+    choose(entity, copied)
     player.play_sound{path = "utility/entity_settings_pasted"}
   end,
 
@@ -138,8 +159,7 @@ lib.events =
     if tags[WINDOW] == "close" or not (entity and entity.valid and reaches(player, entity)) then
       close(player)
     else
-      choice.set(entity, tags.index)
-      refresh(entity)
+      choose(entity, tags.index)
     end
   end,
 

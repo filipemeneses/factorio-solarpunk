@@ -1,8 +1,10 @@
 -- The timber bench: craftable from the start, 2x1 in four directions, rotatable once built, at home under the
--- canopy, on the boardwalk and beside a planter box, and it leaves remnants that lie the way it stood.
+-- canopy, on the boardwalk and beside a planter box, and it leaves remnants that lie the way it stood. And its six looks:
+-- each a bench in the same place, which keeps what the first one had, also as a ghost and with someone or a pet on it.
 
 local NAME = "solarpunk-timber-bench"
 local D = defines.direction
+local LOOKS = {NAME, NAME .. "-painted", NAME .. "-iron", NAME .. "-pipes", NAME .. "-willow", NAME .. "-glass"}
 
 return function(say, expect, lab_surface)
   local C = {}
@@ -94,5 +96,87 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {["timber-bench"] = steps}
+
+  local L = {}
+  local function set(entity, index) return remote.call("solarpunk-bench-look", "set", entity, index) end
+  local looks =
+  {
+    function()
+      L.surface = lab_surface("bench-looks")
+      C.surface = L.surface
+      local bench = build(NAME, 0.5, 0, D.east)
+      bench.health, bench.last_user = 40, game.players[1]
+      local user = bench.last_user
+      bench.order_deconstruction("player")
+      for _, index in ipairs({2, 3, 4, 5, 6, 1, 6}) do
+        bench = set(bench, index)
+        expect(bench and bench.name == LOOKS[index], "takes look", index, bench and bench.name)
+        expect(remote.call("solarpunk-bench-look", "get", bench) == index, "knows its look", index)
+        expect(bench.direction == D.east and bench.position.x == 0.5 and bench.position.y == 0 and bench.health == 40
+          and bench.last_user == user and bench.to_be_deconstructed(), "keeps place, direction, health, builder and mark", index)
+        expect(L.surface.count_entities_filtered{name = LOOKS} == 1, "one bench, not two", index)
+      end
+      expect(set(bench, 6) == bench and set(bench, 99) == bench, "the same look, or none there is, changes nothing")
+
+      -- Mined, it is the one item there is.
+      bench.cancel_deconstruction("player")
+      local bag = game.create_inventory(4)
+      expect(bench.mine{inventory = bag} and bag.get_item_count(NAME) == 1, "mined, it gives a bench")
+
+      -- In a blueprint, and as a ghost whose look is picked before it is built.
+      local glass = set(build(NAME, 10, 0.5, D.south), 6)
+      bag.insert("blueprint")
+      local print = bag.find_item_stack("blueprint")
+      print.create_blueprint{surface = L.surface, force = "player", area = {{8, -2}, {12, 3}}}
+      local copies, cost = print.get_blueprint_entities() or {}, print.cost_to_build
+      expect(#copies == 1 and copies[1].name == LOOKS[6], "its look in a blueprint", serpent.line(copies))
+      expect(#cost == 1 and cost[1].name == NAME, "a blueprint asks for the one item", serpent.line(cost))
+      local ghost = print.build_blueprint{surface = L.surface, force = "player", position = {20, 0}}[1]
+      expect(ghost and ghost.ghost_name == LOOKS[6] and ghost.direction == D.south, "a ghost with its look")
+      ghost = set(ghost, 5)
+      expect(ghost and ghost.type == "entity-ghost" and ghost.ghost_name == LOOKS[5] and ghost.direction == D.south, "a ghost takes another look")
+      local _, real = ghost.revive{raise_revive = true}
+      expect(real and real.name == LOOKS[5] and real.direction == D.south, "and is built with it")
+      bag.destroy()
+
+      -- Every look falls to pieces of its own, and turns.
+      for index = 2, 6 do
+        local one = set(build(NAME, index * 6, 20.5, D.north), index)
+        one.rotate()
+        expect(one.direction == D.south, "R turns look", index)
+        one.die()
+        expect(L.surface.count_entities_filtered{name = LOOKS[index] .. "-remnants"} == 1, "remnants of look", index)
+      end
+      L.glass = glass
+
+      -- A pet napping on it stays where it is.
+      L.sofa = build(NAME, 0, 40.5, D.south)
+      remote.call("solarpunk-pets", "add", "looks", {animal = "cat", coat = "black", surface = L.surface.index, position = {x = 0, y = 44}})
+      remote.call("solarpunk-pets", "rest", "looks", game.tick + 1e6)
+      expect(remote.call("solarpunk-pets", "use_bench", "looks", L.sofa), "a pet sets out for it")
+      return 600
+    end,
+    function()
+      local p = remote.call("solarpunk-pets", "get", "looks")
+      expect(p.doing == "nap" and p.seat, "the pet naps on it", p.doing)
+      L.sofa = set(L.sofa, 5)
+      return 120
+    end,
+    function()
+      local p = remote.call("solarpunk-pets", "get", "looks")
+      expect(p.doing == "nap" and p.seat, "and naps on when it changes", p.doing)
+      remote.call("solarpunk-pets", "add", "second", {animal = "dog", coat = "black", surface = L.surface.index, position = {x = 0, y = 44}})
+      expect(not remote.call("solarpunk-pets", "use_bench", "second", L.sofa), "the changed bench is still taken")
+      remote.call("solarpunk-pets", "remove", "second")
+      remote.call("solarpunk-pets", "remove", "looks")
+      if script.active_mods["space-age"] then
+        L.surface.set_property("pressure", 300)
+        for _, name in ipairs(LOOKS) do
+          expect(not L.surface.can_place_entity{name = name, position = {0, 60.5}, force = "player"}, name, "not on Aquilo")
+        end
+      end
+      return 1
+    end,
+  }
+  return {["timber-bench"] = steps, ["bench-looks"] = looks}
 end

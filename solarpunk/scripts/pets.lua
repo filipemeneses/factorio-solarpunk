@@ -23,7 +23,7 @@ local GARDEN = {
 }
 local GARDEN_TILES = 25     -- near a player before a stray comes
 local GARDEN_REACH = 24
-local BENCH = "solarpunk-timber-bench"
+local bench_look = require("scripts.bench-look")
 local WARM = {"furnace", "boiler"}
 local PRESSURE = 1000       -- Nauvis's
 
@@ -325,6 +325,15 @@ local function claim_bench(pet, key, bench, half)
   storage.pet_seats = storage.pet_seats or {}
   storage.pet_seats[bench.unit_number] = key
   pet.bench, pet.bench_id, pet.half = bench, bench.unit_number, half
+end
+
+-- Another look is another bench in the same place: a pet on it, or on its way, keeps its seat.
+bench_look.moved[#bench_look.moved + 1] = function(id, bench)
+  local key = storage.pet_seats and storage.pet_seats[id]
+  if not key then return end
+  storage.pet_seats[id], storage.pet_seats[bench.unit_number] = nil, key
+  local pet = storage.pets and storage.pets[key]
+  if pet then pet.bench, pet.bench_id = bench, bench.unit_number end
 end
 
 local function hop_on(pet)
@@ -643,7 +652,7 @@ local function leader_of(key, pet)
   local walks, seat = on_foot(player)
   if not walks then return nil, nil, true end
   local bench
-  if seat then bench = seat.surface.find_entities_filtered{name = BENCH, position = seat.position, radius = 0.5, limit = 1}[1] end
+  if seat then bench = seat.surface.find_entities_filtered{name = bench_look.entities, position = seat.position, radius = 0.5, limit = 1}[1] end
   return player.physical_position, player.physical_surface, false, bench
 end
 
@@ -894,7 +903,7 @@ local function wander(key, pet, tick)
   end
   local pick = random()
   if pick < 0.3 then
-    local benches = pet.surface.find_entities_filtered{name = BENCH, position = {home.x, home.y}, radius = ROAM + 4, limit = 30}
+    local benches = pet.surface.find_entities_filtered{name = bench_look.entities, position = {home.x, home.y}, radius = ROAM + 4, limit = 30}
     if benches[1] and not pet.seat and try_bench(key, pet, benches[random(#benches)]) then return end
   elseif pick < 0.45 then
     local spot = something_warm(pet)

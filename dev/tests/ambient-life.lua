@@ -554,7 +554,7 @@ return function(say, expect, lab_surface)
   tests["ambient-pole"] = on_perches("pole", function() for i = 0, 5 do put(POLE, -40 + i * 16, 0) end end)
   tests["ambient-canopy"] = on_perches("canopy", function() for i = 0, 3 do put("solarpunk-timber-canopy", i * 6 + 0.5, 0.5) end end)
   tests["ambient-bench"] = on_perches("bench", function()
-    for i, way in pairs({N, E, S, W}) do put("solarpunk-timber-bench", -30 + i * 13, 0, way) end
+    for i, way in pairs({N, E, S, W}) do put("solarpunk-timber-bench" .. ({"", "-glass", "-willow", "-pipes"})[i], -30 + i * 13, 0, way) end
   end, {
     function() A.perch.rotate() return 45 end,
     function() expect(flying() > 0, "a bench that turns loses its birds", flying()) return 200 end,
