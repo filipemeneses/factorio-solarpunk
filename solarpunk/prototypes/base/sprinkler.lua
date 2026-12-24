@@ -87,7 +87,22 @@ for _, side in pairs({"north", "east", "south", "west"}) do -- water runs throug
   connections[#connections + 1] = {flow_direction = "input-output", direction = defines.direction[side], position = {0, 0}}
 end
 
+local remnants = table.deepcopy(data.raw["corpse"]["pipe-remnants"])
+remnants.name = name .. "-remnants"
+remnants.localised_name = nil
+remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
+remnants.order = remnants.order .. "-t[" .. name .. "]"
+remnants.animation = {}
+for i = 1, 3 do -- the game picks one
+  remnants.animation[i] = {layers = {}}
+  for k, sheet in pairs({"wreck-shadow", "wreck"}) do
+    local width = sheets[sheet].width
+    remnants.animation[i].layers[k] = layer(sheet, {frame_count = 1, line_length = 1, x = (i - 1) * width, draw_as_shadow = k == 1 or nil})
+  end
+end
+
 data:extend({
+  remnants,
   {type = "recipe-category", name = raining},
   {
     type = "recipe",
@@ -114,7 +129,7 @@ data:extend({
     flags = {"placeable-neutral", "player-creation", "not-rotatable"},
     minable = {mining_time = 0.2, result = name},
     max_health = 150,
-    corpse = "pipe-remnants",
+    corpse = name .. "-remnants",
     dying_explosion = "pipe-explosion",
     collision_box = {{-0.29, -0.29}, {0.29, 0.29}},
     selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
