@@ -1,5 +1,5 @@
 -- The soil sprayer: a character sprays desert green with it, one canister at a time, harms nothing in the way,
--- and leaves floors, water and gardens alone.
+-- and leaves floors, water and gardens alone. soil-sprayer-boxes: the planter boxes it soaks.
 
 local GUN, TONIC = "solarpunk-soil-sprayer", "solarpunk-soil-tonic"
 local GREEN = {["grass-1"] = true, ["grass-2"] = true, ["grass-3"] = true, ["grass-4"] = true}
@@ -190,5 +190,55 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {["soil-sprayer"] = steps, ["soil-sprayer-fire"] = fire}
+  -- Planter boxes on a floor, so that nothing but them takes the water.
+  local B = {}
+  local BOX, GRASS = "solarpunk-planter-box", "solarpunk-garden-grass"
+  local function place(x, y) return C.surface.create_entity{name = BOX, position = {x, y}, force = "player", raise_built = true} end
+  local function says(label, planter, want)
+    local got = planter.custom_status and planter.custom_status.label[1]
+    expect(got == "solarpunk.planter-" .. want, label, "says", got, "want", want)
+  end
+  local function left() return ammo().is_empty() and 0 or ammo()[1].ammo end
+  local boxes =
+  {
+    function()
+      C.surface = lab_surface("soil-sprayer-boxes")
+      lay("concrete", -30, -30, 29, 29)
+      lay("dirt-1", 2, 6, 3, 13)
+      B.wet, B.beside, B.dry = place(0, 10), place(2, 10), place(-14, 10)
+      C.gunner = C.surface.create_entity{name = "character", position = {0, 0}, force = "player"}
+      C.gunner.get_inventory(defines.inventory.character_guns).insert{name = GUN}
+      ammo().insert{name = TONIC, count = 1}
+      return 180 * 60
+    end,
+    function()
+      for _, planter in pairs{B.wet, B.beside, B.dry} do says("without water", planter, "needs-water") end
+      spray(1, 10)
+      return 120
+    end,
+    function()
+      stop()
+      say("tonic left after 2 s of one canister:", left(), "of 300")
+      expect(left() > 0, "two boxes take less than a canister")
+      return 120
+    end,
+    function()
+      says("sprayed", B.wet, "recovering")
+      says("sprayed with it", B.beside, "recovering")
+      says("out of reach", B.dry, "needs-water")
+      return 280 * 60 -- of 300 s
+    end,
+    function()
+      says("still wet after 280 s", B.wet, "growing")
+      local grass = C.surface.count_tiles_filtered{name = GRASS}
+      say("garden tiles from one soaking:", grass)
+      expect(grass > 0, "its garden begins", grass)
+      return 30 * 60
+    end,
+    function()
+      says("dry again after 5 minutes", B.wet, "needs-water")
+      says("and the other", B.beside, "needs-water")
+    end,
+  }
+  return {["soil-sprayer"] = steps, ["soil-sprayer-fire"] = fire, ["soil-sprayer-boxes"] = boxes}
 end
