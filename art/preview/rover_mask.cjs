@@ -16,7 +16,7 @@ const top = 128 + 2 * sy - height / 2;
 const mask = new PNG({ width: 184, height: 128 * 64 });
 // Sorted Blender object indices after rover_model.py adds the front arches.
 const arches = new Set([125, 126, 128, 130]);
-const hood = 132, badge = 288;
+const hood = 132, badge = 326;
 const panels = new Set([...arches, hood, badge]);
 const clamp = x => Math.max(0, Math.min(1, x));
 function noise(x, y) {

@@ -2,7 +2,7 @@
 Version: 0.16.0
 Date: ????
   Features:
-    - The solar rover has a soil sprayer built in. Load soil tonic into its new slot, by hand, inserter or robot, and it greens the desert of Nauvis while you drive: a strip 8 tiles wide at full speed, almost six times as much ground a second as the soil sprayer in your hand. It also puts out fires and waters the planter boxes you pass, and harms nobody. The driver or the passenger aims it.
+    - The solar rover has a soil sprayer built in, with a spray bar on its front bumper. Load soil tonic into its new slot, by hand, inserter or robot, and it greens the desert of Nauvis while you drive: a strip 8 tiles wide at full speed, almost six times as much ground a second as the soil sprayer in your hand. It also puts out fires and waters the planter boxes you pass, and harms nobody. The driver or the passenger aims it.
     - A canister of soil tonic lasts 10 seconds in the rover and greens up to 1,700 tiles. Rovers you already have get the sprayer too. It needs no new recipe or research.
   Locale:
     - The new texts come in all nine translations.
