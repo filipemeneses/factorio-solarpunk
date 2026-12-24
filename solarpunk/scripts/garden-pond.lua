@@ -1,6 +1,6 @@
 -- Garden ponds grow. A new pond is bare water, and in clean air (scripts/clean-air.lua) lily pads come after about
 -- 10 minutes, rushes and flowers after 50, and it is fully grown after 2 hours. In dirty air it waits. Nothing ever
--- shrinks back, and changing its shape keeps its growth. The map setting for garden growth speeds it up or stops it.
+-- shrinks back, and changing its shape or its quality keeps its growth. The map setting for garden growth speeds it up or stops it.
 --
 -- A pond waters the planter boxes in its reach (scripts/planter-box.lua), from the start. Once it has lilies the garden in
 -- its reach grows faster too (scripts/garden-growth.lua). Both only need to be told of it once.
@@ -11,6 +11,7 @@ local clean_air_limit = require("scripts.clean-air")
 local gardens = require("scripts.garden-growth")
 local queue = require("scripts.queue")
 local shape = require("scripts.pond-shape")
+local upgrade = require("scripts.upgrade")
 
 local POND = "solarpunk-garden-pond"
 local SPEED = "solarpunk-garden-growth-speed"
@@ -22,14 +23,15 @@ local function tell(pond, key, light)
   pond.custom_status = {diode = defines.entity_status_diode[light], label = {"solarpunk." .. key}}
 end
 
--- `grown`: keep how far it looks, for a pond that was here before or that was cloned.
-local function add(pond, grown)
+-- `grown`: keep how far it looks, for a pond that was here before or that was cloned or upgraded.
+-- `seconds`: how long it has grown, if known better than by its look.
+local function add(pond, grown, seconds)
   local ponds = storage.ponds or queue.new()
   storage.ponds = ponds
   if not grown then shape.set_look(pond, 1) end -- a blueprint remembers the growth of the pond it copied
   local stage = shape.get_look(pond)
   if stage == #STAGES then return tell(pond, "pond-grown", "green") end
-  queue.add(ponds, pond.unit_number, {pond = pond, tick = game.tick, seconds = STAGES[stage]})
+  queue.add(ponds, pond.unit_number, {pond = pond, tick = game.tick, seconds = seconds or STAGES[stage]})
   tell(pond, "pond-growing", "green")
 end
 
@@ -58,11 +60,19 @@ local function visit(record)
   end
 end
 
+upgrade.remember(POND, function(pond)
+  local ponds = storage.ponds
+  local at = ponds and ponds.index[pond.unit_number]
+  return {variation = pond.graphics_variation, seconds = at and ponds.list[at].seconds}
+end)
+
 return
 {
   events = built.events(POND, function(entity, event)
     if entity.name ~= POND then return end
-    add(entity, event.name == defines.events.on_entity_cloned)
+    local old = upgrade.taken(entity)
+    if old then entity.graphics_variation = old.variation end
+    add(entity, old or event.name == defines.events.on_entity_cloned, old and old.seconds)
     gardens.add_pond(entity)
   end),
   -- Up to 0.7.0 ponds were only there to look at, so gardens don't know the ones that stand already.

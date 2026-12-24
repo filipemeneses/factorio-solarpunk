@@ -9,9 +9,10 @@
 --
 -- Once a green box has had SETTLE_SECONDS of water and clean air it grows a garden: the ground within
 -- reach turns into garden grass, a tile at a time, outwards in uneven patches. It takes natural ground
--- and landfill, under buildings too, and leaves water, ore and every floor the player laid. The garden
--- stays, whatever becomes of the box, and blooms on by itself (scripts/garden-growth.lua). A box goes on
--- looking for bare ground in its reach, so what is mined there grows back.
+-- and landfill, under buildings too, and leaves water, ore, every floor the player laid, the soil that
+-- Gleba's fruit trees need and the pool of a restoration port. The garden stays, whatever becomes of the
+-- box, and blooms on by itself (scripts/garden-growth.lua). A box goes on looking for bare ground in its
+-- reach, so what is mined there grows back.
 --
 -- The boxes in one chunk clean the same air, so together they take at most garden.chunk_absorbs. That is as
 -- much as 16 boxes, enough for a garden that fills the chunk; more boxes share it, by how green they are.
@@ -31,6 +32,7 @@ local gardening = require("scripts.gardening")
 local own_tiles = require("scripts.own-tiles")
 local queue = require("scripts.queue")
 local planting = require("scripts.planting")
+local upgrade = require("scripts.upgrade")
 
 local BOX = "solarpunk-planter-box"
 local TANK = "solarpunk-planter-box-water"
@@ -38,6 +40,11 @@ local SPRINKLER, POND = "solarpunk-sprinkler", "solarpunk-garden-pond"
 local OLD = "solarpunk-planter-box-irrigated" -- up to 0.0.8: see prototypes/base/planter-box.lua
 local GRASS = "solarpunk-garden-grass"
 local LANDFILL = "landfill"
+local KEPT = -- ground that is of use as it is
+{
+  ["natural-yumako-soil"] = true, ["natural-jellynut-soil"] = true, -- nothing else grows Gleba's fruit
+  ["solarpunk-restoration-port-pool"] = true,
+}
 
 local WORKING = defines.entity_status.working
 
@@ -157,14 +164,37 @@ end
 local function add(box, tick)
   storage.planters = storage.planters or queue.new()
   if storage.planters.index[box.unit_number] then return end
-  planting.set_look(box, GREEN) -- a blueprint remembers the look of the box it copied, as well as its planting
   local record = {box = box, vigour = 1, look = GREEN, tick = tick, settled = 0, next = 1, growth = 0}
   add_tank(record)
+  local old = upgrade.taken(box)
+  if old then
+    box.graphics_variation = old.variation
+    for key, value in pairs(old.record) do record[key] = value end
+    if old.water > 0 and record.tank then record.tank.set_fluid(1, {name = "water", amount = old.water}) end
+  else
+    planting.set_look(box, GREEN) -- a blueprint remembers the look of the box it copied, as well as its planting
+  end
   for name, source in pairs(SOURCES) do
     for _, entity in pairs(near(box, name, source.reach)) do link(record, entity, source.list) end
   end
   queue.add(storage.planters, box.unit_number, record)
 end
+
+-- An upgraded box keeps its planting, its health, its water and how far it was. Its old tank goes at once, to make way
+-- for the new one's connections.
+upgrade.remember(BOX, function(box)
+  local planters = storage.planters
+  local at = planters and planters.index[box.unit_number]
+  local old = at and planters.list[at] or {}
+  local kept = {variation = box.graphics_variation, water = 0, record =
+    {vigour = old.vigour, look = old.look, settled = old.settled, growth = old.growth, soaked = old.soaked, old = old.old}}
+  local tank = old.tank
+  if tank and tank.valid then
+    kept.water = tank.get_fluid_count()
+    tank.destroy()
+  end
+  return kept
+end)
 
 -- Drinks for some seconds. Returns whether the box got at least half of what it wanted.
 local function drink(record, seconds)
@@ -191,7 +221,8 @@ local function takes_grass(tile)
   if grows_on[name] == nil then
     local prototype = tile.prototype
     grows_on[name] = name == LANDFILL
-      or not (prototype.items_to_place_this and prototype.items_to_place_this[1])
+      or not KEPT[name]
+      and not (prototype.items_to_place_this and prototype.items_to_place_this[1])
       and not prototype.mineable_properties.minable
       and not prototype.collision_mask.layers.water_tile
   end

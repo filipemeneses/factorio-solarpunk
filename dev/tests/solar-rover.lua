@@ -58,6 +58,9 @@ return function(say, expect, lab_surface)
     function()
       expect(close(charge(), FULL * 0.05, 1), "held at 5%", charge())
       expect(R.rover.effectivity_modifier == 0.25 and R.rover.custom_status, "on reserve power", R.rover.effectivity_modifier)
+      local copy = R.rover.clone{position = {10, 0}}
+      expect(copy.effectivity_modifier == 1 and not copy.custom_status, "a clone is charged, so at full power", copy.effectivity_modifier)
+      copy.destroy()
       R.surface.daytime = 0
       return 150 -- 3 seconds of full sun bring it to 10%
     end,

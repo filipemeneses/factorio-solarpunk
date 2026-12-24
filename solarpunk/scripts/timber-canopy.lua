@@ -1,6 +1,6 @@
 -- Vines climb the timber canopy. A new one is bare but for a young plant at the foot of its post. In clean air
 -- (scripts/clean-air.lua) the vine is up on the roof after about 10 minutes, along some beams after 30, and along most
--- of them, in flower, after 2 hours. In dirty air it waits, and nothing ever shrinks back. The map setting for garden
+-- of them, in flower, after 2 hours. In dirty air it waits, and nothing ever shrinks back, nor starts again when its quality changes. The map setting for garden
 -- growth speeds it up or stops it.
 --
 -- One canopy is looked at each time, and a grown one is no longer looked at, so canopies cost nothing in the long run.
@@ -8,6 +8,7 @@ local built = require("scripts.built")
 local clean_air_limit = require("scripts.clean-air")
 local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
+local upgrade = require("scripts.upgrade")
 local vines = require("scripts.canopy-vines")
 
 local CANOPY = "solarpunk-timber-canopy"
@@ -23,11 +24,12 @@ local function tell(canopy, key, light)
   canopy.custom_status = {diode = defines.entity_status_diode[light], label = {"solarpunk." .. key}}
 end
 
-local function add(canopy)
+-- `seconds`: how long it has grown, if known better than by its look.
+local function add(canopy, seconds)
   storage.canopies = storage.canopies or queue.new()
   local stage = vines.get_look(canopy)
   if stage == vines.stages then return tell(canopy, "pond-grown", "green") end
-  queue.add(storage.canopies, canopy.unit_number, {canopy = canopy, tick = game.tick, seconds = STAGES[stage]})
+  queue.add(storage.canopies, canopy.unit_number, {canopy = canopy, tick = game.tick, seconds = seconds or STAGES[stage]})
   tell(canopy, "vines-growing", "green")
 end
 
@@ -56,6 +58,12 @@ local function visit(record)
   end
 end
 
+upgrade.remember(CANOPY, function(canopy)
+  local canopies = storage.canopies
+  local at = canopies and canopies.index[canopy.unit_number]
+  return {variation = canopy.graphics_variation, seconds = at and canopies.list[at].seconds}
+end)
+
 return
 {
   on_init = function() storage.canopies = queue.new() end,
@@ -72,8 +80,13 @@ return
   end,
   events = built.events(CANOPY, function(canopy, event)
     -- The game picks the vine, and a stage with it. A blueprint also remembers the growth of the canopy it copied.
-    if event.name ~= defines.events.on_entity_cloned then vines.set_look(canopy, 1) end
-    add(canopy)
+    local old = upgrade.taken(canopy)
+    if old then
+      canopy.graphics_variation = old.variation
+    elseif event.name ~= defines.events.on_entity_cloned then
+      vines.set_look(canopy, 1)
+    end
+    add(canopy, old and old.seconds)
   end),
   on_nth_tick = own_turn(UPDATE_TICKS, TURN, function()
     if storage.canopies and storage.canopies.list[1] then queue.step(storage.canopies, 1, visit) end
