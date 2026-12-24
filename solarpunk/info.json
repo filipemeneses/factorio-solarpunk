@@ -4,7 +4,7 @@
   "title": "Solarpunk",
   "author": "Pseudonimo",
   "factorio_version": "2.1",
-  "description": "Grow the factory a greener way with gardens, clean power, quiet vehicles, and land restoration. It expands on vanilla without replacing anything, stays UPS-friendly with or without Space Age, and is still a work in progress.",
+  "description": "Grow green: electric trains, solar and wind power, gardens and trees, and deserts brought back to life.",
   "dependencies": [
     "base >= 2.1.0",
     "? alien-biomes >= 0.8.0",
