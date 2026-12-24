@@ -65,6 +65,16 @@ lib.events = built.events(handled, function(entity, event)
   end
 end)
 
+-- Another mod moved the lily: its parts come along, wires and all.
+lib.events[defines.events.script_raised_teleported] = function(event)
+  local lily = event.entity
+  if lily.name ~= LILY or not storage.sun_lilies then return end
+  for _, part in pairs(storage.sun_lilies[script.register_on_object_destroyed(lily)] or {}) do
+    if part.valid then part.teleport(lily.position) end
+  end
+  lily.graphics_variation = swell.variation(lily.position)
+end
+
 lib.events[defines.events.on_object_destroyed] = function(event)
   local lilies = storage.sun_lilies
   local parts = lilies and lilies[event.registration_number]

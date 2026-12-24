@@ -70,6 +70,15 @@ lib.events[defines.events.on_object_destroyed] = function(event)
   if rotor.valid then rotor.destroy() end -- its record goes at its next turn
 end
 
+-- Another mod moved the pole: its rotor comes along.
+lib.events[defines.events.script_raised_teleported] = function(event)
+  local pole, poles = event.entity, storage.wind_poles
+  if pole.name ~= POLE or not poles then return end
+  local at = poles.index[script.register_on_object_destroyed(pole)]
+  local rotor = at and poles.list[at].rotor
+  if rotor and rotor.valid then rotor.teleport(pole.position) end
+end
+
 lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
   local poles = storage.wind_poles
   if not poles then return rebuild() end

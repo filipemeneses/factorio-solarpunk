@@ -690,6 +690,18 @@ end)
 lib.events[defines.events.on_train_changed_state] = train_changed_state
 lib.events[defines.events.on_object_destroyed] = function(event) remove_post(event.useful_id) end
 
+-- Another mod moved a post: its interface comes along, and it lets go of its train, which may be out of reach now.
+lib.events[defines.events.script_raised_teleported] = function(event)
+  local post = event.entity
+  local record = post.name == POST and storage.charging_posts[post.unit_number]
+  if not record then return end
+  unplug(record)
+  clear_cable(record) -- at once: its way back starts from the old place
+  swinging_cables()[post.unit_number] = nil
+  hang_cable(record)
+  if record.power.valid then record.power.teleport(post.position) end
+end
+
 lib.events[defines.events.on_tick] = update
 
 return lib

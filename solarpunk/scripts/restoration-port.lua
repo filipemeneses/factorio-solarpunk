@@ -1215,6 +1215,20 @@ for _, name in pairs{FLIGHT, REPLANTING} do
   local recipe = prototypes.recipe[name]
   if recipe then events[recipe.on_crafted_event] = on_crafted end
 end
+-- Another mod moved a port: its pool comes along, and it starts on the land round its new place.
+events[defines.events.script_raised_teleported] = function(event)
+  local entity, all = event.entity, storage.restoration
+  local port = entity.name == NAME and all and all.ports[entity.unit_number]
+  if not port then return end
+  state() -- a save from before land was remembered
+  lift_pool(port)
+  local old = {surface = port.surface, position = port.position}
+  port.position, port.ground = entity.position, lay_pool(entity)
+  leave_land(all, entity.unit_number .. ":" .. event.tick, old) -- a key of its own: the port may leave land again
+  keep_land(all, port)
+  if port.resting then set_resting(port, false) end
+  port.stage, port.at, port.found, port.target, port.trees, port.count_at = 1, 0, false, nil, nil, nil
+end
 events[defines.events.on_surface_deleted] = function(event)
   if storage.restoration then state().was[event.surface_index] = nil end
 end

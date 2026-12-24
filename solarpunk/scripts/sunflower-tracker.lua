@@ -389,6 +389,15 @@ lib.events[defines.events.on_object_destroyed] = function(event)
   if event.type == defines.target_type.entity then remove(event.useful_id) end
 end
 
+-- Another mod moved the tracker: it gets new parts in its new place, and its old and new neighbours their gaps.
+lib.events[defines.events.script_raised_teleported] = function(event)
+  local entity = event.entity
+  if entity.name ~= TRACKER then return end
+  init()
+  remove(entity.unit_number)
+  add(entity)
+end
+
 lib.on_nth_tick =
 {
   [SLICE_TICKS] = function(event)

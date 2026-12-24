@@ -136,6 +136,12 @@ local function add_source(entity)
   end
 end
 
+local function find_sources(record)
+  for name, source in pairs(SOURCES) do
+    for _, entity in pairs(near(record.box, name, source.reach)) do link(record, entity, source.list) end
+  end
+end
+
 local function by_pond(record)
   local ponds = record.ponds
   if not ponds then return false end
@@ -174,9 +180,7 @@ local function add(box, tick)
   else
     planting.set_look(box, GREEN) -- a blueprint remembers the look of the box it copied, as well as its planting
   end
-  for name, source in pairs(SOURCES) do
-    for _, entity in pairs(near(box, name, source.reach)) do link(record, entity, source.list) end
-  end
+  find_sources(record)
   queue.add(storage.planters, box.unit_number, record)
 end
 
@@ -451,6 +455,19 @@ lib.events[defines.events.on_object_destroyed] = function(event)
   local at = planters and event.type == defines.target_type.entity and planters.index[event.useful_id]
   local tank = at and planters.list[at].tank
   if tank and tank.valid then tank.destroy() end -- visit() drops the record
+end
+
+-- Another mod moved the box: its tank comes along with the water, and it looks round its new place for water and bare ground.
+lib.events[defines.events.script_raised_teleported] = function(event)
+  local box, planters = event.entity, storage.planters
+  local at = box.name == BOX and planters and planters.index[box.unit_number]
+  if not at then return end
+  local record = planters.list[at]
+  if record.tank and record.tank.valid then record.tank.teleport(box.position) end
+  if record.chunk then count(record, -SHARE[record.look]) end
+  record.chunk, record.sprinklers, record.ponds = nil, nil, nil -- it joins its new chunk at its next visit
+  record.next, record.found, record.complete, record.rest = 1, nil, nil, nil
+  find_sources(record)
 end
 
 lib.on_nth_tick =

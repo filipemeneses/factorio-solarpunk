@@ -13,6 +13,7 @@ Date: 2026-12-24
     - A charging post that another mod or an editor copied while it charged a train no longer leaves its hum behind for good. Hums left in your save go too.
     - Fixed a crash when another mod reported new tiles where the map isn't generated yet.
     - Gardens on land that another mod copied grow, as others do.
+    - Wind poles, charging posts, sunflower trackers, planter boxes, sun lilies and restoration ports that another mod moves, as Even Pickier Dollies does, take their hidden parts along and work in their new place.
     - A pet's name that is too long loses only the letters that don't fit, and not one more, when they are accented, Chinese or the like.
   Locale:
     - The new texts come in all nine translations.
