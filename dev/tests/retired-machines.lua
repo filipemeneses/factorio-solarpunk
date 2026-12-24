@@ -2,8 +2,8 @@
 -- be, as big as it, and turning where it turns. Their pictures are in dev/check.py art.
 
 local rows = require("__solarpunk__/prototypes/base/retired-list")
-local TURN = {["boiler"] = true, ["heat-exchanger"] = true, ["steam-engine"] = true, ["steam-turbine"] = true}
-local SPACE_AGE = {["heating-tower"] = true, ["electromagnetic-plant"] = true}
+local TURN = {["boiler"] = true, ["heat-exchanger"] = true, ["steam-engine"] = true, ["steam-turbine"] = true, ["big-mining-drill"] = true}
+local SPACE_AGE = {["heating-tower"] = true, ["electromagnetic-plant"] = true, ["big-mining-drill"] = true, ["foundry"] = true}
 
 return function(say, expect, lab_surface)
   local function unlockers(recipe)
@@ -70,7 +70,7 @@ return function(say, expect, lab_surface)
           end
         end
       end
-      expect(count == (script.active_mods["space-age"] and 28 or 26), "machines:", count)
+      expect(count == (script.active_mods["space-age"] and 34 or 30), "machines:", count)
       say(count, "retired machines")
     end,
   }}
