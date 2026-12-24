@@ -11,6 +11,8 @@ local LOSES_FLUID = -- the engine empties machines with a fixed recipe on any ch
 local WAITS_FOR_GARDENING = {[P .. "garden-grass"] = true, [P .. "seed-bomb"] = true}
 -- Until 0.7.0 a canopy's variation was its vine, 1 to 4. Now each vine has four stages, and old ones keep their look, the third.
 local function old_canopy(variation) return (variation - 1) * 4 + 3 end
+-- Until 0.12.0 solar furnaces had two module slots. Each is swapped for one with a single slot, so it gets a new number.
+local SWAPPED = P .. "solar-furnace"
 local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true}
 
 return function(t, look)
@@ -40,8 +42,16 @@ return function(t, look)
     none_fewer("on opening", before.counts, look.counts())
     none_fewer("on opening", before.tiles, look.tiles())
     local now = look.buildings()
+    local swapped = {}
+    for id, is in pairs(now) do if not before.buildings[id] and is.name:match("/(.*)") == SWAPPED then swapped[#swapped + 1] = id end end
+    if not e.furnace.valid then e.furnace = game.surfaces.nauvis.find_entities_filtered{name = SWAPPED, position = {-140, 40}, radius = 2}[1] end
     for id, was in pairs(before.buildings) do
       local is = now[id]
+      if not is and was.name:match("/(.*)") == SWAPPED then
+        for k, other in pairs(swapped) do
+          if now[other].name == was.name and now[other].items == was.items and now[other].direction == was.direction then is, swapped[k] = now[other], nil break end
+        end
+      end
       expect(is, "on opening: gone:", was.name)
       if was.name:find(P .. "timber-canopy", 1, true) and helpers.compare_versions(storage.saved_by, "0.7.0") < 0 then was.variation = old_canopy(was.variation) end
       for _, key in pairs(is and {"name", "direction", "variation", "items", "text"} or {}) do expect(is[key] == was[key], "on opening:", was.name, key, "was", was[key], "is", is[key]) end

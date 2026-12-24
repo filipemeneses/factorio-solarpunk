@@ -5,7 +5,7 @@
 --   and early: it unlocks with Lamp, the first red-science technology with a lens in it.
 -- * Solar furnace (3x3): a cut-down steel tank, patched with salvaged plate, under the same lens.
 --   Its working glow and the light on its body follow vanilla's electric furnace.
---   Crafting speed 2 and two module slots, like the electric furnace, but no beacons. It unlocks
+--   Crafting speed 2, like the electric furnace, but one module slot and no beacons. It unlocks
 --   with Solar energy. It kept its prototype name and size when it was rebuilt in steel, so
 --   furnaces already placed in a save stay as they are.
 --
@@ -126,8 +126,9 @@ solar_furnace
     drawing_box_vertical_extension = 1.5,
     corpse = "electric-furnace-remnants", -- the 3x3 metal furnace's
     dying_explosion = "electric-furnace-explosion",
-    -- two module slots like the electric furnace's; beacons don't reach it
-    module_slots = 2,
+    -- one module slot, where the electric furnace has two: with no power to pay for and no pollution,
+    -- modules cost it less. Beacons don't reach it
+    module_slots = 1,
     allowed_effects = {"consumption", "speed", "productivity", "pollution", "quality"},
     effect_receiver = {uses_module_effects = true, uses_beacon_effects = false, uses_surface_effects = true},
     icon_draw_specification = {shift = {0, -0.1}},
@@ -144,3 +145,15 @@ solar_furnace
   },
   technology = "solar-energy",
 }
+
+-- Up to 0.12.0 the solar furnace had two module slots, and the game drops what a lost slot holds without a word.
+-- migrations/solarpunk-0.13.0.json gives those furnaces this name, so that saves keep both modules, and
+-- scripts/solar-furnace.lua turns each into the furnace above and hands the second module back.
+local old = table.deepcopy(data.raw["furnace"]["solarpunk-solar-furnace"])
+old.name = "solarpunk-solar-furnace-two-modules"
+old.localised_name = {"entity-name.solarpunk-solar-furnace"}
+old.localised_description = {"entity-description.solarpunk-solar-furnace"}
+old.placeable_by = {item = "solarpunk-solar-furnace", count = 1}
+old.module_slots = 2
+old.hidden = true
+data:extend({old})
