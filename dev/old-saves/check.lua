@@ -60,7 +60,7 @@ return function(t, look)
       end
     end
     knowledge("on opening")
-    -- Rovers from before 0.16.0 had no sprayer.
+    -- Rovers from before 0.15.0 had no sprayer.
     local slot = e.rover.valid and e.rover.get_inventory(defines.inventory.car_ammo)
     expect(slot and #slot == 1 and slot.can_insert{name = P .. "soil-tonic"}, "on opening: the rover has no sprayer")
     expect(e.rover.valid and e.rover.get_driver() and e.rover.get_item_count("wood") == 30, "on opening: the rover lost its driver or its cargo")

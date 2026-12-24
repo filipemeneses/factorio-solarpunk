@@ -1,15 +1,9 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.16.0
-Date: ????
-  Features:
-    - The solar rover has a soil sprayer built in, with a spray bar on its front bumper. Load soil tonic into its new slot, by hand, inserter or robot, and it greens the desert of Nauvis while you drive: a strip 8 tiles wide at full speed, almost six times as much ground a second as the soil sprayer in your hand. It also puts out fires and waters the planter boxes you pass, and harms nobody. The driver or the passenger aims it.
-    - A canister of soil tonic lasts 10 seconds in the rover and greens up to 1,700 tiles. Rovers you already have get the sprayer too. It needs no new recipe or research.
-  Locale:
-    - The new texts come in all nine translations.
----------------------------------------------------------------------------------------------------
 Version: 0.15.0
 Date: 2026-12-24
   Features:
+    - The solar rover has a soil sprayer built in, with a spray bar on its front bumper. Load soil tonic into its new slot, by hand, inserter or robot, and it greens the desert of Nauvis while you drive: a strip 8 tiles wide at full speed, almost six times as much ground a second as the soil sprayer in your hand. It also puts out fires and waters the planter boxes you pass, and harms nobody. The driver or the passenger aims it.
+    - A canister of soil tonic lasts 10 seconds in the rover and greens up to 1,700 tiles. Rovers you already have get the sprayer too. It needs no new recipe or research.
     - Topiary: a hedge that starts as a shaggy bush. Click it to clip it at once into one of 18 other shapes, as often as you like: a spidertron, a locomotive, a rocket, a gear, an inserter, a tank, a pipe to ground, a pipe elbow, a science flask, a fish, a cat, a dog, a bee, a beehive, a spiral, stacked balls, a cone or a peacock. In polluted air it thins, browns and ends as bare twigs, within an hour at 120 pollution and faster in dirtier air. It never dies of it: clean air brings it back within an hour. Unlocked by Gardening. The map setting for garden growth speeds both up or stops them.
     - Hedge: a clipped garden hedge from 2 wood, from the start, in three shapes, flat, cloud and on stilts, on a steel trough, a stone kerb or grown in. Point at it and press R to change the shape of the whole connected hedge or N to change its foot; with Shift they change one piece. A car drives straight through it, but a gentle bump does it no lasting harm.
     - Garden clutter: things left standing about, so that a place looks lived in. One small item with 19 looks: click it to choose a watering can, a wheelbarrow, muddy boots, a tea break, a pipe flamingo, a retired inserter, a game of chess and more. Point at it and press R to turn it. 4 wood and 1 iron plate, from the start.
