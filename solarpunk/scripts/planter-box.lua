@@ -383,14 +383,14 @@ end
 
 local lib = {}
 
--- A drop of the soil sprayer: wets every box it reaches a little more.
-function lib.soak(surface, center, radius)
+-- Water from the soil sprayer, as many drops as `drops`: wets every box it reaches a little more.
+function lib.soak(surface, center, radius, drops)
   local planters = storage.planters
   if not (planters and planters.list[1]) then return end
   for _, box in pairs(surface.find_entities_filtered{name = BOX, position = center, radius = radius}) do
     local at = planters.index[box.unit_number]
     local record = at and planters.list[at]
-    if record then record.soaked = math.min(garden.soak, (record.soaked or 0) + garden.soak / garden.soak_steps) end
+    if record then record.soaked = math.min(garden.soak, (record.soaked or 0) + garden.soak / garden.soak_steps * drops) end
   end
 end
 

@@ -33,7 +33,7 @@ for i in range(1, 17):
 
 # factorio_rig assigns pass indices in name order. Catch changes before a long render.
 ordered = sorted(obj.name for obj in objects)
-panels = [ordered[i - 1] for i in (125, 126, 128, 130, 132, 288)]
+panels = [ordered[i - 1] for i in (125, 126, 128, 130, 132, 326)]
 if panels != ["fender-fl/mesh", "fender-fr/mesh", "fender-rl/mesh", "fender-rr/mesh",
               "hood/wedge", "tint/panel"]:
     raise ValueError("Update the rover_mask.cjs object indices for this Blender scene")
