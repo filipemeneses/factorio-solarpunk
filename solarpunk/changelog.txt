@@ -3,8 +3,11 @@ Version: 0.13.0
 Date: ????
   Balance:
     - Under a sun weaker than Nauvis's, the solar kiln and the solar furnace work as much less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo. Nothing changes on Nauvis and Vulcanus. Smelters on the other planets slow down, so check them after the update.
+    - The wind is weaker on some planets of Space Age: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo. Wind turbines and wind poles there make as much less, so check your power on Gleba and Fulgora after the update. Nothing changes on Nauvis, Vulcanus and the planets of other mods.
+    - The weather vane tells the wind of its own planet: it reaches at most 60 on Gleba and 40 on Fulgora. Circuits there that wait for a stronger wind need a lower number.
   Locale:
     - The new texts come in all nine translations.
+    - The wind pole's text says what it makes: 3 kW in a calm, up to 30 kW in a strong wind. Its translations promised more than that.
 ---------------------------------------------------------------------------------------------------
 Version: 0.12.0
 Date: 2026-12-24

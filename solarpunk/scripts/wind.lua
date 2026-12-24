@@ -1,11 +1,27 @@
--- The one wind every wind machine follows: the wind pole's rotor and both wind turbines. It drifts
+-- The one wind every wind machine follows: the wind pole's rotor, the wind turbines and the weather vane. It drifts
 -- between calm and full over a few minutes. It is a function of the tick, with no random numbers,
--- so it is the same for every player.
+-- so it is the same for every player. It rises and falls on every planet at once, but blows weaker on some.
+
+local wind = {}
+
+-- How strong the wind is on a planet, against Nauvis. To change the balance, change it here: the machines and their
+-- texts with Space Age (prototypes/compat/space-age.lua) all read this table. A weak wind lowers calm and full alike.
+wind.PLANETS =
+{
+  nauvis = 1,
+  vulcanus = 1,
+  gleba = 0.6,
+  fulgora = 0.4, -- its lightning is the power to go for
+  aquilo = 0.3, -- 300 hPa of air, against Nauvis's 1000. Only wind poles can stand there
+}
+
+-- Everywhere else, such as other mods' planets and surfaces made by a script, it blows as on Nauvis.
+local ELSEWHERE = 1
 
 local CALM = 0.1 -- rotors never quite stop
 
--- Wind strength in [CALM, 1]: three slow waves of different lengths, so it never quite repeats.
-return function(tick)
+-- Wind strength on Nauvis in [CALM, 1]: three slow waves of different lengths, so it never quite repeats.
+function wind.strength(tick)
   local seconds = tick / 60
   local w = 0.55
     + 0.25 * math.sin(seconds * 2 * math.pi / 600)
@@ -13,3 +29,11 @@ return function(tick)
     + 0.10 * math.sin(seconds * 2 * math.pi / 79 + 4.1)
   return math.min(1, math.max(CALM, w))
 end
+
+-- The share of that wind a surface gets. It never changes, so each machine keeps it from when it was built.
+function wind.share(surface)
+  local planet = surface.planet
+  return planet and wind.PLANETS[planet.name] or ELSEWHERE
+end
+
+return wind

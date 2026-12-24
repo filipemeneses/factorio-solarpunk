@@ -3,7 +3,7 @@
 --
 -- All rotors follow the shared wind in scripts/wind.lua. Each is updated once a second, a sixth of
 -- them every UPDATE_TICKS, so a long line of poles never updates in one tick. A better
--- pole's rotor makes more, by quality's usual multiplier, as a solar panel does.
+-- pole's rotor makes more, by quality's usual multiplier, as a solar panel does. On planets with a weaker wind it makes less.
 
 local built = require("scripts.built")
 local own_turn = require("scripts.own-turn")
@@ -19,7 +19,7 @@ local function max_production() -- joules per tick in full wind
   return prototypes.entity[ROTOR].get_max_energy_production()
 end
 
--- storage.wind_poles: a queue of {rotor, multiplier}, the multiplier from the pole's quality, by the pole's registration number
+-- storage.wind_poles: a queue of {rotor, multiplier}, the multiplier from the pole's quality and its planet's wind, by the pole's registration number
 local function add_rotor(pole)
   local id = script.register_on_object_destroyed(pole)
   if storage.wind_poles.index[id] then return end -- built twice: keep its one rotor
@@ -28,8 +28,8 @@ local function add_rotor(pole)
   }
   if not rotor then return end
   rotor.destructible = false
-  local multiplier = pole.quality.default_multiplier
-  rotor.power_production = max_production() * multiplier * wind(game.tick)
+  local multiplier = pole.quality.default_multiplier * wind.share(pole.surface)
+  rotor.power_production = max_production() * multiplier * wind.strength(game.tick)
   queue.add(storage.wind_poles, id, {rotor = rotor, multiplier = multiplier})
 end
 
@@ -43,7 +43,7 @@ local function rebuild()
   end
 end
 
-local production -- joules per tick of a normal rotor in the wind now, worked out at each update
+local production -- joules per tick of a normal rotor in Nauvis's wind now, worked out at each update
 local function visit(record)
   if not record.rotor.valid then return false end
   record.rotor.power_production = production * record.multiplier
@@ -74,7 +74,7 @@ lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
   local poles = storage.wind_poles
   if not poles then return rebuild() end
   if not poles.list[1] then return end
-  production = max_production() * wind(event.tick)
+  production = max_production() * wind.strength(event.tick)
   queue.step(poles, queue.share(poles, ROUND), visit)
 end)
 

@@ -28,6 +28,19 @@ for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine",
   }
 end
 
+-- The wind is weaker on some planets, and the texts of what follows it say by how much.
+local planet_winds = require("scripts.wind").PLANETS
+local function tell_wind(kind, name, text, ...)
+  local said = {"solarpunk." .. text}
+  for _, planet in ipairs({...}) do said[#said + 1] = string.format("%.0f", planet_winds[planet] * 100) end
+  data.raw[kind][name].localised_description = {"", {"entity-description." .. name}, " ", said}
+end
+for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2"}) do
+  tell_wind("electric-energy-interface", name, "wind-by-planet-turbine", "gleba", "fulgora")
+end
+tell_wind("electric-pole", "solarpunk-wind-pole", "wind-by-planet-pole", "gleba", "fulgora", "aquilo")
+tell_wind("constant-combinator", "solarpunk-weather-vane", "wind-by-planet-vane", "gleba", "fulgora")
+
 -- Bicycles need the gravity vanilla's cars need.
 for _, name in pairs({"solarpunk-bicycle", "solarpunk-bicycle-ridden", "solarpunk-bicycle-fallen"}) do
   data.raw["car"][name].surface_conditions = {{property = "gravity", min = 1}}
