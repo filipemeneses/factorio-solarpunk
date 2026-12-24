@@ -155,6 +155,7 @@ local function sunlit_conditions()
 end
 
 data.raw["furnace"]["solarpunk-solar-furnace"].surface_conditions = sunlit_conditions()
+data.raw["furnace"]["solarpunk-solar-furnace-two-modules"].surface_conditions = sunlit_conditions()
 data.raw["furnace"]["solarpunk-solar-kiln"].surface_conditions = sunlit_conditions()
 for _, name in pairs({"solarpunk-solar-kiln", "solarpunk-solar-furnace"}) do
   data.raw["furnace"][name].localised_description = {"", {"entity-description." .. name}, " ", {"solarpunk.weak-sun-planets"}}

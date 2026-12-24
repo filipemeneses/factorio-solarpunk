@@ -97,6 +97,43 @@ return function(say, expect, lab_surface)
       end
       return 1
     end,
+    -- Furnaces of up to 0.12.0 had two module slots: each becomes today's, and nothing in it is lost.
+    function()
+      local OLD, surface = FURNACE .. "-two-modules", lab_surface("two-modules")
+      expect(prototypes.entity[FURNACE].module_inventory_size == 1, "one module slot")
+      expect((prototypes.entity[KILN].module_inventory_size or 0) == 0, "no module slot in the kiln")
+      local function old(x, first, second)
+        local furnace = surface.create_entity{name = OLD, position = {x, 0.5}, force = "player"}
+        local slots = furnace.get_module_inventory()
+        if first then slots[1].set_stack{name = first} end
+        if second then slots[2].set_stack{name = second} end
+        feed(furnace)
+        furnace.get_output_inventory().insert{name = "iron-plate", count = 7}
+        furnace.products_finished = 42
+        script.raise_script_built{entity = furnace}
+        local new = surface.find_entities_filtered{name = FURNACE, position = {x, 0.5}, radius = 1}[1]
+        expect(new and not furnace.valid, "swapped at", x)
+        expect(new.products_finished == 42 and new.get_item_count("iron-ore") == 50 and new.get_item_count("iron-plate") == 7, "keeps its load at", x)
+        return new.get_module_inventory()[1]
+      end
+      local function lying(x) return surface.find_entities_filtered{type = "item-entity", position = {x, 0.5}, radius = 5} end
+      expect(old(0.5, "speed-module", "productivity-module").name == "speed-module", "keeps the first module")
+      local left = lying(0.5)
+      expect(#left == 1 and left[1].stack.name == "productivity-module" and left[1].to_be_deconstructed(), "the second lies beside it, for robots", #left)
+      expect(old(20.5, nil, "speed-module").name == "speed-module" and #lying(20.5) == 0, "a lone second module moves up")
+      expect(not old(40.5).valid_for_read and #lying(40.5) == 0, "an empty one stays empty")
+      -- one planned in the old version, with a module asked for in each slot
+      local plan = {}
+      for slot = 0, 1 do plan[slot + 1] = {id = {name = "speed-module"}, items = {in_inventory = {{inventory = defines.inventory.crafter_modules, stack = slot}}}} end
+      local ghost = surface.create_entity{name = "entity-ghost", inner_name = OLD, position = {60.5, 0.5}, force = "player"}
+      ghost.insert_plan = plan
+      ghost.silent_revive{raise_revive = true}
+      local new = surface.find_entities_filtered{name = FURNACE, position = {60.5, 0.5}, radius = 1}[1]
+      local proxy = new and new.item_request_proxy
+      expect(proxy and #proxy.insert_plan == 1 and proxy.insert_plan[1].items.in_inventory[1].stack == 0, "one module asked for", proxy and serpent.line(proxy.insert_plan))
+      expect(surface.count_entities_filtered{name = OLD} == 0, "no old ones left")
+      return 1
+    end,
   }
   return {["solar-furnace"] = steps}
 end

@@ -124,7 +124,7 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 | Crafting speed | 2 | 2 |
 | Works at night | No | **Yes** |
 | Under a weak sun | Less, as solar panels | **As usual** |
-| Module slots | 2, no beacons | 2 |
+| Module slots | 1, no beacons | **2** |
 | Footprint | 3×3 | 3×3 |
 
 ## Clean air
