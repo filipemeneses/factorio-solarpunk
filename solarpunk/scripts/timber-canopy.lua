@@ -1,11 +1,12 @@
 -- Vines climb the timber canopy. A new one is bare but for a young plant at the foot of its post. In clean air
--- (scripts/clean-air.lua) the vine is up on the roof after about 10 minutes, along some beams after 30, and along most
--- of them, in flower, after 2 hours. In dirty air it waits, and nothing ever shrinks back. The map setting for garden
+-- the vine is up on the roof after about 10 minutes, along some beams after 30, and along most
+-- of them, in flower, after 2 hours. In dirty air it climbs slower, down to not at all
+-- (scripts/garden-air.lua), and nothing ever shrinks back. The map setting for garden
 -- growth speeds it up or stops it.
 --
 -- One canopy is looked at each time, and a grown one is no longer looked at, so canopies cost nothing in the long run.
 local built = require("scripts.built")
-local clean_air_limit = require("scripts.clean-air")
+local garden_air = require("scripts.garden-air")
 local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 local vines = require("scripts.canopy-vines")
@@ -17,7 +18,7 @@ local OLD_LOOK = 3 -- the stage every canopy had before 0.7.0, when none grew
 local UPDATE_TICKS, TURN = 30, 5 -- see scripts/own-turn.lua
 local MIN_TICKS = 300 -- but no canopy more often than this
 
--- storage.canopies: a queue of {canopy, tick = last looked at, seconds = grown, dirty = waits for clean air}, by unit number
+-- storage.canopies: a queue of {canopy, tick = last looked at, seconds = grown, told = its status}, by unit number
 
 local function tell(canopy, key, light)
   canopy.custom_status = {diode = defines.entity_status_diode[light], label = {"solarpunk." .. key}}
@@ -37,16 +38,14 @@ local function visit(record)
   if tick - record.tick < MIN_TICKS then return end
   local seconds = (tick - record.tick) / 60 * settings.global[SPEED].value
   record.tick = tick
-  if canopy.surface.get_pollution(canopy.position) > clean_air_limit() then
-    if not record.dirty then tell(canopy, "planter-dirty-air", "yellow") end
-    record.dirty = true
-    return
+  local air = garden_air(canopy.surface, canopy.position)
+  local key = air == 0 and "planter-dirty-air" or air < 1 and "planter-slowed" or "vines-growing"
+  if key ~= record.told then
+    record.told = key
+    tell(canopy, key, air == 0 and "yellow" or "green")
   end
-  if record.dirty then
-    record.dirty = nil
-    tell(canopy, "vines-growing", "green")
-  end
-  record.seconds = record.seconds + seconds
+  if air == 0 then return end
+  record.seconds = record.seconds + seconds * air
   local stage = 1
   while STAGES[stage + 1] and record.seconds >= STAGES[stage + 1] do stage = stage + 1 end
   if stage ~= vines.get_look(canopy) then vines.set_look(canopy, stage) end

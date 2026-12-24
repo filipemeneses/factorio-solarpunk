@@ -3,6 +3,7 @@
 --   balance-power   average, least and night power over nine days       (-Ticks 240000)
 --   balance-air     pollution one chunk of each kind takes up           (-Ticks 60000)
 --   balance-cloud   how far a base's pollution spreads, by what grows round it (-Ticks 500000)
+--   balance-garden-small, balance-garden-mid   what grows in and beside a base (-Ticks 500000)
 --   balance-port    the trees a restoration port leaves in a desert     (-Ticks 240000)
 return function(say, expect, lab_surface)
   local S, B = nil, {}
@@ -217,6 +218,49 @@ return function(say, expect, lab_surface)
     }
   end
 
+  -- Gardens in a base and beside it: a chunk of the base, and those next to it in a row ------------------------------
+  local PLANTS, REPORT = {"solarpunk-garden-pond", "solarpunk-timber-canopy"}, 60
+  local TIERS = {"solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden",
+                 "solarpunk-flower-carpet"}
+  local function gardens(emits, hours)
+    return {
+      function()
+        S = open_surface("balance-garden", 27, "grass-1")
+        B = {sprinklers = {}, chunks = {}, minute = 0}
+        for cx = 0, 9 do
+          local x, y = cx * 32, 0
+          local c = {cx = cx, box = put(BOX, x + 24, y + 8), at = {x + 16, y + 16}, lawn = {{x, y + 16}, {x + 16, y + 32}}}
+          B.sprinklers[#B.sprinklers + 1] = put(SPRINKLER, x + 26.5, y + 8.5)
+          for i, name in pairs(PLANTS) do c[i] = put(name, x + 24, y + 12 + i * 7) end
+          local tiles = {}
+          for i = 0, 15 do for j = 16, 31 do tiles[#tiles + 1] = {name = TIERS[1], position = {x + i, y + j}} end end
+          S.set_tiles(tiles, false, false, false, true)
+          B.chunks[#B.chunks + 1] = c
+        end
+        return 60
+      end,
+      function()
+        B.minute = B.minute + 0.25
+        water(B.sprinklers)
+        for cx = -1, 0 do for cy = -1, 0 do S.pollute({cx * 32 + 16, cy * 32 + 16}, emits / 16) end end
+        if B.minute % REPORT == 0 then
+          for _, c in pairs(B.chunks) do
+            local lawn = {}
+            for i, name in pairs(TIERS) do lawn[i] = S.count_tiles_filtered{area = c.lawn, name = name} end
+            local x, y = c.box.position.x, c.box.position.y
+            say(emits, "a minute, hour", B.minute / 60, "chunk", c.cx, "pollution", round(S.get_pollution(c.at), 0),
+              "| box look", (c.box.graphics_variation - 1) % 3 + 1, "garden",
+              S.count_tiles_filtered{area = {{x - 7, y - 7}, {x + 7, y + 7}}, name = TIERS},
+              "| lawn", table.concat(lawn, " "), "| pond", (c[1].graphics_variation - 1) % 4 + 1,
+              "canopy", (c[2].graphics_variation - 1) % 4 + 1)
+          end
+        end
+        if B.minute < hours * 60 then return 900, true end
+        return 1
+      end,
+    }
+  end
+
   -- What a restoration port leaves -------------------------------------------------------------------
   local port = {
     function()
@@ -276,8 +320,11 @@ return function(say, expect, lab_surface)
   tests["balance-cloud-small-boxes"] = cloud(450, function(_, cx, cy) return touching(cx, cy) end)
   tests["balance-cloud-small-half"] = cloud(450, function(_, cx, cy) return touching(cx, cy) and (cx + cy) % 2 == 0 end)
   tests["balance-cloud-small-four"] = cloud(450, function(_, cx, cy) return touching(cx, cy) and (cx * 2 + cy * 2 + 2) % 4 == 0 and (cx == -2 or cx == 1) ~= (cy == -2 or cy == 1) end)
+  tests["balance-cloud-small-inside"] = cloud(450, function(_, cx, cy) return cx >= -2 and cx <= 1 and cy >= -2 and cy <= 1 end)
   tests["balance-cloud-mid"] = cloud(2000, none)
   tests["balance-cloud-mid-boxes"] = cloud(2000, function(_, cx, cy) return touching(cx, cy) end)
   tests["balance-cloud-mid-far"] = cloud(2000, function(_, cx, cy) return next_out(cx, cy) end)
+  tests["balance-garden-small"] = gardens(450, 2)
+  tests["balance-garden-mid"] = gardens(2000, 2)
   return tests
 end

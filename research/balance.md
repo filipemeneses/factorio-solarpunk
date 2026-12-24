@@ -113,7 +113,7 @@ measured minute held 56 of the game's updates.
 | Check | Result |
 |---|---|
 | Boxes without water | Stop after 2 minutes (M) |
-| Boxes above 60 pollution | Stop after 2 minutes, even with water (M) |
+| Boxes above 60 pollution | Stop after 2 minutes, even with water (M). Since 2026-12-24 they clean nothing there from the start |
 | Boxes in air that is already clean | Take nothing, and the statistics count nothing (M) |
 | Boxes from saves before 0.0.26, never watered | **Still clean without water,** on purpose, until their first drink |
 | Tiles and trees | Need nothing, as in vanilla |
@@ -174,6 +174,33 @@ Measured again on 2026-12-23 (M), with at most 8 pollution a minute for each chu
 
 Beside a base the boxes now end up dry, since they no longer keep their own air clean. So planter boxes start
 gardens and no longer replace trees and distance.
+
+### Gardens in a factory, since 2026-12-24
+
+Gardens stopped above 60 pollution, and so did all gardens in a factory. Now they grow half as fast in air twice as dirty,
+and so on (`scripts/garden-air.lua`). Both bases after 2 hours on treeless grass, everything built at the start (M). The
+garden is what one watered box grew, of 112 tiles; the lawn is 256 tiles of garden grass, and how many of them bloomed;
+pond and vines count their stages, of 4.
+
+| Base | Where | Pollution | Garden, before → now | Lawn | Pond | Vines |
+|---|---|---|---|---|---|---|
+| Starter, 450 a minute | In it | 173 | 0, box dry → 112 | 0 → 256 | 1 → 3 | 1 → 3 |
+| | Next chunk | 107 | 44, dry → 112 | 22 → 256 | 1 → 3 | 1 → 3 |
+| | 2 chunks away | 79 | 112, dry → 112 | 150 → 256 | 2 → 3 | 2 → 3 |
+| | 3 or more | below 60 | 112 | 256 | 3 | 3 |
+| Mid-game, 2,000 a minute | In it | 880 | 0, dry → 109 | 0 → 54 | 1 → 2 | 1 → 2 |
+| | Next chunk | 588 | 0, dry → 112 | 0 → 53 | 1 → 2 | 1 → 2 |
+| | 3 chunks away | 371 | 24, dry → 112 | 13 → 219 | 1 → 2 | 1 → 3 |
+| | 6 chunks away | 212 | 112, dry → 112 | 139 → 256 | 2 → 3 | 2 → 3 |
+
+Boxes stay green in dirty air now, so they had to be kept from cleaning it again. The starter base's cloud (M), with boxes
+packed in its four chunks and the 12 round them:
+
+| | Polluted chunks | Boxes took a minute |
+|---|---|---|
+| Grass alone | 410 | |
+| Boxes that clean as much slower as they grow (tried, dropped) | 331 | 95 |
+| **Boxes that clean only up to 60 pollution, as before (in the mod)** | **409** | 10 |
 
 ## Proposed changes, in order
 

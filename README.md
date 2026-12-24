@@ -101,6 +101,9 @@ All ten are in [art/preview/posters](art/preview/posters), at 1200×1800. Older 
 These two technologies take no science packs. Grow 50 tiles of garden around planter boxes to earn Gardening, and 200 in
 all for the Daisugi grove, once you also have Steel processing.
 
+Gardens grow in a factory too, only slower. Planter boxes, garden tiles, ponds and vines grow at full speed up to 60
+pollution, half as fast at 120, a quarter as fast at 240, and stop at 1,200.
+
 ### Biogas recipes
 
 ![Wood makes 20 biogas in 6.7 s, with a 40% chance of a fertilizer. A honey makes 30 in 10 s, with a 60% chance. A raw fish makes 50 biogas and 1 fertilizer in 16.7 s.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/recipe-digestion.png)
@@ -363,7 +366,7 @@ This needs Windows, Python and the game, and shows no window. It works on a copy
 | `tests` | Every test and scenario below, on the base game and on Space Age |
 
 Run one part with `python dev\check.py reload`, and some tests with `python dev\check.py tests beehive`. All maps have the
-same seed. The long measurements `balance-cloud-*` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
+same seed. The long measurements `balance-cloud-*`, `balance-garden-*` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
 one that needs Space Age is left out of the list its file returns when the mod is not on.
 
 After each release, add its version and tag to `RELEASES` in `dev/check.py`. Its save is built once, in about 10 seconds,

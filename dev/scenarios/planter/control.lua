@@ -1,10 +1,10 @@
--- Planter boxes: what they cost, how much pollution they absorb, and that they dry out in dirty air
--- and recover in clean air, whatever the player planted in them. All have water: the planter-garden test
+-- Planter boxes: what they cost, how much pollution they absorb, and that they stay green in dirty air,
+-- dry out in very dirty air and recover in clean air, whatever the player planted in them. All have water: the planter-garden test
 -- covers thirst and gardens. Chunk centres are used as spots, so each box has a chunk to itself.
 local NAME = "solarpunk-planter-box"
 local OLD = "solarpunk-planter-box-irrigated"
 local GREEN, WILTING, DRY = 1, 2, 3
-local CLEAN, EDGE, DIRTY, EMPTY, BUILT = {16,16}, {48,16}, {80,16}, {112,16}, {16,48}
+local CLEAN, EDGE, DIRTY, EMPTY, BUILT, SMOKY = {16,16}, {48,16}, {80,16}, {112,16}, {16,48}, {80,48}
 
 local function near(value, expected, slack, what)
   assert(math.abs(value - expected) <= slack, what .. ": " .. value .. ", expected " .. expected)
@@ -42,10 +42,12 @@ script.on_init(function()
   assert(p.min_pollution_to_damage_trees == 60)
   s.pollute(CLEAN, 30)
   s.pollute(EDGE, 60)
-  s.pollute(DIRTY, 1000)
+  s.pollute(DIRTY, 2000)
+  s.pollute(SMOKY, 120)
   s.pollute(EMPTY, 1000)
 
   storage.clean, storage.edge, storage.dirty = place(NAME, CLEAN), place(NAME, EDGE), place(NAME, DIRTY)
+  storage.smoky = place(NAME, SMOKY)
   assert(storage.clean.fluids_count == 0 and not storage.clean.electric_network_id)
 end)
 
@@ -81,19 +83,20 @@ local at_seconds =
   [30] = function() assert(look(storage.dirty) == GREEN, "it starts out green") end,
   [60] = function(s)
     near(30 - s.get_pollution(CLEAN), 0.5, 0.02, "a green box in a minute")
+    assert(s.get_pollution(SMOKY) == 120, "a box is no air filter for a factory")
   end,
   [90] = function() assert(look(storage.dirty) == WILTING) end,
   [130] = function(s)
     assert(look(storage.dirty) == DRY)
     assert(planting(storage.dirty) == 2, "dry lavender is still lavender")
-    -- Green for 66 s, then wilting at half rate for 54 s.
     storage.left = s.get_pollution(DIRTY)
-    near(1000 - storage.left, 0.5/60*66 + 0.25/60*54, 0.03, "a drying box")
+    assert(storage.left == 2000, "very dirty air is too much for it: it absorbs nothing")
   end,
   [200] = function(s)
     assert(s.get_pollution(DIRTY) == storage.left, "a dry box absorbs nothing")
     assert(s.get_pollution(EMPTY) == 1000)
     assert(look(storage.clean) == GREEN and look(storage.edge) == GREEN, "60 is still clean")
+    assert(look(storage.smoky) == GREEN, "and 120 is no harm")
     s.pollute(DIRTY, 60 - storage.left)
   end,
   [215] = function() assert(look(storage.dirty) == DRY, "it takes a moment to come back") end,
