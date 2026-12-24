@@ -5,7 +5,7 @@ return function(say, expect)
   -- Mined, pumped, grown or gathered without a recipe.
   local FOUND = {"iron-ore", "copper-ore", "stone", "coal", "wood", "water", "crude-oil", "raw-fish", "steam", "spoilage",
     "solarpunk-garden-grass", "solarpunk-honey", "solarpunk-beeswax",
-    "scrap", "yumako", "carbonic-asteroid-chunk"} -- from Fulgora, Gleba and space
+    "scrap", "yumako", "carbonic-asteroid-chunk", "tungsten-ore", "calcite", "lava"} -- from Fulgora, Gleba, space and Vulcanus
   -- Lamp costs 10 red science. Requiring it would change the game's own technologies, so these two stay (user, 2026-12-22).
   local ACCEPTED = {["solarpunk-lamp-post-pole"] = "small-lamp", ["solarpunk-timber-canopy"] = "small-lamp"}
 

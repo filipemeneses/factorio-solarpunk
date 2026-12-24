@@ -3,8 +3,6 @@
 -- Check optional mods with script.active_mods["space-age"] / ["recycler"].
 local handler = require("__core__/lualib/event_handler")
 
-handler.add_libraries(require("scripts.retired-machines")) -- a window for each size
-
 handler.add_libraries({
   require("scripts.in-view"),
   require("scripts.upgrade"),

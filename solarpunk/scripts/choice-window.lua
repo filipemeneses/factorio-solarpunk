@@ -9,7 +9,6 @@
 --   window: the window's name
 --   choice: from scripts/choice.lua
 --   prefix: of the choices' sprites ("solarpunk-" .. prefix .. name) and names ({"solarpunk." .. prefix .. name})
---   name_of(name), sprite_of(name): a choice's translated name and its sprite, where they are not those. Optional
 --   windows, copied: where storage keeps the open windows and what each player copied
 return function(options)
 
@@ -19,10 +18,7 @@ local CHECK_TICKS = 15
 local OURS = {}
 for _, name in pairs(options.entities or {ENTITY}) do OURS[name] = true end
 
-local function name_of(index)
-  local name = choice.names[index]
-  return options.name_of and options.name_of(name) or {"solarpunk." .. prefix .. name}
-end
+local function name_of(index) return {"solarpunk." .. prefix .. choice.names[index]} end
 
 local function reaches(player, entity)
   return player.force == entity.force and (player.controller_type == defines.controllers.remote or player.can_reach_entity(entity))
@@ -88,7 +84,7 @@ local function open(player, entity)
   local bar = window.add{type = "flow", style = "horizontal_flow"}
   bar.style.horizontal_spacing = 8
   bar.drag_target = window
-  bar.add{type = "label", caption = prototypes.entity[ENTITY].localised_name, style = "frame_title", ignored_by_interaction = true}
+  bar.add{type = "label", caption = {"entity-name." .. ENTITY}, style = "frame_title", ignored_by_interaction = true}
   local handle = bar.add{type = "empty-widget", style = "draggable_space_header", ignored_by_interaction = true}
   handle.style.horizontally_stretchable = true
   handle.style.height = 24
@@ -108,8 +104,7 @@ local function open(player, entity)
   local slots = content.add{type = "frame", name = "slots", style = "slot_button_deep_frame"}
   local choices = slots.add{type = "table", name = "choices", column_count = 10, style = "filter_slot_table"}
   for i, name in ipairs(choice.names) do
-    local sprite = options.sprite_of and options.sprite_of(name) or "solarpunk-" .. prefix .. name
-    choices.add{type = "sprite-button", style = "slot_button", sprite = sprite, tooltip = name_of(i),
+    choices.add{type = "sprite-button", style = "slot_button", sprite = "solarpunk-" .. prefix .. name, tooltip = name_of(i),
       tags = {[WINDOW] = "choose", index = i}}
   end
 
