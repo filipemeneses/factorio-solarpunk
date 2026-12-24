@@ -16,6 +16,9 @@ data.raw["simple-entity-with-owner"]["solarpunk-sunflower-tracker"].surface_cond
   {property = "gravity", min = 0.1},
 }
 
+-- The weather vane goes where the wind turbines do.
+data.raw["constant-combinator"]["solarpunk-weather-vane"].surface_conditions = {{property = "pressure", min = 400}}
+
 -- The wind turbines need air too, and more of it: 400 hPa keeps them out of space and off Aquilo
 -- (300 hPa), so they need no frozen art. Nauvis has 1000, Fulgora 800, Gleba 2000, Vulcanus 4000.
 for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2"}) do

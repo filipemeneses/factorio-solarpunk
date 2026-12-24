@@ -1,0 +1,132 @@
+-- The weather vane reads the weather where it stands and sends it to the circuit network: the wind all wind machines
+-- share (scripts/wind.lua), the daylight, and the pollution in its chunk. It tells what is true now, and forecasts
+-- nothing. The game sends no signal for 0, and a circuit condition reads that as 0.
+--
+-- It is a constant combinator whose values this sets once a second. A vane can't be opened: anything set by hand
+-- would be gone a second later.
+--
+-- Its arrow points into the wind, against the way the game's smoke drifts, and its cups spin with the wind's strength.
+-- Both are drawings, moved only where a player may see them.
+
+local built = require("scripts.built")
+local in_view = require("scripts.in-view")
+local own_turn = require("scripts.own-turn")
+local queue = require("scripts.queue")
+local sunlight = require("scripts.sunlight")
+local wind = require("scripts.wind")
+
+local NAME = "solarpunk-weather-vane"
+local WIND, DAYLIGHT, POLLUTION = "solarpunk-signal-wind", "solarpunk-signal-daylight", "solarpunk-signal-pollution"
+local UPDATE_TICKS, TURN = 10, 8 -- see scripts/own-turn.lua
+local ROUND = 6 -- updates for every vane to have its turn: a second
+local CUP_FRAMES = 12
+local SPIN = 0.7 -- frames a tick in full wind: about 1.2 turns a second
+local PARTS = {"cups_shadow", "vane_shadow", "cups", "vane"}
+
+-- storage.vanes: a queue of {entity, cups, vane and their shadows = drawings, speed = frames a tick of the cups,
+-- offset = theirs, wind, daylight, pollution = what it sends}, by unit number
+
+local function erase(record)
+  for _, part in pairs(PARTS) do
+    if record[part] and record[part].valid then record[part].destroy() end
+  end
+end
+
+local function draw(record)
+  local entity = record.entity
+  for _, part in pairs(PARTS) do
+    record[part] = rendering.draw_animation
+    {
+      animation = NAME .. "-" .. part:gsub("_", "-"),
+      surface = entity.surface,
+      -- Just before the post, or it could be drawn on top. "object", so taller things in front still cover it.
+      target = {entity = entity, offset = {0, part:find("vane") and 0.02 or 0.01}},
+      render_layer = "object",
+      animation_speed = 0,
+    }
+  end
+  record.speed = 0
+end
+
+local function send(record, tick)
+  local entity = record.entity
+  local surface = entity.surface
+  local now_wind = math.floor(wind(tick) * 100 + 0.5)
+  local now_daylight = math.floor(sunlight.daylight(surface) * 100 + 0.5)
+  local pollutant = surface.pollutant_type
+  local now_pollution = pollutant and math.floor(surface.get_pollution(entity.position) + 0.5) or 0
+  local behavior = entity.get_or_create_control_behavior()
+  if not behavior.enabled then behavior.enabled = true end
+  if record.wind == now_wind and record.daylight == now_daylight and record.pollution == now_pollution then return end
+  record.wind, record.daylight, record.pollution = now_wind, now_daylight, now_pollution
+  local section = behavior.get_section(1) or behavior.add_section()
+  local function filter(name, value) return {value = {type = "virtual", name = name, quality = "normal"}, min = value} end
+  section.filters = {filter(WIND, now_wind), filter(DAYLIGHT, now_daylight), filter(POLLUTION, now_pollution)}
+end
+
+-- Turns the arrow and sets the speed of the cups.
+local function move(record, tick)
+  local entity = record.entity
+  local surface = entity.surface
+  if not in_view(tick, surface.index, entity.position) then return end
+  local strength = wind(tick)
+  -- Gusts: it swings a little, more in a stronger wind, each vane in its own time.
+  local own = entity.unit_number * 1.7
+  local gust = (math.sin(tick / 47 + own) + 0.6 * math.sin(tick / 19 + own * 2)) * 0.018 * strength
+  local way = (surface.wind_orientation + 0.5 + gust) % 1
+  record.vane.orientation, record.vane_shadow.orientation = way, way
+  -- The picture is speed * tick + offset, so a new speed needs a new offset, or the cups would jump.
+  local speed = math.floor(SPIN * strength * 50 + 0.5) / 50
+  if speed ~= record.speed then
+    local offset = (record.offset + tick * (record.speed - speed)) % CUP_FRAMES
+    record.offset, record.speed = offset, speed
+    for _, part in pairs({record.cups, record.cups_shadow}) do
+      part.animation_speed = speed
+      part.animation_offset = offset -- last: the game shifts it when the speed changes
+    end
+  end
+end
+
+local function add(entity)
+  local id = entity.unit_number
+  if storage.vanes.index[id] then return end
+  local record = {entity = entity, offset = 0}
+  entity.operable = false
+  draw(record)
+  queue.add(storage.vanes, id, record)
+  local behavior = entity.get_or_create_control_behavior()
+  for i = behavior.sections_count, 2, -1 do behavior.remove_section(i) end -- from a blueprint someone edited
+  send(record, game.tick)
+end
+
+local function rebuild()
+  for _, record in pairs(storage.vanes and storage.vanes.list or {}) do erase(record) end
+  storage.vanes = queue.new()
+  for _, surface in pairs(game.surfaces) do
+    for _, vane in pairs(surface.find_entities_filtered{name = NAME}) do add(vane) end
+  end
+end
+
+local lib = {}
+
+lib.on_init = rebuild
+lib.on_configuration_changed = rebuild
+
+lib.events = built.events(NAME, function(entity)
+  if storage.vanes then add(entity) else rebuild() end
+end)
+
+lib.on_nth_tick = own_turn(UPDATE_TICKS, TURN, function(event)
+  local vanes = storage.vanes
+  if not (vanes and vanes.list[1]) then return end
+  local tick = event.tick
+  queue.step(vanes, queue.share(vanes, ROUND), function(record)
+    if not record.entity.valid then return false end -- its drawings went with it
+    send(record, tick)
+  end)
+  for _, record in pairs(vanes.list) do
+    if record.entity.valid and record.vane.valid then move(record, tick) end
+  end
+end)
+
+return lib

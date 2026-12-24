@@ -1,0 +1,88 @@
+-- The weather vane: what it sends, over a wire and to a machine, by day and night, in clean and dirty air; that it
+-- keeps its values against meddling, and leaves nothing behind.
+
+return function(say, expect, lab_surface)
+  local C = {}
+  local NAME = "solarpunk-weather-vane"
+  local GREEN = defines.wire_connector_id.circuit_green
+  local wind = require("__solarpunk__.scripts.wind")
+
+  local function put(name, x, y, more)
+    local spec = {name = name, position = {x, y}, force = "player", raise_built = true}
+    for k, v in pairs(more or {}) do spec[k] = v end
+    return C.s.create_entity(spec)
+  end
+  local function read(entity, signal)
+    return entity.get_signal({type = "virtual", name = "solarpunk-signal-" .. signal}, GREEN)
+  end
+  local function drawings() return #rendering.get_all_objects("solarpunk") end
+
+  return
+  {
+    ["weather-vane"] =
+    {
+      function()
+        C.s = lab_surface("weather-vane")
+        C.before = drawings()
+        C.vane = put(NAME, 0.5, 0.5)
+        C.pole = put("small-electric-pole", 3.5, 0.5)
+        C.lamp = put("small-lamp", 5.5, 0.5)
+        C.vane.get_wire_connector(GREEN, true).connect_to(C.pole.get_wire_connector(GREEN, true))
+        C.pole.get_wire_connector(GREEN, true).connect_to(C.lamp.get_wire_connector(GREEN, true))
+        expect(drawings() == C.before + 4, "arrow, cups and their shadows", drawings() - C.before)
+        expect(not C.vane.operable, "can't be opened")
+        C.s.daytime = 0
+        return 70
+      end,
+      function()
+        local want = wind(game.tick) * 100
+        say("wind", read(C.lamp, "wind"), "of", want, "daylight", read(C.lamp, "daylight"), "pollution", read(C.lamp, "pollution"))
+        expect(math.abs(read(C.lamp, "wind") - want) <= 2, "the wind", read(C.lamp, "wind"), want)
+        expect(read(C.lamp, "daylight") == 100, "full day", read(C.lamp, "daylight"))
+        expect(read(C.lamp, "pollution") == 0, "clean air", read(C.lamp, "pollution"))
+        C.s.daytime = 0.5
+        C.s.set_pollution({0, 0}, 250)
+        local behavior = C.vane.get_control_behavior() -- meddling
+        behavior.enabled = false
+        return 70
+      end,
+      function()
+        local dirt = C.s.get_pollution({0, 0})
+        expect(read(C.lamp, "daylight") == 0, "night", read(C.lamp, "daylight"))
+        expect(dirt > 100 and math.abs(read(C.lamp, "pollution") - dirt) < 0.05 * dirt, "dirty air", read(C.lamp, "pollution"), dirt)
+        C.s.daytime = (C.s.dusk + C.s.evening) / 2
+        return 70
+      end,
+      function()
+        expect(math.abs(read(C.lamp, "daylight") - 50) <= 1, "dusk", read(C.lamp, "daylight"))
+        C.low, C.high = 100, 0
+        C.until_tick = game.tick + 11 * 60 * 60
+        return 1
+      end,
+      function() -- ten minutes of wind
+        local now = read(C.lamp, "wind")
+        C.low, C.high = math.min(C.low, now), math.max(C.high, now)
+        return 60, game.tick < C.until_tick
+      end,
+      function()
+        say("wind from", C.low, "to", C.high)
+        expect(C.low >= 10 and C.low <= 25 and C.high >= 90 and C.high <= 100, "calm to full", C.low, C.high)
+        local copy = C.vane.clone{position = {0.5, 8.5}} -- its copy works alone
+        expect(copy and drawings() == C.before + 8, "a clone gets its own drawings", drawings() - C.before)
+        copy.destroy()
+        C.vane.die()
+        return 70
+      end,
+      function()
+        expect(drawings() == C.before, "nothing left", drawings() - C.before)
+        expect(C.s.count_entities_filtered{name = NAME .. "-remnants"} == 1, "a wreck")
+        expect(read(C.lamp, "wind") == 0, "and silence", read(C.lamp, "wind"))
+        local clock = helpers.create_profiler()
+        for i = 0, 199 do put(NAME, (i % 20) * 2 + 0.5, 10.5 + math.floor(i / 20) * 2) end
+        clock.stop()
+        log({"", "TEST: building 200: ", clock})
+        return 200
+      end,
+    },
+  }
+end

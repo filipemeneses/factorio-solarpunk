@@ -13,6 +13,7 @@ handler.add_libraries({
   require("scripts.solar-rover"),
   require("scripts.solar-locomotive"),
   require("scripts.wind-turbine"),
+  require("scripts.weather-vane"),
   require("scripts.overgrown-concrete"),
   require("scripts.gardening"),
   require("scripts.planter-box"),
