@@ -2,6 +2,7 @@
 -- be, as big as it, and turning where it turns. Their pictures are in dev/check.py art.
 
 local rows = require("__solarpunk__/prototypes/base/retired-list")
+local perches = require("__solarpunk__/scripts/perches")
 local TURN = {["boiler"] = true, ["heat-exchanger"] = true, ["steam-engine"] = true, ["steam-turbine"] = true, ["big-mining-drill"] = true}
 local SPACE_AGE = {["heating-tower"] = true, ["electromagnetic-plant"] = true, ["big-mining-drill"] = true, ["foundry"] = true}
 
@@ -52,6 +53,12 @@ return function(say, expect, lab_surface)
               player.build_from_cursor{position = spot, direction = way}
               local one = surface.find_entities_filtered{name = name}[1]
               expect(one and one.direction == way, name, "stands facing", side, one and one.direction)
+              local spots, look = perches.kinds.retired.spots(one)
+              expect(spots and #spots > 0 and look == side, name, "has room for birds", side, look)
+              for _, spot in pairs(spots or {}) do
+                local _, lift = perches.picture(perches.kinds.retired, spot, 1)
+                expect(lift and spot.height, name, "draws a bird on each spot before it", spot.y)
+              end
               local stack = game.create_inventory(1)
               stack.insert("blueprint")
               stack[1].create_blueprint{surface = surface, force = force, area = {{-4, 2}, {5, 11}}}

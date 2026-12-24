@@ -7,6 +7,7 @@ Date: 2026-12-24
     - Garden clutter: things left standing about, so that a place looks lived in. One small item with 19 looks: click it to choose a watering can, a wheelbarrow, muddy boots, a tea break, a pipe flamingo, a retired inserter, a game of chess and more. Point at it and press R to turn it. 4 wood and 1 iron plate, from the start.
     - Retired machines: thirty old machines that no longer work, sooty and full of flowers, for your garden. Each is as big as the real one and is made of the machine itself and 5 wood, as soon as you can make that machine. They have a crafting tab of their own, and only look good: they need nothing and do nothing.
     - With Space Age there are four more: the heating tower, the electromagnetic plant, the big mining drill and the foundry.
+    - Songbirds perch on retired machines, and cats and dogs nap beside them.
     - Five achievements for doing something for the first time: a swarm moves into a beehive, a garden grows a flower carpet, a stray becomes yours, and a restoration port restores all of its land, at least a quarter of it bare at first. The fifth is a secret. What your save already has counts too, except restored land.
   Locale:
     - The new texts come in all nine translations.
