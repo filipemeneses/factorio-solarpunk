@@ -428,6 +428,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `batches` | Scripts that work in batches | |
 | `garden-plots` | Gardens at the edge of the map and on cleared ground | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
+| `retired-machines` | Every size of retired machine: random looks on building, and looks that blueprints, ghosts and clones keep | |
 | `canopy-vines` | How the vines climb the canopy in clean and dirty air, clones, blueprints. Canopies from old saves are in `old-saves` | `-Ticks 40000` |
 | `bench-looks` | The bench's six looks: what a change keeps, ghosts, blueprints, remnants, a pet that naps on. Its window is in `windows` | |
 | `garden-clutter` | Its nineteen looks from four sides, clones, ghosts, blueprints, turning it. R is told to its script; real keys need the game. Its window is in `windows` | `-Setup space-age` for where it can stand |

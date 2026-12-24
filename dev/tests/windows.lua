@@ -99,6 +99,8 @@ return function(say, expect, lab_surface)
     },
   }
 
+  for _, size in ipairs(require("__solarpunk__/prototypes/base/retired-looks")) do OPENERS[size.name .. "-open"] = building(size.name) end
+
   -- The window that is open, and the parts of it that the mouse can hit: {path of places in it, element}.
   local function shown()
     for _, place in ipairs(WINDOWS) do
