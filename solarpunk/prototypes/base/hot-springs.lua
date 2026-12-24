@@ -259,7 +259,7 @@ data:extend({
     },
     perceived_performance = {minimum = 0.25, performance_to_activity_rate = 2},
   },
-  wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 448, height = 486}, 2),
+  wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 484, height = 448}, 2),
   item(engine, engine_icons, "energy", "b[steam-power]-e[" .. engine .. "]", 10),
   recipe(engine, 5, {{"engine-unit", 8}, {"steel-plate", 10}, {"copper-plate", 20}, {"pipe", 10}, {"electronic-circuit", 5}}),
 })
@@ -300,7 +300,7 @@ end
 local function warm_water(when, strength)
   local tint = {strength, strength, strength, strength}
   show(when, picture("warm", {tint = tint}))
-  show(when, picture("water", {width = 344, height = 340, frame_count = 32, line_length = 16, shift = {-0.0625, -0.15625},
+  show(when, picture("water", {width = 328, height = 340, frame_count = 32, line_length = 16, shift = {0, -0.15625},
     animation_speed = 0.25, allow_forced_downscale = true, tint = tint}))
   show(when, steam(pool, 240, 256, {0.75, -0.875}, 0.95 * strength), "smoke")
 end
