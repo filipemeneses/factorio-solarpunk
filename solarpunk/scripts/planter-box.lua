@@ -310,6 +310,25 @@ end
 
 local lib = {}
 
+-- For the scene in Tips and tricks: lets time pass for the boxes alone. They still need real water.
+local HURRY =
+{
+  ["needs-water"] = function(record, seconds) record.vigour = math.max(0, record.vigour - seconds / DRY_SECONDS) end,
+  recovering = function(record, seconds) record.vigour = math.min(1, record.vigour + seconds / RECOVER_SECONDS) end,
+  settling = function(record, seconds) record.settled = record.settled + seconds end,
+  growing = grow,
+}
+function lib.add_remote_interface()
+  remote.add_interface("solarpunk-planters", {
+    hurry = function(seconds)
+      for _, record in pairs(storage.planters and storage.planters.list or {}) do
+        local act = record.box.valid and HURRY[record.told]
+        if act then act(record, seconds) end
+      end
+    end,
+  })
+end
+
 function lib.on_init()
   storage.planters = storage.planters or queue.new()
   storage.planters.drinks = true
