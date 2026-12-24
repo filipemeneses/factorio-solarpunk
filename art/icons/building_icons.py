@@ -736,10 +736,13 @@ def restoration_port(rng, k):
     for b in range(5):
         a = math.tau * b / 5
         k.tube("dark", [top + Vector((math.cos(a + q * 1.5) * q * .52, math.sin(a + q * 1.5) * q * .52, .01)) for q in np.linspace(.10, 1, 12)], .024, (.12, .12, .12), 6)
-    for s in (-1, 1):                             # charging arms with copper tips
-        k.box("steel", (s * 1.32, .12, .35), (.30, .42, .7))
-        k.tube("roboport", [(s * 1.34, .12, .6), (s * 1.52, .12, 1.15), (s * 1.30, .06, 1.6)], .10)
-        k.tube("copper", [(s * 1.30, .06, 1.6), (s * 1.06, 0, 1.68)], .085)
+    for s in (-1, 1):                             # the roboport's arms: two blue beams, a head, and a pale fork with copper tips
+        k.box("steel", (s * 1.32, .12, .35), (.34, .56, .7))
+        for y in (-.09, .33):
+            k.tube("glow", [(s * 1.32, y, .62), (s * 1.50, y, 1.22)], .10, lin("#4d7590"))
+            k.tube("pale", [(s * 1.50, y, 1.26), (s * 1.30, y, 1.66)], .07)
+            k.tube("copper", [(s * 1.32, y, 1.62), (s * 1.24, y, 1.76)], .09)
+        k.box("steel", (s * 1.50, .12, 1.24), (.20, .62, .12))
         for bow, x in ((.24, .06),):              # a red wire hangs from each to the tower, as the roboport's do
             k.tube("red", [Vector((s * (1.44 - x), -.10, 1.22)).lerp(Vector((s * (.66 + x), -.98, .72)), q) + Vector((s * .16, -.10, -bow)) * math.sin(math.pi * q)
                             for q in np.linspace(0, 1, 14)], .042, (2.0, 1.3, 1.3), 8)
