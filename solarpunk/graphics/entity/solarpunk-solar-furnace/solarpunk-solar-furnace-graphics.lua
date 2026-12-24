@@ -31,6 +31,11 @@ graphics.working_visualisations =
     fadeout = true,
     animation = layer("solarpunk-solar-furnace-glow", { repeat_count = 64, draw_as_glow = true, blend_mode = "additive" }),
   },
+  -- the sunlight gathering from the lens to the crucible: turns with the lens and never flickers
+  {
+    fadeout = true,
+    animation = layer("solarpunk-solar-furnace-sun", { frame_count = 64, draw_as_glow = true, blend_mode = "additive" }),
+  },
   {
     fadeout = true,
     animation = layer("solarpunk-solar-furnace-service", { repeat_count = 64, draw_as_light = true, blend_mode = "additive" }),
