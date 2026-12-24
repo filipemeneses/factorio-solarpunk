@@ -1341,6 +1341,7 @@ for name, steps in pairs(require("sun-lily")(say, expect, lab_surface)) do tests
 for name, steps in pairs(require("timber-fence")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("paint-brush")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("hedge")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("hedge-arch")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("steam-propulsion")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("soil-sprayer")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("rover-sprayer")(say, expect, lab_surface)) do tests[name] = steps end

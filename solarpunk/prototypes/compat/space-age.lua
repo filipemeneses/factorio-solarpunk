@@ -106,6 +106,9 @@ end
 for name, hedge in pairs(data.raw["wall"]) do
   if name:find("^solarpunk%-hedge") then hedge.surface_conditions = {{property = "pressure", min = 400}} end
 end
+for name, arch in pairs(data.raw["simple-entity-with-owner"]) do
+  if name:find("^solarpunk%-hedge%-arch") then arch.surface_conditions = {{property = "pressure", min = 400}} end
+end
 
 -- The timber fence and wall and their gates stand on every planet, Aquilo too (scripts/timber-fence.lua dresses them in snow), but not in space.
 for _, kind in pairs{"wall", "gate"} do
