@@ -37,6 +37,7 @@ handler.add_libraries({
   require("scripts.pet-window"),
   require("scripts.timber-fence"),
   require("scripts.paint-brush"),
+  require("scripts.hedge"),
   require("scripts.timber-signpost"),
   require("scripts.timber-bench"),
   require("scripts.timber-canopy"),

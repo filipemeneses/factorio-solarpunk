@@ -69,7 +69,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
 - Under a weaker sun the solar kiln and furnace work less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo.
-- Wind turbines, planter boxes, sprinklers, garden ponds, daisugi groves, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- Wind turbines, planter boxes, sprinklers, garden ponds, daisugi groves, timber canopies, timber benches, timber signposts and hedges don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
 - Sun lilies float on Nauvis and Gleba only.
 - The steam thruster and the sun boiler work only on space platforms.
@@ -439,6 +439,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `alien-biomes`, `alien-biomes-fade` | Alien Biomes: what grows on its ground, restoring, wearing out, the sprayer, layers; the desert's return | `-ExtraMods`, `-Ticks 200000`, `1300000` |
 | `timber-fence`, `timber-wall` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 | `paint-brush`, `paint-brush-fence` | Every paint on walls, fences, gates, ghosts and blueprints. Clicks and drags are told to its script; a real mouse needs the game | |
+| `hedge` | Which vehicles break through and at what speed, biters, the three styles in blueprints and by hand. The keys are told to its script; real keys need the game | |
 
 Some modes run their own long scenarios: `-Mode planter`, `-Mode gardens`, `-Mode restoration` and
 `-Mode restoration-fade`. `-ProfileSuffix <word>` gives a run its own profile folder, so several can go side by side.

@@ -90,6 +90,11 @@ for name, board in pairs(data.raw["display-panel"]) do
   if name:find("^solarpunk%-timber%-signpost") then board.surface_conditions = {{property = "pressure", min = 400}} end
 end
 
+-- The hedge is alive, so it needs air: not on Aquilo, nor in space.
+for name, hedge in pairs(data.raw["wall"]) do
+  if name:find("^solarpunk%-hedge") then hedge.surface_conditions = {{property = "pressure", min = 400}} end
+end
+
 -- The timber fence and wall and their gates stand on every planet, Aquilo too (scripts/timber-fence.lua dresses them in snow), but not in space.
 for _, kind in pairs{"wall", "gate"} do
   for name, piece in pairs(data.raw[kind]) do
