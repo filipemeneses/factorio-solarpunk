@@ -147,6 +147,28 @@ And how far the cloud reaches after 2 hours on grassland, with the boxes there f
 960 boxes cost 7,680 wood and 3,840 stone bricks: much wood, no research, no power. The drying out is a good limit for a
 big base. For a small one it never starts, as the boxes keep their own air clean.
 
+### Worn land (2026-12-24)
+
+What worn land did while it still ended in sand, and why it now ends in pale soil. The starter base on grassland for 3 hours,
+the land worn as far as its air asks for (M):
+
+| Land | Polluted chunks | Chunks above 60 |
+|---|---|---|
+| Never wears | 412 | 44 |
+| Wears to sand, as it did | 413 | 44 |
+| All of it sand, the most it could ever matter | 496 | 52 |
+
+For bigger bases (C, a model that comes within 7% of the runs above): 2,000 a minute for 6 hours reach 1,708 chunks instead of
+1,700, and 8,000 a minute for 8 hours 5,552 instead of 5,472. With Alien Biomes' values, wearing to soil leaves the starter base's cloud at 920 chunks.
+
+| Top speed, km/h (M) | Grass | Soil | Sand |
+|---|---|---|---|
+| Car | 91.1 | 97.0 | 86.9 |
+| Solar rover | 74.3 | 79.3 | 70.9 |
+| On foot | 32.1 | 32.1 | 32.1 |
+
+Alien Biomes also slows walking on sand to 80%.
+
 ### Can the player see it?
 
 Yes, checked in the game's client:

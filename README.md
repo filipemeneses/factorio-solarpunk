@@ -139,6 +139,7 @@ A chemical plant melts beeswax into lubricant, once Lubricant is researched.
 - *Garden growth speed* sets how fast the garden tiles grow.
 - *Restored land needs its port* lets the desert slowly [come back](#when-the-desert-comes-back) without a port. It is off by default.
 - *Ambient life* switches the butterflies, bees, fireflies and songbirds on or off.
+- *Land wears out in dirty air* lets grass dry to soil under heavy pollution. It comes back by itself, and it is only a look: vanilla's soil slows nobody and absorbs as much pollution as its grass.
 
 ### Electric traction levels
 
@@ -363,7 +364,7 @@ This needs Windows, Python and the game, and shows no window. It works on a copy
 | `tests` | Every test and scenario below, on the base game and on Space Age |
 
 Run one part with `python dev\check.py reload`, and some tests with `python dev\check.py tests beehive`. All maps have the
-same seed. The long measurements `balance-cloud-*` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
+same seed. The long measurements `balance-cloud-*`, `balance-land-*`, `balance-drive` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
 one that needs Space Age is left out of the list its file returns when the mod is not on.
 
 After each release, add its version and tag to `RELEASES` in `dev/check.py`. Its save is built once, in about 10 seconds,
