@@ -15,11 +15,11 @@ GIFS = {
 }
 
 if __name__ == "__main__":
-    client.SCRIPT = base.HERE / "capture_trees.lua"
+    script = base.HERE / "capture_trees.lua"
     if sys.argv[1:] == ["alert"]:
-        print(client.film(True, "trees-alert.png") / "trees-alert.png")
+        print(client.film(True, "trees-alert.png", script) / "trees-alert.png")
     else:
-        base.frames = client.film(False, "forest083.png")
+        base.frames = client.film(False, "forest083.png", script)
         for name, (prefix, *args) in GIFS.items():
             base.encode(prefix, name, *args)
             shutil.move(base.frames / name, base.HERE / name)
