@@ -31,6 +31,7 @@
 -- refills at the tube, charges at an arm and goes down the hatch. In the pool lies the game's own
 -- water, under a picture of the empty basin that fades as the port fills.
 
+local achievements = require("scripts.achievements")
 local bare_ground = require("scripts.bare-ground")
 local built = require("scripts.built")
 local dead_trees = require("scripts.dead-trees")
@@ -87,6 +88,7 @@ local LOST_TICKS = 3600 -- a drone not heard of for this long (its chunk was del
 local GROVE_CHANCE, LONE_CHANCE = 0.45, 0.02 -- that a visit plants a tree, in a grove and in the open
 
 local FLIGHT_WATER = 25 -- as in the recipe
+local GREENED = 75 -- percent: a port that restores all its land earns the achievement if no more than this was restored at first
 local FEEDS = 5 -- flights to desert from one bag of fertilizer
 local CARRY = 5 -- dead trees one flight replaces
 local MOST_WOOD = 4 * CARRY -- that a flight brings home
@@ -501,7 +503,7 @@ local function add(entity)
   local old = upgrade.taken(entity)
   if old then -- the pool stays, so the new port must know the ground below it, and the old one no longer lift it
     local port = ports[entity.unit_number]
-    port.ground, port.worked = old.ground, has_worked(old)
+    port.ground, port.worked, port.began = old.ground, has_worked(old), old.began
     old.ground = {}
   end
   keep_land(state(), ports[entity.unit_number])
@@ -672,6 +674,8 @@ local function next_round(port)
     port.stage = 2
   elseif port.stage == 2 then
     if not port.found then
+      if port.began and port.began <= GREENED then achievements.force("solarpunk-greener-pastures", port.entity.force) end
+      port.began = nil
       if can_replant(port) then port.stage = 3 elseif not port.resting then set_resting(port, true) end
     end
   else
@@ -811,6 +815,7 @@ local function land_progress(port, tick)
   if bare > 0 then
     local desert, green = surface.count_tiles_filtered{area = area, name = DESERT}, surface.count_tiles_filtered{area = area, name = GREEN}
     port.progress = math.floor((green + (bare - desert) / 2) / (green + bare) * 100)
+    port.began = port.began or port.progress
   end
   return port.progress
 end

@@ -22,6 +22,7 @@
 -- they join when they are built (scripts/garden-pond.lua).
 
 local garden = require("prototypes.base.planter-garden")
+local achievements = require("scripts.achievements")
 local garden_air = require("scripts.garden-air")
 local own_tiles = require("scripts.own-tiles")
 local own_turn = require("scripts.own-turn")
@@ -161,7 +162,7 @@ local function visit(record)
     end
   end
 
-  local random, grown = math.random, {}
+  local random, grown, full_bloom = math.random, {}, false
   for _ = 1, passes do
     local risen = {}
     for _, at in pairs(growing) do
@@ -178,12 +179,14 @@ local function visit(record)
     end
     for at, tier in pairs(risen) do
       grid[at] = tier
+      if tier == TOP then full_bloom = true end
       local x = at % W
       grown[#grown + 1] = {name = TIERS[tier], position = {left + x - 1, top + (at - x) / W - 1}}
     end
   end
   -- No tile correction: garden tiles border anything.
   if grown[1] then own_tiles.set(surface, grown, false) end
+  if full_bloom then achievements.everyone("solarpunk-in-full-bloom") end -- a garden is nobody's own
 end
 
 -- Fertilizer for the plot at a position. Returns nothing when the plot takes it, or why it would do

@@ -23,6 +23,7 @@ local GARDEN = {
 }
 local GARDEN_TILES = 25     -- near a player before a stray comes
 local GARDEN_REACH = 24
+local achievements = require("scripts.achievements")
 local bench_look = require("scripts.bench-look")
 local WARM = {"furnace", "boiler"}
 local PRESSURE = 1000       -- Nauvis's
@@ -1057,6 +1058,7 @@ lib.speak = speak
 function lib.claim(player, pet)
   if pet.claimed then return end
   pet.claimed, pet.told, pet.follows = true, true, true
+  achievements.player("solarpunk-who-adopted-whom", player)
   player.set_shortcut_available(SHORTCUT, true)
 end
 

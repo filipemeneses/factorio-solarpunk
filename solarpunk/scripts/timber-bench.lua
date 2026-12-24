@@ -176,6 +176,9 @@ local function on_walk_key(event)
 end
 
 local lib = {
+  add_remote_interface = function()
+    remote.add_interface("solarpunk-timber-bench", {sit = sit}) -- for tests, which have no keyboard
+  end,
   events = {
     ["solarpunk-timber-bench-sit"] = on_vehicle_key,
     [defines.events.on_player_driving_changed_state] = function(event)
