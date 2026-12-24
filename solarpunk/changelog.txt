@@ -1,10 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.12.0
+Date: 2026-12-23
+  Changes:
+    - The restoration port shows its progress: while it works, its status says how much of the land around it is restored, in percent.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-12-23
   Features:
     - The timber bench has six looks. Click a bench, built or still a ghost, to choose: weathered planks, painted palings, iron scrolls, old pipes, living willow or solar glass. It stays one item with one recipe. Blueprints and copying keep the look, and people, pets and songbirds sit on all of them.
-  Changes:
-    - The restoration port shows its progress: while it works, its status says how much of the land around it is restored, in percent.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------
