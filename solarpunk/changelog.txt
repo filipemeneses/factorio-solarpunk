@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.7.0
+Date: 2026-12-23
+  Features:
+    - Vines climb the timber canopy. A new canopy is bare timber, with a young plant at the foot of its post. In clean air the vine is up on the roof after about 10 minutes, along some of the beams after 30, and along most of them after 2 hours, with lilac flowers hanging from them. In dirty air it waits, and it never shrinks back. Canopies you already have keep their look and grow on from it. The map setting for garden growth speeds vines up or stops them.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-12-23
   Features:

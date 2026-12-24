@@ -29,7 +29,7 @@ script.on_event(defines.events.on_tick, function(event)
     s.destroy_decoratives{area = area}
     s.set_tiles(laid)
     s.daytime, s.freeze_daytime, s.show_clouds = 0, true, false
-    place(SP .. "timber-canopy", -6.5, 0.5, nil, {variation = 1})
+    place(SP .. "timber-canopy", -6.5, 0.5).graphics_variation = 4 -- in full leaf
     place(SP .. "timber-bench", -5, -1.5, D.south)
     place(SP .. "planter-box", 1, 0)
     place(SP .. "timber-bench", 3, 0.5, D.south)
