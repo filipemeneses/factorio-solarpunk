@@ -31,6 +31,7 @@ CAPTURES = {
     "capture_bench.lua": ((), "timber-bench.png"),
     "capture_bench_looks.lua": ((), "timber-bench-looks.png"),
     "capture_vines.lua": ((), "canopy-vines.png"),
+    "capture_retired.lua": ((), "retired-machines.png"),
     "capture_fence.lua": (("fence???.png",), "fence063.png"),
     "capture_wall.lua": (("wall???.png",), "wall063.png"),
     "capture_vane.lua": (("vane???.png", "vane-*.png"), "vane-smoke.png"),
@@ -175,7 +176,7 @@ def build_gifs(names):
 
 
 if __name__ == "__main__":
-    stills = {"canopy-vines.png": "capture_vines.lua", "timber-bench.png": "capture_bench.lua", "timber-bench-looks.png": "capture_bench_looks.lua"}
+    stills = {"retired-machines.png": "capture_retired.lua", "canopy-vines.png": "capture_vines.lua", "timber-bench.png": "capture_bench.lua", "timber-bench-looks.png": "capture_bench_looks.lua"}
     asked = sys.argv[1:] or [*gifs, *stills]
     for name in stills.keys() & set(asked):
         capture(stills[name])

@@ -1,0 +1,10 @@
+-- Every machine that has a retired twin, in the rows of the crafting tab. The names are the game's own.
+-- To add one: its name here, and its layers in graphics/entity/retired-machines (factorio-art, examples/retired-machines-*).
+-- A machine that isn't in the game, as Space Age's without that mod, is left out.
+return
+{
+  {row = "mining", "burner-mining-drill", "electric-mining-drill", "pumpjack", "stone-furnace", "steel-furnace", "electric-furnace"},
+  {row = "power", "boiler", "steam-engine", "accumulator", "big-electric-pole", "substation", "heat-exchanger", "steam-turbine", "nuclear-reactor", "heating-tower"},
+  {row = "production", "assembling-machine-1", "lab", "chemical-plant", "oil-refinery", "centrifuge", "storage-tank", "electromagnetic-plant"},
+  {row = "defence", "radar", "gun-turret", "laser-turret", "artillery-turret", "car", "roboport"},
+}
