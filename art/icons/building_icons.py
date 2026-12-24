@@ -1021,8 +1021,8 @@ def garden_pond_round(rng, k):
 
 
 def sun_lily(rng, k):
-    """Three petals of a few big solar plates round an orange hub, on a round patch of water. The real one has five petals:
-    their small plates turned to dots at 32 px."""
+    """Three petals of a few big solar plates, each in its pale float pipe, round an orange hub with the pole for the wires, on a
+    round patch of water. The real one has five petals: their small plates turned to dots at 32 px."""
     k.cyl("glass", (0, 0, -.06), (0, 0, 0), 1.62, 1.62, 64, lin("#2a6a74"))
 
     def plate(mat, r0, r1, a0, a1, z0, z1, colour=(1, 1, 1)):
@@ -1033,6 +1033,12 @@ def sun_lily(rng, k):
         a = math.tau * i / 3 + math.tau / 4
         half = math.radians(49)
         plate("pale", .42, 1.50, a - half, a + half, .02, .09)
+        rim = [(1.50, t) for t in np.linspace(-half + .10, half - .10, 15)] + [(1.44, half - .02), (.52, half - .06)]
+        rim += [(.44, t) for t in np.linspace(half - .22, -half + .22, 5)] + [(.52, -half + .06), (1.44, -half + .02)]
+        rim = [Vector((r * math.cos(a + t), r * math.sin(a + t), .12)) for r, t in rim]
+        for p, q in zip(rim, rim[1:] + rim[:1]):
+            k.cyl("pale", p, q, .062, .062, 10)
+            k.ball("pale", p, .062)
         for (r0, r1), n in (((.48, .92), 2), ((.99, 1.44), 3)):
             for c in range(n):
                 lo, hi, gap = a - half + 2 * half * c / n, a - half + 2 * half * (c + 1) / n, .036 / ((r0 + r1) / 2)
@@ -1044,7 +1050,10 @@ def sun_lily(rng, k):
         k.box("aged wood", c * .95 + Vector((0, 0, .08)), (1.0, .17, .10), turn)
         k.ball("orange", c * 1.46 + Vector((0, 0, .10)), .15)
     k.cyl("orange", (0, 0, 0), (0, 0, .24), .44, .38, 12)
-    k.cyl("pale", (0, 0, .24), (0, 0, .31), .23, .20, 24)
+    k.cyl("pale", (0, 0, .24), (0, 0, .29), .19, .17, 20)
+    k.cyl("pale", (0, 0, .29), (0, 0, .62), .085, .085, 14)
+    for z in (.56, .68, .80):
+        k.cyl("orange", (0, 0, z), (0, 0, z + .08), .15, .13, 16)
     return 0, 52
 
 

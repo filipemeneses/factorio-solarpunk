@@ -63,7 +63,8 @@ local function add(rover, fill)
   -- from before the battery, whose motor had nothing to burn).
   if fill or not rover.burner.currently_burning then
     set_charge(rover, capacity())
-    set_reserve(rover, false)
+    storage.reserve[rover.unit_number] = nil
+    rover.effectivity_modifier, rover.custom_status = 1, nil -- a clone comes with those of a rover on reserve power
   end
 end
 
@@ -74,6 +75,9 @@ local function rebuild()
   for _, surface in pairs(game.surfaces) do
     for _, rover in pairs(surface.find_entities_filtered{name = ROVER}) do
       storage.reserve[rover.unit_number] = reserve[rover.unit_number]
+      if not reserve[rover.unit_number] and rover.effectivity_modifier == RESERVE_POWER then -- a clone from up to 0.12.0
+        rover.effectivity_modifier, rover.custom_status = 1, nil
+      end
       add(rover, false)
     end
   end

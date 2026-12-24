@@ -120,7 +120,8 @@ return function(say, expect)
         local worn = count(area(i, -100, -20))
         if i == 1 or i == 4 then say(kind[1], "worn:", serpent.line(worn)) end
         if kind.cold then expect((worn[kind[1]] or 0) == 1600, kind[1], "never wears", serpent.line(worn))
-        elseif i > 1 and i < #KINDS then expect(share(worn, "%-sand%-") > 0.3, kind[1], "wears to sand", serpent.line(worn)) end
+        elseif i > 1 and i < #KINDS then expect(share(worn, "%-dirt%-[12]$") > 0.3 and share(worn, "sand") == 0, kind[1], "wears to pale soil, not to sand", serpent.line(worn))
+        elseif i == 1 then expect(share(worn, "%-sand%-1$") == 1, kind[1], "stays") end
         expect(share(worn, "^mineral") + share(worn, "^vegetation") + share(worn, "^frozen") + share(worn, "^volcanic") == 1, kind[1], "stays Alien Biomes' ground")
       end
       expect(share(count(area(3, -100, -20)), "^mineral%-black%-") == 1, "mineral ground keeps its colour")

@@ -14,7 +14,8 @@ local sheets = require(path .. "sheets")
 
 local sound = "__solarpunk__/sound/daisugi-grove-"
 
-local SECONDS, WATER, WOOD = 60, 5, 1 -- of one cut, a second, a cut
+-- Nine groves run a biogas generator, and with its digesters they draw 330 kW of its 600 kW (DESIGN.md).
+local SECONDS, WATER, WOOD = 60, 5, 2 -- of one cut, a second, a cut
 
 local function sheet(key, more)
   local made = table.deepcopy(sheets[key])

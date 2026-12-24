@@ -5,6 +5,7 @@ local handler = require("__core__/lualib/event_handler")
 
 handler.add_libraries({
   require("scripts.in-view"),
+  require("scripts.upgrade"),
   require("scripts.seed-bomb"),
   require("scripts.wind-pole"),
   require("scripts.sun-lily"),

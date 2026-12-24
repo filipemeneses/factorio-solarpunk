@@ -53,6 +53,7 @@ return function(say, expect)
       surface.force_generate_chunk_requests()
       for _, e in pairs(surface.find_entities_filtered{}) do e.destroy() end
       expect(surface.pollutant_type and surface.pollutant_type.name == "pollution", "pollutant", surface.pollutant_type)
+      C.names = {["sand-2"] = true, ["red-desert-1"] = true, concrete = true, water = true} -- ground that never wore
       local names = {"grass-1", "grass-2", "grass-3", "grass-4", "dry-dirt", "dirt-3", "sand-2", "red-desert-1"}
       for i, name in pairs(names) do lay(name, -SIZE - 40, -SIZE + (i - 1) * 16, SIZE + 40, -SIZE + i * 16) end
       lay("concrete", 0, -SIZE, 8, SIZE)
@@ -79,7 +80,30 @@ return function(say, expect)
       settle()
       local full = kinds()
       say("wear 1:", serpent.line(full))
-      expect((full["sand-1"] or 0) + (full["sand-2"] or 0) > 5000, "mostly sand")
+      expect((full["dirt-1"] or 0) + (full["dirt-2"] or 0) > 5000, "mostly pale soil")
+      expect(not full["sand-1"] and full["sand-2"] == 16 * 112, "nothing wears to sand, and natural sand stays", full["sand-1"], full["sand-2"])
+      -- Only a look: worn ground is as good as the grass it was.
+      local grass = prototypes.tile["grass-1"]
+      for name in pairs(full) do
+        local tile = prototypes.tile[name]
+        if not C.names[name] then
+          expect(tile.absorptions_per_second.pollution >= grass.absorptions_per_second.pollution, name, "takes up as much pollution as grass")
+          expect(tile.vehicle_friction_modifier <= grass.vehicle_friction_modifier, name, "slows no vehicle")
+          expect(tile.walking_speed_modifier >= grass.walking_speed_modifier, name, "slows nobody on foot")
+        end
+      end
+      -- Land from when it still wore to sand.
+      local old, was = {}, {}
+      for x = -64, -33 do for y = -64, -49 do
+        local tile = C.surface.get_tile(x, y)
+        old[#old + 1], was[#was + 1] = {name = "sand-1", position = {x, y}}, tile.hidden_tile
+      end end
+      C.surface.set_tiles(old, false)
+      for i, tile in pairs(old) do C.surface.set_hidden_tile(tile.position, was[i]) end
+      call("set_wear", 1)
+      settle()
+      expect(C.surface.count_tiles_filtered{area = {{-64, -64}, {-32, -48}}, name = {"dirt-1", "dirt-2", "dirt-4", "dirt-6"}} == 512, "old worn sand turns to soil")
+      expect(C.surface.get_tile(-64, -64).hidden_tile == "grass-1", "and still knows what it was")
       expect(full["concrete"] == 8 * 128 and full["solarpunk-garden-grass"] == 4 * 128 and full["water"] == 4 * 128, "floors, gardens and water stay")
       expect(full["red-desert-1"] == 16 * 112, "red desert stays", full["red-desert-1"])
       -- A floor over worn ground, lifted again after a while.
@@ -137,6 +161,10 @@ return function(say, expect)
       return 1200
     end,
     function()
+      C.surface.clear_pollution()
+      call("set_wear", 1)
+      settle()
+      expect(C.surface.get_tile(-60, -60).name ~= "grass-1", "land a port has left wears like the rest")
       -- Reading only the tiles that should have changed gives the same land as reading them all.
       C.surface.clear_pollution()
       for _, wear in pairs({0.1, 0.3, 0.6, 0.9, 0.7, 0.4, 0.2, 0}) do
