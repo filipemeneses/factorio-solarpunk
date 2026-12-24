@@ -69,7 +69,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 
 - The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
 - Under a weaker sun the solar kiln and furnace work less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo.
-- Wind turbines, planter boxes, sprinklers, garden ponds, topiaries, daisugi groves, timber canopies, timber benches and timber signposts don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- Wind turbines, planter boxes, sprinklers, garden ponds, topiaries, daisugi groves, timber canopies, timber benches, garden clutter, timber signposts and hedges don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
 - Sun lilies float on Nauvis and Gleba only.
 - The steam thruster and the sun boiler work only on space platforms.
@@ -430,6 +430,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
 | `canopy-vines` | How the vines climb the canopy in clean and dirty air, clones, blueprints. Canopies from old saves are in `old-saves` | `-Ticks 40000` |
 | `bench-looks` | The bench's six looks: what a change keeps, ghosts, blueprints, remnants, a pet that naps on. Its window is in `windows` | |
+| `garden-clutter` | Its nineteen looks from four sides, clones, ghosts, blueprints, turning it. R is told to its script; real keys need the game. Its window is in `windows` | `-Setup space-age` for where it can stand |
 | `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. Its window is in `windows`; try R in the game | |
 | `windows` | Opens every window and presses everything in it, also with its building gone: no crash, choices take, X and Esc close. A window with no entry in `OPENERS` fails | |
 | `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
