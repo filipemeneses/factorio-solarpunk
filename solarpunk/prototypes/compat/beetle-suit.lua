@@ -1,5 +1,5 @@
--- The beetle suit (Space Age): the step after the mech armor, made from one. It protects, carries and
--- flies as the mech does; its larger grid is the gain, so its strength is the gear the player puts in it.
+-- The beetle suit (Space Age): made from a mech armor, and a choice beside it. It carries and flies as the mech
+-- does and has a larger grid, but it is leather and wing covers instead of plate, so it stops less.
 local NAME = "solarpunk-beetle-suit"
 local mech = data.raw["armor"]["mech-armor"]
 if not mech then return end -- another mod removed what it is made from
@@ -11,12 +11,19 @@ end
 local moves = {}
 for i = 1, 8 do moves[i] = {filename = "__solarpunk__/sound/beetle-suit-moves-" .. i .. ".ogg", volume = 0.4} end
 
-local suit = table.deepcopy(mech) -- its resistances and its 50 slots, so nothing is lost by the change
+local suit = table.deepcopy(mech) -- its 50 slots, so nothing falls out of the bag by the change
 suit.name = NAME
 suit.icon, suit.icons, suit.icon_size = "__solarpunk__/graphics/icons/beetle-suit.png", nil, 64
 suit.order = (mech.order or "f") .. "-b[beetle-suit]"
 suit.factoriopedia_simulation = nil
 suit.equipment_grid = NAME
+suit.resistances = -- the modular armor's: with the extra room full of shields the suit lasts about as long as the mech
+{
+  {type = "physical", decrease = 6, percent = 30},
+  {type = "acid", decrease = 0, percent = 50},
+  {type = "explosion", decrease = 30, percent = 35},
+  {type = "fire", decrease = 0, percent = 40},
+}
 suit.provides_flight = true
 suit.takeoff_sound = sound("takeoff", 0.2)
 suit.landing_sound = sound("landing", 0.3)

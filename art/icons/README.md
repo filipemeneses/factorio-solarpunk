@@ -78,7 +78,7 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Daisugi grove:** the building's real claw and shed, not simplified ones, with the claw three to four times too large. No tree.
   factorio-art's `daisugi-grove/icon_scene.py` renders `claw`, `shed` and `technology`. `icon_layers.py` there joins the first two
   with a black shadow between them. Save them as `daisugi-grove.png` and `daisugi-grove-technology.png` for `grade.py`. Don't run that folder's older `icons.py` over them.
-- **Sun lily:** three petals of five big plates each, though the real one has five petals. Smaller plates turn to dots at 32 px.
+- **Sun lily:** three petals of five big plates each in a pale float pipe, and the pole for the wires, though the real one has five petals. Smaller plates turn to dots at 32 px.
 - **Sunflower tracker:** six broad petals with one line across, though the real one has ten.
 - **Wind pole:** the big electric pole's blue lattice, under two big half-drum scoops.
 - **Solar locomotive:** a smooth moulded nose with a dark windscreen and blue cells on the roof, against the diesel's open grille.

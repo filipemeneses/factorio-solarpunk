@@ -1,5 +1,6 @@
--- Garden ponds grow. A new pond is bare water, and in clean air (scripts/clean-air.lua) lily pads come after about
--- 10 minutes, rushes and flowers after 50, and it is fully grown after 2 hours. In dirty air it waits. Nothing ever
+-- Garden ponds grow. A new pond is bare water, and in clean air lily pads come after about
+-- 10 minutes, rushes and flowers after 50, and it is fully grown after 2 hours. In dirty air it grows
+-- slower, down to not at all (scripts/garden-air.lua). Nothing ever
 -- shrinks back, and changing its shape or its quality keeps its growth. The map setting for garden growth speeds it up or stops it.
 --
 -- A pond waters the planter boxes in its reach (scripts/planter-box.lua), from the start. Once it has lilies the garden in
@@ -7,7 +8,7 @@
 --
 -- One pond is looked at each time, and a grown one is no longer looked at, so the pond itself costs nothing in the long run.
 local built = require("scripts.built")
-local clean_air_limit = require("scripts.clean-air")
+local garden_air = require("scripts.garden-air")
 local gardens = require("scripts.garden-growth")
 local queue = require("scripts.queue")
 local shape = require("scripts.pond-shape")
@@ -41,16 +42,14 @@ local function visit(record)
   if tick - record.tick < MIN_TICKS then return end
   local seconds = (tick - record.tick) / 60 * settings.global[SPEED].value
   record.tick = tick
-  if pond.surface.get_pollution(pond.position) > clean_air_limit() then
-    if not record.dirty then tell(pond, "planter-dirty-air", "yellow") end
-    record.dirty = true
-    return
+  local air = garden_air(pond.surface, pond.position)
+  local key = air == 0 and "planter-dirty-air" or air < 1 and "planter-slowed" or "pond-growing"
+  if key ~= record.told then
+    record.told = key
+    tell(pond, key, air == 0 and "yellow" or "green")
   end
-  if record.dirty then
-    record.dirty = nil
-    tell(pond, "pond-growing", "green")
-  end
-  record.seconds = record.seconds + seconds
+  if air == 0 then return end
+  record.seconds = record.seconds + seconds * air
   local stage = 1
   while STAGES[stage + 1] and record.seconds >= STAGES[stage + 1] do stage = stage + 1 end
   if stage ~= shape.get_look(pond) then shape.set_look(pond, stage) end

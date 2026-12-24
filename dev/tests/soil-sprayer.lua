@@ -114,6 +114,18 @@ return function(say, expect, lab_surface)
       expect(C.surface.count_tiles_filtered{name = "concrete"} == 6, "floors stay")
       expect(C.surface.count_tiles_filtered{name = "solarpunk-garden-grass"} == 6, "gardens stay")
       expect(C.surface.count_tiles_filtered{name = "water"} == 9, "water stays")
+      -- What was sprayed green is grass like any other: it wears in dirty air, and comes back.
+      local before = green
+      local function land(name, ...) remote.call("solarpunk-land", name, ...) end
+      land("watch", C.surface.index, {{-1, -1}, {0, -1}, {-1, 0}, {0, 0}})
+      land("set_wear", 1)
+      land("hurry", 1000)
+      green = count()
+      expect(green < before / 2, "dirty air dries sprayed grass", green, "of", before)
+      land("set_wear", 0)
+      land("hurry", 1000)
+      green = count()
+      expect(green == before, "and clean air brings it back", green, "of", before)
       return 1
     end,
   }

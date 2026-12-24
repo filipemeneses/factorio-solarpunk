@@ -123,7 +123,8 @@ they have not been heard in the game yet. An earlier, calculated set can still b
 
 ### In the mod: 12x12, made from the mech
 
-`prototypes/compat/beetle-suit.lua`: the mech's resistances, 50 slots and flight, a 12x12 grid, its own icons and sounds.
+`prototypes/compat/beetle-suit.lua`: the mech's 50 slots and flight, the modular armor's resistances, a 12x12 grid, its own
+icons and sounds.
 Made from a mech armor and researched after it. The user confirmed the name, recipe and research cost.
 
 He has pictures of his own for everything ([film, by day and by night](suit-in-the-mod.mp4), [digging](suit-digging.mp4)):
@@ -137,11 +138,12 @@ toolbelts up to 50 slots, then as many MK2 shields as fit. Hits are of 100 damag
 | | MK2 | Mech | Beetle suit |
 |---|---|---|---|
 | Shields that fit | 0 | 8 | 14 |
-| Physical hits | 4 | 31 | 51 |
-| Acid hits | 7 | 47 | 77 |
+| Physical hits | 4 | 31 | 35 |
+| Acid hits | 7 | 47 | 46 |
 
 It was first tried beside the mech, made from an MK2 with the MK2's resistances and slots. At 12x12 it still outlasted the
-mech (37 physical hits to 31), so it became the step after.
+mech (37 physical hits to 31), so it became the step after, with the mech's
+resistances (51 and 77 hits). That made the mech obsolete, so on 2026-12-24 the user chose softer armor for it.
 
 The pack is no longer symmetrical either: batteries stand up one side, and nothing bright sits in a row. It is hidden on
 the ground and open to see in flight.
