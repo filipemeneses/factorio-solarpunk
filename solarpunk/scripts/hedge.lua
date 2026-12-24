@@ -1,10 +1,11 @@
--- The hedge's styles. R on a hedge gives the whole connected run the next one, Shift+R that tile alone. It costs nothing, and
--- works on ghosts and from the map too. Driving through a hedge needs no script (prototypes/base/hedge.lua).
+-- The hedge's looks: a shape on a foot. R on a hedge gives the whole connected run the next shape after that piece's, Shift+R that
+-- tile alone; N and Shift+N do the same for the foot. The other half of each piece's look stays as it is, so a run of mixed feet
+-- can change its shape and keep them. It costs nothing, and works on ghosts and from the map too. Driving through a hedge needs no script (prototypes/base/hedge.lua).
 --
--- A hedge placed by hand keeps the style of the hedge or the ghost it is built over, or else takes that of one it touches.
+-- A hedge placed by hand keeps the look of the hedge or the ghost it is built over, or else takes that of one it touches.
 -- What a blueprint or a robot builds stays as it was drawn.
 --
--- Undo does not know of any of this, and passes over the building of a piece whose style was changed since: the game forgets
+-- Undo does not know of any of this, and passes over the building of a piece whose look was changed since: the game forgets
 -- what a script replaces.
 
 local built = require("scripts.built")
@@ -14,14 +15,16 @@ local HEDGE = "solarpunk-hedge"
 local MOST = 1000 -- tiles of a run changed at once, the nearest ones first
 local BESIDE = {{0, -1}, {-1, 0}, {1, 0}, {0, 1}}
 
-local NAMES, STYLE = {}, {} -- the entities' names, and the number of each one's style
-for i, style in ipairs(STYLES) do
-  NAMES[i] = HEDGE .. style.coat
-  STYLE[NAMES[i]] = i
+local NAMES, LOOK = {}, {} -- the entities' names, and the look of each
+local WITH = {} -- WITH[shape][foot]: the look with both
+for i, look in ipairs(STYLES.looks) do
+  NAMES[i], LOOK[look.name] = look.name, look
+  WITH[look.shape] = WITH[look.shape] or {}
+  WITH[look.shape][look.foot] = look
 end
 
 local function is_ghost(entity) return entity.type == "entity-ghost" end
-local function style_of(entity) return STYLE[is_ghost(entity) and entity.ghost_name or entity.name] end
+local function look_of(entity) return LOOK[is_ghost(entity) and entity.ghost_name or entity.name] end
 
 -- The hedge of a force on the tile around (x, y), or a ghost of one.
 local function at(surface, force, x, y)
@@ -30,30 +33,27 @@ local function at(surface, force, x, y)
     or surface.find_entities_filtered{ghost_name = NAMES, force = force, position = position, limit = 1}[1]
 end
 
--- Puts a style on a hedge or a ghost of one. True if that changed anything.
-local function restyle(entity, style)
-  if not entity.valid then return false end
-  local now = style_of(entity)
-  if not now or now == style then return false end
+-- Gives a hedge or a ghost of one a look.
+local function restyle(entity, look)
+  if look_of(entity) == look then return end
   local surface, user = entity.surface, entity.last_user
   local spec =
   {
-    name = NAMES[style], position = entity.position, force = entity.force, quality = entity.quality,
+    name = look.name, position = entity.position, force = entity.force, quality = entity.quality,
     create_build_effect_smoke = false,
   }
   local health, marked
   if is_ghost(entity) then
-    spec.name, spec.inner_name, spec.tags = "entity-ghost", NAMES[style], entity.tags
+    spec.name, spec.inner_name, spec.tags = "entity-ghost", look.name, entity.tags
   else
     health, marked = entity.health, entity.to_be_deconstructed()
   end
   entity.destroy()
   local new = surface.create_entity(spec)
-  if not new then return true end
+  if not new then return end
   if health then new.health = health end
   if user then new.last_user = user end
   if marked then new.order_deconstruction(new.force) end
-  return true
 end
 
 -- A hedge and all that hang together with it, ghosts too, from the nearest on.
@@ -88,30 +88,36 @@ local function holds_hedge(player)
   return name_of(player.cursor_ghost) == HEDGE
 end
 
-local function press(event, whole)
+-- `part`: "shape" or "foot".
+local function press(event, part, whole)
   local player = game.get_player(event.player_index)
   local entity = player.selected
-  if not (entity and style_of(entity) and entity.force == player.force) then return end
+  if not (entity and look_of(entity) and entity.force == player.force) then return end
   if not (player.is_cursor_empty() or holds_hedge(player)) then return end -- R turns what is in the hand
   if player.controller_type ~= defines.controllers.remote and not player.can_reach_entity(entity) then return end
-  local style = style_of(entity) % #STYLES + 1
-  for _, piece in ipairs(whole and run_of(entity) or {entity}) do restyle(piece, style) end
+  local now = look_of(entity)
+  local shape = part == "shape" and now.shape % #STYLES.shapes + 1
+  local foot = part == "foot" and now.foot % #STYLES.feet + 1
+  for _, piece in ipairs(whole and run_of(entity) or {entity}) do
+    local look = look_of(piece)
+    restyle(piece, WITH[shape or look.shape][foot or look.foot])
+  end
   player.play_sound{path = "entity-build/wooden-chest", volume_modifier = 0.5}
 end
 
--- What a player is about to place by hand: {tick, x, y, style}. The building follows at once.
+-- What a player is about to place by hand: {tick, x, y, look}. The building follows at once.
 local placed
 
 local names = {"entity-ghost"}
 for _, name in ipairs(NAMES) do names[#names + 1] = name end
 
 local events = built.events(names, function(entity, event)
-  if not (placed and event.player_index and style_of(entity)) then return end
+  if not (placed and event.player_index and look_of(entity)) then return end
   local position = entity.position
   local ours = placed.tick == event.tick and placed.x == math.floor(position.x) and placed.y == math.floor(position.y)
-  local style = placed.style
+  local look = placed.look
   placed = nil
-  if ours then restyle(entity, style) end
+  if ours then restyle(entity, look) end
 end)
 
 events[defines.events.on_pre_build] = function(event)
@@ -122,10 +128,12 @@ events[defines.events.on_pre_build] = function(event)
   local x, y = math.floor(event.position.x), math.floor(event.position.y)
   local like = at(surface, force, x, y)
   for _, step in ipairs(BESIDE) do like = like or at(surface, force, x + step[1], y + step[2]) end
-  if like then placed = {tick = event.tick, x = x, y = y, style = style_of(like)} end
+  if like then placed = {tick = event.tick, x = x, y = y, look = look_of(like)} end
 end
 
-events[HEDGE .. "-restyle-run"] = function(event) press(event, true) end
-events[HEDGE .. "-restyle-one"] = function(event) press(event, false) end
+events[HEDGE .. "-restyle-run"] = function(event) press(event, "shape", true) end
+events[HEDGE .. "-restyle-one"] = function(event) press(event, "shape", false) end
+events[HEDGE .. "-foot-run"] = function(event) press(event, "foot", true) end
+events[HEDGE .. "-foot-one"] = function(event) press(event, "foot", false) end
 
 return {events = events}

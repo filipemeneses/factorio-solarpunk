@@ -1,12 +1,12 @@
 -- The hedge: cars, tanks and rovers break through at speed, or slowly with a foot on the gas; a slow car that rolls and a bicycle don't, biters leave it alone, and nothing but
--- clippings is left. The three styles join each other and nothing else, cost and give one item, and stay in blueprints. R and
--- Shift+R, and what a hedge placed by hand looks like. (There are no keys here: the script is loaded a second time and told of them.)
+-- clippings is left. The nine looks join each other and nothing else, cost and give one item, and stay in blueprints. R, N,
+-- Shift+R and Shift+N, and what a hedge placed by hand looks like. (There are no keys here: the script is loaded a second time and told of them.)
 
 local N = defines.direction.north
 local hedge = require("__solarpunk__/scripts/hedge")
 local styles = require("__solarpunk__/scripts/hedge-styles")
 local HEDGE = "solarpunk-hedge"
-local FLAT, CLOUD, STILTS = HEDGE .. styles[1].coat, HEDGE .. styles[2].coat, HEDGE .. styles[3].coat
+local FLAT, CLOUD, STILTS = HEDGE, HEDGE .. "-cloud", HEDGE .. "-stilts"
 
 return function(say, expect, lab_surface)
   local s, C = nil, {}
@@ -64,7 +64,7 @@ return function(say, expect, lab_surface)
         if v.name ~= "solarpunk-bicycle" then expect(v.entity.valid and v.entity.health > v.health - 5, v.name, "hardly hurt") end
         if v.breaks then
           local area = {{v.x - 3, 0}, {v.x + 4, 1}}
-          expect(s.count_entities_filtered{name = CLOUD .. "-remnants", area = area} == 7 - left, "clippings where it broke")
+          expect(s.count_entities_filtered{name = HEDGE .. "-remnants", area = area} == 7 - left, "clippings where it broke")
         end
       end
       expect(s.count_entities_filtered{type = "item-entity"} == 0, "nothing drops")
@@ -74,6 +74,19 @@ return function(say, expect, lab_surface)
     function()
       for _, e in pairs(s.find_entities_filtered{name = CLOUD, area = {{-33, 0}, {-26, 1}}}) do
         expect(e.health == e.max_health, "what a slow car bent grows back", e.health)
+      end
+
+      -- Every look is there, is a hedge like the others, and gives the one item.
+      expect(#styles.looks == 9, "nine looks", #styles.looks)
+      for i, look in ipairs(styles.looks) do
+        local x, y = 0.5 + i, 34.5
+        local entity = build(look.name, x, y)
+        expect(entity.max_health == 10, look.name, "10 health")
+        expect(i == 1 or entity.wall_neighbours.west == at(x - 1, y), look.name, "joins the one before")
+        local items = entity.prototype.items_to_place_this
+        expect(#items == 1 and items[1].name == HEDGE, look.name, "is placed by the hedge")
+        local products = entity.prototype.mineable_properties.products
+        expect(#products == 1 and products[1].name == HEDGE, look.name, "gives the hedge")
       end
 
       -- Styles join each other, not stone walls or fences, and take each other's place.
@@ -109,7 +122,7 @@ return function(say, expect, lab_surface)
       local function press(which, x, y)
         player.selected = at(x, y)
         expect(player.selected, "selected at", x, y)
-        hedge.events[HEDGE .. "-restyle-" .. which]{player_index = player.index}
+        hedge.events[HEDGE .. "-" .. which]{player_index = player.index}
       end
 
       -- An L of five with a ghost in it, and a hedge that touches it only at a corner.
@@ -120,29 +133,41 @@ return function(say, expect, lab_surface)
       build("stone-wall", 59.5, 30.5)
       at(61.5, 30.5).damage(4, "enemy", "physical")
       local function all(name) for _, p in ipairs{{60.5, 30.5}, {61.5, 30.5}, {62.5, 30.5}, {63.5, 30.5}, {60.5, 31.5}} do is(p[1], p[2], name) end end
-      press("run", 62.5, 30.5)
+      press("restyle-run", 62.5, 30.5)
       all(CLOUD)
       expect(math.abs(at(61.5, 30.5).health - 6) < 0.1, "a new style keeps the damage", at(61.5, 30.5).health)
       expect(at(63.5, 30.5).type == "entity-ghost", "a ghost stays one")
       is(64.5, 31.5, FLAT) is(59.5, 30.5, "stone-wall")
-      press("run", 63.5, 30.5)
+      press("restyle-run", 63.5, 30.5)
       all(STILTS)
-      press("run", 60.5, 31.5)
+      press("restyle-run", 60.5, 31.5)
       all(FLAT)
-      press("one", 61.5, 30.5)
+      press("restyle-one", 61.5, 30.5)
       is(61.5, 30.5, CLOUD) is(60.5, 30.5, FLAT) is(62.5, 30.5, FLAT)
+
+      -- N changes the foot and leaves the shapes, here a cloud between flat ones, and R changes the shape and leaves the feet.
+      press("foot-run", 60.5, 30.5)
+      is(60.5, 30.5, FLAT .. "-stone") is(61.5, 30.5, CLOUD .. "-stone") is(63.5, 30.5, FLAT .. "-stone")
+      press("foot-one", 62.5, 30.5)
+      is(62.5, 30.5, FLAT .. "-grown") is(60.5, 30.5, FLAT .. "-stone")
+      press("restyle-run", 61.5, 30.5)
+      is(61.5, 30.5, STILTS .. "-stone") is(62.5, 30.5, STILTS .. "-grown") is(60.5, 30.5, STILTS .. "-stone")
+      press("foot-run", 62.5, 30.5) -- the last foot, so back to the first
+      all(STILTS)
+      press("restyle-run", 62.5, 30.5) press("restyle-one", 61.5, 30.5)
+      is(60.5, 30.5, FLAT) is(61.5, 30.5, CLOUD)
 
       -- With something else in the hand, R is for that.
       player.cursor_stack.set_stack{name = "wooden-chest", count = 1}
-      press("run", 61.5, 30.5)
+      press("restyle-run", 61.5, 30.5)
       is(61.5, 30.5, CLOUD)
 
       -- Placed by hand: like the one beside it, like the one it replaces, and otherwise flat.
       player.cursor_stack.set_stack{name = HEDGE, count = 20}
-      build(STILTS, 60.5, 36.5)
+      build(STILTS .. "-stone", 60.5, 36.5)
       player.build_from_cursor{position = {61.5, 36.5}}
       player.build_from_cursor{position = {62.5, 36.5}}
-      is(61.5, 36.5, STILTS) is(62.5, 36.5, STILTS)
+      is(61.5, 36.5, STILTS .. "-stone") is(62.5, 36.5, STILTS .. "-stone")
       player.build_from_cursor{position = {65.5, 36.5}}
       is(65.5, 36.5, FLAT)
       s.create_entity{name = "entity-ghost", inner_name = CLOUD, position = {60.5, 38.5}, force = "player"}
