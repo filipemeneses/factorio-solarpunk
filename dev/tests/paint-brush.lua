@@ -1,12 +1,14 @@
--- The paint brush: walls and gates take each paint and lose it again, keep their health and their place in a row, still give
+-- The paint brush: low fences, tall walls and their gates take each paint and lose it again, keep their health and their place in a row, still give
 -- and cost the ordinary item, keep their paint in blueprints, and are painted as ghosts too. A player builds over paint, and
 -- clicks and drags with the brush. (There is no mouse here: the brush's script is loaded a second time and told of them.)
 
 local E, N = defines.direction.east, defines.direction.north
-local WALL, GATE = "solarpunk-timber-wall", "solarpunk-timber-wall-gate"
 local brush = require("__solarpunk__/scripts/paint-brush")
+local perches = require("__solarpunk__/scripts/perches")
 
-return function(say, expect, lab_surface)
+local function test(say, expect, lab_surface, KIND)
+  local WALL, GATE = "solarpunk-" .. KIND, "solarpunk-" .. KIND .. "-gate"
+  local FROZEN = "solarpunk-frozen-" .. KIND
   local s
   local function build(name, x, y, direction, on)
     (on or s).create_entity{name = name, position = {x, y}, direction = direction, force = "player", raise_built = true}
@@ -23,16 +25,16 @@ return function(say, expect, lab_surface)
   end
   local function is(x, y, name, on) local got = name_at(x, y, on) expect(got == name, name, "expected, got", got) end
 
-  return {["paint-brush"] =
+  return
   {
     function()
-      s = lab_surface("paint-brush")
+      s = lab_surface("paint-brush-" .. KIND)
       -- Every paint, and back to bare wood.
       build(WALL, 0.5, 0.5)
       at(0.5, 0.5).damage(20, "enemy", "physical")
       local count = 0
       for name in pairs(prototypes.get_entity_filtered{{filter = "type", type = "wall"}}) do
-        local colour = name:match("^solarpunk%-timber%-wall%-paint%-(.+)$")
+        local colour = name:sub(1, #WALL + 7) == WALL .. "-paint-" and name:sub(#WALL + 8)
         if colour then
           count = count + 1
           expect(paint(at(0.5, 0.5), colour), "painted", colour)
@@ -42,15 +44,24 @@ return function(say, expect, lab_surface)
       end
       expect(count == 10, "ten paints", count)
       expect(math.abs(at(0.5, 0.5).health - 30) < 0.1, "paint keeps the damage", at(0.5, 0.5).health)
+      local function spots() return serpent.line((perches.kinds.fence.spots(at(0.5, 0.5)))) end
+      local painted = spots()
       expect(paint(at(0.5, 0.5), nil), "paint comes off")
       is(0.5, 0.5, WALL)
+      expect(painted ~= "nil" and painted == spots(), "songbirds sit on it, painted or not", painted, spots())
       -- Painted beside bare: still one wall.
       build(WALL, 1.5, 0.5)
       paint(at(1.5, 0.5), "blue")
       expect(at(0.5, 0.5).wall_neighbours.east == at(1.5, 0.5), "a painted wall joins a bare one")
+      -- The low fence and the tall wall join in any paint, and each stays what it is.
+      local OTHER = KIND == "timber-wall" and "solarpunk-timber-fence" or "solarpunk-timber-wall"
+      build(OTHER, 2.5, 0.5)
+      paint(at(2.5, 0.5), "blue")
+      is(2.5, 0.5, OTHER .. "-paint-blue")
+      expect(at(1.5, 0.5).wall_neighbours.east == at(2.5, 0.5), "a painted fence joins a painted wall")
       -- Nothing else takes paint.
-      build("stone-wall", 6.5, 0.5) build("solarpunk-timber-fence", 8.5, 0.5)
-      expect(not paint(at(6.5, 0.5), "red") and not paint(at(8.5, 0.5), "red"), "stone walls and low fences stay as they are")
+      build("stone-wall", 6.5, 0.5)
+      expect(not paint(at(6.5, 0.5), "red"), "stone walls stay as they are")
       local inventory = game.create_inventory(1)
       at(1.5, 0.5).mine{inventory = inventory}
       expect(inventory[1].valid_for_read and inventory[1].name == WALL, "a painted wall mined gives a wall")
@@ -147,13 +158,17 @@ return function(say, expect, lab_surface)
       for x = -10, 10 do for y = -10, 10 do tiles[#tiles + 1] = {name = "ice-platform", position = {x, y}} end end
       aquilo.set_tiles(tiles)
       build(WALL .. "-paint-red", 0.5, 0.5, nil, aquilo)
-      is(0.5, 0.5, "solarpunk-frozen-timber-wall-paint-red", aquilo)
+      is(0.5, 0.5, FROZEN .. "-paint-red", aquilo)
       build(GATE, 1.5, 0.5, E, aquilo)
       paint(at(1.5, 0.5, aquilo), "blue")
-      is(1.5, 0.5, "solarpunk-frozen-timber-wall-gate-paint-blue", aquilo)
-      build("solarpunk-frozen-timber-wall-paint-red", 30.5, 30.5)
+      is(1.5, 0.5, FROZEN .. "-gate-paint-blue", aquilo)
+      build(FROZEN .. "-paint-red", 30.5, 30.5)
       is(30.5, 30.5, WALL .. "-paint-red")
       return 1
     end or nil,
-  }}
+  }
+end
+
+return function(say, expect, lab_surface)
+  return {["paint-brush"] = test(say, expect, lab_surface, "timber-wall"), ["paint-brush-fence"] = test(say, expect, lab_surface, "timber-fence")}
 end

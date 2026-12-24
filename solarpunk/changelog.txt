@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.0
+Date: 2026-12-23
+  Features:
+    - The paint brush paints the low timber fence and its gate too, posts and rails, in the same ten colours. A painted fence joins a painted wall, keeps its paint in blueprints, and carries snow on Aquilo. Fences that stand already can be painted as they are.
+  Locale:
+    - The changed text comes in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-12-23
   Features:
