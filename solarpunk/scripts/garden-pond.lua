@@ -2,9 +2,13 @@
 -- 10 minutes, rushes and flowers after 50, and it is fully grown after 2 hours. In dirty air it waits. Nothing ever
 -- shrinks back, and changing its shape keeps its growth. The map setting for garden growth speeds it up or stops it.
 --
--- One pond is looked at each time, and a grown one is no longer looked at, so ponds cost nothing in the long run.
+-- A pond waters the planter boxes in its reach (scripts/planter-box.lua), from the start. Once it has lilies the garden in
+-- its reach grows faster too (scripts/garden-growth.lua). Both only need to be told of it once.
+--
+-- One pond is looked at each time, and a grown one is no longer looked at, so the pond itself costs nothing in the long run.
 local built = require("scripts.built")
 local clean_air_limit = require("scripts.clean-air")
+local gardens = require("scripts.garden-growth")
 local queue = require("scripts.queue")
 local shape = require("scripts.pond-shape")
 
@@ -57,8 +61,16 @@ end
 return
 {
   events = built.events(POND, function(entity, event)
-    if entity.name == POND then add(entity, event.name == defines.events.on_entity_cloned) end
+    if entity.name ~= POND then return end
+    add(entity, event.name == defines.events.on_entity_cloned)
+    gardens.add_pond(entity)
   end),
+  -- Up to 0.7.0 ponds were only there to look at, so gardens don't know the ones that stand already.
+  on_configuration_changed = function()
+    for _, surface in pairs(game.surfaces) do
+      for _, pond in pairs(surface.find_entities_filtered{name = POND}) do gardens.add_pond(pond) end
+    end
+  end,
   on_nth_tick =
   {
     [UPDATE_TICKS] = function()

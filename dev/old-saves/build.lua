@@ -132,7 +132,8 @@ end
 local function garden(s, e)
   e.boxes = {}
   for k = 1, 6 do e.boxes[k] = put(s, P .. "planter-box", 60 + k * 14, 110) end
-  put(s, P .. "rainwater-collector", 80, 130) put(s, P .. "planter-box", 82, 130) put(s, P .. "planter-box", 100, 130)
+  put(s, P .. "rainwater-collector", 80, 130) put(s, P .. "planter-box", 82, 130) e.thirsty = put(s, P .. "planter-box", 100, 130)
+  e.pond = put(s, P .. "garden-pond", 100, 123) -- up to 0.7.0 only there to look at
   e.sprinkler = put(s, P .. "sprinkler", 130, 130)
   for k = 0, 2 do put(s, P .. "planter-box", 126 + k * 4, 134) end
   put(s, "substation", 134, 128) put(s, "electric-energy-interface", 138, 128)

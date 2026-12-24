@@ -7,6 +7,7 @@
 -- Following: the pet goes straight to its owner if the ground between is clear, or else the way they walked, so it needs no
 -- search for a path. The game's path finder is asked only when it wanders, or when that trail is broken: the owner flew over
 -- water, or rode away. Then the pet waits, and once its owner stops somewhere it can walk to, it comes from outside their view.
+-- On the bicycle, the rover and the car it rides along: it runs after them, hops on if it can catch up, and hops off when its owner does.
 -- It never leaves the surface its garden is on, unless the owner stands on another one like Nauvis.
 --
 -- Only pets that move cost anything each tick. The rest are thought about six times a second, each in a tick of its own, and
@@ -43,6 +44,8 @@ local ROAM = 14             -- tiles from home
 local FRAME_TICKS = 5       -- for sitting down, lying down and getting up
 local TURN_TICKS = 4
 local HOP_TICKS = 22
+local BOARD_REACH, BOARD_MOST = 12, 18 -- tiles from a vehicle at which it runs after its owner, and gives up
+local BOARD_TICKS = 360
 local WALKER = {layers = {player = true}}
 local BOX = {{-0.2, -0.15}, {0.2, 0.15}}
 
@@ -52,9 +55,10 @@ local floor, abs, min, max = math.floor, math.abs, math.min, math.max
 -- storage.pets[player index, or a name for a pet of a test or a scene] =
 --   animal, coat, name: its looks; claimed: clicked by its owner; follows: them, or stays round `home`
 --   surface, x, y: where it stands; way: 1 to 8, north and on clockwise
---   doing: go, down, sit, up, turn, lie, nap, rise, hop; since: the tick it began; till: when a rest ends
+--   doing: go, down, sit, up, turn, lie, nap, rise, hop, board, mount, ride; since: the tick it began; till: when a rest ends
 --   route, step: points still to walk to, and which is next; left: tiles still to go; pace; hurry; travel: tiles walked, for the legs
 --   plan: what it does on arrival: sit, nap or bench; bench, half, seat: the bench it is on or going to
+--   ride: {car, seat} it rides on, or is running to; drawn, x, y: the picture tied to it, and where
 --   lost: since when its owner is out of reach; crumb: the last point of their trail; tries: paths that weren't there
 --   asked: the path it waits for; body, coating: what is drawn; clip, frame: what they show
 --   asleep: nobody is near; absent: its owner isn't playing, or turned pets off
@@ -77,8 +81,8 @@ lib.is_on = is_on
 -- Drawing ----------------------------------------------------------------------------------------
 
 local function undraw(pet)
-  if pet.body then pet.body.destroy() end
-  if pet.coating then pet.coating.destroy() end
+  if pet.body and pet.body.valid then pet.body.destroy() end -- they go with a vehicle they are tied to
+  if pet.coating and pet.coating.valid then pet.coating.destroy() end
   pet.body, pet.coating, pet.clip = nil, nil, nil
 end
 
@@ -391,7 +395,7 @@ local function go(pet, tick)
   end
   if dx * dx + dy * dy > 1e-4 then face(pet, dx, dy, tick) end
   local gait = pet.pace > WALK_MOST and "run" or "walk"
-  show(pet, gait .. "-" .. pet.way, floor(pet.travel / looks.strides[pet.animal][gait] * 8) % 8)
+  show(pet, gait .. "-" .. pet.way, floor(pet.travel / looks.strides[pet.animal][gait] * looks.steps[gait]) % looks.steps[gait])
   place(pet)
 end
 
@@ -412,7 +416,7 @@ local MOVES =
       local off = (pet.nap_way - pet.way) % 8
       pet.way = (pet.way - 1 + (off <= 4 and 1 or -1)) % 8 + 1
     end
-    show(pet, "walk-" .. pet.way, floor(age / 4) % 8)
+    show(pet, "walk-" .. pet.way, floor(age / 2) % looks.steps.walk)
   end,
   lie = function(pet, age)
     if age >= 3 * FRAME_TICKS then return nap(pet) end
@@ -447,6 +451,154 @@ local MOVES =
     place(pet)
   end,
 }
+
+-- Riding along ------------------------------------------------------------------------------------
+
+-- Where its seat is now, from the vehicle's middle: x, y to sort by, which is as high above it as the picture is lifted.
+local function seat_on(ride)
+  local kind = looks.rides[ride.car.name]
+  local turn = ride.car.orientation * 2 * math.pi
+  local side, sin, cos = kind.seats[ride.seat], math.sin(turn), math.cos(turn)
+  return kind.side - kind.back * sin + side * cos, (kind.back * cos + side * sin) * 0.7 + 0.04 + kind.front, kind
+end
+
+local function face_ahead(pet, orientation)
+  local off = (orientation * 8 - (pet.way - 1) + 4) % 8 - 4
+  if abs(off) > 0.6 then pet.way = floor(orientation * 8 + 0.5) % 8 + 1 end -- a little over half, so that it doesn't dither
+end
+
+local function get_off(pet)
+  local ride = pet.ride
+  pet.ride = nil
+  local lift = 0
+  if ride.car.valid then lift = looks.rides[ride.car.name].lift end
+  undraw(pet)
+  local to = pet.surface.find_non_colliding_position("character", {pet.x, pet.y - lift + 0.5}, 5, 0.25) or {x = pet.x, y = pet.y}
+  pet.route, pet.plan, pet.left, pet.pace, pet.crumb, pet.trail = nil, nil, 0, 0, nil, nil
+  start_hop(pet, pet.x, pet.y - lift, to)
+end
+
+local function stop_boarding(pet)
+  pet.ride, pet.route, pet.plan, pet.left = nil, nil, nil, 0
+  begin(pet, "go")
+end
+
+-- After the vehicle, straight at the seat.
+function MOVES.board(pet)
+  local ride = pet.ride
+  if not ride.car.valid then return stop_boarding(pet) end
+  local x, y, kind = seat_on(ride)
+  local at = ride.car.position
+  local dx, dy = at.x + x - pet.x, at.y + y - kind.front - pet.y
+  local far = math.sqrt(dx * dx + dy * dy)
+  if far < 1.3 then
+    pet.hop = {x = pet.x, y = pet.y}
+    return begin(pet, "mount")
+  end
+  pet.pace = min(pet.pace + 0.012, FASTEST)
+  local move = min(pet.pace, far)
+  pet.x, pet.y, pet.travel = pet.x + dx / far * move, pet.y + dy / far * move, (pet.travel or 0) + move
+  face(pet, dx, dy, game.tick)
+  show(pet, "run-" .. pet.way, floor(pet.travel / looks.strides[pet.animal].run * 8) % 8)
+  place(pet)
+end
+
+-- Up in an arc, to a seat that may be moving.
+function MOVES.mount(pet, age)
+  local ride, hop = pet.ride, pet.hop
+  if not ride.car.valid or ride.car.surface ~= pet.surface then
+    layer(pet, "object")
+    pet.hop = nil
+    return get_off(pet)
+  end
+  local x, y, kind = seat_on(ride)
+  local at = ride.car.position
+  if age >= HOP_TICKS then
+    pet.hop = nil
+    undraw(pet)
+    begin(pet, "ride")
+    return MOVES.ride(pet)
+  end
+  local u = age / HOP_TICKS
+  face_ahead(pet, ride.car.orientation)
+  show(pet, "run-" .. pet.way, u < 0.3 and 2 or u < 0.7 and 3 or 5)
+  layer(pet, "higher-object-under")
+  pet.x = hop.x + (at.x + x - hop.x) * u
+  pet.y = hop.y + (at.y + y - kind.lift - hop.y) * u - math.sin(math.pi * u) * 0.45
+  place(pet)
+end
+
+-- Its picture is tied to the vehicle, so it moves with it exactly. Only turns need the script.
+function MOVES.ride(pet)
+  local ride = pet.ride
+  local car = ride.car
+  if not car.valid or car.surface ~= pet.surface then return get_off(pet) end -- it never leaves its surface
+  local x, y, kind = seat_on(ride)
+  local at = car.position
+  pet.x, pet.y = at.x + x, at.y + y
+  face_ahead(pet, car.orientation)
+  show(pet, "ride-" .. kind.clip .. "-" .. pet.way)
+  local body = pet.body
+  if body and (ride.drawn ~= body.id or ride.x ~= x or ride.y ~= y) then
+    local target = {entity = car, offset = {x, y}}
+    body.target, pet.coating.target = target, target
+    ride.drawn, ride.x, ride.y = body.id, x, y
+  end
+end
+
+-- The vehicle its owner is in, if a pet can ride on it.
+local function carrier(key, pet)
+  if not pet.follows then return end
+  local who = pet.leader
+  if not who then
+    local player = game.get_player(key)
+    if not (player and player.connected) then return end
+    who = player.character
+  end
+  local car = who and who.valid and who.vehicle
+  if car and looks.rides[car.name] then return car end
+end
+
+local function free_seat(pet, car)
+  for seat = 1, #looks.rides[car.name].seats do
+    local free = true
+    for _, other in pairs(storage.pets) do
+      if other ~= pet and other.ride and other.ride.car == car and other.ride.seat == seat then free = false end
+    end
+    if free then return seat end
+  end
+end
+
+-- Whether riding is all it has to think about now.
+local function think_of_riding(key, pet, tick)
+  local car, ride = carrier(key, pet), pet.ride
+  if ride then
+    if pet.doing == "board" then
+      local at = ride.car.valid and ride.car.position
+      if car ~= ride.car or car.surface ~= pet.surface or tick - pet.since > BOARD_TICKS or distance(pet.x, pet.y, at.x, at.y) > BOARD_MOST
+        or not clear_line(pet.surface, pet.x, pet.y, at.x, at.y) then
+        stop_boarding(pet)
+      end
+    elseif pet.doing == "ride" and car ~= ride.car then
+      get_off(pet)
+    end
+    return true
+  end
+  if not car or car.surface ~= pet.surface or pet.doing == "hop" then return false end
+  local from, at = foot(pet), car.position
+  if distance(from.x, from.y, at.x, at.y) > BOARD_REACH or not clear_line(pet.surface, from.x, from.y, at.x, at.y) then return false end
+  local seat = free_seat(pet, car)
+  if not seat then return false end
+  pet.asked, pet.route, pet.plan, pet.left, pet.crumb, pet.trail, pet.lost, pet.tries = nil, nil, nil, 0, nil, nil, nil, 0
+  if pet.seat then -- off the bench first
+    start_hop(pet, pet.x, pet.y + pet.seat.dy, pet.seat.from)
+    return true
+  end
+  leave_bench(pet)
+  pet.asleep, pet.pace, pet.ride = nil, pet.pace or 0, {car = car, seat = seat}
+  begin(pet, "board")
+  return true
+end
 
 local think -- below
 
@@ -804,8 +956,10 @@ function think(key, pet, tick)
     leave_bench(pet)
     pet.surface = game.surfaces[1]
     pet.x, pet.y, pet.seat, pet.home = 1e5, 1e5, nil, {x = 0, y = 0}
+    pet.ride, pet.hop = nil, nil
     begin(pet, "sit", tick)
   end
+  if think_of_riding(key, pet, tick) then return end
   local at, surface, rides, bench = leader_of(key, pet)
   if at and surface ~= pet.surface and not is_home_ground(surface) then at = nil end
   if at then
@@ -917,7 +1071,7 @@ end
 function lib.at(player, position)
   local best, key_of, near = nil, nil, 1
   for key, pet in pairs(storage.pets or {}) do
-    if pet.body and pet.body.valid and pet.surface == player.surface then
+    if pet.body and pet.body.valid and pet.surface == player.surface and not pet.ride then -- a click there is for the vehicle
       local dx, dy = abs(position.x - pet.x) / 0.75, abs(position.y - (pet.y + (pet.seat and pet.seat.dy or 0) - 0.3)) / 0.6
       local off = max(dx, dy)
       if off < near then best, key_of, near = pet, key, off end
@@ -972,7 +1126,7 @@ lib.add_remote_interface = function()
       return pet and {
         x = pet.x, y = pet.y, doing = pet.doing, way = pet.way, clip = pet.clip, pace = pet.pace, seat = pet.seat and pet.half,
         animal = pet.animal, coat = pet.coat, claimed = pet.claimed, follows = pet.follows, lost = pet.lost, surface = pet.surface.index,
-        drawn = pet.body ~= nil and pet.body.valid,
+        drawn = pet.body ~= nil and pet.body.valid, ride = pet.ride and pet.ride.car.valid and pet.ride.car.unit_number, on = pet.ride and pet.ride.seat,
       }
     end,
     set_follows = function(name, follows) lib.set_follows(pets()[name], follows) end,
@@ -980,6 +1134,7 @@ lib.add_remote_interface = function()
     rest = function(name, till) pets()[name].till = till end, -- when its rest ends
     -- As if its leader sat on this bench, or on none.
     set_leader_bench = function(name, bench) pets()[name].leader_bench = bench end,
+    set_leader = function(name, leader) pets()[name].leader, pets()[name].follows = leader, leader ~= nil end,
     use_bench = function(name, bench) return try_bench(name, pets()[name], bench) end,
     stray = function(name, surface, position) send_stray(name, game.get_surface(surface), position) end,
     has_garden = function(surface, position) return has_garden(game.get_surface(surface), position) end,
