@@ -71,17 +71,13 @@ local function loop(name, volume, reach)
   return {filename = "__solarpunk__/sound/" .. name .. ".ogg", volume = volume, audible_distance_modifier = reach}
 end
 
--- Steam is the vapour that vanilla's oil gives off, by reference, but white. `size` 1 is as large as over oil.
-local function steam(x, y, size, speed, strength)
-  local function puff(file, width, height, foot)
-    return
-    {
-      filename = "__base__/graphics/entity/crude-oil/oil-smoke-" .. file .. ".png",
-      width = width, height = height, frame_count = 47, line_length = 16, scale = 1.5 * size, animation_speed = speed,
-      shift = {x, y - foot * size / 32}, tint = util.multiply_color({0.85, 0.9, 0.9}, strength),
-    }
-  end
-  return {puff("outer", 90, 188, 128), puff("inner", 40, 84, 54)}
+-- Steam from a gas simulation, a loop of 48 pictures at half the usual sharpness, as steam is soft.
+local function steam(name, width, height, shift, strength)
+  return
+  {
+    filename = ENTITY .. name .. "/steam.png", width = width, height = height, frame_count = 48, line_length = 8, scale = 1,
+    animation_speed = 0.25, shift = shift, tint = {strength, strength, strength, strength},
+  }
 end
 
 -- The spring ----------------------------------------------------------------------------------------
@@ -96,7 +92,6 @@ local placing = autoplace.resource_autoplace_settings
 }
 placing.richness_expression = tostring(STEADY)
 
-local over_spring = steam(0, 0.1, 0.8, 0.22, 0.2)
 local pumpjack, oil = data.raw["mining-drill"]["pumpjack"], data.raw["resource"]["crude-oil"]
 
 data:extend({
@@ -148,8 +143,7 @@ data:extend({
     {
       {count = 1, render_layer = "decorative", animation = {filename = ENTITY .. spring .. "/water.png", priority = "extra-high",
         width = 80, height = 64, frame_count = 32, line_length = 8, scale = 0.5, shift = {0, -0.0625}, animation_speed = 0.25}},
-      {count = 1, render_layer = "smoke", animation = over_spring[1]},
-      {count = 1, render_layer = "smoke", animation = over_spring[2]},
+      {count = 1, render_layer = "smoke", animation = steam(spring, 112, 112, {0.625, -1.25}, 0.95)},
     },
     map_color = {0.2, 0.95, 0.9},
     map_grid = false,
@@ -279,25 +273,26 @@ local function picture(file, extra)
 end
 
 -- The pool takes a second's water at a time, so with less than a full flow it stops and starts, and a look that followed
--- it would jump every second. So it warms up in a second and stays warm for 9 s after the last water, then cools in 5 s.
--- The states hold that: `fadeout` would override them, and a step is shorter than a crafting, to miss none.
-local STEPS, STAYS = 8, 14
+-- it would jump every second. So it warms up in 26 s, stays warm for 19 s after the last water, and cools in 26 s.
+-- The states hold that: `fadeout` would override them. A state lasts 2 * duration + 1 ticks (measured), and in it every
+-- picture plays its loop once, whatever its `animation_speed`. So all have one duration, which gives steam of 193 ticks.
+local STEPS, STAYS, LASTS = 8, 6, 96
 local states, looks_warm = {{name = "cold", duration = 1, next_active = "warming-1", next_inactive = "cold"}}, {"warm"}
 local function state(name, duration, active, inactive)
   table.insert(states, {name = name, duration = duration, next_active = active, next_inactive = inactive or active})
 end
-state("warm", 40, "warm", "resting-1")
+state("warm", LASTS, "warm", "resting-1")
 for i = 1, STAYS do
-  state("resting-" .. i, 40, "warm", i < STAYS and "resting-" .. i + 1 or "cooling-" .. STEPS)
+  state("resting-" .. i, LASTS, "warm", i < STAYS and "resting-" .. i + 1 or "cooling-" .. STEPS)
   table.insert(looks_warm, "resting-" .. i)
 end
 for i = 1, STEPS do
   local warmer = i < STEPS and "warming-" .. i + 1 or "warm"
-  state("warming-" .. i, 8, warmer)
-  state("cooling-" .. i, 40, warmer, i > 1 and "cooling-" .. i - 1 or "cold")
+  state("warming-" .. i, LASTS, warmer)
+  state("cooling-" .. i, LASTS, warmer, i > 1 and "cooling-" .. i - 1 or "cold")
 end
 
--- Warm water: the shore stands still, the middle moves at half the resolution, and steam rises in five places.
+-- Warm water: the shore stands still, the middle moves over it, and steam rises.
 local warm = {}
 local function show(when, animation, layer)
   table.insert(warm, {always_draw = true, draw_in_states = when, constant_speed = true, render_layer = layer, animation = animation})
@@ -305,14 +300,12 @@ end
 local function warm_water(when, strength)
   local tint = {strength, strength, strength, strength}
   show(when, picture("warm", {tint = tint}))
-  show(when, picture("water", {width = 224, height = 238, frame_count = 64, line_length = 32, scale = 1, shift = {0, -0.28125},
+  show(when, picture("water", {width = 344, height = 340, frame_count = 32, line_length = 16, shift = {-0.0625, -0.15625},
     animation_speed = 0.25, allow_forced_downscale = true, tint = tint}))
+  show(when, steam(pool, 240, 256, {0.75, -0.875}, 0.95 * strength), "smoke")
 end
 warm_water(looks_warm, 1)
 for i = 1, STEPS do warm_water({"warming-" .. i, "cooling-" .. i}, i / (STEPS + 1)) end
-for _, place in pairs{{-1.5, -1.1, 0.75, 0.17}, {0.9, -1.5, 0.65, 0.2}, {-0.2, 0.2, 0.9, 0.15}, {-1.4, 1.2, 0.6, 0.21}, {1.7, 0.3, 0.6, 0.18}} do
-  show(looks_warm, steam(place[1], place[2], place[3], place[4], 0.13)[1], "smoke")
-end
 
 data:extend({
   {
