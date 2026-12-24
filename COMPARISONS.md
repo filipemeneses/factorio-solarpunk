@@ -18,6 +18,15 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 | Range | 30–300 kW | 100 kW–1 MW | 0–60 kW |
 | Footprint | 3×3 | 4×4 | 3×3 |
 
+With Space Age, by planet:
+
+| Average power | Wind turbine, steel or timber | Wind turbine 2 | Solar panel |
+|---|---|---|---|
+| Nauvis | **165 kW** | **550 kW** | 42 kW |
+| Vulcanus | 165 kW | **550 kW** | **168 kW** |
+| Gleba | **99 kW** | **330 kW** | 21 kW |
+| Fulgora | **66 kW** | **220 kW** | 8.4 kW |
+
 | Big poles | Wind pole | Big electric pole |
 |---|---|---|
 | Power | **3–30 kW** | None |
@@ -102,6 +111,7 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 | Pollution | **None** | 2/min |
 | Crafting speed | 1 | 1 |
 | Works at night | No | **Yes** |
+| Under a weak sun | Less, as solar panels | **As usual** |
 | Footprint | 2×2 | 2×2 |
 
 | Large furnaces | Solar furnace | Electric furnace |
@@ -110,6 +120,7 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 | Pollution | **None** | 1/min |
 | Crafting speed | 2 | 2 |
 | Works at night | No | **Yes** |
+| Under a weak sun | Less, as solar panels | **As usual** |
 | Module slots | 2, no beacons | 2 |
 | Footprint | 3×3 | 3×3 |
 
