@@ -75,15 +75,16 @@ data:extend({
 
 -- Digester ------------------------------------------------------------------------------------------
 
-local pit = sheets(digester, 16, 0.15)
+local STIR = 48 -- pictures in a turn of the stirrer, which takes 4 seconds
+local pit = sheets(digester, STIR, 0.2)
 
 local digester_animation = {}
 for direction, way in pairs(ways) do
   digester_animation[direction] = {layers =
   {
-    pit(way .. "-shadow", {frame_count = 1, repeat_count = 16, draw_as_shadow = true}),
+    pit(way .. "-shadow", {frame_count = 1, repeat_count = STIR, draw_as_shadow = true}),
     pit(way .. "-base", {}),
-    pit("-anim", {frame_count = 16}),
+    pit("-anim", {frame_count = STIR}),
     -- The drum at its lowest, for previews and ghosts. scripts/biogas-digester.lua draws the drum's
     -- real height over it, with the two animations below: frame 1 is empty, frame 16 full.
     pit(way .. "-empty", {}),
@@ -102,7 +103,27 @@ for direction, way in pairs(ways) do
 end
 
 -- The frost on the stirrer fits its first frame.
-local digester_graphics = {animation = digester_animation, reset_animation_when_frozen = true}
+local digester_graphics =
+{
+  animation = digester_animation,
+  reset_animation_when_frozen = true,
+  -- Vapour off the warm slurry, while it works. Nothing rises behind the drum, so one sheet lies over all its heights,
+  -- in the layer above the drum that scripts/biogas-digester.lua draws. Half the usual sharpness: steam is soft.
+  working_visualisations =
+  {
+    {
+      fadeout = true,
+      constant_speed = true,
+      render_layer = "smoke",
+      animation =
+      {
+        filename = "__solarpunk__/graphics/entity/solarpunk-biogas-digester/steam.png",
+        width = 168, height = 116, frame_count = 48, line_length = 8, scale = 1, shift = {0.375, 0.0625},
+        animation_speed = 0.25,
+      },
+    },
+  },
+}
 if freezes then
   digester_graphics.frozen_patch = {}
   for direction, way in pairs(ways) do digester_graphics.frozen_patch[direction] = pit(way .. "-frozen", {}) end

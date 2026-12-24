@@ -22,7 +22,7 @@ SOURCE = Path(sys.argv[1])
 NAME = "solarpunk-biogas-digester"
 TARGET = Path(__file__).resolve().parents[1] / "solarpunk/graphics/entity" / NAME
 CANVAS = 512        # sheet pixels, with the digester's centre in the middle
-LEVELS, LOOP = 16, 16
+LEVELS, LOOP = 16, 48
 
 
 class Sheet:
