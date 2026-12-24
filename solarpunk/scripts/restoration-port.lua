@@ -206,10 +206,14 @@ local function remember(surface_index, x, y, name)
   if STAGE[name] == 1 or not old_ground(surface_index, x, y) then set_old_ground(surface_index, x, y, name) end
 end
 
--- Lays the pool's water under a port, and remembers the ground that was there.
-local function lay_pool(entity)
+-- Lays the pool's water under a port, and remembers the ground that was there. A port cloned with its ground stands on
+-- a pool already: what lay below that, only the port it was cloned from knows.
+local function lay_pool(entity, source)
   local surface, center = entity.surface, entity.position
-  local ground, tiles = {}, {}
+  local ground, tiles, below = {}, {}, {}
+  for _, tile in pairs(source and source.ground or {}) do
+    below[tile.position.x - math.floor(source.position.x) .. ":" .. tile.position.y - math.floor(source.position.y)] = tile
+  end
   for y = -2, -1 do
     for x = -2, 1 do
       local position = {x = math.floor(center.x) + x, y = math.floor(center.y) + y}
@@ -218,6 +222,9 @@ local function lay_pool(entity)
       if (y == -1 or x == -1 or x == 0) and tile.valid and tile.name ~= POOL then
         ground[#ground + 1] = {name = tile.name, position = position, hidden = tile.hidden_tile, below = tile.double_hidden_tile}
         tiles[#tiles + 1] = {name = POOL, position = position}
+      elseif tile.valid and tile.name == POOL and below[x .. ":" .. y] then
+        local old = below[x .. ":" .. y]
+        ground[#ground + 1] = {name = old.name, position = position, hidden = old.hidden, below = old.below}
       end
     end
   end
@@ -479,8 +486,15 @@ local function update_fade(all, fade)
   return true
 end
 
-local function add(entity)
-  local ports = state().ports
+-- The seeds of crafts that are done but not flown yet. The game itself hands on the craft in progress in an upgrade.
+local function owed_seeds(port)
+  local recipe = port.entity.get_recipe()
+  return needs_seeds() and recipe and recipe.name == REPLANTING and paid_flights(port) or 0
+end
+
+local function add(entity, source)
+  local all = state()
+  local ports = all.ports
   if ports[entity.unit_number] then return end
   script.register_on_object_destroyed(entity)
   ports[entity.unit_number] =
@@ -497,7 +511,7 @@ local function add(entity)
     target = nil, -- where the next drone goes
     hatch = 0, tube = 0, -- the tick from which each is free again
     arms = {}, -- [arm] = true while a drone has it
-    ground = lay_pool(entity),
+    ground = lay_pool(entity, source and ports[source.unit_number]),
     dry = 1, wet = -DRY_TICKS, -- how empty the pool looks, 1 to 0; when the port last had water
   }
   local old = upgrade.taken(entity)
@@ -505,12 +519,25 @@ local function add(entity)
     local port = ports[entity.unit_number]
     port.ground, port.worked, port.began = old.ground, has_worked(old), old.began
     old.ground = {}
+    port.feed, port.stash, port.seeded = old.feed, (old.stash or 0) + (old.owed or 0), old.seeded
+    -- The drones that are out come home to the new port, with their wood and the seeds they had left.
+    port.hatch, port.tube, port.arms = old.hatch, old.tube, old.arms
+    for _, flight in pairs(all.flights) do
+      if flight.home == old.unit then flight.home = entity.unit_number end
+    end
+    for _, guest in pairs(all.guests) do
+      if guest.port == old.unit then guest.port = entity.unit_number end
+    end
   end
   keep_land(state(), ports[entity.unit_number])
   use_recipe(ports[entity.unit_number], FLIGHT)
 end
 
-upgrade.remember(NAME, function(entity) return state().ports[entity.unit_number] end)
+upgrade.remember(NAME, function(entity)
+  local port = state().ports[entity.unit_number]
+  if port then port.unit, port.owed = entity.unit_number, owed_seeds(port) end -- the entity is gone when the new one stands
+  return port
+end)
 
 local function remove(event)
   local all = storage.restoration
@@ -552,10 +579,9 @@ local function on_mined(event)
   if port.lent == 1 and not entity.is_crafting() then event.buffer.remove{name = BAG, count = 1} end
   if not needs_seeds() then return end
   local recipe = entity.get_recipe()
-  local seeds = port.stash or 0
-  if recipe and recipe.name == REPLANTING then
-    seeds = seeds + paid_flights(port) + (entity.is_crafting() and not port.refund and 1 or 0)
-  end
+  local seeds = (port.stash or 0) + owed_seeds(port)
+  if recipe and recipe.name == REPLANTING and entity.is_crafting() and not port.refund then seeds = seeds + 1 end
+  port.stash, port.owed = nil, nil -- or an upgrade would hand them on as well
   if seeds > 0 then event.buffer.insert{name = SEED, count = seeds} end
 end
 
@@ -1204,8 +1230,9 @@ local function find_ports()
   end
 end
 
-local events = built.events(NAME, function(entity)
-  if entity.name == NAME then add(entity) end
+local events = built.events(NAME, function(entity, event)
+  local source = event.source -- of a clone
+  add(entity, source and source.valid and source.name == NAME and source or nil)
 end)
 events[defines.events.on_script_trigger_effect] = on_effect
 events[defines.events.on_object_destroyed] = remove
@@ -1228,6 +1255,7 @@ events[defines.events.script_raised_teleported] = function(event)
   keep_land(all, port)
   if port.resting then set_resting(port, false) end
   port.stage, port.at, port.found, port.target, port.trees, port.count_at = 1, 0, false, nil, nil, nil
+  port.began = nil -- what it restored elsewhere doesn't count for the achievement here
 end
 events[defines.events.on_surface_deleted] = function(event)
   if storage.restoration then state().was[event.surface_index] = nil end

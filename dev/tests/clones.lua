@@ -17,6 +17,37 @@ return function(say, expect, lab_surface)
 
   return
   {
+    -- The pool comes along with the ground, so the clone must learn from the first port what lay below.
+    ["cloned-port"] =
+    {
+      function()
+        s = lab_surface("cloned-port")
+        local ground = {}
+        for x = -8, 7 do for y = -8, 7 do ground[#ground + 1] = {name = "grass-2", position = {x, y}} end end
+        s.set_tiles(ground)
+        post = put("solarpunk-restoration-port", 0, 0)
+        s.clone_area{source_area = {{-8, -8}, {8, 8}}, destination_area = {{42, -8}, {58, 8}}}
+        return 60
+      end,
+      function()
+        copy = s.find_entity("solarpunk-restoration-port", {50, 0})
+        expect(copy, "the port is cloned")
+        expect(s.count_tiles_filtered{name = "solarpunk-restoration-port-pool"} == 12, "two pools")
+        copy.destroy()
+        return 60
+      end,
+      function()
+        expect(s.count_tiles_filtered{name = "solarpunk-restoration-port-pool"} == 6, "the clone's pool goes with it",
+          s.count_tiles_filtered{name = "solarpunk-restoration-port-pool"})
+        expect(s.count_tiles_filtered{name = "grass-2", area = {{42, -8}, {58, 8}}} == 256, "and leaves the ground there was",
+          s.count_tiles_filtered{name = "grass-2", area = {{42, -8}, {58, 8}}})
+        post.destroy()
+        return 60
+      end,
+      function()
+        expect(s.count_tiles_filtered{name = "solarpunk-restoration-port-pool"} == 0, "nor does the first leave one")
+      end,
+    },
     ["cloned-post"] =
     {
       function()

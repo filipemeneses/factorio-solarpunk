@@ -49,8 +49,22 @@ return function(say, expect, lab_surface)
       return 2
     end,
 
-    function() -- a port on land that is mostly green already, and later one on desert
-      A.mild = port(0, 3, 12)
+    function() -- a port that starts on desert, but is moved to land that is mostly green already; and later one that stays on desert
+      A.mild = port(-150, 6, 6)
+      A.start = game.tick
+      return 10
+    end,
+    function()
+      local status = A.mild.custom_status
+      return 10, not (status and status.label[1] == "solarpunk.port-restoring") and game.tick < A.start + 2000
+    end,
+    function()
+      expect(A.mild.custom_status and A.mild.custom_status.label[1] == "solarpunk.port-restoring", "it has counted its desert")
+      port(0, 3, 12).destroy()
+      return 60
+    end,
+    function()
+      expect(A.mild.teleport({0, 0}, nil, true), "moved")
       A.start = game.tick
       return 10
     end,

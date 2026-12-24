@@ -1318,6 +1318,7 @@ for name, steps in pairs(require("biogas")(say, expect, lab_surface)) do tests[n
 for name, steps in pairs(require("rail-ramp")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("replanting")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("port-fertilizer")(say, expect)) do tests[name] = steps end
+for name, steps in pairs(require("port-upgrade")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("port-progress")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("beehive")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("beehive-quality")(say, expect, lab_surface)) do tests[name] = steps end
@@ -1369,6 +1370,7 @@ for name, steps in pairs(require("upgrades")(say, expect, lab_surface)) do tests
 for name, steps in pairs(require("kept-ground")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("achievements")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("windows")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("rough-play")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 
