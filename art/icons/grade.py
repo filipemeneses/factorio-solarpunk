@@ -22,6 +22,10 @@ BUILDINGS = {"planter-box", "rainwater-collector", "lamp-post-pole", "wind-pole"
 SHADOW = {"lamp-post-pole", "wind-pole", "solar-rover", "charging-post", "timber-canopy", "timber-bench",
           "timber-fence", "timber-fence-gate", "timber-wall", "timber-wall-gate", "timber-signpost"}
 
+BENCHES = {"bench-painted", "bench-iron", "bench-pipes", "bench-willow", "bench-glass"} # the timber bench's looks, for its window
+BUILDINGS |= BENCHES
+SHADOW |= BENCHES
+
 TECHNOLOGY = {"daisugi-grove-technology": "daisugi-grove"}
 # Icons with a grade of their own: black and white points, saturation, and a blur in px in place of the sharpening.
 # The port is set against the roboport and offshore pump: near-black shadows, strong colour and soft edges.

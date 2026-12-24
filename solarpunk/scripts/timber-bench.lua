@@ -1,14 +1,17 @@
 -- Sitting on the timber bench. The vehicle key beside one sits a player down, and a second player can take the other
 -- half. It is only for its look, and for the songbirds, which come back beside someone who sits still.
 --
--- The bench itself never changes. The seat is a hidden car that can't drive (prototypes/base/timber-bench.lua), made when
--- someone sits down and gone when the last one gets up. Its driver has half 1, its passenger half 2. The game hides
--- people in vehicles, so this draws them, in one look for every armour, as on the bicycle.
+-- The bench has six looks to pick from (scripts/bench-look.lua), and people are cut to fit each. The seat is a hidden car that
+-- can't drive (prototypes/base/timber-bench.lua), made when someone sits down and gone when the last one gets up. Its driver
+-- has half 1, its passenger half 2. The game hides people in vehicles, so this draws them, in one look for every armour, as
+-- on the bicycle.
 --
 -- The game doesn't get into a vehicle made during the same key press, and doesn't always get out of this one. So the script
 -- waits a moment for the game, then does what the game hasn't.
 
-local BENCH, SEAT = "solarpunk-timber-bench", "solarpunk-timber-bench-seat"
+local look = require("scripts.bench-look")
+
+local SEAT = "solarpunk-timber-bench-seat"
 local REACH = 2.5 -- tiles from a bench's middle
 local ASK_TICKS, WATCH_TICKS = 2, 10
 local WAYS = {
@@ -38,7 +41,7 @@ local function rider(car, half)
 end
 
 local function draw(bench, half, who)
-  local name = "solarpunk-timber-bench-sitter-" .. half .. "-" .. WAYS[bench.direction]
+  local name = bench.name .. "-sitter-" .. half .. "-" .. WAYS[bench.direction]
   -- Things in one layer are drawn in the order of the ground they stand on: over the bench, and the one in front last.
   local front = (half == 1) == (bench.direction ~= defines.direction.west)
   local at = bench.position
@@ -114,9 +117,23 @@ local function sit(player, bench)
   watch(id, seat)
 end
 
+-- Another look is another bench in the same place: whoever sits there stays, and is drawn anew.
+look.moved[#look.moved + 1] = function(id, bench)
+  local seat = storage.bench_seats and storage.bench_seats[id]
+  if not seat then return end
+  storage.bench_seats[id], storage.bench_seats[bench.unit_number] = nil, seat
+  seat.bench = bench
+  script.register_on_object_destroyed(bench)
+  for half, sitter in pairs(seat.sitters) do
+    wipe(sitter)
+    seat.sitters[half] = nil
+  end
+  watch(bench.unit_number, seat)
+end
+
 local function nearest_bench(player)
   local at, best, near = player.position, nil, nil
-  for _, bench in pairs(player.surface.find_entities_filtered{name = BENCH, position = at, radius = REACH}) do
+  for _, bench in pairs(player.surface.find_entities_filtered{name = look.entities, position = at, radius = REACH}) do
     local p = bench.position
     local far = (p.x - at.x) ^ 2 + (p.y - at.y) ^ 2
     if not near or far < near then best, near = bench, far end
@@ -178,7 +195,7 @@ local lib = {
     -- Nobody sits through an attack. Enemies go for the seat, and any harm to it or to the bench gets everyone up.
     [defines.events.on_entity_damaged] = function(event) -- scripts/bicycle.lua sets this event's filter
       local hurt = event.entity
-      if not (storage.bench_seats and hurt.valid and (hurt.name == BENCH or hurt.name == SEAT)) then return end
+      if not (storage.bench_seats and hurt.valid and (look.get(hurt) or hurt.name == SEAT)) then return end
       for id, seat in pairs(storage.bench_seats) do
         if seat.bench == hurt or seat.car == hurt then return remove(id, seat) end
       end

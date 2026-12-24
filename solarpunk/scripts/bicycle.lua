@@ -14,6 +14,7 @@
 -- A crash hurts the bicycle and not what it hits. The prototype makes the game's own damage, the same
 -- for both sides, too small to change any health. Its event still tells how hard the crash was.
 
+local BENCHES = require("scripts.bench-look").entities
 local built = require("scripts.built")
 
 local PARKED = "solarpunk-bicycle"
@@ -159,7 +160,8 @@ end
 -- Everything in the world raises on_entity_damaged, and the mod has one filter for it. The other script here that uses
 -- the event is scripts/timber-bench.lua: one more must add its entities too.
 local function only_ours()
-  local filters = {{filter = "name", name = "solarpunk-timber-bench"}, {filter = "name", name = "solarpunk-timber-bench-seat"}}
+  local filters = {{filter = "name", name = "solarpunk-timber-bench-seat"}}
+  for _, name in pairs(BENCHES) do filters[#filters + 1] = {filter = "name", name = name} end
   for name in pairs(BICYCLES) do filters[#filters + 1] = {filter = "name", name = name} end
   script.set_event_filter(defines.events.on_entity_damaged, filters)
 end

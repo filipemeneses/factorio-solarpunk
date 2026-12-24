@@ -2,7 +2,7 @@
 
 python capture.py            every GIF below
 python capture.py NAME.gif   only the captures these GIFs need, and only they are rebuilt
-python capture.py timber-bench.png   the timber bench, a still
+python capture.py timber-bench.png   the timber bench, a still; timber-bench-looks.png for its six looks
 """
 import json
 import os
@@ -29,6 +29,7 @@ CAPTURES = {
     "capture_canopy.lua": (("canopy???.png",), "canopy115.png"),
     "capture_boardwalk.lua": (("boardwalk???.png",), "boardwalk095.png"),
     "capture_bench.lua": ((), "timber-bench.png"),
+    "capture_bench_looks.lua": ((), "timber-bench-looks.png"),
     "capture_fence.lua": (("fence???.png",), "fence063.png"),
     "capture_wall.lua": (("wall???.png",), "wall063.png"),
     "capture_vane.lua": (("vane???.png", "vane-*.png"), "vane-smoke.png"),
@@ -173,7 +174,7 @@ def build_gifs(names):
 
 
 if __name__ == "__main__":
-    stills = {"timber-bench.png": "capture_bench.lua"}
+    stills = {"timber-bench.png": "capture_bench.lua", "timber-bench-looks.png": "capture_bench_looks.lua"}
     asked = sys.argv[1:] or [*gifs, *stills]
     for name in stills.keys() & set(asked):
         capture(stills[name])
