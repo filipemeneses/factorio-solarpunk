@@ -13,7 +13,7 @@ local STEAM = "solarpunk-soil-sprayer-steam"
 local EVERY = 2 -- ticks from one step to the next, for each shooter
 -- What a step of each jet does, by the effect its stream raises: how far from the drop it reaches, how many bare tiles
 -- it waters, how many flames it puts out, how many drops a planter box gets, and the size of the stain.
--- At full speed (20 tiles/s) the rover's leaves a strip 8 to 9 tiles wide, and soaks the boxes it passes for good.
+-- At full speed (20 tiles/s) the rover's leaves a strip 8 tiles wide, and soaks the boxes it passes for the full 5 minutes.
 local JETS =
 {
   ["solarpunk-soil-sprayer-stream"] = {reach = 2.6, tiles = 1, flames = 2, drops = 1, stain = 1},

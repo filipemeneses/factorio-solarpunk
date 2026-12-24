@@ -444,6 +444,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |
 | `alien-biomes`, `alien-biomes-fade` | Alien Biomes: what grows on its ground, restoring, wearing out, the sprayer, layers; the desert's return | `-ExtraMods`, `-Ticks 200000`, `1300000` |
+| `rover-sprayer`, `rover-sprayer-sweep`, `rover-sprayer-tonic`, `rover-sprayer-jobs` | The solar rover's sprayer: the strip it greens at full speed, how tonic is loaded and how long it lasts, fires, planter boxes, no harm | |
 | `timber-fence`, `timber-wall` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 | `paint-brush`, `paint-brush-fence` | Every paint on walls, fences, gates, ghosts and blueprints. Clicks and drags are told to its script; a real mouse needs the game | |
 | `hedge` | Which vehicles break through and at what speed, biters, the three styles in blueprints and by hand. The keys are told to its script; real keys need the game | |

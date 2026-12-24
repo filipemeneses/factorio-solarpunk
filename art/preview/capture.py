@@ -35,6 +35,7 @@ CAPTURES = {
     "capture_fence.lua": (("fence???.png",), "fence063.png"),
     "capture_wall.lua": (("wall???.png",), "wall063.png"),
     "capture_vane.lua": (("vane???.png", "vane-*.png"), "vane-smoke.png"),
+    "capture_rover_sprayer.lua": (("rover-spray???.png",), "rover-green-1900.png"),
 }
 
 
