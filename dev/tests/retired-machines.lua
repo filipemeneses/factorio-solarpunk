@@ -1,4 +1,4 @@
--- Retired machines, every size in prototypes/base/retired-looks.lua: made from the start, each new one with a look of its own,
+-- Retired machines, every size in prototypes/base/retired-looks.lua: made as soon as what they are made of, each new one with a look of its own,
 -- and a look that blueprints, ghosts and clones keep. Their windows are in windows.lua, their pictures in dev/check.py art.
 
 local sizes = require("__solarpunk__/prototypes/base/retired-looks")
@@ -12,7 +12,11 @@ return function(say, expect, lab_surface)
     local choice = new_choice(size.looks, 1)
     local proto = prototypes.entity[name]
     expect(proto.tile_width == size.tiles[1] and proto.tile_height == size.tiles[2], name, "takes", proto.tile_width, "by", proto.tile_height)
-    expect(force.recipes[name].enabled, name, "is there from the start")
+    if size.technology then
+      expect(not force.recipes[name].enabled, name, "waits for", size.technology)
+      force.technologies[size.technology].researched = true
+    end
+    expect(force.recipes[name].enabled, name, "can be made", size.technology and "after " .. size.technology or "from the start")
     for _, look in ipairs(size.looks) do
       expect(prototypes.entity[look], look, "is a machine of the game")
     end

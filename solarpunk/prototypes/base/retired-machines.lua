@@ -2,7 +2,8 @@
 -- The machine is the game's own picture at its own size, a little dulled; only the soot, rust, moss and plants are ours. The
 -- look is the entity's graphics variation, so saves, blueprints and ghosts keep it. A new one starts with a random look, and the
 -- player picks another in a window (scripts/retired-machines.lua).
--- Art: factorio-art, examples/retired-machines-2x2 (export.py writes the looks-graphics.lua).
+-- Art: factorio-art, examples/retired-machines-2x2 and -3x3 (export.py writes the looks-graphics.lua).
+local unlock = require("prototypes.unlock")
 local sizes = require("prototypes.base.retired-looks")
 local wall, item = data.raw["wall"]["stone-wall"], data.raw["item"]["stone-furnace"]
 
@@ -60,10 +61,11 @@ for _, size in ipairs(sizes) do
       type = "recipe",
       name = name,
       localised_name = title,
-      enabled = true, -- from the start, as what it is made of
+      enabled = not size.technology, -- with what it is made of
       energy_required = 1,
       ingredients = size.cost,
       results = {{type = "item", name = name, amount = 1}},
     },
   })
+  if size.technology then unlock(size.technology, name) end
 end

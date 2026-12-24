@@ -41,7 +41,7 @@ script.on_event(defines.events.on_tick, function(event)
       window.location = {24, 24}
     end
   elseif event.tick == 60 then
-    game.take_screenshot{surface = s, position = {-1.5, -5}, resolution = {1500, 620}, zoom = 2, path = "retired-machines.png",
+    game.take_screenshot{surface = s, position = {1.5, -0.5}, resolution = {1860, 1200}, zoom = 2, path = "retired-machines.png",
                          show_entity_info = false, show_gui = false, force_render = true, daytime = 0}
     if player then
       game.take_screenshot{player = player, position = {30, 0}, resolution = {700, 300}, zoom = 2, path = "retired-machines-window.png", show_gui = true, daytime = 0}
