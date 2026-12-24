@@ -4,6 +4,7 @@ Date: 2026-12-24
   Features:
     - Topiary: a hedge that starts as a shaggy bush. Click it to clip it at once into one of 18 other shapes, as often as you like: a spidertron, a locomotive, a rocket, a gear, an inserter, a tank, a pipe to ground, a pipe elbow, a science flask, a fish, a cat, a dog, a bee, a beehive, a spiral, stacked balls, a cone or a peacock. In polluted air it thins, browns and ends as bare twigs, within an hour at 120 pollution and faster in dirtier air. It never dies of it: clean air brings it back within an hour. Unlocked by Gardening. The map setting for garden growth speeds both up or stops them.
     - Hedge: a clipped garden hedge from 2 wood, from the start, in three styles: flat, cloud and on stilts. Point at it and press R to change the whole connected hedge, or Shift+R to change one piece. A car drives straight through it, but a gentle bump does it no lasting harm.
+    - Garden clutter: things left standing about, so that a place looks lived in. One small item with 19 looks: click it to choose a watering can, a wheelbarrow, muddy boots, a tea break, a pipe flamingo, a retired inserter, a game of chess and more. Point at it and press R to turn it. 4 wood and 1 iron plate, from the start.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------

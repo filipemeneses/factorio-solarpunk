@@ -60,6 +60,7 @@ return function(say, expect, lab_surface)
     ["solarpunk-garden-pond-open"] = building("solarpunk-garden-pond"),
     ["solarpunk-topiary-open"] = building("solarpunk-topiary"),
     ["solarpunk-timber-bench-open"] = building("solarpunk-timber-bench"),
+    ["solarpunk-garden-clutter-open"] = building("solarpunk-garden-clutter"),
     ["solarpunk-pet-open"] =
     {
       make = function()

@@ -44,6 +44,8 @@ handler.add_libraries({
   require("scripts.timber-bench"),
   require("scripts.timber-canopy"),
   require("scripts.bench-window"),
+  require("scripts.garden-clutter"),
+  require("scripts.clutter-window"),
   require("scripts.sun-boiler"),
   require("scripts.land-health"),
   require("scripts.tree-health"),

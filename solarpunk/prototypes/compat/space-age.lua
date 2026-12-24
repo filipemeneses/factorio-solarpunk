@@ -91,6 +91,12 @@ for i, look in ipairs(require("prototypes.base.bench-looks")) do
   }
 end
 
+-- And so does the grass round garden clutter.
+data.raw["simple-entity-with-owner"]["solarpunk-garden-clutter"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
 -- And the timber signpost, for its moss and grass.
 for name, board in pairs(data.raw["display-panel"]) do
   if name:find("^solarpunk%-timber%-signpost") then board.surface_conditions = {{property = "pressure", min = 400}} end
