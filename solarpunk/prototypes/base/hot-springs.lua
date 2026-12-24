@@ -143,7 +143,7 @@ data:extend({
     {
       {count = 1, render_layer = "decorative", animation = {filename = ENTITY .. spring .. "/water.png", priority = "extra-high",
         width = 80, height = 64, frame_count = 32, line_length = 8, scale = 0.5, shift = {0, -0.0625}, animation_speed = 0.25}},
-      {count = 1, render_layer = "smoke", animation = steam(spring, 112, 112, {0.625, -1.25}, 0.95)},
+      {count = 1, render_layer = "smoke", animation = steam(spring, 112, 112, {0.625, -1.25}, 0.7)},
     },
     map_color = {0.2, 0.95, 0.9},
     map_grid = false,
@@ -205,7 +205,7 @@ data:extend({
     circuit_connector = wires({27, 24, 15.5, 3}, {25, -22.5, 14.5, 3}, {25, -18, 19.5, 3}, {27, 24, 15.5, 3}),
     circuit_wire_max_distance = default_circuit_wire_max_distance,
   },
-  wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 322, height = 280}),
+  wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 258, height = 236}),
   item(tap, tap_icons, "extraction-machine", "b[fluids]-b[" .. tap .. "]", 20),
   recipe(tap, 3, {{"steel-plate", 10}, {"stone-brick", 10}, {"pipe", 10}, {"iron-gear-wheel", 5}}),
 })
