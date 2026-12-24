@@ -9,7 +9,7 @@ local GROUP, WOOD, DARK = "solarpunk-retired-machines", 5, {0.8, 0.75, 0.7}
 local DESCRIPTION = {"solarpunk.retired-machine-description"}
 
 local layers = {}
-for _, file in ipairs({"2x2", "3x3", "other-sizes", "more-looks"}) do
+for _, file in ipairs({"2x2", "3x3", "other-sizes", "more-looks", "six-more"}) do
   for name, some in pairs(require("__solarpunk__/graphics/entity/retired-machines/layers-" .. file)) do layers[name] = some end
 end
 

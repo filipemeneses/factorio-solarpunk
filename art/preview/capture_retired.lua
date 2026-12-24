@@ -42,6 +42,9 @@ script.on_event(defines.events.on_tick, function(event)
       end
       if machine == "heat-exchanger" then x, y = -22, y + 7 end
     end
+    if prototypes.entity["solarpunk-retired-big-mining-drill"] then
+      for i, way in ipairs({"north", "east", "south", "west"}) do place("solarpunk-retired-big-mining-drill", -27 + 7 * i, y + 7, defines.direction[way]) end
+    end
     if player then
       -- the tab as the crafting menu lays it out
       local window = player.gui.screen.add{type = "frame", direction = "vertical", caption = {"item-group-name.solarpunk-retired-machines"}}
@@ -56,7 +59,7 @@ script.on_event(defines.events.on_tick, function(event)
       window.location = {24, 24}
     end
   elseif event.tick == 60 then
-    game.take_screenshot{surface = s, position = {-2, 1}, resolution = {1620, 2700}, zoom = 1.1, path = "retired-machines.png",
+    game.take_screenshot{surface = s, position = {1, 5}, resolution = {1880, 2980}, zoom = 1.1, path = "retired-machines.png",
                          show_entity_info = false, show_gui = false, force_render = true, daytime = 0}
     if player then
       game.take_screenshot{player = player, position = {30, 80}, resolution = {520, 420}, zoom = 1, path = "retired-machines-tab.png", show_gui = true, daytime = 0}
