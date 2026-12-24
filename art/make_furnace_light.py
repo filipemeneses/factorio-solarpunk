@@ -65,6 +65,7 @@ def main():
     body = under("base", sheet("base", "RGBA")[..., 3], (sh, sw), at)
     glow = under("glow", sheet("glow", "RGB").max(axis=2), (sh, sw), at)
     opening = np.clip((glow - 0.15) / 0.35, 0, 1)      # the glowing opening, feathered
+    opening[:round(sh / 2 - sy)] = 0                   # not the lens's spot and beam, behind the furnace's middle
     ys, xs = np.nonzero(opening > 0.5)
     cy, cx = ys.mean(), xs.mean()
     y, x = np.mgrid[:sh, :sw]

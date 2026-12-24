@@ -196,17 +196,16 @@ def ivy(rng, k, spots, dark="#3f5c10", light="#b4cc44"):
 
 
 def lens(k, at, w, h, R, frame, bar=.075):
-    """The sun-tracking Fresnel lens: blue glass, bright rings and the sun caught in it."""
-    n = 60
+    """The sun-tracking Fresnel lens: a pale, milky sheet cut with bold rings, the sun caught in its middle."""
+    n = 90
     u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij")
     p = np.stack([u * w / 2, np.full_like(u, -.03), v * h / 2], -1).reshape(-1, 3)
-    d = np.hypot(u * w / h - .35, v - .30).ravel()   # rings centred on the sun's glint, high on the right
-    q = (u * .9 + v * .45).ravel()
-    c = np.array(lin("#0c2c3c")) + np.outer(np.clip(.62 - .5 * q, 0, 1) ** 1.6, np.array(lin("#3c92a4")))
-    for a, b in ((-.55, .16), (-.22, .06)):          # two bars of reflected sky
-        c += np.outer(np.clip(1 - np.abs(q - a) / b, 0, 1) ** .4 * .20, [.75, 1, 1])
-    c += np.outer((np.cos(d * 17) > .82) * np.clip(1.5 - d, 0, 1) * .13, [.7, 1, 1])
-    c += np.outer(np.exp(-(d / .13) ** 2) * 1.4 + np.exp(-(d / .30) ** 2) * .28, [1, .84, .5]) * .72
+    d = np.hypot(u * w / h, v).ravel()               # rings round the middle, five to the frame
+    q = (u * .5 - v * .6).ravel()
+    ring = .5 + .5 * np.cos(d * math.tau * 3.1)
+    c = np.outer(.62 + .38 * ring - .10 * q, np.array(lin("#8fa9a9")))
+    c *= (1 - .72 * np.clip((.22 - ring) / .22, 0, 1))[:, None]              # the dark groove between two rings
+    c += np.outer(np.exp(-(d / .20) ** 2) * 1.1 + np.exp(-(d / .50) ** 2) * .22, [1, .86, .55])
     f = [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)]
     k["glass"].add(p @ np.array(R).T + np.array(at), f, np.clip(c, 0, 1))
     at = Vector(at)
@@ -524,14 +523,12 @@ def solar_kiln(rng, k):
         k.box("stone", (s * .33, -D / 2 - .09, .19), (.17, .16, .38), None, (1.1, 1.05, .95))
     k.box("stone", (0, -D / 2 - .14, .04), (.90, .24, .10))
     k.cyl("steel", (.0, .0, H), (0, 0, H + .40), .08)
-    k.box("stone", (-.62, .42, H + .55), (.28, .28, 1.15), None, (.85, .8, .75))
-    k.box("stone", (-.62, .42, H + 1.14), (.36, .36, .10))
     lens(k, (-.06, -.18, H + .46), 1.86, 1.20, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .12)
     return 0, 30
 
 
 def solar_furnace(rng, k):
-    """A cut-down steel tank, patched and riveted, with a glowing grate and a bigger, rust-framed lens."""
+    """A cut-down steel tank, patched and riveted, with a glowing grate and a bigger lens."""
     H, r = .92, 1.02
     k.cyl("steel", (0, 0, 0), (0, 0, H), r + .03, r, 40, (.74, .76, .8))
     k.cyl("steel", (0, 0, H), (0, 0, H + .16), r - .03, .45, 40)
@@ -549,11 +546,8 @@ def solar_furnace(rng, k):
     k.box("steel", (0, -1.26, .06), (1.0, .26, .12))
     k.tube("copper", [(1.0, .1, .95), (1.18, -.12, .92), (1.22, -.30, .70), (1.16, -.45, .30), (1.04, -.55, .15)], .11)
     k.ring("steel", (1.22, -.30, .70), .115, .04)
-    k.cyl("rust", (-.58, .42, H), (-.58, .42, H + 1.18), .12)
-    k.cyl("rust", (-.58, .42, H + 1.18), (-.58, .42, H + 1.32), .17, .19)
-    k.cyl("dark", (-.58, .42, H + 1.30), (-.58, .42, H + 1.33), .13)
     k.cyl("steel", (0, 0, H), (0, 0, H + .5), .10)
-    lens(k, (.06, -.22, H + .60), 2.06, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "rust", .13)
+    lens(k, (.06, -.22, H + .60), 2.06, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .13)
     return 0, 30
 
 

@@ -63,7 +63,7 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Seed bomb:** clay, seeds and crossed twine, with a sprout.
 - **Sapling:** a stem and few big leaves over a tied sack of roots. The stem must show between them, or it is a potted
   herb. Vanilla's tree icons are dark and have many small leaves; the seeds are acorns.
-- **Solar kiln and furnace:** stone with a pale frame, against a steel tank with a copper frame and a grate.
+- **Solar kiln and furnace:** stone with an arched mouth, against a steel tank with rusty hoops and a grate. Both under the same pale, ringed lens.
 - **Wind turbines:** slim blades on steel legs, against broad blades on a stout concrete tower.
 - **Biogas:** a big round body in straw yellow-green, where petroleum gas is a black cross. No red atoms: those are sulfuric acid.
 - **Fertilizer:** an open sack with a blue patch. The sprout stays small and to one side, as the seed bomb has the big one.
