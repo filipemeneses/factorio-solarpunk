@@ -35,7 +35,7 @@ return function(say, expect, lab_surface)
         return 70
       end,
       function()
-        local want = wind(game.tick) * 100
+        local want = wind.strength(game.tick) * 100
         say("wind", read(C.lamp, "wind"), "of", want, "daylight", read(C.lamp, "daylight"), "pollution", read(C.lamp, "pollution"))
         expect(math.abs(read(C.lamp, "wind") - want) <= 2, "the wind", read(C.lamp, "wind"), want)
         expect(read(C.lamp, "daylight") == 100, "full day", read(C.lamp, "daylight"))

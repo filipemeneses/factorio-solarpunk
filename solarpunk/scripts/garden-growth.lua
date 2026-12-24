@@ -1,5 +1,5 @@
--- Gardens grow. In clean air (scripts/clean-air.lua) garden grass turns by itself into the richer
--- garden tiles, a tier at a time, and in dirty air it waits. Nothing ever shrinks back.
+-- Gardens grow. In clean air garden grass turns by itself into the richer garden tiles, a tier at a time.
+-- In dirty air it does so slower, down to not at all (scripts/garden-air.lua). Nothing ever shrinks back.
 --
 -- A tile rarely blooms alone, but quickly beside one that already has, so flowers start in a few
 -- spots and spread in patches. Each tier takes three times as long as the one before. A 16x16 lawn is
@@ -11,8 +11,8 @@
 -- the last. (Only past a few hundred chunks of garden is a round long enough to slow it a little.)
 --
 -- Fertilizer (scripts/fertilizer.lua) gives a plot FEED seconds of growth on top of its own. The plot
--- takes them up over about 200 seconds, not in one jump, so flowers still spread in patches. In dirty
--- air the rest waits in the soil, as growth does.
+-- takes them up over about 200 seconds, not in one jump, so flowers still spread in patches. Dirty
+-- air slows that as it slows growth, and the rest waits in the soil.
 --
 -- Bees (scripts/beehive.lua) make a plot's own growth BEES times as fast while they work it. They don't
 -- hurry fertilizer.
@@ -21,8 +21,8 @@
 -- what bees add. More ponds in reach add nothing. A plot knows the ponds that reach into it (storage.pond_plots), as
 -- they join when they are built (scripts/garden-pond.lua).
 
-local clean_air_limit = require("scripts.clean-air")
 local garden = require("prototypes.base.planter-garden")
+local garden_air = require("scripts.garden-air")
 local own_tiles = require("scripts.own-tiles")
 local own_turn = require("scripts.own-turn")
 local pond_shape = require("scripts.pond-shape")
@@ -100,7 +100,8 @@ local function visit(record)
   local seconds = (tick - record.tick) / 60 * speed
   record.tick = tick
   local left, top = record.x * PLOT, record.y * PLOT
-  if seconds == 0 or surface.get_pollution({left, top}) > clean_air_limit() then return end
+  if seconds > 0 then seconds = seconds * garden_air(surface, {left, top}) end
+  if seconds == 0 then return end
   local passes, own = 1, seconds
   if record.fed then
     local taken = math.min(record.fed, FEED_RATE * seconds / speed)
@@ -193,7 +194,7 @@ local function feed(surface, position)
   local function has(tiles) return surface.count_tiles_filtered{area = area, name = tiles, limit = 1} > 0 end
   if not has(GROWING) then return has(TIERS[TOP]) and "full-bloom" or "no-garden" end
   if settings.global[SPEED].value == 0 then return "growth-off" end
-  if surface.get_pollution(area[1]) > clean_air_limit() then return "dirty-air" end
+  if garden_air(surface, area[1]) == 0 then return "dirty-air" end
   add_plot(surface.index, x, y)
   local record = storage.gardens.list[storage.gardens.index[surface.index .. ":" .. x .. ":" .. y]]
   record.fed = (record.fed or 0) + FEED

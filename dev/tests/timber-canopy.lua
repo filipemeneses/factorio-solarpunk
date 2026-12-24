@@ -106,10 +106,11 @@ return function(say, expect, lab_surface)
         V.clean[i] = place(i * 6 + 0.5, 0.5)
         V.vine[i] = vines.get(V.clean[i])
       end
-      V.dirty = place(0.5, 96.5)
+      V.dirty, V.slow = place(0.5, 96.5), place(0.5, -95.5)
       local pollution = game.map_settings.pollution
       pollution.enabled, pollution.diffusion_ratio, pollution.ageing = true, 0, 0 -- so it stays in one chunk
       V.surface.set_pollution(V.dirty.position, 100000)
+      V.surface.set_pollution(V.slow.position, 120) -- half as fast
       speed(20) -- on the roof in 30 s, along the beams in 90 s, full in 360 s
       return 1400
     end,
@@ -119,6 +120,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       all_at(2, "up on the roof")
+      expect(vines.get_look(V.slow) == 1 and status(V.slow) == "solarpunk.planter-slowed", "slower in dirty air", V.slow.graphics_variation, status(V.slow))
       expect(status(V.clean[1]) == "solarpunk.vines-growing", "says it grows", status(V.clean[1]))
       V.copy = V.clean[1].clone{position = {0.5, 30.5}}
       expect(vines.get_look(V.copy) == 2 and vines.get(V.copy) == V.vine[1], "a clone keeps its vine", V.copy.graphics_variation)
@@ -126,6 +128,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       all_at(3, "along the beams")
+      expect(vines.get_look(V.slow) == 2, "it climbs in dirty air too", V.slow.graphics_variation)
       expect(vines.get_look(V.copy) == 3, "the clone too", V.copy.graphics_variation)
       speed(0)
       return 1000

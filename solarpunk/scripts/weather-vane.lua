@@ -1,5 +1,5 @@
 -- The weather vane reads the weather where it stands and sends it to the circuit network: the wind all wind machines
--- share (scripts/wind.lua), the daylight, and the pollution in its chunk. It tells what is true now, and forecasts
+-- share, as strong as it blows on this planet (scripts/wind.lua), the daylight, and the pollution in its chunk. It tells what is true now, and forecasts
 -- nothing. The game sends no signal for 0, and a circuit condition reads that as 0.
 --
 -- It is a constant combinator whose values this sets once a second. A vane can't be opened: anything set by hand
@@ -24,7 +24,7 @@ local SPIN = 0.7 -- frames a tick in full wind: about 1.2 turns a second
 local PARTS = {"cups_shadow", "vane_shadow", "cups", "vane"}
 
 -- storage.vanes: a queue of {entity, cups, vane and their shadows = drawings, speed = frames a tick of the cups,
--- offset = theirs, wind, daylight, pollution = what it sends}, by unit number
+-- offset = theirs, share = how much of the wind its planet gets, wind, daylight, pollution = what it sends}, by unit number
 
 local function erase(record)
   for _, part in pairs(PARTS) do
@@ -48,10 +48,11 @@ local function draw(record)
   record.speed = 0
 end
 
-local function send(record, tick)
+-- strength, here and below: the wind now, on Nauvis
+local function send(record, strength)
   local entity = record.entity
   local surface = entity.surface
-  local now_wind = math.floor(wind(tick) * 100 + 0.5)
+  local now_wind = math.floor(strength * record.share * 100 + 0.5)
   local now_daylight = math.floor(sunlight.daylight(surface) * 100 + 0.5)
   local pollutant = surface.pollutant_type
   local now_pollution = pollutant and math.floor(surface.get_pollution(entity.position) + 0.5) or 0
@@ -65,11 +66,11 @@ local function send(record, tick)
 end
 
 -- Turns the arrow and sets the speed of the cups.
-local function move(record, tick)
+local function move(record, tick, strength)
   local entity = record.entity
   local surface = entity.surface
   if not in_view(tick, surface.index, entity.position) then return end
-  local strength = wind(tick)
+  strength = strength * record.share
   -- Gusts: it swings a little, more in a stronger wind, each vane in its own time.
   local own = entity.unit_number * 1.7
   local gust = (math.sin(tick / 47 + own) + 0.6 * math.sin(tick / 19 + own * 2)) * 0.018 * strength
@@ -90,13 +91,13 @@ end
 local function add(entity)
   local id = entity.unit_number
   if storage.vanes.index[id] then return end
-  local record = {entity = entity, offset = 0}
+  local record = {entity = entity, offset = 0, share = wind.share(entity.surface)}
   entity.operable = false
   draw(record)
   queue.add(storage.vanes, id, record)
   local behavior = entity.get_or_create_control_behavior()
   for i = behavior.sections_count, 2, -1 do behavior.remove_section(i) end -- from a blueprint someone edited
-  send(record, game.tick)
+  send(record, wind.strength(game.tick))
 end
 
 local function rebuild()
@@ -119,13 +120,13 @@ end)
 lib.on_nth_tick = own_turn(UPDATE_TICKS, TURN, function(event)
   local vanes = storage.vanes
   if not (vanes and vanes.list[1]) then return end
-  local tick = event.tick
+  local tick, strength = event.tick, wind.strength(event.tick)
   queue.step(vanes, queue.share(vanes, ROUND), function(record)
     if not record.entity.valid then return false end -- its drawings went with it
-    send(record, tick)
+    send(record, strength)
   end)
   for _, record in pairs(vanes.list) do
-    if record.entity.valid and record.vane.valid then move(record, tick) end
+    if record.entity.valid and record.vane.valid then move(record, tick, strength) end
   end
 end)
 

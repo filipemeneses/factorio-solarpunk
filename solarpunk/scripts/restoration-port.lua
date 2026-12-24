@@ -76,8 +76,8 @@ local HATCH = {x = 0, y = 0.6875}
 local TUBE = {x = 0, y = -0.6875, direction = 8}
 local ARMS =
 {
-  {x = 1.1875, y = -0.4375, direction = 10}, {x = -1.1875, y = -0.4375, direction = 6},
-  {x = -1.25, y = 0.8125, direction = 2}, {x = 1.25, y = 0.8125, direction = 14},
+  {x = 1.4375, y = -0.5625, direction = 10}, {x = -1.4375, y = -0.5625, direction = 6},
+  {x = -1.4375, y = 1.0625, direction = 2}, {x = 1.4375, y = 1.0625, direction = 14},
 }
 local HOP_SPEED = 0.08 -- tiles per tick, from place to place at the port
 local DRY_TICKS = 300 -- a port this long without water shows an empty pool

@@ -7,7 +7,7 @@ local frogs = require("__solarpunk__/scripts/frogs")
 local NAME = "solarpunk-garden-pond"
 
 return function(say, expect, lab_surface)
-  local surface, clean, dirty, other, changed, copy, maker
+  local surface, clean, dirty, slow, other, changed, copy, maker
 
   local function place(x, y)
     return surface.create_entity{name = NAME, position = {x, y}, force = "player", raise_built = true}
@@ -44,7 +44,7 @@ return function(say, expect, lab_surface)
       local by_hand = prototypes.entity["character"].crafting_categories
       for category in pairs(prototypes.recipe[NAME].categories) do expect(not by_hand[category], "not by hand", category) end
 
-      clean, other, changed, dirty = place(0, 0), place(0, 10), place(0, 20), place(96, 0)
+      clean, other, changed, dirty, slow = place(0, 0), place(0, 10), place(0, 20), place(96, 0), place(96, 64)
       expect(clean.graphics_variation == 1, "a new pond is a bare rectangle", clean.graphics_variation)
       expect(not surface.can_place_entity{name = "wooden-chest", position = {2.5, 1.5}, force = "player"}, "nothing fits in its corner")
       expect(surface.can_place_entity{name = "wooden-chest", position = {3.5, 0.5}, force = "player"}, "a chest right beside it")
@@ -55,6 +55,7 @@ return function(say, expect, lab_surface)
       local pollution = game.map_settings.pollution
       pollution.enabled, pollution.diffusion_ratio, pollution.ageing = true, 0, 0 -- so it stays in one chunk
       surface.set_pollution(dirty.position, 100000)
+      surface.set_pollution(slow.position, 120) -- half as fast
       expect(#prototypes.entity[NAME].items_to_place_this == 1, "placed by its item")
       speed(20) -- lily pads in 30 s, the next in 150 s, all in 360 s
       return 1500
@@ -67,7 +68,8 @@ return function(say, expect, lab_surface)
     function()
       expect(shape.get_look(clean) == 2 and shape.get_look(other) == 2, "lily pads", shape.get_look(clean), shape.get_look(other))
       expect(status(clean) == "solarpunk.pond-growing", "says it grows", status(clean))
-      expect(shape.get_look(dirty) == 1 and status(dirty) == "solarpunk.planter-dirty-air", "waits in dirty air", shape.get_look(dirty), status(dirty))
+      expect(shape.get_look(dirty) == 1 and status(dirty) == "solarpunk.planter-dirty-air", "waits in very dirty air", shape.get_look(dirty), status(dirty))
+      expect(shape.get_look(slow) == 1 and status(slow) == "solarpunk.planter-slowed", "slower in dirty air", shape.get_look(slow), status(slow))
       shape.set(changed, 2)
       expect(shape.get(changed) == 2 and shape.get_look(changed) == 2, "a new shape keeps the growth", changed.graphics_variation)
 
@@ -79,6 +81,7 @@ return function(say, expect, lab_surface)
     function()
       expect(shape.get_look(clean) == 3 and shape.get_look(changed) == 3 and shape.get(changed) == 2, "rushes and flowers", shape.get_look(clean), changed.graphics_variation)
       expect(shape.get_look(copy) == 3, "the clone too", shape.get_look(copy))
+      expect(shape.get_look(slow) == 2, "lilies come in dirty air too", shape.get_look(slow))
       speed(0)
       return 1200
     end,

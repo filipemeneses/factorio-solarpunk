@@ -196,17 +196,16 @@ def ivy(rng, k, spots, dark="#3f5c10", light="#b4cc44"):
 
 
 def lens(k, at, w, h, R, frame, bar=.075):
-    """The sun-tracking Fresnel lens: blue glass, bright rings and the sun caught in it."""
-    n = 60
+    """The sun-tracking Fresnel lens: a pale, milky sheet cut with bold rings, the sun caught in its middle."""
+    n = 90
     u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij")
     p = np.stack([u * w / 2, np.full_like(u, -.03), v * h / 2], -1).reshape(-1, 3)
-    d = np.hypot(u * w / h - .35, v - .30).ravel()   # rings centred on the sun's glint, high on the right
-    q = (u * .9 + v * .45).ravel()
-    c = np.array(lin("#0c2c3c")) + np.outer(np.clip(.62 - .5 * q, 0, 1) ** 1.6, np.array(lin("#3c92a4")))
-    for a, b in ((-.55, .16), (-.22, .06)):          # two bars of reflected sky
-        c += np.outer(np.clip(1 - np.abs(q - a) / b, 0, 1) ** .4 * .20, [.75, 1, 1])
-    c += np.outer((np.cos(d * 17) > .82) * np.clip(1.5 - d, 0, 1) * .13, [.7, 1, 1])
-    c += np.outer(np.exp(-(d / .13) ** 2) * 1.4 + np.exp(-(d / .30) ** 2) * .28, [1, .84, .5]) * .72
+    d = np.hypot(u * w / h, v).ravel()               # rings round the middle, five to the frame
+    q = (u * .5 - v * .6).ravel()
+    ring = .5 + .5 * np.cos(d * math.tau * 3.1)
+    c = np.outer(.62 + .38 * ring - .10 * q, np.array(lin("#8fa9a9")))
+    c *= (1 - .72 * np.clip((.22 - ring) / .22, 0, 1))[:, None]              # the dark groove between two rings
+    c += np.outer(np.exp(-(d / .20) ** 2) * 1.1 + np.exp(-(d / .50) ** 2) * .22, [1, .86, .55])
     f = [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)]
     k["glass"].add(p @ np.array(R).T + np.array(at), f, np.clip(c, 0, 1))
     at = Vector(at)
@@ -524,14 +523,12 @@ def solar_kiln(rng, k):
         k.box("stone", (s * .33, -D / 2 - .09, .19), (.17, .16, .38), None, (1.1, 1.05, .95))
     k.box("stone", (0, -D / 2 - .14, .04), (.90, .24, .10))
     k.cyl("steel", (.0, .0, H), (0, 0, H + .40), .08)
-    k.box("stone", (-.62, .42, H + .55), (.28, .28, 1.15), None, (.85, .8, .75))
-    k.box("stone", (-.62, .42, H + 1.14), (.36, .36, .10))
     lens(k, (-.06, -.18, H + .46), 1.86, 1.20, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .12)
     return 0, 30
 
 
 def solar_furnace(rng, k):
-    """A cut-down steel tank, patched and riveted, with a glowing grate and a bigger, rust-framed lens."""
+    """A cut-down steel tank, patched and riveted, with a glowing grate and a bigger lens."""
     H, r = .92, 1.02
     k.cyl("steel", (0, 0, 0), (0, 0, H), r + .03, r, 40, (.74, .76, .8))
     k.cyl("steel", (0, 0, H), (0, 0, H + .16), r - .03, .45, 40)
@@ -549,11 +546,8 @@ def solar_furnace(rng, k):
     k.box("steel", (0, -1.26, .06), (1.0, .26, .12))
     k.tube("copper", [(1.0, .1, .95), (1.18, -.12, .92), (1.22, -.30, .70), (1.16, -.45, .30), (1.04, -.55, .15)], .11)
     k.ring("steel", (1.22, -.30, .70), .115, .04)
-    k.cyl("rust", (-.58, .42, H), (-.58, .42, H + 1.18), .12)
-    k.cyl("rust", (-.58, .42, H + 1.18), (-.58, .42, H + 1.32), .17, .19)
-    k.cyl("dark", (-.58, .42, H + 1.30), (-.58, .42, H + 1.33), .13)
     k.cyl("steel", (0, 0, H), (0, 0, H + .5), .10)
-    lens(k, (.06, -.22, H + .60), 2.06, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "rust", .13)
+    lens(k, (.06, -.22, H + .60), 2.06, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .13)
     return 0, 30
 
 
@@ -656,25 +650,26 @@ def solar_locomotive(rng, k):
 
 
 def charging_post(rng, k):
-    """A stout green cabinet with a lit gauge, two sprung arms holding the wire, and the plug on its cable."""
+    """A stout steel cabinet in the accumulator's blue-grey, with a lit gauge, a blue and a red wire, and the plug on its yellow cable."""
+    body, blue, red, hose = lin("#8e9cb2"), lin("#2f55d0"), lin("#c8321e"), lin("#e6b018")
     k.box("concrete", (0, 0, .08), (1.30, 1.10, .20))
-    k.box("steel", (0, 0, .26), (1.10, .92, .18))
-    k.cyl("teal", (0, 0, .32), (0, 0, 1.46), .50)
-    k.ball("teal", (0, 0, 1.46), (.50, .50, .34))
-    for z in (.42, 1.44):
-        k.ring("steel", (0, 0, z), .51, .055)
-    k.box("dark", (-.08, -.46, .96), (.44, .16, .74))                 # gauge: four lit bars
+    k.box("plate", (0, 0, .90), (.98, .82, 1.44), None, body)
+    k.box("steel", (0, 0, 1.36), (1.04, .88, .09))
+    k.box("plate", (0, 0, 1.68), (.88, .72, .16), None, body)
+    k.box("dark", (.10, -.42, .82), (.50, .12, .78))                 # gauge: four lit bars
     for i in range(4):
-        k.box("glow", (-.08, -.55, .72 + i * .16), (.30, .04, .11), None, lin("#59e46a"))
-    k.cyl("steel", (0, 0, 1.70), (0, 0, 2.06), .12)
-    for s in (-1, 1):
-        k.tube("copper", [(0, 0, 1.98), (s * .52, 0, 2.18), (s * .60, 0, 2.62)], .075)
-        insulator(k, (s * .60, 0, 2.56), 1.35)
-    k.tube("steel", [(.44, -.18, 1.28), (.78, -.34, 1.26), (.92, -.42, 1.00), (.92, -.44, .60), (.76, -.46, .38),
-                      (.58, -.50, .46), (.52, -.52, .70)], .085)
-    k.cyl("orange", (.52, -.52, .66), (.50, -.52, .98), .15, .13)     # the plug, hung on its hook
-    k.cyl("steel", (.50, -.52, .98), (.49, -.52, 1.12), .09)
-    return 18, 26
+        k.box("glow", (.10, -.49, .56 + i * .17), (.35, .04, .12), None, lin("#59e46a"))
+    k.cyl("steel", (0, .22, 1.70), (0, .22, 2.40), .075)
+    k.box("steel", (0, .22, 2.36), (1.16, .11, .11))
+    for s, wire in ((-1, blue), (1, red)):
+        insulator(k, (s * .54, .22, 2.40), 1.25)
+        k.tube("plate", [(s * .54, .18, 2.62), (s * .72, .12, 2.40), (s * .56, .06, 2.12), (s * .36, 0, 1.98), (s * .32, 0, 1.74)], .055, wire)
+    k.cyl("steel", (0, -.14, 1.74), (0, -.14, 1.90), .17, .12)
+    k.tube("plate", [(0, -.14, 1.86), (-.10, -.18, 2.04), (-.40, -.20, 2.06), (-.72, -.20, 1.84), (-.90, -.20, 1.40), (-.94, -.24, .80), (-.90, -.36, .34),
+                     (-.76, -.46, .24), (-.64, -.48, .44)], .085, hose)
+    k.cyl("orange", (-.64, -.46, .42), (-.66, -.40, .90), .17, .16)   # the plug, hung under its hood on the sunny side
+    k.box("steel", (-.66, -.28, 1.06), (.36, .56, .14))
+    return 14, 30
 
 
 def sunflower_tracker(rng, k):
@@ -742,10 +737,13 @@ def restoration_port(rng, k):
     for b in range(5):
         a = math.tau * b / 5
         k.tube("dark", [top + Vector((math.cos(a + q * 1.5) * q * .52, math.sin(a + q * 1.5) * q * .52, .01)) for q in np.linspace(.10, 1, 12)], .024, (.12, .12, .12), 6)
-    for s in (-1, 1):                             # charging arms with copper tips
-        k.box("steel", (s * 1.32, .12, .35), (.30, .42, .7))
-        k.tube("roboport", [(s * 1.34, .12, .6), (s * 1.52, .12, 1.15), (s * 1.30, .06, 1.6)], .10)
-        k.tube("copper", [(s * 1.30, .06, 1.6), (s * 1.06, 0, 1.68)], .085)
+    for s in (-1, 1):                             # the roboport's arms: two blue beams, a head, and a pale fork with copper tips
+        k.box("steel", (s * 1.32, .12, .35), (.34, .56, .7))
+        for y in (-.09, .33):
+            k.tube("glow", [(s * 1.32, y, .62), (s * 1.50, y, 1.22)], .10, lin("#4d7590"))
+            k.tube("pale", [(s * 1.50, y, 1.26), (s * 1.30, y, 1.66)], .07)
+            k.tube("copper", [(s * 1.32, y, 1.62), (s * 1.24, y, 1.76)], .09)
+        k.box("steel", (s * 1.50, .12, 1.24), (.20, .62, .12))
         for bow, x in ((.24, .06),):              # a red wire hangs from each to the tower, as the roboport's do
             k.tube("red", [Vector((s * (1.44 - x), -.10, 1.22)).lerp(Vector((s * (.66 + x), -.98, .72)), q) + Vector((s * .16, -.10, -bow)) * math.sin(math.pi * q)
                             for q in np.linspace(0, 1, 14)], .042, (2.0, 1.3, 1.3), 8)
@@ -1039,8 +1037,8 @@ def garden_pond_round(rng, k):
 
 
 def sun_lily(rng, k):
-    """Three petals of a few big solar plates round an orange hub, on a round patch of water. The real one has five petals:
-    their small plates turned to dots at 32 px."""
+    """Three petals of a few big solar plates, each in its pale float pipe, round an orange hub with the pole for the wires, on a
+    round patch of water. The real one has five petals: their small plates turned to dots at 32 px."""
     k.cyl("glass", (0, 0, -.06), (0, 0, 0), 1.62, 1.62, 64, lin("#2a6a74"))
 
     def plate(mat, r0, r1, a0, a1, z0, z1, colour=(1, 1, 1)):
@@ -1051,6 +1049,12 @@ def sun_lily(rng, k):
         a = math.tau * i / 3 + math.tau / 4
         half = math.radians(49)
         plate("pale", .42, 1.50, a - half, a + half, .02, .09)
+        rim = [(1.50, t) for t in np.linspace(-half + .10, half - .10, 15)] + [(1.44, half - .02), (.52, half - .06)]
+        rim += [(.44, t) for t in np.linspace(half - .22, -half + .22, 5)] + [(.52, -half + .06), (1.44, -half + .02)]
+        rim = [Vector((r * math.cos(a + t), r * math.sin(a + t), .12)) for r, t in rim]
+        for p, q in zip(rim, rim[1:] + rim[:1]):
+            k.cyl("pale", p, q, .062, .062, 10)
+            k.ball("pale", p, .062)
         for (r0, r1), n in (((.48, .92), 2), ((.99, 1.44), 3)):
             for c in range(n):
                 lo, hi, gap = a - half + 2 * half * c / n, a - half + 2 * half * (c + 1) / n, .036 / ((r0 + r1) / 2)
@@ -1062,7 +1066,10 @@ def sun_lily(rng, k):
         k.box("aged wood", c * .95 + Vector((0, 0, .08)), (1.0, .17, .10), turn)
         k.ball("orange", c * 1.46 + Vector((0, 0, .10)), .15)
     k.cyl("orange", (0, 0, 0), (0, 0, .24), .44, .38, 12)
-    k.cyl("pale", (0, 0, .24), (0, 0, .31), .23, .20, 24)
+    k.cyl("pale", (0, 0, .24), (0, 0, .29), .19, .17, 20)
+    k.cyl("pale", (0, 0, .29), (0, 0, .62), .085, .085, 14)
+    for z in (.56, .68, .80):
+        k.cyl("orange", (0, 0, z), (0, 0, z + .08), .15, .13, 16)
     return 0, 52
 
 

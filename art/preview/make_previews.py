@@ -134,7 +134,7 @@ def sheet(entity, layer):
 
 
 WIND_POLE = {k: sheet("wind-pole", k) for k in ("base", "shadow", "anim", "anim-shadow")}
-FURNACE_LAYERS = ("base", "anim", "shadow", "glow", "service")
+FURNACE_LAYERS = ("base", "anim", "shadow", "glow", "service", "sun")
 FURNACE = {k: sheet("solar-furnace", k) for k in FURNACE_LAYERS + ("light",)}  # glows, lights its body
 KILN = {k: sheet("solar-kiln", k) for k in FURNACE_LAYERS + ("fire",)}       # flames over its embers
 
@@ -423,6 +423,7 @@ def furnace(canvas, pos, frame, layer="body", working=True, sheets=FURNACE):
             else:       # a glow and its light on the body, flickering together as the game draws them
                 canvas.sprite(sheets["glow"], 0, pos, "add", gain=FLICKER[frame % 64])
                 canvas.sprite(sheets["light"], 0, pos, "add", gain=FLICKER[frame % 64])
+            canvas.sprite(sheets["sun"], frame % 64, pos, "add")      # turns with the lens, never flickers
 
 
 def rover(canvas, pos, direction, layer="body", tint=None):

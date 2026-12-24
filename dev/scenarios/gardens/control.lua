@@ -1,12 +1,13 @@
--- Garden tiles: only garden grass can be crafted, after Gardening, and the rest grow in clean air and wait in dirty air,
+-- Garden tiles: only garden grass can be crafted, after Gardening, and the rest grow in clean air, slower in dirty air
+-- and not at all in very dirty air,
 -- and a grown tile keeps what stands on it, the ground under it and its own item.
 local TIERS = {
   "solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden",
   "solarpunk-flower-garden", "solarpunk-flower-carpet",
 }
 local function set_speed(speed) remote.call("solarpunk-gardens", "set_growth_speed", speed) end
--- Two lawns of 16x16 tiles. The clean one lies across a chunk border, the dirty one inside one chunk.
-local CLEAN, DIRTY = {{24,8},{40,24}}, {{72,8},{88,24}}
+-- Three lawns of 16x16 tiles. The clean one lies across a chunk border, the others inside one chunk each.
+local CLEAN, DIRTY, SMOKY = {{24,8},{40,24}}, {{72,8},{88,24}}, {{104,8},{120,24}}
 local FULL = 256
 
 local function counts(area)
@@ -37,9 +38,10 @@ script.on_init(function()
   local p = game.map_settings.pollution
   p.enabled, p.diffusion_ratio, p.ageing = true, 0, 0
   s.pollute({80,16}, 2000) -- the lawn itself absorbs a little
+  s.pollute({112,16}, 240) -- a quarter as fast
 
   local lawn = {}
-  for _, area in pairs{CLEAN, DIRTY} do
+  for _, area in pairs{CLEAN, DIRTY, SMOKY} do
     for x = area[1][1], area[2][1] - 1 do for y = area[1][2], area[2][2] - 1 do
       lawn[#lawn+1] = {name=TIERS[1], position={x,y}}
     end end
@@ -59,12 +61,15 @@ local at_seconds =
     local clean = counts(CLEAN)
     log("Clean lawn after 50 minutes' growth: " .. table.concat(clean, " "))
     assert(clean[1] < FULL and clean[2] > 0, "clean air grows flowers")
+    local smoky = counts(SMOKY)
+    log("Lawn in air four times as dirty: " .. table.concat(smoky, " "))
+    assert(smoky[1] < FULL and smoky[1] > clean[1], "dirty air grows them too, only slower")
   end,
   [240] = function(s)
     local clean = counts(CLEAN)
     log("Clean lawn after 5.8 hours' growth: " .. table.concat(clean, " "))
     assert(clean[1] == 0 and clean[4] > 0, "tier after tier")
-    assert(counts(DIRTY)[1] == FULL, "dirty air keeps a garden waiting")
+    assert(counts(DIRTY)[1] == FULL, "very dirty air keeps a garden waiting")
     s.pollute({80,16}, -5000)
   end,
   [300] = function() assert(counts(DIRTY)[1] < FULL, "and it grows once the air clears") end,
