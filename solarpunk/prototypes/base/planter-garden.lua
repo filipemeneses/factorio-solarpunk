@@ -1,4 +1,4 @@
--- What a planter box needs and grows, and what a sprinkler and a garden pond give. Used by the prototypes and by the scripts.
+-- What a planter box needs and grows, and what a sprinkler, a garden pond and the soil sprayer give. Used by the prototypes and by the scripts.
 return
 {
   connection = "solarpunk-planter-box", -- the kind of water connection boxes and collectors share, and pipes lack
@@ -12,4 +12,6 @@ return
   rain = 6.5,       -- tiles from a sprinkler to the middle of the boxes it reaches
   pond_reach = 8,   -- tiles from a pond's middle to the middle of the boxes it waters and the garden tiles it hurries
   pond_growth = 1.5, -- times as fast as a garden grows by itself
+  soak = 300,       -- seconds that a box sprayed through and through goes without other water
+  soak_steps = 30,  -- drops of the soil sprayer that takes: a second of spraying
 }

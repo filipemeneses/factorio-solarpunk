@@ -16,6 +16,9 @@
 -- The boxes in one chunk clean the same air, so together they take at most garden.chunk_absorbs. That is as
 -- much as 16 boxes, enough for a garden that fills the chunk; more boxes share it, by how green they are.
 --
+-- The soil sprayer (scripts/soil-sprayer.lua) wets a box by hand: record.soaked is how many seconds its soil still
+-- holds. The box uses that only while nothing else waters it.
+--
 -- Boxes from saves up to 0.0.25, when they needed no water, stay green without it until they are given
 -- some for the first time.
 --
@@ -174,6 +177,14 @@ local function drink(record, seconds)
   return amount >= wanted / 2
 end
 
+-- Uses up what the soil sprayer left in the soil. Returns whether it lasted at least half of these seconds.
+local function use_soak(record, seconds)
+  local soaked = record.soaked
+  if not soaked then return false end
+  record.soaked = soaked > seconds and soaked - seconds or nil
+  return soaked >= seconds / 2
+end
+
 local grows_on = {} -- by tile name. Worked out from prototypes, so it needs no saving.
 local function takes_grass(tile)
   local name = tile.name
@@ -270,7 +281,7 @@ local function visit(record)
   local clean = surface.get_pollution(position) <= storage.planters.clean
   absorb(record, seconds)
 
-  local watered = by_pond(record) or rained_on(record) or drink(record, seconds)
+  local watered = by_pond(record) or rained_on(record) or drink(record, seconds) or use_soak(record, seconds)
   if watered then record.old = nil end
   if clean and (watered or record.old) then
     record.vigour = math.min(1, record.vigour + seconds / RECOVER_SECONDS)
@@ -336,6 +347,17 @@ local function find_ponds()
 end
 
 local lib = {}
+
+-- A drop of the soil sprayer: wets every box it reaches a little more.
+function lib.soak(surface, center, radius)
+  local planters = storage.planters
+  if not (planters and planters.list[1]) then return end
+  for _, box in pairs(surface.find_entities_filtered{name = BOX, position = center, radius = radius}) do
+    local at = planters.index[box.unit_number]
+    local record = at and planters.list[at]
+    if record then record.soaked = math.min(garden.soak, (record.soaked or 0) + garden.soak / garden.soak_steps) end
+  end
+end
 
 -- For the scene in Tips and tricks: lets time pass for the boxes alone. They still need real water.
 local HURRY =

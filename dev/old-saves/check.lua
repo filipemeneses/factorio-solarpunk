@@ -9,6 +9,8 @@ local LOSES_FLUID = -- the engine empties machines with a fixed recipe on any ch
 }
 -- Until 0.0.25 everyone could make these from the start. Now they wait for Gardening, unless the force has made garden grass.
 local WAITS_FOR_GARDENING = {[P .. "garden-grass"] = true, [P .. "seed-bomb"] = true}
+-- Until 0.7.0 a canopy's variation was its vine, 1 to 4. Now each vine has four stages, and old ones keep their look, the third.
+local function old_canopy(variation) return (variation - 1) * 4 + 3 end
 local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true}
 
 return function(t, look)
@@ -41,6 +43,7 @@ return function(t, look)
     for id, was in pairs(before.buildings) do
       local is = now[id]
       expect(is, "on opening: gone:", was.name)
+      if was.name:find(P .. "timber-canopy", 1, true) and helpers.compare_versions(storage.saved_by, "0.7.0") < 0 then was.variation = old_canopy(was.variation) end
       for _, key in pairs(is and {"name", "direction", "variation", "items", "text"} or {}) do expect(is[key] == was[key], "on opening:", was.name, key, "was", was[key], "is", is[key]) end
       if is and not LOSES_FLUID[was.name:match("/(.*)")] then
         for fluid, amount in pairs(was.fluids) do expect((is.fluids[fluid] or 0) > amount * 0.95 - 5, "on opening:", was.name, "had", amount, fluid, "has", is.fluids[fluid] or 0) end
