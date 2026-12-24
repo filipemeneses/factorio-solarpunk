@@ -1,5 +1,8 @@
 -- The timber canopy: only its post is solid, so rails, buildings, trains and characters fit under the
--- roof. It joins in rows, wears four growths of plants, comes with Railway and leaves remnants.
+-- roof. It joins in rows, wears one of four vines, comes with Railway and leaves remnants.
+-- `canopy-vines`: how the vines climb, and what blueprints, clones, dirty air and saves from before do to them.
+
+local vines = require("__solarpunk__/scripts/canopy-vines")
 
 local NAME = "solarpunk-timber-canopy"
 
@@ -34,10 +37,11 @@ return function(say, expect, lab_surface)
           expect(fits(NAME, x, y), "canopy beside a canopy", x, y)
           local canopy = build(NAME, x, y)
           C.canopies[#C.canopies + 1] = canopy
-          looks[canopy.graphics_variation] = true
+          looks[vines.get(canopy)] = true
+          expect(vines.get_look(canopy) == 1, "new and bare", canopy.graphics_variation)
         end
       end
-      expect(table_size(looks) > 1, "a row mixes its plants", serpent.line(looks))
+      expect(table_size(looks) > 1, "a row mixes its vines", serpent.line(looks))
 
       expect(not fits("steel-chest", 3.5, 3.5), "a chest on the post")
       expect(fits("steel-chest", 4.5, 3.5), "a chest beside the post")
@@ -78,5 +82,83 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {["timber-canopy"] = steps}
+
+  local V = {}
+  local function place(x, y)
+    return V.surface.create_entity{name = NAME, position = {x, y}, force = "player", raise_built = true}
+  end
+  local function speed(value) remote.call("solarpunk-gardens", "set_growth_speed", value) end
+  local function status(canopy) return canopy.custom_status and canopy.custom_status.label[1] end
+  local function all_at(stage, what)
+    for i, canopy in pairs(V.clean) do
+      expect(vines.get_look(canopy) == stage, what, i, canopy.graphics_variation)
+      expect(vines.get(canopy) == V.vine[i], "the same vine all along", i, vines.get(canopy), V.vine[i])
+    end
+    expect(vines.get_look(V.dirty) == 1 and status(V.dirty) == "solarpunk.planter-dirty-air", "waits in dirty air", V.dirty.graphics_variation, status(V.dirty))
+  end
+
+  local vine_steps =
+  {
+    function()
+      V.surface = lab_surface("canopy-vines")
+      V.clean, V.vine = {}, {}
+      for i = 1, 8 do
+        V.clean[i] = place(i * 6 + 0.5, 0.5)
+        V.vine[i] = vines.get(V.clean[i])
+      end
+      V.dirty = place(0.5, 96.5)
+      local pollution = game.map_settings.pollution
+      pollution.enabled, pollution.diffusion_ratio, pollution.ageing = true, 0, 0 -- so it stays in one chunk
+      V.surface.set_pollution(V.dirty.position, 100000)
+      speed(20) -- on the roof in 30 s, along the beams in 90 s, full in 360 s
+      return 1400
+    end,
+    function()
+      all_at(1, "still bare")
+      return 1000
+    end,
+    function()
+      all_at(2, "up on the roof")
+      expect(status(V.clean[1]) == "solarpunk.vines-growing", "says it grows", status(V.clean[1]))
+      V.copy = V.clean[1].clone{position = {0.5, 30.5}}
+      expect(vines.get_look(V.copy) == 2 and vines.get(V.copy) == V.vine[1], "a clone keeps its vine", V.copy.graphics_variation)
+      return 3700
+    end,
+    function()
+      all_at(3, "along the beams")
+      expect(vines.get_look(V.copy) == 3, "the clone too", V.copy.graphics_variation)
+      speed(0)
+      return 1000
+    end,
+    function()
+      all_at(3, "a speed of 0 stops it")
+      speed(100)
+      return 4000
+    end,
+    function()
+      all_at(4, "full")
+      expect(status(V.clean[1]) == "solarpunk.pond-grown", "says so", status(V.clean[1]))
+
+      -- a blueprint keeps the vine, not the growth
+      local inventory = game.create_inventory(1)
+      inventory.insert("blueprint")
+      inventory[1].create_blueprint{surface = V.surface, force = "player", area = {{6, 0}, {7, 1}}}
+      expect(inventory[1].get_blueprint_entity_count() == 1, "one canopy in the blueprint")
+      local ghost = inventory[1].build_blueprint{surface = V.surface, force = "player", position = {30.5, 30.5}}[1]
+      local _, built = ghost.revive{raise_revive = true}
+      expect(vines.get(built) == V.vine[1] and vines.get_look(built) == 1, "built bare, with the same vine", built.graphics_variation, V.vine[1])
+      inventory.destroy()
+
+      built.destroy() -- while it waits for its turn
+      V.clean[8].die()
+      V.surface.set_pollution(V.dirty.position, 0)
+      return 5000
+    end,
+    function()
+      expect(vines.get_look(V.dirty) == 4, "clean air lets it catch up", V.dirty.graphics_variation)
+      speed(1)
+      return 1
+    end,
+  }
+  return {["timber-canopy"] = steps, ["canopy-vines"] = vine_steps}
 end

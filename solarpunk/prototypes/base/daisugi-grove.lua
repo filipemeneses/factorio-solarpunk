@@ -4,6 +4,7 @@
 -- waiting. scripts/daisugi-grove.lua only draws the trees and the arm.
 local layout = require("prototypes.base.daisugi-layout")
 local garden = require("prototypes.base.planter-garden")
+local wires = require("prototypes.circuit-wires")
 
 local name = "solarpunk-daisugi-grove"
 local cutting = "solarpunk-daisugi-cutting"
@@ -126,6 +127,8 @@ data:extend({
     integration_patch_render_layer = "ground-patch",
     graphics_set = {animation = {layers = grounds}, working_visualisations = running},
     impact_category = "wood",
+    circuit_connector = wires{4, -4.5, 63, 6},
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
     working_sound = -- the water; the arm's own sounds are played by the script, clip by clip
     {
       main_sounds = {{sound = {filename = sound .. "water.ogg", volume = 0.3, audible_distance_modifier = 0.4}, fade_in_ticks = 20, fade_out_ticks = 20}},

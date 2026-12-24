@@ -4,6 +4,7 @@
 -- examples/biogas-generator. Recipes confirmed by the user (DESIGN.md).
 
 require("sound-util")
+local wires = require("prototypes.circuit-wires")
 
 local fluid = "solarpunk-biogas"
 local digester = "solarpunk-biogas-digester"
@@ -153,6 +154,8 @@ data:extend({
     heating_energy = freezes and "100kW" or nil, -- as vanilla's chemical plant and storage tank
     icon_draw_specification = {shift = {0, -0.3}},
     impact_category = "metal",
+    circuit_connector = wires{27, 27.5, 46, 3}, -- the same whichever side the pipe is on
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
     working_sound =
     {
       main_sounds =

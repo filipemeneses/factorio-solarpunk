@@ -9,6 +9,7 @@
 --
 -- Art and sounds: factorio-art, examples/hot-springs.
 local autoplace = require("resource-autoplace")
+local wires = require("prototypes.circuit-wires")
 
 local spring, water = "solarpunk-hot-spring", "solarpunk-hot-spring-water"
 local tap, engine, pool = "solarpunk-spring-tap", "solarpunk-warm-engine", "solarpunk-warm-pool"
@@ -207,8 +208,8 @@ data:extend({
     radius_visualisation_picture = pumpjack.radius_visualisation_picture,
     impact_category = "metal",
     working_sound = {sound = loop("spring-tap", 0.6, 0.5), max_sounds_per_prototype = 2, fade_in_ticks = 60, fade_out_ticks = 180},
-    circuit_connector = pumpjack.circuit_connector,
-    circuit_wire_max_distance = pumpjack.circuit_wire_max_distance,
+    circuit_connector = wires({27, 24, 15.5, 3}, {25, -22.5, 14.5, 3}, {25, -18, 19.5, 3}, {27, 24, 15.5, 3}),
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
   },
   wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 322, height = 280}),
   item(tap, tap_icons, "extraction-machine", "b[fluids]-b[" .. tap .. "]", 20),
@@ -367,6 +368,8 @@ data:extend({
       states = states,
     },
     impact_category = "stone",
+    circuit_connector = wires{26, -22.5, 93, 3},
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
     working_sound =
     {
       sound = loop("warm-pool", 0.6, 0.5),
