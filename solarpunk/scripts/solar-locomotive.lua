@@ -567,10 +567,17 @@ local function rebuild()
   -- Afresh, with every record: one whose entity is gone is dropped at its turn.
   storage.locomotive_turns, storage.post_turns = new_turns(), new_turns()
   for unit, record in pairs(storage.solar_locomotives) do storage.locomotive_turns[unit % UPDATE_TICKS][unit] = record end
-  for unit, record in pairs(storage.charging_posts) do storage.post_turns[unit % UPDATE_TICKS][unit] = record end
+  local hums = {} -- the posts' own, by place
+  local function place(hum) return hum.surface_index .. ":" .. hum.position.x .. ":" .. hum.position.y end
+  for unit, record in pairs(storage.charging_posts) do
+    storage.post_turns[unit % UPDATE_TICKS][unit] = record
+    if record.hum and record.hum.valid then hums[place(record.hum)] = record.hum end
+  end
   for _, surface in pairs(game.surfaces) do
-    -- Up to 0.14.0 a post cloned while it charged left a hum behind for good. Those that belong come back by themselves.
-    for _, hum in pairs(surface.find_entities_filtered{name = HUM}) do hum.destroy() end
+    -- Up to 0.14.0 a post cloned while it charged left a hum behind for good, even right over its own.
+    for _, hum in pairs(surface.find_entities_filtered{name = HUM}) do
+      if hums[place(hum)] ~= hum then hum.destroy() end
+    end
     for _, loco in pairs(surface.find_entities_filtered{name = LOCO}) do add_locomotive(loco, false) end
     for _, post in pairs(surface.find_entities_filtered{name = POST}) do add_post(post) end
   end
