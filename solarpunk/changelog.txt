@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.3.0
+Date: 2026-12-23
   Features:
     - Weather vane: a log post that reads the weather and sends it to the circuit network, once a second: the wind and the daylight, from 0 to 100, and the pollution of its chunk. Switch machines on in a strong wind, or biogas generators in a calm. Its arrow points into the wind and its cups spin faster as the wind rises. No power needed. 4 wood, 4 copper plates, 2 iron gear wheels and 2 electronic circuits. Unlocked by Circuit network, and with Space Age on every planet but Aquilo.
     - Three new signals: wind strength, daylight and pollution.
