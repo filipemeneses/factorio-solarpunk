@@ -3,18 +3,20 @@
 -- Water comes through a hidden tank on the box's spot (prototypes/base/planter-box.lua), from a rainwater
 -- collector or box right beside it but never by pipe, as rain from a sprinkler (prototypes/base/sprinkler.lua), or from a
 -- garden pond nearby, which never runs dry. Boxes find sprinklers and ponds once, when either is built, and neither
--- needs a script for it: a box in reach of a sprinkler just asks whether it is running. Each box has some vigour, from 1 to 0. Thirst and dirty air
--- (scripts/clean-air.lua) use it up, and water in clean air brings it back, so a box always recovers by
--- itself. It shows as three looks: green, wilting and dry.
+-- needs a script for it: a box in reach of a sprinkler just asks whether it is running. Each box has some vigour, from 1 to 0. Thirst uses it up, and
+-- so does air too dirty for any garden (scripts/garden-air.lua). Water in better air brings it back, so a box always
+-- recovers by itself. It shows as three looks: green, wilting and dry.
 --
--- Once a green box has had SETTLE_SECONDS of water and clean air it grows a garden: the ground within
+-- Once a green box has had SETTLE_SECONDS of water it grows a garden, slower in dirty air: the ground within
 -- reach turns into garden grass, a tile at a time, outwards in uneven patches. It takes natural ground
--- and landfill, under buildings too, and leaves water, ore and every floor the player laid. The garden
--- stays, whatever becomes of the box, and blooms on by itself (scripts/garden-growth.lua). A box goes on
--- looking for bare ground in its reach, so what is mined there grows back.
+-- and landfill, under buildings too, and leaves water, ore, every floor the player laid, the soil that
+-- Gleba's fruit trees need and the pool of a restoration port. The garden stays, whatever becomes of the
+-- box, and blooms on by itself (scripts/garden-growth.lua). A box goes on looking for bare ground in its
+-- reach, so what is mined there grows back.
 --
 -- The boxes in one chunk clean the same air, so together they take at most garden.chunk_absorbs. That is as
--- much as 16 boxes, enough for a garden that fills the chunk; more boxes share it, by how green they are.
+-- much as 16 boxes, enough for a garden that fills the chunk; more boxes share it, by how green they are. In dirty
+-- air they grow their garden but clean nothing, or they would be an air filter for the factory (research/balance.md).
 --
 -- The soil sprayer (scripts/soil-sprayer.lua) wets a box by hand: record.soaked is how many seconds its soil still
 -- holds. The box uses that only while nothing else waters it.
@@ -25,12 +27,13 @@
 -- What grows in the box is up to the player (scripts/planter-window.lua) and only for show.
 
 local built = require("scripts.built")
-local clean_air_limit = require("scripts.clean-air")
 local garden = require("prototypes.base.planter-garden")
+local garden_air = require("scripts.garden-air")
 local gardening = require("scripts.gardening")
 local own_tiles = require("scripts.own-tiles")
 local queue = require("scripts.queue")
 local planting = require("scripts.planting")
+local upgrade = require("scripts.upgrade")
 
 local BOX = "solarpunk-planter-box"
 local TANK = "solarpunk-planter-box-water"
@@ -38,12 +41,16 @@ local SPRINKLER, POND = "solarpunk-sprinkler", "solarpunk-garden-pond"
 local OLD = "solarpunk-planter-box-irrigated" -- up to 0.0.8: see prototypes/base/planter-box.lua
 local GRASS = "solarpunk-garden-grass"
 local LANDFILL = "landfill"
+local KEPT = -- ground that is of use as it is
+{
+  ["natural-yumako-soil"] = true, ["natural-jellynut-soil"] = true, -- nothing else grows Gleba's fruit
+  ["solarpunk-restoration-port-pool"] = true,
+}
 
 local WORKING = defines.entity_status.working
 
 local UPDATE_TICKS = 2     -- small batches often, as growing gardens is too much work for many boxes in one tick
 local PER_UPDATE = 4      -- boxes looked at per update, so 120 a second
-local AIR_TICKS = 60      -- between readings of the clean air limit, which are slow
 local MIN_TICKS = 60     -- but no box more than once a second
 
 local SHARE = {1, 0.5, 0}          -- of what a green box absorbs, by a green, a wilting and a dry one
@@ -157,14 +164,37 @@ end
 local function add(box, tick)
   storage.planters = storage.planters or queue.new()
   if storage.planters.index[box.unit_number] then return end
-  planting.set_look(box, GREEN) -- a blueprint remembers the look of the box it copied, as well as its planting
   local record = {box = box, vigour = 1, look = GREEN, tick = tick, settled = 0, next = 1, growth = 0}
   add_tank(record)
+  local old = upgrade.taken(box)
+  if old then
+    box.graphics_variation = old.variation
+    for key, value in pairs(old.record) do record[key] = value end
+    if old.water > 0 and record.tank then record.tank.set_fluid(1, {name = "water", amount = old.water}) end
+  else
+    planting.set_look(box, GREEN) -- a blueprint remembers the look of the box it copied, as well as its planting
+  end
   for name, source in pairs(SOURCES) do
     for _, entity in pairs(near(box, name, source.reach)) do link(record, entity, source.list) end
   end
   queue.add(storage.planters, box.unit_number, record)
 end
+
+-- An upgraded box keeps its planting, its health, its water and how far it was. Its old tank goes at once, to make way
+-- for the new one's connections.
+upgrade.remember(BOX, function(box)
+  local planters = storage.planters
+  local at = planters and planters.index[box.unit_number]
+  local old = at and planters.list[at] or {}
+  local kept = {variation = box.graphics_variation, water = 0, record =
+    {vigour = old.vigour, look = old.look, settled = old.settled, growth = old.growth, soaked = old.soaked, old = old.old}}
+  local tank = old.tank
+  if tank and tank.valid then
+    kept.water = tank.get_fluid_count()
+    tank.destroy()
+  end
+  return kept
+end)
 
 -- Drinks for some seconds. Returns whether the box got at least half of what it wanted.
 local function drink(record, seconds)
@@ -191,7 +221,8 @@ local function takes_grass(tile)
   if grows_on[name] == nil then
     local prototype = tile.prototype
     grows_on[name] = name == LANDFILL
-      or not (prototype.items_to_place_this and prototype.items_to_place_this[1])
+      or not KEPT[name]
+      and not (prototype.items_to_place_this and prototype.items_to_place_this[1])
       and not prototype.mineable_properties.minable
       and not prototype.collision_mask.layers.water_tile
   end
@@ -254,13 +285,13 @@ local function count(record, share)
   planters.chunks[record.chunk] = total > 0 and total or nil
 end
 
-local function absorb(record, seconds)
+local function absorb(record, seconds, clean)
   local surface, position, share = record.box.surface, record.box.position, SHARE[record.look]
   if not record.chunk then
     record.chunk = surface.index .. " " .. math.floor(position.x / 32) .. " " .. math.floor(position.y / 32)
     count(record, share)
   end
-  if share == 0 then return end
+  if share == 0 or not clean then return end
   local crowd = math.max(1, storage.planters.chunks[record.chunk] / FULL)
   surface.pollute(position, -garden.absorbs / 60 * share * seconds / crowd, BOX)
 end
@@ -278,12 +309,12 @@ local function visit(record)
   record.tick = tick
 
   local surface, position = box.surface, box.position
-  local clean = surface.get_pollution(position) <= storage.planters.clean
-  absorb(record, seconds)
+  local air = garden_air(surface, position)
+  absorb(record, seconds, air == 1)
 
   local watered = by_pond(record) or rained_on(record) or drink(record, seconds) or use_soak(record, seconds)
   if watered then record.old = nil end
-  if clean and (watered or record.old) then
+  if air > 0 and (watered or record.old) then
     record.vigour = math.min(1, record.vigour + seconds / RECOVER_SECONDS)
   else
     record.vigour = math.max(0, record.vigour - seconds / DRY_SECONDS)
@@ -295,7 +326,7 @@ local function visit(record)
     planting.set_look(box, look)
   end
 
-  if not clean then return tell(record, "dirty-air") end
+  if air == 0 then return tell(record, "dirty-air") end
   if record.old then return tell(record, "no-water-yet") end
   if not watered then return tell(record, "needs-water") end
   if look ~= GREEN then return tell(record, "recovering") end
@@ -303,8 +334,8 @@ local function visit(record)
     record.settled = record.settled + seconds
     return tell(record, "settling")
   end
-  grow(record, seconds)
-  tell(record, record.complete and "complete" or "growing")
+  grow(record, seconds * air)
+  tell(record, record.complete and "complete" or air < 1 and "slowed" or "growing")
 end
 
 -- An irrigated box from an older save, or from a blueprint of one, becomes today's box in place.
@@ -366,6 +397,7 @@ local HURRY =
   recovering = function(record, seconds) record.vigour = math.min(1, record.vigour + seconds / RECOVER_SECONDS) end,
   settling = function(record, seconds) record.settled = record.settled + seconds end,
   growing = grow,
+  slowed = grow,
 }
 function lib.add_remote_interface()
   remote.add_interface("solarpunk-planters", {
@@ -426,11 +458,7 @@ lib.on_nth_tick =
   [UPDATE_TICKS] = function()
     local planters = storage.planters
     if not (planters and planters.list[1]) then return end
-    planters.clean = planters.clean or clean_air_limit()
     queue.step(planters, PER_UPDATE, visit)
-  end,
-  [AIR_TICKS] = function()
-    if storage.planters and storage.planters.list[1] then storage.planters.clean = clean_air_limit() end
   end,
 }
 

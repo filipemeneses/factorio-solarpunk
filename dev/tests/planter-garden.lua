@@ -133,6 +133,11 @@ return function(say, expect, lab_surface)
       water(-2, 40)
       P.surface.set_tiles({{name = "dirt-1", position = {0, 4}}}, false)
       P.a.surface.pollute({48, 48}, -5000)
+      -- One in air twice as dirty as clean air, and one in clean air beside it to compare.
+      P.slow, P.quick = place(BOX, -48, -48), place(BOX, -80, -48)
+      water(-50, -48)
+      water(-82, -48)
+      P.a.surface.set_pollution({-48, -48}, 120)
       return 60 * SECOND
     end,
     function()
@@ -144,6 +149,10 @@ return function(say, expect, lab_surface)
       expect(look(P.dry) == 1 and grass(0, 40, 10) > 0, "it grows a garden after all")
       expect(grass(48, 48, 7) > 0, "and so does the other in clean air")
       expect(tile(0, 4) ~= "dirt-1", "a gap closes")
+      status("in dirty air", P.slow, "slowed")
+      local slow, quick = grass(-48, -48, 7), grass(-80, -48, 7)
+      say("tiles grown in dirty air", slow, "in clean air", quick)
+      expect(look(P.slow) == 1 and math.abs(slow / quick - 0.5) < 0.1, "half as fast in air twice as dirty", slow, quick)
       -- Its garden outlives a box; its tank doesn't.
       local before = P.surface.count_entities_filtered{name = TANK}
       P.garden = grass(0, 0, 10)

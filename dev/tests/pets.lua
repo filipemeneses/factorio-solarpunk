@@ -4,6 +4,7 @@
 local BENCH = "solarpunk-timber-bench"
 local call = function(...) return remote.call("solarpunk-pets", ...) end
 
+local pet_window = require("__solarpunk__/scripts/pet-window")
 local SHEETS = require("__solarpunk__/graphics/pets/sheets")
 
 return function(say, expect, lab_surface)
@@ -420,5 +421,74 @@ return function(say, expect, lab_surface)
     end
     return 1
   end
-  return {pets = steps, ["pet-rides"] = rides}
+
+  -- What a pet belongs to can go at any time: the player it was on its way to, and the surface it is on, with its window open or not.
+  local W = {}
+  local function window() return W.player.gui.screen["solarpunk-pet"] ~= nil end
+  local function owned()
+    C.surface = lab_surface("pet-losses-" .. game.tick)
+    W.player.teleport({0, 3}, C.surface)
+    call("add", W.player.index, {animal = "cat", coat = "ginger", surface = C.surface.name, position = {x = 0, y = 0}})
+  end
+  local function delete()
+    W.player.teleport({0, 0}, "nauvis")
+    game.delete_surface(C.surface)
+  end
+  local losses =
+  {
+    function()
+      C.surface = lab_surface("pet-losses")
+      local tiles = {}
+      for x = -20, 20 do for y = -20, 20 do tiles[#tiles + 1] = {name = "solarpunk-garden-grass", position = {x, y}} end end
+      C.surface.set_tiles(tiles)
+      for _ = 1, 20 do -- some find no way in
+        call("stray", 99, C.surface.name, {x = 0, y = 0}) -- there is no player 99
+        call("stray", "somebody", C.surface.name, {x = 0, y = 0})
+      end
+      return 120
+    end,
+    function()
+      expect(pet("somebody"), "a stray sets out")
+      expect(not pet(99), "none for a player who is gone")
+      call("remove", "somebody")
+      W.player = game.players[1]
+      if not W.player then return 1 end
+      if W.player.controller_type == defines.controllers.cutscene then W.player.exit_cutscene() end
+      owned()
+      return 30
+    end,
+    function()
+      remote.call("solarpunk-pet-window", "click", W.player.index, {x = 0, y = -0.3})
+      return 10
+    end,
+    function()
+      expect(window(), "its window opens")
+      delete()
+      return 60
+    end,
+    function()
+      expect(window() and pet(W.player.index).surface == 1, "the window stays, and the pet has a surface", window())
+      call("remove", W.player.index)
+      W.player.gui.screen["solarpunk-pet"].destroy()
+
+      -- Opened by the shortcut while pets are off, when the pet no longer thinks. Scripts can't press a shortcut, so this is the
+      -- window's own code, with the storage of the tests.
+      W.surface = lab_surface("pet-losses-off")
+      storage.pets = {[W.player.index] = {
+        animal = "cat", coat = "ginger", name = "", claimed = true, follows = true, absent = true, surface = W.surface, x = 0, y = 0, way = 5,
+        home = {x = 0, y = 0}, travel = 0, pace = 0, doing = "sit", since = game.tick, till = game.tick,
+      }}
+      game.delete_surface(W.surface)
+      return 2
+    end,
+    function()
+      expect(not W.surface.valid, "its surface is gone")
+      pet_window.events[defines.events.on_lua_shortcut]{prototype_name = "solarpunk-pet", player_index = W.player.index, tick = game.tick}
+      expect(window() and storage.pets[W.player.index].surface.index == 1, "the window opens all the same")
+      W.player.gui.screen["solarpunk-pet"].destroy()
+      storage.pets, storage.pet_windows = nil, nil
+      return 1
+    end,
+  }
+  return {pets = steps, ["pet-rides"] = rides, ["pet-losses"] = losses}
 end

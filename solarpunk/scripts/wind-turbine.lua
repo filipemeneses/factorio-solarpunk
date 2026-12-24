@@ -1,5 +1,5 @@
 -- Wind turbines. Every second each turbine's output is set from the shared wind (scripts/wind.lua),
--- between a tenth of its rating in a calm and its full rating in a strong wind. A sixth of them take
+-- between a tenth of its rating in a calm and its full rating in a strong wind, and less on planets with a weaker wind. A sixth of them take
 -- their turn every UPDATE_TICKS, so a big wind farm never updates in one tick. A better turbine makes
 -- more, by quality's usual multiplier, as a solar panel does: the engine doesn't do it for this type.
 
@@ -17,12 +17,13 @@ local TURBINES =
 local UPDATE_TICKS = 10
 local ROUND = 6 -- updates for every turbine to have its turn: a second
 
--- storage.wind_turbines: a queue of {turbine, peak}, by unit number. The peak is the prototype's
--- full rating at the turbine's quality, in joules per tick, kept because looking it up costs more than setting the output.
+-- storage.wind_turbines: a queue of {turbine, peak}, by unit number. The peak is what it
+-- makes in full wind at its quality and on its planet, in joules per tick, kept because looking it up costs more than setting the output.
 local function add(turbine)
   local peak = prototypes.entity[turbine.name].get_max_energy_production() * turbine.quality.default_multiplier
+    * wind.share(turbine.surface)
   queue.add(storage.wind_turbines, turbine.unit_number, {turbine = turbine, peak = peak})
-  turbine.power_production = peak * wind(game.tick)
+  turbine.power_production = peak * wind.strength(game.tick)
 end
 
 -- Finds every turbine: after a mod update, or when the mod is added to a save.
@@ -56,7 +57,7 @@ lib.on_nth_tick = own_turn(UPDATE_TICKS, 2, function(event)
   local turbines = storage.wind_turbines
   if not turbines then return rebuild() end
   if not turbines.list[1] then return end
-  strength = wind(event.tick)
+  strength = wind.strength(event.tick)
   queue.step(turbines, queue.share(turbines, ROUND), visit)
 end)
 

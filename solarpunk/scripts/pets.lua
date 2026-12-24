@@ -734,7 +734,8 @@ local ANSWERS =
   end,
   -- A stray sets out for a garden.
   visit = function(key, _, record, path)
-    if not path or pets()[key] then return end
+    if not path or pets()[key] or not record.surface.valid then return end
+    if type(key) == "number" and not game.get_player(key) then return end -- removed from the game in the meantime
     local pet = record.pet
     pet.asked, pet.surface = nil, record.surface
     pets()[key] = pet
@@ -940,6 +941,17 @@ local function mind_the_place(pet)
   end
 end
 
+-- A pet whose surface was deleted waits on the first one, far from everything, until its owner can be reached.
+local function find_ground(pet)
+  if pet.surface.valid then return end
+  undraw(pet)
+  leave_bench(pet)
+  pet.surface = game.surfaces[1]
+  pet.x, pet.y, pet.seat, pet.home = 1e5, 1e5, nil, {x = 0, y = 0}
+  pet.ride, pet.hop = nil, nil
+  begin(pet, "sit", game.tick)
+end
+
 function think(key, pet, tick)
   local round = (tick - turn_of(key)) / THINK_TICKS -- counts its turns
   if type(key) == "number" then
@@ -951,14 +963,7 @@ function think(key, pet, tick)
     end
     if absent then return end
   end
-  if not pet.surface.valid then
-    undraw(pet)
-    leave_bench(pet)
-    pet.surface = game.surfaces[1]
-    pet.x, pet.y, pet.seat, pet.home = 1e5, 1e5, nil, {x = 0, y = 0}
-    pet.ride, pet.hop = nil, nil
-    begin(pet, "sit", tick)
-  end
+  find_ground(pet)
   if think_of_riding(key, pet, tick) then return end
   local at, surface, rides, bench = leader_of(key, pet)
   if at and surface ~= pet.surface and not is_home_ground(surface) then at = nil end
@@ -1041,7 +1046,12 @@ end
 
 -- For the window ---------------------------------------------------------------------------------
 
-function lib.get(index) return storage.pets and storage.pets[index] end
+-- Always on a surface that exists, even before its next turn to think, or while pets are off and it has none.
+function lib.get(index)
+  local pet = storage.pets and storage.pets[index]
+  if pet then find_ground(pet) end
+  return pet
+end
 lib.speak = speak
 
 function lib.claim(player, pet)

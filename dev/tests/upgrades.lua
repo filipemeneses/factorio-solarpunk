@@ -1,0 +1,76 @@
+-- Robots upgrade buildings to another quality: a pond keeps its shape and its lilies, a canopy its vine, a planter box its
+-- planting, its health and its water, and a restoration port its pool. What is built anew on an old spot starts afresh.
+return function(say, expect, lab_surface)
+  local POND, CANOPY, BOX, PORT = "solarpunk-garden-pond", "solarpunk-timber-canopy", "solarpunk-planter-box", "solarpunk-restoration-port"
+  local TANK, POOL = "solarpunk-planter-box-water", "solarpunk-restoration-port-pool"
+  local AT = {[POND] = {0, 0}, [CANOPY] = {12.5, 0.5}, [BOX] = {-14, 0}, [PORT] = {-10, 14}}
+  local s, new, before = nil, {}, {}
+
+  local function put(name, at)
+    return assert(s.create_entity{name = name, position = at, force = "player", raise_built = true}, name)
+  end
+  local function speed(value) remote.call("solarpunk-gardens", "set_growth_speed", value) end
+  local function pool() return s.count_tiles_filtered{name = POOL} end
+
+  return
+  {
+    ["upgrades"] = script.active_mods["quality"] and
+    {
+      function()
+        s = lab_surface("upgrades")
+        speed(20) -- lilies and vines in 30 s, the next stages in 90 and 150 s
+        before.ground = s.get_tile(AT[PORT][1], AT[PORT][2] - 1).name
+        for name, at in pairs(AT) do new[name] = put(name, at) end
+        new[POND].graphics_variation = 9 -- a round one
+        new[BOX].graphics_variation = 7 -- the third planting
+        put("solarpunk-rainwater-collector", {-16.5, -0.5})
+        s.find_entity(TANK, AT[BOX]).set_fluid(1, {name = "water", amount = 100})
+        return 7200
+      end,
+      function()
+        speed(0)
+        put("electric-energy-interface", {10, 20})
+        put("substation", {6, 20})
+        put("roboport", {2, 20}).insert{name = "construction-robot", count = 5}
+        local chest = put("storage-chest", {6.5, 17.5})
+        for name in pairs(AT) do
+          chest.insert{name = name, count = 1, quality = "legendary"}
+          before[name] = new[name].type == "simple-entity-with-owner" and new[name].graphics_variation
+          expect(new[name].order_upgrade{target = {name = name, quality = "legendary"}, force = "player"}, name, "can be marked")
+        end
+        expect(before[POND] == 10 and before[CANOPY] % 4 == 3, "grown", before[POND], before[CANOPY])
+        expect(pool() == 6, "a pool under the port", pool())
+        return 1200
+      end,
+      function()
+        for name, at in pairs(AT) do
+          local entity = s.find_entity({name = name, quality = "legendary"}, at)
+          if not entity then return expect(false, name, "upgraded") end
+          new[name] = entity
+          if before[name] then expect(entity.graphics_variation == before[name], name, "keeps its look", entity.graphics_variation, "want", before[name]) end
+        end
+        expect(pool() == 6, "the new port has its pool", pool())
+        local tanks = s.find_entities_filtered{name = TANK}
+        expect(#tanks == 1 and tanks[1].get_fluid_count() > 50, "one tank, with its water", #tanks, tanks[1] and tanks[1].get_fluid_count())
+        speed(20)
+        return 1
+      end,
+      function() return 5700 end, -- 95 s: with what it had grown before, more than 150 s
+      function()
+        local water = s.find_entity(TANK, AT[BOX]).get_fluid_count()
+        expect(water > 50, "the collector still fills the box, which drank 95 since", water)
+        expect(new[POND].graphics_variation == 11, "the pond grows on from there", new[POND].graphics_variation)
+        new[POND].destroy()
+        new[PORT].destroy()
+        local fresh = put(POND, AT[POND])
+        expect(fresh.graphics_variation == 1, "a pond on an old spot is bare", fresh.graphics_variation)
+        return 60
+      end,
+      function()
+        expect(pool() == 0, "the pool goes with the new port", pool())
+        local under = s.get_tile(AT[PORT][1], AT[PORT][2] - 1).name
+        expect(under == before.ground, "and leaves the ground there was", under, "want", before.ground)
+      end,
+    } or nil,
+  }
+end

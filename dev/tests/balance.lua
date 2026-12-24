@@ -3,6 +3,10 @@
 --   balance-power   average, least and night power over nine days       (-Ticks 240000)
 --   balance-air     pollution one chunk of each kind takes up           (-Ticks 60000)
 --   balance-cloud   how far a base's pollution spreads, by what grows round it (-Ticks 500000)
+--   balance-land    the small base on land that never wears (-grass), wears as far as its air asks for (-worn), or is
+--                   all sand (-sand)   (-Ticks 800000, 8 minutes)
+--   balance-drive   the top speed of a car and a rover, and walking, on grass, soil and sand   (-Ticks 20000)
+--   balance-garden-small, balance-garden-mid   what grows in and beside a base (-Ticks 500000)
 --   balance-port    the trees a restoration port leaves in a desert     (-Ticks 240000)
 return function(say, expect, lab_surface)
   local S, B = nil, {}
@@ -217,6 +221,139 @@ return function(say, expect, lab_surface)
     }
   end
 
+  -- The same base on land that has worn ---------------------------------------------------------------
+  local function land(emits, chunks, hours, look)
+    local function worn_out() -- the land catches up with the air at once, instead of in four hours
+      local dirty = {}
+      for cx = -chunks, chunks - 1 do
+        for cy = -chunks, chunks - 1 do
+          if S.get_pollution({cx * 32, cy * 32}) > 60 then dirty[#dirty + 1] = {cx, cy} end
+        end
+      end
+      remote.call("solarpunk-land", "watch", S.index, dirty)
+      for _ = 1, 2 do -- the second time each chunk knows its neighbours' wear
+        remote.call("solarpunk-land", "age", 4 * 60 * 60 * 60)
+        remote.call("solarpunk-land", "hurry", #dirty * 90)
+      end
+    end
+    return {
+      function()
+        S = open_surface("balance-land", chunks, look == "sand" and "sand-1" or "grass-1")
+        remote.call("solarpunk-land", "set_wears_out", look == "worn")
+        B = {quarter = 0}
+        return 60
+      end,
+      function()
+        B.quarter = B.quarter + 1
+        for cx = -1, 0 do for cy = -1, 0 do S.pollute({cx * 32 + 16, cy * 32 + 16}, emits / 16) end end
+        if look == "worn" and B.quarter % 120 == 0 then worn_out() end
+        if B.quarter < hours * 240 then return 900, true end
+        return 1
+      end,
+      function()
+        local reach, dirty, most = 0, 0, 0
+        for cx = -chunks, chunks - 1 do
+          for cy = -chunks, chunks - 1 do
+            local now = S.get_pollution({cx * 32 + 16, cy * 32 + 16})
+            if now > 0.5 then reach = reach + 1 end
+            if now > 60 then dirty = dirty + 1 end
+            most = math.max(most, now)
+          end
+        end
+        say(emits, "a minute for", hours, "hours,", look .. ": polluted chunks", reach, "of", 4 * chunks * chunks, "above 60:", dirty, "most", round(most, 0),
+          "| tiles of sand", S.count_tiles_filtered{name = {"sand-1", "sand-2"}}, "soil", S.count_tiles_filtered{name = {"dry-dirt", "dirt-1", "dirt-2", "dirt-4", "dirt-6"}})
+        return 1
+      end,
+    }
+  end
+
+  local drive = {
+    function()
+      S = open_surface("balance-drive", 12)
+      B = {}
+      for i, tile in ipairs({"grass-1", "dirt-4", "sand-1"}) do
+        local tiles, y = {}, i * 60 - 120
+        for x = -350, 349 do for dy = -20, 19 do tiles[#tiles + 1] = {name = tile, position = {x, y + dy}} end end
+        S.set_tiles(tiles, false)
+        for j, name in ipairs({"car", "solarpunk-solar-rover", "character"}) do
+          local at = {-340, y + j * 10 - 20}
+          local who = S.create_entity{name = "character", position = at, force = "player"}
+          local ride = who
+          if name ~= "character" then
+            ride = put(name, at[1], at[2], {direction = defines.direction.east})
+            ride.orientation = 0.25
+            if ride.burner then ride.burner.inventory.insert{name = "coal", count = 50} end
+            ride.set_driver(who)
+          end
+          B[#B + 1] = {who = who, ride = ride, label = name .. " on " .. tile, top = 0, walks = ride == who}
+        end
+      end
+      B.left = 600
+      return 10
+    end,
+    function()
+      B.left = B.left - 1
+      for _, d in ipairs(B) do
+        if d.walks then d.who.walking_state = {walking = true, direction = defines.direction.east}
+        else d.who.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.straight} end
+        if d.ride.position.x < 300 then
+          local x = d.ride.position.x
+          if d.x then d.top = math.max(d.top, x - d.x) end
+          d.x = x
+        else d.x = nil; if d.ride.type == "car" then d.ride.speed = 0 end end
+      end
+      if B.left > 0 then return 1, true end
+      return 1
+    end,
+    function()
+      for _, d in ipairs(B) do say(d.label .. ": top speed", round(d.top * 60 * 3.6, 1), "km/h") end
+      return 1
+    end,
+  }
+
+  -- Gardens in a base and beside it: a chunk of the base, and those next to it in a row ------------------------------
+  local PLANTS, REPORT = {"solarpunk-garden-pond", "solarpunk-timber-canopy"}, 60
+  local TIERS = {"solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden",
+                 "solarpunk-flower-carpet"}
+  local function gardens(emits, hours)
+    return {
+      function()
+        S = open_surface("balance-garden", 27, "grass-1")
+        B = {sprinklers = {}, chunks = {}, minute = 0}
+        for cx = 0, 9 do
+          local x, y = cx * 32, 0
+          local c = {cx = cx, box = put(BOX, x + 24, y + 8), at = {x + 16, y + 16}, lawn = {{x, y + 16}, {x + 16, y + 32}}}
+          B.sprinklers[#B.sprinklers + 1] = put(SPRINKLER, x + 26.5, y + 8.5)
+          for i, name in pairs(PLANTS) do c[i] = put(name, x + 24, y + 12 + i * 7) end
+          local tiles = {}
+          for i = 0, 15 do for j = 16, 31 do tiles[#tiles + 1] = {name = TIERS[1], position = {x + i, y + j}} end end
+          S.set_tiles(tiles, false, false, false, true)
+          B.chunks[#B.chunks + 1] = c
+        end
+        return 60
+      end,
+      function()
+        B.minute = B.minute + 0.25
+        water(B.sprinklers)
+        for cx = -1, 0 do for cy = -1, 0 do S.pollute({cx * 32 + 16, cy * 32 + 16}, emits / 16) end end
+        if B.minute % REPORT == 0 then
+          for _, c in pairs(B.chunks) do
+            local lawn = {}
+            for i, name in pairs(TIERS) do lawn[i] = S.count_tiles_filtered{area = c.lawn, name = name} end
+            local x, y = c.box.position.x, c.box.position.y
+            say(emits, "a minute, hour", B.minute / 60, "chunk", c.cx, "pollution", round(S.get_pollution(c.at), 0),
+              "| box look", (c.box.graphics_variation - 1) % 3 + 1, "garden",
+              S.count_tiles_filtered{area = {{x - 7, y - 7}, {x + 7, y + 7}}, name = TIERS},
+              "| lawn", table.concat(lawn, " "), "| pond", (c[1].graphics_variation - 1) % 4 + 1,
+              "canopy", (c[2].graphics_variation - 1) % 4 + 1)
+          end
+        end
+        if B.minute < hours * 60 then return 900, true end
+        return 1
+      end,
+    }
+  end
+
   -- What a restoration port leaves -------------------------------------------------------------------
   local port = {
     function()
@@ -269,6 +406,8 @@ return function(say, expect, lab_surface)
 
   local function none() return false end
   local tests = {["balance-power"] = power, ["balance-air"] = air, ["balance-port"] = port, ["balance-wild"] = wild}
+  for _, look in pairs({"grass", "worn", "sand"}) do tests["balance-land-" .. look] = land(450, 16, 3, look) end
+  tests["balance-drive"] = drive
   -- The base is the four chunks round (0, 0), so the ring is what touches them.
   local function touching(cx, cy) return cx >= -2 and cx <= 1 and cy >= -2 and cy <= 1 and not (cx >= -1 and cx <= 0 and cy >= -1 and cy <= 0) end
   local function next_out(cx, cy) return cx >= -3 and cx <= 2 and cy >= -3 and cy <= 2 and not (cx >= -2 and cx <= 1 and cy >= -2 and cy <= 1) end
@@ -276,8 +415,11 @@ return function(say, expect, lab_surface)
   tests["balance-cloud-small-boxes"] = cloud(450, function(_, cx, cy) return touching(cx, cy) end)
   tests["balance-cloud-small-half"] = cloud(450, function(_, cx, cy) return touching(cx, cy) and (cx + cy) % 2 == 0 end)
   tests["balance-cloud-small-four"] = cloud(450, function(_, cx, cy) return touching(cx, cy) and (cx * 2 + cy * 2 + 2) % 4 == 0 and (cx == -2 or cx == 1) ~= (cy == -2 or cy == 1) end)
+  tests["balance-cloud-small-inside"] = cloud(450, function(_, cx, cy) return cx >= -2 and cx <= 1 and cy >= -2 and cy <= 1 end)
   tests["balance-cloud-mid"] = cloud(2000, none)
   tests["balance-cloud-mid-boxes"] = cloud(2000, function(_, cx, cy) return touching(cx, cy) end)
   tests["balance-cloud-mid-far"] = cloud(2000, function(_, cx, cy) return next_out(cx, cy) end)
+  tests["balance-garden-small"] = gardens(450, 2)
+  tests["balance-garden-mid"] = gardens(2000, 2)
   return tests
 end

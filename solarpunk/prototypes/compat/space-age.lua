@@ -28,6 +28,19 @@ for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine",
   }
 end
 
+-- The wind is weaker on some planets, and the texts of what follows it say by how much.
+local planet_winds = require("scripts.wind").PLANETS
+local function tell_wind(kind, name, text, ...)
+  local said = {"solarpunk." .. text}
+  for _, planet in ipairs({...}) do said[#said + 1] = string.format("%.0f", planet_winds[planet] * 100) end
+  data.raw[kind][name].localised_description = {"", {"entity-description." .. name}, " ", said}
+end
+for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2"}) do
+  tell_wind("electric-energy-interface", name, "wind-by-planet-turbine", "gleba", "fulgora")
+end
+tell_wind("electric-pole", "solarpunk-wind-pole", "wind-by-planet-pole", "gleba", "fulgora", "aquilo")
+tell_wind("constant-combinator", "solarpunk-weather-vane", "wind-by-planet-vane", "gleba", "fulgora")
+
 -- Bicycles need the gravity vanilla's cars need.
 for _, name in pairs({"solarpunk-bicycle", "solarpunk-bicycle-ridden", "solarpunk-bicycle-fallen"}) do
   data.raw["car"][name].surface_conditions = {{property = "gravity", min = 1}}
@@ -129,7 +142,8 @@ data:extend({replanting, alert("no-tree-seeds", "port-out-of-seeds"), alert("no-
 data.raw["assembling-machine"]["solarpunk-restoration-port"].fixed_recipe = nil
 
 -- Sun-powered buildings run without fuel, so they need some sunlight: every planet of Space Age
--- has it, down to Aquilo's 1%, where they also freeze unless heated (their heating_energy, set in
+-- has it, down to Aquilo's 1%. Under a sun weaker than Nauvis's they work as much less
+-- (scripts/solar-furnace.lua), and their texts say so. On Aquilo they also freeze unless heated (their heating_energy, set in
 -- prototypes/base/solar-furnace.lua). Like vanilla furnaces they also need air (pressure), which
 -- keeps them off space platforms. Planned sun-powered machines should use the same rule.
 local function sunlit_conditions()
@@ -141,7 +155,11 @@ local function sunlit_conditions()
 end
 
 data.raw["furnace"]["solarpunk-solar-furnace"].surface_conditions = sunlit_conditions()
+data.raw["furnace"]["solarpunk-solar-furnace-two-modules"].surface_conditions = sunlit_conditions()
 data.raw["furnace"]["solarpunk-solar-kiln"].surface_conditions = sunlit_conditions()
+for _, name in pairs({"solarpunk-solar-kiln", "solarpunk-solar-furnace"}) do
+  data.raw["furnace"][name].localised_description = {"", {"entity-description." .. name}, " ", {"solarpunk.weak-sun-planets"}}
+end
 
 -- Here seed bombs and saplings are made of tree seeds, and come with them: after Gleba. A sapling takes two:
 -- they cost the 4 wood its tree gives.

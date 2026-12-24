@@ -5,7 +5,7 @@
 return function(say, expect, lab_surface)
   local layout = require("__solarpunk__/prototypes/base/daisugi-layout")
   local G = {}
-  local NAME, CUT, POLES = "solarpunk-daisugi-grove", 60 * 60, #layout.poles
+  local NAME, CUT, POLES, WOOD = "solarpunk-daisugi-grove", 60 * 60, #layout.poles, 2
 
   local function place(name, x, y, more)
     local new = {name = name, position = {x, y}, force = "player", raise_built = true}
@@ -134,7 +134,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       cut = cut + 1
-      expect(wood(G.good) == G.wood + 1 and G.good.products_finished == cut, "one wood", G.wood, wood(G.good))
+      expect(wood(G.good) == G.wood + WOOD and G.good.products_finished == cut, "two wood", G.wood, wood(G.good))
       stages("cut " .. cut, G.good, cut, G.good.crafting_progress)
       local _, arm = drawn(G.good)
       expect(resting(arm), "the arm rests again", arm.animation)
@@ -149,7 +149,10 @@ return function(say, expect, lab_surface)
     stages("dark", G.dark, 0, 0)
     -- The full one was never emptied. It stops when its wood is in the way, and goes on when it is taken.
     say("never emptied: wood", wood(G.full), "cuts", G.full.products_finished, "status", G.full.status)
-    G.full.get_output_inventory().insert{name = "wood", count = 100}
+    expect(wood(G.full) == WOOD * G.full.products_finished, "it kept all its wood")
+    -- One short of a stack: there is no room for a whole pole.
+    G.full.get_output_inventory().clear()
+    G.full.get_output_inventory().insert{name = "wood", count = 99}
     G.stuck = G.full.products_finished
     return CUT + 600
   end
@@ -162,6 +165,8 @@ return function(say, expect, lab_surface)
     local trees = drawn(G.full)
     for i = 1, POLES do expect(trees[i] == G.held[1][i], "trees wait", i, trees[i], G.held[1][i]) end
     expect(G.full.products_finished <= G.stuck + 1, "no more cuts", G.full.products_finished, G.stuck)
+    say("one short of a stack: wood", wood(G.full), "cuts since", G.full.products_finished - G.stuck)
+    expect(wood(G.full) == 99 + WOOD * (G.full.products_finished - G.stuck), "no wood is lost", wood(G.full))
     G.at = G.full.products_finished
     G.full.get_output_inventory().clear()
     return 900 -- the arm fetches the pole that waited

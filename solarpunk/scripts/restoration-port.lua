@@ -36,6 +36,7 @@ local built = require("scripts.built")
 local dead_trees = require("scripts.dead-trees")
 local in_view = require("scripts.in-view")
 local own_tiles = require("scripts.own-tiles")
+local upgrade = require("scripts.upgrade")
 
 local NAME = "solarpunk-restoration-port"
 local DRONE = "solarpunk-restoration-drone"
@@ -223,17 +224,21 @@ local function lay_pool(entity)
   return ground
 end
 
+local function has_worked(port) return port.worked or port.launched > port.first end
+
 -- Bare ground comes back as grass where the port has been at work.
 local function lift_pool(port)
+  local worked = has_worked(port)
   local surface = game.surfaces[port.surface]
   if not surface then return end
   local tiles = {}
   for _, tile in pairs(port.ground) do
     local p = tile.position
-    if surface.get_tile(p).name == POOL then
+    local now = surface.get_tile(p)
+    if now.valid and now.name == POOL then -- the port may have gone with its whole chunk
       local function restored_tile(name)
-        if name and STAGE[name] and port.launched > port.first then remember(port.surface, p.x, p.y, name) end
-        while name and STAGE[name] and port.launched > port.first do name = next_tile(name, p.x, p.y) end
+        if name and STAGE[name] and worked then remember(port.surface, p.x, p.y, name) end
+        while name and STAGE[name] and worked do name = next_tile(name, p.x, p.y) end
         return name
       end
       tile.hidden = restored_tile(tile.hidden)
@@ -242,7 +247,8 @@ local function lift_pool(port)
   end
   surface.set_tiles(tiles, true, false, false)
   for _, tile in pairs(port.ground) do
-    if tile.hidden and surface.get_tile(tile.position).name == tile.name then
+    local now = tile.hidden and surface.get_tile(tile.position)
+    if now and now.valid and now.name == tile.name then
       surface.set_hidden_tile(tile.position, tile.hidden)
       if tile.below then surface.set_double_hidden_tile(tile.position, tile.below) end
     end
@@ -492,9 +498,17 @@ local function add(entity)
     ground = lay_pool(entity),
     dry = 1, wet = -DRY_TICKS, -- how empty the pool looks, 1 to 0; when the port last had water
   }
+  local old = upgrade.taken(entity)
+  if old then -- the pool stays, so the new port must know the ground below it, and the old one no longer lift it
+    local port = ports[entity.unit_number]
+    port.ground, port.worked = old.ground, has_worked(old)
+    old.ground = {}
+  end
   keep_land(state(), ports[entity.unit_number])
   use_recipe(ports[entity.unit_number], FLIGHT)
 end
+
+upgrade.remember(NAME, function(entity) return state().ports[entity.unit_number] end)
 
 local function remove(event)
   local all = storage.restoration

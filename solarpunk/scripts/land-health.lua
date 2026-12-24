@@ -1,6 +1,7 @@
--- Dirty air wears the ground out: grass turns yellow, then to soil, then to sand. Once the air is clean
--- again it all comes back by itself, each tile as it was. It is only a look: nothing is slower or
--- weaker for it.
+-- Dirty air wears the ground out: grass turns yellow, then to brown soil, then to pale soil. Once the air is
+-- clean again it all comes back by itself, each tile as it was. It is only a look, so it never ends in sand:
+-- the game's soil takes up as much pollution as its grass and is no slower to walk or drive on, but its sand
+-- takes up less and slows vehicles. (Alien Biomes gives its soil less to take up than its grass, too.)
 --
 -- How it stays cheap:
 -- * Each chunk under a cloud has one number, its wear, from 0 to 1, which slowly follows the pollution.
@@ -49,15 +50,17 @@ local SMALL_TICKS, RECHECK_TICKS = 30 * 60 * 60, 4 * 60 * 60 * 60
 local PORT_RADIUS, PORT_EDGE = 57, 16 -- a port's reach, and the tiles over which its protection ends
 
 -- How worn each kind of ground looks. Vanilla's own dry ground has its place too, and never goes below it.
+-- Desert is past the last level: nothing wears into it. Worn land once ended in sand, and a tile of that
+-- in an old save, known by the ground it hides, turns to pale soil or heals when it is next looked at.
 local LEVEL =
 {
   ["grass-1"] = 0, ["grass-2"] = 0, ["grass-3"] = 1, ["grass-4"] = 1, ["dry-dirt"] = 2,
-  ["dirt-1"] = 3, ["dirt-2"] = 3, ["dirt-3"] = 3, ["dirt-4"] = 3, ["dirt-5"] = 3, ["dirt-6"] = 3, ["dirt-7"] = 3,
-  ["sand-1"] = 4, ["sand-2"] = 4, ["sand-3"] = 4,
-  ["red-desert-0"] = 4, ["red-desert-1"] = 4, ["red-desert-2"] = 4, ["red-desert-3"] = 4,
+  ["dirt-1"] = 4, ["dirt-2"] = 4, ["dirt-3"] = 3, ["dirt-4"] = 3, ["dirt-5"] = 3, ["dirt-6"] = 3, ["dirt-7"] = 3,
+  ["sand-1"] = 5, ["sand-2"] = 5, ["sand-3"] = 5,
+  ["red-desert-0"] = 5, ["red-desert-1"] = 5, ["red-desert-2"] = 5, ["red-desert-3"] = 5,
 }
 -- What worn ground turns into at each level: one of two, in patches.
-local WORN = {{"grass-4", "grass-4"}, {"dry-dirt", "dry-dirt"}, {"dirt-4", "dirt-6"}, {"sand-2", "sand-1"}}
+local WORN = {{"grass-4", "grass-4"}, {"dry-dirt", "dry-dirt"}, {"dirt-4", "dirt-6"}, {"dirt-2", "dirt-1"}}
 local GREEN = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-bush-mini"}
 local PLANTS = GREEN -- all that is cleared from ground that dries out
 -- Alien Biomes' ground wears the same way, and so that it still looks like it, mineral ground keeps its colour.
@@ -73,15 +76,15 @@ if script.active_mods["alien-biomes"] then
   for name in pairs(tiles) do
     local kind, colour = alien_ground.kind(name)
     if alien_ground.FERTILE[kind] then
-      LEVEL[name] = kind == "sand" and 4 or name == "mineral-tan-dirt-6" and 2 or kind == "dirt" and 3
+      LEVEL[name] = kind == "sand" and 5 or name == "mineral-tan-dirt-6" and 2 or kind == "dirt" and (name:find("[12]$") and 4 or 3)
         or name:find("[34]$") and 1 or 0
       local mineral = kind == "grass" and "tan" or colour
-      local soil, sand = "mineral-" .. mineral .. "-dirt-", "mineral-" .. mineral .. "-sand-"
+      local soil = "mineral-" .. mineral .. "-dirt-"
       WORN_OF[name] =
       {
         pair(1, "vegetation-green-grass-4", "vegetation-green-grass-4"),
         pair(2, "mineral-tan-dirt-6", "mineral-tan-dirt-6"),
-        pair(3, soil .. 3, soil .. 5), pair(4, sand .. 2, sand .. 1),
+        pair(3, soil .. 3, soil .. 5), pair(4, soil .. 2, soil .. 1),
       }
       if kind == "grass" and not by_colour[colour] then
         local tufts = {}
@@ -127,7 +130,7 @@ local function worn_tile(name, level, x, y)
   return sin(x * 0.17 + 2 * sin(y * 0.09)) * sin(y * 0.19 + 1) > 0.1 and two[1] or two[2]
 end
 
--- storage.land = {list, index, at} (scripts/queue.lua), limit, surfaces and until_tick: the
+-- storage.land = {list, index, at} (scripts/queue.lua), sandless: no land worn to sand is left unseen, limit, surfaces and until_tick: the
 --   clean air limit and the surfaces with pollution, and when to read them again, turn: counts updates. A record is a chunk: {surface, x, y, wear, tick,
 --   at = tiles looked at in this round, now = the wear of it and the eight round it as
 --   the round began, row by row, last = the same for the last round, if its result can be relied on, seen = the wear in and round it as the round began,
@@ -335,7 +338,7 @@ end
 local function update()
   local on, limit = settings.global[SETTING].value, nil
   local land, tick = storage.land, game.tick
-  if on and not land then land = queue.new(); storage.land = land end
+  if on and not land then land = queue.new(); land.sandless = true; storage.land = land end
   if not land then return end
   land.turn = (land.turn or 0) + 1
   if on then
@@ -366,7 +369,16 @@ local function update()
   end
 end
 
+-- Once for each save from when worn land ended in sand: chunks that rest or trust their last round would keep it for hours.
+local function look_again()
+  local land = storage.land
+  if not land or land.sandless then return end
+  land.sandless = true
+  for _, record in pairs(land.list) do record.last, record.done, record.at = nil, nil, 0 end
+end
+
 return {
+  on_configuration_changed = look_again,
   -- For scenarios and tests, which can't change our setting themselves, and for the scene in Tips and tricks.
   add_remote_interface = function()
     remote.add_interface("solarpunk-land", {
