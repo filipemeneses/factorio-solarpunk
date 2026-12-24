@@ -232,7 +232,7 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 ### Inspirations and real counterparts
 
 - **Sunflower tracker**: [SmartFlower](https://smartflower.com/)
-- **Sun lily**: The flower-shaped [floating solar plant](https://en.wikipedia.org/wiki/Floating_solar) on Hapcheon Dam in South Korea
+- **Sun lily**: The flower-shaped [floating solar plant](https://en.wikipedia.org/wiki/Floating_solar) on Hapcheon Dam in South Korea, with the float pipes of [Ocean Sun's solar rafts](https://www.waterpowermagazine.com/analysis/a-bright-future-ahead-11580909/)
 - **Wind turbines**: Denmark's [Gedser](https://en.wikipedia.org/wiki/Gedser_wind_turbine), [Nibe](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind) turbines, the [wooden tower at Skara](https://www.dezeen.com/2024/01/29/first-full-height-timber-wind-turbine-opens-sweden-design-news/), and [whale-fin blades](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/)
 - **Wind pole**: The [Gorlov turbine](https://en.wikipedia.org/wiki/Gorlov_helical_turbine)
 - **Biogas digester**: [Floating-drum biogas plants](https://energypedia.info/wiki/Floating_Drum_Biogas_Plants)
