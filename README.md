@@ -409,7 +409,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `flat-trains` | Trains of every length crawl on with a flat battery | |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. Its window is in `windows` | `-Ticks 40000`; `-Setup space-age` for where it can stand |
-| `topiary` | Its unlock, shapes, growth in clean, dirty and very dirty air, clones, blueprints. Its window is in `windows` | `-Ticks 20000`; `-Setup space-age` for where it can stand |
+| `topiary` | Its unlock, shapes, withering in polluted air and recovery, clones, blueprints. Its window is in `windows` | `-Ticks 20000`; `-Setup space-age` for where it can stand |
 | `pond-water` | Ponds water the planter boxes in reach: built before or after, clones, ponds that go | `-Ticks 20000` |
 | `pond-growth` | Gardens grow faster round a pond with lilies, not beyond its reach or round a bare one | `-Ticks 40000` |
 | `hot-springs`, `hot-springs-boiler` | The chain from spring to pool: power, water, what stops it, that nothing gets more out of a spring; warm water in a boiler | `-Setup space-age` for quality and the planets |

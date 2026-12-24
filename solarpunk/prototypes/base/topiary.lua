@@ -1,6 +1,6 @@
--- Topiary: a hedge that starts as a shaggy bush and grows into one of the game's own shapes in clean air
--- (scripts/topiary.lua). The player picks the shape in a window (scripts/topiary-window.lua). Shape and growth are both held
--- in the entity's graphics variation, so saves and blueprints keep them. It is only for show.
+-- Topiary: a hedge that starts as a shaggy bush, and that the player clips into one of the game's own shapes in a window
+-- (scripts/topiary-window.lua), at once. Polluted air withers it, and clean air brings it back (scripts/topiary.lua). Its
+-- shape and its health are both held in the entity's graphics variation, so saves and blueprints keep them. It is only for show.
 --
 -- Its leaves are baked in and stand still: only `tree` prototypes get leaf tints and sway, and a tree can't be in a blueprint.
 --
@@ -27,8 +27,7 @@ end
 
 local pictures, buttons = {}, {}
 for _, shape in ipairs(topiaries.shapes) do
-  pictures[#pictures + 1] = look("bush")
-  for stage = 1, topiaries.stages - 1 do pictures[#pictures + 1] = look(shape .. "-" .. stage) end
+  for stage = 1, topiaries.stages do pictures[#pictures + 1] = look(shape .. "-" .. stage) end
   buttons[#buttons + 1] =
   {
     type = "sprite", name = "solarpunk-topiary-" .. shape,

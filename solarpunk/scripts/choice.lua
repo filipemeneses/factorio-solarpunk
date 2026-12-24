@@ -1,7 +1,7 @@
 -- A choice the player makes for a building, and the look the script gives it, held together in the entity's
 -- graphics variation: `looks` variations for each choice. So saves and blueprints keep it. Works on ghosts too.
 return function(names, looks)
-  local choice = {names = names}
+  local choice = {names = names, looks = looks}
 
   -- The choice's place in the list.
   function choice.get(entity) return math.floor((entity.graphics_variation - 1) / looks) + 1 end

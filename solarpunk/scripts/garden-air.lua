@@ -1,5 +1,5 @@
 -- How fast the player's gardens grow in the air of a place, from 1 to 0: planter boxes, garden tiles, garden ponds and
--- topiaries and the vines on timber canopies. At full speed in clean air (scripts/clean-air.lua). In air twice as dirty half as fast,
+-- the vines on timber canopies. At full speed in clean air (scripts/clean-air.lua). In air twice as dirty half as fast,
 -- three times as dirty a third as fast, and so on, until they stop at WORST times: at 1,200, where grass is all worn to
 -- soil too (scripts/land-health.lua). So a garden in a factory grows as well, only slower. Bees, butterflies, wild trees
 -- and worn land go by clean air alone.

@@ -1,11 +1,11 @@
--- Topiaries grow into their shape. A new one is a shaggy bush, whatever it is meant to be. In clean air
--- the shape shows through after about 10 minutes, is there but rough after 30, and is clipped clean after 2 hours. In
--- dirty air it grows slower, down to not at all (scripts/garden-air.lua). Nothing ever shrinks back, and another shape
--- or another quality keeps the growth. The map setting for garden growth speeds it up or stops it.
+-- Topiaries wither in polluted air and recover in clean air (scripts/clean-air.lua). Pollution thins the leaves, browns
+-- them and at last leaves bare twigs, but the topiary never dies of it, so there is always something to bring back. At
+-- twice the clean limit that takes an hour, and in dirtier air less, down to a quarter of it. Clean air brings it all back in
+-- an hour. A change of shape or of quality keeps its health, and the map setting for garden growth speeds both up or stops them.
 --
--- One topiary is looked at each time, and a grown one is no longer looked at, so they cost nothing in the long run.
+-- The air can turn at any time, so every topiary stays in the queue. One is looked at each time, however many there are.
 local built = require("scripts.built")
-local garden_air = require("scripts.garden-air")
+local clean_air_limit = require("scripts.clean-air")
 local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 local shape = require("scripts.topiary-shape")
@@ -13,65 +13,67 @@ local upgrade = require("scripts.upgrade")
 
 local TOPIARY = "solarpunk-topiary"
 local SPEED = "solarpunk-garden-growth-speed"
-local STAGES = {0, 600, 1800, 7200} -- seconds of clean air until each
+local SECONDS = 3600 -- from healthy to bare in air twice as dirty as clean air may be, and back in clean air
+local FASTEST = 4 -- times that in the dirtiest air
+local STEPS = shape.looks - 1
 local UPDATE_TICKS, TURN = 30, 9 -- see scripts/own-turn.lua
 local MIN_TICKS = 300 -- but no topiary more often than this
 
--- storage.topiaries: a queue of {topiary, tick = last looked at, seconds = grown, told = its status}, by unit number
+-- storage.topiaries: a queue of {topiary, tick = last looked at, worn = 0 healthy to 1 bare, told = its status}, by unit number
 
 local function tell(topiary, key, light)
   topiary.custom_status = {diode = defines.entity_status_diode[light], label = {"solarpunk." .. key}}
 end
 
--- `seconds`: how long it has grown, if known better than by its look.
-local function add(topiary, seconds)
+-- `worn`: how far it has withered, if known better than by its look.
+local function add(topiary, worn)
   storage.topiaries = storage.topiaries or queue.new()
-  local stage = shape.get_look(topiary)
-  if stage == #STAGES then return tell(topiary, "pond-grown", "green") end
-  queue.add(storage.topiaries, topiary.unit_number, {topiary = topiary, tick = game.tick, seconds = seconds or STAGES[stage]})
-  tell(topiary, "topiary-growing", "green")
+  worn = worn or (shape.get_look(topiary) - 1) / STEPS
+  local told = worn > 0 and "planter-recovering" or "topiary-healthy"
+  queue.add(storage.topiaries, topiary.unit_number, {topiary = topiary, tick = game.tick, worn = worn, told = told})
+  tell(topiary, told, "green")
 end
 
 local function visit(record)
   local topiary, tick = record.topiary, game.tick
   if not topiary.valid then return false end
   if tick - record.tick < MIN_TICKS then return end
-  local seconds = (tick - record.tick) / 60 * settings.global[SPEED].value
+  local change = (tick - record.tick) / 60 * settings.global[SPEED].value / SECONDS
   record.tick = tick
-  local air = garden_air(topiary.surface, topiary.position)
-  local key = air == 0 and "planter-dirty-air" or air < 1 and "planter-slowed" or "topiary-growing"
+  local dirt = topiary.surface.get_pollution(topiary.position) / math.max(clean_air_limit(), 1) - 1 -- above 0 is polluted
+  local worn = record.worn
+  if dirt > 0 then
+    worn = math.min(worn + change * math.min(dirt, FASTEST), 1)
+  else
+    worn = math.max(worn - change, 0)
+  end
+  record.worn = worn
+  local look = math.floor(worn * STEPS) + 1
+  if look ~= shape.get_look(topiary) then shape.set_look(topiary, look) end
+  local key = dirt > 0 and (worn == 1 and "planter-dirty-air" or "topiary-withering") or worn > 0 and "planter-recovering" or "topiary-healthy"
   if key ~= record.told then
     record.told = key
-    tell(topiary, key, air == 0 and "yellow" or "green")
-  end
-  if air == 0 then return end
-  record.seconds = record.seconds + seconds * air
-  local stage = 1
-  while STAGES[stage + 1] and record.seconds >= STAGES[stage + 1] do stage = stage + 1 end
-  if stage ~= shape.get_look(topiary) then shape.set_look(topiary, stage) end
-  if stage == #STAGES then
-    tell(topiary, "pond-grown", "green")
-    return false
+    tell(topiary, key, dirt > 0 and "yellow" or "green")
   end
 end
 
 upgrade.remember(TOPIARY, function(topiary)
   local topiaries = storage.topiaries
   local at = topiaries and topiaries.index[topiary.unit_number]
-  return {variation = topiary.graphics_variation, seconds = at and topiaries.list[at].seconds}
+  return {variation = topiary.graphics_variation, worn = at and topiaries.list[at].worn}
 end)
 
 return
 {
   events = built.events(TOPIARY, function(topiary, event)
-    -- A blueprint also remembers the growth of the topiary it copied.
+    -- A blueprint also remembers how withered the topiary was that it copied. A new one is healthy.
     local old = upgrade.taken(topiary)
     if old then
       topiary.graphics_variation = old.variation
     elseif event.name ~= defines.events.on_entity_cloned then
       shape.set_look(topiary, 1)
     end
-    add(topiary, old and old.seconds)
+    add(topiary, old and old.worn)
   end),
   on_nth_tick = own_turn(UPDATE_TICKS, TURN, function()
     if storage.topiaries and storage.topiaries.list[1] then queue.step(storage.topiaries, 1, visit) end

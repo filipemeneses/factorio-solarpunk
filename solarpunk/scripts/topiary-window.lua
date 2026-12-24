@@ -1,4 +1,4 @@
--- The topiary's window, where the player picks what it grows into.
+-- The topiary's window, where the player picks what it is clipped into.
 return require("scripts.choice-window")
 {
   entity = "solarpunk-topiary", window = "solarpunk-topiary-window",
