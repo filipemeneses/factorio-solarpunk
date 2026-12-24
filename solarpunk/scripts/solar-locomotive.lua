@@ -54,12 +54,12 @@ local REACH_TICKS = 36       -- the plug's way to the train
 local RETURN_TICKS = 24      -- and back to its hook
 -- The cable on its hook, from the post, in tiles on screen: where it enters the plug in the holster,
 -- and the curve's two handles, which let it hang in a slack loop.
-local HOOK = {b = {x = 0.40, y = -0.74}, c = {x = -0.30, y = 1.15}, d = {x = 0.80, y = -0.95}}
+local HOOK = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}
 local CABLE = -- the hose: dark edge, body, highlight (width in px at zoom 1, shift in tiles)
 {
-  {width = 3.2, shift = 0, color = {0.05, 0.05, 0.045}},
-  {width = 2.2, shift = -0.005, color = {0.22, 0.21, 0.19}},
-  {width = 0.8, shift = -0.02, color = {0.60, 0.57, 0.53}},
+  {width = 2.8, shift = 0, color = {0.20, 0.15, 0.03}},
+  {width = 2.0, shift = -0.005, color = {0.66, 0.51, 0.10}},
+  {width = 0.6, shift = -0.02, color = {0.96, 0.84, 0.38}},
 }
 
 local on_reserve =
@@ -158,8 +158,16 @@ local function stretch(orientation)
   return 1 + 0.25 * along * along
 end
 
+-- The turn of the picture the game shows for a train: on a 45 degree track it is the one at 35 degrees,
+-- which looks like 45 on the slanted view.
+local function pictured(orientation)
+  local a = orientation * 2 * math.pi
+  return math.atan2(math.sin(a) * TILT, math.cos(a)) / (2 * math.pi)
+end
+
 -- Where a plug's cable end is on screen, from the train's middle: right and down, in tiles.
 local function plug_offset(side, orientation)
+  orientation = pictured(orientation)
   local east, north = turned(side * PLUG.x, PLUG.y * stretch(orientation), orientation)
   return east, -TILT * (north + PLUG.z) - LIFT
 end
@@ -186,13 +194,14 @@ end
 -- holds the curve at both ends of its swing: on the hook, and in the train's socket.
 local function cable_path(post, loco, side)
   local orientation = loco.orientation
-  local at, from = loco.position, post.position
+  -- The game draws a train up to half a tile from its position, unless it faces east or west.
+  local at, from = loco.draw_data.position, post.position
   local px, py = plug_offset(side, orientation)
   local a = {x = from.x, y = from.y - TILT * POST_TOP}
   local b = {x = at.x + px, y = at.y + py}
   local length = math.sqrt((b.x - a.x) ^ 2 + (b.y - a.y) ^ 2)
   local pull = 0.40 * math.min(length, 1.6)
-  local east, north = turned(side * PLUG_AXIS.x, PLUG_AXIS.y, orientation)
+  local east, north = turned(side * PLUG_AXIS.x, PLUG_AXIS.y, pictured(orientation))
   local hook = {}
   for key, point in pairs(HOOK) do hook[key] = {x = from.x + point.x, y = from.y + point.y} end
   return
@@ -295,11 +304,12 @@ end
 local function draw_lights(loco)
   local orientation = loco.orientation
   if math.abs(orientation * 8 - math.floor(orientation * 8 + 0.5)) >= 0.05 then return end
+  local at, drawn = loco.position, loco.draw_data.position
   return rendering.draw_sprite
   {
     sprite = LOCO .. "-lights-" .. eighth_of(orientation),
     surface = loco.surface,
-    target = loco,
+    target = {entity = loco, offset = {drawn.x - at.x, drawn.y - at.y}},
     render_layer = "higher-object-under",
   }
 end
