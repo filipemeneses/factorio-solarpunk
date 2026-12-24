@@ -31,7 +31,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 [![Solar kiln. Smelts by daylight, with no fuel and no smoke. Rests at night. Energy: sunlight; pollution: none; footprint: 2×2; unlock: Lamp; crafting speed by quality, from normal to legendary: Speed 1/1.3/1.6/1.9/2.5. Recipe: 10 stone brick + 5 iron plate + 5 copper plate + 2 iron gear wheel → 1 solar kiln (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-solar-kiln.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-kiln.gif)
 [![Solar furnace. Smelts by daylight, twice as fast as the kiln. Rests at night. Energy: sunlight; pollution: none; module slots: 2, no beacons; footprint: 3×3; unlock: Solar energy; crafting speed by quality, from normal to legendary: Speed 2/2.6/3.2/3.8/5. Recipe: 10 steel plate + 10 stone brick + 10 copper plate + 5 iron gear wheel → 1 solar furnace (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-solar-furnace.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-furnace.gif)
 [![Daisugi grove. Six old cedars that are never felled. An arm takes their straight poles in turn. Wood: 1/min; each pole: grows back in 30 min; water: 5/s; power draw: 30 kW; footprint: 7×7; in Space Age: not on Aquilo or platforms; unlock: Grow 200 garden tiles. Recipe: 40 wood + 20 stone brick + 10 steel plate + 10 iron gear wheel → 1 daisugi grove (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-daisugi-grove.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-daisugi-grove.gif)
-[![Beehive. Wild bees move in where flowers grow in clean air. They make honey, and gardens near them bloom faster. Honey: up to 1/min by day; beeswax: 1 for every 20 honey; gardens within 12 tiles: 1.5× as fast; a swarm comes: in 2 to 4 min; footprint: 2×2; in Space Age: works on Nauvis; unlock: from the start. Recipe: 10 wood + 2 iron plate → 1 beehive (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-beehive.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beehive.gif)
+[![Beehive. Wild bees move in where flowers grow in clean air. They make honey. Beeswax: 1 for every 20 honey; gardens within 12 tiles: 1.5× as fast; a swarm comes: in 2 to 4 min; in Space Age: works on Nauvis; unlock: from the start; most honey by day, by quality, from normal to legendary: Honey/min 1/1.3/1.6/1.9/2.5. Recipe: 10 wood + 2 iron plate → 1 beehive (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-beehive.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beehive.gif)
 [![Honey and beeswax. Take them from a hive by hand or with inserters. Eat honey: heals 120 health in 30 s; honey in a digester: 30 biogas; beeswax in an empty hive: lures a swarm; beeswax in a chemical plant: 80 lubricant; made by: the beehive.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-honey.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-honey.gif)
 
 ## Visuals
@@ -114,6 +114,7 @@ A chemical plant can also turn biogas into petroleum gas, for plastic and sulfur
 | A swarm moves in | After 2 to 4 minutes of daylight, clean air and flowers within 12 tiles |
 | With a beeswax in the empty hive | After about 30 seconds |
 | Honey | Up to 1 a minute by day, with 200 tiles of flower carpet in reach |
+| Honey from a better hive | Up to 1.3, 1.6, 1.9 or 2.5 a minute, from uncommon to legendary |
 | Holds | 50 honey, then it waits |
 
 Richer flowers make more honey, and hives close together share them. At night, in air above 60 pollution or without
@@ -410,6 +411,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `sprinkler` | Rain on planter boxes, running dry, clones | `-Ticks 60000` |
 | `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy`, `ambient-signpost` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
+| `beehive-quality` | Honey by quality, and an upgraded hive that keeps its bees. Needs Space Age | `-Ticks 200000` |
 | `batches` | Scripts that work in batches | |
 | `garden-plots` | Gardens at the edge of the map and on cleared ground | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |

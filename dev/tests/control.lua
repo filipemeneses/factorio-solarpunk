@@ -1317,6 +1317,7 @@ for name, steps in pairs(require("rail-ramp")(say, expect, lab_surface)) do test
 for name, steps in pairs(require("replanting")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("port-fertilizer")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("beehive")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("beehive-quality")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("planter-garden")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("sprinkler")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("ambient-life")(say, expect, lab_surface)) do tests[name] = steps end

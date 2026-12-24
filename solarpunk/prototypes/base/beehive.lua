@@ -37,6 +37,13 @@ for _, effect in pairs(spoonful.attack_parameters.ammo_type.action.action_delive
   end
 end
 
+-- The most honey a hive makes. The script multiplies it by quality, so the game can't tell by itself.
+local function per_minute(multiplier) return {"solarpunk.per-minute", string.format("%.4g", multiplier)} end
+local output = {name = {"solarpunk.beehive-honey"}, value = per_minute(1), quality_header = "quality-tooltip.increases", quality_values = {}}
+for quality, spec in pairs(data.raw["quality"]) do
+  output.quality_values[quality] = per_minute(spec.default_multiplier or 1 + 0.3 * spec.level)
+end
+
 data:extend({
   {
     type = "container",
@@ -53,6 +60,7 @@ data:extend({
     inventory_size = 2,
     inventory_type = "with_filters_and_bar", -- the script keeps a slot for honey and one for beeswax
     quality_affects_inventory_size = false,
+    custom_tooltip_fields = {output},
     open_sound = data.raw["container"]["wooden-chest"].open_sound,
     close_sound = data.raw["container"]["wooden-chest"].close_sound,
     impact_category = "wood",

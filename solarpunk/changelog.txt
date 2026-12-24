@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.10.0
+Date: 2026-12-24
+  Features:
+    - Quality matters for the beehive: a better one makes more honey and beeswax from the same flowers, up to 2.5 times as much when legendary. Its tooltip shows how much.
+    - A beehive upgraded to another quality keeps its bees.
+  Locale:
+    - The new text comes in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-12-23
   Features:
