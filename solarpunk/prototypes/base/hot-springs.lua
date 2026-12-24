@@ -202,7 +202,7 @@ data:extend({
     radius_visualisation_picture = pumpjack.radius_visualisation_picture,
     impact_category = "metal",
     working_sound = {sound = loop("spring-tap", 0.6, 0.5), max_sounds_per_prototype = 2, fade_in_ticks = 60, fade_out_ticks = 180},
-    circuit_connector = wires({27, 24, 15.5, 3}, {25, -22.5, 14.5, 3}, {25, -18, 19.5, 3}, {27, 24, 15.5, 3}),
+    circuit_connector = wires{27, 24, 15.5, 3}, -- the same whichever side the outlet is on
     circuit_wire_max_distance = default_circuit_wire_max_distance,
   },
   wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 258, height = 236}),
