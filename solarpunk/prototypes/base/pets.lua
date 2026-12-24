@@ -46,10 +46,18 @@ end
 
 for _, animal in ipairs(looks.animals) do
   for way = 1, 8 do
-    clip(animal, "walk-" .. way, "walk", way - 1, 0, {frame_count = 8})
-    clip(animal, "run-" .. way, "run", way - 1, 0, {frame_count = 8})
+    clip(animal, "walk-" .. way, "walk", way - 1, 0, {frame_count = looks.steps.walk})
+    clip(animal, "run-" .. way, "run", way - 1, 0, {frame_count = looks.steps.run})
     clip(animal, "down-" .. way, "rest", way - 1, 0, {frame_count = 3})
     clip(animal, "sit-" .. way, "rest", way - 1, 0, {column = 3, frame_count = 4, frame_sequence = SITTING, animation_speed = 0.1})
+  end
+  -- On a vehicle: higher than the spot it stands for, with its shadow on the ground.
+  for _, ride in pairs(looks.rides) do
+    for way = 1, 8 do
+      clip(animal, "ride-" .. ride.clip .. "-" .. way, "rest", way - 1, ride.lift, {column = 3, frame_count = 4, frame_sequence = SITTING, animation_speed = 0.1})
+      local shift = prototypes[#prototypes - 1].layers[1].shift
+      shift[1], shift[2] = shift[1] + ride.high, shift[2] + ride.high
+    end
   end
   for row, way in ipairs(looks.naps) do
     clip(animal, "lie-" .. way, "nap", row - 1, 0, {frame_count = 3})
