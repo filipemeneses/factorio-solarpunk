@@ -13,6 +13,7 @@
 -- Hives are looked at one by one, each about every ROUND_TICKS. How many share a hive's flowers is worked out
 -- anew only after a swarm moved in or a hive was moved or lost: storage.beehives.changes counts those.
 
+local achievements = require("scripts.achievements")
 local built = require("scripts.built")
 local clean_air_limit = require("scripts.clean-air")
 local gardens = require("scripts.garden-growth")
@@ -175,6 +176,7 @@ local function work(record, seconds)
       return false
     end
     record.settled = true
+    achievements.force("solarpunk-moving-in", hive.force)
     changed()
     seconds = 0
   end

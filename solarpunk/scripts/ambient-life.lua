@@ -24,6 +24,7 @@
 -- It lives where Nauvis's own trees would: surfaces with Nauvis's air pressure. Other planets and space
 -- platforms stay as they are.
 
+local achievements = require("scripts.achievements")
 local clean_air_limit = require("scripts.clean-air")
 local dead_trees = require("scripts.dead-trees")
 local perches = require("scripts.perches")
@@ -331,6 +332,11 @@ local function come(life, flock, seen)
     else
       flock.birds[spot] = perch(flock, spot, random(3))
     end
+  end
+  local seat = storage.bench_seats and storage.bench_seats[flock.id]
+  for _, sitter in pairs(seat and seat.sitters or {}) do
+    local who = sitter.who
+    if who.valid and who.object_name == "LuaPlayer" then achievements.player("solarpunk-good-company", who) end
   end
 end
 
