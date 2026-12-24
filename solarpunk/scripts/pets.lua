@@ -26,6 +26,13 @@ local GARDEN_REACH = 24
 local achievements = require("scripts.achievements")
 local bench_look = require("scripts.bench-look")
 local WARM = {"furnace", "boiler"}
+local RETIRED = {} -- the retired machines there are, as Space Age's need that mod
+for _, row in ipairs(require("prototypes.base.retired-list")) do
+  for _, machine in ipairs(row) do
+    local name = "solarpunk-retired-" .. machine
+    if prototypes.entity[name] then RETIRED[#RETIRED + 1] = name end
+  end
+end
 local PRESSURE = 1000       -- Nauvis's
 
 local THINK_TICKS = 10
@@ -864,10 +871,11 @@ local function follow(key, pet, at, surface, bench, tick)
   end
 end
 
-local function something_warm(pet)
-  local found = pet.surface.find_entities_filtered{type = WARM, position = {pet.home.x, pet.home.y}, radius = ROAM + 6, limit = 20}
+-- A place just before a machine near home: one at work that is warm, or one that is retired.
+local function beside(pet, filter, working)
+  local found = pet.surface.find_entities_filtered{type = filter.type, name = filter.name, position = {pet.home.x, pet.home.y}, radius = ROAM + 6, limit = 20}
   local machine = found[1] and found[random(#found)]
-  if not machine or machine.status ~= defines.entity_status.working then return end
+  if not machine or working and machine.status ~= defines.entity_status.working then return end
   local box = machine.bounding_box
   return {x = box.left_top.x + random() * (box.right_bottom.x - box.left_top.x), y = box.right_bottom.y + 0.5}
 end
@@ -885,7 +893,7 @@ local function garden_spot(surface, at, reach)
   end
 end
 
--- What a pet without anyone to follow does next: a bench, a warm machine, the garden, or a few steps and a look round.
+-- What a pet without anyone to follow does next: a bench, a warm machine, a retired one, the garden, or a few steps and a look round.
 local function wander(key, pet, tick)
   if pet.doing ~= "sit" and pet.doing ~= "nap" or tick < pet.till or pet.asked then return end
   pet.till = tick + random(240, 600) -- if nothing comes of it
@@ -907,8 +915,9 @@ local function wander(key, pet, tick)
   if pick < 0.3 then
     local benches = pet.surface.find_entities_filtered{name = bench_look.entities, position = {home.x, home.y}, radius = ROAM + 4, limit = 30}
     if benches[1] and not pet.seat and try_bench(key, pet, benches[random(#benches)]) then return end
-  elseif pick < 0.45 then
-    local spot = something_warm(pet)
+  elseif pick < 0.6 then
+    local spot
+    if pick < 0.45 then spot = beside(pet, {type = WARM}, true) else spot = beside(pet, {name = RETIRED}) end
     if spot and not blocked(pet.surface, spot.x, spot.y) and not busy(pet.surface, spot.x, spot.y) then
       return ask(key, pet, "stroll", here, spot, 0.5, {plan = "nap"})
     end

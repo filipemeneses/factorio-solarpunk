@@ -1,6 +1,6 @@
 -- Ambient life, only to look at: butterflies and bees over gardens in full bloom by day, fireflies over
 -- gardens and round lamp-posts and planter boxes at night, songbirds that perch on wind poles
--- and on the timber bench, fence, wall and canopy, and a few that rise from healthy woods.
+-- and on the timber bench, fence, wall and canopy and on retired machines, and a few that rise from healthy woods.
 --
 -- All of it is drawn with rendering: no entities, so nothing to select, shoot or blueprint. Nothing is ever
 -- searched for in the whole world, only near where players look (VIEW). Butterflies, bees and fireflies
@@ -61,7 +61,7 @@ local FADE_TICKS = 60
 -- Birds
 local FLOCK_VIEW = {x = 50, y = 34}
 local FLOCKS = 6          -- on poles, at most, for a player
-local FURNITURE = {"bench", "canopy", "fence", "signpost"}
+local FURNITURE = {"bench", "canopy", "retired", "fence", "signpost"}
 local ON_FURNITURE = 4    -- flocks at most, for a player
 local APART = 12          -- tiles between two of these
 local FLOCK_CHANCE = 0.6  -- of a pole having birds

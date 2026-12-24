@@ -1,7 +1,7 @@
--- Where songbirds can stand: on wind poles and on the timber furniture. scripts/ambient-life.lua sends them there.
+-- Where songbirds can stand: on wind poles, on the timber furniture and on retired machines. scripts/ambient-life.lua sends them there.
 --
 -- Each kind has:
---   names: the entities it covers, or for signposts, walls and gates, of which there are hundreds, their type: the game looks up every
+--   names: the entities it covers, or for signposts, walls, gates and retired machines, of which there are hundreds, their type: the game looks up every
 --     name in a search, and that costs more than the search
 --   spots(entity): where birds stand on it as it is drawn now, in tiles from its middle, and a word for that look.
 --     Nothing if they can't. When the word changes, the birds leave: the thing under them moved.
@@ -127,10 +127,15 @@ for _, paint in pairs(require("scripts.timber-signpost-paints")) do
   end
 end
 
+-- On the top edge of a retired machine, by the way it faces if it turns.
+local RETIRED, retired = "solarpunk-retired-", {}
+for machine, spots in pairs(require("scripts.retired-perches")) do retired[RETIRED .. machine] = spots end
+local WAYS = {[defines.direction.north] = "north", [defines.direction.east] = "east", [defines.direction.south] = "south", [defines.direction.west] = "west"}
+
 -- Things in one layer are drawn in the order of the ground they stand on, and the game takes a drawing's target for that
 -- ground. So a bird on furniture aims at the ground just before it, with a picture that sits this many tiles higher.
 -- prototypes/base/ambient-life.lua makes one for each of these.
-local LIFTS = {0, 0.6, 1.4, 5.6, 2.6} -- (new ones go last: saves keep their numbers)
+local LIFTS = {0, 0.6, 1.4, 5.6, 2.6, 3.9} -- (new ones go last: saves keep their numbers)
 
 local kinds =
 {
@@ -156,6 +161,16 @@ local kinds =
   {
     type = "display-panel", height = 1.6, layer = "object", most = 2, reach = 8,
     spots = function(board) return signposts[board.name], board.name end,
+  },
+  retired =
+  {
+    type = "simple-entity-with-owner", height = 1, layer = "object", most = 2, reach = 8,
+    spots = function(machine)
+      local spots = retired[machine.name]
+      if not spots then return end
+      local way = WAYS[machine.direction]
+      return spots[1] and spots or spots[way], way
+    end,
   },
   fence =
   {

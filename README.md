@@ -423,13 +423,13 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `planter-chunk` | What planter boxes in one chunk absorb together | `-Ticks 60000` |
 | `daisugi-grove` | A whole round of thirty poles and two more: water, power, wood, each pole's height, the arm, clones | `-Ticks 135000` |
 | `sprinkler` | Rain on planter boxes, running dry, clones | `-Ticks 60000` |
-| `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy`, `ambient-signpost` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
+| `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy`, `ambient-signpost`, `ambient-retired` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
 | `beehive-quality` | Honey by quality, and an upgraded hive that keeps its bees. Needs Space Age | `-Ticks 200000` |
 | `batches` | Scripts that work in batches | |
 | `garden-plots` | Gardens at the edge of the map and on cleared ground | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
-| `retired-machines` | Every retired machine: as big as the real one, made of it and 5 wood as soon as it can be, built by hand, turned, mined back and kept by blueprints | |
+| `retired-machines` | Every retired machine: as big as the real one, made of it and 5 wood as soon as it can be, built by hand, turned, mined back and kept by blueprints, with room for birds | |
 | `achievements` | Every achievement is gained once, by the deed itself, and not by laid flowers or a port with little to do | |
 | `canopy-vines` | How the vines climb the canopy in clean and dirty air, clones, blueprints. Canopies from old saves are in `old-saves` | `-Ticks 40000` |
 | `bench-looks` | The bench's six looks: what a change keeps, ghosts, blueprints, remnants, a pet that naps on. Its window is in `windows` | |

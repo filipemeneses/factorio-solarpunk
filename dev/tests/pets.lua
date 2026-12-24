@@ -490,5 +490,42 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {pets = steps, ["pet-rides"] = rides, ["pet-losses"] = losses}
+  -- No garden, no bench and nothing warm: only retired machines round its home.
+  local MACHINES = {"stone-furnace", "boiler", "lab", "car", "steam-engine", "gun-turret"}
+  local machines =
+  {
+    function()
+      C.surface = lab_surface("pet-machines")
+      C.surface.request_to_generate_chunks({0, 0}, 3)
+      C.surface.force_generate_chunk_requests()
+      for i, machine in ipairs(MACHINES) do
+        local angle = i / #MACHINES * 2 * math.pi
+        C.surface.create_entity{name = "solarpunk-retired-" .. machine, position = {math.cos(angle) * 9, math.sin(angle) * 9}, direction = i % 2 * 4, force = "player"}
+      end
+      add("retired", 0, 0, nil, {animal = "cat", coat = "ginger"})
+      C.time, C.naps = 0, 0
+      return 20
+    end,
+    function()
+      local p = pet("retired")
+      C.time = C.time + 20
+      if p.doing == "nap" then
+        for _, machine in pairs(C.surface.find_entities_filtered{type = "simple-entity-with-owner", position = {p.x, p.y}, radius = 6}) do
+          local box = machine.bounding_box
+          if p.x > box.left_top.x - 0.6 and p.x < box.right_bottom.x + 0.6 and p.y > box.right_bottom.y and p.y < box.right_bottom.y + 1.2 then C.naps = C.naps + 1 end
+        end
+        expect(not in_something(p), "never in one", in_something(p))
+      end
+      if C.naps > 0 then
+        say("naps beside a retired machine after", C.time, "ticks")
+        call("remove", "retired")
+        return 1
+      end
+      if p.doing == "sit" or p.doing == "nap" then call("rest", "retired", game.tick) end
+      if C.time < 40000 then return 20, true end
+      expect(false, "naps beside a retired machine")
+      return 1
+    end,
+  }
+  return {pets = steps, ["pet-machines"] = machines, ["pet-rides"] = rides, ["pet-losses"] = losses}
 end
