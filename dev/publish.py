@@ -24,7 +24,12 @@ factorio-art repo.
 Textures are compressed into the zip only; the repo keeps the sprites as factorio-art made them.
 dev/pack_png.py does it and says how. This only makes the download smaller: the game unpacks every PNG and compresses
 it again on the graphics card (YCoCg-DXT, 1.5 bytes a pixel, Friday Facts 281), so only fewer
-pixels save video memory. art/save_space.py reports both. The upload uses curl when it is installed, since the portal can be slow to read it.
+pixels save video memory. art/save_space.py reports both.
+
+The upload uses curl when it is installed. Its speed varies between one minute and over half an hour for the same file, and two
+slow ones ended in an error 500 after about 30 minutes, which looks like a time limit of the portal. So an upload too slow to
+finish well before that is stopped and started again, and so is one that ends in a server error or a lost connection. Before each new
+try the script asks the portal whether the release arrived after all. Every try is printed with its time and speed.
 """
 import argparse
 import hashlib
@@ -35,6 +40,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -56,7 +62,11 @@ CATEGORY = "content"
 LICENSE = "custom_6b29f7f91f3870e4a5ee57ba"
 TAGS = ["environment", "power", "manufacturing", "fluids", "transportation"]
 GALLERY = "art/preview/gallery"
-UPLOAD_LIMIT = 2 * 3600  # seconds. The portal takes about 55 KB/s, so 110 MB need over half an hour
+UPLOAD_LIMIT = 2 * 3600  # seconds, for one try
+UPLOAD_GOAL = 20 * 60    # seconds: a try slower than this for the whole zip is given up
+UPLOAD_WATCH = 60        # seconds over which its speed is measured
+UPLOAD_TRIES = 6         # the last one may be as slow as it likes: the time limit is only a guess
+UPLOAD_PAUSE = 30        # seconds after the first server error, then twice as long each time
 
 
 def git(*args, text=True):
@@ -132,13 +142,18 @@ def request(url, fields=None, file=None, key=None, timeout=300):
             return error.code, {"error": "HTTP", "message": body[:300].decode(errors="replace")}
 
 
-def upload(url, fields, archive):
-    """Sends the zip to the portal's one-time upload URL (no key needed there). curl if possible."""
+def send(url, fields, archive, patient):
+    """Sends the zip once to the portal's one-time upload URL (no key needed there), with curl if possible.
+    Returns the status (0 if there was none), the reply, and whether it was given up for being slow."""
     curl = shutil.which("curl")
     if not curl:
-        return request(url, fields, archive, timeout=UPLOAD_LIMIT)
+        return *request(url, fields, archive, timeout=UPLOAD_LIMIT), False
+    size = archive.stat().st_size
     with tempfile.TemporaryDirectory() as tmp:
-        args = [curl, "-sS", "--max-time", str(UPLOAD_LIMIT), "-A", "solarpunk-publish-script", "-w", "\n%{http_code}"]
+        body, headers = Path(tmp) / "reply", Path(tmp) / "headers"
+        # -# prints how much is sent, in percent, for watch() below.
+        args = [curl, "-#", "-S", "--max-time", str(UPLOAD_LIMIT), "-A", "solarpunk-publish-script",
+                "-o", str(body), "-D", str(headers), "-w", "%{http_code} %{size_upload} %{time_total}"]
         for name, value in fields:
             if name == "description":  # long markdown: read from a file
                 text = Path(tmp) / "description.md"
@@ -147,12 +162,88 @@ def upload(url, fields, archive):
             else:
                 args += ["--form-string", f"{name}={value}"]
         args += ["-F", f"file=@{archive};type=application/zip", url]
-        result = subprocess.run(args, capture_output=True, text=True)
-    body, _, code = result.stdout.rpartition("\n")
-    try:
-        return int(code or 0), json.loads(body or "{}")
-    except ValueError:
-        return int(code or 0) if code.isdigit() else 0, {"error": "curl", "message": (result.stderr or body)[:300]}
+        start = time.monotonic()
+        process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        sent, errors = [0.0], []  # percent, and curl's own words
+
+        def watch():
+            line = b""
+            while byte := process.stderr.read(1):
+                if byte == b"%":  # at once: curl ends the line only when it has more to say, so never after 100%
+                    if percent := re.search(rb"(\d+(?:\.\d+)?)$", line):
+                        sent[0] = float(percent[1])
+                    line = b""
+                elif byte in b"\r\n":
+                    if b"curl:" in line:
+                        errors.append(line[line.index(b"curl:"):].decode(errors="replace"))
+                    line = b""
+                else:
+                    line += byte
+
+        watcher = threading.Thread(target=watch, daemon=True)
+        watcher.start()
+        slow, history = False, [(start, 0.0)]
+        while process.poll() is None:
+            time.sleep(0.5)
+            now = time.monotonic()
+            history.append((now, sent[0]))
+            while now - history[1][0] >= UPLOAD_WATCH:
+                history.pop(0)
+            since, before = history[0]
+            # Once all is sent the portal may take its time: giving up then could publish the release twice.
+            if not patient and sent[0] < 99.5 and now - since >= UPLOAD_WATCH \
+                    and (sent[0] - before) / (now - since) < 100 / UPLOAD_GOAL:
+                slow = True
+                process.kill()
+                process.wait()
+        watcher.join()
+        seconds = time.monotonic() - start
+        code = 0
+        done = size * sent[0] / 100
+        if not slow:
+            words = process.stdout.read().decode().split()
+            if len(words) == 3:
+                code, done = int(words[0]), int(words[1])
+        print(f"             {code or ('too slow, stopped' if slow else 'no answer')} after {seconds / 60:.1f} min: "
+              f"{done / 1e6:.1f} MB sent, {done / 1e3 / seconds:.0f} KB/s", flush=True)
+        if slow:
+            return 0, {}, True
+        text = body.read_text(encoding="utf-8", errors="replace") if body.exists() else ""
+        try:
+            return code, json.loads(text), False
+        except ValueError:
+            if headers.exists():  # what little a broken reply says about who sent it
+                for line in headers.read_text(errors="replace").splitlines():
+                    if line and not line.lower().startswith("set-cookie"):
+                        print("             <", line)
+            return code, {"error": "curl", "message": " ".join(errors) or text[:300]}, False
+
+
+def upload(start, fields, archive, mod, version, key):
+    """Sends the zip, and again if that was too slow or failed on the portal's side. start: the API call that gives an upload URL."""
+    pause = UPLOAD_PAUSE
+    for number in range(1, UPLOAD_TRIES + 1):
+        last = number == UPLOAD_TRIES
+        status, reply = request(f"{PORTAL}/api/v2/mods/{start}", [("mod", mod)], key=key)
+        if "upload_url" not in reply:
+            sys.exit(f"{start} failed ({status}): {reply}")
+        print(f"upload:      try {number} of {UPLOAD_TRIES}{', at any speed' if last else ''}", flush=True)
+        status, reply, slow = send(reply["upload_url"], fields, archive, patient=last)
+        if reply.get("success"):
+            return
+        if not slow:
+            print(f"             {reply}", flush=True)
+            if 400 <= status < 500:
+                break  # the portal refuses the zip itself: sending it again changes nothing
+            if not last:
+                time.sleep(pause)
+                pause *= 2
+        # The query keeps the portal's cache, 15 minutes old, out of it.
+        _, live = request(f"{PORTAL}/api/mods/{mod}?t={time.time()}")
+        if version in [release["version"] for release in live.get("releases", [])]:
+            print(f"             but {version} is on the portal: it arrived after all")
+            return
+    sys.exit(f"upload failed ({status}): {reply}")
 
 
 def api_key():
@@ -275,18 +366,10 @@ def main():
     key = api_key()
 
     if is_new:
-        status, reply = request(f"{PORTAL}/api/v2/mods/init_publish", [("mod", name)], key=key)
-        if "upload_url" not in reply:
-            sys.exit(f"init_publish failed ({status}): {reply}")
         fields = [("description", description), ("category", CATEGORY), ("license", LICENSE), ("source_url", SOURCE_URL)]
-        status, reply = upload(reply["upload_url"], fields, archive)
+        upload("init_publish", fields, archive, name, version, key)
     else:
-        status, reply = request(f"{PORTAL}/api/v2/mods/releases/init_upload", [("mod", name)], key=key)
-        if "upload_url" not in reply:
-            sys.exit(f"init_upload failed ({status}): {reply}")
-        status, reply = upload(reply["upload_url"], [], archive)
-    if not reply.get("success"):
-        sys.exit(f"upload failed ({status}): {reply}")
+        upload("releases/init_upload", [], archive, name, version, key)
     print(f"uploaded: {PORTAL}/mod/{name}")
 
     update_details(info, key)
