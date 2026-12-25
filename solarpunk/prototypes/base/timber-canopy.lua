@@ -11,7 +11,6 @@
 --
 -- Art: factorio-art examples/timber-canopy (run.sh, then pack.py, which writes the -graphics.lua).
 
-local unlock = require("prototypes.unlock")
 local vines = require("scripts.canopy-vines")
 
 local name = "solarpunk-timber-canopy"
@@ -126,4 +125,3 @@ data:extend({
     results = {{type = "item", name = name, amount = 1}},
   },
 })
-unlock("railway", name)

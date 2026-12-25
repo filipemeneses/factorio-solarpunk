@@ -5,7 +5,6 @@
 -- layer group, and the edge toward other ground unless it has its own (edge = true: an overlay and a
 -- mask sheet from the kit's fakit/edges.py). A path's speed, friction and pollution absorption are its own.
 
-local unlock = require("prototypes.unlock")
 
 local function copy(v)
   if v == nil then return nil end
@@ -222,7 +221,7 @@ local function paved(def)
 end
 
 -- Flagstone lawn: slabs of limestone and slate laid over garden grass. Their border is a row of whole
--- slabs of uneven size and depth; the floor runs on a little under it. Unlocked with garden grass, by Gardening.
+-- slabs of uneven size and depth; the floor runs on a little under it.
 paved({
   name = "solarpunk-flagstone-lawn",
   art = "flagstone-lawn",
@@ -237,7 +236,6 @@ paved({
 })
 
 -- Stone brick path: vanilla's stone bricks re-laid in herringbone and edged with bricks on end, a few missing.
--- Unlocked by Gardening too.
 paved({
   name = "solarpunk-stone-brick-path",
   art = "stone-brick-path",
@@ -251,7 +249,7 @@ paved({
             ingredients = {item("stone-brick", 10), item("solarpunk-garden-grass", 1)}},
 })
 
--- Grass pavers: concrete turf blocks in running bond, the lawn growing through them. Unlocked with concrete.
+-- Grass pavers: concrete turf blocks in running bond, the lawn growing through them.
 paved({
   name = "solarpunk-grass-pavers",
   art = "grass-pavers",
@@ -265,11 +263,10 @@ paved({
   recipe = {energy = 1, count = 10, enabled = false,
             ingredients = {item("concrete", 10), item("solarpunk-garden-grass", 10)}},
 })
-unlock("concrete", "solarpunk-grass-pavers")
 
 -- Hexagon pavers: plain concrete slabs with moss and short grass in the joints, as on old streets (Brazil's bloquete
 -- sextavado, Poland's trylinka). Six sides leave no long straight joint, a road's weakest line. They roll better than
--- grass pavers. Edged with a concrete kerb. Unlocked with concrete.
+-- grass pavers. Edged with a concrete kerb.
 paved({
   name = "solarpunk-hexagon-pavers",
   art = "hexagon-pavers",
@@ -282,12 +279,11 @@ paved({
   recipe = {energy = 1, count = 10, enabled = false,
             ingredients = {item("concrete", 10), item("solarpunk-garden-grass", 1)}},
 })
-unlock("concrete", "solarpunk-hexagon-pavers")
 
 -- Overgrown concrete: concrete with mould in its seams, cracks, and moss and grass coming up through
 -- them. The tile is vanilla concrete's own material with the art's decals scattered over it; it merges
 -- with concrete, so it is the same floor wherever the two meet, with concrete's kerb toward other ground.
--- The moss cleans a little air. Unlocked with concrete, as are both vanilla concretes.
+-- The moss cleans a little air.
 local concrete, refined = data.raw.tile["concrete"], data.raw.tile["refined-concrete"]
 path_tile({
   name = "solarpunk-overgrown-concrete",
@@ -304,7 +300,6 @@ path_tile({
   recipe = {energy = 1, count = 10, enabled = false,
             ingredients = {item("concrete", 10), item("solarpunk-garden-grass", 2)}},
 })
-unlock("concrete", "solarpunk-overgrown-concrete")
 
 -- Overgrown refined concrete: the same over refined concrete's material, a little less grown over.
 path_tile({
@@ -322,4 +317,3 @@ path_tile({
   recipe = {energy = 1, count = 10, enabled = false,
             ingredients = {item("refined-concrete", 10), item("solarpunk-garden-grass", 1)}},
 })
-unlock("concrete", "solarpunk-overgrown-refined-concrete")

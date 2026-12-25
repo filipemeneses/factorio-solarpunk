@@ -53,13 +53,10 @@ return function(say, expect)
       S = game.surfaces[1]
       clear(64)
       local recipe = game.forces.player.recipes[BOMB]
-      if seeds then
-        expect(not recipe.enabled, "the bomb waits for seeds")
-        game.forces.player.technologies["tree-seeding"].researched = true
-      else
-        expect(not recipe.enabled, "the bomb waits for Gardening")
-        game.forces.player.technologies["solarpunk-gardening"].researched = true
-      end
+      expect(not recipe.enabled, "the bomb waits for saplings")
+      local technology = game.forces.player.technologies[BOMB]
+      expect(technology.prerequisites[seeds and "tree-seeding" or "solarpunk-gardening"], "and for what makes those")
+      technology.researched = true -- how it opens is tested in steps
       expect(recipe.enabled, "the bomb is unlocked")
       tree("tree-09", 1, 1, 4, 5)
       tree("tree-01", -2, 0, 2, 3)

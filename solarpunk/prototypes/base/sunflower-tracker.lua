@@ -15,7 +15,6 @@
 -- sunflower-tracker-frames.lua are copied as they are, but for the mod's name in their paths).
 
 local collision_mask_util = require("collision-mask-util")
-local unlock = require("prototypes.unlock")
 
 local name = "solarpunk-sunflower-tracker"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
@@ -135,4 +134,3 @@ local recipe =
 }
 
 data:extend({tracker, power, cone, remnants, item, recipe})
-unlock("solar-energy", name)

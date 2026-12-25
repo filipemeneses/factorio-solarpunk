@@ -24,7 +24,7 @@ return function(say, expect, lab_surface)
   {
     function()
       surface = lab_surface("garden-clutter")
-      expect(game.forces.player.recipes[NAME].enabled, "there from the start")
+      expect(not game.forces.player.recipes[NAME].enabled, "waits for its step") -- tested in steps
       expect(#prototypes.entity[NAME].items_to_place_this == 1, "placed by its item")
       expect(#look.names == 19, "nineteen looks", #look.names)
 

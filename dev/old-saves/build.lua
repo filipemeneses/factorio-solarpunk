@@ -76,14 +76,16 @@ local function research(force, technology)
   technology.researched = true
 end
 
--- One force for each technology of ours, with only what that needs, and one that has done nothing.
+-- One force for each technology of ours, with only what that needs, and one that has done nothing. The hidden steps of 0.17.0 and
+-- later (prototypes/steps.lua) get none: the game stops at 64 forces. The player's force has them all.
 local function forces(s)
+  local steps = prototypes.mod_data["solarpunk-steps"]
   for name, t in pairs(game.forces.player.technologies) do
     local mine = name:find("^solarpunk") ~= nil
     for _, effect in pairs(t.prototype.effects) do
       if effect.type == "unlock-recipe" and effect.recipe:find("^solarpunk") and not effect.recipe:find("barrel") then mine = true end
     end
-    if mine and t.enabled then
+    if mine and t.enabled and not (steps and t.prototype.hidden) then
       local force = game.create_force("knows " .. name)
       research(force, force.technologies[name])
       force.get_item_production_statistics(s).on_flow(P .. "garden-grass", 5)

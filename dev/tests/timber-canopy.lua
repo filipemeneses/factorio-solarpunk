@@ -26,8 +26,8 @@ return function(say, expect, lab_surface)
       C.surface = lab_surface("timber-canopy")
       local recipe = game.forces.player.recipes[NAME]
       expect(not recipe.enabled, "locked at the start")
-      game.forces.player.technologies["railway"].researched = true
-      expect(recipe.enabled, "unlocked by Railway")
+      game.forces.player.technologies[NAME].researched = true -- how it opens is tested in steps
+      expect(recipe.enabled, "unlocked by its technology")
 
       -- Two rows of posts 6 tiles apart, with a track between them.
       C.canopies = {}

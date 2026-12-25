@@ -16,7 +16,6 @@
 -- -graphics.lua, then fish.py, which writes the -fish.lua).
 local garden = require("prototypes.base.planter-garden")
 local ponds = require("prototypes.base.ponds")
-local unlock = require("prototypes.unlock")
 
 local name = "solarpunk-garden-pond"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
@@ -129,5 +128,3 @@ data:extend({
     results = {{type = "item", name = name, amount = 1}},
   },
 })
-unlock("concrete", name) -- open once both are researched: scripts/pond-unlock.lua
-unlock("solarpunk-gardening", name)

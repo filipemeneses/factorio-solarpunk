@@ -1,16 +1,14 @@
--- What a technology of the mod unlocks can be made with it and what comes before it, and nothing that is there
--- from the start waits for research.
+-- What a technology of the mod unlocks can be made with it and what comes before it, and with what had to be made for it.
+-- Nothing that is there from the start waits for research.
 
 return function(say, expect)
   -- Mined, pumped, grown or gathered without a recipe.
   local FOUND = {"iron-ore", "copper-ore", "stone", "coal", "wood", "water", "crude-oil", "raw-fish", "steam", "spoilage",
     "solarpunk-garden-grass", "solarpunk-honey", "solarpunk-beeswax",
     "scrap", "yumako", "carbonic-asteroid-chunk", "tungsten-ore", "calcite", "lava"} -- from Fulgora, Gleba, space and Vulcanus
-  -- Lamp costs 10 red science. Requiring it would change the game's own technologies, so these two stay (user, 2026-12-22).
-  local ACCEPTED = {["solarpunk-lamp-post-pole"] = "small-lamp", ["solarpunk-timber-canopy"] = "small-lamp"}
 
-  local function missing(force, recipe)
-    local have, more = {}, true
+  local function missing(force, recipe, made)
+    local have, more = {[made or ""] = true}, true
     for _, name in pairs(FOUND) do have[name] = true end
     local function lacks(r)
       for _, i in pairs(r.ingredients) do if not have[i.name] then return i.name end end
@@ -51,9 +49,11 @@ return function(say, expect)
         if ours[1] then
           for _, t in pairs(force.technologies) do t.researched = false end
           research(technology)
+          local trigger = technology.prototype.research_trigger
+          local made = trigger and trigger.type == "craft-item" and (type(trigger.item) == "table" and trigger.item.name or trigger.item)
           for _, recipe in pairs(ours) do
-            local lack = force.recipes[recipe].enabled and missing(force, force.recipes[recipe])
-            expect(not lack or lack == ACCEPTED[recipe], recipe, "comes with", name, "but needs", lack)
+            local lack = force.recipes[recipe].enabled and missing(force, force.recipes[recipe], made)
+            expect(not lack, recipe, "comes with", name, "but needs", lack)
             count = count + 1
           end
         end

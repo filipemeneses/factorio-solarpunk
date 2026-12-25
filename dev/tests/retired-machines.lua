@@ -1,5 +1,5 @@
--- Retired machines, every one in prototypes/base/retired-list.lua: made of the machine itself and wood as soon as that machine can
--- be, as big as it, and turning where it turns. Their pictures are in dev/check.py art.
+-- Retired machines, every one in prototypes/base/retired-list.lua: made of the machine itself and wood once such a machine has
+-- been made (tested in steps), as big as it, and turning where it turns. Their pictures are in dev/check.py art.
 
 local rows = require("__solarpunk__/prototypes/base/retired-list")
 local perches = require("__solarpunk__/scripts/perches")
@@ -40,7 +40,7 @@ return function(say, expect, lab_surface)
             local takes = {}
             for _, part in pairs(parts) do takes[part.name] = part.amount end
             expect(#parts == 2 and takes[machine] == 1 and takes["wood"] == 5, name, "takes the machine and 5 wood")
-            expect(recipe.enabled == prototypes.recipe[machine].enabled and unlockers(name) == unlockers(machine), name, "comes with the machine:", unlockers(name))
+            expect(not recipe.enabled and unlockers(name) == name, name, "comes with a step of its own:", unlockers(name))
 
             -- built by hand, turned, mined, and kept by a blueprint
             local at = {x = 0.5 * (real.tile_width % 2), y = 6 + 0.5 * (real.tile_height % 2)}

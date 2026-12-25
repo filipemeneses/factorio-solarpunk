@@ -31,8 +31,8 @@ return function(say, expect, lab_surface)
       C.surface = lab_surface("soil-sprayer")
       local force = game.forces.player
       expect(not force.recipes[GUN].enabled and not force.recipes[TONIC].enabled, "locked at first")
-      force.technologies["landfill"].researched = true
-      expect(force.recipes[GUN].enabled and force.recipes[TONIC].enabled, "unlocked by Landfill")
+      force.technologies[GUN].researched = true -- how it opens is tested in steps
+      expect(force.recipes[GUN].enabled and force.recipes[TONIC].enabled, "both come together")
       for _, name in pairs({GUN, TONIC}) do
         for _, part in pairs(force.recipes[name].ingredients) do
           expect(not part.name:find("^solarpunk"), "made of vanilla items only", name, part.name)

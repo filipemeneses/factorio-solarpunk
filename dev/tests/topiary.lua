@@ -22,8 +22,8 @@ return function(say, expect, lab_surface)
       surface = lab_surface("topiary")
       local force = game.forces.player
       expect(not force.recipes[NAME].enabled, "locked at the start")
-      force.technologies["solarpunk-gardening"].researched = true
-      expect(force.recipes[NAME].enabled, "unlocked by Gardening")
+      force.technologies[NAME].researched = true -- how it opens is tested in steps
+      expect(force.recipes[NAME].enabled, "opened by its step")
       expect(#prototypes.entity[NAME].items_to_place_this == 1, "placed by its item")
 
       clean, twice, filthy = {}, place(96, 0), place(96, 64)

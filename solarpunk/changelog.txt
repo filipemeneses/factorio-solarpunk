@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.17.0
+Date: ????
+  Changes:
+    - What this mod adds now opens step by step, and it costs nothing: make one thing, and the next one appears. A new game starts with the gravel path, the timber fence and the planter box. Until now it started with 17 recipes at once.
+    - A retired machine appears once you have made the machine it is made of.
+    - Paths, fences, hedges, garden floors and furniture appear in the crafting menu as you go, and a line in the chat tells you. Factoriopedia says what each of them waits for.
+    - Buildings that used to come with the game's own technologies have small technologies of their own, without science packs. The solar furnace opens after your first solar kiln, for example, and the sunflower tracker after your first solar panel.
+    - The beehive comes with 100 tiles of garden around planter boxes, after Gardening at 50 and before the daisugi grove at 200.
+    - Saves from earlier versions keep every recipe they had.
+  Graphics:
+    - Technology pictures for twelve buildings and tools.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.16.0
 Date: 2026-12-25
   Features:

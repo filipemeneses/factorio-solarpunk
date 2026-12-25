@@ -87,7 +87,7 @@ data:extend({
   {
     type = "recipe",
     name = ARCH,
-    enabled = true, -- from the start, like the hedge
+    enabled = false, -- opened by a step: prototypes/steps.lua
     energy_required = 1,
     ingredients = {{type = "item", name = HEDGE, amount = 4}, {type = "item", name = "iron-plate", amount = 1}},
     results = {{type = "item", name = ARCH, amount = 1}},

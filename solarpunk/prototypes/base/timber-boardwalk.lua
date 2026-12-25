@@ -120,7 +120,7 @@ local function floor_pair(def)
     {
       type = "recipe",
       name = def.name,
-      enabled = true, -- from the start, like the gravel path
+      enabled = false, -- opened by a step: prototypes/steps.lua
       energy_required = 0.5,
       ingredients = {{type = "item", name = "wood", amount = def.recipe.wood}},
       results = {{type = "item", name = def.name, amount = def.recipe.count}},

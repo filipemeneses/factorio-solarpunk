@@ -195,7 +195,7 @@ for _, kind in ipairs(KINDS) do
     {
       type = "recipe",
       name = FENCE,
-      enabled = true, -- from the start, like the timber boardwalk
+      enabled = true, -- the low fence is there from the start. The wall is opened by a step: prototypes/steps.lua
       energy_required = 0.5,
       ingredients = {{type = "item", name = "wood", amount = kind.wood}},
       results = {{type = "item", name = FENCE, amount = kind.made}},
@@ -203,7 +203,7 @@ for _, kind in ipairs(KINDS) do
     {
       type = "recipe",
       name = GATE,
-      enabled = true,
+      enabled = false, -- opened by a step: prototypes/steps.lua
       energy_required = 0.5,
       ingredients =
       {

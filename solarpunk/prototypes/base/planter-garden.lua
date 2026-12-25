@@ -7,7 +7,8 @@ return
   chunk_absorbs = 8, -- pollution a minute, by all the boxes in one chunk together
   reach = 6,        -- tiles from the box's middle that its garden fills
   unlock_tiles = 50, -- of garden grown round planter boxes earn the Gardening technology
-  grove_tiles = 200, -- and these the Daisugi grove, counted from the first tile
+  hive_tiles = 100, -- and these the beehive, and
+  grove_tiles = 200, -- these the Daisugi grove, all counted from the first tile
   sprinkles = 5,    -- water a second that a sprinkler rains, however many boxes stand in it
   rain = 6.5,       -- tiles from a sprinkler to the middle of the boxes it reaches
   pond_reach = 8,   -- tiles from a pond's middle to the middle of the boxes it waters and the garden tiles it hurries

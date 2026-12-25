@@ -8,7 +8,6 @@
 --              lily and to a pole on the shore.
 --
 -- Art: factorio-art, examples/sun-lily (build.py, then sheet.py final), after the floating flowers on Hapcheon Dam.
-local unlock = require("prototypes.unlock")
 local swell = require("prototypes.base.swell")
 
 local name = "solarpunk-sun-lily"
@@ -146,4 +145,3 @@ data:extend({
     results = {{type = "item", name = name, amount = 1}},
   },
 })
-unlock("solar-energy", name)

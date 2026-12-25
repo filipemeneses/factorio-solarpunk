@@ -181,7 +181,7 @@ for _, name in pairs({"solarpunk-solar-kiln", "solarpunk-solar-furnace"}) do
   data.raw["furnace"][name].localised_description = {"", {"entity-description." .. name}, " ", {"solarpunk.weak-sun-planets"}}
 end
 
--- Here seed bombs and saplings are made of tree seeds, and come with them: after Gleba. A sapling takes two:
+-- Here seed bombs and saplings are made of tree seeds: saplings come with them, after Gleba, and seed bombs after saplings. A sapling takes two:
 -- they cost the 4 wood its tree gives.
 local bomb = data.raw["recipe"]["solarpunk-seed-bomb"]
 bomb.ingredients =
@@ -195,15 +195,15 @@ data.raw["recipe"]["solarpunk-sapling"].ingredients =
   {type = "item", name = "solarpunk-garden-grass", amount = 1},
 }
 local seeding = data.raw["technology"]["tree-seeding"]
-if seeding then -- another mod may have removed it: then both stay with Gardening
+if seeding then -- another mod may have removed it: then saplings stay with Gardening
   local effects = data.raw["technology"]["solarpunk-gardening"].effects
   for i = #effects, 1, -1 do
-    local recipe = effects[i].recipe
-    if recipe == "solarpunk-seed-bomb" or recipe == "solarpunk-sapling" then table.remove(effects, i) end
+    if effects[i].recipe == "solarpunk-sapling" then table.remove(effects, i) end
   end
   seeding.effects = seeding.effects or {}
-  table.insert(seeding.effects, {type = "unlock-recipe", recipe = "solarpunk-seed-bomb"})
   table.insert(seeding.effects, {type = "unlock-recipe", recipe = "solarpunk-sapling"})
+  data.raw["technology"]["solarpunk-seed-bomb"].prerequisites = {"tree-seeding"}
+  data.raw["mod-data"]["solarpunk-steps"].data["solarpunk-seed-bomb"] = {"tree-seeding"} -- what opened it until 0.16.0
 end
 data.raw.capsule["solarpunk-seed-bomb"].localised_description = {"item-description.solarpunk-seed-bomb-seedlings"}
 

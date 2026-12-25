@@ -48,9 +48,8 @@ return function(say, expect, lab_surface)
       expect(force.recipes[BOX].enabled, "a planter box from the start")
       expect(not force.recipes[GRASS].enabled, "garden grass waits")
       expect(not force.recipes["solarpunk-seed-bomb"].enabled, "so does the seed bomb")
-      expect(not force.recipes["solarpunk-rainwater-collector"].enabled, "the collector waits for pipes")
-      force.technologies["steam-power"].researched = true
-      expect(force.recipes["solarpunk-rainwater-collector"].enabled, "and comes with them")
+      force.technologies["solarpunk-rainwater-collector"].researched = true -- how it opens is tested in steps
+      expect(force.recipes["solarpunk-rainwater-collector"].enabled, "the collector comes with its technology")
 
       -- What a garden meets on its way.
       lay("concrete", 3, -2, 5, 2)
@@ -103,13 +102,14 @@ return function(say, expect, lab_surface)
       say("tiles so far, of the grove's 200", grove.saved_progress * 200)
       expect(not grove.researched and not force.recipes[GROVE].enabled, "the daisugi grove waits for more")
       expect(grove.saved_progress >= 0.25 and grove.saved_progress < 1, "but its count goes on", grove.saved_progress)
-      local space_age = script.active_mods["space-age"] ~= nil
-      expect(force.recipes["solarpunk-seed-bomb"].enabled == not space_age, "the seed bomb too, on base")
+      local hive = force.technologies["solarpunk-beehive"]
+      expect(hive.researched == (grove.saved_progress * 200 >= 100) and force.recipes["solarpunk-beehive"].enabled == hive.researched, "the beehive comes at 100")
       return 500 * SECOND
     end,
     function()
       status("grown", P.a, "complete")
       local force = game.forces.player
+      expect(force.recipes["solarpunk-beehive"].enabled, "a garden this large earned the beehive")
       expect(not force.technologies[GROVE].researched, "200 tiles, but the grove waits for steel")
       force.technologies["automation-science-pack"].researched = true
       expect(not force.technologies[GROVE].researched, "not for any other research")

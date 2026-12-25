@@ -6,7 +6,6 @@
 --
 -- Art: factorio-art, examples/topiary-shapes (build_topiary.py, then pack.py, which writes the -graphics.lua).
 local topiaries = require("prototypes.base.topiaries")
-local unlock = require("prototypes.unlock")
 
 local name = "solarpunk-topiary"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
@@ -101,4 +100,3 @@ data:extend({
     results = {{type = "item", name = name, amount = 1}},
   },
 })
-unlock("solarpunk-gardening", name)

@@ -36,7 +36,7 @@ local function test(say, expect, lab_surface, KIND)
       local s = lab_surface(KIND)
       C.surface = s
       local recipes = game.forces.player.recipes
-      expect(recipes[FENCE].enabled and recipes[GATE].enabled, "both from the start")
+      expect(recipes[FENCE].enabled == (KIND == "timber-fence") and not recipes[GATE].enabled, "only the low fence is there from the start") -- the rest is tested in steps
       expect(prototypes.entity[FENCE].get_max_health() == 50, "50 health")
 
       -- Two people walk north at a fence, one of them at its two gates. A car follows through the gates.

@@ -75,7 +75,7 @@ return function(say, expect, lab_surface)
   {
     function()
       surface = lab_surface("timber-signpost")
-      expect(game.forces.player.recipes[NAME].enabled, "craftable from the start")
+      expect(not game.forces.player.recipes[NAME].enabled, "waits for its step") -- tested in steps
 
       add(0.5, 0.5, 0, "1")
       is(0.5, 0.5, "btop:1:2", "one board")

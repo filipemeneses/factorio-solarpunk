@@ -8,7 +8,6 @@
 --
 -- Art: factorio-art examples/wind-pole (graphics.lua there is copied as is).
 
-local unlock = require("prototypes.unlock")
 local graphics = require("__solarpunk__/graphics/entity/solarpunk-wind-pole/solarpunk-wind-pole-graphics")
 
 local name = "solarpunk-wind-pole"
@@ -125,4 +124,3 @@ local recipe =
 }
 
 data:extend({pole, remnants, rotor, item, recipe})
-unlock("electric-energy-distribution-1", name)

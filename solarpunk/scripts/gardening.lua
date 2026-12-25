@@ -1,8 +1,11 @@
 -- The technologies earned by growing garden tiles round planter boxes (scripts/planter-box.lua counts them here):
--- Gardening, and after it the Daisugi grove. storage.gardening: tiles grown, by force, until the force has them all.
+-- Gardening, and after it the beehive and the Daisugi grove. storage.gardening: tiles grown, by force, until the force has them all.
 local garden = require("prototypes.base.planter-garden")
 local TECHNOLOGY, GRASS = "solarpunk-gardening", "solarpunk-garden-grass"
-local GOALS = {{TECHNOLOGY, garden.unlock_tiles}, {"solarpunk-daisugi-grove", garden.grove_tiles}} -- in their order
+local GOALS = -- in their order
+{
+  {TECHNOLOGY, garden.unlock_tiles}, {"solarpunk-beehive", garden.hive_tiles}, {"solarpunk-daisugi-grove", garden.grove_tiles},
+}
 local LAST = GOALS[#GOALS]
 
 local lib = {}

@@ -45,6 +45,7 @@ require("prototypes.base.beehive")
 require("prototypes.base.beeswax-lantern")
 require("prototypes.base.tips")
 require("prototypes.base.achievements")
+require("prototypes.steps") -- after all that it opens
 
 if mods["recycler"] then
   require("prototypes.compat.recycler")

@@ -21,7 +21,7 @@ return function(say, expect, lab_surface)
   {
     function()
       C.surface = lab_surface("timber-bench")
-      expect(game.forces.player.recipes[NAME].enabled, "craftable from the start")
+      expect(not game.forces.player.recipes[NAME].enabled, "waits for its step") -- tested in steps
 
       -- Its footprint turns with it: 2x1 east-west, 1x2 north-south.
       C.benches = {}

@@ -46,7 +46,7 @@ return function(say, expect, lab_surface)
   {
     function()
       s = lab_surface("hedge-arch")
-      expect(game.forces.player.recipes[ARCH].enabled, "from the start")
+      expect(not game.forces.player.recipes[ARCH].enabled, "waits for its step") -- tested in steps
       local N, E = D.north, D.east
       -- What moves, where its arch stands, and whether it gets through.
       for i, v in ipairs{{"character", 0, true}, {"character", -1.5, false}, {"car", 0, true}, {"tank", 0, true}, {"solarpunk-solar-rover", 0, true}, {"small-biter", 0, true},

@@ -32,7 +32,7 @@ return function(say, expect)
       fill("water", 0, -64, 64, 0)
       fill("deepwater", 0, 0, 64, 64)
       local recipes = game.forces.player.recipes
-      for _, name in pairs{WALK, PIER} do expect(recipes[name].enabled, name, "can be crafted from the start") end
+      for _, name in pairs{WALK, PIER} do expect(not recipes[name].enabled, name, "waits for its step") end
       for _, turned in pairs{"", "-horizontal"} do
         expect(can_lay(WALK .. turned, -10, 5), WALK .. turned, "goes on land")
         expect(not can_lay(WALK .. turned, 10, -10), WALK .. turned, "stays off water")

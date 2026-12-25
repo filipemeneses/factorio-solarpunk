@@ -28,19 +28,8 @@ return function(say, expect)
       fill("grass-1", -64, -64, 0, 64)
       fill("water", 0, -64, 64, 64)
       local force = game.forces.player
-      for _, art in pairs{"flagstone-lawn", "stone-brick-path"} do
-        expect(not force.recipes["solarpunk-" .. art].enabled, art, "needs Gardening")
-      end
-      force.technologies["solarpunk-gardening"].researched = true
-      for _, art in pairs{"flagstone-lawn", "stone-brick-path"} do
-        expect(force.recipes["solarpunk-" .. art].enabled, art, "comes with Gardening")
-      end
-      for _, art in pairs{"grass-pavers", "hexagon-pavers"} do
-        expect(not force.recipes["solarpunk-" .. art].enabled, art, "need Concrete")
-      end
-      force.technologies["concrete"].researched = true
-      for _, art in pairs{"grass-pavers", "hexagon-pavers"} do
-        expect(force.recipes["solarpunk-" .. art].enabled, art, "come with Concrete")
+      for _, art in pairs{"flagstone-lawn", "stone-brick-path", "grass-pavers", "hexagon-pavers"} do
+        expect(not force.recipes["solarpunk-" .. art].enabled, art, "waits for its step") -- tested in steps
       end
       local grass = prototypes.tile["grass-1"].absorptions_per_second.pollution
       -- Alien Biomes lowers what every tile absorbs, by rules of its own.

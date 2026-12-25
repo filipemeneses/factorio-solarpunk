@@ -95,7 +95,7 @@ data:extend({
   {
     type = "recipe",
     name = name,
-    enabled = true, -- from the start, like the bench
+    enabled = false, -- opened by a step: prototypes/steps.lua
     energy_required = 1,
     ingredients =
     {

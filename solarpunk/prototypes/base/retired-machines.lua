@@ -1,8 +1,8 @@
 -- Retired machines: the game's own machines, no longer working and planted, in a crafting tab of their own. Only for show.
--- Each is made of the machine itself and some wood, as soon as that machine can be made, and has its size, health and wreck.
+-- Each is made of the machine itself and some wood, once such a machine has been made (prototypes/steps.lua), and has its size,
+-- health and wreck.
 -- The machine is the game's own picture at its own size, darkened; only the soot, rust, moss and plants are ours.
 -- Art: factorio-art, examples/retired-machines-* (each export.py writes one of the layers-*.lua).
-local unlock = require("prototypes.unlock")
 local rows = require("prototypes.base.retired-list")
 local wall = data.raw["wall"]["stone-wall"]
 local GROUP, WOOD, DARK = "solarpunk-retired-machines", 5, {0.8, 0.75, 0.7}
@@ -110,18 +110,12 @@ for i, row in ipairs(rows) do
           type = "recipe",
           name = name,
           localised_name = title,
-          enabled = recipe.enabled ~= false,
+          enabled = false,
           energy_required = 1,
           ingredients = {{type = "item", name = machine, amount = 1}, {type = "item", name = "wood", amount = WOOD}},
           results = {{type = "item", name = name, amount = 1}},
         },
       })
-
-      for _, technology in pairs(data.raw["technology"]) do -- with the machine itself
-        for _, effect in pairs(technology.effects or {}) do
-          if effect.type == "unlock-recipe" and effect.recipe == machine then unlock(technology.name, name) break end
-        end
-      end
     end
   end
 end

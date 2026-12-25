@@ -86,6 +86,7 @@ data:extend({
   {
     type = "recipe",
     name = hive,
+    enabled = false, -- earned with a garden: prototypes/base/gardening.lua
     energy_required = 2,
     ingredients =
     {

@@ -2,7 +2,6 @@
 -- scripts/soil-sprayer.lua puts out fires, and turns desert into soil and soil into grass.
 --
 -- Art and sounds: factorio-art examples/soil-sprayer.
-local unlock = require("prototypes.unlock")
 local item_sounds = require("__base__.prototypes.item_sounds")
 
 local gun, tonic = "solarpunk-soil-sprayer", "solarpunk-soil-tonic"
@@ -161,6 +160,3 @@ data:extend({
     results = {{type = "item", name = tonic, amount = 2}},
   },
 })
-
-unlock("landfill", gun)
-unlock("landfill", tonic)

@@ -39,7 +39,7 @@ return function(say, expect, lab_surface)
   {
     function()
       s = lab_surface("hedge")
-      expect(game.forces.player.recipes[HEDGE].enabled, "from the start")
+      expect(not game.forces.player.recipes[HEDGE].enabled, "waits for its step") -- tested in steps
       for _, v in ipairs(vehicles) do
         for x = v.x - 3, v.x + 3 do build(CLOUD, x + 0.5, 0.5) end
         v.entity = assert(s.create_entity{name = v.name, position = {v.x + 0.5, v.y}, direction = N, force = "player"}, v.name)

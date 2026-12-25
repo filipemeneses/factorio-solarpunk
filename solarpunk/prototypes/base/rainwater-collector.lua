@@ -1,5 +1,4 @@
 -- Average rainfall fills the connected network without a weather script.
-local unlock = require("prototypes.unlock")
 local wires = require("prototypes.circuit-wires")
 local name = "solarpunk-rainwater-collector"
 local collection = "solarpunk-rainwater-collection"
@@ -132,4 +131,3 @@ data:extend({
     animation_speed = 32 / 120, -- the streaks rise the window in 2 s, about the pace of the storage tank's
   },
 })
-unlock("steam-power", name) -- with the pipes

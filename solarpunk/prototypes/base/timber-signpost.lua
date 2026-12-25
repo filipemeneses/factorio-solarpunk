@@ -143,7 +143,7 @@ data:extend({
   {
     type = "recipe",
     name = NAME,
-    enabled = true, -- from the start, like the fence
+    enabled = false, -- opened by a step: prototypes/steps.lua
     energy_required = 0.5,
     ingredients =
     {

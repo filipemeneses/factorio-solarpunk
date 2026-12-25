@@ -9,7 +9,6 @@
 --
 -- Art: factorio-art examples/lamp-post-pole (wire points from its wire_points.json, tiles, y down).
 
-local unlock = require("prototypes.unlock")
 
 local name = "solarpunk-lamp-post-pole"
 local gfx = "__solarpunk__/graphics/entity/" .. name .. "/" .. name
@@ -87,4 +86,3 @@ local recipe =
 }
 
 data:extend({pole, item, recipe})
-unlock("electric-energy-distribution-1", name)
