@@ -1226,7 +1226,7 @@ local function shares(name)
   return low, high
 end
 
--- Every machine has followed the wind in the last second: all are close, and none kept its old output.
+-- Every machine has followed the wind in the last two seconds: all are close, and none kept its old output.
 local function check_wind(label)
   local lows, highs = {}, {}
   for i, name in pairs{TURBINE, TIMBER_TURBINE, TURBINE_2, ROTOR} do lows[i], highs[i] = shares(name) end

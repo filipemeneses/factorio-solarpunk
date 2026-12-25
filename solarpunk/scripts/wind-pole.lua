@@ -1,7 +1,7 @@
 -- Wind pole rotors. Each wind pole gets a hidden generator, its rotor, at the pole's position (see
 -- prototypes/base/wind-pole.lua). When the pole goes, mined or destroyed, the rotor goes with it.
 --
--- All rotors follow the shared wind in scripts/wind.lua. Each is updated once a second, a sixth of
+-- All rotors follow the shared wind in scripts/wind.lua. Each is updated every two seconds, a twelfth of
 -- them every UPDATE_TICKS, so a long line of poles never updates in one tick. A better
 -- pole's rotor makes more, by quality's usual multiplier, as a solar panel does. On planets with a weaker wind it makes less.
 
@@ -13,7 +13,7 @@ local wind = require("scripts.wind")
 local POLE = "solarpunk-wind-pole"
 local ROTOR = "solarpunk-wind-pole-rotor"
 local UPDATE_TICKS = 10
-local ROUND = 6 -- updates for every rotor to have its turn: a second
+local ROUND = 12 -- updates for every rotor to have its turn: two seconds, in which the wind changes by 3% at most
 
 local MAX_PRODUCTION = prototypes.entity[ROTOR].get_max_energy_production() -- joules per tick in full wind
 

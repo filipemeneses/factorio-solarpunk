@@ -1,5 +1,5 @@
--- Wind turbines. Every second each turbine's output is set from the shared wind (scripts/wind.lua),
--- between a tenth of its rating in a calm and its full rating in a strong wind, and less on planets with a weaker wind. A sixth of them take
+-- Wind turbines. Every two seconds each turbine's output is set from the shared wind (scripts/wind.lua),
+-- between a tenth of its rating in a calm and its full rating in a strong wind, and less on planets with a weaker wind. A twelfth of them take
 -- their turn every UPDATE_TICKS, so a big wind farm never updates in one tick. A better turbine makes
 -- more, by quality's usual multiplier, as a solar panel does: the engine doesn't do it for this type.
 
@@ -15,7 +15,7 @@ local TURBINES =
   ["solarpunk-wind-turbine-2"] = true,
 }
 local UPDATE_TICKS = 10
-local ROUND = 6 -- updates for every turbine to have its turn: a second
+local ROUND = 12 -- updates for every turbine to have its turn: two seconds, as for wind poles
 
 -- storage.wind_turbines: a queue of {turbine, peak}, by unit number. The peak is what it
 -- makes in full wind at its quality and on its planet, in joules per tick, kept because looking it up costs more than setting the output.
