@@ -25,6 +25,14 @@ end
 -- How many records to visit per step for a whole round to take `steps` steps.
 function queue.share(q, steps) return math.ceil(#q.list / steps) end
 
+-- How many records to visit in this step, for a round to take exactly `steps` of them. Every record keeps its pace however
+-- few there are: with share, a lone record would be visited in every step.
+function queue.part(q, step, steps)
+  local n = #q.list
+  step = step % steps
+  return math.floor((step + 1) * n / steps) - math.floor(step * n / steps)
+end
+
 -- Calls visit(record) for the next `count` records at most. A visit that returns false drops its record.
 -- The length is read once: past 1024 records #list is slow.
 function queue.step(q, count, visit)

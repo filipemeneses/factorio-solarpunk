@@ -2,16 +2,16 @@
 -- water level. The engine draws fluid windows only for storage tanks and pipes, and a collector is a
 -- crafting machine (a fixed recipe makes its water), so this script draws the water behind the
 -- see-through glass in the collector's sprite, in render layers just below buildings: a fill in the
--- water's colour, and light streaks that rise while water flows. A few gauges take their turn at
--- each update: the first PER_UPDATE collectors move every time, and a big field a little slower.
+-- water's colour, and light streaks that rise while water flows. Each gauge has its turn every 10 ticks, a fifth
+-- of them at a time, and in a big field a little less often: 300 a second at most.
 
 local built = require("scripts.built")
 local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 
 local NAME = "solarpunk-rainwater-collector"
-local UPDATE_TICKS = 10
-local PER_UPDATE = 50 -- gauges looked at per update, so 300 a second
+local UPDATE_TICKS, ROUND = 2, 5
+local PER_UPDATE = 10
 -- The window in the sprite, in tiles from the collector's centre. It is the tank's size.
 local WIDTH, BOTTOM, HEIGHT = 0.3125, 0.5, 0.5
 local STEPS = 32 -- the window's height in pixels: the level moves one pixel at a time
@@ -120,9 +120,10 @@ lib.events = built.events(NAME, function(entity)
   if storage.rainwater then add(entity) else rebuild() end
 end)
 
-lib.on_nth_tick = own_turn(UPDATE_TICKS, 4, function()
+lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
   if not storage.rainwater then return rebuild() end
-  queue.step(storage.rainwater, PER_UPDATE, visit)
+  local part = queue.part(storage.rainwater, math.floor(event.tick / UPDATE_TICKS), ROUND)
+  queue.step(storage.rainwater, math.min(part, PER_UPDATE), visit)
 end)
 
 return lib

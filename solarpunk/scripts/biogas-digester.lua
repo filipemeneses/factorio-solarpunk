@@ -19,8 +19,9 @@ local queue = require("scripts.queue")
 
 local NAME = "solarpunk-biogas-digester"
 local FERTILIZER = "solarpunk-fertilizer"
-local UPDATE_TICKS = 15
-local PER_UPDATE = 50 -- digesters looked at per update, so 200 a second
+-- Each digester is looked at every 15 ticks, a fifth of them at a time. From 50 on it takes longer: 200 a second at most.
+local UPDATE_TICKS, ROUND = 3, 5
+local PER_UPDATE = 10
 local LEVELS = 16
 local HELD = 50 -- fertilizer: half a stack
 -- Without Space Age nothing freezes or spoils, so there is less to look at.
@@ -144,9 +145,10 @@ end)
 lib.events[defines.events.on_player_rotated_entity] = turned
 lib.events[defines.events.on_player_flipped_entity] = turned
 
-lib.on_nth_tick = own_turn(UPDATE_TICKS, 6, function()
+lib.on_nth_tick = own_turn(UPDATE_TICKS, 2, function(event)
   if not storage.digesters then return rebuild() end
-  queue.step(storage.digesters, PER_UPDATE, visit)
+  local part = queue.part(storage.digesters, math.floor(event.tick / UPDATE_TICKS), ROUND)
+  queue.step(storage.digesters, math.min(part, PER_UPDATE), visit)
 end)
 
 return lib
