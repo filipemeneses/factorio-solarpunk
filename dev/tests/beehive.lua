@@ -53,7 +53,7 @@ return function(say, expect, lab_surface)
   {
     function()
       start()
-      expect(prototypes.recipe[HIVE].enabled, "hive recipe from the start")
+      expect(not prototypes.recipe[HIVE].enabled, "waits for a garden") -- tested in planter-garden
       local unlocked = false
       for _, effect in pairs(prototypes.technology["lubricant"].effects) do
         unlocked = unlocked or effect.recipe == "solarpunk-lubricant-from-beeswax"
@@ -265,7 +265,7 @@ return function(say, expect, lab_surface)
     function()
       start()
       local recipe = prototypes.recipe["solarpunk-beeswax-lantern"]
-      expect(recipe.enabled and recipe.products[1].amount == 8, "eight lanterns from the start", recipe.enabled)
+      expect(not recipe.enabled and recipe.products[1].amount == 8, "eight at a time, and they wait for their step", recipe.enabled) -- tested in steps
       local conditions = prototypes.entity["solarpunk-beeswax-lantern"].surface_conditions
       if script.active_mods["space-age"] then
         expect(conditions and conditions[1].min == 10, "not without air", serpent.line(conditions))
