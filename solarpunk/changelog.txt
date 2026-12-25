@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.16.0
+Date: 2026-12-25
+  Changes:
+    - Transport belts no longer carry the bicycle away. It stays where you leave it, and keeps its course and speed when you ride over them. The bicycles you already have do too.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-25
   Bugfixes:

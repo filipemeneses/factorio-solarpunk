@@ -1,5 +1,5 @@
--- The bicycle, as far as a map without players goes: no fuel, quicker on floors, the swap to the
--- parked one with everything kept, and crashes that hurt only the bicycle. Getting on and off needs a player, so check that in the game.
+-- The bicycle: no fuel, quicker on floors, the swap to the parked one with everything kept, crashes that hurt only the bicycle,
+-- and belts that don't carry it. A player gets on and off in `bicycle-belts`; the vehicle key itself needs the game.
 
 local PARKED, RIDDEN, FALLEN = "solarpunk-bicycle", "solarpunk-bicycle-ridden", "solarpunk-bicycle-fallen"
 local EAST = defines.direction.east
@@ -195,5 +195,161 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {["bicycle"] = steps, ["bicycle-quality"] = script.active_mods.quality and quality_steps or nil}
+  -- Belts carry vehicles along, but no bicycle: not parked, fallen, ridden, or changing from one to another. The game's own car
+  -- shows that the belts run. They are the fastest there are, and empty, as belts carry vehicles all the same.
+  local L = {}
+  local NORTH = defines.direction.north
+  local PEDAL = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.straight}
+
+  local function fastest(type)
+    local best
+    for _, prototype in pairs(prototypes.get_entity_filtered{{filter = "type", type = type}, {filter = "hidden", invert = true, mode = "and"}}) do
+      if not best or prototype.belt_speed > best.belt_speed then best = prototype end
+    end
+    return best
+  end
+
+  local function belts(x1, x2, y1, y2, direction)
+    for x = x1, x2 do for y = y1, y2 do
+      L.surface.create_entity{name = L.belt.name, position = {x + 0.5, y + 0.5}, direction = direction, force = "player"}
+    end end
+  end
+
+  local function put(name, x, y, orientation)
+    local vehicle = L.surface.create_entity{name = name, position = {x, y}, force = "player", raise_built = true}
+    vehicle.orientation = orientation
+    if name == "car" then vehicle.get_fuel_inventory().insert{name = "coal", count = 50} end
+    if name == RIDDEN or name == "car" then
+      vehicle.set_driver(L.surface.create_entity{name = "character", position = {x, 60}, force = "player"})
+    end
+    return vehicle
+  end
+
+  local function stays(vehicle, x, y, ...)
+    expect(vehicle and vehicle.valid and math.abs(vehicle.position.x - x) < 0.01 and math.abs(vehicle.position.y - y) < 0.01, ...)
+  end
+
+  local belt_steps =
+  {
+    function()
+      for _, name in pairs{PARKED, RIDDEN, FALLEN} do expect(prototypes.entity[name].has_belt_immunity, "belts don't move", name) end
+      L.surface, L.belt = lab_surface("bicycle-belts"), fastest("transport-belt")
+      say("belt", L.belt.name, L.belt.belt_speed * 60, "tiles a second")
+
+      -- Standing on belts that run north, facing along them and across.
+      L.standing = {}
+      for i, name in ipairs{"car", PARKED, FALLEN, RIDDEN} do
+        for j, orientation in ipairs{0, 0.25} do
+          local x = -80 + (i * 2 + j) * 8
+          belts(x - 2, x + 1, -40, 19, NORTH)
+          L.standing[#L.standing + 1] = {vehicle = put(name, x, 15, orientation), name = name, x = x, facing = orientation}
+        end
+      end
+      -- Splitters carry vehicles too.
+      local splitter = fastest("splitter").name
+      for i, name in ipairs{"car", PARKED} do
+        local x = 16 + i * 8
+        for y = -40, 19 do for dx = -1, 1, 2 do
+          L.surface.create_entity{name = splitter, position = {x + dx, y + 0.5}, direction = NORTH, force = "player"}
+        end end
+        L.standing[#L.standing + 1] = {vehicle = put(name, x, 15, 0), name = name, x = x, facing = "0 on splitters"}
+      end
+      return 180
+    end,
+    function()
+      for _, s in ipairs(L.standing) do
+        local at = s.vehicle.position
+        say(s.name, "facing", s.facing, "moved", at.x - s.x, at.y - 15)
+        if s.name == "car" then expect(at.y < 5, "belts carry a car", at.y)
+        else stays(s.vehicle, s.x, 15, "belts carry", s.name, "facing", s.facing, serpent.line(at)) end
+      end
+
+      -- Ridden east over belts that run each way, next to one with no belts, on a floor and on grass.
+      L.surface, L.lanes = lab_surface("bicycle-belts-ridden"), {}
+      local y = -100
+      for _, tile in ipairs{"concrete", "grass-1"} do
+        for _, way in ipairs{"none", "north", "south", "east", "west"} do
+          for _, name in ipairs(tile == "concrete" and {RIDDEN, "car"} or {RIDDEN}) do
+            y = y + 12
+            local tiles = {}
+            for x = -100, 100 do for dy = -5, 4 do tiles[#tiles + 1] = {name = tile, position = {x, y + dy}} end end
+            L.surface.set_tiles(tiles)
+            if way ~= "none" then belts(-70, 90, y - 3, y + 2, defines.direction[way]) end
+            local vehicle = put(name, -90, y, 0.25)
+            vehicle.riding_state = PEDAL
+            L.lanes[#L.lanes + 1] = {vehicle = vehicle, name = name, way = way, tile = tile, y = y}
+          end
+        end
+      end
+      L.looks = 0
+      return 200
+    end,
+    function()
+      L.looks = L.looks + 1
+      local free = {}
+      for _, lane in ipairs(L.lanes) do
+        local vehicle = lane.vehicle
+        local now = {x = vehicle.position.x, off = vehicle.position.y - lane.y, speed = vehicle.speed, way = vehicle.orientation}
+        local kind = lane.name .. lane.tile
+        if lane.way == "none" then free[kind] = now end
+        local want = free[kind]
+        local off = math.max(math.abs(now.x - want.x), math.abs(now.off))
+        say(lane.name, lane.tile, "belts", lane.way, string.format("x %.2f, off course %.2f, %.1f km/h", now.x, now.off, now.speed * 216))
+        if lane.name == RIDDEN then
+          expect(off < 0.01 and math.abs(now.speed - want.speed) < 1e-4 and math.abs(now.way - want.way) < 1e-4,
+            "belts running", lane.way, "change the ride on", lane.tile, serpent.line(now), serpent.line(want))
+        elseif lane.way ~= "none" then
+          expect(off > 1, "belts running", lane.way, "move a car", serpent.line(now), serpent.line(want))
+        end
+      end
+      if L.looks < 3 then return 40, true end
+
+      -- A player gets on and off, on belts all the while: every change makes another vehicle.
+      L.surface, L.player = lab_surface("bicycle-belts-player"), game.players[1]
+      belts(-60, 60, 60, 69, NORTH)
+      if L.player.controller_type == defines.controllers.cutscene then L.player.exit_cutscene() end -- the landing
+      L.player.teleport({0, 63}, L.surface)
+      if not L.player.character then L.player.create_character() end
+      L.bicycle = put(PARKED, 0, 65, 0.25)
+      L.bicycle.set_driver(L.player)
+      return 60
+    end,
+    function()
+      L.bicycle = L.player.vehicle
+      expect(L.bicycle and L.bicycle.name == RIDDEN, "the player rides", L.bicycle and L.bicycle.name)
+      stays(L.bicycle, 0, 65, "carried after getting on", serpent.line(L.bicycle.position))
+      L.player.driving = false
+      return 60
+    end,
+    function()
+      L.bicycle = L.surface.find_entities_filtered{type = "car"}[1]
+      expect(L.bicycle.name == PARKED and not L.player.vehicle, "it is parked", L.bicycle.name)
+      stays(L.bicycle, 0, 65, "carried after getting off", serpent.line(L.bicycle.position))
+      L.bicycle.set_driver(L.player)
+      return 2
+    end,
+    function()
+      L.player.vehicle.speed = 0.2
+      L.player.riding_state = PEDAL
+      return 60
+    end,
+    function()
+      expect(L.player.vehicle.speed > 0.1, "at speed", L.player.vehicle.speed)
+      L.player.driving = false -- jumps off: it falls and skids
+      return 60
+    end,
+    function()
+      local all = L.surface.find_entities_filtered{type = "car"}
+      L.bicycle = all[1]
+      expect(#all == 1 and L.bicycle.name == FALLEN and L.bicycle.speed == 0, "it fell and lies still", #all, L.bicycle.name, L.bicycle.speed)
+      L.at = L.bicycle.position
+      expect(math.abs(L.at.y - 65) < 0.01, "it skids straight on", serpent.line(L.at))
+      return 60
+    end,
+    function()
+      stays(L.bicycle, L.at.x, L.at.y, "carried after a fall", serpent.line(L.bicycle.position), serpent.line(L.at))
+      return 1
+    end,
+  }
+  return {["bicycle"] = steps, ["bicycle-belts"] = belt_steps, ["bicycle-quality"] = script.active_mods.quality and quality_steps or nil}
 end
