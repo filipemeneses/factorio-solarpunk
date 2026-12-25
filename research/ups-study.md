@@ -1,6 +1,6 @@
 # Where the mod's UPS goes
 
-Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out.
+Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out, and its fixes 8, 9 and 10 are made too.
 
 Every number is measured unless it says otherwise. *Estimated* means worked out from measured numbers.
 
@@ -13,7 +13,7 @@ Every number is measured unless it says otherwise. *Estimated* means worked out 
 - The fixes below would save an *estimated* 0.1 ms in the large base. In a game at its limit that is less than half a UPS. Of that, 0.04 ms is done.
 - **Stutter is the better reason to act.** In 0.17.0, 5,000 trackers take 3.9 ms in one tick at dusk, 3,000 solar furnaces take 2.9 ms twice a day, and a working port takes 1 to 1.4 ms every 30 seconds. All three are mended now.
 - **Of the things a base has by the hundred, solar locomotives cost the most**: in 0.17.0, 200 of them plugged into posts take 0.17 to 0.26 ms of script a tick. Now it is 0.03 to 0.09.
-- **The second round found no building that costs too much, but two single moments that players can feel**: copying a very large area, and another mod laying thousands of tiles (part 8).
+- **The second round found no building that costs too much, but two single moments that players can feel**: copying a very large area, and another mod laying thousands of tiles. Both are mended (part 8).
 - The 230 µs that the first version of this study could not explain are power, trains, machines and garbage collection, each a little (part 2).
 
 ## 2. The large base
@@ -241,7 +241,7 @@ Other tools, for questions these leave open:
 
 1. Fixes 1, 2, 3 and 7. **Done.**
 2. Fix 4. **Done.**
-3. Fixes 8 and 9 of part 8: a few lines each, for the two largest hitches left. Then 10.
+3. Fixes 8, 9 and 10 of part 8. **Done.**
 4. Decide on fix 5. It is the largest change for a gain of about 5%.
 
 One branch for each fix, with a `compare` against `main`.
@@ -272,20 +272,22 @@ Driving solar locomotives cost 0.86 µs each, and 1.2 with all of electric tract
 
 ### Single moments
 
-| | Without us | What we add | Tried |
+What we add, in 0.17.0 and with fixes 8, 9 and 10, both measured on the same afternoon:
+
+| | Without us | What we added | Now |
 |---|---|---|---|
-| Copying an area with 10,000 belts and **no trees** | 37 ms | **20 ms** | 1 ms |
-| The same with 500 trees | 37 ms | 45 ms | 43 ms |
-| Copying an area with 1,000 belts | 2.9 ms | 1.3 ms | 0.07 ms |
-| **Another mod lays 10,000 tiles** | 2.7 ms | **74 ms** | 12 ms |
-| Any ordinary thing is built: a belt, a wall, a chest | 4 to 5 µs | 4 to 6 µs | 2 to 2.5 µs |
+| Copying an area with 10,000 belts and **no trees** | 34 ms | **19 ms** | 1.0 ms |
+| The same with 500 trees | 34 ms | 43 ms | 40 ms |
+| Copying an area with 1,000 belts | 2.8 ms | 1.3 ms | 0.09 ms |
+| **Another mod lays 10,000 tiles** | 2.7 ms | **70 ms** | 14 ms |
+| Any ordinary thing is built: a belt, a wall, a chest | 4 to 5 µs | 4 to 5 µs | 2 to 2.7 µs |
 | It is taken away again | 1 to 2 µs | 2 µs | |
 | A tree is marked for removal | 0.4 µs | 1.2 µs | |
 | A biter dies | 9 µs | 3.5 µs | |
 
-At 60 UPS a tick has 16.7 ms, so 20 ms is a visible hitch, and 74 is a jolt. On a server every player gets it.
+At 60 UPS a tick has 16.7 ms, so 19 ms is a visible hitch, and 70 is a jolt. On a server every player gets it.
 
-- **Real robots** agree: 1,000 belts built by them add 4 to 8 µs each to the whole tick. That is little, but a base that builds 1,000 things a second pays about 0.08 ms a tick for it, as much script time as 180 solar locomotives take.
+- **Real robots** agreed: 1,000 belts built by them added 4 to 8 µs each to the whole tick. That is little, but a base that builds 1,000 things a second paid about 0.08 ms a tick for it, as much script time as 180 solar locomotives take. Now it is half.
 - Our own buildings take 10 to 60 µs to set down, and a daisugi grove 240. A gate at the end of a row of 60 takes about 0.2 ms, as the whole row is dealt out again. Nobody notices any of these.
 - A seed bomb on 30 dead trees takes 0.5 ms, once. A soil sprayer takes 15 µs a tick while it sprays, stream included.
 - A port's drone takes 0.2 ms in the tick it starts to water. In the test base all ports were built in the same tick and stay in step, so with 48 of them ten drones start at once and a tick takes 2 ms. Ports built one after another are not in step.
@@ -294,17 +296,19 @@ At 60 UPS a tick has 16.7 ms, so 20 ms is a visible hitch, and 74 is a jolt. On 
 
 ### Fixes this suggests
 
-None of them is made. "Tried" means built in a copy of the mod and measured there, not tested in play.
+**8, 9 and 10 are made**, and pass the 175 tests that touch them on both setups. Nobody has played them yet. "Tried" means built in a copy of the mod and measured there.
 
 | | Fix | Helps | Gain | Effort | Risk |
 |---|---|---|---|---|---|
-| 8 | `tree-blueprints.lua`: look for trees first, and read the blueprint only if there are any | Stutter | **Tried**: 20 to 1 ms for a copy of 10,000 things without trees | A few lines | Very low |
-| 9 | `overgrown-concrete.lua`: ask once a chunk whether any of our leaves lie there, not twice for each tile | Stutter, with other mods | **Tried**: 74 to 12 ms for 10,000 tiles | A few lines | Low |
-| 10 | `built.lua`: one listener that knows which script wants which building, instead of 25 that each hear of everything | Average, while building | **Tried**: 2 to 3 µs less for each thing built, half of what we add | Small | Low, but every building passes through it: needs the full check |
+| 8 | `tree-blueprints.lua`: look for trees first, and read the blueprint only if there are any | Stutter | **Made**: 19 to 1 ms for a copy of 10,000 things without trees | A few lines | Very low |
+| 9 | `overgrown-concrete.lua`: ask once a chunk whether any of our leaves lie there, not twice for each tile | Stutter, with other mods | **Made**: 70 to 14 ms for 10,000 tiles | A few lines | Low |
+| 10 | `built.lua`: one listener that knows which script wants which building, instead of 25 that each hear of everything | Average, while building | **Made**: 2 to 3 µs less for each thing built, half of what we added | Small | Low, but every building passes through it: needs the full check before a release |
 | 11 | `restoration-port.lua`: a quicker list of the tiles a drone waters | Average | **Tried**: 0.144 to 0.137 ms with 16 ports | Small | Low |
 | 12 | `solar-rover.lua`: rovers take turns | Stutter | About 0.05 ms less in one tick with ten rovers | Small | Low |
 
 8 and 9 pass the limits of part 5, and 10 comes close for bases that build a lot. 11 and 12 don't.
+
+With one listener, two scripts that want the same building still hear of it in the order of `control.lua`. Seven of the 734 names are wanted by more than one script, and the order was compared with the old one for each.
 
 In a real copy the script also asks the game for a list of all things copied, which only happens with a player. Fix 8 saves that as well, so its gain is larger than the table says. None of it happens before saplings are unlocked, or while the switch that leaves trees out is on.
 
