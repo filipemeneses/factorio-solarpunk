@@ -1,6 +1,6 @@
 # Where the mod's UPS goes
 
-Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out, and its fixes 8, 9 and 10 are made too.
+Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out, and its fixes 8, 9 and 10 are made too. Part 9 is a **third**, which watched the game from outside and took another 17% off the tick.
 
 Every number is measured unless it says otherwise. *Estimated* means worked out from measured numbers.
 
@@ -230,8 +230,8 @@ Other tools, for questions these leave open:
 
 | Tool | Answers |
 |---|---|
+| **`bench.py base --lines`** (part 9) | Which line of Lua and which function of the game, without timers in the mod |
 | **Native debug adapter (`--dap`)**, or [FMTK](https://github.com/justarandomgeek/vscode-factoriomod-debug) 2.1 in VS Code | Which line of Lua, as a flame graph |
-| **Native sampling with `factorio.pdb`**, with Very Sleepy or `wpr` | Which function *inside* the game. The symbols ship in `bin/x64` |
 | [BELT](https://github.com/florishafkenscheid/BELT) 4.4 | Many saves in one go, as a check on our own tool |
 | F4: `show-time-usage`, `show-entity-time-usage` | A first look in a real save |
 
@@ -241,7 +241,7 @@ Other tools, for questions these leave open:
 
 1. Fixes 1, 2, 3 and 7. **Done.**
 2. Fix 4. **Done.**
-3. Fixes 8, 9 and 10 of part 8. **Done.**
+3. Fixes 8, 9 and 10 of part 8, and 13 to 18 of part 9. **Done.**
 4. Decide on fix 5. It is the largest change for a gain of about 5%.
 
 One branch for each fix, with a `compare` against `main`.
@@ -314,10 +314,58 @@ In a real copy the script also asks the game for a list of all things copied, wh
 
 Few mods lay thousands of tiles in one tick, so fix 9 helps few players, but those a lot. It was measured on ground without tufts or pebbles, which may make both versions slower.
 
-## 9. Limits
+## 9. Third round: other ways of looking
+
+Same day, on top of fixes 1 to 10. Instead of timing our scripts, this round watched the whole game from outside, and looked at what no benchmark shows.
+
+### A sampler of our own
+
+```powershell
+python dev/bench/bench.py base --lines
+```
+
+It takes 15 seconds. The game that the tool starts is stopped about a thousand times a second for a few microseconds, and `dev/bench/native.py` notes which function of the game runs, and which line of our Lua. The names come from `factorio.pdb`, which ships with the game. Nothing in the mod is timed or changed, so cheap lines that run often show their real cost, which timers hide. Two things to know:
+
+- The game merges functions that compile to the same code, so a few names are misleading, such as `EntityOrderList<LogisticRobot, …>`.
+- It says *where* the time goes. `compare` still says *how much*.
+
+### Looked at, and nothing to gain
+
+- **Drawing.** Counted from the game's own data: our buildings draw 2 to 7 pictures each, and the kilns and furnaces 7 at work. An electric furnace of the game draws 7, a lab 7, a mining drill 9, an oil refinery 18. Only the warm pool draws many (29), and a base has few of those.
+- **Autosaves.** In the large base all mods' own data is 0.4 MB before packing.
+- **The other processor cores.** They wait 97% of the time in the large base. The game shares out its work by itself, and a script can't use them.
+
+### Made
+
+| | What | Why it was slow |
+|---|---|---|
+| 13 | Drums of digesters and gauges of collectors rest while nobody can see them, and are right at once when somebody can | They were kept up to date all over the map. Their places are remembered too, as asking the game for a place ate half of the gain. The output of a digester is looked at once a second, not four times |
+| 14 | A drone's surface is looked up once a tick | Every look at a drone asked the game for it, which makes a new table for each answer |
+| 15 | Wind machines follow the wind every 2 seconds, not every second | The wind changes by 3% at most in that time |
+| 16 | Pets: clip names are made once | Putting a number into a text was the largest cost of a walking pet |
+| 17 | Gardens look at a plot every 20 ticks, not 10 | Big gardens are visited half as often, and catch up. After 5 hours a simulated garden has grown 0.4% less |
+| 18 | Free charging posts are visited once a second | They have nothing to do until a train calls them |
+
+Large base, ticks 600 to 1,800, the least of three to five runs of each version on the same quiet evening:
+
+| ms a tick | With fixes 1 to 10 | Now | |
+|---|---|---|---|
+| Whole game, average | 0.738 | 0.616 | **17% less** |
+| Whole game, 99% line | 1.53 | 1.19 | 22% less |
+| Our scripts, average | 0.372 | 0.290 | 22% less |
+| Our scripts, median | 0.322 | 0.228 | 29% less |
+
+- No two runs of the two versions overlap. 0.17.0 took 0.416 ms of script in the same ticks, measured earlier that day.
+- All six were measured together. From the samples, 13 and 15 gave the most: about 18 and 12 µs a tick.
+- **Tried and taken out again:** listing once every 5 ticks which drones are due in which tick, instead of going through all of them each time. It changed nothing.
+- What changes for players: wind machines may lag up to 2 seconds behind the weather vane, instead of 1. Their output over an hour is the same (tested on every planet).
+
+What is left is spread thin. The largest single line is the drones laying tiles, 2% of the tick, and all of that is the game's own work: borders between tiles, telling other mods, and a check for enemy bases.
+
+## 10. Limits
 
 - **A real megabase was not measured.** That needs a large save, either a download from [Factorio Bench](https://factoriobench.com) or one of your own.
-- Not measured: other planets' ground, and other mods beside ours.
+- Not measured: other planets' ground, other mods beside ours, and the time the graphics card takes. Our pictures were only counted.
 - Benchmarks have no players. The large base uses stand-ins for them, so pets, birds and insects are only roughly right. In the scenes of single buildings nobody is looking, so what is drawn only in view is left out. Open windows of ours were not measured either.
 - One computer. A server or a laptop may give another ranking.
 

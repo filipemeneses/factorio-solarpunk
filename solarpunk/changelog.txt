@@ -7,6 +7,7 @@ Date: ????
     - Everything you or your robots build takes this mod about half as much work, the game's own belts and machines included.
     - The drums of biogas digesters and the gauges of rainwater collectors rest while nobody looks at them, and are right again when you come near.
     - Restoration drones, gardens, pets and free charging posts take less work in every tick. All of them look and act as before.
+    - Wind poles and wind turbines follow the wind every 2 seconds instead of every second. They make as much power as before.
 ---------------------------------------------------------------------------------------------------
 Version: 0.17.1
 Date: 2026-12-25
