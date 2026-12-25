@@ -90,10 +90,10 @@ local function add(collector)
   update(gauge)
 end
 
-local function visit(gauge)
+local function visit(gauge, tick)
   local collector = gauge.collector
   if not collector.valid then return false end
-  if not in_view(game.tick, collector.surface_index, collector.position) then return end
+  if not in_view.building(tick, gauge, collector) then return end
   if not (gauge.water.valid and gauge.flow.valid) then -- another mod or a command cleared them
     erase(gauge)
     draw(gauge)
@@ -126,7 +126,7 @@ end)
 lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
   if not storage.rainwater then return rebuild() end
   local part = queue.part(storage.rainwater, math.floor(event.tick / UPDATE_TICKS), ROUND)
-  queue.step(storage.rainwater, math.min(part, PER_UPDATE), visit)
+  queue.step(storage.rainwater, math.min(part, PER_UPDATE), visit, event.tick)
 end)
 
 return lib

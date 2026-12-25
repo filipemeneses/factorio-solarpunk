@@ -121,16 +121,18 @@ local function look_at_output(digester)
   if SPOILS then digest_trash(digester) end
 end
 
-local function visit(record)
+local function visit(record, tick)
   local digester = record.digester
   if not digester.valid then return false end
-  unmirror(digester)
-  local tick = game.tick
-  local seen = in_view(tick, digester.surface_index, digester.position)
-  if seen then move_drum(record, digester, not record.seen) end
+  local seen = in_view.building(tick, record, digester)
+  if seen then
+    unmirror(digester)
+    move_drum(record, digester, not record.seen)
+  end
   record.seen = seen
   if tick - (record.looked or 0) >= OUTPUT_TICKS then
     record.looked = tick
+    unmirror(digester)
     look_at_output(digester)
   end
 end
@@ -147,7 +149,7 @@ local function turned(event)
   local digester = event.entity
   if digester.name ~= NAME or not storage.digesters then return end
   local record = storage.digesters.list[storage.digesters.index[digester.unit_number]]
-  if record then visit(record) end
+  if record then visit(record, event.tick) end
 end
 
 local lib = {}
@@ -165,7 +167,7 @@ lib.events[defines.events.on_player_flipped_entity] = turned
 lib.on_nth_tick = own_turn(UPDATE_TICKS, 2, function(event)
   if not storage.digesters then return rebuild() end
   local part = queue.part(storage.digesters, math.floor(event.tick / UPDATE_TICKS), ROUND)
-  queue.step(storage.digesters, math.min(part, PER_UPDATE), visit)
+  queue.step(storage.digesters, math.min(part, PER_UPDATE), visit, event.tick)
 end)
 
 return lib
