@@ -1269,6 +1269,12 @@ local batch_steps =
   function()
     local wind = check_wind("after 15 seconds")
     expect(math.abs(wind - T.wind) > 0.02, "the wind changed", T.wind, wind)
+    local _, unseen = gauges()
+    expect(unseen == 0, "gauges that nobody sees rest", unseen)
+    remote.call("solarpunk-view", "always", true)
+    return 30
+  end,
+  function()
     local all, shown = gauges()
     expect(shown == all, "every gauge shows water", shown, "of", all)
     -- Emptied collectors, lost poles, and gauges another mod wiped.

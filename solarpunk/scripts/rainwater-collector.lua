@@ -3,9 +3,10 @@
 -- crafting machine (a fixed recipe makes its water), so this script draws the water behind the
 -- see-through glass in the collector's sprite, in render layers just below buildings: a fill in the
 -- water's colour, and light streaks that rise while water flows. Each gauge has its turn every 10 ticks, a fifth
--- of them at a time, and in a big field a little less often: 300 a second at most.
+-- of them at a time, and in a big field a little less often: 300 a second at most. A gauge that nobody sees rests.
 
 local built = require("scripts.built")
+local in_view = require("scripts.in-view")
 local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 
@@ -90,7 +91,9 @@ local function add(collector)
 end
 
 local function visit(gauge)
-  if not gauge.collector.valid then return false end
+  local collector = gauge.collector
+  if not collector.valid then return false end
+  if not in_view(game.tick, collector.surface_index, collector.position) then return end
   if not (gauge.water.valid and gauge.flow.valid) then -- another mod or a command cleared them
     erase(gauge)
     draw(gauge)

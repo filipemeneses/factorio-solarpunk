@@ -6,7 +6,8 @@
 -- The prototype can only draw one picture, the empty digester, so this script draws the drum and its
 -- shadow over it at one of 16 heights (animations that stand still, each frame a height). The drum
 -- moves one height at a time, and only a digester whose drum moves is redrawn. On Aquilo a frozen drum
--- stands still under a picture of frost for its height, and catches up when it thaws.
+-- stands still under a picture of frost for its height, and catches up when it thaws. A drum that nobody sees
+-- rests, as asking for the gas is most of the work here. When someone comes near, it is at its height at once.
 --
 -- The script also keeps the fertilizer from ever stopping the gas. A furnace waits when its output slot
 -- is full, so any fertilizer over HELD goes back into the pit, long before the stack is full. With
@@ -14,6 +15,7 @@
 -- the script feeds it to the pit as spoilage, or sets it aside in the trash slot until the pit is free.
 
 local built = require("scripts.built")
+local in_view = require("scripts.in-view")
 local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 
@@ -24,6 +26,7 @@ local UPDATE_TICKS, ROUND = 3, 5
 local PER_UPDATE = 10
 local LEVELS = 16
 local HELD = 50 -- fertilizer: half a stack
+local OUTPUT_TICKS = 60 -- the output slot is looked at this often
 -- Without Space Age nothing freezes or spoils, so there is less to look at.
 local FREEZES, SPOILS = script.feature_flags.freezing, script.feature_flags.spoiling
 local WAYS = {[defines.direction.north] = "", [defines.direction.east] = "-east",
@@ -73,7 +76,7 @@ end
 local function add(digester)
   if storage.digesters.index[digester.unit_number] then return end
   unmirror(digester)
-  local record = {digester = digester, level = wanted_level(digester)}
+  local record = {digester = digester, level = wanted_level(digester), seen = true}
   draw(record)
   queue.add(storage.digesters, digester.unit_number, record)
 end
@@ -94,13 +97,11 @@ local function digest_trash(digester)
   if moved > 0 then trash[1].count = trash[1].count - moved end
 end
 
-local function visit(record)
-  local digester = record.digester
-  if not digester.valid then return false end
-  unmirror(digester)
+-- `at_once`: nobody saw the drum until now, so it need not be seen moving.
+local function move_drum(record, digester, at_once)
   local frozen, level = FREEZES and digester.frozen, record.level
   local wanted = frozen and level or wanted_level(digester)
-  if wanted ~= level then record.level = level + (wanted > level and 1 or -1) end
+  if wanted ~= level then record.level = at_once and wanted or level + (wanted > level and 1 or -1) end
   if digester.direction ~= record.direction or frozen ~= (record.frost ~= nil)
     or not (record.drum.valid and record.shadow.valid) or frozen and not record.frost.valid then
     erase(record) -- turned, frozen or thawed, or another mod or a command cleared the pictures
@@ -109,13 +110,29 @@ local function visit(record)
     record.drum.animation_offset = record.level - 1
     record.shadow.animation_offset = record.level - 1
   end
+end
 
+local function look_at_output(digester)
   local slot = digester.get_output_inventory()[1]
   if slot.valid_for_read then
     if slot.name ~= FERTILIZER then set_aside(digester, slot)
     elseif slot.count > HELD then slot.count = HELD end
   end
   if SPOILS then digest_trash(digester) end
+end
+
+local function visit(record)
+  local digester = record.digester
+  if not digester.valid then return false end
+  unmirror(digester)
+  local tick = game.tick
+  local seen = in_view(tick, digester.surface_index, digester.position)
+  if seen then move_drum(record, digester, not record.seen) end
+  record.seen = seen
+  if tick - (record.looked or 0) >= OUTPUT_TICKS then
+    record.looked = tick
+    look_at_output(digester)
+  end
 end
 
 local function rebuild()
