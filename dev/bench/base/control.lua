@@ -141,6 +141,16 @@ local function driver()
   car.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.right}
 end
 
+-- A pet that waits by a body, with its owner in sight but not near.
+local function mourner()
+  if not remote.interfaces["solarpunk-pets"].wait_by then return end -- 0.15.2 and before
+  local person = make("character", -700, -740, {raise_built = false})
+  local corpse = surface.create_entity{name = "character-corpse", position = {-730, -740}, inventory_size = 1}
+  corpse.get_inventory(defines.inventory.character_corpse).insert("coal")
+  remote.call("solarpunk-pets", "add", "bench-waits", {animal = "cat", coat = "black", surface = "bench", leader = person, position = {x = -722, y = -738}})
+  remote.call("solarpunk-pets", "wait_by", "bench-waits", corpse)
+end
+
 local function people()
   storage.people = {}
   for i = 1, PLAYERS do
@@ -172,6 +182,7 @@ script.on_init(function()
   woods()
   people()
   driver()
+  mourner()
 end)
 
 -- The players walk about, with short stops.

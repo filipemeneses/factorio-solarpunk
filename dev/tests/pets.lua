@@ -106,7 +106,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       C.runner.teleport({34, 0})
-      return 150
+      return 90 -- after 3 seconds it may come from outside the view
     end,
     function()
       local p = pet("runner")
@@ -119,14 +119,21 @@ return function(say, expect, lab_surface)
       expect(not p.lost and far("runner", {x = 21, y = 3}) < 4, "follows again", serpent.line(p))
       -- Far away, past the water: the pet comes from outside the view.
       C.runner.teleport({60, 0})
-      C.time = 0
+      C.time, C.last = 0, nil
       return 10
     end,
     function()
       C.time = C.time + 10
+      if C.last and far("runner", C.last) > 8 then
+        local p = pet("runner")
+        C.edge = math.max(math.abs(p.x - 60) / 36, math.abs(p.y) / 24)
+      end
+      C.last = pet("runner")
       if (pet("runner").x < 31 or far("runner", {x = 60, y = 0}) > 4) and C.time < 2400 then return 10, true end
       say("rejoined after", C.time)
       expect(far("runner", {x = 60, y = 0}) <= 4, "rejoins", serpent.line(pet("runner")))
+      expect(C.edge and C.edge > 0.85, "from outside the view", C.edge)
+      C.last = nil
 
       -- Benches: one free, one with a sitter on half 1.
       C.benches = {}
@@ -304,7 +311,9 @@ return function(say, expect, lab_surface)
       add("late", -66, 40, R.racer)
       R.wall, R.shut = vehicle(ROVER, -60, 60), person(-60, 64)
       R.wall.set_driver(R.shut) -- or it would walk round before
-      for y = 55, 65 do C.surface.create_entity{name = "stone-wall", position = {-63.5, y + 0.5}, force = "player"} end
+      for x = -69, -63 do for y = 55, 65 do -- all round the pet, or it would walk round it
+        if x == -69 or x == -63 or y == 55 or y == 65 then C.surface.create_entity{name = "stone-wall", position = {x - 0.5, y + 0.5}, force = "player"} end
+      end end
       add("behind", -66, 60, R.shut)
       drive(R.bike) -- off at once: the pet has to catch up
       return 60
