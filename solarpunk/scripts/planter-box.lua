@@ -17,6 +17,7 @@
 -- The boxes in one chunk clean the same air, so together they take at most garden.chunk_absorbs. That is as
 -- much as 16 boxes, enough for a garden that fills the chunk; more boxes share it, by how green they are. In dirty
 -- air they grow their garden but clean nothing, or they would be an air filter for the factory (research/balance.md).
+-- The tooltip tells how much a box cleans, and when its chunk has all the boxes its air can use.
 --
 -- The soil sprayer (scripts/soil-sprayer.lua) wets a box by hand: record.soaked is how many seconds its soil still
 -- holds. The box uses that only while nothing else waters it.
@@ -300,6 +301,36 @@ local function absorb(record, seconds, clean)
   surface.pollute(position, -garden.absorbs / 60 * share * seconds / crowd, BOX)
 end
 
+-- Two rows in the tooltip of the box: what it cleans now, and that its chunk is at its limit. The game knows a row by a
+-- number, so these are numbers that no other mod is likely to pick. Writing one costs as much as several visits, so
+-- record.shown remembers what they say: hundredths of pollution a minute, and FULL_CHUNK more at the limit.
+local CLEANS_ROW, LIMIT_ROW = 4201, 4202
+local FULL_CHUNK, TOO_DIRTY, CLEAN = 1000, -1, -2
+local TRACE = 1 -- pollution in the chunk: with less, its boxes keep up with all that comes
+local function show_cleaning(record, clean, pollution)
+  local shown
+  if not clean then
+    shown = TOO_DIRTY
+  elseif pollution < TRACE then
+    shown = CLEAN
+  else
+    local total = storage.planters.chunks[record.chunk] or 0
+    local rate = garden.absorbs * SHARE[record.look] / math.max(1, total / FULL)
+    shown = math.floor(rate * 100 + 0.5) + (total >= FULL and FULL_CHUNK or 0)
+  end
+  if record.shown == shown then return end
+  record.shown = shown
+  local box, full = record.box, shown >= FULL_CHUNK
+  local value = shown == TOO_DIRTY and {"solarpunk.absorbs-too-dirty", {"solarpunk.per-minute", "0"}}
+    or shown == CLEAN and {"solarpunk.absorbs-nothing-left"} or {"solarpunk.per-minute", tostring(shown % FULL_CHUNK / 100)}
+  box.set_tooltip_field{id = CLEANS_ROW, order = 90, name = {"solarpunk.absorbs-now"}, value = value}
+  if full then
+    box.set_tooltip_field{id = LIMIT_ROW, order = 91, name = {"solarpunk.absorbs-limit"}, value = {"solarpunk.absorbs-limit-note"}}
+  else
+    box.clear_tooltip_field(LIMIT_ROW)
+  end
+end
+
 local function visit(record)
   local tick = game.tick
   if tick - record.tick < MIN_TICKS then return end
@@ -313,7 +344,7 @@ local function visit(record)
   record.tick = tick
 
   local surface, position = box.surface, box.position
-  local air = garden_air(surface, position)
+  local air, pollution = garden_air(surface, position)
   absorb(record, seconds, air == 1)
 
   local watered = by_pond(record) or rained_on(record) or drink(record, seconds) or use_soak(record, seconds)
@@ -329,6 +360,7 @@ local function visit(record)
     record.look = look
     planting.set_look(box, look)
   end
+  show_cleaning(record, air == 1, pollution)
 
   if air == 0 then return tell(record, "dirty-air") end
   if record.old then return tell(record, "no-water-yet") end
