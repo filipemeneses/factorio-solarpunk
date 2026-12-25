@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.17.2
-Date: ????
+Date: 2026-12-25
   Optimizations:
     - Copying a very large area without trees no longer makes the game stop for a moment.
     - The game no longer hangs for a moment when another mod lays thousands of tiles at once.
