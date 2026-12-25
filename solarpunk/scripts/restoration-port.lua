@@ -103,14 +103,15 @@ local FADE_UPDATE = 300
 
 local COUNT_TICKS = 30 * 60 -- a port at work counts its land this often; a full desert takes about this long for each 1%
 
+local WORDS = script.active_mods["Krastorio2"] and "-krastorio" or "" -- beside its fertilizer ours is called compost
 local STATUS =
 {
   restored = {diode = defines.entity_status_diode.green, label = {"solarpunk.land-restored"}},
   working = {diode = defines.entity_status_diode.green, label = {"entity-status.working"}},
-  fertilized = {diode = defines.entity_status_diode.green, label = {"solarpunk.port-fertilized"}},
+  fertilized = {diode = defines.entity_status_diode.green, label = {"solarpunk.port-fertilized" .. WORDS}},
   -- With how much of the land is restored, in percent, after the label's name.
   restoring = {diode = defines.entity_status_diode.green, label = {"solarpunk.port-restoring"}},
-  restoring_fertilized = {diode = defines.entity_status_diode.green, label = {"solarpunk.port-restoring-fertilized"}},
+  restoring_fertilized = {diode = defines.entity_status_diode.green, label = {"solarpunk.port-restoring-fertilized" .. WORDS}},
   no_water = {diode = defines.entity_status_diode.red, label = {"solarpunk.port-out-of-water"}},
   no_seeds = {diode = defines.entity_status_diode.yellow, label = {"solarpunk.port-out-of-seeds"}},
   full = {diode = defines.entity_status_diode.yellow, label = {"solarpunk.port-full-of-wood"}},

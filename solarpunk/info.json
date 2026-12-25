@@ -7,6 +7,8 @@
   "description": "The factory must grow. Choose green.",
   "dependencies": [
     "base >= 2.1.0",
+    "(?) Krastorio2",
+    "(?) Krastorio2-spaced-out",
     "? alien-biomes >= 0.8.0",
     "? elevated-rails >= 2.1.0",
     "? recycler >= 2.1.0",

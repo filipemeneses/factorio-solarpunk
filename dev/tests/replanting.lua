@@ -55,7 +55,7 @@ return function(say, expect)
       local recipe = game.forces.player.recipes[BOMB]
       expect(not recipe.enabled, "the bomb waits for saplings")
       local technology = game.forces.player.technologies[BOMB]
-      expect(technology.prerequisites[seeds and "tree-seeding" or "solarpunk-gardening"], "and for what makes those")
+      expect(technology.prerequisites[seeds and not script.active_mods["Krastorio2-spaced-out"] and "tree-seeding" or "solarpunk-gardening"], "and for what makes those")
       technology.researched = true -- how it opens is tested in steps
       expect(recipe.enabled, "the bomb is unlocked")
       tree("tree-09", 1, 1, 4, 5)

@@ -1,5 +1,6 @@
 -- How much of its land a restoration port says is restored. Used by control.lua, which passes its helpers.
 return function(say, expect)
+  local TOLD = require("numbers").told
   local PORT = "solarpunk-restoration-port"
   local SOIL = {"dry-dirt", "dirt-1", "dirt-2", "dirt-3", "dirt-4", "dirt-5", "dirt-6", "dirt-7"}
   local GRASS = {"grass-1", "grass-2", "grass-3", "grass-4"}
@@ -84,8 +85,8 @@ return function(say, expect)
       end
       expect(P.sand.low == 0 and P.fed.low == 0, "sand starts at 0", P.sand.low, P.fed.low)
       expect(P.soil.low >= 48 and P.soil.low <= 52, "soil starts half way", P.soil.low)
-      expect(P.fed.labels["solarpunk.port-restoring-fertilized"], "fertilizer is still named")
-      expect(not P.sand.labels["solarpunk.port-restoring-fertilized"], "but not without")
+      expect(P.fed.labels["solarpunk.port-restoring-fertilized" .. TOLD], "fertilizer is still named")
+      expect(not P.sand.labels["solarpunk.port-restoring-fertilized" .. TOLD], "but not without")
       expect(P.green.high == -1, "green land shows no percentage", P.green.high)
       fill(P.sand.x, 6, "sand-1") -- a port at rest finds new bare ground
       P.again = game.tick

@@ -131,6 +131,7 @@ takes no side.
 | 2026-12-25 | **The seed bomb plants burnt trees anew.** Leaves given back to a burnt tree are black: the game darkens a tree while it burns, down to about half as bright, and keeps that for good. Writing its stage, gray stage, colour or shape doesn't clear it, and a clone has it too (filmed in 2.1.28). Scripts can't see it either: a burnt tree has its full health and colour, like a tree that grew thin. So every tree in the bomb's reach that has lost leaves is replaced by a new one of the same kind, place, colour and shape, and planted trees keep their age. A tree that only lost colour hasn't burnt, and is healed where it stands. Trees still on fire are left, as a new one would stand in the same fire. A fire that burns out by itself spares about one tree in six, always without a leaf, so the restoration port counts those as dead and its new trees are green; a tree whose fire was put out half way is not dead to it. Trees that an earlier bomb turned black look healthy to scripts and stay as they are. |
 | 2026-12-25 | **Things open step by step, free, for 0.17.0.** The user asked for it: what we add should come slowly, it may be free but it must be progressive, and a retired machine should appear once the machine it is made of has been made. A new game had 17 of our recipes at once, and Gardening gave up to eight more. Now it starts with three, the gravel path, the timber fence and the planter box, and the rest opens one or two at a time after something related has been made. It is one table, `prototypes/steps.lua`. Each step is a technology with the game's own `craft-item` trigger, so no script counts anything. Hands and machines count alike, and so does what was made before a prerequisite. The beehive is earned with 100 tiles of garden, between Gardening at 50 and the daisugi grove at 200. Science costs stay as they are. A save from before keeps every recipe it had. The user confirmed the order and the numbers. Shown to the user along with them, without objection: buildings are shown on the research screen, while paths, fences, hedges, furniture and retired machines only appear in the crafting menu, with a line in the chat and a word in Factoriopedia, or there would be 50 more technologies to look past. What only works together still comes together: solar locomotive and charging post, spring tap and warm engine, digester and generator. |
 | 2026-12-25 | **Five more languages, for 0.17.1: Traditional Chinese, Turkish, Ukrainian, Italian and Czech.** The user chose them. English and the nine we had reach about 92% of Steam's users by its survey of November 2026, and these five add about 4.6%. Thai (0.85%) is left for later: it writes without spaces, so long texts may wrap badly, which is untested. All other languages are below 0.4% each. The terms are the game's own in each language. `python dev/check.py locale` finds lost lines, numbers and placeholders. |
+| 2026-12-25 | **Krastorio 2 and Krastorio 2 Spaced Out are supported, for 0.18.0.** The user asked for it, and approved every number and name in `research/krastorio-2.md`. Our buildings were copies of the game's, or measured against them, from before Krastorio 2 changes those, so many of them no longer fitted: a sunflower tracker gave less than a panel, wood gained energy on its way to petroleum, and with Spaced Out saplings and seed bombs couldn't be reached. Now each such number is set again after all other mods. For the winds of Spaced Out the user chose the milder of two ways: the square root of its planets' winds, so both mods agree on which planet is windy and our big turbine doesn't outdo everything on Vulcanus. Gardening also brings Space Age's tree seeds there, or saplings would have to wait for the greenhouse. |
 
 ### Non-goals
 
@@ -352,7 +353,7 @@ Always optional: spent cells stay harmless, and vanilla reprocessing doesn't cha
 
 - **Factorio:** 2.1 (developed against 2.1.25).
 - **Required:** `base >= 2.1.0`.
-- **Optional:** `space-age`, `recycler`. In 2.1, Recycler is its own built-in mod and depends only on base.
+- **Optional:** `space-age`, `recycler`, and the mods below. In 2.1, Recycler is its own built-in mod and depends only on base.
 - **Alien Biomes** (optional, 0.8 for 2.1, tested with 0.8.1). It swaps Nauvis's ground for about 130 tiles of its own, whose
   names are regular, so `scripts/alien-ground.lua` tells sand, soil, grass, snow and volcanic ground apart by pattern. The user chose:
   restored land always turns into green grass; snow, ice and volcanic ground are healthy landscapes and stay; without Space Age,
@@ -368,6 +369,14 @@ Always optional: spent cells stay harmless, and vanilla reprocessing doesn't cha
   player. It is set from `data.lua`, as that mod's final fixes run before ours.
   A new garden piece of one of those types belongs in that list. Checked with a stand-in that repeats the code of its
   version 1.4, not with the mod itself.
+- **Krastorio 2** and **Krastorio 2 Spaced Out** (hidden optional dependencies, so that ours loads after them). All of it is in
+  `prototypes/compat/krastorio.lua`, from `data-final-fixes.lua`; the reasons are in `research/krastorio-2.md`.
+  - A new building that is measured against one of the game's belongs there too.
+  - Krastorio 2 makes an assembling machine of every furnace that smelts. The solar kiln and furnace stay so, as its steel takes
+    two ingredients. In a running game the game itself changes every placed furnace: it stays in place, but empty.
+  - Scripts read what differs from the prototypes: the winds and the locomotive's roof from mod-data, the sun boiler's pace from its recipe.
+  - Texts that name fertilizer or tell a changed number have a second version, whose key ends in `-krastorio`. `dev/krastorio_texts.py` makes them.
+  - Checked with stand-ins of our own (`dev/stand-ins`), written from the source of Krastorio 2 2.1.5 and Spaced Out 2.0.19, **not yet with the mods themselves**.
 
 ## Technical notes (checked against the 2.1.25 data files and API docs)
 

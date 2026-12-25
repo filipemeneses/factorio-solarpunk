@@ -3,6 +3,7 @@
 local swell = require("__solarpunk__/prototypes/base/swell")
 
 return function(say, expect, lab_surface)
+  local N = require("numbers")
   local NAME, POLE, POWER = "solarpunk-sun-lily", "solarpunk-sun-lily-pole", "solarpunk-sun-lily-power"
   local S, D = nil, {}
 
@@ -63,7 +64,7 @@ return function(say, expect, lab_surface)
     function()
       local kw = D.sink.energy / (game.tick - D.tick) * 60 / 1000
       say("five lilies at noon:", kw, "kW")
-      expect(math.abs(kw - 900) < 10, "180 kW each", kw)
+      expect(math.abs(kw - 15 * N.panel / 1000) < 10, "as much as three panels each", kw)
       S.daytime = 0.5
       return 10
     end,

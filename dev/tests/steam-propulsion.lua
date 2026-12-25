@@ -10,6 +10,8 @@ return function(say, expect)
   end
   local W = {sites = {}}
   local SUNS = {nauvis = 10, vulcanus = 20, gleba = 20 / 3, fulgora = 4, aquilo = 2}
+  local LESS = require("numbers").steam
+  for place, rate in pairs(SUNS) do SUNS[place] = rate * LESS end
 
   local function platform(name, place)
     local p = game.forces.player.create_space_platform{name = name, planet = place, starter_pack = "space-platform-starter-pack"}
@@ -132,7 +134,7 @@ return function(say, expect)
       local cool = 0
       for i = 1, 2 do local f = W.cool.get_fluid(i); cool = cool + (f and f.amount or 0) end
       say("engine used", W.used / 60, "steam/s; platform", W.p.weight / 1000, "t; top speed", W.top * 60, "km/s")
-      expect(math.abs(W.used / 60 - 20) < 1, "engine used", W.used / 60, "steam/s, want 20")
+      expect(math.abs(W.used / 60 - 20 * LESS) < 1, "engine used", W.used / 60, "steam/s, want", 20 * LESS)
       expect(cool > 1999, "165 °C steam was burned:", 2000 - cool)
       expect(W.top > 0, "the platform never moved")
       -- top speed from thrust, as measured in 2.1.25: 20.4 MN, 10 MN always lost leaving a planet

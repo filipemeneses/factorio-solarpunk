@@ -6,7 +6,7 @@ return function(say, expect, lab_surface)
   local LOCO, POST = "solarpunk-solar-locomotive", "solarpunk-charging-post"
   local NAME = "[item=" .. POST .. "] Akku leer" -- only the icon counts
   local E, W = defines.direction.east, defines.direction.west
-  local CAPACITY = 40e6
+  local CAPACITY = require("numbers").battery
   local state = defines.train_state
   local s, runs, started
 

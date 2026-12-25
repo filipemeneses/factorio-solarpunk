@@ -88,6 +88,13 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - Sand and soil of every colour turn into green grass. Snow, ice and volcanic ground stay as they are.
 - New trees are the kinds that grow wild there. With Space Age they are seedlings, on sand, soil and grass only.
 
+## With Krastorio 2
+
+- Our solar, train, biogas and steam machines match its numbers, with and without Spaced Out.
+- Solar kilns and furnaces smelt its recipes without pollution. You choose the recipe, as in its own furnaces.
+- Our fertilizer is called compost there, and its greenhouse takes it. Our wind turbine is called steel wind turbine.
+- With Spaced Out, saplings come with Gardening, and our wind machines follow its planets.
+
 **More** · [Recipes, research, options and inspirations](https://github.com/filipemeneses/factorio-solarpunk#more-detail)
 
 **License** · Code: GPLv3. Art and sounds: [CC BY-NC 4.0](https://github.com/filipemeneses/factorio-solarpunk#license).
@@ -339,13 +346,15 @@ solarpunk/                   the mod itself (this folder is what ships)
   settings.lua               map settings (garden growth speed, restored land, ambient life)
   migrations/                keeps entities of older saves whose prototypes changed
   prototypes/base/           one file per base-game feature
-  prototypes/compat/         recycler.lua, space-age.lua
+  prototypes/compat/         one file per other mod: recycler, space-age, alien-biomes, krastorio and more
   prototypes/unlock.lua      adds a recipe to a vanilla technology
   scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, soil sprayer, solar locomotive charging and swaps, beehives, ambient life)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/                    English, and fourteen translations
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
 dev/check.py                 runs every test and check, with one table at the end
+dev/stand-ins/               small mods that change the game as Krastorio 2 and Spaced Out do, for the tests
+dev/krastorio_texts.py       makes locale/*/krastorio.cfg, the texts that differ with Krastorio 2
 ```
 
 ### Check everything
@@ -369,11 +378,11 @@ This needs Windows, Python and the game, and shows no window. It works on a copy
 | Part | Checks |
 |---|---|
 | `fields` | Values in our prototypes that the game never reads, such as misspelled ones |
-| `locale` | Every language has all the lines of the English one, with their numbers, placeholders and pictures. Takes a second, without the game: run it after any change to a text |
+| `locale` | Every language has all the lines of the English one, with their numbers, placeholders and pictures. Takes a second, without the game: run it after any change to a text. If it says so, run `python dev\krastorio_texts.py`, which makes the texts for Krastorio 2 from the others |
 | `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, and sheets that could be stored smaller. The last needs Pillow: start it with the Python of factorio-art's `.venv` |
 | `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
 | `old-saves` | Saves of every release since 0.0.25, each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
-| `tests` | Every test and scenario below, on the base game and on Space Age |
+| `tests` | Every test and scenario below, on the base game and on Space Age. On the setups `k2` and `k2so`, with stand-ins for Krastorio 2 and Spaced Out, those of what they change; `--setup k2so` runs all of them there |
 
 Run one part with `python dev\check.py reload`, and some tests with `python dev\check.py tests beehive`. All maps have the
 same seed. The long measurements `balance-cloud-*`, `balance-land-*`, `balance-drive`, `balance-garden-*` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
@@ -466,6 +475,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |
 | `alien-biomes`, `alien-biomes-fade` | Alien Biomes: what grows on its ground, restoring, wearing out, the sprayer, layers; the desert's return | `-ExtraMods`, `-Ticks 200000`, `1300000` |
+| `krastorio-numbers`, `krastorio-kiln`, `krastorio-sun`, `krastorio-saplings`, `krastorio-wind` | Krastorio 2 and Spaced Out: names, energy from wood to petroleum, glass, compost, no pollution, a day of sun, Gardening's saplings, and the wind of Vulcanus up to legendary turbines. The numbers that other tests expect with it are in `dev/tests/numbers.lua` | `-Setup space-age`, `-ExtraMods dev\stand-ins`, `-Ticks 100000` |
 | `rover-sprayer`, `rover-sprayer-sweep`, `rover-sprayer-tonic`, `rover-sprayer-jobs` | The solar rover's sprayer: the strip it greens at full speed, how tonic is loaded and how long it lasts, fires, planter boxes, no harm | |
 | `timber-fence`, `timber-wall` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 | `paint-brush`, `paint-brush-fence` | Every paint on walls, fences, gates, ghosts and blueprints. Clicks and drags are told to its script; a real mouse needs the game | |
@@ -481,6 +491,10 @@ them. `alien-biomes` and `alien-biomes-fade` need Alien Biomes and Alien Biomes 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test alien-biomes -Ticks 200000 -ProfileSuffix ab -ExtraMods C:\path\to\mods
 ```
+
+`dev/stand-ins` holds two small mods named `Krastorio2` and `Krastorio2-spaced-out`. They are not those mods: they only repeat
+what those change where it touches ours, from reading their source, so that the tests need no download. To test with the real
+ones, unpack them and what they need, and pass their folder as above.
 
 Dump `data.raw` to check prototypes:
 

@@ -27,17 +27,25 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "bench"))
+import krastorio_texts
 from bench import FACTORIO, PROFILES, REPO, junction
 
 # All checks run on a copy made at the start, so work that goes on in the folder can't change them half way.
 COPY = PROFILES / "check-copy"
-MOD, TESTS, SCENES = COPY / "solarpunk", COPY / "tests", COPY / "scenarios"
+MOD, TESTS, SCENES, OTHERS = COPY / "solarpunk", COPY / "tests", COPY / "scenarios", COPY / "stand-ins"
 FAILED = PROFILES / "check-failed"
 SETUPS = {  # the built-in mods that are on
     "base": (),
     "recycler": ("recycler",),
     "space-age": ("elevated-rails", "quality", "recycler", "space-age"),
+    "k2": (),
+    "k2so": ("elevated-rails", "quality", "recycler", "space-age"),
 }
+# Krastorio 2 and Krastorio 2 Spaced Out: small mods of our own in dev/stand-ins that change the game as those do where it touches us.
+# The real ones are other people's and stay out of the repository: dev/run.ps1 -ExtraMods, see README.md.
+STAND_INS = {"k2": ("Krastorio2",), "k2so": ("Krastorio2", "Krastorio2-spaced-out")}
+K2_TESTS = ("unlocks", "steps", "krastorio", "solar-locomotive", "electric-traction", "sunflower-tracker", "sun-lily", "biogas", "port-fertilizer", "daisugi-grove")
+FEW = {"recycler": ("unlocks",), "k2": K2_TESTS, "k2so": K2_TESTS + ("planet-wind", "steam-propulsion")}  # how their names begin
 RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0"}  # whose saves must open: version, tag or commit
 SCENARIOS = ("planter", "gardens", "restoration", "restoration-fade", "seed-bomb")
 SLOW = ("restoration-fade", "dead-trees-port", "balance-power", "port-fertilizer-full", "restoration", "tree-health", "daisugi-grove",
@@ -103,6 +111,7 @@ def profile(name, setup, mods):
     root = PROFILES / name
     for folder in ("mods", "saves", "scenarios"):
         (root / folder).mkdir(parents=True, exist_ok=True)
+    mods = {**mods, **{name: OTHERS / name for name in STAND_INS.get(setup, ())}}
     for mod, folder in mods.items():
         if folder:
             link(root / "mods" / mod, folder)
@@ -211,7 +220,8 @@ def one_test(root, setup, name, seed, args, results):
 def tests(args, results):
     seed = random.randrange(1, 2**32) if args.seed == "random" else int(args.seed)
     print(f"tests, map seed {seed}, {args.jobs} games at a time", flush=True)
-    # The recycler setup only adds one small file to the base game, so by default it gets the test of what can be made.
+    # The recycler setup only adds one small file to the base game, so by default it gets the test of what can be made. Those of
+    # Krastorio 2 get the tests of what it changes: the others were written for the game's own numbers.
     setups = [args.setup] if args.setup else list(SETUPS)
     mods = {"solarpunk": MOD, "solarpunk-tests": TESTS}
     roots, jobs = {}, []
@@ -229,8 +239,8 @@ def tests(args, results):
         if code != 0 or not names:
             return results.add(False, setup, "load", time.time() - start, "the mod or its tests don't load", output, errors(output))
         names += SCENARIOS
-        if setup == "recycler" and not args.setup:
-            names = ["unlocks"]
+        if setup in FEW and not args.setup and not args.names:
+            names = [name for name in names if name.startswith(FEW[setup])]
         with asked:
             jobs.extend((setup, name) for name in names if (any(part in name for part in args.names) if args.names
                                                             else not name.startswith(MEASURES)))
@@ -420,6 +430,13 @@ def marks(text):
 
 def locale(args, results):
     english = texts(MOD / "locale" / "en")
+    start, old = time.time(), []
+    for folder in sorted((MOD / "locale").iterdir()):
+        path = folder / "krastorio.cfg"
+        try: made = krastorio_texts.make(folder)
+        except ValueError as error: old.append(str(error)); continue
+        if not path.exists() or path.read_text(encoding="utf8") != made: old.append(f"{folder.name}: run python dev/krastorio_texts.py")
+    results.add(not old, "both", "locale krastorio", time.time() - start, "made from the other texts", "\n".join(old), old)
     for folder in sorted((MOD / "locale").iterdir()):
         if folder.name == "en": continue
         start, other, why = time.time(), texts(folder), []
@@ -474,7 +491,7 @@ def main():
         turn = take_turn() if args.what in ("all", "tests") and not args.names else None  # held until the process ends
         start, results = time.time(), Results()
         if args.commit: shutil.rmtree(COPY, ignore_errors=True)  # plain files only, no links
-        for folder, to in (("solarpunk", MOD), ("dev/tests", TESTS), ("dev/scenarios", SCENES)):
+        for folder, to in (("solarpunk", MOD), ("dev/tests", TESTS), ("dev/scenarios", SCENES), ("dev/stand-ins", OTHERS)):
             if args.commit:
                 extract(args.commit, folder, COPY)
                 if folder != "solarpunk": (COPY / folder).rename(to)

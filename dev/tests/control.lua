@@ -7,6 +7,7 @@ local TRACKER = "solarpunk-sunflower-tracker"
 local POWER = "solarpunk-sunflower-tracker-power"
 local CONE = "solarpunk-sunflower-tracker-cone"
 local SINK = "solarpunk-tests-sink"
+local N = require("numbers")
 
 local function say(...)
   local parts = {}
@@ -65,7 +66,7 @@ end
 local function expected(gap)
   local s = sun_now()
   local full = s > 0 and math.min(1, s / 0.05) or 0
-  return 1000 * (s + (full - s) * gap / 3)
+  return N.panel / 60 * (s + (full - s) * gap / 3)
 end
 
 -- Sets the time of day to where a solar panel gets share s on the morning (or evening) ramp.
@@ -259,7 +260,7 @@ local tracker_steps =
     T.sink.energy = 0
     T.ticks = T.ticks + 1
     if T.ticks < 20 then return 1, true end
-    expect(near(got, 1000), "delivered per tick at noon", got, "want 1000")
+    expect(near(got, N.panel / 60), "delivered per tick at noon", got, "want", N.panel / 60)
     return 1
   end,
 }
@@ -522,7 +523,7 @@ local petal_steps =
 
 local LOCO = "solarpunk-solar-locomotive"
 local POST = "solarpunk-charging-post"
-local FULL = 40e6
+local FULL = N.battery
 local L = {}
 
 local function burner_charge(loco) return loco.burner.remaining_burning_fuel end
@@ -611,8 +612,8 @@ local loco_steps =
   function()
     local watts = (burner_charge(L.a) - L.before) * 60 / (game.tick - L.tick)
     say("charging at", watts / 1e6, "MW")
-    expect(math.abs(watts - 1e6) < 0.03e6, "charges at 1 MW", watts)
-    expect(L.far and interface(L.far).energy == 200e3, "a free post draws nothing", interface(L.far).energy)
+    expect(math.abs(watts / N.post - 1) < 0.03, "charges at full power", watts)
+    expect(L.far and near(interface(L.far).energy, N.post / 5), "a free post draws nothing", interface(L.far).energy)
     -- Take the power away.
     L.source.destroy()
     return 60
@@ -638,7 +639,7 @@ local loco_steps =
   function()
     local watts = (burner_charge(L.a) - L.before) / 10
     say("the roof gives", watts / 1e3, "kW")
-    expect(math.abs(watts - 20e3) < 500, "the roof gives 20 kW", watts)
+    expect(math.abs(watts / N.roof - 1) < 0.025, "the roof gives its power", watts)
     L.surface.daytime = 0.5
     L.source = source(-2, 6, 5e6)
     L.a.burner.remaining_burning_fuel = FULL - 1e6
@@ -648,7 +649,7 @@ local loco_steps =
   function()
     expect(near(burner_charge(L.a), FULL), "fills up and stops", burner_charge(L.a))
     expect(hums() == 0, "a full train ends the hum", hums())
-    expect(interface(L.near).energy == 200e3, "a full train draws nothing", interface(L.near).energy)
+    expect(near(interface(L.near).energy, N.post / 5), "a full train draws nothing", interface(L.near).energy)
     -- Drain it, so the post is humming when it goes.
     L.a.burner.remaining_burning_fuel = 20e6
     return 30
@@ -1024,7 +1025,7 @@ local energy_steps =
 -- Electric traction: one force at each level, on the same 960-tile trip; then levels that come and go
 -- while a train moves, stands plugged in, or is flat.
 local TRACTION = "solarpunk-electric-traction-"
-local EXPECTED = {[0] = 32.1, 27.3, 24.3, 20.9} -- seconds, measured with a bare copy of the locomotive
+local EXPECTED = N.trips -- without Krastorio 2 measured with a bare copy of the locomotive
 
 local function burning(loco) return loco.burner.currently_burning.name.name end
 local function research(force, level)
@@ -1101,7 +1102,7 @@ local traction_steps =
     local train = L.r.loco.train
     expect(burning(L.r.loco) == LOCO .. "-charge-3", "the level comes in on the move", burning(L.r.loco))
     expect(near(train.max_forward_speed, L.max * 1.15), "and the top speed", train.max_forward_speed / L.max)
-    expect(L.before - burner_charge(L.r.loco) < 1e6, "and the charge stays", L.before, burner_charge(L.r.loco))
+    expect(L.before - burner_charge(L.r.loco) < FULL / 40, "and the charge stays", L.before, burner_charge(L.r.loco))
     -- Undone, one level at a time.
     game.forces.player.technologies[TRACTION .. 3].researched = false
     return 90
@@ -1144,7 +1145,7 @@ local traction_steps =
   function()
     local watts = (burner_charge(L.a) - L.before) / 10
     expect(burning(L.a) == LOCO .. "-charge-1", "the level comes in while charging", burning(L.a))
-    expect(math.abs(watts - 1e6) < 0.03e6, "and the charging goes on", watts)
+    expect(math.abs(watts / N.post - 1) < 0.03, "and the charging goes on", watts)
     -- Built after the research.
     rails(L.surface, 141, -21, 21)
     L.b = locomotive(0, 141)
@@ -1362,6 +1363,7 @@ for name, steps in pairs(require("average-output")(say, expect, lab_surface)) do
 for name, steps in pairs(require("planter-chunk")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("planter-tooltip")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("balance")(say, expect, lab_surface)) do tests[name] = steps end
+if script.active_mods["Krastorio2"] then for name, steps in pairs(require("krastorio")(say, expect, lab_surface)) do tests[name] = steps end end
 if script.active_mods["alien-biomes"] then for name, steps in pairs(require("alien-biomes")(say, expect)) do tests[name] = steps end end
 for name, steps in pairs(require("nest-slime")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("daisugi-grove")(say, expect, lab_surface)) do tests[name] = steps end

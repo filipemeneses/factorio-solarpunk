@@ -1,6 +1,7 @@
 -- Fertilizer in the restoration port: what it does, how much is used, and that none is lost or made.
 -- Used by control.lua, which passes its helpers.
 return function(say, expect)
+  local TOLD = require("numbers").told
   local PORT, BAG, SEED = "solarpunk-restoration-port", "solarpunk-fertilizer", "tree-seed"
   local DESERT = {"sand-1", "sand-2", "sand-3", "red-desert-0", "red-desert-1", "red-desert-2", "red-desert-3"}
   local SOIL = {"dry-dirt", "dirt-1", "dirt-2", "dirt-3", "dirt-4", "dirt-5", "dirt-6", "dirt-7"}
@@ -81,7 +82,7 @@ return function(say, expect)
       for _, key in pairs{"fed", "plain", "soil", "dark"} do watch(P[key]) end
       P.n = (P.n or 0) + 1
       if P.n == 1200 then
-        expect(label(P.fed) == "solarpunk.port-restoring-fertilized", "the port says it works with fertilizer", label(P.fed))
+        expect(label(P.fed) == "solarpunk.port-restoring-fertilized" .. TOLD, "the port says it works with fertilizer", label(P.fed))
         expect(label(P.plain) == "solarpunk.port-restoring", "a port without doesn't", label(P.plain))
         expect(label(P.soil) == "solarpunk.port-restoring", "nor does one on soil", label(P.soil))
         expect(label(P.dry) == "solarpunk.port-out-of-water", "out of water", label(P.dry))

@@ -2,6 +2,7 @@
 -- pollution, the drum, pipes in every direction, and fertilizer on gardens.
 -- Used by control.lua, which passes its helpers.
 return function(say, expect, lab_surface)
+  local OURS = require("numbers")
   local DIGESTER, GENERATOR = "solarpunk-biogas-digester", "solarpunk-biogas-generator"
   local GAS, FERTILIZER = "solarpunk-biogas", "solarpunk-fertilizer"
   local GRASS, MEADOW = "solarpunk-garden-grass", "solarpunk-flower-meadow"
@@ -112,14 +113,14 @@ return function(say, expect, lab_surface)
       refining.researched = true
       B.plant = put("chemical-plant", 40.5, -49.5)
       B.plant.set_recipe(recipe)
-      B.plant.insert_fluid{name = GAS, amount = 60}
+      B.plant.insert_fluid{name = GAS, amount = 2 * OURS.refining[1]}
       game.map_settings.pollution.enabled = true
       game.map_settings.pollution.diffusion_ratio, game.map_settings.pollution.ageing = 0, 0
       for x = -90, 90, 15 do for y = -53, 52, 15 do
         B.surface.create_entity{name = "substation", position = {x, y}, force = "player"}
       end end
       put("electric-energy-interface", -93, -60)
-      B.loads = {wood = {9, 180, 3600}, ["raw-fish"] = {3, 150, 3000}, ["solarpunk-honey"] = {6, 180, 3600}, spoilage = B.spage and {36, 180, 3600} or nil}
+      B.loads = {wood = {9, 9 * OURS.gas, 180 * OURS.gas}, ["raw-fish"] = {3, 150, 3000}, ["solarpunk-honey"] = {6, 180, 3600}, spoilage = B.spage and {36, 180, 3600} or nil}
       B.rates = {}
       local x = -80
       for item, load in pairs(B.loads) do
@@ -144,8 +145,8 @@ return function(say, expect, lab_surface)
       for item in pairs(B.loads) do expect(B[item], item, "finished") end
       expect(fertilizer(B.rates["raw-fish"]) == 3, "a fertilizer from every fish")
       local refined = B.plant.get_fluid_count("petroleum-gas")
-      expect(B.plant.products_finished == 2 and refined == 10, "60 biogas make 10 petroleum gas:", B.plant.products_finished, refined)
-      say("refining: 60 biogas ->", refined, "petroleum gas")
+      expect(B.plant.products_finished == 2 and refined == OURS.refining[2] * 2, "two loads of biogas make petroleum gas:", B.plant.products_finished, refined)
+      say("refining:", 2 * OURS.refining[1], "biogas ->", refined, "petroleum gas")
       return 1
     end,
 
@@ -198,7 +199,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect(B.stuck.status == full, "a full digester stops, status", B.stuck.status)
-      expect(B.stuck.get_fluid_count() == 200 and B.stuck.products_finished == 10, "full at", B.stuck.get_fluid_count(), B.stuck.products_finished)
+      expect(B.stuck.get_fluid_count() == OURS.gas * math.floor(200 / OURS.gas) and B.stuck.products_finished == math.floor(200 / OURS.gas), "full at", B.stuck.get_fluid_count(), B.stuck.products_finished)
       expect(not B.stuck.is_crafting() or B.stuck.crafting_progress == 1 or B.stuck.crafting_progress == 0, "holds still, progress", B.stuck.crafting_progress)
       say("full: ", B.stuck.get_fluid_count(), "gas after", B.stuck.products_finished, "wood, progress", B.stuck.crafting_progress, ", left", B.stuck.get_inventory(defines.inventory.crafter_input).get_item_count())
       B.pipe = put("pipe", -42.5, -30.5)
@@ -217,7 +218,7 @@ return function(say, expect, lab_surface)
     function()
       local gas = B.tank.get_fluid_count() + B.pipe.get_fluid_count() + B.stuck.get_fluid_count()
       say("restarted: finished", B.stuck.products_finished, "of 20 wood, gas", gas)
-      expect(B.stuck.products_finished == 20 and near(gas, 400, 0.001), "starts again, and no gas is lost", B.stuck.products_finished, gas)
+      expect(B.stuck.products_finished == 20 and near(gas, 20 * OURS.gas, 0.001), "starts again, and no gas is lost", B.stuck.products_finished, gas)
       return 1
     end,
     function()

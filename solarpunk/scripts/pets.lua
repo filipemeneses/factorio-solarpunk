@@ -28,7 +28,14 @@ local GARDEN_TILES = 25     -- near a player before a stray comes
 local GARDEN_REACH = 24
 local achievements = require("scripts.achievements")
 local bench_look = require("scripts.bench-look")
-local WARM = {"furnace", "boiler"}
+-- Where it is warm. Krastorio 2 makes assembling machines of furnaces, so there it is whatever smelts.
+local WARM = {type = {"furnace", "boiler"}}
+if script.active_mods["Krastorio2"] then
+  WARM = {name = {}}
+  for name in pairs(prototypes.get_entity_filtered{{filter = "crafting-category", crafting_category = "smelting"}, {filter = "type", type = "boiler"}}) do
+    table.insert(WARM.name, name)
+  end
+end
 local RETIRED = {} -- the retired machines there are, as Space Age's need that mod
 for _, row in ipairs(require("prototypes.base.retired-list")) do
   for _, machine in ipairs(row) do
@@ -1057,7 +1064,7 @@ local function wander(key, pet, tick)
     if benches[1] and not pet.seat and try_bench(key, pet, benches[random(#benches)]) then return end
   elseif pick < 0.6 then
     local spot
-    if pick < 0.45 then spot = beside(pet, {type = WARM}, true) else spot = beside(pet, {name = RETIRED}) end
+    if pick < 0.45 then spot = beside(pet, WARM, true) else spot = beside(pet, {name = RETIRED}) end
     if spot and not blocked(pet.surface, spot.x, spot.y) and not busy(pet.surface, spot.x, spot.y) then
       return ask(key, pet, "stroll", here, spot, 0.5, {plan = "nap"})
     end

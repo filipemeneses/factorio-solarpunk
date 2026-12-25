@@ -240,6 +240,9 @@ remnants.animation =
   },
 }
 
+-- The watts of its roof in full sun, for the script: a third of a solar panel, for a third of its area.
+data:extend({{type = "mod-data", name = name, data = {roof = 20000}}})
+
 data:extend({train, remnants, item, charge_item("-charge", 1, 1), charge_item("-flat", 1, FLAT), recipe, technology})
 
 -- What a level adds to the one before, as the technology screen words it.

@@ -1,0 +1,9 @@
+{
+  "name": "Krastorio2",
+  "version": "2.1.5",
+  "title": "Stand-in for Krastorio 2",
+  "author": "Pseudonimo",
+  "factorio_version": "2.1",
+  "description": "Not Krastorio 2. It makes the same changes to the game where they touch Solarpunk, for Solarpunk's own tests. Not for players.",
+  "dependencies": ["base", "(?) quality", "(?) recycler", "(?) space-age"]
+}

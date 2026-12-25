@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.18.0
+Date: ????
+  Compatibility:
+    - Krastorio 2 and Krastorio 2 Spaced Out. What this mod adds now follows their numbers: the sunflower tracker, the sun lily, the solar locomotive and its charging post grow with the machines they are measured by, and biogas, the daisugi grove, the sun boiler and the steam thruster fit their wood, gas and steam. Without them nothing changes.
+    - Solar kilns and furnaces no longer pollute there. As with every furnace of Krastorio 2, you choose the recipe. If you add it to a running game, all furnaces start empty and need a recipe, ours too.
+    - Our fertilizer is called compost there, and our wind turbine steel wind turbine, as Krastorio 2 has both names. Its greenhouse grows wood with our compost, and our lenses are made of its glass.
+    - With Spaced Out, saplings come with Gardening and seed bombs after them. Until now neither could be reached. Our wind machines follow that mod's planets, milder than its own turbine: 231% on Vulcanus, 153% on Fulgora, 58% on Gleba.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.17.1
 Date: 2026-12-25
   Optimizations:

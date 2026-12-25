@@ -29,7 +29,9 @@ return function(say, expect)
 
   -- Steam made at suns and builds of every kind, a minute each -------------------------------------
   local L = {sites = {}, tick = 0}
-  local function site(name, boiler, want) L.sites[name] = {boiler = boiler, want = want, made = 0} end
+  local N = require("numbers")
+  local LESS = N.steam -- what boilers make and thrusters use
+  local function site(name, boiler, want) L.sites[name] = {boiler = boiler, want = want * LESS, made = 0} end
   local light =
   {
     function()
@@ -170,7 +172,7 @@ return function(say, expect)
         for _, e in pairs(s.steam) do
           for i = 1, 2 do
             if s.feed == 1 then e.set_fluid(i, STEAM)
-            elseif s.feed > 0 then local f = e.get_fluid(i); e.set_fluid(i, {name = "steam", amount = (f and f.amount or 0) + s.feed * 5, temperature = 315}) end
+            elseif s.feed > 0 then local f = e.get_fluid(i); e.set_fluid(i, {name = "steam", amount = (f and f.amount or 0) + s.feed * 5 * LESS, temperature = 315}) end
           end
         end
         s.top = math.max(s.top, s.p.speed * 60)
@@ -251,12 +253,12 @@ return function(say, expect)
     function() D.b.set_fluid(1, {name = "water", amount = 12}); return 1 end, -- three crafts
     function()
       D.n = D.n + 1
-      return 60, D.n < 75
+      return 60, D.n < 75 / LESS
     end,
     function() expect(D.b.products_finished == 3, "12 water made", D.b.products_finished, "crafts of 4, want 3") end,
   }
 
-  -- A turbine on the boiler's steam: near solar panels' 20 kW a tile above Nauvis, not far over it ------------
+  -- A turbine on the boiler's steam: near what solar panels give a tile above Nauvis, not far over it ------------
   local P = {}
   local power =
   {
@@ -274,10 +276,11 @@ return function(say, expect)
     end,
     function()
       local full = P.turbine.energy_generated_last_tick * 60 / 1000 -- kW, from 60 steam a second
-      local boiler = full / 6 -- a boiler's 10 a second
-      local tile = boiler / (25 + 15 / 6)
-      say("turbine", full, "kW; a boiler's share", boiler, "kW, a tile", tile)
-      expect(tile > 15 and tile < 25, "kW a tile", tile)
+      local share = 10 * LESS / 60 -- of a turbine, for what a boiler makes a second
+      local tile = full * share / (25 + 15 * share)
+      local panel = N.panel * 3 / 1000 / 9 -- three times the sun on nine tiles
+      say("turbine", full, "kW; a boiler's share", full * share, "kW, a tile", tile, "against a panel's", panel)
+      expect(tile > 0.75 * panel and tile < 1.25 * panel, "kW a tile", tile, "against a panel's", panel)
     end,
   }
 

@@ -5,7 +5,7 @@
 return function(say, expect, lab_surface)
   local layout = require("__solarpunk__/prototypes/base/daisugi-layout")
   local G = {}
-  local NAME, CUT, POLES, WOOD = "solarpunk-daisugi-grove", 60 * 60, #layout.poles, 2
+  local NAME, CUT, POLES, WOOD = "solarpunk-daisugi-grove", 60 * 60, #layout.poles, require("numbers").cut
 
   local function place(name, x, y, more)
     local new = {name = name, position = {x, y}, force = "player", raise_built = true}
@@ -134,7 +134,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       cut = cut + 1
-      expect(wood(G.good) == G.wood + WOOD and G.good.products_finished == cut, "two wood", G.wood, wood(G.good))
+      expect(wood(G.good) == G.wood + WOOD and G.good.products_finished == cut, "the wood of a cut", G.wood, wood(G.good))
       stages("cut " .. cut, G.good, cut, G.good.crafting_progress)
       local _, arm = drawn(G.good)
       expect(resting(arm), "the arm rests again", arm.animation)

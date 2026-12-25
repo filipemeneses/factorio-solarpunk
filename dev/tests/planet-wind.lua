@@ -7,6 +7,10 @@ return function(say, expect, lab_surface)
     ["solarpunk-wind-turbine"] = 300, ["solarpunk-timber-wind-turbine"] = 300, ["solarpunk-wind-turbine-2"] = 1000, [POLE] = 30,
   }
   local SHARES = {nauvis = 1, vulcanus = 1, gleba = 0.6, fulgora = 0.4, aquilo = 0.3}
+  local SPACED_OUT = script.active_mods["Krastorio2-spaced-out"] ~= nil
+  if SPACED_OUT then -- the square root of its winds, of which Nauvis has 15
+    SHARES = {nauvis = 1, vulcanus = math.sqrt(80 / 15), gleba = math.sqrt(5 / 15), fulgora = math.sqrt(35 / 15), aquilo = math.sqrt(30 / 15)}
+  end
   local HOUR, SAMPLE = 60 * 60 * 60, 120
   local wind = require("__solarpunk__.scripts.wind")
   local C = {}
@@ -70,7 +74,9 @@ return function(say, expect, lab_surface)
         end
         expect(#C == (script.active_mods["space-age"] and 5 or 1), "planets", #C)
         add("no planet", lab_surface("planet-wind"), 1)
-        for name, share in pairs(wind.PLANETS) do expect(SHARES[name] == share, "the mod's share for", name, share) end
+        for name, share in pairs(SPACED_OUT and prototypes.mod_data["solarpunk-winds"].data or wind.PLANETS) do
+          if SHARES[name] then expect(math.abs(SHARES[name] - share) < 1e-9, "the mod's share for", name, share) end
+        end
         return 120
       end,
       function()
