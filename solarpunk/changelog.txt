@@ -14,6 +14,9 @@ Date: ????
     - With the mod Bottleneck Lite, the sprinkler, rainwater collector, spring tap, warm pool, daisugi grove and restoration port no longer get a status light. The solar kiln, solar furnace, biogas digester and sun boiler keep theirs.
   Bugfixes:
     - A pet that lost you now runs to you from outside your view. It appeared right beside you.
+    - A seed bomb brings burnt trees back with green leaves. They came back with blackened ones.
+    - Trees that are still on fire wait for the next seed bomb. Their new leaves only burned again.
+    - Other mods hear of each tree that a seed bomb grows in place of an old one.
   Locale:
     - The new texts come in all nine translations.
 ---------------------------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
--- Dead trees: the seed bomb restores them, and the restoration port replaces them, for seeds with Space Age.
+-- Dead trees: the seed bomb restores them, burnt ones too, and the restoration port replaces them, for seeds with Space Age.
 -- Used by control.lua, which passes its helpers.
 return function(say, expect)
   local PORT, BOMB, SEED = "solarpunk-restoration-port", "solarpunk-seed-bomb", "tree-seed"
@@ -35,6 +35,11 @@ return function(say, expect)
     end
     return count
   end
+  local function tree_at(x, y, name)
+    local found = S.find_entities_filtered{position = {x, y}, radius = 0.3, name = name}
+    return #found == 1 and found[1] or nil
+  end
+  local function green(e) return e and e.valid and e.tree_stage_index == 1 and e.tree_gray_stage_index == 0 end
   -- 24 dead trees, 6 to a spot: more than a drone carries.
   local function grove(x0, y0)
     for i = 0, 23 do
@@ -56,8 +61,8 @@ return function(say, expect)
         game.forces.player.technologies["solarpunk-gardening"].researched = true
       end
       expect(recipe.enabled, "the bomb is unlocked")
-      D.withered = tree("tree-09", 1, 1, 4, 5)
-      D.fading = tree("tree-01", -2, 0, 2, 3)
+      tree("tree-09", 1, 1, 4, 5)
+      tree("tree-01", -2, 0, 2, 3)
       D.marked = tree("tree-01", 2, -2, 4, 5)
       D.marked.order_deconstruction("player")
       D.far = tree("tree-01", 9, 0, 4, 5)
@@ -68,8 +73,8 @@ return function(say, expect)
       return 180
     end,
     function()
-      expect(D.withered.valid and D.withered.tree_stage_index == 1 and D.withered.tree_gray_stage_index == 0, "leaves are back")
-      expect(D.fading.tree_stage_index == 1 and D.fading.tree_gray_stage_index == 0, "and on a tree just starting to wither")
+      expect(green(tree_at(1, 1, "tree-09")), "leaves are back")
+      expect(green(tree_at(-2, 0, "tree-01")), "and on a tree just starting to wither")
       expect(D.marked.valid and D.marked.tree_stage_index == 4, "a tree marked for removal is left")
       expect(D.far.tree_stage_index == 4, "and one out of reach")
       expect(not D.dry.valid, "a dead trunk is replaced")
@@ -78,6 +83,118 @@ return function(say, expect)
       expect(all >= 7 and all <= 12, "5 to 10 trees restored or planted, with two not counted", all)
       local full = S.count_entities_filtered{position = {40.5, 0}, radius = 8, type = TREES}
       expect(full == 12 and dead({{32, -8}, {48, 8}}) == 0, "a grove with many dead trees gets no extra ones", full)
+      return 1
+    end,
+  }
+
+  -- A burnt tree reads like one that grew thin, but leaves given back to it are black (seen in the game). So the
+  -- bomb has to plant another in its place. The colour itself can't be read: these tests check for the new tree.
+  local FIRE, KINDS = "fire-flame-on-tree", {"tree-01", "tree-02", "tree-04", "tree-05", "tree-08", "tree-09"}
+  local function fires_on(e, radius) return S.find_entities_filtered{position = e.position, radius = radius, type = "fire"} end
+  local function look(e) return {name = e.name, x = e.position.x, y = e.position.y, colour = e.tree_color_index, shape = e.graphics_variation} end
+  local function same_look(e, old) return e.tree_color_index == old.colour and e.graphics_variation == old.shape and e.force.name == "neutral" end
+  local burnt = {
+    function()
+      S = game.surfaces[1]
+      clear(64)
+      D.burnt, D.heard = {}, {destroyed = 0, built = 0}
+      for i = 1, 12 do -- round the point where the bomb falls, each put out when it has lost 1, 2 or all of its leaves
+        local angle = i * math.pi / 6
+        local e = tree(KINDS[i % #KINDS + 1], 3.6 * math.cos(angle), 3.6 * math.sin(angle), 1, 0)
+        D.burnt[i] = {tree = e, look = look(e), stop = 2 + i % 3}
+      end
+      D.burnt[13] = {tree = tree("tree-02", 12, 0, 1, 0), stop = 4}
+      D.tries = 0
+      return 1
+    end,
+    function()
+      -- When a tree catches fire is chance.
+      local left = 0
+      D.tries = D.tries + 1
+      for _, one in pairs(D.burnt) do
+        if one.tree.valid and one.tree.tree_stage_index >= one.stop then
+          for _, fire in pairs(fires_on(one.tree, 0.8)) do fire.destroy() end
+        elseif one.tree.valid then
+          left = left + 1
+          if not fires_on(one.tree, 0.1)[1] then S.create_entity{name = FIRE, position = one.tree.position} end
+        end
+      end
+      return 5, left > 0 and D.tries < 3000
+    end,
+    function()
+      for _, fire in pairs(S.find_entities_filtered{type = "fire"}) do fire.destroy() end
+      local thin, coloured = 0, 0
+      for _, one in pairs(D.burnt) do
+        if one.tree.valid and one.tree.tree_stage_index > 1 then thin = thin + 1 end
+        if one.tree.valid and one.tree.tree_gray_stage_index == 0 then coloured = coloured + 1 end
+      end
+      expect(thin == 13 and coloured == 13, "fire took leaves and no colour", thin, coloured)
+      D.greyed = tree("tree-01", 0, 0, 1, 4)
+      D.healthy = tree("tree-04", 1.5, 0, 1, 0)
+      -- What other mods hear. One of them fells the next burnt tree when it hears of the first.
+      D.dead = 0
+      script.on_event(defines.events.script_raised_destroy, function(event)
+        D.heard.destroyed = D.heard.destroyed + 1
+        for i = 1, D.felled and 0 or 12 do
+          local one = D.burnt[i]
+          if one.tree.valid and one.tree ~= event.entity then D.felled = one; one.tree.destroy() break end
+        end
+        if event.entity.tree_stage_index == 4 then D.dead = D.dead + 1 end
+      end)
+      script.on_event(defines.events.script_raised_built, function(event)
+        if event.entity.type ~= "tree" and event.entity.type ~= "plant" then return end -- the bomb itself
+        D.heard.built = D.heard.built + 1
+        if not green(event.entity) then D.heard.unfinished = true end
+      end)
+      throw(0, 0)
+      return 60
+    end,
+    function()
+      expect(D.felled and D.heard.destroyed == 11 and D.heard.built == 11, "other mods hear of each tree", D.heard.destroyed, D.heard.built)
+      expect(not D.heard.unfinished, "and see the new one as it will be")
+      local fresh, twins = 0, 0
+      for i = 1, 12 do
+        local one = D.burnt[i]
+        local new = one ~= D.felled and tree_at(one.look.x, one.look.y, one.look.name)
+        if new and green(new) and not one.tree.valid then fresh = fresh + 1 end
+        if new and same_look(new, one.look) then twins = twins + 1 end
+      end
+      expect(fresh == 11, "a fresh tree of the same kind for each burnt one", fresh)
+      expect(twins == 11, "that looks the same", twins)
+      expect(D.greyed.valid and green(D.greyed), "a tree that only lost colour stays, and is green")
+      expect(D.healthy.valid and green(D.healthy), "a healthy tree stays")
+      expect(D.burnt[13].tree.valid and D.burnt[13].tree.tree_stage_index == 4, "a burnt tree out of reach stays burnt")
+      local all = S.count_entities_filtered{position = {0, 0}, radius = 7, type = TREES} - 13
+      expect(D.dead >= 3 and all >= 5 - D.dead and all <= 10 - D.dead, "burnt trees with no leaves left count, others don't", D.dead, all)
+      -- Trees on fire wait for the next bomb. An acid puddle is no fire, though the game has it as one.
+      D.burning = tree("tree-05", 39, 0, 3, 0)
+      S.create_entity{name = FIRE, position = D.burning.position}
+      D.acid = tree("tree-02", 42, 0, 3, 0)
+      S.create_entity{name = "acid-splash-fire-worm-small", position = D.acid.position}
+      D.marked = tree("tree-02", 40, 2, 3, 0)
+      D.marked.order_deconstruction("player")
+      if seeds then
+        D.tower = put("agricultural-tower", 44.5, 6.5)
+        D.half = tree("tree-plant", 41, 3, 3, 0)
+        D.half.tick_grown = game.tick + 9000
+        D.half_look, D.half_grown = look(D.half), D.half.tick_grown
+      end
+      throw(40, 0)
+      return 60
+    end,
+    function()
+      script.on_event({defines.events.script_raised_destroy, defines.events.script_raised_built}, nil)
+      expect(D.burning.valid and D.burning.tree_stage_index >= 3, "a burning tree is left")
+      expect(not D.acid.valid and green(tree_at(42, 0, "tree-02")), "one in acid is not")
+      expect(D.marked.valid and D.marked.tree_stage_index == 3, "a tree marked for removal is left")
+      if seeds then
+        local new = tree_at(41, 3, "tree-plant")
+        expect(not D.half.valid and green(new) and same_look(new, D.half_look), "a planted tree is replaced too")
+        expect(new and new.tick_grown == D.half_grown, "no younger and no older", new and new.tick_grown, D.half_grown)
+        local owned = false
+        for _, plant in pairs(D.tower.owned_plants) do owned = owned or plant == new end
+        expect(owned, "and is still the agricultural tower's")
+      end
       return 1
     end,
   }
@@ -224,5 +341,5 @@ return function(say, expect)
       return 60
     end,
   }
-  return {["dead-trees-bomb"] = bomb, ["dead-trees-port"] = port}
+  return {["dead-trees-bomb"] = bomb, ["dead-trees-burnt"] = burnt, ["dead-trees-port"] = port}
 end
