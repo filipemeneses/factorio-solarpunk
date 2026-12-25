@@ -7,6 +7,7 @@
   python dev/check.py old-saves        opens saves of earlier releases, full of machines at work: is anything lost or broken?
   python dev/check.py old-saves 0.0.25 only the saves of that release
   python dev/check.py fields           values in our prototypes that the game never reads, such as misspelled ones
+  python dev/check.py locale           translations: lines missing or left over, lost numbers, placeholders and pictures; takes a second
   python dev/check.py art              files that nothing uses, pictures outside their sheet, sheets that could be smaller
 
 The first two, without names, are for preparing a release only: they keep the whole computer busy for ten minutes or more.
@@ -20,6 +21,7 @@ the map. The seed is printed. Exits with 1 if anything failed; the logs of failu
 To run one test and read its log, dev/run.ps1 -Mode test is still the quicker way.
 """
 import argparse, hashlib, io, json, msvcrt, os, queue, random, re, shutil, socket, subprocess, sys, tarfile, threading, time, zipfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -36,7 +38,7 @@ SETUPS = {  # the built-in mods that are on
     "recycler": ("recycler",),
     "space-age": ("elevated-rails", "quality", "recycler", "space-age"),
 }
-RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0"}  # whose saves must open: version, tag or commit
+RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0"}  # whose saves must open: version, tag or commit
 SCENARIOS = ("planter", "gardens", "restoration", "restoration-fade", "seed-bomb")
 SLOW = ("restoration-fade", "dead-trees-port", "balance-power", "port-fertilizer-full", "restoration", "tree-health", "daisugi-grove",
         "beehive", "gardens", "land-health", "fertilizer", "planter-garden", "dead-trees-bomb")  # these start first, so none is left running alone at the end
@@ -391,6 +393,48 @@ def fields(setup, args, results):
                 output, ["the game never reads " + v for v in new])
 
 
+# Locale -------------------------------------------------------------------------------------------
+
+def texts(folder):
+    """{file section key: text} of one language."""
+    found = {}
+    for path in sorted(folder.glob("*.cfg")):
+        section = ""
+        for line in path.read_text(encoding="utf8").splitlines():
+            if line.startswith("["): section = line.strip()
+            elif "=" in line and not line.startswith((";", "#")):
+                key, text = line.split("=", 1)
+                name = f"{path.name} {section} {key}"
+                found[name] = "TWICE" if name in found else text
+    return found
+
+
+def marks(text):
+    """What a translation must keep: placeholders, controls, pictures and line breaks; and its numbers, whatever their decimal mark."""
+    text = re.sub(r"__plural_for_parameter__\d+__\{.*?\}__", "", text)
+    kept = Counter(re.findall(r"__CONTROL__[\w-]+?__|__\d+__|\[(?:img|item)=[^]]+\]|\\n", text))
+    text = re.sub(r"__CONTROL__[\w-]+?__|__\d+__|\[[^]]+\]", "", text)
+    text = re.sub(r"(?<=\d)\s(?=\d{3}\b)", "", text)  # French writes 1 700
+    return kept, Counter(re.sub(r"[.,]", "", number) for number in re.findall(r"\d+(?:[.,]\d+)*", text))
+
+
+def locale(args, results):
+    english = texts(MOD / "locale" / "en")
+    for folder in sorted((MOD / "locale").iterdir()):
+        if folder.name == "en": continue
+        start, other, why = time.time(), texts(folder), []
+        why += [f"missing: {key}" for key in english.keys() - other.keys()]
+        why += [f"not in English: {key}" for key in other.keys() - english.keys()]
+        for key in english.keys() & other.keys():
+            (kept, numbers), (its, its_numbers) = marks(english[key]), marks(other[key])
+            if other[key] == "TWICE": why.append(f"written twice: {key}")
+            elif bool(english[key]) != bool(other[key]): why.append(f"empty in one of the two: {key}")
+            elif other[key] != other[key].strip(): why.append(f"space at an end: {key}")
+            elif kept != its: why.append(f"{key}: lost {list((kept - its).elements())}, added {list((its - kept).elements())}")
+            elif numbers - its_numbers: why.append(f"{key}: lost the numbers {list((numbers - its_numbers).elements())}")
+        results.add(not why, "both", f"locale {folder.name}", time.time() - start, f"{len(other)} lines", "\n".join(why), sorted(why))
+
+
 # Art ----------------------------------------------------------------------------------------------
 
 def art(args, results):
@@ -412,7 +456,7 @@ def art(args, results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", nargs="?", choices=["all", "tests", "reload", "old-saves", "fields", "art"], default="all")
+    parser.add_argument("what", nargs="?", choices=["all", "tests", "reload", "old-saves", "fields", "locale", "art"], default="all")
     parser.add_argument("names", nargs="*", help="tests: parts of the names to run; old-saves: releases")
     parser.add_argument("--setup", choices=list(SETUPS), help="only this setup, with all its tests")
     parser.add_argument("--jobs", type=int, default=6, help="games at a time")
@@ -442,6 +486,7 @@ def main():
                         for what in (reload, fields) if args.what in ("all", what.__name__)
                         for setup in ([args.setup] if args.setup else ["base", "space-age"])]
             for run in runs: run.result()
+        if args.what in ("all", "locale"): locale(args, results)
         if args.what in ("all", "art"): art(args, results)
         if args.what in ("all", "old-saves"): old_saves(args, results)
         if args.what in ("all", "tests"): tests(args, results)

@@ -1,13 +1,21 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.17.1
+Version: 0.17.2
 Date: ????
+  Optimizations:
+    - Copying a very large area without trees no longer makes the game stop for a moment.
+    - The game no longer hangs for a moment when another mod lays thousands of tiles at once.
+    - Everything you or your robots build takes this mod about half as much work, the game's own belts and machines included.
+    - The drums of biogas digesters and the gauges of rainwater collectors rest while nobody looks at them, and are right again when you come near.
+    - Restoration drones, gardens, pets and free charging posts take less work in every tick. All of them look and act as before.
+---------------------------------------------------------------------------------------------------
+Version: 0.17.1
+Date: 2026-12-25
   Optimizations:
     - Big bases run more evenly. Restoration ports count their land in strips, a big field of sunflower trackers keeps its list through dusk and dawn, and biogas digesters and rainwater collectors take turns evenly.
     - Solar kilns and furnaces no longer all start and stop in the same tick. They follow the sun one after another within a second, and each works as long as before.
     - Solar trains take less work, most of all while they stand at a station. They charge, brake and drive as before.
-    - Copying a very large area without trees no longer makes the game stop for a moment.
-    - The game no longer hangs for a moment when another mod lays thousands of tiles at once.
-    - Everything you or your robots build takes this mod about half as much work, the game's own belts and machines included.
+  Locale:
+    - Five more languages: Traditional Chinese, Turkish, Ukrainian, Italian and Czech. With these the mod comes in English and fourteen translations. No native speaker has read the new ones yet, so corrections are welcome on the mod page.
 ---------------------------------------------------------------------------------------------------
 Version: 0.17.0
 Date: 2026-12-25
