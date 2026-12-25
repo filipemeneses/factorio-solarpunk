@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.2
+Date: 2026-12-25
+  Bugfixes:
+    - A charging post that robots upgrade to a better quality keeps charging trains.
+    - A solar locomotive that robots upgrade, or that another mod or an editor copies, keeps the charge of its battery. It fell to a tenth.
+    - All tiles of a wide timber gate are upgraded to a better quality. Robots left some of them out.
+    - The boards of a timber signpost are all upgraded to a better quality and stay in their order.
+    - Painting a timber fence, wall or gate, or changing the look of a hedge, a hedge arch or a bench, no longer cancels an upgrade that robots have yet to do.
+    - With the map setting "Restored land needs its port" on, grass that polluted air had worn to soil stays green after the port is gone. It turned to bare soil for good.
+    - A weather vane no longer takes the settings of a constant combinator, and sends only its own signals. It leaves a logistic group that an edited blueprint put it in as it is.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.1
 Date: 2026-12-24
   Bugfixes:
