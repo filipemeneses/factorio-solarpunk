@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.16.0
-Date: ????
+Date: 2026-12-25
   Features:
     - Solar trains can recharge by themselves. Give a train an interrupt with the charging post's icon in its name, without conditions, and add your charging stop as its target. When the battery of a locomotive that pulls falls below 30%, the train goes there, charges until it is full, and carries on with its route where it left it.
     - It never holds a train up: if the stop is missing, full or out of reach, the train keeps to its route, and it leaves a post without power after 10 seconds. Trains without the interrupt run as before.
