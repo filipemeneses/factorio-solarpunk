@@ -6,6 +6,8 @@
   python dev/bench/bench.py base --by-handler  which script and handler it goes to, with four stand-in players
   python dev/bench/bench.py base --inside pets which functions of one script
   python dev/bench/bench.py base --engine      which part of the engine and which kind of entity it goes to
+  python dev/bench/bench.py base --lines       which line of Lua and which function of the engine it goes to, without any timers:
+                                               the game is sampled from outside (native.py), which slows it by a tenth or so
   python dev/bench/bench.py unit SCENE...      what one building costs: a scene of unit/control.lua, or the name of any building
   python dev/bench/bench.py moments            what one blueprint, one building set down or many laid tiles cost, with and without us
   python dev/bench/bench.py compare FOLDER...  this mod against other mod folders, on the same save
@@ -193,14 +195,12 @@ def base(args):
         text = (root / "factorio-current.log").read_text(errors="replace")
         print("built:", ", ".join(re.findall(r"BENCHBASE solarpunk-(.*)", text)))
     last = args.first + args.ticks - 1
+    if args.lines: return lines(args, root, save)
     extra = []
     if args.by_handler or args.inside:
         args.by_handler = True
-        copied(root, "solarpunk-bench-profile", f"return {{first = {args.first}, last = {last}, inside = {json.dumps(args.inside or '')}}}\n")
+        with_profile(root, f"return {{first = {args.first}, last = {last}, inside = {json.dumps(args.inside or '')}}}\n")
         extra = ["--instrument-mod", "solarpunk-bench-profile"] + (["--enable-unsafe-lua-debug-api"] if args.inside else [])
-        listed = json.loads((root / "mods" / "mod-list.json").read_text())
-        listed["mods"].append({"name": "solarpunk-bench-profile", "enabled": True})
-        (root / "mods" / "mod-list.json").write_text(json.dumps(listed))
     columns = ["wholeUpdate", "scriptUpdate", "luaGarbageIncremental"]
     seen, handlers, garbage, inner, updated = {c: {} for c in columns}, {}, {}, {}, {}
     for _ in range(args.runs):
@@ -265,6 +265,79 @@ def base(args):
     for tick, parts in sorted(whole.items(), key=lambda t: -sum(p[0] for p in t[1]))[:8]:
         parts.sort(reverse=True)
         print(f"  {tick}: {sum(p[0] for p in parts):.2f} = " + " + ".join(f"{ms:.2f} {what}" for ms, what in parts[:4]))
+
+
+def with_profile(root, config):
+    """Adds the mod that times our scripts and stands in for players."""
+    copied(root, "solarpunk-bench-profile", config)
+    listed = json.loads((root / "mods" / "mod-list.json").read_text())
+    listed["mods"].append({"name": "solarpunk-bench-profile", "enabled": True})
+    (root / "mods" / "mod-list.json").write_text(json.dumps(listed))
+
+
+def lines(args, root, save):
+    """Samples the game's call stack and the running line of Lua, a thousand times a second."""
+    import native
+    with_profile(root, "return {players_only = true, first = 0, last = 0}\n")
+    taken, times = [], []
+    for _ in range(args.runs):
+        with full_check_lock():
+            wait_for_quiet()
+            run = subprocess.Popen([FACTORIO, "-c", str(root / "config.ini"), "--disable-audio", "--benchmark", str(save),
+                                    "--benchmark-ticks", str(args.first + args.ticks), "--instrument-mod", "solarpunk-bench-profile"],
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
+            samples = native.Samples(run, wait=1.0)
+            lua, seen = native.LuaStates(samples), [0]
+            def after(registers, stack, found):
+                seen[0] += 1
+                if seen[0] % (50 if found else 3) == 0: lua.find(stack)
+            samples.take(extra=lua, after=after)
+            times.append(float(re.search(r"avg: ([\d.]+) ms", run.communicate()[0])[1]))
+        stacks = samples.stacks()
+        called = {one for _, _, found in samples.taken for calls in found or [] for one in calls if isinstance(one, int)}
+        name = native.names(FACTORIO, samples.base, {one for stack in stacks for one in stack} | {one + 1 for one in called})
+        for stack, (_, _, found) in zip(stacks, samples.taken):
+            stack = [name[one] for one in stack]
+            if "Map::runUpdateTick" not in stack: continue
+            calls = [call for one in found or [] for call in one if not isinstance(call, int) and "__solarpunk__" in call[0]]
+            taken.append((stack, calls))
+    if args.save_samples: Path(args.save_samples).write_text(json.dumps(taken))
+    each = st.mean(times) * 1000 / len(taken)
+    print(f"{len(taken)} samples, {st.mean(times) * 1000:.0f} us a tick while sampled; one sample is {each:.2f} us a tick")
+    source = {}
+    def text(file, line):
+        if file not in source:
+            source[file] = (Path(args.mod) / "scripts" / file).read_text(encoding="utf8").splitlines()
+        return source[file][line - 1].strip()[:100]
+    def cleaning(stack): return any(one.startswith("luaC_") for one in stack)
+    files, functions, rows, below, engine = ({} for _ in range(5))
+    def add(table, key): table[key] = table.get(key, 0) + 1
+    script = [(stack, calls) for stack, calls in taken if "luaV_execute" in stack]
+    for stack, calls in script:
+        if not calls: continue
+        file, line, first = calls[0]
+        file = file.rsplit("/", 1)[-1]
+        add(files, file), add(functions, (file, first)), add(rows, (file, line))
+        what = "clearing memory" if cleaning(stack) else "number to text" if "TrioFormat" in stack else next(
+            (one for one in stack if one.startswith(("Lua", "Entity", "Surface")) and not any(
+                part in one for part in ("Helper", "Binder", "GameScript"))), stack[0])
+        add(below.setdefault((file, line), {}), what[:60])
+    for stack, calls in taken:
+        if "luaV_execute" in stack or cleaning(stack): continue
+        for one in set(stack): add(engine, one)
+    share = len(script) / len(taken)
+    print(f"scripts {share:.0%}, clearing memory {sum(cleaning(stack) for stack, _ in taken) / len(taken):.0%}, of which "
+          f"{sum(cleaning(stack) for stack, _ in script) / len(taken):.0%} inside scripts")
+    def top(table, count): return sorted(table.items(), key=lambda row: -row[1])[:count]
+    print("\nus a tick, by script: " + ", ".join(f"{file[:-4]} {n * each:.1f}" for file, n in top(files, 30)))
+    print("\nus a tick, by function")
+    for (file, line), n in top(functions, args.top): print(f"{n * each:7.1f}  {file}:{line}  {text(file, line)}")
+    print("\nus a tick, by line, and what the game did for it")
+    for (file, line), n in top(rows, args.top * 2):
+        print(f"{n * each:7.1f}  {file}:{line}  {text(file, line)}  <- " + ", ".join(
+            f"{what} {k * each:.1f}" for what, k in top(below[file, line], 3)))
+    print("\nus a tick, in the engine, with all that each function calls")
+    for one, n in top(engine, args.top * 2): print(f"{n * each:7.1f}  {one[:120]}")
 
 
 def unit(args):
@@ -401,6 +474,8 @@ if __name__ == "__main__":
     parser.add_argument("--ticks", type=int, default=1200)
     parser.add_argument("--by-handler", action="store_true", help="base: time each script and handler, with stand-in players")
     parser.add_argument("--inside", metavar="SCRIPT", help="base: time the functions inside one script, such as pets")
+    parser.add_argument("--lines", action="store_true", help="base: sample which line and which engine function is running")
+    parser.add_argument("--save-samples", metavar="FILE", help="--lines: keep the samples, for questions of your own")
     parser.add_argument("--engine", action="store_true", help="base: every part of the engine and every kind of entity too")
     parser.add_argument("--counts", default="1000", help="unit: how many copies, such as 1000,3000")
     parser.add_argument("--without", action="store_true", help="unit: without Solarpunk, for a scene of the game's own things")

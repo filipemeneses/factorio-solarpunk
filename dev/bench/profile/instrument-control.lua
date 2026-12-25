@@ -4,11 +4,13 @@
 -- functions that scripts give to the event_handler library. Profilers can't be read by scripts, so they are kept and
 -- written to the log at the end: "BENCHH|tick|file|event|KB of memory taken|Duration: x ms".
 --
--- It also gives the mod players. A benchmark has none, so the characters of the bench surface stand in for them.
+-- It also gives the mod players. A benchmark has none, so the characters of the bench surface stand in for them. For
+-- base --lines, which samples the game from outside, that is all it does.
 
 if script.mod_name ~= "solarpunk" then return end
 
-local options = require("config") -- {first, last = ticks to time, inside = a script whose own functions to time, one by one}
+-- {first, last = ticks to time, inside = a script whose own functions to time, one by one, players_only = no timers at all}
+local options = require("config")
 local kept, n = {}, 0
 
 -- Stand-in players ---------------------------------------------------------------------------------
@@ -83,6 +85,7 @@ local EVENTS = {}
 for name, id in pairs(defines.events) do EVENTS[id] = name end
 
 local function timed(file, what, handler)
+  if options.players_only then return function(event) stand_in() handler(event) end end
   return function(event)
     local tick = event.tick
     stand_in()
