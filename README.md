@@ -338,7 +338,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         recycler.lua, space-age.lua
   prototypes/unlock.lua      adds a recipe to a vanilla technology
-  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, soil sprayer, solar locomotive charging, beehives, ambient life)
+  scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, soil sprayer, solar locomotive charging and swaps, beehives, ambient life)
   graphics/, sound/          sprites, icons, terrain and sounds
   locale/                    English, and nine translations drafted by dev/translate.py
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
@@ -413,6 +413,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `flat-trains` | Trains of every length crawl on with a flat battery | |
 | `recharge-visit`, `recharge-trouble`, `recharge-weak`, `recharge-schedules` | Trains with the low battery interrupt charge by themselves and carry on; missing, full, closed or dead charging stops; groups and other interrupts | `-Ticks 12000` |
+| `locomotive-swap`, `locomotive-swap-bumpers`, `locomotive-swap-at-work`, `locomotive-swap-bend`, `locomotive-swap-climb`, `locomotive-swap-robots` | A solar locomotive placed over a locomotive, by hand and by robots: the train keeps its schedule, group, wagons and place, nothing is lost, and undo swaps it back. On bends and ramps the click is told to the script; a real mouse needs the game | `-Ticks 5000`; `-Setup space-age` for quality and `-climb` |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. Its window is in `windows` | `-Ticks 40000`; `-Setup space-age` for where it can stand |
 | `topiary` | Its unlock, shapes, withering in polluted air and recovery, clones, blueprints. Its window is in `windows` | `-Ticks 20000`; `-Setup space-age` for where it can stand |

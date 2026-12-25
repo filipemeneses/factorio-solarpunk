@@ -9,6 +9,14 @@ if steam and engine then
   end
 end
 
+-- A solar locomotive can be placed over a locomotive, and the upgrade planner can swap the two. The game does that for whatever
+-- shares a group. Its own locomotive has none, unless another mod gave it one.
+local coal, solar = data.raw["locomotive"]["locomotive"], data.raw["locomotive"]["solarpunk-solar-locomotive"]
+if coal then
+  if (coal.fast_replaceable_group or "") == "" then coal.fast_replaceable_group = "solarpunk-locomotive" end
+  solar.fast_replaceable_group = coal.fast_replaceable_group
+end
+
 if mods["alien-biomes"] then require("prototypes.compat.alien-biomes") end
 
 -- Trees grow in gardens too. A plant lists the ground it can be planted on, by hand or by an agricultural
