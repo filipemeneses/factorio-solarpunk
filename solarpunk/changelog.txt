@@ -9,6 +9,7 @@ Date: ????
   Changes:
     - Transport belts no longer carry the bicycle away. It stays where you leave it, and keeps its course and speed when you ride over them. The bicycles you already have do too.
     - Timber canopies and wind turbines follow the game's control "Toggle visibility of tall entities", as elevated rails do. They turn see-through and can't be clicked, so you see and reach what stands under and behind them. Your blueprints and planners skip them too, until you use it again. The game gives this control no key: choose one in the settings.
+    - The tooltips of the wind turbines and the wind pole show their average power, next to what they make in a strong wind and in a calm. The sun lily and the sunflower tracker show their average over a day and a night. So you can see how many to build. Every quality has its own numbers.
   Bugfixes:
     - A pet that lost you now runs to you from outside your view. It appeared right beside you.
   Locale:

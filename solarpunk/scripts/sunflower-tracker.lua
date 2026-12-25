@@ -4,7 +4,7 @@
 --
 -- Power: a solar panel gets the share s of full sun that scripts/sunlight.lua works out. A
 -- tracker's glass gathers low sunlight, so it gets full sun from first light to last, after a short
--- soft start (SOFT_START), unless other trackers shade it: in the morning one up to REACH tiles to
+-- soft start, unless other trackers shade it: in the morning one up to REACH tiles to
 -- its east, in the evening one up to REACH tiles to its west. Each free tile gives back a third of
 -- the extra, so a tracker packed in gives what a solar panel does. Only trackers shade, and only
 -- those whose rows overlap its own: neighbours to the north and south never do. A better tracker
@@ -31,7 +31,6 @@ local POWER = "solarpunk-sunflower-tracker-power"
 local CONE = "solarpunk-sunflower-tracker-cone"
 local UPDATE_TICKS = 60
 local SLICE_TICKS = 10
-local SOFT_START = 0.05    -- full sun once a solar panel gets 5%, so the grid sees no step
 local REACH = 3            -- tiles: how far a tracker's shade reaches; free tiles for full sun
 local SIZE = 3             -- tiles: a tracker's width
 local SWEEP_BUDGET = 200   -- trackers per surface updated in one slice
@@ -82,7 +81,7 @@ end
 -- whenever any of them does.
 local function targets(surface)
   local s, time = daylight_in(surface, UPDATE_TICKS / 2) -- the middle of the second
-  local full = s > 0 and math.min(1, s / SOFT_START) or 0
+  local full = sunlight.tracked(s)
   local scale = peak() * sunlight.strength(surface)
   local levels = {}
   for gap = 0, REACH do
