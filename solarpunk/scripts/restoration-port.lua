@@ -620,8 +620,12 @@ local function open_hatch(port, tick)
   game.surfaces[port.surface].play_sound{path = NAME .. "-hatch", position = port.position}
 end
 
+-- The land is counted again from the start (see land_progress), and nothing of the old count shows until that is done.
+local function count_afresh(port) port.count, port.count_at, port.progress = nil, nil, nil end
+
 function set_resting(port, resting)
-  port.resting, port.count_at = resting or nil, nil
+  port.resting = resting or nil
+  count_afresh(port)
   port.entity.disabled_by_script = resting
   tell(port, resting and "restored" or nil)
 end
@@ -832,18 +836,35 @@ end
 -- How much of the port's land is restored, in whole percent, or nil when no bare ground is left. Desert that has become
 -- soil counts as half done, as it needs one more visit. Only ground that is bare or grass counts, not water, floors or
 -- gardens. The work of every port and player shows, as this looks at the land itself.
+--
+-- All of it in one tick would take over a millisecond, so each visit counts one strip: port.count holds the sum so far.
+-- The last percentage shows until the new one is done, two seconds later.
 local GREEN = {}
 for name in pairs(GRASS) do GREEN[#GREEN + 1] = name end
+local STRIPS = 11
+local STRIP = 2 * RADIUS / STRIPS -- rows of tiles
 
 local function land_progress(port, tick)
-  if port.count_at and tick < port.count_at then return port.progress end
-  port.count_at, port.progress = tick + COUNT_TICKS, nil
+  local count = port.count
+  if not count then
+    if port.count_at and tick < port.count_at then return port.progress end
+    count = {strips = 0, bare = 0, desert = 0, green = 0}
+    port.count, port.count_at = count, tick + COUNT_TICKS
+  end
   local surface, center = port.entity.surface, port.position
-  local area = {{center.x - RADIUS, center.y - RADIUS}, {center.x + RADIUS, center.y + RADIUS}}
+  local top = center.y - RADIUS + count.strips * STRIP
+  local area = {{center.x - RADIUS, top}, {center.x + RADIUS, top + STRIP}}
   local bare = surface.count_tiles_filtered{area = area, name = BARE}
   if bare > 0 then
-    local desert, green = surface.count_tiles_filtered{area = area, name = DESERT}, surface.count_tiles_filtered{area = area, name = GREEN}
-    port.progress = math.floor((green + (bare - desert) / 2) / (green + bare) * 100)
+    count.bare = count.bare + bare
+    count.desert = count.desert + surface.count_tiles_filtered{area = area, name = DESERT}
+  end
+  count.green = count.green + surface.count_tiles_filtered{area = area, name = GREEN}
+  count.strips = count.strips + 1
+  if count.strips < STRIPS then return port.progress end
+  port.count, port.progress = nil, nil
+  if count.bare > 0 then
+    port.progress = math.floor((count.green + (count.bare - count.desert) / 2) / (count.green + count.bare) * 100)
     port.began = port.began or port.progress
   end
   return port.progress
@@ -1257,7 +1278,8 @@ events[defines.events.script_raised_teleported] = function(event)
   leave_land(all, entity.unit_number .. ":" .. event.tick, old) -- a key of its own: the port may leave land again
   keep_land(all, port)
   if port.resting then set_resting(port, false) end
-  port.stage, port.at, port.found, port.target, port.trees, port.count_at = 1, 0, false, nil, nil, nil
+  port.stage, port.at, port.found, port.target, port.trees = 1, 0, false, nil, nil
+  count_afresh(port)
   port.began = nil -- what it restored elsewhere doesn't count for the achievement here
 end
 events[defines.events.on_surface_deleted] = function(event)

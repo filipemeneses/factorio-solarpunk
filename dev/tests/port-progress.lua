@@ -98,6 +98,14 @@ return function(say, expect)
     function()
       local percent, right = shown(P.sand), truth(P.sand)
       expect(percent and math.abs(percent - right) <= 2, "back at work, it counts afresh", percent, right)
+      -- The port counts its land in strips: together they are the whole, no row twice and none left out.
+      for _, names in pairs{SOIL, {"sand-1"}, GRASS, {"concrete"}} do
+        for _, x in pairs{P.sand.x, P.fed.x} do
+          local whole, strips = S.count_tiles_filtered{area = {{x - 55, -55}, {x + 55, 55}}, name = names}, 0
+          for top = -55, 45, 10 do strips = strips + S.count_tiles_filtered{area = {{x - 55, top}, {x + 55, top + 10}}, name = names} end
+          expect(whole == strips, "strips add up to the whole", names[1], strips, whole)
+        end
+      end
       -- What a count costs: a whole area, three times over.
       local clock, area, sum = helpers.create_profiler(), {{-55, -55}, {55, 55}}, 0
       for _ = 1, 100 do
