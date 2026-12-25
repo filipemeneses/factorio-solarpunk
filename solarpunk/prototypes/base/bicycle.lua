@@ -92,6 +92,7 @@ parked.weight = 100
 parked.friction_force = 4e-3
 parked.braking_force = 500
 parked.rotation_speed = 0.018
+parked.has_belt_immunity = true -- for riding about inside a factory; the other two copy it
 parked.inventory_size = 10
 parked.guns = nil
 parked.turret_animation = nil

@@ -6,6 +6,8 @@ Date: ????
     - It never holds a train up: if the stop is missing, full or out of reach, the train keeps to its route, and it leaves a post without power after 10 seconds. Trains without the interrupt run as before.
     - A solar locomotive can take the place of a locomotive in a train. Hold one and click on the middle of the locomotive. The train keeps its wagons, schedule and group, the locomotive its name and colour, and you get the old one back with its fuel. It works the other way round too, and robots do it with an upgrade planner.
     - When you die, your cat or dog walks to your body, if it was following you and is near enough, and waits beside it. Come back and it greets you and follows you again. It comes to you by itself once the body is gone, or after 15 minutes.
+  Changes:
+    - Transport belts no longer carry the bicycle away. It stays where you leave it, and keeps its course and speed when you ride over them. The bicycles you already have do too.
   Bugfixes:
     - A pet that lost you now runs to you from outside your view. It appeared right beside you.
   Locale:
