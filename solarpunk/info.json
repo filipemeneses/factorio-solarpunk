@@ -4,7 +4,7 @@
   "title": "Solarpunk",
   "author": "Pseudonimo",
   "factorio_version": "2.1",
-  "description": "Grow green: electric trains, solar and wind power, gardens and trees, and deserts brought back to life.",
+  "description": "The factory must grow. Choose green.",
   "dependencies": [
     "base >= 2.1.0",
     "? alien-biomes >= 0.8.0",
