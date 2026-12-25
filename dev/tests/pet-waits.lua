@@ -94,6 +94,7 @@ return function(say, expect, lab_surface)
       beside("between", C.between, "between machines")
       beside("one", C.one, "one")
       beside("two", C.two, "two")
+      call("rest", "two", game.tick + 6000) -- it would doze off by itself after 8 to 25 seconds, and its nap is tested below
       for _, name in pairs{"shore", "distant", "shut", "elsewhere"} do
         local p = pet(name)
         expect(not p.waits and p.drawn and not in_something(p), name, "can't get there", serpent.line(p))
@@ -149,6 +150,7 @@ return function(say, expect, lab_surface)
     function()
       expect(not in_something(pet("one")) and pet("one").waits, "makes room", serpent.line(pet("one")))
       -- Rested enough, it lies down, and after a nap it looks up again.
+      expect(pet("two").doing == "sit", "sits until its rest is over", serpent.line(pet("two")))
       call("rest", "two", game.tick)
       -- One whose owner died almost as long ago as a pet waits.
       C.late = mourner("late", 0, 40, 3, 0, "dog", WAIT_MOST - 400)
