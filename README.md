@@ -98,9 +98,9 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 
 ## Posters
 
-[![Ten posters of the mod: a whole base, then how its systems work: clean air heals the land, rain makes a garden, gardens bloom with time, bees and flowers feed each other, nothing goes to waste, desert turns green again, power around the clock, trains charge while they load and sunlight pushes the ship](art/preview/posters.jpg)](art/preview/posters)
+[![Eleven posters of the mod: a whole base, then how its systems work: clean air heals the land, desert turns green again, blueprints plant trees too, rain makes a garden, gardens bloom with time, bees and flowers feed each other, nothing goes to waste, power around the clock, trains charge while they load and sunlight pushes the ship](art/preview/posters.jpg)](art/preview/posters)
 
-All ten are in [art/preview/posters](art/preview/posters), at 1200×1800. Older ones, of small bases, are in [bases](art/preview/posters/bases).
+All eleven are in [art/preview/posters](art/preview/posters), at 1200×1800. Older ones, of small bases, are in [bases](art/preview/posters/bases).
 
 ## More detail
 
