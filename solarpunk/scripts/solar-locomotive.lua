@@ -497,13 +497,14 @@ local function new_turns()
   return turns
 end
 
-local function add_locomotive(entity, new)
+-- One that comes with a charge, as an upgraded or a cloned one, keeps it.
+local function add_locomotive(entity)
   local unit = entity.unit_number
   local record = storage.solar_locomotives[unit] or {entity = entity}
   storage.solar_locomotives[unit] = record
   storage.locomotive_turns[unit % UPDATE_TICKS][unit] = record
   record.level = traction_of(entity.force)
-  if new or not entity.burner.currently_burning then
+  if not entity.burner.currently_burning then
     record.flat, record.item = nil, nil
     set_charge(record, capacity() * START)
   end
@@ -580,7 +581,7 @@ local function rebuild()
     for _, hum in pairs(surface.find_entities_filtered{name = HUM}) do
       if hums[place(hum)] ~= hum then hum.destroy() end
     end
-    for _, loco in pairs(surface.find_entities_filtered{name = LOCO}) do add_locomotive(loco, false) end
+    for _, loco in pairs(surface.find_entities_filtered{name = LOCO}) do add_locomotive(loco) end
     for _, post in pairs(surface.find_entities_filtered{name = POST}) do add_post(post, false) end
   end
 end
@@ -688,7 +689,7 @@ lib.on_configuration_changed = rebuild
 
 lib.events = built.events({LOCO, POST, POWER, HUM}, function(entity, event)
   if entity.name == LOCO then
-    add_locomotive(entity, true)
+    add_locomotive(entity)
   elseif entity.name == POST then
     add_post(entity, true)
   elseif event.name == defines.events.on_entity_cloned then

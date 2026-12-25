@@ -7,6 +7,7 @@ local GRASS = {"grass-1", "grass-2", "grass-3", "grass-4"}
 local PORT = "solarpunk-restoration-port"
 local LOST, KEPT = 0, 160 -- the middles of the deserts, too far apart to share a port
 local HALF = 15
+local WORN = {{-30, -5}, {-26, 5}} -- grass that dirty air wore to soil, which hides the grass it was, beside the desert that loses its port
 
 local function area(x, half) return {{x - half, -half}, {x + half, half}} end
 local function count(box, names) return game.surfaces[1].count_tiles_filtered{area = box, name = names} end
@@ -41,6 +42,8 @@ script.on_init(function()
     fill({{x, 5}, {x + 15, 15}}, "dirt-2") -- soil from the start goes back to soil
     fill({{x + 8, -10}, {x + 12, -6}}, "concrete")
   end
+  fill(WORN, "dirt-4")
+  for x = WORN[1][1], WORN[2][1] - 1 do for y = WORN[1][2], WORN[2][2] - 1 do s.set_hidden_tile({x, y}, "grass-1") end end
   -- Desert across the edge of a port's reach: it must still come to rest.
   fill({{KEPT + 52, -10}, {KEPT + 65, 10}}, "sand-1")
 end)
@@ -89,6 +92,7 @@ script.on_nth_tick(60, function(event)
   if not storage.left then
     if not (storage.ports[LOST].disabled_by_script and storage.ports[KEPT].disabled_by_script) then return end
     assert(bare(LOST) + bare(KEPT) == 0, "both are restored")
+    assert(count(WORN, SOIL) == 0, "worn grass is green again")
     storage.natural = count({{-96, -96}, {256, 96}}, "grass-1") - count(area(LOST, HALF), "grass-1") - count(area(KEPT, HALF), "grass-1")
     storage.trees = s.count_entities_filtered{type = {"tree", "plant"}}
     storage.ports[LOST].destroy(); storage.ports[KEPT].destroy()
@@ -102,6 +106,7 @@ script.on_nth_tick(60, function(event)
   if storage.back and since % 60 == 0 and count(area(LOST, HALF), GRASS) == 0 and count(area(LOST, HALF), "dirt-4") + count(area(LOST, HALF), "dirt-6") == 0 then
     log("Desert again " .. (since - 600 - HOUR) / HOUR .. " hours after the first hour")
     desert_as_before(LOST)
+    assert(count(WORN, SOIL) == 0, "worn land that was grass stays green, " .. count(WORN, SOIL) .. " tiles are soil")
     assert(bare(KEPT) == 0, "land with a port again is green again, " .. bare(KEPT) .. " tiles are not")
     assert(count({{-96, -96}, {256, 96}}, "grass-1") - count(area(KEPT, HALF), "grass-1") >= storage.natural - 40, "natural grass stays")
     assert(s.count_entities_filtered{type = {"tree", "plant"}} >= storage.trees, "trees stay")

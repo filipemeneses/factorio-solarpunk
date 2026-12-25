@@ -11,6 +11,7 @@
 -- A row of gates is one colour. A piece built over a painted one takes its paint, as a gate set into a painted wall.
 
 local built = require("scripts.built")
+local orders = require("scripts.orders")
 
 local KINDS =
 {
@@ -64,14 +65,14 @@ local function swap(entity, name)
     quality = entity.quality,
     create_build_effect_smoke = false,
   }
-  local health, user, marked = entity.health, entity.last_user, entity.to_be_deconstructed()
+  local health, user, ordered = entity.health, entity.last_user, orders.of(entity)
   local open = entity.type == "gate" and not entity.is_closed()
   entity.destroy()
   local new = surface.create_entity(spec)
   if not new then return end
   new.health = health
   if user then new.last_user = user end
-  if marked then new.order_deconstruction(new.force) end
+  orders.give(new, ordered)
   if open then new.request_to_open(new.force, 1) end
 end
 
@@ -171,7 +172,10 @@ for _, id in pairs{defines.events.on_player_mined_entity, defines.events.on_robo
                    defines.events.on_entity_died, defines.events.script_raised_destroy} do
   events[id] = function(event)
     local entity = event.entity
-    if entity.valid and GATES[entity.name] then arrange(entity, true) end
+    if not (entity.valid and GATES[entity.name]) then return end
+    -- One that is being upgraded comes back at once: the rest of its row stays as it is.
+    if id == defines.events.on_robot_mined_entity and entity.to_be_upgraded() then return end
+    arrange(entity, true)
   end
 end
 

@@ -443,6 +443,9 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. Its window is in `windows`; try R in the game | |
 | `windows` | Opens every window and presses everything in it, also with its building gone: no crash, choices take, X and Esc close. A window with no entry in `OPENERS` fails | |
 | `port-upgrade` | Robots upgrade a restoration port that holds seeds and fertilizer and has drones out: nothing is lost or made | `-Setup space-age` |
+| `upgrades`, `hand-upgrades` | Robots, or a player by hand, upgrade buildings to another quality: they keep their look, growth, water and pool | `-Setup space-age` |
+| `waiting-upgrades`, `restyled-upgrades` | Wide gates, signposts and sun lilies upgraded piece by piece, and orders that stay when a piece is painted or gets a new look | `-Setup space-age` |
+| `locomotive-charge` | An upgraded or cloned solar locomotive keeps its battery's charge | `-Setup space-age` |
 | `rough-play` | Everything mods and players can do to our buildings, in random order: no crash, and no hidden part left behind. `--seed random` plays another game | |
 | `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |

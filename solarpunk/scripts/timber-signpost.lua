@@ -10,6 +10,7 @@
 -- which goes with it.
 
 local built = require("scripts.built")
+local orders = require("scripts.orders")
 local paints = require("scripts.timber-signpost-paints")
 
 local NAME = "solarpunk-timber-signpost"
@@ -113,7 +114,7 @@ local function become(board, paint, place, aim)
   new.copy_settings(board)
   new.health = board.health
   if board.last_user then new.last_user = board.last_user end
-  if board.to_be_deconstructed() then new.order_deconstruction(new.force) end
+  orders.give(new, orders.of(board))
   local watching = {}
   for _, player in pairs(game.connected_players) do
     if player.opened == board then watching[#watching + 1] = player end
@@ -249,7 +250,10 @@ for _, id in pairs{defines.events.on_player_mined_entity, defines.events.on_robo
                    defines.events.script_raised_destroy} do
   events[id] = function(event)
     local entity = event.entity
-    if entity.valid and BOARDS[entity.name] then arrange(entity.surface, entity.position, entity.force, entity) end
+    if not (entity.valid and BOARDS[entity.name]) then return end
+    -- One that is being upgraded comes back at once: the others stay where they are, or it would find its place taken.
+    if id == defines.events.on_robot_mined_entity and entity.to_be_upgraded() then return end
+    arrange(entity.surface, entity.position, entity.force, entity)
   end
 end
 

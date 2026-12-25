@@ -14,6 +14,7 @@
 
 local built = require("scripts.built")
 local arches = require("scripts.hedge-arch")
+local orders = require("scripts.orders")
 local STYLES = require("scripts.hedge-styles")
 
 local HEDGE = "solarpunk-hedge"
@@ -47,18 +48,18 @@ local function restyle(entity, look)
     name = look.name, position = entity.position, force = entity.force, quality = entity.quality,
     create_build_effect_smoke = false,
   }
-  local health, marked
+  local health, ordered
   if is_ghost(entity) then
     spec.name, spec.inner_name, spec.tags = "entity-ghost", look.name, entity.tags
   else
-    health, marked = entity.health, entity.to_be_deconstructed()
+    health, ordered = entity.health, orders.of(entity)
   end
   entity.destroy()
   local new = surface.create_entity(spec)
   if not new then return end
   if health then new.health = health end
   if user then new.last_user = user end
-  if marked then new.order_deconstruction(new.force) end
+  orders.give(new, ordered)
 end
 
 -- The tiles where a hedge or an arch joins others: its own, or those of both legs.

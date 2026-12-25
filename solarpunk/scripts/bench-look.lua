@@ -6,6 +6,7 @@
 
 local BENCH = "solarpunk-timber-bench"
 local looks = require("prototypes.base.bench-looks")
+local orders = require("scripts.orders")
 
 local lib = {names = looks, entities = {}, moved = {}} -- entities: the prototypes' names, in the same order
 local index_of = {}
@@ -35,13 +36,13 @@ function lib.set(entity, index)
     create_build_effect_smoke = false,
   }
   local id, user = entity.unit_number, entity.last_user
-  local health, marked = not ghost and entity.health, not ghost and entity.to_be_deconstructed()
+  local health, ordered = not ghost and entity.health, not ghost and orders.of(entity)
   entity.destroy()
   local bench = surface.create_entity(spec)
   if not bench then return end
   if user then bench.last_user = user end
   if health then bench.health = health end
-  if marked then bench.order_deconstruction(bench.force) end
+  orders.give(bench, ordered)
   if not ghost then
     for _, tell in ipairs(lib.moved) do tell(id, bench) end
   end

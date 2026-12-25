@@ -2,6 +2,7 @@
 -- prototypes/base/hedge-arch.lua for why. Its foot is changed together with the hedge's, in scripts/hedge.lua.
 
 local built = require("scripts.built")
+local orders = require("scripts.orders")
 local STYLES = require("scripts.hedge-styles")
 
 local ARCH = "solarpunk-hedge-arch"
@@ -91,11 +92,11 @@ function arches.set_foot(entity, foot)
     name = NAMES[foot], position = entity.position, direction = entity.direction, force = entity.force, quality = entity.quality,
     create_build_effect_smoke = false,
   }
-  local health, marked
+  local health, ordered
   if entity.type == "entity-ghost" then
     spec.name, spec.inner_name, spec.tags = "entity-ghost", NAMES[foot], entity.tags
   else
-    health, marked = entity.health, entity.to_be_deconstructed()
+    health, ordered = entity.health, orders.of(entity)
     forget(entity.unit_number)
   end
   entity.destroy()
@@ -105,7 +106,7 @@ function arches.set_foot(entity, foot)
   if not health then return end
   new.health = health
   stand(new)
-  if marked then new.order_deconstruction(new.force) end
+  orders.give(new, ordered)
 end
 
 local names = {}

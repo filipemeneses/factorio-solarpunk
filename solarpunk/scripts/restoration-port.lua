@@ -201,8 +201,10 @@ local function set_old_ground(surface_index, x, y, name)
 end
 
 -- Called before each step of a tile towards grass. Soil may be our own first step, so it never replaces
--- an answer; desert is never ours.
-local function remember(surface_index, x, y, name)
+-- an answer; desert is never ours. `below` is what the tile hides: grass that dirty air wore to soil
+-- (scripts/land-health.lua) was never bare.
+local function remember(surface_index, x, y, name, below)
+  if GRASS[below] then return end
   if STAGE[name] == 1 or not old_ground(surface_index, x, y) then set_old_ground(surface_index, x, y, name) end
 end
 
@@ -245,13 +247,14 @@ local function lift_pool(port)
     local p = tile.position
     local now = surface.get_tile(p)
     if now.valid and now.name == POOL then -- the port may have gone with its whole chunk
-      local function restored_tile(name)
-        if name and STAGE[name] and worked then remember(port.surface, p.x, p.y, name) end
+      local function restored_tile(name, below)
+        if name and STAGE[name] and worked then remember(port.surface, p.x, p.y, name, below) end
         while name and STAGE[name] and worked do name = next_tile(name, p.x, p.y) end
         return name
       end
-      tile.hidden = restored_tile(tile.hidden)
-      tiles[#tiles + 1] = {name = restored_tile(tile.name), position = p}
+      local below = tile.hidden
+      tile.hidden = restored_tile(below, tile.below)
+      tiles[#tiles + 1] = {name = restored_tile(tile.name, below), position = p}
     end
   end
   surface.set_tiles(tiles, true, false, false)
@@ -999,7 +1002,7 @@ local function restore(flight, share)
     if tile.valid then
       local name = tile.name
       if STAGE[name] then
-        remember(flight.surface, x, y, name)
+        remember(flight.surface, x, y, name, tile.hidden_tile)
         local next_name = next_tile(name, x, y)
         if flight.fed and STAGE[next_name] then next_name = next_tile(next_name, x, y) end
         local change = {name = next_name, position = {x = x, y = y}}
@@ -1008,7 +1011,7 @@ local function restore(flight, share)
       else
         local hidden = tile.hidden_tile
         if STAGE[hidden] then
-          remember(flight.surface, x, y, hidden)
+          remember(flight.surface, x, y, hidden, tile.double_hidden_tile)
           -- All the way at once: no drone comes back for ground nobody sees.
           while STAGE[hidden] do hidden = next_tile(hidden, x, y) end
           surface.set_hidden_tile({x, y}, hidden)

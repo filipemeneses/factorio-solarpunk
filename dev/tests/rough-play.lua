@@ -1,5 +1,5 @@
 -- Everything that other mods and players can do to our buildings, in no order: build, clone, move, turn, upgrade, mine, kill and
--- destroy them, order robots about, change the ground under them, delete chunks and whole surfaces, merge and delete forces.
+-- destroy them, paint them and change their looks, order robots about, change the ground under them, delete chunks and whole surfaces, merge and delete forces.
 -- Checks that no script of ours stops the game with an error, and that no hidden part is left without its building. The map's seed sets the order, so
 -- `python dev/check.py tests rough-play --seed random` plays another game each time.
 return function(say, expect, lab_surface)
@@ -73,7 +73,7 @@ return function(say, expect, lab_surface)
     clone = function(s)
       local a, to = area(25), place()
       local other = pick(surfaces)
-      if other == s and math.abs(to[1] - a[1][1]) <= 26 and math.abs(to[2] - a[1][2]) <= 26 then return end -- the game refuses an overlap
+      if other == s and math.abs(to[1] - a[1][1]) <= 36 and math.abs(to[2] - a[1][2]) <= 36 then return end -- the game refuses an overlap, of buildings at the edge too
       s.clone_area{source_area = a, destination_area = {to, {to[1] + a[2][1] - a[1][1], to[2] + a[2][2] - a[1][2]}}, destination_surface = other,
         clear_destination_entities = random(2) == 1, expand_map = random(4) == 1}
     end,
@@ -89,8 +89,22 @@ return function(say, expect, lab_surface)
     orders = function(s)
       local e = any(s)
       if not e then return end
+      if random(2) == 1 then
+        e.order_upgrade{target = {name = e.name, quality = pick(qualities)}, force = e.force}
+        return
+      end
       e.order_deconstruction(e.force)
       if random(2) == 1 then e.cancel_deconstruction(e.force) end
+    end,
+    paint = function(s)
+      for _, e in pairs(s.find_entities_filtered{type = {"wall", "gate", "entity-ghost"}, area = area(12)}) do
+        if e.valid then remote.call("solarpunk-paint-brush", "paint", e, random(4) > 1 and pick{"red", "blue", "white"} or nil) end
+      end
+    end,
+    look = function(s)
+      for _, e in pairs(s.find_entities_filtered{type = {"simple-entity-with-owner", "entity-ghost"}, area = area(25)}) do
+        if e.valid and remote.call("solarpunk-bench-look", "get", e) then remote.call("solarpunk-bench-look", "set", e, random(6)) end
+      end
     end,
     mine = function(s)
       local e, inventory = any(s), game.create_inventory(50)
@@ -157,6 +171,16 @@ return function(say, expect, lab_surface)
             local owners = s.count_entities_filtered(at)
             at.name = name
             expect(owners >= s.count_entities_filtered(at), "a stray part:", name, serpent.line(part.position), owners)
+          end
+        end
+      end
+      for _, foot in pairs{"", "-stone", "-grown"} do -- the legs of an arch stand beside its middle
+        local arch = "solarpunk-hedge-arch" .. foot
+        for _, side in pairs{"west", "east", "north", "south"} do
+          for _, s in pairs(surfaces) do
+            for _, leg in pairs(s.valid and s.find_entities_filtered{name = arch .. "-leg-" .. side} or {}) do
+              expect(s.count_entities_filtered{name = arch, position = leg.position, radius = 1.6} > 0, "a stray leg:", leg.name, serpent.line(leg.position))
+            end
           end
         end
       end

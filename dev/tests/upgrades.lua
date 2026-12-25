@@ -1,6 +1,6 @@
 -- Robots upgrade buildings to another quality: a pond keeps its shape and its lilies, a canopy its vine, a topiary its shape and its
 -- health, garden clutter its look and side, a planter box its planting, its health and its water, and a restoration port its pool.
--- What is built anew on an old spot starts afresh.
+-- What is built anew on an old spot starts afresh. The same for a player who builds the better ones over the old by hand.
 return function(say, expect, lab_surface)
   local POND, CANOPY, BOX, PORT = "solarpunk-garden-pond", "solarpunk-timber-canopy", "solarpunk-planter-box", "solarpunk-restoration-port"
   local TOPIARY = "solarpunk-topiary"
@@ -15,9 +15,31 @@ return function(say, expect, lab_surface)
   local function speed(value) remote.call("solarpunk-gardens", "set_growth_speed", value) end
   local function pool() return s.count_tiles_filtered{name = POOL} end
 
-  return
-  {
-    ["upgrades"] = script.active_mods["quality"] and
+  local function by_robots()
+    put("electric-energy-interface", {10, 20})
+    put("substation", {6, 20})
+    put("roboport", {2, 20}).insert{name = "construction-robot", count = 5}
+    local chest = put("storage-chest", {6.5, 17.5})
+    for name in pairs(AT) do
+      chest.insert{name = name, count = 1, quality = "legendary"}
+      expect(new[name].order_upgrade{target = {name = name, quality = "legendary"}, force = "player"}, name, "can be marked")
+    end
+  end
+  local function by_hand()
+    local player = game.players[1]
+    if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end -- the landing
+    for name, at in pairs(AT) do
+      player.teleport({at[1], at[2] + 5}, s)
+      if not player.character then player.create_character() end
+      player.cursor_stack.set_stack{name = name, count = 1, quality = "legendary"}
+      expect(player.can_build_from_cursor{position = at}, name, "can be built over the old one")
+      player.build_from_cursor{position = at}
+      player.clear_cursor()
+    end
+  end
+
+  local function steps(order)
+    return
     {
       function()
         s = lab_surface("upgrades")
@@ -37,15 +59,8 @@ return function(say, expect, lab_surface)
       end,
       function()
         speed(0)
-        put("electric-energy-interface", {10, 20})
-        put("substation", {6, 20})
-        put("roboport", {2, 20}).insert{name = "construction-robot", count = 5}
-        local chest = put("storage-chest", {6.5, 17.5})
-        for name in pairs(AT) do
-          chest.insert{name = name, count = 1, quality = "legendary"}
-          before[name] = new[name].type == "simple-entity-with-owner" and new[name].graphics_variation
-          expect(new[name].order_upgrade{target = {name = name, quality = "legendary"}, force = "player"}, name, "can be marked")
-        end
+        for name in pairs(AT) do before[name] = new[name].type == "simple-entity-with-owner" and new[name].graphics_variation end
+        order()
         expect(before[POND] == 10 and before[CANOPY] % 4 == 3, "grown", before[POND], before[CANOPY])
         expect(before[TOPIARY] == 7, "a brown spidertron", before[TOPIARY])
         expect(pool() == 6, "a pool under the port", pool())
@@ -80,6 +95,8 @@ return function(say, expect, lab_surface)
         local under = s.get_tile(AT[PORT][1], AT[PORT][2] - 1).name
         expect(under == before.ground, "and leaves the ground there was", under, "want", before.ground)
       end,
-    } or nil,
-  }
+    }
+  end
+  local quality = script.active_mods["quality"]
+  return {["upgrades"] = quality and steps(by_robots), ["hand-upgrades"] = quality and steps(by_hand)}
 end
