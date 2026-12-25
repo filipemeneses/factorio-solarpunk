@@ -19,3 +19,8 @@ data:extend({
     energy_usage = "0kW",
   },
 })
+
+-- A locomotive of another mod, which the solar locomotive must leave alone.
+local stranger = table.deepcopy(data.raw["locomotive"]["locomotive"])
+stranger.name, stranger.hidden = "solarpunk-tests-locomotive", true
+data:extend({stranger})

@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.16.0
+Date: 2026-12-25
+  Features:
+    - A solar locomotive can take the place of a locomotive in a train. Hold one and click on the middle of the locomotive. The train keeps its wagons, schedule and group, the locomotive its name and colour, and you get the old one back with its fuel. It works the other way round too, and robots do it with an upgrade planner.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-25
   Bugfixes:

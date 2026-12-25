@@ -1368,6 +1368,7 @@ for name, steps in pairs(require("planet-wind")(say, expect, lab_surface)) do te
 for name, steps in pairs(require("circuit-wires")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("upgrades")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("waiting-upgrades")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("locomotive-swap")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("charging-post")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("kept-ground")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("achievements")(say, expect, lab_surface)) do tests[name] = steps end
