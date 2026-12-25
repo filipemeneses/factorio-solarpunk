@@ -117,9 +117,23 @@ local STATUS =
 }
 
 -- Whether new trees take seeds: only with Space Age, whose layer adds the second recipe.
-local function needs_seeds() return prototypes.recipe[REPLANTING] ~= nil end
+local NEEDS_SEEDS = prototypes.recipe[REPLANTING] ~= nil
 
 local use_recipe, set_resting -- below
+
+-- The surface a drone is on, or false if it is gone. Every look at a drone asks for it, and the game makes a new table for each
+-- answer, so the answer is kept for the rest of the tick.
+local surfaces, surfaces_at = {}, -1
+local function surface_of(drone, tick)
+  if surfaces_at ~= tick then surfaces, surfaces_at = {}, tick end
+  local index = drone.surface
+  local surface = surfaces[index]
+  if surface == nil then
+    surface = game.surfaces[index] or false
+    surfaces[index] = surface
+  end
+  return surface
+end
 
 -- What keeps its slime: nests and worms, and nests a player has captured.
 local NESTS = {}
@@ -317,7 +331,7 @@ local function will_craft(port)
     or entity.get_fluid_count("water") < FLIGHT_WATER then return false end
   local recipe = entity.get_recipe()
   if not recipe or recipe.name == REPLANTING and slots(port).get_item_count(SEED) == 0 then return false end
-  return not needs_seeds() or entity.get_output_inventory().can_insert(WOOD)
+  return not NEEDS_SEEDS or entity.get_output_inventory().can_insert(WOOD)
 end
 
 local function lend(port, tick)
@@ -366,7 +380,7 @@ local function paid_flights(port) return math.max(0, port.entity.products_finish
 -- Water alone for bare ground, water and seeds for dead trees. The game has one recipe for both without
 -- Space Age. Changing it empties the machine, so what comes out goes back in.
 function use_recipe(port, name)
-  if not needs_seeds() then return end
+  if not NEEDS_SEEDS then return end
   local entity = port.entity
   local old = entity.get_recipe()
   entity.recipe_locked = true
@@ -492,7 +506,7 @@ end
 -- The seeds of crafts that are done but not flown yet. The game itself hands on the craft in progress in an upgrade.
 local function owed_seeds(port)
   local recipe = port.entity.get_recipe()
-  return needs_seeds() and recipe and recipe.name == REPLANTING and paid_flights(port) or 0
+  return NEEDS_SEEDS and recipe and recipe.name == REPLANTING and paid_flights(port) or 0
 end
 
 local function add(entity, source)
@@ -561,7 +575,7 @@ local function on_marked(event)
   if not port then return end
   if port.resting then set_resting(port, false) end
   settle(port, event.tick + 2) -- takes back a lent bag that waits in the slot
-  if needs_seeds() then
+  if NEEDS_SEEDS then
     port.target, port.short = nil, nil
     use_recipe(port, REPLANTING)
     local paid = paid_flights(port)
@@ -580,7 +594,7 @@ local function on_mined(event)
   local port = state().ports[entity.unit_number]
   if not port then return end
   if port.lent == 1 and not entity.is_crafting() then event.buffer.remove{name = BAG, count = 1} end
-  if not needs_seeds() then return end
+  if not NEEDS_SEEDS then return end
   local recipe = entity.get_recipe()
   local seeds = (port.stash or 0) + owed_seeds(port)
   if recipe and recipe.name == REPLANTING and entity.is_crafting() and not port.refund then seeds = seeds + 1 end
@@ -642,7 +656,7 @@ end
 -- The dead trees of a spot that may be replaced, up to CARRY. A tree marked for removal is left to the
 -- robots. A seedling takes more room than a trunk, so one that would press against a building stays.
 local function trees_to_replace(surface, position)
-  local found, seedling = {}, needs_seeds()
+  local found, seedling = {}, NEEDS_SEEDS
   local area = {{position.x - SPOT / 2, position.y - SPOT / 2}, {position.x + SPOT / 2, position.y + SPOT / 2}}
   for _, tree in pairs(surface.find_entities_filtered{area = area, type = TREE_TYPES}) do
     if dead_trees.is_dead(tree) and not tree.to_be_deconstructed() then
@@ -659,7 +673,7 @@ end
 
 -- With Space Age the port replaces trees once its force can make seeds.
 local function can_replant(port)
-  if not needs_seeds() then return true end
+  if not NEEDS_SEEDS then return true end
   local recipe = port.entity.force.recipes[SEED]
   return recipe and recipe.enabled
 end
@@ -784,7 +798,7 @@ local function launch(port, all, tick)
       port.feed, port.feeding, flight.fed = port.feed - 1, true, true
     end
   end
-  if count and needs_seeds() then
+  if count and NEEDS_SEEDS then
     -- The craft paid for the first tree. The drone takes the seeds for the others along.
     local more = count > 1 and slots(port).remove{name = SEED, count = count - 1} or 0
     if more > 0 then entity.force.get_item_production_statistics(surface).on_flow(SEED, -more) end
@@ -950,7 +964,7 @@ local function update_port(port, all, tick)
     look(port, flights)
   end
   if port.resting then return end
-  if needs_seeds() then
+  if NEEDS_SEEDS then
     local ready = mind_seeds(port, all, tick)
     lend(port, tick)
     if not ready then return end
@@ -997,8 +1011,8 @@ local function plant(surface, position, grass)
 end
 
 -- Washes away the old slime the water has newly reached, patch by patch. Listed once a flight, as the tiles are.
-local function wash(flight, share)
-  local surface, center = game.surfaces[flight.surface], flight.position
+local function wash(flight, share, surface)
+  local center = flight.position
   flight.slime = flight.slime or old_slime(surface, center, REACH + RAGGED)
   for i, at in pairs(flight.slime) do
     if share_of(center, at.x, at.y) <= share then
@@ -1011,8 +1025,8 @@ end
 -- Moves the bare tiles the water has newly reached one step on, ground under floors included.
 -- `share` is how far it has spread, up to 1. The list is made once a flight and each tile is looked
 -- at once, when its turn comes, so it moves one step a visit.
-local function restore(flight, share)
-  local surface, center = game.surfaces[flight.surface], flight.position
+local function restore(flight, share, surface)
+  local center = flight.position
   flight.reach = flight.reach or tiles_reached(center)
   local reach, at = flight.reach, flight.at or 1
   state() -- a save from before land was remembered
@@ -1055,10 +1069,10 @@ end
 -- Replaces one dead tree of a flight's spot: they come one after another, which looks better and spreads
 -- the work. Without Space Age the same kind of tree grows back, fully grown, and the old one is used up.
 -- With it a seedling is planted, the wood goes into the port, and seeds that found no dead tree go back.
-local function replant(flight, all)
-  local surface, port = game.surfaces[flight.surface], all.ports[flight.home]
+local function replant(flight, all, surface)
+  local port = all.ports[flight.home]
   port = port and port.entity.valid and port or nil
-  local seeds, tree = needs_seeds(), trees_to_replace(surface, flight.position)[1]
+  local seeds, tree = NEEDS_SEEDS, trees_to_replace(surface, flight.position)[1]
   if not tree then
     if seeds and port then return_seeds(port, flight.trees) end
     flight.trees = nil
@@ -1084,8 +1098,8 @@ end
 -- The tables are filled anew for each drop, as making new ones takes longer.
 local AT, WAY = {0, 0}, {0, 0}
 local DROP = {name = DRONE .. "-drop", position = AT, movement = WAY, frame_speed = 0}
-local function spray(flight, ticks)
-  local surface, center = game.surfaces[flight.surface], flight.position
+local function spray(flight, ticks, surface)
+  local center = flight.position
   local share = math.min(1, (ticks + DRONE_TICKS) / WATER_TICKS)
   local create_particle = surface.create_particle
   for i = 1, 8 + math.floor(14 * share) do
@@ -1117,12 +1131,12 @@ local function send(guest, port, place, step, speed, tick)
   guest.step, guest.to, guest.sent = step, target, tick
   guest.direction = heading(guest.position, target)
   guest.due = tick + math.sqrt((target.x - guest.position.x) ^ 2 + (target.y - guest.position.y) ^ 2) / speed
-  fly(HOME, game.surfaces[guest.surface], guest.position, target, speed, guest.force)
+  fly(HOME, surface_of(guest, tick), guest.position, target, speed, guest.force)
 end
 
 local function update_flight(flight, all, tick)
   local ground_turn = (tick + (flight.phase or 0)) % UPDATE_TICKS == 0 -- every second visit
-  local surface = game.surfaces[flight.surface]
+  local surface = surface_of(flight, tick)
   if not surface then return false end
   if flight.leaves then
     if tick < flight.leaves then return true end
@@ -1142,12 +1156,12 @@ local function update_flight(flight, all, tick)
     draw(DRONE .. "-damp", surface, flight.position, 239, "ground-patch")
     draw(DRONE .. "-mist", surface, flight.position, 99, "smoke")
   end
-  if ticks >= 0 and ticks < WATER_TICKS and in_view(tick, flight.surface, flight.position) then spray(flight, ticks) end
-  if flight.trees and ticks >= WATER_TICKS / 2 and ground_turn then replant(flight, all) end
+  if ticks >= 0 and ticks < WATER_TICKS and in_view(tick, flight.surface, flight.position) then spray(flight, ticks, surface) end
+  if flight.trees and ticks >= WATER_TICKS / 2 and ground_turn then replant(flight, all, surface) end
   if ticks >= 0 and not flight.restored and (ground_turn or ticks >= WATER_TICKS) then
     local share = math.min(1, ticks / WATER_TICKS)
-    wash(flight, share)
-    restore(flight, share)
+    wash(flight, share, surface)
+    restore(flight, share, surface)
     flight.restored = share == 1
   end
   if ticks + RISE_TICKS < WATERING_TICKS then return true end
@@ -1166,7 +1180,7 @@ end
 -- What a drone at the port does next: refill, charge, go down the hatch. It waits where it is for
 -- whatever is in use. Returns whether it is still there.
 local function next_step(guest, port, tick)
-  local surface = game.surfaces[guest.surface]
+  local surface = surface_of(guest, tick)
   if guest.step == "tube" then
     guest.step = "refill"
     if port.tube <= tick and port.dry == 0 then
@@ -1212,7 +1226,7 @@ end
 
 local function update_guest(guest, all, tick)
   local port = all.ports[guest.port]
-  if not game.surfaces[guest.surface] then return false end
+  if not surface_of(guest, tick) then return false end
   if guest.to then return tick - guest.sent < LOST_TICKS end -- in the air
   if not port or not port.entity.valid then
     clear(guest)
