@@ -356,8 +356,9 @@ Always optional: spent cells stay harmless, and vanilla reprocessing doesn't cha
   - Saves keep old ground by its place in `MEMORY` (`scripts/bare-ground.lua`). Add names only at the end.
 - **Bottleneck Lite** (never a dependency). It adds a status light to every assembling machine, furnace and mining drill in its
   data-final-fixes, except those with `bottleneck_ignore = true`. `prototypes/compat/bottleneck-lite.lua` sets that on the garden
-  pieces (sprinkler, rainwater collector, warm pool, daisugi grove, restoration port): a light breaks the mood there. Machines
-  that make things keep theirs, as it helps the player. It is set from `data.lua`, as that mod's final fixes run before ours.
+  pieces (sprinkler, rainwater collector, warm pool, daisugi grove, restoration port): a light breaks the mood there. The user
+  added the spring tap, whose light fell on the grass in front of it. Machines that make things keep theirs, as it helps the
+  player. It is set from `data.lua`, as that mod's final fixes run before ours.
   A new garden piece of one of those types belongs in that list. Checked with a stand-in that repeats the code of its
   version 1.4, not with the mod itself.
 

@@ -2,7 +2,7 @@
 Version: 0.16.0
 Date: ????
   Changes:
-    - With the mod Bottleneck Lite, the sprinkler, rainwater collector, warm pool, daisugi grove and restoration port no longer get a status light. The solar kiln, solar furnace, biogas digester, sun boiler and spring tap keep theirs.
+    - With the mod Bottleneck Lite, the sprinkler, rainwater collector, spring tap, warm pool, daisugi grove and restoration port no longer get a status light. The solar kiln, solar furnace, biogas digester and sun boiler keep theirs.
 ---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-25
