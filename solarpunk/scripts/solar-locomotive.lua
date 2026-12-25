@@ -17,12 +17,15 @@
 -- its hook to the socket, the charging starts when the plug lands, and it swings back when the train
 -- sets off, without holding the train up.
 --
+-- A train with the low battery interrupt goes to charge by itself: solar-recharge.lua.
+--
 -- Every locomotive and post has its turn once in UPDATE_TICKS ticks, a tenth of them each tick, so a
 -- big railway costs a little all the time and never stutters. Only a swinging cable moves every tick, and
 -- it is drawn only where a player may see it. Parked trains look for posts, so a free post costs nothing.
 
 local built = require("scripts.built")
 local in_view = require("scripts.in-view")
+local recharge = require("scripts.solar-recharge")
 local sunlight = require("scripts.sunlight")
 
 local LOCO = "solarpunk-solar-locomotive"
@@ -484,6 +487,7 @@ local function charge(record, loco_record)
       before = before + moved
     end
   end
+  if loco_record.charging then recharge.charged(loco_record, capacity(), powered) end
   show_charge(record, before, powered)
   set_hum(record, powered and before < capacity())
 end
@@ -640,6 +644,7 @@ local function update_locomotives(turn, tick)
       if speed == 0 and not record.post and (tick - unit) % SEARCH_TICKS == 0 and next(storage.charging_posts) then
         call_posts(record)
       end
+      if speed > 0 then recharge.look(record, before, capacity(), tick) end
     end
   end
 end
@@ -672,14 +677,18 @@ end
 -- A train that sets off is let go at once, not at the next update.
 local function train_changed_state(event)
   local train = event.train
-  if not MOVING[train.state] then return end
+  local moving, solar = MOVING[train.state], false
   for _, movers in pairs(train.locomotives) do
     for _, loco in pairs(movers) do
       local record = storage.solar_locomotives[loco.unit_number]
-      local post = record and record.post and storage.charging_posts[record.post]
-      if post then unplug(post) end
+      if record then
+        solar = true
+        local post = moving and record.post and storage.charging_posts[record.post]
+        if post then unplug(post) end
+      end
     end
   end
+  if solar then recharge.train_changed_state(train) end
 end
 
 local lib = {}
@@ -697,6 +706,13 @@ lib.events = built.events({LOCO, POST, POWER, HUM}, function(entity, event)
   end
 end)
 lib.events[defines.events.on_train_changed_state] = train_changed_state
+lib.events[defines.events.on_train_schedule_changed] = function(event)
+  for _, movers in pairs(event.train.locomotives) do
+    for _, loco in pairs(movers) do
+      if storage.solar_locomotives[loco.unit_number] then return recharge.schedule_changed(event.train) end
+    end
+  end
+end
 lib.events[defines.events.on_object_destroyed] = function(event)
   -- Other mods' objects come here too, and a drawing or a train can have the number of a post.
   if event.type == defines.target_type.entity then remove_post(event.useful_id) end
