@@ -15,9 +15,7 @@ local ROTOR = "solarpunk-wind-pole-rotor"
 local UPDATE_TICKS = 10
 local ROUND = 6 -- updates for every rotor to have its turn: a second
 
-local function max_production() -- joules per tick in full wind
-  return prototypes.entity[ROTOR].get_max_energy_production()
-end
+local MAX_PRODUCTION = prototypes.entity[ROTOR].get_max_energy_production() -- joules per tick in full wind
 
 -- storage.wind_poles: a queue of {rotor, multiplier}, the multiplier from the pole's quality and its planet's wind, by the pole's registration number
 local function add_rotor(pole)
@@ -29,7 +27,7 @@ local function add_rotor(pole)
   if not rotor then return end
   rotor.destructible = false
   local multiplier = pole.quality.default_multiplier * wind.share(pole.surface)
-  rotor.power_production = max_production() * multiplier * wind.strength(game.tick)
+  rotor.power_production = MAX_PRODUCTION * multiplier * wind.strength(game.tick)
   queue.add(storage.wind_poles, id, {rotor = rotor, multiplier = multiplier})
 end
 
@@ -83,7 +81,7 @@ lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
   local poles = storage.wind_poles
   if not poles then return rebuild() end
   if not poles.list[1] then return end
-  production = max_production() * wind.strength(event.tick)
+  production = MAX_PRODUCTION * wind.strength(event.tick)
   queue.step(poles, queue.share(poles, ROUND), visit)
 end)
 

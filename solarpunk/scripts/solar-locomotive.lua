@@ -451,7 +451,7 @@ end
 local function reach_for(record, loco_record, side)
   local post, loco = record.entity, loco_record.entity
   destroy(record.cable)
-  record.cable = nil
+  record.cable, record.due = nil, nil
   record.loco = loco.unit_number
   loco_record.post = post.unit_number
   record.path = cable_path(post, loco, side)
@@ -726,6 +726,8 @@ local function update_posts(turn, tick)
         else
           unplug(record)
         end
+      else
+        record.due = next_visit(tick, unit, REST_TICKS) -- a free post has nothing to do: trains call it
       end
     end
   end
