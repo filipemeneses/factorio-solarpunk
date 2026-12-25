@@ -625,9 +625,9 @@ local loco_steps =
 
   function()
     expect(near(burner_charge(L.a), L.before), "no power, no charge", burner_charge(L.a) - L.before)
-    -- The sun alone.
+    -- The sun alone. It is looked at once a second.
     L.surface.daytime = 0
-    return 30
+    return 70
   end,
 
   function()
@@ -713,7 +713,7 @@ local loco_steps =
     L.d = locomotive(-90, 41)
     L.surface.create_entity{name = "straight-rail", position = {103, 41}, direction = defines.direction.east, force = "player"}
     L.d.burner.remaining_burning_fuel = 0
-    return 11
+    return 31
   end,
 
   function()
@@ -1095,33 +1095,33 @@ local traction_steps =
     L.before, L.max = burner_charge(L.r.loco), train.max_forward_speed
     expect(train.speed > 0, "on the move")
     research("player", 3)
-    return 10
+    return 90 -- looked up once a second, and a train on its way is visited every half
   end,
   function()
     local train = L.r.loco.train
     expect(burning(L.r.loco) == LOCO .. "-charge-3", "the level comes in on the move", burning(L.r.loco))
     expect(near(train.max_forward_speed, L.max * 1.15), "and the top speed", train.max_forward_speed / L.max)
-    expect(L.before - burner_charge(L.r.loco) < 0.1e6, "and the charge stays", L.before, burner_charge(L.r.loco))
+    expect(L.before - burner_charge(L.r.loco) < 1e6, "and the charge stays", L.before, burner_charge(L.r.loco))
     -- Undone, one level at a time.
     game.forces.player.technologies[TRACTION .. 3].researched = false
-    return 11
+    return 90
   end,
   function()
     expect(burning(L.r.loco) == LOCO .. "-charge-2", "undone research steps down", burning(L.r.loco))
     -- Flat: every level crawls alike, and comes back at its own.
     L.r.loco.burner.remaining_burning_fuel = 0
-    return 11
+    return 31
   end,
   function()
     expect(burning(L.r.loco) == LOCO .. "-flat", "flat", burning(L.r.loco))
     expect(L.r.loco.custom_status, "shows it is flat")
     research("player", 3)
-    return 11
+    return 90
   end,
   function()
     expect(burning(L.r.loco) == LOCO .. "-flat", "a new level doesn't end the crawl", burning(L.r.loco))
     L.r.loco.burner.remaining_burning_fuel = FULL * 0.2
-    return 11
+    return 31
   end,
   function()
     expect(burning(L.r.loco) == LOCO .. "-charge-3", "back at its own level", burning(L.r.loco))
@@ -1186,7 +1186,7 @@ local flat_steps =
       L.runs[i] = {loco = loco, station = "F" .. y, wagons = wagons, charged = loco.train.max_forward_speed}
       loco.burner.remaining_burning_fuel = 0
     end
-    return 11
+    return 31
   end,
   function()
     for _, r in pairs(L.runs) do
@@ -1314,6 +1314,7 @@ local tests =
 }
 for name, steps in pairs(require("clones")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("moved")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("waiting-trains")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("biogas")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("rail-ramp")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("replanting")(say, expect, lab_surface)) do tests[name] = steps end

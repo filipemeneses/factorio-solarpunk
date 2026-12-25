@@ -107,8 +107,9 @@ local function driving(name, fuel)
   end
 end
 
--- Locomotives alone on a piece of rail, beside a charging post or not. `charge` is a share of a full battery.
-local function parked(post, charge)
+-- Locomotives alone on a piece of rail, beside a charging post or not. `charge` is a share of a full battery. They wait
+-- for a schedule, as automatic trains do at a stop, unless they are parked by hand.
+local function parked(post, charge, by_hand)
   return function(count)
     local side = math.ceil(math.sqrt(config.most))
     for i = 0, config.most - 1 do
@@ -118,7 +119,10 @@ local function parked(post, charge)
       if post and i < count then make(S .. "charging-post", x - 2.5 + (config.scene == "locomotives-out-of-reach" and 5 or 0), y + 3.5) end
       if i < count then
         local loco = make(S .. "solar-locomotive", x, y + 1, {direction = EAST})
-        if loco then loco.burner.remaining_burning_fuel = loco.burner.currently_burning.name.fuel_value * charge end
+        if loco then
+          loco.burner.remaining_burning_fuel = loco.burner.currently_burning.name.fuel_value * charge
+          loco.train.manual_mode = by_hand or false
+        end
       end
     end
     for x = -side * 7 - 9, side * 7 + 9, 18 do
@@ -132,6 +136,7 @@ end
 SCENES["trains-solar"] = {build = driving(S .. "solar-locomotive")}
 SCENES["trains-vanilla"] = {build = driving("locomotive", true)}
 SCENES["locomotives-parked"] = {build = parked(false, 1)}
+SCENES["locomotives-by-hand"] = {build = parked(false, 1, true)}
 SCENES["locomotives-charging"] = {build = parked(true, 0.1)}
 SCENES["locomotives-charged"] = {build = parked(true, 1)}
 SCENES["locomotives-out-of-reach"] = {build = parked(true, 1)} -- a free post beside it, but the plug does not reach the socket

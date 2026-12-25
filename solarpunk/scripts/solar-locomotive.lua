@@ -20,8 +20,15 @@
 -- A train with the low battery interrupt goes to charge by itself: solar-recharge.lua.
 --
 -- Every locomotive and post has its turn once in UPDATE_TICKS ticks, a tenth of them each tick, so a
--- big railway costs a little all the time and never stutters. Only a swinging cable moves every tick, and
--- it is drawn only where a player may see it. Parked trains look for posts, so a free post costs nothing.
+-- big railway costs a little all the time and never stutters. Most of them let turns pass: the game tells
+-- whenever a train that runs by itself changes state, so one on its way is visited every DRIVE_TICKS, and one
+-- that waits every REST_TICKS, as is its post once it is full. What the sun gave in the meantime is added up
+-- at the visit, and what braking gave when the braking ends. A train driven by hand sets off without a word, so it
+-- lets no turn pass while it moves, and few while it stands. Only a swinging cable moves every tick, and only where
+-- a player may see it.
+--
+-- A train that has stopped looks for a post once, and a post looks for a train when it is built and whenever its
+-- cable is back on its hook. So neither has to go on looking.
 
 local built = require("scripts.built")
 local in_view = require("scripts.in-view")
@@ -36,7 +43,9 @@ local POWER = POST .. "-power"
 local HUM = POST .. "-hum"
 
 local UPDATE_TICKS = 10
-local SEARCH_TICKS = 30      -- how often a parked train looks for a free post
+local DRIVE_TICKS = 30       -- between two visits to a train on its way, or parked by hand
+local REST_TICKS = 60        -- and to one that waits
+local SEARCH_AGAIN = 300     -- to twice that, until a standing train looks again: another mod may have moved it or a post
 local SOLAR_POWER = 20000    -- watts in full sun on Nauvis: a third of a solar panel, for a third of its area
 local RECOVERY = 1 / 3       -- of the energy lost in braking
 local JOULES = 1000          -- the motor spends per weight * tile per tick gained (measured: dev/tests); not squared
@@ -73,6 +82,9 @@ local on_reserve =
 
 local state = defines.train_state
 local MOVING = {[state.on_the_path] = true, [state.arrive_signal] = true, [state.arrive_station] = true}
+-- An automatic train that stands: it can't move before the game tells of its next state.
+local WAITING = {[state.wait_signal] = true, [state.wait_station] = true, [state.no_schedule] = true, [state.no_path] = true,
+                 [state.destination_full] = true}
 local BRAKING = {[state.arrive_signal] = true, [state.arrive_station] = true, [state.manual_control_stop] = true}
 
 local capacity_cache
@@ -125,20 +137,18 @@ local function set_charge(record, joules, burner, before)
   burner.remaining_burning_fuel = joules
 end
 
--- What braking gave back since the last update. The train's locomotives share it.
-local function recovered(record, speed)
+-- What braking gave back since the last visit, `ticks` ago. The train's locomotives share it. `doing` is the train's
+-- state in that time.
+local function recovered(record, speed, train, doing, ticks)
   local last = record.speed or 0
   record.speed = speed
   if speed >= last then return 0 end
-  local train = record.entity.train
+  local braking = BRAKING[doing]
+  if not braking and not train.manual_mode then return 0 end
   local weight = train.weight
-  local braking = BRAKING[train.state]
   -- By hand there is no state to tell braking from rolling, but the brakes slow a train far harder
   -- than friction does (0.5 a carriage against 10).
-  if not braking and train.manual_mode then
-    braking = (last - speed) * weight > UPDATE_TICKS * 1.5 * #train.carriages
-  end
-  if not braking then return 0 end
+  if not braking and (last - speed) * weight <= ticks * 1.5 * #train.carriages then return 0 end
   local locomotives = train.locomotives
   local share = #locomotives.front_movers + #locomotives.back_movers
   -- Better traction gains the same speed for less energy, so there is less to give back.
@@ -376,6 +386,18 @@ local function hang_cable(record)
   }
 end
 
+-- When to visit something again, `pause` ticks from now at most: each at its own moment, so that trains that stopped
+-- together are not all visited together from then on.
+local function next_visit(tick, unit, pause) return tick + pause - (tick - unit) % pause end
+
+-- Something has changed for the locomotive: it and its post are visited at their next turn, and it looks for a post
+-- if it stands and has none.
+local function wake(record)
+  record.due, record.search_at, record.waiting = nil, nil, nil
+  local post = record.post and storage.charging_posts[record.post]
+  if post then post.due = nil end
+end
+
 -- The posts whose cable is in motion, by unit number. A save from before the swing has no such table.
 local function swinging_cables()
   local swinging = storage.swinging_cables
@@ -397,7 +419,11 @@ end
 local function unplug(record)
   if not record.loco then return end
   local loco = storage.solar_locomotives[record.loco]
-  if loco then loco.post = nil end
+  if loco then
+    loco.post = nil
+    wake(loco)
+  end
+  record.due = nil
   destroy(record.lights)
   destroy(record.gauge)
   destroy(record.hum)
@@ -473,23 +499,25 @@ local function look_for_train(record, unit)
   if best then reach_for(record, best_record, best_side) end
 end
 
--- Moves what the interface holds into the train's battery.
+-- Moves what the interface holds into the train's battery. Gives whether that is full.
 local function charge(record, loco_record)
-  local loco, power = loco_record.entity, record.power
-  local before = charge_of(loco)
+  local power, burner, full = record.power, loco_record.entity.burner, capacity()
+  local before = burner.remaining_burning_fuel
   local powered = false
-  if power.valid then
-    local moved = math.min(power.energy, capacity() - before)
+  if before < full and power.valid then
+    local held = power.energy
+    local moved = math.min(held, full - before)
     if moved > 0 then
       powered = true
-      power.energy = power.energy - moved
-      set_charge(loco_record, before + moved)
+      power.energy = held - moved
+      set_charge(loco_record, before + moved, burner, before)
       before = before + moved
     end
   end
-  if loco_record.charging then recharge.charged(loco_record, capacity(), powered) end
+  if loco_record.charging then recharge.charged(loco_record, full, powered) end
   show_charge(record, before, powered)
-  set_hum(record, powered and before < capacity())
+  set_hum(record, powered and before < full)
+  return before >= full
 end
 
 -- Bookkeeping --------------------------------------------------------------------------------------
@@ -507,6 +535,8 @@ local function add_locomotive(entity)
   local record = storage.solar_locomotives[unit] or {entity = entity}
   storage.solar_locomotives[unit] = record
   storage.locomotive_turns[unit % UPDATE_TICKS][unit] = record
+  script.register_on_object_destroyed(entity)
+  wake(record)
   record.level = traction_of(entity.force)
   if not entity.burner.currently_burning then
     record.flat, record.item = nil, nil
@@ -531,6 +561,7 @@ local function add_post(entity, new)
   end
   script.register_on_object_destroyed(entity)
   if not record.lines then hang_cable(record) end
+  if not (record.loco or record.lines) then look_for_train(record, unit) end
 end
 
 local function remove_post(unit)
@@ -543,6 +574,15 @@ local function remove_post(unit)
   storage.charging_posts[unit] = nil
   storage.post_turns[unit % UPDATE_TICKS][unit] = nil
   swinging_cables()[unit] = nil
+end
+
+local function remove_locomotive(unit)
+  local record = storage.solar_locomotives[unit]
+  if not record then return end
+  local post = record.post and storage.charging_posts[record.post]
+  if post then unplug(post) end
+  storage.solar_locomotives[unit] = nil
+  storage.locomotive_turns[unit % UPDATE_TICKS][unit] = nil
 end
 
 local function swing_cables(tick)
@@ -558,6 +598,7 @@ local function swing_cables(tick)
         swinging[unit] = nil
         clear_cable(record)
         hang_cable(record)
+        look_for_train(record, unit)
       elseif progress == 1 or in_view(tick, record.entity.surface_index, record.path.a) then -- it always lands
         local curve = cable_curve(record.path, progress)
         lay_cable(record, curve, progress == 1 and CABLE_STEPS or SWING_STEPS)
@@ -590,7 +631,7 @@ local function rebuild()
   end
 end
 
--- A parked train tells the free posts round it to look for trains.
+-- A train that stands tells the free posts round it to look for trains.
 local round = {name = POST, area = {{0, 0}, {0, 0}}}
 local widest -- how far from a train's middle a post can reach it, at the best quality
 local function call_posts(loco_record)
@@ -615,51 +656,76 @@ local function call_posts(loco_record)
   end
 end
 
+-- What is the same for many locomotives, worked out once a second: the watts of a roof by surface, and the level of
+-- electric traction by force. In storage, as a player who joins has to go on with the same numbers.
+local function this_second(tick)
+  local second, now = math.floor(tick / 60), storage.locomotive_second
+  if not now or now.second ~= second then
+    now = {second = second, roofs = {}, levels = {}}
+    storage.locomotive_second = now
+  end
+  return now
+end
+
+local function visit(record, unit, tick, now)
+  local loco = record.entity
+  local surface_index, force_index = loco.surface_index, loco.force_index
+  local roof, level = now.roofs[surface_index], now.levels[force_index]
+  if not roof then
+    local surface = loco.surface
+    roof = SOLAR_POWER * sunlight.daylight(surface) * sunlight.strength(surface)
+    now.roofs[surface_index] = roof
+  end
+  if not level then
+    level = traction_of(loco.force)
+    now.levels[force_index] = level
+  end
+  record.level = level
+  local ticks = tick - (record.seen or tick - UPDATE_TICKS)
+  record.seen = tick
+  local train, burner, speed = loco.train, loco.burner, math.abs(loco.speed)
+  local doing, before = train.state, burner.remaining_burning_fuel
+  set_charge(record, before + roof * ticks / 60 + recovered(record, speed, train, doing, ticks), burner, before)
+  record.waiting = speed == 0 and WAITING[doing] or nil
+  record.due = next_visit(tick, unit, record.waiting and REST_TICKS or (speed == 0 or MOVING[doing]) and DRIVE_TICKS or UPDATE_TICKS)
+  if speed > 0 then
+    record.search_at = nil
+    recharge.look(record, before, capacity(), tick)
+  elseif not record.post and tick >= (record.search_at or 0) and next(storage.charging_posts) then
+    record.search_at = tick + SEARCH_AGAIN + unit % SEARCH_AGAIN
+    call_posts(record)
+  end
+end
+
 local function update_locomotives(turn, tick)
-  local suns, levels = {}, {} -- per surface and force index, worked out once a tick
+  local now
   for unit, record in pairs(turn) do
-    local loco = record.entity
-    if not loco.valid then
-      turn[unit] = nil
-      storage.solar_locomotives[unit] = nil
-    else
-      local surface_index = loco.surface_index
-      local gain = suns[surface_index]
-      if not gain then
-        local surface = loco.surface
-        gain = SOLAR_POWER * sunlight.daylight(surface) * sunlight.strength(surface) * UPDATE_TICKS / 60
-        suns[surface_index] = gain
+    if tick >= (record.due or 0) then
+      if record.entity.valid then
+        now = now or this_second(tick)
+        visit(record, unit, tick, now)
+      else
+        remove_locomotive(unit)
       end
-      local force_index = loco.force_index
-      local level = levels[force_index]
-      if not level then
-        level = traction_of(loco.force)
-        levels[force_index] = level
-      end
-      record.level = level
-      local burner = loco.burner
-      local before = burner.remaining_burning_fuel
-      local speed = math.abs(loco.speed)
-      set_charge(record, before + gain + recovered(record, speed), burner, before)
-      if speed == 0 and not record.post and (tick - unit) % SEARCH_TICKS == 0 and next(storage.charging_posts) then
-        call_posts(record)
-      end
-      if speed > 0 then recharge.look(record, before, capacity(), tick) end
     end
   end
 end
 
-local function update_posts(turn)
+local function update_posts(turn, tick)
   local locomotives, swinging = storage.solar_locomotives, swinging_cables()
   for unit, record in pairs(turn) do
-    if not record.entity.valid then
-      remove_post(unit)
-    elseif record.loco then
-      local loco_record = locomotives[record.loco]
-      if loco_record and loco_record.entity.valid and parked(loco_record.entity) then
-        if not swinging[unit] then charge(record, loco_record) end
-      else
-        unplug(record)
+    if tick >= (record.due or 0) then
+      if not record.entity.valid then
+        remove_post(unit)
+      elseif record.loco then
+        local loco_record = locomotives[record.loco]
+        if loco_record and loco_record.entity.valid and (loco_record.waiting or parked(loco_record.entity)) then
+          if not swinging[unit] and charge(record, loco_record) and loco_record.waiting then
+            record.due = next_visit(tick, unit, REST_TICKS)
+          end
+        else
+          unplug(record)
+        end
       end
     end
   end
@@ -670,25 +736,43 @@ local function update(event)
   local tick = event.tick
   local turn = tick % UPDATE_TICKS
   update_locomotives(storage.locomotive_turns[turn], tick)
-  update_posts(storage.post_turns[turn])
+  update_posts(storage.post_turns[turn], tick)
   swing_cables(tick)
 end
 
--- A train that sets off is let go at once, not at the next update.
+-- A train that sets off is let go at once, not at the next visit. One that starts to brake has its speed noted, and
+-- gets its energy when it is done.
 local function train_changed_state(event)
-  local train = event.train
-  local moving, solar = MOVING[train.state], false
+  local train, before = event.train, event.old_state
+  local now, solar = train.state, false
   for _, movers in pairs(train.locomotives) do
     for _, loco in pairs(movers) do
       local record = storage.solar_locomotives[loco.unit_number]
       if record then
         solar = true
-        local post = moving and record.post and storage.charging_posts[record.post]
+        wake(record)
+        local post = MOVING[now] and record.post and storage.charging_posts[record.post]
         if post then unplug(post) end
+        if BRAKING[before] then
+          local gain = recovered(record, math.abs(train.speed), train, before, 0)
+          if gain > 0 then set_charge(record, charge_of(loco) + gain) end
+        elseif BRAKING[now] then
+          record.speed = math.abs(train.speed)
+        end
       end
     end
   end
   if solar then recharge.train_changed_state(train) end
+end
+
+-- Coupled or parted: a train that ran by itself may be driven by hand now.
+local function train_created(event)
+  for _, movers in pairs(event.train.locomotives) do
+    for _, loco in pairs(movers) do
+      local record = storage.solar_locomotives[loco.unit_number]
+      if record then wake(record) end
+    end
+  end
 end
 
 local lib = {}
@@ -706,6 +790,7 @@ lib.events = built.events({LOCO, POST, POWER, HUM}, function(entity, event)
   end
 end)
 lib.events[defines.events.on_train_changed_state] = train_changed_state
+lib.events[defines.events.on_train_created] = train_created
 lib.events[defines.events.on_train_schedule_changed] = function(event)
   for _, movers in pairs(event.train.locomotives) do
     for _, loco in pairs(movers) do
@@ -715,7 +800,9 @@ lib.events[defines.events.on_train_schedule_changed] = function(event)
 end
 lib.events[defines.events.on_object_destroyed] = function(event)
   -- Other mods' objects come here too, and a drawing or a train can have the number of a post.
-  if event.type == defines.target_type.entity then remove_post(event.useful_id) end
+  if event.type ~= defines.target_type.entity then return end
+  remove_post(event.useful_id)
+  remove_locomotive(event.useful_id)
 end
 
 -- Another mod moved a post: its interface comes along, and it lets go of its train, which may be out of reach now.
@@ -728,6 +815,7 @@ lib.events[defines.events.script_raised_teleported] = function(event)
   swinging_cables()[post.unit_number] = nil
   hang_cable(record)
   if record.power.valid then record.power.teleport(post.position) end
+  look_for_train(record, post.unit_number)
 end
 
 lib.events[defines.events.on_tick] = update
