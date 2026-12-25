@@ -2,6 +2,7 @@
 return function(say, expect, lab_surface)
   local KILN, FURNACE = "solarpunk-solar-kiln", "solarpunk-solar-furnace"
   local WINDOW = 30000 -- ticks: 100 turns of 5 seconds
+  local SWITCHED = 130 -- ticks: a second until the script looks at the sun, and one in which all furnaces follow
   local C = {}
 
   local function put(surface, name, x, y)
@@ -76,7 +77,7 @@ return function(say, expect, lab_surface)
         if place.share == 0.2 then expect(resting < #place.list, place.label, "they rest in turns", resting) end
         place.surface.daytime = 0.5
       end
-      return 70
+      return SWITCHED
     end,
     function()
       for _, place in ipairs(C) do
@@ -87,7 +88,7 @@ return function(say, expect, lab_surface)
         place.surface.daytime = 0
         if place.share == 0.2 then place.surface.solar_power_multiplier = 1000 end -- the sun grows stronger
       end
-      return 70
+      return SWITCHED
     end,
     function()
       for _, place in ipairs(C) do
@@ -95,6 +96,24 @@ return function(say, expect, lab_surface)
           for _, furnace in pairs(place.list) do expect(not furnace.disabled_by_script, place.label, "works again") end
         end
       end
+      return 1
+    end,
+    -- Many of them don't all switch in one tick, and none is forgotten.
+    function()
+      local surface = lab_surface("many")
+      C.many, C.resting, C.most, C.started = {}, 0, 0, game.tick
+      for i = 0, 149 do C.many[i + 1] = put(surface, KILN, i % 15 * 3, math.floor(i / 15) * 3) end
+      surface.daytime = 0.5
+      return 1
+    end,
+    function()
+      local resting = 0
+      for _, furnace in pairs(C.many) do if furnace.disabled_by_script then resting = resting + 1 end end
+      C.most, C.resting = math.max(C.most, resting - C.resting), resting
+      if game.tick < C.started + SWITCHED then return 1, true end
+      say("150 kilns at dusk: at most", C.most, "in one tick")
+      expect(resting == 150, "all rest", resting)
+      expect(C.most <= 15, "a few at a time", C.most)
       return 1
     end,
     -- Furnaces of up to 0.12.0 had two module slots: each becomes today's, and nothing in it is lost.
