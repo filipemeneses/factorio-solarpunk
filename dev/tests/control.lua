@@ -1369,6 +1369,7 @@ for name, steps in pairs(require("circuit-wires")(say, expect, lab_surface)) do 
 for name, steps in pairs(require("upgrades")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("waiting-upgrades")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("charging-post")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("solar-recharge")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("kept-ground")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("achievements")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("windows")(say, expect, lab_surface)) do tests[name] = steps end

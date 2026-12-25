@@ -412,6 +412,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `flat-trains` | Trains of every length crawl on with a flat battery | |
+| `recharge-visit`, `recharge-trouble`, `recharge-weak`, `recharge-schedules` | Trains with the low battery interrupt charge by themselves and carry on; missing, full, closed or dead charging stops; groups and other interrupts | `-Ticks 12000` |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. Its window is in `windows` | `-Ticks 40000`; `-Setup space-age` for where it can stand |
 | `topiary` | Its unlock, shapes, withering in polluted air and recovery, clones, blueprints. Its window is in `windows` | `-Ticks 20000`; `-Setup space-age` for where it can stand |
