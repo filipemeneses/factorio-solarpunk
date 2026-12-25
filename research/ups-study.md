@@ -1,6 +1,6 @@
 # Where the mod's UPS goes
 
-Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3 and 7 were made the same day** on this branch: see part 5.
+Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5.
 
 Every number is measured unless it says otherwise. *Estimated* means worked out from measured numbers.
 
@@ -10,9 +10,9 @@ Every number is measured unless it says otherwise. *Estimated* means worked out 
 
 - The large test base takes 0.80 ms a tick, and an empty map 0.11 ms. So the whole mod, with its trains and power, costs about 0.69 ms: **4% of the 16.7 ms a tick may take at 60 UPS**. Half of the tick is our scripts (0.42 ms).
 - A base three times as large takes 1.71 ms. Cost grows evenly; nothing runs away.
-- The fixes below would save an *estimated* 0.1 ms in the large base. In a game at its limit that is less than half a UPS.
+- The fixes below would save an *estimated* 0.1 ms in the large base. In a game at its limit that is less than half a UPS. Of that, 0.04 ms is done.
 - **Stutter is the better reason to act.** In 0.17.0, 5,000 trackers take 3.9 ms in one tick at dusk, 3,000 solar furnaces take 2.9 ms twice a day, and a working port takes 1 to 1.4 ms every 30 seconds. All three are mended now.
-- **Of the things a base has by the hundred, solar locomotives cost the most**: 200 of them plugged into posts take 0.17 to 0.26 ms of script a tick.
+- **Of the things a base has by the hundred, solar locomotives cost the most**: in 0.17.0, 200 of them plugged into posts take 0.17 to 0.26 ms of script a tick. Now it is 0.03 to 0.09.
 - The 230 µs that the first version of this study could not explain are power, trains, machines and garbage collection, each a little (part 2).
 
 ## 2. The large base
@@ -98,7 +98,7 @@ In the large base nearly all of the slowest script ticks are the ports' land cou
 
 ## 5. Fixes, ranked by measured gain
 
-### Made: 1, 2, 3 and 7
+### Made: 1, 2, 3, 4 and 7
 
 Worst script tick in ms, old version against new, least of three runs:
 
@@ -112,8 +112,23 @@ Worst script tick in ms, old version against new, least of three runs:
 | Large base, ticks 1,250 to 3,650 (seven runs) | 2.05 | 1.39 |
 
 - From tick 600 to 7,400 the large base had 20 script ticks over 1.5 ms, and now has 2. Those of the land count went from about 2 ms to 1 or less.
-- **The average did not get better.** More and smaller turns cost about 3 µs a tick in the large base: 0.418 ms of script against 0.415.
+- **These four did not make the average better.** More and smaller turns cost about 3 µs a tick in the large base: 0.418 ms of script against 0.415. The trains did.
 - While 5,000 trackers are freshly built, single ticks still take up to 1.6 ms for the first 20 seconds, as before: their gaps are worked out then.
+
+The trains, fix 4, in µs a tick for each locomotive, both versions measured on the same afternoon with 300 locomotives (100 driving):
+
+| Solar locomotive | Whole tick, before | Now | Our scripts, before | Now |
+|---|---|---|---|---|
+| Driving | 1.2 | 0.83 | 0.50 | 0.23 |
+| Waiting, no post near | 0.31 | 0.11 | 0.26 | 0.07 |
+| Parked by hand, no post near | 0.32 | 0.17 | 0.26 | 0.12 |
+| Plugged in and full | 1.3 | 0.19 | 1.04 | 0.13 |
+| Charging | 1.7 | 0.52 | 1.35 | 0.43 |
+| Beside a free post that can't reach it | 1.5 | 0.21 | 1.21 | 0.16 |
+
+- **Large base: 0.374 ms of script a tick instead of 0.416**, 10% less (five runs each, ticks 600 to 1,800). It has 60 solar locomotives and 120 posts.
+- The worst tick with 300 trains beside posts out of reach went from 2.2 to 0.36 ms, and with 300 full ones at posts from 1.2 to 0.19 ms.
+- The four steps were measured together, not one by one.
 
 ### All of them
 
@@ -146,18 +161,20 @@ File names are in `solarpunk/scripts/`. The gains are *estimated* from the numbe
 
 ### 4. Solar locomotives: `solar-locomotive.lua`, `solar-recharge.lua`
 
-Every locomotive is visited every 10 ticks, whatever it does. A visit takes 2.5 µs for a parked one, and `update_posts` adds 6 for a full one at a post. In steps that can each be measured alone:
+Every locomotive was visited every 10 ticks, whatever it did. A visit took 2.5 µs for a parked one, and `update_posts` added 6 for a full one at a post. **Now**:
 
-1. Look at a parked, full locomotive every 60 ticks, at a post or not. Any change of the train's state brings it back.
-2. A parked train that no post around it can reach stops searching until it moves or a post is built.
-3. Visit a train on its way every 30 ticks, and give it the sun of the time that passed.
-4. Keep sun and traction level for 60 ticks.
+1. A train that runs by itself and stands is visited every 60 ticks, and so is its post once the battery is full. The game tells of every change of such a train's state, and that brings both back at their next turn.
+2. A train that has stopped looks for a post once, and a post looks for a train when it is built, moved or let go of. Neither goes on looking. Every 5 to 10 seconds a standing train looks again, in case another mod moved something without telling.
+3. A train on its way is visited every 30 ticks and gets the sun of the time that passed.
+4. The strength of the sun and the level of electric traction are looked up once a second. They are in the save, so a player who joins goes on with the same numbers.
 
-Watch out for:
+What was watched:
 
-- **Braking energy.** It follows the speed lost between two visits. A train that brakes *and* stops between two visits would lose it, so it needs one visit when its state changes.
-- **The post's buffer.** It holds 200 kJ, which is 12 ticks at 1 MW, so charging itself can't be visited less often without a larger buffer in `prototypes/base/charging-post.lua`.
-- Trains must still crawl home on a flat battery.
+- **Braking energy** follows the speed lost between two visits. A train that brakes *and* stops between two visits would lose it, so its speed is noted when the braking starts, and it gets the energy when the braking ends.
+- **Trains driven by hand** set off without an event, so they are still visited every 10 ticks while they move, and every 30 while they stand.
+- **Trains that stop together** would be visited together from then on. So each has its own moment in the second.
+- **The post's buffer** holds 200 kJ, which is 12 ticks at 1 MW. So a train that is charging is served as often as before. Changing that needs a larger buffer in `prototypes/base/charging-post.lua`.
+- A new level of electric traction reaches every train within two seconds, where it took a sixth of a second.
 
 ### 5. Hidden solar panels: `wind-pole.lua`, `wind-turbine.lua`, `sunflower-tracker.lua`
 
@@ -214,7 +231,7 @@ Other tools, for questions these leave open:
 ## 7. Suggested order
 
 1. Fixes 1, 2, 3 and 7. **Done.**
-2. Fix 4, one step at a time, with a measurement after each.
+2. Fix 4. **Done.**
 3. Decide on fix 5. It is the largest change for a gain of about 5%.
 
 One branch for each fix, with a `compare` against `main`.
