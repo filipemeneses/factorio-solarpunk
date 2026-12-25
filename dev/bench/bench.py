@@ -283,16 +283,18 @@ def lines(args, root, save):
     for _ in range(args.runs):
         with full_check_lock():
             wait_for_quiet()
+            said = root / "sampled.txt"  # a file, as nobody reads a pipe meanwhile, and a full one stops the game
             run = subprocess.Popen([FACTORIO, "-c", str(root / "config.ini"), "--disable-audio", "--benchmark", str(save),
                                     "--benchmark-ticks", str(args.first + args.ticks), "--instrument-mod", "solarpunk-bench-profile"],
-                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
+                                   stdout=said.open("w"), stderr=subprocess.DEVNULL)
             samples = native.Samples(run, wait=1.0)
             lua, seen = native.LuaStates(samples), [0]
             def after(registers, stack, found):
                 seen[0] += 1
                 if seen[0] % (50 if found else 3) == 0: lua.find(stack)
             samples.take(extra=lua, after=after)
-            times.append(float(re.search(r"avg: ([\d.]+) ms", run.communicate()[0])[1]))
+            run.wait()
+            times.append(float(re.search(r"avg: ([\d.]+) ms", said.read_text(errors="replace"))[1]))
         stacks = samples.stacks()
         called = {one for _, _, found in samples.taken for calls in found or [] for one in calls if isinstance(one, int)}
         name = native.names(FACTORIO, samples.base, {one for stack in stacks for one in stack} | {one + 1 for one in called})
