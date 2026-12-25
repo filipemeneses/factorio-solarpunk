@@ -405,6 +405,11 @@ local ON_ITS_WAY = {walk = {}, run = {}}
 for gait, clips in pairs(ON_ITS_WAY) do
   for way = 1, 8 do clips[way] = gait .. "-" .. way end
 end
+local ON_A_RIDE = {} -- the same by vehicle
+for _, kind in pairs(looks.rides) do
+  ON_A_RIDE[kind.clip] = {}
+  for way = 1, 8 do ON_A_RIDE[kind.clip][way] = "ride-" .. kind.clip .. "-" .. way end
+end
 
 local function go(pet, tick)
   local point = pet.route and pet.route[pet.step]
@@ -580,7 +585,7 @@ function MOVES.ride(pet)
   local x, y, kind = seat_on(ride)
   pet.x, pet.y = at.x + x, at.y + y
   face_ahead(pet, orientation)
-  show(pet, "ride-" .. kind.clip .. "-" .. pet.way)
+  show(pet, ON_A_RIDE[kind.clip][pet.way])
   body = pet.body
   if body and (ride.drawn ~= body.id or ride.x ~= x or ride.y ~= y) then
     local target = {entity = car, offset = {x, y}}
