@@ -220,7 +220,7 @@ local function perch(flock, spot, facing)
   local at, kind = flock.spots[spot], perches.kinds[flock.kind]
   local animation, lift = perches.picture(kind, at, facing)
   return rendering.draw_animation{
-    animation = animation, surface = flock.surface, render_layer = kind.layer,
+    animation = animation, surface = flock.surface, render_layer = kind.layer, tall = kind.tall,
     target = {flock.position.x + at.x, flock.position.y + at.y + lift}, animation_offset = random(0, 254),
   }
 end

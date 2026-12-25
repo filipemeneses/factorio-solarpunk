@@ -7,6 +7,7 @@
 --     Nothing if they can't. When the word changes, the birds leave: the thing under them moved.
 --   height: how high the spots are above the ground, in tiles, unless a spot has a height of its own
 --   layer: what the birds are drawn in, the furniture's own, so that what stands before it hides them too
+--   tall: it turns see-through with the game's "Toggle visibility of tall entities", and its birds with it
 --   most: birds in a flock; reach: how far round a random spot the script looks for one (furniture only)
 
 local FENCE, GATE = "solarpunk-timber-fence", "solarpunk-timber-fence-gate"
@@ -154,7 +155,7 @@ local kinds =
   },
   canopy =
   {
-    names = "solarpunk-timber-canopy", height = 2.5, layer = "above-inserters", most = 3, reach = 8,
+    names = "solarpunk-timber-canopy", height = 2.5, layer = "above-inserters", tall = true, most = 3, reach = 8,
     spots = function() return ROOF, "roof" end,
   },
   signpost =

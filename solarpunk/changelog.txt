@@ -8,6 +8,7 @@ Date: ????
     - When you die, your cat or dog walks to your body, if it was following you and is near enough, and waits beside it. Come back and it greets you and follows you again. It comes to you by itself once the body is gone, or after 15 minutes.
   Changes:
     - Transport belts no longer carry the bicycle away. It stays where you leave it, and keeps its course and speed when you ride over them. The bicycles you already have do too.
+    - Timber canopies and wind turbines follow the game's control "Toggle visibility of tall entities", as elevated rails do. They turn see-through and can't be clicked, so you see and reach what stands under and behind them. Your blueprints and planners skip them too, until you use it again. The game gives this control no key: choose one in the settings.
   Bugfixes:
     - A pet that lost you now runs to you from outside your view. It appeared right beside you.
   Locale:

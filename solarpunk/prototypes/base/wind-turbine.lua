@@ -27,6 +27,7 @@ local function turbine(spec)
   entity.collision_box = {{-half + 0.2, -half + 0.2}, {half - 0.2, half - 0.2}}
   entity.selection_box = {{-half, -half}, {half, half}}
   entity.drawing_box_vertical_extension = spec.height
+  entity.tall = true -- "Toggle visibility of tall entities" shows what is behind it
   entity.gui_mode = "none"
   entity.allow_copy_paste = false
   entity.picture, entity.pictures, entity.animations = nil, nil, nil

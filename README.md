@@ -438,6 +438,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `cloned-post`, `cloned-garden` | Land that another mod copies: a charging post at work, and gardens | |
 | `moved`, `moved-water`, `moved-pond` | Buildings that another mod moves take their hidden parts along, and work in their new place. Sprinklers and ponds water the boxes there, and lilies hurry the garden | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
+| `tall-entities` | "Toggle visibility of tall entities": canopies and turbines can't be pointed at while it is on, planners pass over them, and with it off nothing changes. How it looks: try it in the game, as `take_screenshot` ignores the mode | `-Setup space-age` for the upgrade planner |
 | `retired-machines` | Every retired machine: as big as the real one, made of it and 5 wood as soon as it can be, built by hand, turned, mined back and kept by blueprints, with room for birds | |
 | `achievements` | Every achievement is gained once, by the deed itself, and not by laid flowers or a port with little to do | |
 | `canopy-vines` | How the vines climb the canopy in clean and dirty air, clones, blueprints. Canopies from old saves are in `old-saves` | `-Ticks 40000` |
