@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.17.1
-Date: ????
+Date: 2026-12-25
   Optimizations:
     - Big bases run more evenly. Restoration ports count their land in strips, a big field of sunflower trackers keeps its list through dusk and dawn, and biogas digesters and rainwater collectors take turns evenly.
     - Solar kilns and furnaces no longer all start and stop in the same tick. They follow the sun one after another within a second, and each works as long as before.
