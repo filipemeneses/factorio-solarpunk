@@ -34,6 +34,9 @@ return function(t, look)
         if (prototypes.recipe[k] or prototypes.technology[k]) and not waits then expect(now[name][kind][k], when .. ":", name, "lost", kind, k) end
         if k:find("^solarpunk") then expect(prototypes.recipe[k] or prototypes.technology[k], when .. ": no longer exists:", k) end
       end end
+      -- Since 0.17.0 Gardening gives saplings with Space Age too: whoever has it gets them, without researching it again.
+      local from_wood = game.forces[name].recipes[P .. "sapling-from-wood"]
+      expect(not from_wood or from_wood.enabled == game.forces[name].technologies[P .. "gardening"].researched, when .. ":", name, "and saplings from wood")
     end
   end
 

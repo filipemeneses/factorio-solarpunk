@@ -7,7 +7,8 @@
 -- trees and tiles: prototypes/final/sapling.lua, in data-final-fixes.
 --
 -- It costs the 4 wood a felled tree gives, so replanting never makes wood out of nothing. Unlocked by
--- Gardening. With Space Age it is made of tree seeds and comes with them (prototypes/compat/space-age.lua).
+-- Gardening. With Space Age that recipe has a name of its own, and Tree seeding adds one with tree seeds
+-- (prototypes/compat/space-age.lua).
 
 local name = "solarpunk-sapling"
 local icon = "__solarpunk__/graphics/icons/sapling.png"
