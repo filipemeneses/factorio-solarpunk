@@ -229,7 +229,8 @@ end
 -- storage.trackers[unit_number] = {entity, power, cone, surface, x, y, loop, multiplier, east, west, sun,
 --   ...last written}
 -- storage.surfaces[surface_index][unit_number] = true
--- storage.sweeps[surface_index] = {done = key} or, mid-sweep, {key, queue, next}
+-- storage.sweeps[surface_index] = {done = the last sweep's key, queue = its trackers' unit numbers, old = true if they are
+--   no longer all, and mid-sweep key, next}. The next sweep goes through the same list: making one for 5,000 takes 1 ms
 -- storage.petals[surface_index] = {open, since}
 -- storage.dirty[unit_number] = true: gaps to work out
 local function init()
@@ -238,6 +239,11 @@ local function init()
   storage.sweeps = storage.sweeps or {}
   storage.petals = storage.petals or {}
   storage.dirty = storage.dirty or {}
+end
+
+local function list_is_old(index)
+  local state = storage.sweeps[index]
+  if state then state.old = true end
 end
 
 local function add(entity)
@@ -256,6 +262,7 @@ local function add(entity)
   storage.trackers[unit] = record
   storage.surfaces[record.surface] = storage.surfaces[record.surface] or {}
   storage.surfaces[record.surface][unit] = true
+  list_is_old(record.surface)
   script.register_on_object_destroyed(entity)
   mark_neighbours(entity.surface, record.x, record.y)
   apply(record, targets_now(entity.surface))
@@ -269,6 +276,7 @@ local function remove(unit)
   storage.dirty[unit] = nil
   local units = storage.surfaces[record.surface]
   if units then units[unit] = nil end
+  list_is_old(record.surface)
   for _, part in pairs{record.power, record.cone} do
     if part.valid then part.destroy() end
   end
@@ -319,11 +327,17 @@ local function sweep(index, units)
   local state = storage.sweeps[index] or {}
   storage.sweeps[index] = state
   local target = targets_now(surface)
-  if not state.queue then
+  if not state.next then
     if state.done == target.key then return end
-    local queue = {}
-    for unit in pairs(units) do queue[#queue + 1] = unit end
-    state.key, state.queue, state.next = target.key, queue, 1
+    if state.old or not state.queue then
+      local queue, n = {}, 0 -- counted here: past 1024 entries #queue is slow
+      for unit in pairs(units) do
+        n = n + 1
+        queue[n] = unit
+      end
+      state.queue, state.old = queue, nil
+    end
+    state.key, state.next = target.key, 1
   end
   local queue, trackers = state.queue, storage.trackers
   local i, last = state.next, math.min(#queue, state.next + SWEEP_BUDGET - 1)
@@ -334,7 +348,7 @@ local function sweep(index, units)
     i = i + 1
   end
   if i > #queue then
-    storage.sweeps[index] = {done = state.key}
+    state.done, state.key, state.next = state.key, nil, nil
   else
     state.next = i
   end
@@ -406,7 +420,7 @@ lib.on_nth_tick =
     for index, units in pairs(storage.surfaces) do
       if next(units) then
         -- A sweep under way goes on; a new one can only start with the second.
-        if new_second or (storage.sweeps[index] and storage.sweeps[index].queue) then
+        if new_second or (storage.sweeps[index] and storage.sweeps[index].next) then
           sweep(index, units)
         end
       else
