@@ -89,6 +89,7 @@ data:extend({
     collision_box = {{-0.35, -0.35}, {0.35, 0.35}},
     selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
     drawing_box_vertical_extension = 5.5,
+    tall = true, -- "Toggle visibility of tall entities" shows what is under it
     render_layer = "above-inserters",
     lower_render_layer = "object",
     pictures = roofs,

@@ -39,3 +39,19 @@ end
 local canopy = data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"]
 assert(#canopy.stateless_visualisation_variations == #canopy.pictures and #canopy.lower_pictures == #canopy.pictures,
   "every growth of the timber canopy needs its own post, shadow and lamps")
+
+-- "Toggle visibility of tall entities" makes these see-through and lets the mouse through. Nothing else may lose its mouse unasked.
+local TALL =
+{
+  ["solarpunk-timber-canopy"] = true, ["solarpunk-wind-turbine"] = true,
+  ["solarpunk-timber-wind-turbine"] = true, ["solarpunk-wind-turbine-2"] = true,
+}
+for kind in pairs(defines.prototypes.entity) do
+  for name, entity in pairs(data.raw[kind] or {}) do
+    if name:find("^solarpunk%-") then
+      assert((entity.tall or false) == (TALL[name] or false), name .. " should " .. (TALL[name] and "" or "not ") .. "be marked as tall")
+      TALL[name] = nil
+    end
+  end
+end
+assert(not next(TALL), "no prototype " .. tostring(next(TALL)))

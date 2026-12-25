@@ -325,6 +325,7 @@ return function(say, expect, lab_surface)
       for _, bird in pairs(seen) do
         expect(perch_of(bird), kind_name, "a bird sits on a spot of its perch", bird.target.position.x, bird.target.position.y)
         expect(bird.render_layer == kind.layer, "drawn with its perch", bird.render_layer)
+        expect(bird.tall == (kind_name == "canopy"), "fades with a canopy when tall entities are hidden, and with nothing else", bird.tall)
       end
       A.perch = perch_of(seen[1])
       A.sitting = #seen

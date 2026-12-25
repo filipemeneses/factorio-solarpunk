@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.16.0
+Date: ????
+  Changes:
+    - Timber canopies and wind turbines follow the game's control "Toggle visibility of tall entities", as elevated rails do. They turn see-through and can't be clicked, so you see and reach what stands under and behind them. Your blueprints and planners skip them too, until you use it again. The game gives this control no key: choose one in the settings.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-25
   Bugfixes:
