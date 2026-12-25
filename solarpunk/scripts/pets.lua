@@ -10,6 +10,9 @@
 -- On the bicycle, the rover and the car it rides along: it runs after them, hops on if it can catch up, and hops off when its owner does.
 -- It never leaves the surface its garden is on, unless the owner stands on another one like Nauvis.
 --
+-- When its owner dies, a pet that follows them walks to the body, if it can, and waits there until they come back. It doesn't
+-- mind enemies: they take no notice of it, and it was beside its owner in the fight anyway.
+--
 -- Only pets that move cost anything each tick. The rest are thought about six times a second, each in a tick of its own, and
 -- not at all when nobody is near. A pet beside an owner who stands still looks for nothing.
 
@@ -54,6 +57,10 @@ local TURN_TICKS = 4
 local HOP_TICKS = 22
 local BOARD_REACH, BOARD_MOST = 12, 18 -- tiles from a vehicle at which it runs after its owner, and gives up
 local BOARD_TICKS = 360
+local WALKS_TO = 45         -- tiles to its owner, or to their body, that it walks; from farther off it comes from outside their view
+local LONG_WAY = 90         -- tiles: a longer way round, such as a lake's, is no way
+local WAIT_MOST = 15 * 60 * 60 -- ticks after a death that it waits by the body
+local GREETS_AT = 12        -- tiles from its owner, come back to it: before they can reach the body
 local WALKER = {layers = {player = true}}
 local BOX = {{-0.2, -0.15}, {0.2, 0.15}}
 
@@ -66,6 +73,8 @@ local floor, abs, min, max = math.floor, math.abs, math.min, math.max
 --   doing: go, down, sit, up, turn, lie, nap, rise, hop, board, mount, ride; since: the tick it began; till: when a rest ends
 --   route, step: points still to walk to, and which is next; left: tiles still to go; pace; hurry; travel: tiles walked, for the legs
 --   plan: what it does on arrival: sit, nap or bench; bench, half, seat: the bench it is on or going to
+--   vigil: {corpse, since, tries, there}: it waits by its owner's body; since: when they died; there: on its way to it, or beside it
+--   nap_way, turn_into: which way it turns round to, and what it does then: down, or else lie
 --   ride: {car, seat} it rides on, or is running to; drawn, x, y: the picture tied to it, and where
 --   lost: since when its owner is out of reach; crumb: the last point of their trail; tries: paths that weren't there
 --   asked: the path it waits for; body, coating: what is drawn; clip, frame: what they show
@@ -258,7 +267,20 @@ end
 
 -- An animal turns round on the spot before it lies down.
 local function lie_down(pet)
-  pet.nap_way = looks.naps[random(#looks.naps)]
+  pet.nap_way, pet.turn_into = looks.naps[random(#looks.naps)], nil
+  begin(pet, "turn")
+end
+
+-- The way from 1 to 8 that is nearest to this direction.
+local function way_to(dx, dy)
+  return floor(math.atan2(dx, -dy) / (2 * math.pi) % 1 * 8 + 0.5) % 8 + 1
+end
+
+-- Turns to its owner's body and sits down.
+local function sit_by_body(pet)
+  local corpse = pet.vigil.corpse
+  if not corpse.valid then return begin(pet, "down") end
+  pet.nap_way, pet.turn_into = way_to(corpse.position.x - pet.x, corpse.position.y - pet.y), "down"
   begin(pet, "turn")
 end
 
@@ -269,8 +291,7 @@ end
 
 -- Up to a seat or down from it: x, y as drawn now, `to` as drawn then. seat: the one it gets.
 local function start_hop(pet, x, y, to, seat)
-  local turn = math.atan2(to.x - x, y - to.y) / (2 * math.pi) % 1
-  pet.way = floor(turn * 8 + 0.5) % 8 + 1
+  pet.way = way_to(to.x - x, to.y - y)
   pet.hop = {x = x, y = y, to = to, seat = seat}
   pet.seat = nil
   begin(pet, "hop")
@@ -356,9 +377,9 @@ local function arrive(pet)
   if plan == "bench" then
     if pet.bench and pet.bench.valid and SEATS[pet.bench.direction] and not is_taken(pet.bench, pet.half) then return hop_on(pet) end
     leave_bench(pet)
-  elseif plan == "nap" then
-    return lie_down(pet)
   end
+  if pet.vigil then return sit_by_body(pet) end
+  if plan == "nap" then return lie_down(pet) end
   begin(pet, "down")
 end
 
@@ -420,7 +441,7 @@ local MOVES =
   end,
   turn = function(pet, age)
     if age % (2 * TURN_TICKS) == 0 then
-      if pet.way == pet.nap_way then return begin(pet, "lie") end
+      if pet.way == pet.nap_way then return begin(pet, pet.turn_into or "lie") end
       local off = (pet.nap_way - pet.way) % 8
       pet.way = (pet.way - 1 + (off <= 4 and 1 or -1)) % 8 + 1
     end
@@ -554,16 +575,21 @@ function MOVES.ride(pet)
   end
 end
 
--- The vehicle its owner is in, if a pet can ride on it.
-local function carrier(key, pet)
-  if not pet.follows then return end
+-- The character it follows, on foot or not.
+local function owner_of(key, pet)
   local who = pet.leader
   if not who then
     local player = game.get_player(key)
-    if not (player and player.connected) then return end
-    who = player.character
+    who = player and player.connected and player.character
   end
-  local car = who and who.valid and who.vehicle
+  return who and who.valid and who or nil
+end
+
+-- The vehicle its owner is in, if a pet can ride on it.
+local function carrier(key, pet)
+  if not pet.follows then return end
+  local who = owner_of(key, pet)
+  local car = who and who.vehicle
   if car and looks.rides[car.name] then return car end
 end
 
@@ -711,26 +737,46 @@ local function route_of(path, goal)
   return route
 end
 
+-- The same, or nil if there is no way, or only a long way round.
+local function short_route(path, goal)
+  if not path then return end
+  local route, long = route_of(path, goal), 0
+  for i = 2, #route do long = long + distance(route[i - 1].x, route[i - 1].y, route[i].x, route[i].y) end
+  return long <= LONG_WAY and route or nil
+end
+
 local ANSWERS =
 {
   -- Back on its owner's heels.
   follow = function(_, pet, record, path)
-    if not path then
+    local route = short_route(path, record.to)
+    if not route then
       pet.tries = (pet.tries or 0) + 1
       return
     end
     pet.tries, pet.lost, pet.crumb = 0, nil, record.to
-    set_out(pet, route_of(path, record.to), "heel", true)
+    set_out(pet, route, "heel", true)
   end,
   -- From outside the view.
   rejoin = function(_, pet, record, path)
-    if not path then
+    local route = short_route(path, record.to)
+    if not route then
       pet.tries = (pet.tries or 0) + 1
       return
     end
     appear(pet, record.surface, record.from)
     pet.tries, pet.lost, pet.crumb = 0, nil, record.to
-    set_out(pet, route_of(path, record.to), "heel", true)
+    set_out(pet, route, "heel", true)
+  end,
+  -- To its owner's body.
+  body = function(_, pet, record, path)
+    local vigil, route = pet.vigil, short_route(path, record.to)
+    if route then
+      vigil.there = true
+      set_out(pet, route, "sit", true)
+    else
+      vigil.tries = vigil.tries + 1
+    end
   end,
   stroll = function(_, pet, record, path)
     if path and pet.doing ~= "hop" then set_out(pet, route_of(path), record.plan, record.hurry) end
@@ -781,9 +827,11 @@ local function find_leader(key, pet, at, surface, tick)
   local from = foot(pet)
   local far = same and distance(from.x, from.y, at.x, at.y) or 1e9
   local tries = pet.tries or 0
-  if far < 45 and tries < 2 then return ask(key, pet, "follow", {x = from.x, y = from.y}, {x = at.x, y = at.y}, 1.5) end
+  -- To a place beside them: over more than a few tiles the game finds no path to where somebody stands.
+  local goal = surface.find_non_colliding_position("character", at, 3, 0.25) or {x = at.x, y = at.y}
+  if far < WALKS_TO and tries < 2 then return ask(key, pet, "follow", {x = from.x, y = from.y}, goal, 1.5) end
   if not pet.settled or tick - pet.lost < 180 or not is_home_ground(surface) then return end
-  if same and far < 45 and seen(surface, pet.x, pet.y) and tries < 6 then -- it waits in full view: give it time
+  if same and far < WALKS_TO and seen(surface, pet.x, pet.y) and tries < 6 then -- it waits in full view: give it time
     pet.tries = tries + 1
     return
   end
@@ -796,7 +844,7 @@ local function find_leader(key, pet, at, surface, tick)
     end
     local home = pet.surface
     pet.surface = surface -- where the path is asked for
-    ask(key, pet, "rejoin", spot, {x = at.x, y = at.y}, 1.5, {surface = surface})
+    ask(key, pet, "rejoin", spot, goal, 1.5, {surface = surface})
     pet.surface = home
   else -- an island: it is simply there
     local spot = surface.find_non_colliding_position("character", {at.x + random(-4, 4), at.y + random(-3, 3)}, 8, 0.5)
@@ -868,6 +916,98 @@ local function follow(key, pet, at, surface, bench, tick)
     local trail = pet.trail
     pet.trail = nil
     set_out(pet, trail, "heel", true)
+  end
+end
+
+-- Waiting by its owner's body ---------------------------------------------------------------------
+
+-- Places round a body, in tiles from it, where a pet neither lies on it nor under it.
+local BY_BODY =
+{
+  {x = 1.35, y = 0.1}, {x = 0.95, y = 0.75}, {x = 0, y = 1.25}, {x = -1.05, y = 0.75}, {x = -1.5, y = 0.1},
+  {x = -1.1, y = -0.75}, {x = 0, y = -1.4}, {x = 0.95, y = -0.75},
+}
+
+-- The free place by the body that is nearest to the pet, but for the first `skip` of them.
+local function spot_by_body(pet, at, skip)
+  local from, spots = foot(pet), {}
+  for _, by in ipairs(BY_BODY) do
+    local x, y = at.x + by.x, at.y + by.y
+    if not blocked(pet.surface, x, y) and not busy(pet.surface, x, y) then
+      spots[#spots + 1] = {x = x, y = y, far = distance(from.x, from.y, x, y)}
+    end
+  end
+  table.sort(spots, function(a, b) return a.far < b.far end)
+  return spots[skip + 1]
+end
+
+local function stop_waiting(pet)
+  pet.vigil, pet.asked = nil, nil
+  pet.lost, pet.tries, pet.crumb, pet.trail = nil, 0, nil, nil
+end
+
+-- A body to wait by, if the pet is near enough to walk there. Only their last one counts.
+local function wait_by(pet, corpse)
+  stop_waiting(pet)
+  local from, at = foot(pet), corpse.position
+  if corpse.surface ~= pet.surface or distance(from.x, from.y, at.x, at.y) > WALKS_TO then return end
+  pet.vigil = {corpse = corpse, since = game.tick, tries = 0}
+  pet.asleep, pet.ask_at = nil, nil
+end
+
+local function go_to_body(key, pet, tick)
+  local vigil = pet.vigil
+  local spot = vigil.tries < 3 and spot_by_body(pet, vigil.corpse.position, vigil.tries)
+  if not spot then return stop_waiting(pet) end -- no way there
+  local from = foot(pet)
+  if distance(from.x, from.y, spot.x, spot.y) <= STRAIGHT and clear_line(pet.surface, from.x, from.y, spot.x, spot.y) then
+    vigil.there = true
+    return set_out(pet, {{x = spot.x, y = spot.y}}, "sit", true)
+  end
+  pet.ask_at = tick + 30
+  ask(key, pet, "body", {x = from.x, y = from.y}, {x = spot.x, y = spot.y}, 0.5)
+end
+
+-- Gets up, says hello and runs to its owner.
+local function greet(key, pet, at)
+  stop_waiting(pet)
+  local from = foot(pet)
+  local clear = clear_line(pet.surface, from.x, from.y, at.x, at.y)
+  set_out(pet, clear and {{x = at.x, y = at.y}} or {}, "heel", true)
+  if type(key) == "number" then speak(pet, game.get_player(key)) end
+end
+
+-- Whether it still waits by the body, and does nothing else.
+local function keep_vigil(key, pet, tick)
+  local vigil, from, who = pet.vigil, foot(pet), owner_of(key, pet)
+  local far = 1e9
+  if who and who.surface == pet.surface then
+    local at = who.position
+    far = distance(from.x, from.y, at.x, at.y)
+    if far < GREETS_AT and pet.doing ~= "hop" and not pet.ride then
+      greet(key, pet, at)
+      return false
+    end
+  end
+  if not vigil.corpse.valid and (far < WALKS_TO or not seen(pet.surface, from.x, from.y)) -- somebody else who emptied it doesn't see it vanish
+    or tick - vigil.since > WAIT_MOST then
+    stop_waiting(pet)
+    return false
+  end
+  if vigil.corpse.valid and not (vigil.there or pet.asked or pet.ride or pet.doing == "hop") and tick >= (pet.ask_at or 0) then
+    go_to_body(key, pet, tick)
+  end
+  return pet.vigil ~= nil
+end
+
+local function on_died(event)
+  local index = event.player_index
+  local pet = storage.pets and storage.pets[index]
+  if not pet or not pet.follows or pet.absent or not pet.surface.valid then return end
+  local player = game.get_player(index)
+  local bodies = player.physical_surface.find_entities_filtered{type = "character-corpse", position = player.physical_position, radius = 6}
+  for _, corpse in pairs(bodies) do -- none if they had nothing with them, or if another mod takes it away
+    if corpse.character_corpse_player_index == index and corpse.character_corpse_tick_of_death == event.tick then return wait_by(pet, corpse) end
   end
 end
 
@@ -974,8 +1114,10 @@ function think(key, pet, tick)
     if absent then return end
   end
   find_ground(pet)
-  if think_of_riding(key, pet, tick) then return end
-  local at, surface, rides, bench = leader_of(key, pet)
+  local waits = pet.vigil and keep_vigil(key, pet, tick)
+  if (pet.ride or not waits) and think_of_riding(key, pet, tick) then return end
+  local at, surface, rides, bench
+  if not waits then at, surface, rides, bench = leader_of(key, pet) end
   if at and surface ~= pet.surface and not is_home_ground(surface) then at = nil end
   if at then
     pet.asleep = nil
@@ -983,7 +1125,7 @@ function think(key, pet, tick)
   else
     -- Nobody near to see it: it keeps still, and costs nothing.
     if round % 6 == 0 then
-      pet.asleep = not pet.leader and true or nil
+      pet.asleep = not pet.leader and not (waits and pet.route) and true or nil
       for _, player in pairs(game.connected_players) do
         local p = player.position
         if abs(p.x - pet.x) < NEAR and abs(p.y - pet.y) < NEAR and player.surface == pet.surface then pet.asleep = nil end
@@ -998,7 +1140,10 @@ function think(key, pet, tick)
   end
   if pet.doing == "sit" or pet.doing == "nap" then
     if round % 6 == 0 then mind_the_place(pet) end
-    if pet.follows and pet.doing == "sit" and tick >= pet.till and not pet.asked then lie_down(pet) end
+    if pet.follows and not pet.asked then
+      if pet.doing == "sit" and tick >= pet.till then lie_down(pet)
+      elseif waits and pet.doing == "nap" and not pet.seat and tick >= pet.till then set_out(pet, {}, "sit") end -- it looks up at the body now and then
+    end
   end
 end
 
@@ -1081,7 +1226,7 @@ end
 
 function lib.set_follows(pet, follows)
   pet.follows = follows
-  pet.lost, pet.tries, pet.crumb, pet.trail = nil, 0, nil, nil
+  stop_waiting(pet)
   if not follows then
     local from = foot(pet)
     pet.home = {x = from.x, y = from.y}
@@ -1147,6 +1292,7 @@ lib.add_remote_interface = function()
       return pet and {
         x = pet.x, y = pet.y, doing = pet.doing, way = pet.way, clip = pet.clip, pace = pet.pace, seat = pet.seat and pet.half,
         animal = pet.animal, coat = pet.coat, claimed = pet.claimed, follows = pet.follows, lost = pet.lost, surface = pet.surface.index,
+        waits = pet.vigil and pet.vigil.corpse, asleep = pet.asleep,
         drawn = pet.body ~= nil and pet.body.valid, ride = pet.ride and pet.ride.car.valid and pet.ride.car.unit_number, on = pet.ride and pet.ride.seat,
       }
     end,
@@ -1156,6 +1302,12 @@ lib.add_remote_interface = function()
     -- As if its leader sat on this bench, or on none.
     set_leader_bench = function(name, bench) pets()[name].leader_bench = bench end,
     set_leader = function(name, leader) pets()[name].leader, pets()[name].follows = leader, leader ~= nil end,
+    -- As if its leader had died there, this many ticks ago.
+    wait_by = function(name, corpse, ago)
+      local pet = pets()[name]
+      wait_by(pet, corpse)
+      if pet.vigil then pet.vigil.since = game.tick - (ago or 0) end
+    end,
     use_bench = function(name, bench) return try_bench(name, pets()[name], bench) end,
     stray = function(name, surface, position) send_stray(name, game.get_surface(surface), position) end,
     has_garden = function(surface, position) return has_garden(game.get_surface(surface), position) end,
@@ -1170,6 +1322,7 @@ lib.events =
   [defines.events.on_player_joined_game] = find_viewers,
   [defines.events.on_player_left_game] = find_viewers,
   [defines.events.on_player_removed] = function(event) remove(event.player_index) end,
+  [defines.events.on_player_died] = on_died,
   [defines.events.on_runtime_mod_setting_changed] = function(event)
     if event.setting == SETTING then find_viewers() end
   end,

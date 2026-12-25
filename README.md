@@ -439,6 +439,8 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `achievements` | Every achievement is gained once, by the deed itself, and not by laid flowers or a port with little to do | |
 | `canopy-vines` | How the vines climb the canopy in clean and dirty air, clones, blueprints. Canopies from old saves are in `old-saves` | `-Ticks 40000` |
 | `bench-looks` | The bench's six looks: what a change keeps, ghosts, blueprints, remnants, a pet that naps on. Its window is in `windows` | |
+| `pets`, `pet-rides`, `pet-machines`, `pet-losses` | A pet that follows, wanders, naps and rides along, a stray's visit, and what happens when its bench, vehicle, surface or player goes | `-Ticks 45000` |
+| `pet-waits`, `pet-waits-owner` | A pet that waits by its owner's body: the way there, where it sits, when it gets up and gives up; a player who dies on foot, driving, twice and looking at the map | |
 | `garden-clutter` | Its nineteen looks from four sides, clones, ghosts, blueprints, turning it. R is told to its script; real keys need the game. Its window is in `windows` | `-Setup space-age` for where it can stand |
 | `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. Its window is in `windows`; try R in the game | |
 | `windows` | Opens every window and presses everything in it, also with its building gone: no crash, choices take, X and Esc close. A window with no entry in `OPENERS` fails | |

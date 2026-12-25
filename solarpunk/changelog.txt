@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.16.0
+Date: 2026-12-25
+  Features:
+    - When you die, your cat or dog walks to your body, if it was following you and is near enough, and waits beside it. Come back and it greets you and follows you again. It comes to you by itself once the body is gone, or after 15 minutes.
+  Bugfixes:
+    - A pet that lost you now runs to you from outside your view. It appeared right beside you.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-25
   Bugfixes:
