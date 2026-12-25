@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.17.0
-Date: ????
+Date: 2026-12-25
   Changes:
     - What this mod adds now opens step by step, and it costs nothing: make one thing, and the next one appears. A new game starts with the gravel path, the timber fence and the planter box. Until now it started with 17 recipes at once.
     - A retired machine appears once you have made the machine it is made of.
