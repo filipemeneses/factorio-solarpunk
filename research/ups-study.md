@@ -1,6 +1,6 @@
 # Where the mod's UPS goes
 
-Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. The code of the mod is unchanged.
+Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3 and 7 were made the same day** on this branch: see part 5.
 
 Every number is measured unless it says otherwise. *Estimated* means worked out from measured numbers.
 
@@ -11,7 +11,7 @@ Every number is measured unless it says otherwise. *Estimated* means worked out 
 - The large test base takes 0.80 ms a tick, and an empty map 0.11 ms. So the whole mod, with its trains and power, costs about 0.69 ms: **4% of the 16.7 ms a tick may take at 60 UPS**. Half of the tick is our scripts (0.42 ms).
 - A base three times as large takes 1.71 ms. Cost grows evenly; nothing runs away.
 - The fixes below would save an *estimated* 0.1 ms in the large base. In a game at its limit that is less than half a UPS.
-- **Stutter is the better reason to act.** 5,000 trackers take 3.9 ms in one tick at dusk, 3,000 solar furnaces take 2.9 ms twice a day, and a working port takes 1 to 1.4 ms every 30 seconds.
+- **Stutter is the better reason to act.** In 0.17.0, 5,000 trackers take 3.9 ms in one tick at dusk, 3,000 solar furnaces take 2.9 ms twice a day, and a working port takes 1 to 1.4 ms every 30 seconds. All three are mended now.
 - **Of the things a base has by the hundred, solar locomotives cost the most**: 200 of them plugged into posts take 0.17 to 0.26 ms of script a tick.
 - The 230 µs that the first version of this study could not explain are power, trains, machines and garbage collection, each a little (part 2).
 
@@ -98,6 +98,25 @@ In the large base nearly all of the slowest script ticks are the ports' land cou
 
 ## 5. Fixes, ranked by measured gain
 
+### Made: 1, 2, 3 and 7
+
+Worst script tick in ms, old version against new, least of three runs:
+
+| Scene | 0.17.0 | Now |
+|---|---|---|
+| 3,000 furnaces at the switch | 3.0 | 0.17 |
+| 5,000 trackers at dusk | 3.9 | 0.43 |
+| 25 working ports | 2.2 | 0.93 |
+| 50 digesters | 0.31 | 0.12 |
+| 50 collectors | 0.15 | 0.10 |
+| Large base, ticks 1,250 to 3,650 (seven runs) | 2.05 | 1.39 |
+
+- From tick 600 to 7,400 the large base had 20 script ticks over 1.5 ms, and now has 2. Those of the land count went from about 2 ms to 1 or less.
+- **The average did not get better.** More and smaller turns cost about 3 µs a tick in the large base: 0.418 ms of script against 0.415.
+- While 5,000 trackers are freshly built, single ticks still take up to 1.6 ms for the first 20 seconds, as before: their gaps are worked out then.
+
+### All of them
+
 File names are in `solarpunk/scripts/`. The gains are *estimated* from the numbers above, except where it says "tried". Suggested limits: fix what takes more than 2% of the tick in the large base, or more than 1 ms in one tick at a number a real base may have. The first five pass.
 
 | | Fix | Helps | Gain | Effort | Risk |
@@ -112,18 +131,18 @@ File names are in `solarpunk/scripts/`. The gains are *estimated* from the numbe
 
 ### 1. Restoration ports: `restoration-port.lua`
 
-`land_progress` (838 to 850) counts 12,100 tiles up to three times in one tick, every 30 seconds for each working port. Count 11 strips of 10 rows instead, one at each visit, and show the sum when it is done. A percentage that is two seconds old hurts nobody.
+`land_progress` (838 to 850) counts 12,100 tiles up to three times in one tick, every 30 seconds for each working port. **Now** each visit counts one of 11 strips of 10 rows, and the sum shows when it is done, two seconds later.
 
 ### 2. Solar furnaces: `solar-furnace.lua`
 
 - When the sun comes or goes, the handler writes every furnace of the surface in the same tick (153 to 168): about 1 µs each. In the large base, with 300 of them, that is 0.4 ms at tick 3,780.
 - Where the sun is weaker than on Nauvis, a fifth of the furnaces is written every second by day, also in one tick.
 
-Put the furnaces in a queue and work through it in one to two seconds. Remember what each was told last, and write only what differs. Players would see them go dark one after another, which may even look better.
+**Now** the furnaces are in 30 groups, and each group has its own moment in the second. So they go dark one after another within a second, and each works as long as before.
 
 ### 3. Trackers: `sunflower-tracker.lua`
 
-`sweep` puts all trackers of a surface in a list in one tick (324 to 326), and asks for `#queue` for each of them, which is slow in long lists. Counting in a local is two lines. Tried in a copy of the mod, the list took 1.1 ms instead of 2.9 for 5,000 trackers. Keeping the list from one sweep to the next, or filling it over several ticks, would take away most of the rest.
+`sweep` puts all trackers of a surface in a list in one tick (324 to 326), and asks for `#queue` for each of them, which is slow in long lists. Counting in a local is two lines. Tried in a copy of the mod, the list took 1.1 ms instead of 2.9 for 5,000 trackers. **Now** it also keeps the list from one sweep to the next, and makes a new one only after a tracker was built or removed.
 
 ### 4. Solar locomotives: `solar-locomotive.lua`, `solar-recharge.lua`
 
@@ -150,7 +169,7 @@ No single function stands out. With timers on, drones in the air take about 30% 
 
 ### 7. Digesters and collectors: `biogas-digester.lua`, `rainwater-collector.lua`
 
-Both look at up to 50 machines in one tick (147 to 150 and 123 to 126). `queue.share` spreads a round evenly and is used everywhere else.
+Both look at up to 50 machines in one tick (147 to 150 and 123 to 126). **Now** a fifth of them has its turn every 3 ticks (digesters) or 2 (collectors), at the same pace for each. `queue.share` would not do: a lone digester would be visited five times as often, and its drum would move five times as fast.
 
 ### Not worth doing
 
@@ -194,7 +213,7 @@ Other tools, for questions these leave open:
 
 ## 7. Suggested order
 
-1. Fixes 1, 2, 3 and 7. They are small and safe, and end the stutter.
+1. Fixes 1, 2, 3 and 7. **Done.**
 2. Fix 4, one step at a time, with a measurement after each.
 3. Decide on fix 5. It is the largest change for a gain of about 5%.
 
