@@ -104,8 +104,8 @@ local add_lib = library.add_lib
 local function file_of(f) return debug.getinfo(f, "S").source:match("([^/]+)%.lua$") or "?" end
 local reported = false
 function library.add_lib(lib)
-  -- built.events and own_turn give features handlers that live in built.lua and own-turn.lua, so ask the feature's other
-  -- functions for its name.
+  -- own_turn gives features handlers that live in own-turn.lua, and in 0.17.0 and before built.events did so too: ask the
+  -- feature's other functions for its name. What features do about new buildings counts as "built" since then.
   local file
   for _, group in pairs{lib.on_nth_tick or {}, lib.events or {}, {lib.on_init, lib.on_configuration_changed}} do
     for _, f in pairs(group) do if not file or file == "built" or file == "own-turn" then file = file_of(f) end end

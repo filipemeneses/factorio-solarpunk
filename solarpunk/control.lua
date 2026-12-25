@@ -55,4 +55,5 @@ handler.add_libraries({
   require("scripts.tree-blueprints"),
   require("scripts.achievements"), -- after the features it looks back at
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards
+  require("scripts.built").library, -- tells all of the above what was built
 })
