@@ -898,8 +898,10 @@ local function mind_seeds(port, all, tick)
   local paid, seeds = paid_flights(port) > 0, slots(port).get_item_count(SEED)
   if seeds > 0 then port.seeded = true end
   local room = not port.trees or has_room(port, all.flights)
+  -- Inserters bring no seeds while more than a little wood lies inside: then that is what is in the way.
   local short = port.target and port.trees and (not room and "wood"
-    or not paid and seeds == 0 and not entity.is_crafting() and "seeds") or nil
+    or not paid and seeds == 0 and not entity.is_crafting()
+      and (entity.status == defines.entity_status.full_output and "wood" or "seeds")) or nil
   if short ~= port.short then port.short, port.short_since = short, tick end
   local hold = paid or not port.target or not room
   if entity.disabled_by_script ~= hold then entity.disabled_by_script = hold end

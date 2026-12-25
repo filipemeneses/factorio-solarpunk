@@ -112,6 +112,14 @@ if growing then
   table.insert(raw["technology"]["solarpunk-biogas"].effects, {type = "unlock-recipe", recipe = composted.name})
 end
 
+-- What comes first --------------------------------------------------------------------------------
+
+-- K2's engines need neither steel nor pipes to be researched, so what we have behind Fluid handling and Landfill could be there
+-- before what it is made of.
+for name, first in pairs({["solarpunk-biogas"] = "steel-processing", ["solarpunk-hot-springs"] = "steel-processing", ["solarpunk-soil-sprayer"] = "steam-power"}) do
+  table.insert(raw["technology"][name].prerequisites, first)
+end
+
 -- Names and texts ---------------------------------------------------------------------------------
 
 -- K2 has a Wind turbine and a Fertilizer of its own.

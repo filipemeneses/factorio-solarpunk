@@ -8,6 +8,7 @@ local styles = require("__solarpunk__/scripts/hedge-styles")
 local HEDGE = "solarpunk-hedge"
 local FLAT, CLOUD, STILTS = HEDGE, HEDGE .. "-cloud", HEDGE .. "-stilts"
 
+local FUEL = require("numbers").fuel
 return function(say, expect, lab_surface)
   local s, C = nil, {}
   local function build(name, x, y)
@@ -45,7 +46,7 @@ return function(say, expect, lab_surface)
         v.entity = assert(s.create_entity{name = v.name, position = {v.x + 0.5, v.y}, direction = N, force = "player"}, v.name)
         v.health = v.entity.health
         if v.driven then
-          v.entity.insert{name = "coal", count = 5}
+          v.entity.insert{name = FUEL, count = 5}
           v.entity.set_driver(s.create_entity{name = "character", position = {v.x + 3, 6}, force = "player"})
           v.entity.riding_state = {acceleration = defines.riding.acceleration.accelerating, direction = defines.riding.direction.straight}
         end

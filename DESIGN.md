@@ -376,7 +376,7 @@ Always optional: spent cells stay harmless, and vanilla reprocessing doesn't cha
     two ingredients. In a running game the game itself changes every placed furnace: it stays in place, but empty.
   - Scripts read what differs from the prototypes: the winds and the locomotive's roof from mod-data, the sun boiler's pace from its recipe.
   - Texts that name fertilizer or tell a changed number have a second version, whose key ends in `-krastorio`. `dev/krastorio_texts.py` makes them.
-  - Checked with stand-ins of our own (`dev/stand-ins`), written from the source of Krastorio 2 2.1.5 and Spaced Out 2.0.19, **not yet with the mods themselves**.
+  - Checked with Krastorio 2 2.1.4 and Spaced Out 2.0.19 themselves on 2026-12-25. `dev/check.py` uses stand-ins of our own (`dev/stand-ins`), which know less: run the tests with the mods themselves again when either gets a big update.
 
 ## Technical notes (checked against the 2.1.25 data files and API docs)
 

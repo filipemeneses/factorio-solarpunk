@@ -6,6 +6,7 @@ return function(say, expect, lab_surface)
   local layout = require("__solarpunk__/prototypes/base/daisugi-layout")
   local G = {}
   local NAME, CUT, POLES, WOOD = "solarpunk-daisugi-grove", 60 * 60, #layout.poles, require("numbers").cut
+  local STACK = require("numbers").stack
 
   local function place(name, x, y, more)
     local new = {name = name, position = {x, y}, force = "player", raise_built = true}
@@ -152,7 +153,7 @@ return function(say, expect, lab_surface)
     expect(wood(G.full) == WOOD * G.full.products_finished, "it kept all its wood")
     -- One short of a stack: there is no room for a whole pole.
     G.full.get_output_inventory().clear()
-    G.full.get_output_inventory().insert{name = "wood", count = 99}
+    G.full.get_output_inventory().insert{name = "wood", count = STACK - 1}
     G.stuck = G.full.products_finished
     return CUT + 600
   end
@@ -166,7 +167,7 @@ return function(say, expect, lab_surface)
     for i = 1, POLES do expect(trees[i] == G.held[1][i], "trees wait", i, trees[i], G.held[1][i]) end
     expect(G.full.products_finished <= G.stuck + 1, "no more cuts", G.full.products_finished, G.stuck)
     say("one short of a stack: wood", wood(G.full), "cuts since", G.full.products_finished - G.stuck)
-    expect(wood(G.full) == 99 + WOOD * (G.full.products_finished - G.stuck), "no wood is lost", wood(G.full))
+    expect(wood(G.full) == STACK - 1 + WOOD * (G.full.products_finished - G.stuck), "no wood is lost", wood(G.full))
     G.at = G.full.products_finished
     G.full.get_output_inventory().clear()
     return 900 -- the arm fetches the pole that waited

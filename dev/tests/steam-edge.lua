@@ -275,8 +275,8 @@ return function(say, expect)
       return 1, P.n < 60
     end,
     function()
-      local full = P.turbine.energy_generated_last_tick * 60 / 1000 -- kW, from 60 steam a second
-      local share = 10 * LESS / 60 -- of a turbine, for what a boiler makes a second
+      local full = P.turbine.energy_generated_last_tick * 60 / 1000 -- kW
+      local share = 10 * LESS / (P.turbine.prototype.get_fluid_usage_per_tick() * 60) -- of a turbine, for what a boiler makes a second
       local tile = full * share / (25 + 15 * share)
       local panel = N.panel * 3 / 1000 / 9 -- three times the sun on nine tiles
       say("turbine", full, "kW; a boiler's share", full * share, "kW, a tile", tile, "against a panel's", panel)

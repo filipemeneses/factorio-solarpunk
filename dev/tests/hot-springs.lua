@@ -44,7 +44,7 @@ return function(say, expect, lab_surface)
       local technology = force.technologies["solarpunk-hot-springs"]
       expect(technology.prerequisites["fluid-handling"], "comes after Fluid handling")
       for _, name in pairs{TAP, ENGINE, POOL} do expect(not force.recipes[name].enabled, name, "is locked at the start") end
-      force.technologies["fluid-handling"].research_recursive()
+      for _, before in pairs(technology.prerequisites) do before.research_recursive() end
       force.script_trigger_research("solarpunk-hot-springs")
       expect(technology.researched, "a script can give it")
       for _, name in pairs{TAP, ENGINE, POOL} do expect(force.recipes[name].enabled, name, "is unlocked") end
@@ -238,7 +238,7 @@ local water = (c.pool.products_finished - c.before) * 30 / ((game.tick - c.tick)
         M.player.set_controller{type = defines.controllers.character, character = surface.create_entity{name = "character", position = {0, 0}, force = "player"}}
       end
       M.player.character.destructible = false
-      game.forces.player.technologies["fluid-handling"].research_recursive()
+      for _, before in pairs(M.technology.prerequisites) do before.research_recursive() end
       return 200
     end,
     function()

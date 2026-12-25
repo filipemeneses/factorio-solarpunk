@@ -14,6 +14,8 @@ return
   gas = K2 and 12 or 20,                  -- biogas from a piece of wood
   refining = K2 and {36, 4} or {30, 5},   -- biogas to petroleum gas
   cut = K2 and 16 or 2,                   -- wood from a pole of the daisugi grove
+  stack = K2 and 200 or 100,              -- wood
+  fuel = K2 and "kr-fuel" or "coal",      -- that a car takes
   -- Seconds of a solar locomotive with three wagons over 960 tiles, by level of electric traction. Measured.
   trips = K2 and {[0] = 26.3, 24.3, 22.9, 21.3} or {[0] = 32.1, 27.3, 24.3, 20.9},
 }

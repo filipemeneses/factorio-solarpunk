@@ -3,6 +3,7 @@
 
 local PARKED, RIDDEN, FALLEN = "solarpunk-bicycle", "solarpunk-bicycle-ridden", "solarpunk-bicycle-fallen"
 local EAST = defines.direction.east
+local N = require("numbers")
 
 return function(say, expect, lab_surface)
   local B = {}
@@ -137,7 +138,9 @@ return function(say, expect, lab_surface)
       local parked = B.surface.find_entities_filtered{name = PARKED, position = {0, 58}, radius = 4}[1]
       expect(parked and parked.color and math.abs(parked.color.b - 0.8) < 0.01, "it keeps its colour parked", parked and serpent.line(parked.color))
       local technology = prototypes.technology[PARKED]
-      expect(technology.research_unit_ingredients[1].name == "automation-science-pack" and #technology.research_unit_ingredients == 1, "red science only")
+      for _, pack in pairs(technology.research_unit_ingredients) do -- Krastorio 2 puts its basic tech card beside every early science
+        expect(pack.name == "automation-science-pack" or pack.name == "kr-basic-tech-card", "red science only, not", pack.name)
+      end
       return 1
     end,
   }
@@ -149,7 +152,7 @@ return function(say, expect, lab_surface)
     Q.surface.set_tiles(tiles)
     local vehicle = Q.surface.create_entity{name = name, position = {-90, y}, direction = EAST, force = "player", quality = quality, raise_built = true}
     vehicle.orientation = 0.25
-    if name == "car" then vehicle.get_fuel_inventory().insert{name = "solid-fuel", count = 50} end
+    if name == "car" then vehicle.get_fuel_inventory().insert{name = N.k2 and N.fuel or "solid-fuel", count = 50} end
     vehicle.set_driver(Q.surface.create_entity{name = "character", position = {-94, y}, force = "player"})
     return vehicle
   end
@@ -182,7 +185,8 @@ return function(say, expect, lab_surface)
       end
       expect(math.abs(kmh.normal - 79) < 2, "a normal one is as it was", kmh.normal)
       expect(kmh.normal < kmh.uncommon and kmh.uncommon < kmh.rare and kmh.rare < kmh.epic and kmh.epic < kmh.legendary, "each is quicker")
-      expect(math.abs(kmh.legendary / kmh.car - 1) < 0.03, "legendary keeps up with a car", kmh.legendary, kmh.car)
+      local ahead = kmh.legendary / kmh.car - 1 -- of Krastorio 2's car, which is slower
+      expect(math.abs(ahead) < 0.03 or N.k2 and ahead > 0, "legendary keeps up with a car", kmh.legendary, kmh.car)
       local bicycle = Q.lanes.legendary
       Q.at = bicycle.position
       bicycle.get_driver().die()
@@ -218,7 +222,7 @@ return function(say, expect, lab_surface)
   local function put(name, x, y, orientation)
     local vehicle = L.surface.create_entity{name = name, position = {x, y}, force = "player", raise_built = true}
     vehicle.orientation = orientation
-    if name == "car" then vehicle.get_fuel_inventory().insert{name = "coal", count = 50} end
+    if name == "car" then vehicle.get_fuel_inventory().insert{name = N.fuel, count = 50} end
     if name == RIDDEN or name == "car" then
       vehicle.set_driver(L.surface.create_entity{name = "character", position = {x, 60}, force = "player"})
     end

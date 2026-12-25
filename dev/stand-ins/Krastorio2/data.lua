@@ -1,4 +1,4 @@
--- A stand-in for Krastorio 2 2.1.5, written for our tests from reading its source: only what touches Solarpunk, with K2's own
+-- A stand-in for Krastorio 2, written for our tests from its source and corrected against its release 2.1.4: only what touches Solarpunk, with K2's own
 -- names and numbers, at the loading stage where K2 does it. The game's icons stand in for its art.
 -- https://codeberg.org/raiguard/Krastorio2
 
@@ -50,8 +50,12 @@ local function technology(name, science, prerequisites, ...)
 end
 local RED = {{"automation-science-pack", 1}}
 
+local fuel = item("kr-fuel", "solid-fuel")
+fuel.fuel_value, fuel.fuel_categories = "15MJ", {"kr-vehicle-fuel"}
+
 data:extend({
   {type = "recipe-category", name = "kr-growing"},
+  {type = "fuel-category", name = "kr-vehicle-fuel"}, fuel,
   item("kr-sand", "stone"), item("kr-glass", "iron-plate"), item("kr-coke", "coal"), item("kr-fertilizer", "sulfur"),
   greenhouse, placed("kr-greenhouse", "assembling-machine-2"), turbine, placed("kr-wind-turbine", "solar-panel"),
   recipe("kr-sand", "crafting", 1, {{"stone", 2}}, "kr-sand", 2),

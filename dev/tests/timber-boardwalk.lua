@@ -69,6 +69,8 @@ return function(say, expect)
         expect(D.pumps[case], "a pump fits by", case)
         local mouth = D.pumps[case].get_fluid_box_pipe_connections(1)[1].target_position
         D.pipes[case] = S.create_entity{name = "pipe", position = mouth, force = "player"}
+        S.create_entity{name = "substation", position = {x + 9, 17}, force = "player"} -- Krastorio 2's pumps need power
+        S.create_entity{name = "electric-energy-interface", position = {x + 9, 14}, force = "player"}
         if i == 2 then
           fill(PIER, x, 20, x + 6, 26)
           expect(D.pumps[case].valid, "a pier leaves a pump standing")

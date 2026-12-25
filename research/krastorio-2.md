@@ -3,8 +3,8 @@
 Study and plan, 2026-12-25. **The user approved every number and name in it that day.** The solar locomotive's numbers are a
 start that the train tests may still move; tell the user if they do. Section 5 is ideas, not part of it. Read from the source of K2SO 2.0.19 and Krastorio 2 2.1.4 and from our 0.17.0.
 
-**Built the same day** on branch `krastorio-2`, as planned, and tested with stand-ins for both mods (`dev/stand-ins`).
-**No game was run with the real mods yet.** What building it showed is in the last section before the sources.
+**Built the same day** on branch `krastorio-2`, as planned. Tested with stand-ins for both mods (`dev/stand-ins`), then with the
+mods themselves: Krastorio 2 2.1.4 and Spaced Out 2.0.19. What building it showed is in the last section before the sources.
 
 ## What K2SO is now
 
@@ -122,15 +122,22 @@ This needs the mods from the portal, with your login: Krastorio2-spaced-out, Kra
 
 ## What building it showed
 
-Measured with the stand-ins.
+Measured with the stand-ins, and the same with the mods themselves.
 
 - **Solar locomotive: the numbers stay.** With three of K2's wagons it does 960 tiles in 26.3 s, against 32.1 s without K2, and in
   21.3 s with all research. The post charges at 3.33 MW and the roof gives 33 kW. Braking gives back a third, as before.
 - **Sun:** over a day a panel averages 70 kW, a tracker 89 and a lily 210.
 - **Wind:** K2SO's percentages are its wind divided by 15. In full wind on Vulcanus its turbine gives 107 kW (533%), and ours 693, 693 and
   2,309 kW, and 69 for a pole (231%). Legendary ones give 2.5 times that, so nothing is lost at a limit.
-- **Sun boiler:** with its share of a turbine it gives 37.5 kW a tile above Nauvis, against 33 for panels there. Without K2 it is 22 against 20.
+- **Sun boiler:** with its share of a turbine it gives 37 kW a tile above Nauvis, against 33 for panels there. Without K2 it is 22 against 20.
 - **Saplings needed one thing more:** K2SO gives tree seeds only with its greenhouse, so Gardening now brings their recipe too.
+- **Technologies needed an order:** K2's engines need no steel, so Fluid handling comes early. Biogas and Hot springs now wait for
+  Steel processing, and the soil sprayer for Steam power. The stand-ins had missed it, and now repeat it.
+- **Restoration port:** K2 stacks wood to 200, but inserters bring no seeds once 20 wood lie in a port. With the 40 seeds it had
+  loaded it stopped at 80 wood, as without K2, but asked for seeds. It now says that there is no room for wood. The same wrong
+  message came without K2, in ports with a little wood inside, up to 0.17.2.
+- **Start-up settings** of both mods change none of the numbers we read.
+- **A legendary bicycle is faster than K2's car:** 146 km/h against 124, as K2's cars are slower.
 - **Adding K2 to a running game:** placed kilns stay, and stop at night as before. But like every vanilla furnace they come back
   empty and without a recipe, as the game puts another building in their place.
 - **Biogas is weaker beside the greenhouse:** a grove's 16 wood a minute make about 320 kW of gas, half of what a generator burns.

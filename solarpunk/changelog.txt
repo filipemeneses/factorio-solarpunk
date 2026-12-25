@@ -6,6 +6,8 @@ Date: ????
     - Solar kilns and furnaces no longer pollute there. As with every furnace of Krastorio 2, you choose the recipe. If you add it to a running game, all furnaces start empty and need a recipe, ours too.
     - Our fertilizer is called compost there, and our wind turbine steel wind turbine, as Krastorio 2 has both names. Its greenhouse grows wood with our compost, and our lenses are made of its glass.
     - With Spaced Out, saplings come with Gardening and seed bombs after them. Until now neither could be reached. Our wind machines follow that mod's planets, milder than its own turbine: 231% on Vulcanus, 153% on Fulgora, 58% on Gleba.
+  Bugfixes:
+    - With Space Age, a restoration port that got no seeds because old wood lay inside said that it was out of tree seeds. It now says that there is no room for wood: take the wood out and it goes on.
   Locale:
     - The new texts come in all fourteen translations.
 ---------------------------------------------------------------------------------------------------

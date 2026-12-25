@@ -1,5 +1,6 @@
 -- Dead trees: the seed bomb restores them, burnt ones too, and the restoration port replaces them, for seeds with Space Age.
 -- Used by control.lua, which passes its helpers.
+local STACK = require("numbers").stack
 return function(say, expect)
   local PORT, BOMB, SEED = "solarpunk-restoration-port", "solarpunk-seed-bomb", "tree-seed"
   local TREES = {"tree", "plant"}
@@ -220,6 +221,18 @@ return function(say, expect)
     end,
     function()
       if not seeds then return 1 end
+      D.port.get_output_inventory().insert{name = "wood", count = 30} -- inserters bring seeds only while less than 20 lie there
+      return 120
+    end,
+    function()
+      if not seeds then return 1 end
+      local label = D.port.custom_status and D.port.custom_status.label[1]
+      expect(label == "solarpunk.port-full-of-wood", "wood that keeps the seeds out is named", label)
+      D.port.get_output_inventory().clear()
+      return 120
+    end,
+    function()
+      if not seeds then return 1 end
       expect(dead(AREA) == 25, "no seeds, no felling")
       expect(D.port.get_recipe().name == "solarpunk-replanting-flight" and D.port.recipe_locked, "it asks for seeds")
       expect(D.port.status == defines.entity_status.item_ingredient_shortage, "and says so", D.port.status)
@@ -262,7 +275,7 @@ return function(say, expect)
       expect(D.chest.get_item_count(SEED) + held() == 0, "one seed a tree", D.chest.get_item_count(SEED), held())
       -- A full port stops felling, then goes on when emptied.
       D.taker.destroy()
-      D.port.get_output_inventory().insert{name = "wood", count = 99 - wood()}
+      D.port.get_output_inventory().insert{name = "wood", count = STACK - 1 - wood()}
       S.set_tiles{{name = "sand-1", position = {-20, 20}}}
       grove(10, 10 - 40)
       D.before = dead(AREA)
