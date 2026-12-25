@@ -5,6 +5,8 @@ Date: ????
     - Big bases run more evenly. Restoration ports count their land in strips, a big field of sunflower trackers keeps its list through dusk and dawn, and biogas digesters and rainwater collectors take turns evenly.
     - Solar kilns and furnaces no longer all start and stop in the same tick. They follow the sun one after another within a second, and each works as long as before.
     - Solar trains take less work, most of all while they stand at a station. They charge, brake and drive as before.
+  Locale:
+    - Five more languages: Traditional Chinese, Turkish, Ukrainian, Italian and Czech. With these the mod comes in English and fourteen translations. No native speaker has read the new ones yet, so corrections are welcome on the mod page.
 ---------------------------------------------------------------------------------------------------
 Version: 0.17.0
 Date: 2026-12-25

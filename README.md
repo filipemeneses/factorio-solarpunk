@@ -343,7 +343,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/unlock.lua      adds a recipe to a vanilla technology
   scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, soil sprayer, solar locomotive charging and swaps, beehives, ambient life)
   graphics/, sound/          sprites, icons, terrain and sounds
-  locale/                    English, and nine translations drafted by dev/translate.py
+  locale/                    English, and fourteen translations
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
 dev/check.py                 runs every test and check, with one table at the end
 ```
@@ -369,6 +369,7 @@ This needs Windows, Python and the game, and shows no window. It works on a copy
 | Part | Checks |
 |---|---|
 | `fields` | Values in our prototypes that the game never reads, such as misspelled ones |
+| `locale` | Every language has all the lines of the English one, with their numbers, placeholders and pictures. Takes a second, without the game: run it after any change to a text |
 | `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, and sheets that could be stored smaller. The last needs Pillow: start it with the Python of factorio-art's `.venv` |
 | `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
 | `old-saves` | Saves of every release since 0.0.25, each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
