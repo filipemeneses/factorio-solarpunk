@@ -43,6 +43,7 @@ require("prototypes.base.ambient-life")
 require("prototypes.base.pets")
 require("prototypes.base.beehive")
 require("prototypes.base.beeswax-lantern")
+require("prototypes.base.dry-start")
 require("prototypes.base.tips")
 require("prototypes.base.achievements")
 
