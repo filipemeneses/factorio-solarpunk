@@ -2,8 +2,8 @@
 -- share, as strong as it blows on this planet (scripts/wind.lua), the daylight, and the pollution in its chunk. It tells what is true now, and forecasts
 -- nothing. The game sends no signal for 0, and a circuit condition reads that as 0.
 --
--- It is a constant combinator whose values this sets once a second. A vane can't be opened: anything set by hand
--- would be gone a second later.
+-- It is a constant combinator whose values this sets once a second. A vane can't be opened, nor take the settings of
+-- another combinator: anything set by hand would be gone a second later.
 --
 -- Its arrow points into the wind, against the way the game's smoke drifts, and its cups spin with the wind's strength.
 -- Both are drawings, moved only where a player may see them.
@@ -24,7 +24,7 @@ local SPIN = 0.7 -- frames a tick in full wind: about 1.2 turns a second
 local PARTS = {"cups_shadow", "vane_shadow", "cups", "vane"}
 
 -- storage.vanes: a queue of {entity, cups, vane and their shadows = drawings, speed = frames a tick of the cups,
--- offset = theirs, share = how much of the wind its planet gets, wind, daylight, pollution = what it sends}, by unit number
+-- offset = theirs, share = how much of the wind its planet gets}, by unit number
 
 local function erase(record)
   for _, part in pairs(PARTS) do
@@ -48,6 +48,26 @@ local function draw(record)
   record.speed = 0
 end
 
+-- The one section a vane sends from. A blueprint someone edited, or another mod, may have given it others, or put it in a
+-- logistic group: that is left, not written to, or every other member of the group would change too.
+local function own_section(behavior)
+  local section = behavior.get_section(1)
+  if section and behavior.sections_count == 1 and section.group == "" and section.active and section.multiplier == 1 then
+    return section
+  end
+  for i = behavior.sections_count, 1, -1 do behavior.remove_section(i) end
+  return behavior.add_section()
+end
+
+local function sends(section, values)
+  if section.filters_count ~= #values then return false end
+  for i, value in ipairs(values) do
+    local slot = section.get_slot(i)
+    if not slot.value or slot.value.name ~= value[1] or slot.min ~= value[2] then return false end
+  end
+  return true
+end
+
 -- strength, here and below: the wind now, on Nauvis
 local function send(record, strength)
   local entity = record.entity
@@ -58,11 +78,14 @@ local function send(record, strength)
   local now_pollution = pollutant and math.floor(surface.get_pollution(entity.position) + 0.5) or 0
   local behavior = entity.get_or_create_control_behavior()
   if not behavior.enabled then behavior.enabled = true end
-  if record.wind == now_wind and record.daylight == now_daylight and record.pollution == now_pollution then return end
-  record.wind, record.daylight, record.pollution = now_wind, now_daylight, now_pollution
-  local section = behavior.get_section(1) or behavior.add_section()
-  local function filter(name, value) return {value = {type = "virtual", name = name, quality = "normal"}, min = value} end
-  section.filters = {filter(WIND, now_wind), filter(DAYLIGHT, now_daylight), filter(POLLUTION, now_pollution)}
+  local section = own_section(behavior)
+  local values = {{WIND, now_wind}, {DAYLIGHT, now_daylight}, {POLLUTION, now_pollution}}
+  if sends(section, values) then return end
+  local filters = {}
+  for i, value in ipairs(values) do
+    filters[i] = {value = {type = "virtual", name = value[1], quality = "normal"}, min = value[2]}
+  end
+  section.filters = filters
 end
 
 -- Turns the arrow and sets the speed of the cups.
@@ -95,8 +118,6 @@ local function add(entity)
   entity.operable = false
   draw(record)
   queue.add(storage.vanes, id, record)
-  local behavior = entity.get_or_create_control_behavior()
-  for i = behavior.sections_count, 2, -1 do behavior.remove_section(i) end -- from a blueprint someone edited
   send(record, wind.strength(game.tick))
 end
 

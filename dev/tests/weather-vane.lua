@@ -44,11 +44,30 @@ return function(say, expect, lab_surface)
         C.s.set_pollution({0, 0}, 250)
         local behavior = C.vane.get_control_behavior() -- meddling
         behavior.enabled = false
+        -- The settings of a combinator: one section in a logistic group, and one that is not.
+        local other = put("constant-combinator", 0.5, 4.5)
+        local theirs = other.get_or_create_control_behavior()
+        for i = theirs.sections_count, 1, -1 do theirs.remove_section(i) end
+        C.group = theirs.add_section("vane-test")
+        C.group.filters = {{value = {type = "virtual", name = "signal-A", quality = "normal"}, min = 5}}
+        theirs.add_section().filters = {{value = {type = "virtual", name = "signal-B", quality = "normal"}, min = 7}}
+        C.vane.copy_settings(other)
+        C.pasted = behavior.sections_count
+        if C.pasted < 2 then -- the vane took nothing, so by script
+          behavior.get_section(1).group = "vane-test"
+          behavior.add_section().filters = {{value = {type = "virtual", name = "signal-B", quality = "normal"}, min = 7}}
+        end
         return 70
       end,
       function()
         local dirt = C.s.get_pollution({0, 0})
         expect(read(C.lamp, "daylight") == 0, "night", read(C.lamp, "daylight"))
+        say("sections pasted onto the vane", C.pasted)
+        local function stray(name) return C.lamp.get_signal({type = "virtual", name = name}, GREEN) end
+        expect(stray("signal-A") == 0 and stray("signal-B") == 0, "nothing but its own signals", stray("signal-A"), stray("signal-B"))
+        expect(C.vane.get_control_behavior().sections_count == 1, "one section", C.vane.get_control_behavior().sections_count)
+        local slot = C.group.get_slot(1)
+        expect(C.group.filters_count == 1 and slot.value.name == "signal-A" and slot.min == 5, "the group is left alone", serpent.line(slot))
         expect(dirt > 100 and math.abs(read(C.lamp, "pollution") - dirt) < 0.05 * dirt, "dirty air", read(C.lamp, "pollution"), dirt)
         C.s.daytime = (C.s.dusk + C.s.evening) / 2
         return 70

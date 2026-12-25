@@ -509,14 +509,16 @@ local function add_locomotive(entity, new)
   end
 end
 
--- A cloned post makes an interface of its own, as the clones of the hidden parts go (see lib.events).
-local function add_post(entity, cloned)
+-- A post just built makes an interface of its own, even if there is one in its place: that belongs to the post it is an
+-- upgrade of, and goes with it at the end of the tick, or is the clone of one (see lib.events). Only a post that stood
+-- there before takes the one it finds.
+local function add_post(entity, new)
   local unit = entity.unit_number
   local record = storage.charging_posts[unit] or {entity = entity}
   storage.charging_posts[unit] = record
   storage.post_turns[unit % UPDATE_TICKS][unit] = record
   if not (record.power and record.power.valid) then
-    record.power = not cloned and entity.surface.find_entity(POWER, entity.position) or entity.surface.create_entity
+    record.power = not new and entity.surface.find_entity(POWER, entity.position) or entity.surface.create_entity
     {
       name = POWER, position = entity.position, force = entity.force, create_build_effect_smoke = false,
     }
@@ -579,7 +581,7 @@ local function rebuild()
       if hums[place(hum)] ~= hum then hum.destroy() end
     end
     for _, loco in pairs(surface.find_entities_filtered{name = LOCO}) do add_locomotive(loco, false) end
-    for _, post in pairs(surface.find_entities_filtered{name = POST}) do add_post(post) end
+    for _, post in pairs(surface.find_entities_filtered{name = POST}) do add_post(post, false) end
   end
 end
 
@@ -685,17 +687,19 @@ lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
 lib.events = built.events({LOCO, POST, POWER, HUM}, function(entity, event)
-  local cloned = event.name == defines.events.on_entity_cloned
   if entity.name == LOCO then
     add_locomotive(entity, true)
   elseif entity.name == POST then
-    add_post(entity, cloned)
-  elseif cloned then
+    add_post(entity, true)
+  elseif event.name == defines.events.on_entity_cloned then
     entity.destroy() -- a hidden part of a post: the cloned post gets its own
   end
 end)
 lib.events[defines.events.on_train_changed_state] = train_changed_state
-lib.events[defines.events.on_object_destroyed] = function(event) remove_post(event.useful_id) end
+lib.events[defines.events.on_object_destroyed] = function(event)
+  -- Other mods' objects come here too, and a drawing or a train can have the number of a post.
+  if event.type == defines.target_type.entity then remove_post(event.useful_id) end
+end
 
 -- Another mod moved a post: its interface comes along, and it lets go of its train, which may be out of reach now.
 lib.events[defines.events.script_raised_teleported] = function(event)

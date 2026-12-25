@@ -33,6 +33,7 @@ vane.damaged_trigger_effect = table.deepcopy(chest.damaged_trigger_effect)
 vane.impact_category = "wood"
 vane.fast_replaceable_group = nil
 vane.next_upgrade = nil
+vane.allow_copy_paste = false -- its script sets what it sends
 vane.collision_box = {{-0.3, -0.3}, {0.3, 0.3}}
 vane.selection_box = {{-0.5, -1.3}, {0.5, 0.4}}
 vane.drawing_box_vertical_extension = 2.6
