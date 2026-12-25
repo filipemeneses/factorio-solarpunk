@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.16.0
+Date: 2026-12-25
+  Changes:
+    - The tooltips of the wind turbines and the wind pole show their average power, next to what they make in a strong wind and in a calm. The sun lily and the sunflower tracker show their average over a day and a night. So you can see how many to build. Every quality has its own numbers.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-25
   Bugfixes:

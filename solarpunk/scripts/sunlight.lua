@@ -7,6 +7,10 @@
 
 local sunlight = {}
 
+-- The day every map starts with, on Nauvis and on the planets of Space Age. The tooltips' averages are for this one.
+sunlight.DAY = {dusk = 0.25, evening = 0.45, morning = 0.55, dawn = 0.75}
+
+local SOFT_START = 0.05 -- a sunflower tracker gets full sun once a solar panel gets 5%, so the grid sees no step
 local DARK = 0.5 -- surface darkness from which a solar furnace's lens gathers too little light
 
 -- The share of full sun at `daytime` (default: now), in [0, 1], and the time of day:
@@ -20,6 +24,23 @@ function sunlight.daylight(surface, daytime)
   if t < evening then return 1 - (t - dusk) / (evening - dusk), "evening" end
   if t < morning then return 0, "night" end
   return (t - morning) / (dawn - morning), "morning"
+end
+
+-- The share of full sun a sunflower tracker gets while nothing shades it, when a solar panel gets `s`.
+function sunlight.tracked(s)
+  return s > 0 and math.min(1, s / SOFT_START) or 0
+end
+
+-- The average share of full sun over a whole day and night, for the tooltips (prototypes/final/average-output.lua): a solar
+-- panel's, or what `gather` makes of that at each moment, such as sunlight.tracked.
+local LOOKS = 1000 -- the curves are straight between hundredths of a day, so this is exact
+function sunlight.average(gather)
+  local total = 0
+  for i = 1, LOOKS do
+    local s = sunlight.daylight(sunlight.DAY, (i - 0.5) / LOOKS)
+    total = total + (gather and gather(s) or s)
+  end
+  return total / LOOKS
 end
 
 -- How strong the sun is on a surface, against Nauvis: its solar multiplier times its solar power.

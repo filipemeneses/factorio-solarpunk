@@ -39,5 +39,8 @@ local speeds = {}
 for quality in pairs(data.raw["quality"]) do speeds[quality] = 1 end
 data.raw["assembling-machine"]["solarpunk-sprinkler"].crafting_speed_quality_multiplier = speeds
 
+-- The tooltips' figures, for every quality there is by now.
+require("prototypes.final.average-output")
+
 -- Last: it reads the ground of Space Age's trees, gardens included.
 require("prototypes.final.sapling")

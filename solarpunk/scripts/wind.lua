@@ -18,7 +18,7 @@ wind.PLANETS =
 -- Everywhere else, such as other mods' planets and surfaces made by a script, it blows as on Nauvis.
 local ELSEWHERE = 1
 
-local CALM = 0.1 -- rotors never quite stop
+wind.CALM = 0.1 -- rotors never quite stop
 
 -- Wind strength on Nauvis in [CALM, 1]: three slow waves of different lengths, so it never quite repeats.
 function wind.strength(tick)
@@ -27,7 +27,16 @@ function wind.strength(tick)
     + 0.25 * math.sin(seconds * 2 * math.pi / 600)
     + 0.15 * math.sin(seconds * 2 * math.pi / 217 + 1.3)
     + 0.10 * math.sin(seconds * 2 * math.pi / 79 + 4.1)
-  return math.min(1, math.max(CALM, w))
+  return math.min(1, math.max(wind.CALM, w))
+end
+
+-- What the strength comes to on average over a long time, for the tooltips (prototypes/final/average-output.lua). It looks every
+-- LOOK seconds, which is no simple share of any wave, so the looks fall evenly over all three.
+local LOOKS, LOOK = 10000, 1009
+function wind.average()
+  local total = 0
+  for i = 1, LOOKS do total = total + wind.strength(i * LOOK * 60) end
+  return total / LOOKS
 end
 
 -- The share of that wind a surface gets. It never changes, so each machine keeps it from when it was built.

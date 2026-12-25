@@ -42,15 +42,6 @@ for phase = 0, swell.phases - 1 do
   }}
 end
 
--- What the game says of a solar panel, as the lily isn't one.
-local function kilowatts(multiplier)
-  return {"", string.format("%.4g ", POWER * multiplier), {"si-prefix-symbol-kilo"}, {"si-unit-symbol-watt"}}
-end
-local output = {name = {"description.maximum-power-output"}, value = kilowatts(1), quality_header = "quality-tooltip.maximum-power-output", quality_values = {}}
-for quality, spec in pairs(data.raw["quality"]) do
-  output.quality_values[quality] = kilowatts(spec.default_multiplier or 1 + 0.3 * spec.level)
-end
-
 local hidden_flags =
 {
   "not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game", "not-upgradable",
@@ -107,7 +98,6 @@ data:extend({
     render_layer = "object",
     random_variation_on_create = false, -- the script picks it, so that a wave runs from lily to lily
     animations = animations,
-    custom_tooltip_fields = {output},
   },
   wreck,
   {
