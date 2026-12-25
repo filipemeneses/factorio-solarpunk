@@ -7,6 +7,7 @@
   python dev/bench/bench.py base --inside pets which functions of one script
   python dev/bench/bench.py base --engine      which part of the engine and which kind of entity it goes to
   python dev/bench/bench.py unit SCENE...      what one building costs: a scene of unit/control.lua, or the name of any building
+  python dev/bench/bench.py moments            what one blueprint, one building set down or many laid tiles cost, with and without us
   python dev/bench/bench.py compare FOLDER...  this mod against other mod folders, on the same save
   python dev/bench/bench.py woods FOLDER...    the same where someone watches healthy woods with cars, trees are felled and many
                                                ponds are fully grown
@@ -201,7 +202,7 @@ def base(args):
         listed["mods"].append({"name": "solarpunk-bench-profile", "enabled": True})
         (root / "mods" / "mod-list.json").write_text(json.dumps(listed))
     columns = ["wholeUpdate", "scriptUpdate", "luaGarbageIncremental"]
-    seen, handlers, garbage, inner = {c: {} for c in columns}, {}, {}, {}
+    seen, handlers, garbage, inner, updated = {c: {} for c in columns}, {}, {}, {}, {}
     for _ in range(args.runs):
         out = measured(root, "--benchmark", save, "--benchmark-ticks", last + 10,
                        "--benchmark-verbose", "all" if args.engine else ",".join(columns), *extra)
@@ -213,6 +214,8 @@ def base(args):
         if args.by_handler:
             text = (root / "factorio-current.log").read_text(encoding="utf8", errors="replace")
             this = {}
+            for file, ms in re.findall(r"BENCHU\|(.*?)\|.*?([\d.]+)ms", text):
+                updated.setdefault(file, []).append(float(ms))
             for name, calls, ms in re.findall(r"BENCHI\|(.*?)\|(\d+)\|.*?([\d.]+)ms", text):
                 inner.setdefault(name, (int(calls), []))[1].append(float(ms))
             for tick, file, what, kb, ms in re.findall(r"BENCHH\|(\d+)\|(.*?)\|(.*?)\|([-\d.]+)\|.*?([\d.]+)ms", text):
@@ -250,6 +253,9 @@ def base(args):
             if calls:
                 print(f"{name:46}{min(ms) / n:9.4f}{calls / n:9.2f}{min(ms) / calls * 1000:9.1f}")
         return
+    after = sorted(((min(ms), file) for file, ms in updated.items()), reverse=True)
+    print(f"\nonce, on loading a save after the mod changed: {sum(ms for ms, _ in after):.1f} ms =",
+          " + ".join(f"{ms:.1f} {file}" for ms, file in after[:12]))
     print("\nmemory taken, KB a second:", ", ".join(f"{file} {kb / n * 60:.0f}" for file, kb in
                                                  sorted(garbage.items(), key=lambda g: -g[1])[:8]))
     whole = {}
@@ -305,6 +311,39 @@ def unit(args):
             print(" " * 31 + "at tick 599: " + ", ".join(f"{n} {status}" for status, n in re.findall(r"BENCHSTATUS\|(.*?)\|(\d+)", log)))
 
 
+def moments(args):
+    """Things that happen once: the least of all rounds and runs, with Solarpunk and without."""
+    found, later, proof = {}, {}, {}
+    roots = {True: profile("bench-moments", {"solarpunk": Path(args.mod).resolve(), "solarpunk-bench-moments": HERE / "moments"}, args.space_age),
+             False: profile("bench-moments-without", {"solarpunk-bench-moments": HERE / "moments"}, args.space_age)}
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(lambda root: factorio(root, "--create", root / "saves" / "moments.zip", "--map-gen-seed", 1), roots.values()))
+    for _ in range(args.runs):
+        for ours, root in roots.items():
+            # The whole tick: what robots and projectiles tell our scripts is no part of scriptUpdate.
+            whole = ticks_of(measured(root, "--benchmark", root / "saves" / "moments.zip", "--benchmark-ticks", 5110,
+                                      "--benchmark-verbose", "wholeUpdate"), "wholeUpdate")
+            text = (root / "factorio-current.log").read_text(encoding="utf8", errors="replace")
+            for name, count, ms in re.findall(r"MOMENT\|(.*?)\|(\d+)\|.*?([\d.]+)ms", text):
+                found.setdefault((name, int(count)), {}).setdefault(ours, []).append(float(ms))
+            for name, count, first, last in re.findall(r"WATCH\|(.*?)\|(\d+)\|(\d+)\|(\d+)", text):
+                ticks = [whole.get(t, 0) for t in range(int(first), int(last) + 1)]
+                later.setdefault((name, int(count)), {}).setdefault(ours, []).append(ticks)
+            for name, what in re.findall(r"PROOF\|(.*?)\|(.*)", text): proof[name, ours] = what
+    print(f"{'ms for all of them, least and median':44}{'how many':>9}{'with us':>16}{'without':>16}{'us each, ours':>15}")
+    for (name, count), by in found.items():
+        both = [f"{min(by[o]):8.2f}{st.median(by[o]):8.2f}" if o in by else " " * 16 for o in (True, False)]
+        least = min(by.get(True, [0])) - min(by.get(False, [0]))
+        print(f"{name:44}{count:9}{both[0]}{both[1]}{least * 1000 / count:15.1f}")
+    print(f"\n{'whole ticks in ms, beyond quiet ones':44}{'how many':>9}{'with us':>9}{'without':>9}{'us each, ours':>15}{'worst tick':>12}{'without':>9}   how it ended")
+    least = {key: {ours: [min(tick) for tick in zip(*runs)] for ours, runs in by.items()} for key, by in later.items()}
+    idle = {ours: st.mean(ticks) for ours, ticks in least["nothing", 1].items()}
+    for (name, count), by in least.items():
+        more = {ours: sum(ticks) - idle[ours] * len(ticks) for ours, ticks in by.items()}
+        print(f"{name:44}{count:9}{more[True]:9.2f}{more[False]:9.2f}{(more[True] - more[False]) * 1000 / count:15.1f}"
+              f"{max(by[True]):12.2f}{max(by[False]):9.2f}   {proof.get((name, True), '')}")
+
+
 def compare(args):
     """Other mod folders against this one: the same save for all, taking turns so that a slow moment hits them alike."""
     scene = f"solarpunk-bench-{'woods' if args.what == 'woods' else 'base'}"
@@ -352,7 +391,7 @@ def compare(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["micro", "base", "unit", "compare", "woods"])
+    parser.add_argument("what", choices=["micro", "base", "unit", "moments", "compare", "woods"])
     parser.add_argument("folders", nargs="*", help="compare: the other mod folders; unit: the scenes")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--only")
@@ -371,4 +410,4 @@ if __name__ == "__main__":
     parser.add_argument("--space-age", action="store_true")
     parser.add_argument("--fresh", action="store_true", help="base: build the base again")
     args = parser.parse_args()
-    {"micro": micro, "base": base, "unit": unit, "compare": compare, "woods": compare}[args.what](args)
+    {"micro": micro, "base": base, "unit": unit, "moments": moments, "compare": compare, "woods": compare}[args.what](args)

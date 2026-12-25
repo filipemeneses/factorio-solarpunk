@@ -87,12 +87,13 @@ local function timed(file, what, handler)
     local tick = event.tick
     stand_in()
     if tick < options.first or tick > options.last then return handler(event) end
+    local around = timing -- one handler can set off another, such as by laying tiles: the outer one goes on afterwards
     timing = file == options.inside
     local before = collectgarbage("count")
     local profiler = helpers.create_profiler()
     handler(event)
     profiler.stop()
-    timing = false
+    timing = around
     n = n + 1
     kept[n] = {tick, file, what, profiler, collectgarbage("count") - before}
   end
@@ -115,6 +116,15 @@ function library.add_lib(lib)
   local copy = {}
   for key, value in pairs(lib) do copy[key] = value end
   copy.events, copy.on_nth_tick = {}, {}
+  -- This mod is new to the save, so the game tells ours that its mods changed, as after an update.
+  if lib.on_configuration_changed then
+    copy.on_configuration_changed = function(data)
+      local profiler = helpers.create_profiler()
+      lib.on_configuration_changed(data)
+      profiler.stop()
+      log{"", "BENCHU|", file, "|", profiler}
+    end
+  end
   for id, f in pairs(lib.events or {}) do copy.events[id] = timed(file, EVENTS[id] or tostring(id), f) end
   for ticks, f in pairs(lib.on_nth_tick or {}) do copy.on_nth_tick[ticks] = timed(file, "every " .. ticks, f) end
   if not reported then

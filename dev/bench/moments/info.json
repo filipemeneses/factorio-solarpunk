@@ -1,0 +1,8 @@
+{
+  "name": "solarpunk-bench-moments",
+  "version": "0.0.1",
+  "title": "Solarpunk bench: single moments",
+  "author": "Filipe",
+  "factorio_version": "2.1",
+  "dependencies": ["base", "? solarpunk"]
+}
