@@ -1,25 +1,53 @@
 -- A seed bomb brings the dead trees around it back to life, then plants more on open ground, up to
 -- 5 to 10 trees in all. Withered trees get their leaves back where they stand.
 local dead_trees = require("scripts.dead-trees")
+local fires = require("scripts.fires")
 
 local RADIUS = 5
 
+-- The game puts a fire right on the tree it burns.
+local function burns(surface, tree)
+  local names = fires()
+  return names[1] and surface.count_entities_filtered{position = tree.position, radius = 0.5, name = names, limit = 1} > 0
+end
+
+-- Plants a living tree in an old one's place: another kind if `name` is given, else its twin in full leaf.
+local function replace(surface, tree, name)
+  local spec = {name = name or tree.name, position = tree.position, force = tree.force}
+  local colour, shape
+  if not name then
+    colour, shape = tree.tree_color_index, tree.graphics_variation
+    if tree.type == "plant" then spec.tick_grown = tree.tick_grown end
+  end
+  tree.destroy{raise_destroy = true}
+  local new = surface.create_entity(spec)
+  if not new then return end
+  if not name then
+    new.tree_color_index, new.graphics_variation = colour, shape
+    new.tree_stage_index, new.tree_gray_stage_index = 1, 0
+  end
+  script.raise_script_built{entity = new}
+end
+
 -- Returns how many dead trees live again. Trees that had only begun to wither recover too, uncounted.
+--
+-- A tree that lost leaves is replaced, as a fire may have taken them. The game blackens a burnt tree for good, so
+-- leaves given back to it are black, and no script can see that: a burnt tree reads like one that grew thin.
 local function restore(surface, center)
   local count = 0
   for _, tree in pairs(surface.find_entities_filtered{position = center, radius = RADIUS, type = {"tree", "plant"}}) do
-    if not tree.to_be_deconstructed() then
+    -- Another mod may have removed it when it heard of the one before.
+    if tree.valid and not tree.to_be_deconstructed() and (dead_trees.is_bare(tree) or dead_trees.withering(tree) > 0)
+      and not burns(surface, tree) then
       if dead_trees.is_bare(tree) then
-        local position = tree.position
-        local name = dead_trees.living_for(surface, position)
+        local name = dead_trees.living_for(surface, tree.position)
         if name then
           count = count + 1
-          tree.destroy{raise_destroy = true}
-          surface.create_entity{name = name, position = position, force = "neutral"}
+          replace(surface, tree, name)
         end
       else
         if dead_trees.is_dead(tree) then count = count + 1 end
-        if dead_trees.withering(tree) > 0 then tree.tree_stage_index, tree.tree_gray_stage_index = 1, 0 end
+        if tree.tree_stage_index > 1 then replace(surface, tree) else tree.tree_gray_stage_index = 0 end
       end
     end
   end

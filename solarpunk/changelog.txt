@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.16.0
+Date: ????
+  Bugfixes:
+    - A seed bomb brings burnt trees back with green leaves. They came back with blackened ones.
+    - Trees that are still on fire wait for the next seed bomb. Their new leaves only burned again.
+    - Other mods hear of each tree that a seed bomb grows in place of an old one.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-25
   Bugfixes:

@@ -5,6 +5,7 @@
 -- Planter boxes it lands on are soaked as well (scripts/planter-box.lua), without taking water from the ground.
 -- The solar rover's sprayer does the same with a wider jet.
 local bare_ground = require("scripts.bare-ground")
+local fires = require("scripts.fires")
 local own_tiles = require("scripts.own-tiles")
 local planter_box = require("scripts.planter-box")
 local restoration_port = require("scripts.restoration-port")
@@ -42,23 +43,11 @@ local function tiles_around(reach)
 end
 for _, jet in pairs(JETS) do jet.around = tiles_around(jet.reach) end
 
--- The game's own fires and other mods', by what they do: biters' acid puddles are of the type "fire" too.
-local fires
-local function burning()
-  if fires then return fires end
-  fires = {}
-  for name, prototype in pairs(prototypes.get_entity_filtered{{filter = "type", type = "fire"}}) do
-    local damage = prototype.damage_per_tick
-    if damage and damage.type == "fire" then fires[#fires + 1] = name end
-  end
-  if prototypes.entity["fire-sticker"] then fires[#fires + 1] = "fire-sticker" end
-  return fires
-end
-
 -- Puts out a few flames near a drop, the nearest first. False when nothing burns there.
 local function douse(surface, center, jet)
-  if not burning()[1] then return false end
-  local found = surface.find_entities_filtered{position = center, radius = jet.reach, name = fires}
+  local names = fires()
+  if not names[1] then return false end
+  local found = surface.find_entities_filtered{position = center, radius = jet.reach, name = names}
   if not found[1] then return false end
   for _ = 1, math.min(jet.flames, #found) do
     local flame = surface.get_closest(center, found)
