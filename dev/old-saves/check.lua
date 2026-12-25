@@ -88,6 +88,9 @@ return function(t, look)
       local says = e.thirsty.custom_status.label[1]
       expect(says ~= "solarpunk.planter-needs-water" and says ~= "solarpunk.planter-no-water-yet", "after 90 s: the old pond waters no box:", says)
     end
+    for _, box in pairs(game.surfaces.nauvis.find_entities_filtered{name = P .. "planter-box"}) do
+      expect(#box.get_tooltip_fields() > 0, "after 90 s: an old planter box doesn't tell what it cleans", box.position)
+    end
     storage.west, storage.east = nil, nil
     -- the blueprint made in the old version
     local s, stack = game.surfaces.nauvis, e.chest.get_inventory(1)[1]

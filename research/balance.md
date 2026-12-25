@@ -177,7 +177,7 @@ Yes, checked in the game's client:
 - The planter box shows "Absorbs pollution: 0.5/m".
 - The pollution statistics list planter boxes with what they really took.
 
-Since added: a limit for a whole chunk in the box's tooltip, and a table for clean air in `COMPARISONS.md`. Still missing: the flagstone lawn's "still cleans the air" doesn't say how little that is.
+Since added: in the box's tooltip a limit for a whole chunk, what the box takes right now and whether its chunk is at the limit, and a table for clean air in `COMPARISONS.md`. Still missing: the flagstone lawn's "still cleans the air" doesn't say how little that is.
 
 ### With the limit in the mod
 

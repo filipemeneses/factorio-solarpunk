@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.16.0
+Date: ????
+  Changes:
+    - Point at a planter box to see how much pollution it absorbs right now, and whether its chunk already has all the boxes its air can use. More boxes there still grow more garden. Nothing changes in how much they absorb.
+  Locale:
+    - The new texts come in all nine translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-25
   Bugfixes:
