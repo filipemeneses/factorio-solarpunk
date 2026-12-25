@@ -55,3 +55,7 @@ if mods["space-age"] then
   require("prototypes.compat.steam-propulsion")
   require("prototypes.compat.beetle-suit")
 end
+
+if mods["BottleneckLite"] then
+  require("prototypes.compat.bottleneck-lite")
+end

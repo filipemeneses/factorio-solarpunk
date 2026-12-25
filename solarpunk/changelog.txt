@@ -11,6 +11,7 @@ Date: ????
     - Timber canopies and wind turbines follow the game's control "Toggle visibility of tall entities", as elevated rails do. They turn see-through and can't be clicked, so you see and reach what stands under and behind them. Your blueprints and planners skip them too, until you use it again. The game gives this control no key: choose one in the settings.
     - The tooltips of the wind turbines and the wind pole show their average power, next to what they make in a strong wind and in a calm. The sun lily and the sunflower tracker show their average over a day and a night. So you can see how many to build. Every quality has its own numbers.
     - Point at a planter box to see how much pollution it absorbs right now, and whether its chunk already has all the boxes its air can use. More boxes there still grow more garden. Nothing changes in how much they absorb.
+    - With the mod Bottleneck Lite, the sprinkler, rainwater collector, spring tap, warm pool, daisugi grove and restoration port no longer get a status light. The solar kiln, solar furnace, biogas digester and sun boiler keep theirs.
   Bugfixes:
     - A pet that lost you now runs to you from outside your view. It appeared right beside you.
   Locale:
