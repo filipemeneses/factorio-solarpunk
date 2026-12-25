@@ -1,0 +1,229 @@
+-- Many copies of one building on an empty map, for dev/bench/bench.py unit. bench.py writes config.lua beside this file:
+-- {scene, count = how many, most = the largest count it is compared with}. The ground, the poles and the power are laid out
+-- for `most`, so that a map with none of them differs in nothing else.
+
+local config = require("config")
+local S = "solarpunk-"
+
+local surface
+local function make(name, x, y, options)
+  local new = {name = name, position = {x, y}, force = "player", raise_built = true}
+  for key, value in pairs(options or {}) do new[key] = value end
+  return surface.create_entity(new)
+end
+
+local function fill(name, left, top, right, bottom)
+  local tiles = {}
+  for x = left, right - 1 do for y = top, bottom - 1 do tiles[#tiles + 1] = {name = name, position = {x, y}} end end
+  surface.set_tiles(tiles, false, false, false, true)
+end
+
+local function water(amount) return function(machine) machine.insert_fluid{name = "water", amount = amount} end end
+local function ore(machine) machine.insert{name = "iron-ore", count = 50} end
+
+-- A collector's water runs off into a pipe that swallows it, so that it never stops.
+local function drained(machine)
+  local at = machine.position
+  make("infinity-pipe", at.x - 0.5, at.y - 1.5, {raise_built = false}).set_infinity_pipe_filter{name = "water", percentage = 0, mode = "exactly"}
+end
+
+local EVENING, SWITCH = 0.25, 0.35 - 900 / 25000 -- the furnaces switch at 0.35, about 900 ticks in
+
+local function plant(recipe) return function(machine) machine.set_recipe(recipe) end end
+
+-- name, pitch = tiles from one to the next (or {across, down}), power = on a network of substations, wires = false: every pole for
+-- itself, each = what else each one gets, daytime = when the day goes on from there. Otherwise it is noon for ever.
+local SCENES =
+{
+  ["posts-wired"] = {name = S .. "wind-pole", pitch = 6},
+  ["posts-lone"] = {name = S .. "wind-pole", pitch = 6, wires = false},
+  ["big-poles-wired"] = {name = "big-electric-pole", pitch = 6},
+  ["big-poles-lone"] = {name = "big-electric-pole", pitch = 6, wires = false},
+  ["turbines"] = {name = S .. "wind-turbine", power = true},
+  ["trackers-noon"] = {name = S .. "sunflower-tracker", pitch = 6, power = true},
+  ["trackers-evening"] = {name = S .. "sunflower-tracker", pitch = 6, power = true, daytime = EVENING},
+  ["trackers-packed-evening"] = {name = S .. "sunflower-tracker", pitch = 3, power = true, daytime = EVENING},
+  ["furnaces-noon"] = {name = S .. "solar-furnace", each = ore},
+  ["furnaces-empty"] = {name = S .. "solar-furnace"},
+  ["furnaces-switch"] = {name = S .. "solar-furnace", each = ore, daytime = SWITCH},
+  ["collectors-working"] = {name = S .. "rainwater-collector", pitch = 4, each = drained},
+  ["collectors-full"] = {name = S .. "rainwater-collector", pitch = 4, each = water(1e4)},
+  ["boxes-lone"] = {name = S .. "planter-box", pitch = 4},
+  ["boxes-rows"] = {name = S .. "planter-box", pitch = {2, 4}},
+  ["sprinklers-working"] = {name = S .. "sprinkler", pitch = 4, each = water(1e4)},
+  ["sprinklers-dry"] = {name = S .. "sprinkler", pitch = 4},
+  ["digesters-working"] = {name = S .. "biogas-digester", power = true, each = function(m) m.insert{name = "wood", count = 50} end},
+  ["digesters-empty"] = {name = S .. "biogas-digester", power = true},
+  -- The game's own machines, to compare with.
+  ["plants-empty"] = {name = "chemical-plant", power = true, each = plant("sulfuric-acid")},
+  ["plants-dry"] = {name = "chemical-plant", power = true, each = function(m)
+    m.set_recipe("sulfuric-acid"); m.insert{name = "iron-plate", count = 2}; m.insert{name = "sulfur", count = 10}
+  end},
+  ["plants-full"] = {name = "chemical-plant", power = true, each = function(m)
+    m.set_recipe("light-oil-cracking"); m.insert_fluid{name = "water", amount = 1e4}; m.insert_fluid{name = "light-oil", amount = 1e4}
+    m.insert_fluid{name = "petroleum-gas", amount = 1e4}
+  end},
+  ["bench-collector-full"] = {name = "bench-collector", pitch = 4, each = water(1e4)},
+  ["bench-collector-electric-full"] = {name = "bench-collector-electric", power = true, each = water(1e4)},
+  ["bench-sprinkler-electric"] = {name = "bench-sprinkler-electric", pitch = 4, power = true},
+  ["bench-digester"] = {name = "bench-digester", power = true},
+  ["assemblers-empty"] = {name = "assembling-machine-2", power = true, each = plant("iron-gear-wheel")},
+  ["assemblers-dry"] = {name = "assembling-machine-2", power = true, each = plant("concrete")},
+  ["stone-furnaces-working"] = {name = "stone-furnace", each = function(m) m.insert{name = "iron-ore", count = 50}; m.insert{name = "coal", count = 20} end},
+  ["groves-working"] = {name = S .. "daisugi-grove", power = true, each = water(1e5)},
+  ["ports-at-work"] = {name = S .. "restoration-port", pitch = 110, ground = "sand-1", each = function(port)
+    local at = port.position
+    port.insert_fluid{name = "water", amount = 1e6}
+    make("substation", at.x + 6, at.y + 6, {raise_built = false})
+    make("electric-energy-interface", at.x + 10, at.y + 6, {raise_built = false})
+    make("infinity-pipe", at.x + 2.5, at.y - 0.5, {raise_built = false}).set_infinity_pipe_filter{name = "water", percentage = 1}
+  end},
+}
+SCENES["ports-at-rest"] = {name = S .. "restoration-port", pitch = 110, each = SCENES["ports-at-work"].each}
+
+-- Trains -------------------------------------------------------------------------------------------
+
+local EAST, WEST = defines.direction.east, defines.direction.west
+
+-- `count` locomotives: two a train, back and forth between two stops 200 tiles apart.
+local function driving(name, fuel)
+  return function(count)
+    for i = 1, config.most / 2 do
+      local y = i * 6
+      for x = -101, 101, 2 do make("straight-rail", x, y, {direction = EAST, raise_built = false}) end
+      for _, stop in pairs{{x = 97, side = 2, direction = EAST}, {x = -97, side = -2, direction = WEST}} do
+        make("train-stop", stop.x, y + stop.side, {direction = stop.direction}).backer_name = "bench-" .. i .. "-" .. stop.side
+      end
+      if i <= count / 2 then
+        local wait, at = {{type = "time", ticks = 240 + i * 53 % 190}}, i * 37 % 60 * 2 - 60
+        local first = make(name, at, y, {direction = EAST})
+        local second = make(name, at - 7, y, {direction = WEST})
+        if fuel then for _, loco in pairs{first, second} do loco.insert{name = "nuclear-fuel", count = 3} end end
+        first.train.schedule = {current = i % 2 + 1, records =
+          {{station = "bench-" .. i .. "-2", wait_conditions = wait}, {station = "bench-" .. i .. "--2", wait_conditions = wait}}}
+        first.train.manual_mode = false
+      end
+    end
+  end
+end
+
+-- Locomotives alone on a piece of rail, beside a charging post or not. `charge` is a share of a full battery.
+local function parked(post, charge)
+  return function(count)
+    local side = math.ceil(math.sqrt(config.most))
+    for i = 0, config.most - 1 do
+      local x, y = i % side * 14 - side * 7, math.floor(i / side) * 10
+      x = x - x % 2 + 1
+      for dx = -4, 4, 2 do make("straight-rail", x + dx, y + 1, {direction = EAST, raise_built = false}) end
+      if post and i < count then make(S .. "charging-post", x - 2.5 + (config.scene == "locomotives-out-of-reach" and 5 or 0), y + 3.5) end
+      if i < count then
+        local loco = make(S .. "solar-locomotive", x, y + 1, {direction = EAST})
+        if loco then loco.burner.remaining_burning_fuel = loco.burner.currently_burning.name.fuel_value * charge end
+      end
+    end
+    for x = -side * 7 - 9, side * 7 + 9, 18 do
+      for y = -8, side * 10 + 18, 10 do make("substation", x - x % 2, y, {raise_built = false}) end
+    end
+    make("electric-energy-interface", -side * 7 - 20, -8, {raise_built = false})
+    make("substation", -side * 7 - 16, -8, {raise_built = false})
+  end
+end
+
+SCENES["trains-solar"] = {build = driving(S .. "solar-locomotive")}
+SCENES["trains-vanilla"] = {build = driving("locomotive", true)}
+SCENES["locomotives-parked"] = {build = parked(false, 1)}
+SCENES["locomotives-charging"] = {build = parked(true, 0.1)}
+SCENES["locomotives-charged"] = {build = parked(true, 1)}
+SCENES["locomotives-out-of-reach"] = {build = parked(true, 1)} -- a free post beside it, but the plug does not reach the socket
+
+-- Dirty air over ground and trees that nobody built anything on: what the mod does by itself on any map.
+SCENES["wild"] = {build = function(count)
+  local half = 400
+  for i = 1, count do
+    surface.create_entity{name = "tree-01", position = {-half + i * 37 % (2 * half) + math.random(), -half + i * 91.7 % (2 * half) + math.random()}}
+  end
+  for x = -half, half, 32 do for y = -half, half, 32 do surface.pollute({x, y}, 5000) end end
+end}
+
+-- The usual scene: rows on a square ------------------------------------------------------------------
+
+local function rows(scene, count)
+  local prototype = prototypes.entity[scene.name]
+  local pitch = scene.pitch or math.max(prototype.tile_width, prototype.tile_height) + 1
+  local across, down = pitch, pitch
+  if type(pitch) == "table" then across, down = pitch[1], pitch[2] end
+  local columns = math.ceil(math.sqrt(config.most * (scene.power and 1.3 or 1) * down / across))
+  local width = columns * across
+  local height = math.ceil(config.most * (scene.power and 1.3 or 1) / columns) * down
+  if scene.ground then fill(scene.ground, 0, 0, width, height) end
+  if scene.power then
+    for x = 0, width + 18, 18 do for y = 0, height + 18, 18 do make("substation", x, y, {raise_built = false}) end end
+    make("electric-energy-interface", -4, 0, {raise_built = false})
+  end
+  local options = {auto_connect = scene.wires}
+  local made, row = 0, 0
+  while made < count do
+    if row * down > 4 * height + 100 then break end
+    for column = 0, columns - 1 do
+      local at = {(column + 0.5) * across, (row + 0.5) * down}
+      if made < count and surface.can_place_entity{name = scene.name, position = at, force = "player"} then
+        local one = make(scene.name, at[1], at[2], options)
+        if one then
+          made = made + 1
+          if scene.each then scene.each(one) end
+        end
+      end
+    end
+    row = row + 1
+  end
+  return made
+end
+
+script.on_init(function()
+  game.map_settings.enemy_expansion.enabled = false
+  surface = game.create_surface("bench", {
+    default_enable_all_autoplace_controls = false, starting_area = 1, water = 0,
+    autoplace_settings = {
+      entity = {treat_missing_as_default = false}, decorative = {treat_missing_as_default = false},
+      tile = {treat_missing_as_default = false, settings = {["grass-1"] = {}}},
+    },
+  })
+  surface.request_to_generate_chunks({0, 0}, config.chunks or 16)
+  surface.force_generate_chunk_requests()
+  game.forces.player.enable_all_recipes()
+  local scene = SCENES[config.scene] or {name = config.scene}
+  surface.daytime = scene.daytime or 0
+  surface.freeze_daytime = not scene.daytime
+  local made = scene.build and (scene.build(config.count) or config.count) or rows(scene, config.count)
+  log("BENCHUNIT " .. made)
+  -- How many the game updates, by name: hidden parts and what goes with a building too.
+  local seen = {}
+  for _, entity in pairs(surface.find_entities_filtered{type = "tree", invert = true}) do
+    local of = seen[entity.name] or {0, 0, 0}
+    seen[entity.name] = of
+    of[1] = of[1] + 1
+    if entity.is_updatable then
+      of[2] = of[2] + 1
+      if entity.active then of[3] = of[3] + 1 end
+    end
+  end
+  for name, of in pairs(seen) do log("BENCHCENSUS|" .. name .. "|" .. of[1] .. "|" .. of[2] .. "|" .. of[3]) end
+end)
+
+script.on_nth_tick(599, function(event) -- after a while: working, asleep or full
+  if event.tick == 0 then return end
+  local bench, seen = game.get_surface("bench"), {}
+  local scene = SCENES[config.scene] or {name = config.scene}
+  -- How many trains hang on a post, by the bars its gauge shows.
+  for _, drawn in pairs(script.active_mods["solarpunk"] and rendering.get_all_objects("solarpunk") or {}) do
+    local bars = drawn.type == "sprite" and drawn.sprite:match("gauge%-%d")
+    if bars then seen[bars] = (seen[bars] or 0) + 1 end
+  end
+  for _, entity in pairs(scene.name and bench.find_entities_filtered{name = scene.name} or {}) do
+    local status = "none"
+    for key, value in pairs(defines.entity_status) do if value == entity.status then status = key end end
+    seen[status] = (seen[status] or 0) + 1
+  end
+  for status, count in pairs(seen) do log("BENCHSTATUS|" .. status .. "|" .. count) end
+  script.on_nth_tick(599, nil)
+end)

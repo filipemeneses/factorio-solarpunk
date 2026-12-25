@@ -1,299 +1,210 @@
-# Where the mod's UPS goes, and how to measure the rest
+# Where the mod's UPS goes
 
-Written on 25 December 2026 for version 0.17.0 and Factorio 2.1.28. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them.
+Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. The code of the mod is unchanged.
 
-**No benchmark was run for this study**, as asked. The code of the mod is unchanged. Every number says where it comes from:
-
-- **Measured before**: from the two earlier studies, on an i7-8700, with the mod as it was just before 0.0.29.
-- **Read**: seen in the code or in the game's own files.
-- **Estimated**: worked out from the two above. It may be wrong by a factor of two or more.
+Every number is measured unless it says otherwise. *Estimated* means worked out from measured numbers.
 
 ## 1. Verdict
 
-**The average is already low. A large gain in UPS is only likely in very large bases, or in parts nobody has measured.**
+**The mod is already light. No single fix gives a large gain in UPS, but three single ticks are worth fixing.**
 
-- The large test base takes 830 µs a tick with everything in it, against 102 µs for an empty map (measured before). So all of the mod, with its rails and trains, is about 0.73 ms. In a game that is already at its limit, removing *everything* would give back less than 3 UPS (calculated).
-- The fixes below would save an estimated 0.1 ms in that base. That is less than half a UPS. With five times as many trains and machines it could be nearly 2 UPS.
-- **The clearer gain is in stutter.** Some work grows with the number of buildings and still falls in one tick. With thousands of solar furnaces or trackers, a single tick may take several milliseconds.
-- **About 230 µs a tick is unexplained.** It is spent in the engine, not in our scripts, and it is larger than any one script. Look there first.
-- The scripts have grown by about 2,700 lines since 0.0.29, and several features were never in the test base.
+- The large test base takes 0.80 ms a tick, and an empty map 0.11 ms. So the whole mod, with its trains and power, costs about 0.69 ms: **4% of the 16.7 ms a tick may take at 60 UPS**. Half of the tick is our scripts (0.42 ms).
+- A base three times as large takes 1.71 ms. Cost grows evenly; nothing runs away.
+- The fixes below would save an *estimated* 0.1 ms in the large base. In a game at its limit that is less than half a UPS.
+- **Stutter is the better reason to act.** 5,000 trackers take 3.9 ms in one tick at dusk, 3,000 solar furnaces take 2.9 ms twice a day, and a working port takes 1 to 1.4 ms every 30 seconds.
+- **Of the things a base has by the hundred, solar locomotives cost the most**: 200 of them plugged into posts take 0.17 to 0.26 ms of script a tick.
+- The 230 µs that the first version of this study could not explain are power, trains, machines and garbage collection, each a little (part 2).
 
-So: measure first (part 5), then fix the spikes, then the trains.
+## 2. The large base
 
-## 2. What is known, and what is not
+1,000 wind poles, 300 turbines, 500 trackers, 300 solar furnaces and kilns, 360 planter boxes, 100 rainwater collectors, 60 digesters, 20 groves, 30 trains with 60 solar locomotives, 120 charging posts, 16 restoration ports, 10 rovers, four stand-in players.
 
-Large base: 1,000 wind lamp posts, 300 turbines, 500 trackers, 300 solar furnaces and kilns, 360 planter boxes, 30 trains with 60 solar locomotives, 120 charging posts, 16 restoration ports.
-
-| Part of the tick | µs | From |
-|---|---|---|
-| Whole game | 830 | Measured before |
-| All our scripts | 470 | Measured before |
-| of that, restoration ports | 127 | Measured before |
-| of that, solar locomotives and charging posts | 99 | Measured before |
-| An empty map | 102 | Measured before, on another map |
-| Power interfaces of posts, turbines and trackers | about 26 | Measured before |
-| **Left over** | **about 230** | Subtraction |
-
-The rows come from different runs, so the last line is rough.
-
-What may be in the left-over part. All of these are guesses until part 5 is done:
-
-- The 30 moving trains themselves. They cost the same with vanilla locomotives.
-- Crafting machines. Collectors, sprinklers, ports, groves, furnaces, kilns and digesters may all be updated every tick.
-- The hidden water tank of each planter box. A box that touches no other box or collector is a fluid system of its own.
-- Electric networks. A Factorio developer says many separate networks are slow and one large one is fast. **A wind lamp post that is not wired to anything is a network of its own**, with a generator in it. Along a road there can be hundreds. The test base never had this case.
-
-### Not covered by the test base
-
-| Gap | Why it matters |
-|---|---|
-| Solar furnaces switching at dusk and dawn | By calculation at about ticks 4,190 and 10,810. The base is measured from 600 to 1,800 |
-| The ports' count of restored land | Every 1,800 ticks. The first falls before tick 600, the next after about 1,800 |
-| Night, dawn, and the petals opening | Same window |
-| Space Age, several planets, other mods' ground | Never measured |
-| Sprinklers, hot springs, warm engines, biogas generators, canopies, topiaries, weather vanes, hedges, garden clutter, sun boilers | Not in the base |
-| Digesters that work | They are placed empty |
-| Low battery stops, and researched electric traction | The base has neither |
-| Ports at rest | In a long game nearly every port ends like this |
-| **The mod in a big vanilla base with little of it built** | Probably the most common case of all |
-
-## 3. What grows with what
-
-| Cost | Grows with | Average for each | Worst tick |
+| ms a tick | Average | 99% line | Worst |
 |---|---|---|---|
-| Solar locomotives | Every locomotive, parked or not, and its posts | 1.65 µs a tick (measured before: 99 / 60) | Spread over 10 ticks |
-| Restoration ports | Every working port and its drones | 7.9 µs a tick (measured before: 127 / 16) | Land count: 0.5 to 1 ms (project notes from 0.12.0) |
-| Posts, turbines, trackers | Each one, in the engine | 0.02 µs a tick (measured before) | |
-| Trackers at dusk and dawn | All trackers of a surface | Small | A list of them all, built in one tick, once a second |
-| Solar furnaces | All furnaces of a surface | About nothing on Nauvis | **All of them in one tick**, twice a day |
-| Digesters, collectors | Up to 50 at a time | Small | 0.56 and 0.25 ms (measured before) |
-| Gardens | One 16x16 plot at a time | 35 to 45 µs a tick in all | 0.72 ms (measured before) |
-| Planter boxes, land, trees | Nothing: a fixed number of looks | Small | Bounded |
-| Pets, birds, insects, frogs | Players | About 100 µs for four players (measured before) | Bounded |
-| Fences, hedges, signposts, benches, brushes | Nothing: they only react to events | None | |
+| Whole game | 0.80 | 1.5 | 3.9 |
+| All our scripts | 0.42 | 1.06 | 2.1 |
 
-## 4. Fixes, ranked
+That is from evening past dawn, ticks 600 to 14,600. Evening, night, morning and day each average 0.79 to 0.81 ms, so the night costs nothing extra. With Space Age on it is the same: 0.82 ms.
 
-Ranked by what they are likely to give for the work and risk. File names are in `solarpunk/scripts/`.
+Where the engine's part goes. These columns partly contain one another, so don't add them up:
 
-| | Fix | Helps | Expected | Effort | Risk |
+| Engine column | Large base, µs a tick | Empty map | What it is |
+|---|---|---|---|
+| `electricHeatFluidCircuitUpdate` | 102 | 37 | Power networks are 55 of it |
+| `entityUpdate` | 92 | 5 | Power interfaces 28, furnaces 16, projectiles 12, characters 12, machines 10 |
+| `transportLinesUpdate` | 58 | 36 | Neither has any belts |
+| `trains` | 43 | 0 | The 30 trains |
+| `luaGarbageIncremental` | 28 | 16 | Clearing up after scripts, up to 0.9 ms in one tick |
+| `fluidFlowUpdate` | 1 | 0 | The planter boxes' hidden tanks cost nothing worth naming |
+
+## 3. What each building costs
+
+An empty map against the same map with 1,000 copies, three runs each. **µs a tick for 1,000 copies**; the game's own things for comparison.
+
+| Building | Whole tick | Our scripts | Note |
+|---|---|---|---|
+| Beehives | 56 | 44 | |
+| Charging posts, no trains | 69 | 44 | |
+| Planter boxes, apart | 22 | 15 | In rows with shared water: 18 |
+| Rainwater collectors, working | 75 | 12 | |
+| Rainwater collectors, full | 71 | 11 | Never sleep |
+| Digesters, working | 106 | 18 | *Stone furnaces: 90* |
+| Digesters, empty | 58 | 14 | Never sleep |
+| Sprinklers, working | 55 | 1 | |
+| Sprinklers, dry | 62 | 1 | Never sleep |
+| Daisugi groves | 109 | 45 | |
+| Solar furnaces, working | 39 | 1 | *Stone furnaces: 90* |
+| Solar furnaces, empty or at night | 0 | 0 | Sleep |
+| Turbines | 27 | 9 | |
+| Wind poles, wired | 21 | 9 | *Big poles: 0* |
+| Wind poles, wired to nothing | 247 | 12 | *Big poles: 187* |
+| Sunflower trackers, noon | 27 | 2 | At dusk 29, of which 14 script |
+| Weather vanes | 534 | 437 | Nobody builds many |
+| Canopies, benches, fences, topiaries, ponds | 0 to 10 | 0 to 1 | |
+
+Trains and ports, **µs a tick for each one**:
+
+| | Whole tick | Our scripts |
+|---|---|---|
+| Solar locomotive, driving | 1.1 | 0.46 |
+| *Locomotive of the game, driving* | *0.6* | *0* |
+| Solar locomotive, parked, no post near | 0.31 | 0.25 |
+| Solar locomotive, plugged in and full | 1.0 | 0.87 |
+| Solar locomotive, charging | 1.5 | 1.28 |
+| Solar locomotive, beside a free post that can't reach it | 1.3 | 1.07 |
+| Restoration port, working | 10 | 7.5 |
+| Restoration port, land all green | 1.0 | 0.5 |
+
+Each port has its own power supply and water pipe, which the first column includes.
+
+What this settles:
+
+- **Our scripts are not what keeps collectors, sprinklers and digesters awake.** Copies of them under another name, which no script knows, stay awake too. The game's chemical plants act the same: 91 µs while they lack a fluid, 62 µs when full. Assemblers, chemical plants and solar furnaces that lack a solid item do sleep. The digester doesn't, and why is open: it is the only furnace here with a gas output.
+- **A pole wired to nothing is expensive, but any pole is.** A wind pole adds only its rotor. Few players leave hundreds unwired, so there is nothing to fix.
+- **A full train at a post costs 3.5 times as much as one parked elsewhere**, for doing nothing.
+- **For someone who has built nothing of ours the mod is nearly free**: 20 to 35 µs a tick on an untouched, polluted map, against the same map without the mod. That is 0.2% of what a tick may take. 20,000 trees made no difference.
+
+## 4. The worst single ticks
+
+| What | Size of the tick | How often |
+|---|---|---|
+| Trackers at dusk and dawn: a list of all of them | 1.1 ms for 2,000, **3.9 ms for 5,000** | Every 2 seconds with 2,000, every 5 with 5,000 |
+| Solar furnaces: all switched at once | 1.0 ms for 1,000, **2.9 ms for 3,000** | Twice a day |
+| Restoration port: counting its land | **1 to 1.4 ms** for each port, with timers on | Every 30 seconds while it works |
+| Trains beside posts that can't reach them | 1.8 ms for 300 locomotives | Several times a second |
+| Garbage collection | up to 0.9 ms | Now and then |
+
+In the large base nearly all of the slowest script ticks are the ports' land count.
+
+## 5. Fixes, ranked by measured gain
+
+File names are in `solarpunk/scripts/`. The gains are *estimated* from the numbers above, except where it says "tried". Suggested limits: fix what takes more than 2% of the tick in the large base, or more than 1 ms in one tick at a number a real base may have. The first five pass.
+
+| | Fix | Helps | Gain | Effort | Risk |
 |---|---|---|---|---|---|
-| 1 | Spread the furnace switch over a second or two | Stutter | Estimated 1 to 3 ms less in one tick for every 1,000 furnaces, at 1 to 3 µs for two writes | Small | Low |
-| 2 | Visit locomotives and posts less often, and keep the traction level | Average | Estimated -40 to -50 µs in the large base, more with more trains | Medium | Medium |
-| 3 | Wind posts and trackers as hidden solar panels | Average and stutter | Measured before: -4 to -5% of the tick; trackers' 99% line 0.37 to 0.03 ms | Medium | Medium |
-| 4 | Count the ports' land in strips | Stutter | Estimated 0.5 to 1 ms less in one tick | Small | Low |
-| 5 | Digesters and collectors take turns by share | Stutter | Estimated 0.2 to 0.4 ms less in one tick | Very small | Low |
-| 6 | Read a garden plot in two halves, or half as often | Stutter | Half as often was measured before at about -2% of the tick | Small | Low |
-| 7 | Leave train events early if no solar locomotive exists | Average, in big vanilla railways | Unknown, probably a few µs | One line | Very low |
+| 1 | Count the ports' land in strips | Stutter | 1 to 1.4 ms less in one tick, in every base with a working port | Small | Low |
+| 2 | Spread the furnace switch over a second or two | Stutter | About 1 ms less in one tick for every 1,000 furnaces | Small | Low |
+| 3 | Count while building the trackers' list | Stutter | **Tried**: 3.9 to 2.3 ms for 5,000 trackers, 1.1 to 0.8 for 2,000 | Two lines | Very low |
+| 4 | Visit resting trains less often | Average | 40 to 50 µs in the large base (5 to 6%); 0.2 ms with 300 full locomotives at posts | Medium | Medium |
+| 5 | Wind poles, turbines and trackers as hidden solar panels | Average | About 40 µs in the large base (5%), as measured in the older study | Medium | Medium |
+| 6 | Visit a port's waiting drones only when their wait is over | Average | Perhaps 1 to 2 µs a tick for each working port | Medium | Medium |
+| 7 | Digesters and collectors take turns by share | Stutter | 0.1 to 0.25 ms less in one tick | Very small | Low |
 
-### 1. Solar furnaces: `solar-furnace.lua`
+### 1. Restoration ports: `restoration-port.lua`
 
-Read:
+`land_progress` (838 to 850) counts 12,100 tiles up to three times in one tick, every 30 seconds for each working port. Count 11 strips of 10 rows instead, one at each visit, and show the sum when it is done. A percentage that is two seconds old hurts nobody.
 
-- When the sun comes or goes, the handler writes every furnace of the surface in the same tick (lines 153 to 168).
-- `apply` (32 to 39) writes `disabled_by_script` and `custom_status` each time, without asking whether they changed.
-- Where the sun is weaker than on Nauvis, a fifth of the furnaces is written every second by day, all in one tick.
+### 2. Solar furnaces: `solar-furnace.lua`
 
-Fix: put the furnaces in a queue and work through it in one to two seconds. Remember what each was told last, and write only what differs. On planets with a weak sun, the fifth that is due can be spread over the 60 ticks of its second.
+- When the sun comes or goes, the handler writes every furnace of the surface in the same tick (153 to 168): about 1 µs each. In the large base, with 300 of them, that is 0.4 ms at tick 3,780.
+- Where the sun is weaker than on Nauvis, a fifth of the furnaces is written every second by day, also in one tick.
 
-Players would see the furnaces go dark one after another instead of all at once, which may even look better.
+Put the furnaces in a queue and work through it in one to two seconds. Remember what each was told last, and write only what differs. Players would see them go dark one after another, which may even look better.
 
-**Settles it:** scene "furnaces" in part 5. If 1,000 furnaces take less than 0.5 ms, leave it.
+### 3. Trackers: `sunflower-tracker.lua`
 
-### 2. Solar locomotives: `solar-locomotive.lua`, `solar-recharge.lua`
+`sweep` puts all trackers of a surface in a list in one tick (324 to 326), and asks for `#queue` for each of them, which is slow in long lists. Counting in a local is two lines. Tried in a copy of the mod, the list took 1.1 ms instead of 2.9 for 5,000 trackers. Keeping the list from one sweep to the next, or filling it over several ticks, would take away most of the rest.
 
-Read:
+### 4. Solar locomotives: `solar-locomotive.lua`, `solar-recharge.lua`
 
-- `update_locomotives` (618 to 650) visits every locomotive every 10 ticks, also one parked with a full battery.
-- In every tick it works out the sun again, with about eight reads from the surface. It also looks up the traction level again, with one joined name and one technology lookup for each researched level (92 to 99). The test base has researched nothing, so **the measured 99 µs leave this out**.
-- `update_posts` (652 to 666) checks and charges for every plugged train every 10 ticks, also when it is full. For a train on a low battery stop, `recharge.charged` (150 to 167) also reads the schedule each time.
+Every locomotive is visited every 10 ticks, whatever it does. A visit takes 2.5 µs for a parked one, and `update_posts` adds 6 for a full one at a post. In steps that can each be measured alone:
 
-Fix, in steps that can each be measured alone:
-
-1. Keep sun and traction level for 60 ticks, in `storage`. Research can clear the level at once.
-2. Visit a parked, full locomotive every 60 ticks. Any change of the train's state brings it back.
+1. Look at a parked, full locomotive every 60 ticks, at a post or not. Any change of the train's state brings it back.
+2. A parked train that no post around it can reach stops searching until it moves or a post is built.
 3. Visit a train on its way every 30 ticks, and give it the sun of the time that passed.
-4. Look at a full train at a post every 60 ticks.
+4. Keep sun and traction level for 60 ticks.
 
 Watch out for:
 
-- **Braking energy.** It follows the speed lost between two visits, so longer gaps give nearly the same. But a train that brakes *and* stops between two visits is no longer in a braking state, and would lose that energy. It needs one visit when the state changes.
-- **The post's buffer.** It holds 200 kJ, which is 12 ticks at 1 MW. Charging itself can't be visited less often without a larger buffer in `prototypes/base/charging-post.lua`.
+- **Braking energy.** It follows the speed lost between two visits. A train that brakes *and* stops between two visits would lose it, so it needs one visit when its state changes.
+- **The post's buffer.** It holds 200 kJ, which is 12 ticks at 1 MW, so charging itself can't be visited less often without a larger buffer in `prototypes/base/charging-post.lua`.
 - Trains must still crawl home on a flat battery.
 
-**Settles it:** `--inside solar-locomotive`, then `--scale 3`. The tests for locomotives, energy and charging must pass unchanged.
+### 5. Hidden solar panels: `wind-pole.lua`, `wind-turbine.lua`, `sunflower-tracker.lua`
 
-### 3. Wind posts and trackers as panels: `wind-pole.lua`, `sunflower-tracker.lua`
+This is variant A of [mod-optimizations.md](mod-optimizations.md), built and measured there but not chosen. Its cautions still hold: old saves must swap hidden parts, the power is drawn together with solar panels, and the power window lists trackers under up to 16 names. The sun lily already works this way. A player reported panels with the wrong power on planets in 2.1.11, so check every planet.
 
-This is variant A of [mod-optimizations.md](mod-optimizations.md), where it was built and measured but not chosen. Its cautions still hold: old saves must swap hidden parts, the power is drawn together with solar panels, and the power window lists trackers under up to 16 names.
+### 6. Ports' drones: `restoration-port.lua`
 
-New since then:
+No single function stands out. With timers on, drones in the air take about 30% of the port's time, drones waiting or charging 20%, the port itself 20%. The waiting ones know the tick they are waiting for, so they need no visits before it.
 
-- **The sun lily already works this way** (hidden panel and hidden pole, no script), so there is a pattern to follow.
-- The tracker's list is built with `queue[#queue + 1]` over all trackers (324 to 326). Past 1,024 entries `#` is slow: 478 ns at 5,000 (measured before). For 5,000 trackers that alone is an estimated 1 to 2.5 ms, once a second for 40% of the day.
-- A player reported panels giving the wrong power on planets in 2.1.11. The report was still open when read, and a developer could not reproduce it. Check the power on every planet before trusting this.
+### 7. Digesters and collectors: `biogas-digester.lua`, `rainwater-collector.lua`
 
-If the change is too large, two small ones get most of the spike and some of the average:
-
-- Count the entries in a local instead of asking `#queue`. Two lines.
-- Write the wind every 3 seconds instead of every second (`ROUND` 18). By calculation the wind then moves by at most 4.5% of full strength between two writes, and 1.7% on average. Now it is 1.5% and 0.6%.
-
-**Settles it:** scenes "trackers" and "lone posts".
-
-### 4. Restoration ports: `restoration-port.lua`
-
-Read:
-
-- `land_progress` (838 to 850) counts 12,100 tiles up to three times in one tick, every 30 seconds for each working port. Alien Biomes makes the lists of names longer. Whether that matters is unknown.
-- The handler for every tick (1280 to 1295) walks all drones, guests and ports to pick those whose turn it is.
-- With Space Age, `has_room` (812) walks all drones of all ports each time a port wants to replace trees.
-
-Fix: count the land in 11 strips of 10 rows, one at each visit, and show the sum when it is done. A percentage that is two seconds old hurts nobody.
-
-A port costs more on average than anything else we have, and the earlier numbers do not say why. Run `--inside restoration-port` before changing more.
-
-A port at rest looks cheap: an estimated 0.2 to 0.3 µs a tick. Not worth a list of its own unless the scene "ports at rest" says otherwise.
-
-### 5. Digesters and collectors: `biogas-digester.lua`, `rainwater-collector.lua`
-
-Both look at up to 50 machines in one tick (lines 147 to 150 and 123 to 126). With fewer than 50, they look at *all* of them every time. `queue.share` spreads a round evenly and is used everywhere else.
-
-What the collector's loop does is only for the eye, so it could also skip machines nobody sees, with `in-view.lua`. The digester's loop also handles spoiled items, which must go on.
-
-### 6. Gardens: `garden-growth.lua`
-
-One visit reads 324 tiles (127 to 142), which is an estimated 130 µs, plus the growing. Nothing here grows with the base. Do it last, if at all.
-
-### 7. Train events: `solar-locomotive.lua`
-
-`train_changed_state` (678 to 692) walks the locomotives of *every* train in the game, also when no solar locomotive was ever built. One check at the top ends it.
+Both look at up to 50 machines in one tick (147 to 150 and 123 to 126). `queue.share` spreads a round evenly and is used everywhere else.
 
 ### Not worth doing
 
-- **Turbines as panels**, handlers switched off when idle, filters on build events, more locals: turned down before, with numbers.
-- **`LuaNotificationQueue` instead of `.valid`.** New in 2.1, and neat. But `.valid` costs 149 ns, so the most it could save is a few µs.
-- **Fewer planter box visits.** Already limited to 4 boxes every 2 ticks.
+- **Leaving train events early when there is no solar locomotive** (fix 7 of the first version): 100 of the game's own locomotives cost the mod under 1 µs a tick.
+- **Gardens in two halves.** They took under 0.05 ms on average in the older study and don't grow with the base.
+- **Making idle machines sleep.** The game decides that, and its own machines cost the same.
+- **Poles wired to nothing, weather vanes, beehives.** Too cheap, or too few of them.
+- **Handlers switched off when idle, filters on build events, more locals, `LuaNotificationQueue`**: turned down before, or worth a few µs at most.
 - **Rewriting pets, birds or insects.** They cost per player, not per building.
 
-## 5. Profiling plan
-
-### Tools
-
-| Tool | Answers | State |
-|---|---|---|
-| **`dev/bench/bench.py`** | Which script, handler and function; new against old | Ours. Reads only 3 of the game's columns |
-| **`--benchmark-verbose all`** | Which part of the *engine*, and since 2.1.8 **which kind of entity** | In the game. We don't use it yet. **The most useful step** |
-| **Native debug adapter (`--dap`)** | Which line of Lua, as a flame graph | New in 2.1, in the game. Writes a profile file to `script-output` |
-| [FMTK](https://github.com/justarandomgeek/vscode-factoriomod-debug) 2.1 | The same, from VS Code, with "Start Profile" and "Stop Profile" | Uses the game's own adapter since 2.1.2 |
-| **Native sampling with `factorio.pdb`** | Which function *inside* the game | The symbols ship in `bin/x64`. Players have used Very Sleepy and Visual Studio this way. Windows' own recorder, `wpr`, is on this computer; the viewer is not |
-| [BELT](https://github.com/florishafkenscheid/BELT) 4.4 | Many saves in one go, as a check on our own tool | Free. Comparing two mod folders is not documented |
-| F4: `show-time-usage`, `show-entity-time-usage` | A first look in a real save | In the game |
-
-Not useful: the old Lua Profiler mod (made for 0.17 and 0.18), and Tracy (no trace of it in the game).
-
-### Rules
-
-Those of [lua-performance.md](lua-performance.md), and:
-
-- **Don't add up the engine's columns.** By their names, some contain others: `electricHeatFluidCircuitUpdate` and `electricNetworkUpdate`, for example.
-- Look at the average, the 99% line and the worst tick. Players feel the last two.
-- Write down the game version, the mod's commit and the computer with every result.
-- A profiler that times each line or entity slows the game. Use it to find *where*, and a plain run to say *how much*.
-
-### Step 1. What works today
-
-Nothing to build. **None of these has been run.**
-
-From dusk through the night past dawn. At the measured speed each run takes about 12 seconds, plus loading:
+## 6. How it was measured, and how to do it again
 
 ```powershell
-python dev/bench/bench.py base --fresh --first 600 --ticks 14000
-```
-
-The furnace switch at dusk, and which handlers run then:
-
-```powershell
-python dev/bench/bench.py base --first 4000 --ticks 400 --by-handler
-```
-
-Inside the two largest scripts:
-
-```powershell
-python dev/bench/bench.py base --inside solar-locomotive
+python dev/bench/bench.py base --engine
 ```
 
 ```powershell
-python dev/bench/bench.py base --inside restoration-port
+python dev/bench/bench.py unit locomotives-charged --counts 300
 ```
 
-What grows, and what Space Age adds:
+`unit` takes any scene of `dev/bench/unit/control.lua`, or the name of any building, and `--counts 1000,3000` to see how it grows. `base --by-handler` and `base --inside solar-locomotive` say which script and which function. Compare two versions with `compare`, or give a changed copy with `--mod`.
 
-```powershell
-python dev/bench/bench.py base --scale 3
-```
+- **Other programs were running**, Blender at times. The tool now waits while others use more than 3 of the 12 threads, and throws a run away if they did so during it.
+- Each number is the least of three runs, tick by tick, as the same save always plays out the same way.
+- The empty map came out between 110 and 126 µs from one batch to the next. So a difference of less than about 5 µs means nothing. Each building was compared with an empty map from its own batch.
+- `--mod` used to keep the mod folder of an earlier run without a word. That is mended, and no result here was affected.
+- `unit` prints how many machines work, sleep or starve, and how many trains are plugged in. Look at that first: a scene that doesn't do what its name says gives a wrong number, as one of ours did.
+- Timers slow the game. `--by-handler` and `--inside` say *where*, and a plain run says *how much*.
+- Look at the 99% line and the worst tick too. Players feel those.
 
-```powershell
-python dev/bench/bench.py base --space-age --fresh
-```
+Other tools, for questions these leave open:
 
-Keep `--by-handler` to short stretches: it keeps a timer for every call until the end.
+| Tool | Answers |
+|---|---|
+| **Native debug adapter (`--dap`)**, or [FMTK](https://github.com/justarandomgeek/vscode-factoriomod-debug) 2.1 in VS Code | Which line of Lua, as a flame graph |
+| **Native sampling with `factorio.pdb`**, with Very Sleepy or `wpr` | Which function *inside* the game. The symbols ship in `bin/x64` |
+| [BELT](https://github.com/florishafkenscheid/BELT) 4.4 | Many saves in one go, as a check on our own tool |
+| F4: `show-time-usage`, `show-entity-time-usage` | A first look in a real save |
 
-### Step 2. Teach `bench.py` three things
+`dev/check.py` still has no speed check. Before each release, compare with the last one: more than 10% in the average or 20% in the 99% line deserves a look.
 
-1. **`base --engine`**: run with `--benchmark-verbose all`, and list every engine column and every kind of entity by time. This explains the 230 µs.
-2. **`unit NAME`**: the cost of one building. An empty map against the same map with 1,000 and 3,000 copies. It gives µs for each 1,000, for the whole tick, for scripts and for entities. If 3,000 don't cost three times as much as 1,000, something grows faster than it should.
-3. **`census`**: how many of our entities the engine updates, from `LuaEntity.is_updatable` and `active`. It shows at once which hidden parts are for free.
+## 7. Suggested order
 
-### Step 3. Scenes to add
-
-| Scene | Built of | Question |
-|---|---|---|
-| Furnaces | 1,000 and 3,000 solar furnaces, ticks 4,000 to 4,400 | How long is the tick of the switch? |
-| Trackers | 2,000 and 5,000, spaced and packed, at dusk | How long is the tick that builds the list? |
-| Trains | 300 locomotives: a third driving, a third charging, a third parked full. Traction researched | What does each state cost? |
-| Lone posts | 1,000 wind lamp posts wired together, and 1,000 not wired | Do single networks cost more? |
-| Lone boxes | 1,000 planter boxes apart, and 1,000 in rows with collectors | The same for water |
-| Machines | Collectors, sprinklers, digesters: working, full and starved | Do they sleep when they have nothing to do? |
-| Ports | 50 at work past tick 3,600, and 50 at rest | The land count, and the cost of a finished port |
-| Planets | Space Age, each building on the planets where it stands | Furnaces with a weak sun; many surfaces |
-| **A vanilla megabase** | A large save, with the mod and without it | What does the mod cost someone who has hardly built any of it? |
-
-For the last one, players share large saves on [Factorio Bench](https://factoriobench.com). One of your own old saves would do as well.
-
-### Step 4. Only if step 2 leaves a question
-
-- **Lua**: record a flame graph with FMTK in a save of the scene in question.
-- **Engine**: record the benchmark with `wpr` or Very Sleepy and the game's symbols. Good for one question, such as "what does it do with 1,000 lone posts?".
-
-### Step 5. Keep it that way
-
-`dev/check.py` has no speed check. Before each release, compare with the last one. The limits already agreed on stay: more than 10% in the average or 20% in the 99% line deserves a look. New scenes make sure that a new feature is in the base at all.
-
-### When to fix something
-
-Suggested limits, to change as you like. Fix it if it takes:
-
-- more than 2% of the whole tick in the large base, or
-- more than 1 ms in one tick, at a number of buildings that a real base may have.
-
-Otherwise leave it, and write down that it was measured.
-
-## 6. Suggested order
-
-1. Run step 1 as it is.
-2. Build `--engine` and `unit`, and find the 230 µs. **The ranking in part 4 may change after this.**
-3. Fix the furnace switch, the land count, and digesters and collectors. They are small and safe.
-4. Fix the locomotives, one step at a time, with a measurement after each.
-5. Decide on the hidden panels, with the results of "trackers" and "lone posts" on the table.
+1. Fixes 1, 2, 3 and 7. They are small and safe, and end the stutter.
+2. Fix 4, one step at a time, with a measurement after each.
+3. Decide on fix 5. It is the largest change for a gain of about 5%.
 
 One branch for each fix, with a `compare` against `main`.
 
-## 7. Limits of this study
+## 8. Limits
 
-- Nothing was run, so no claim about speed is newer than 23 December 2026.
-- All scripts that do regular work were read. Of the prototypes, a few passive ones were only searched for settings that cost time.
-- Costs for each building were taken as even. The first few trains or ports may cost more than the next ones.
-- How the engine treats sleeping machines and single networks is from the wiki and from developers' posts, some of them from before 2.0.
+- **A real megabase was not measured.** That needs a large save, either a download from [Factorio Bench](https://factoriobench.com) or one of your own.
+- Not measured: hot springs, warm engines, biogas generators, sun boilers and hedges, other planets' ground, other mods, and researched electric traction.
+- Benchmarks have no players. The large base uses stand-ins for them, so pets, birds and insects are only roughly right. In the scenes of single buildings nobody is looking, so what is drawn only in view is left out.
 - One computer. A server or a laptop may give another ranking.
 
 ## Sources

@@ -103,10 +103,11 @@ local add_lib = library.add_lib
 local function file_of(f) return debug.getinfo(f, "S").source:match("([^/]+)%.lua$") or "?" end
 local reported = false
 function library.add_lib(lib)
-  -- built.events gives every feature handlers that live in built.lua, so ask the feature's other functions for its name.
+  -- built.events and own_turn give features handlers that live in built.lua and own-turn.lua, so ask the feature's other
+  -- functions for its name.
   local file
   for _, group in pairs{lib.on_nth_tick or {}, lib.events or {}, {lib.on_init, lib.on_configuration_changed}} do
-    for _, f in pairs(group) do if not file or file == "built" then file = file_of(f) end end
+    for _, f in pairs(group) do if not file or file == "built" or file == "own-turn" then file = file_of(f) end end
   end
   if file == options.inside then
     for _, group in pairs{lib.on_nth_tick or {}, lib.events or {}} do for _, f in pairs(group) do wrap_locals(f, file) end end

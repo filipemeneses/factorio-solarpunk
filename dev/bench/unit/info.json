@@ -1,0 +1,8 @@
+{
+  "name": "solarpunk-bench-unit",
+  "version": "0.0.1",
+  "title": "Many copies of one Solarpunk building for benchmarks",
+  "author": "Solarpunk",
+  "factorio_version": "2.1",
+  "dependencies": ["base", "? space-age", "? solarpunk"]
+}

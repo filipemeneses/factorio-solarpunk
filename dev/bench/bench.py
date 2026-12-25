@@ -5,22 +5,30 @@
   python dev/bench/bench.py base               a large, busy base: script time a tick, without players
   python dev/bench/bench.py base --by-handler  which script and handler it goes to, with four stand-in players
   python dev/bench/bench.py base --inside pets which functions of one script
+  python dev/bench/bench.py base --engine      which part of the engine and which kind of entity it goes to
+  python dev/bench/bench.py unit SCENE...      what one building costs: a scene of unit/control.lua, or the name of any building
   python dev/bench/bench.py compare FOLDER...  this mod against other mod folders, on the same save
   python dev/bench/bench.py woods FOLDER...    the same where someone watches healthy woods with cars, trees are felled and many
                                                ponds are fully grown
 
-Each run is a process of its own. Close other games first: another Factorio slows this one 2 to 3 times.
+Each run is a process of its own. Close other games first: another Factorio slows this one 2 to 3 times. A run that other
+programs disturbed, such as a render in Blender, is thrown away and repeated; it waits while they are busy.
 """
-import argparse, json, os, re, shutil, statistics as st, subprocess, sys
+import argparse, ctypes, json, msvcrt, os, re, shutil, statistics as st, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
+from ctypes import wintypes
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 FACTORIO = os.environ.get("FACTORIO_EXE", r"D:\SteamLibrary\steamapps\common\Factorio\bin\x64\factorio.exe")
 PROFILES = REPO / "dev" / "profiles"
+BUSY = 3.0  # processor threads that other programs may use during a run, before it counts as disturbed
 
 
 def junction(link, target):
+    if link.exists() and link.resolve() != Path(target).resolve():  # left by a run of another folder
+        os.rmdir(link)  # takes only the link: a real folder with anything in it stays, with an error
     if not link.exists():
         subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
 
@@ -51,17 +59,70 @@ def factorio(root, *args):
     return run.stdout
 
 
-def warn_if_busy():
-    tasks = subprocess.run(["tasklist", "/FI", "IMAGENAME eq factorio.exe"], capture_output=True, text=True).stdout
-    if "factorio.exe" in tasks:
-        print("WARNING: another Factorio is running; these timings are not to be trusted.")
+def processor_time(process=None):
+    """Seconds of processor time used so far, by all programs together or by one."""
+    times = [wintypes.FILETIME() for _ in range(4)]
+    at = [ctypes.byref(t) for t in times]
+    kernel = ctypes.windll.kernel32
+    if process: kernel.GetProcessTimes(wintypes.HANDLE(int(process._handle)), *at)
+    else: kernel.GetSystemTimes(*at[:3])
+    first, second, third, fourth = ((t.dwHighDateTime << 32 | t.dwLowDateTime) / 1e7 for t in times)
+    return third + fourth if process else second + third - first  # the kernel's time holds the idle time
+
+
+def full_check_lock():
+    """The lock of dev/check.py, which keeps twelve threads busy: held for one run at a time, so that a check never waits long."""
+    shared = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=REPO, stdout=subprocess.PIPE,
+                            check=True, text=True).stdout.strip()
+    lock = open(Path(shared) / "solarpunk-full-check.lock", "a+", encoding="utf8")
+    while True:
+        lock.seek(1 << 20)
+        try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError: time.sleep(2)
+        else: return lock
+
+
+def wait_for_quiet():
+    """Waits until other programs leave the processor alone, for ten minutes at most."""
+    told, until = False, time.monotonic() + 600
+    while time.monotonic() < until:
+        used, since = processor_time(), time.monotonic()
+        time.sleep(1)
+        used = (processor_time() - used) / (time.monotonic() - since)
+        if used <= BUSY: return
+        if not told: print(f"  waiting: other programs use {used:.1f} threads", flush=True)
+        told = True
+
+
+def measured(root, *args):
+    """A benchmark whose times count: what it printed, once from a run that nothing disturbed."""
+    for attempt in range(6):
+        with full_check_lock():
+            wait_for_quiet()
+            used, since = processor_time(), time.monotonic()
+            run = subprocess.Popen([FACTORIO, "-c", str(root / "config.ini"), "--disable-audio", *map(str, args)],
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
+            output = run.communicate()[0]
+            others = (processor_time() - used - processor_time(run)) / (time.monotonic() - since)
+        if run.returncode:
+            log = root / "factorio-current.log"
+            sys.exit(f"Factorio failed ({run.returncode}):\n" + "\n".join(log.read_text(errors="replace").splitlines()[-15:]))
+        if others <= BUSY: return output
+        print(f"  thrown away: other programs used {others:.1f} threads during a run", flush=True)
+    print("WARNING: the last six runs were all disturbed; these timings are not to be trusted.")
+    return output
+
+
+def table_of(output):
+    """{column: {tick: milliseconds}} of --benchmark-verbose."""
+    rows = [line.rstrip(",").split(",") for line in output.splitlines() if re.match(r"t(ick|\d+),", line)]
+    ticks = [int(row[0][1:]) for row in rows[1:]]
+    return {name: dict(zip(ticks, (float(row[at]) / 1e6 for row in rows[1:]))) for at, name in enumerate(rows[0]) if at}
 
 
 def ticks_of(output, column="scriptUpdate"):
     """{tick: milliseconds} of one column of --benchmark-verbose."""
-    rows = [line.split(",") for line in output.splitlines() if re.match(r"t(ick|\d+),", line)]
-    at = rows[0].index(column)
-    return {int(row[0][1:]): float(row[at]) / 1e6 for row in rows[1:]}
+    return table_of(output)[column]
 
 
 def micro(args):
@@ -74,8 +135,7 @@ def micro(args):
     factorio(root, "--create", save, "--map-gen-seed", 1)
     samples, phases = {}, {}
     for _ in range(args.runs):
-        warn_if_busy()
-        out = factorio(root, "--benchmark", save, "--benchmark-ticks", 700, "--benchmark-verbose", "scriptUpdate")
+        out = measured(root, "--benchmark", save, "--benchmark-ticks", 700, "--benchmark-verbose", "scriptUpdate")
         text = (root / "factorio-current.log").read_text(encoding="utf8", errors="replace")
         this = {}
         for name, n, ms in re.findall(r"BENCH\|(.*?)\|(\d+)\|.*?([\d.]+)ms", text):
@@ -114,6 +174,12 @@ def quantile(values, q):
     return values[min(len(values) - 1, int(q * len(values)))]
 
 
+def shown(seen):
+    """The engine's columns worth a line, the largest first. Some hold others: gameUpdate holds nearly all."""
+    average = {name: st.mean(min(v) for v in ticks.values()) for name, ticks in seen.items() if ticks}
+    return [name for name in sorted(average, key=average.get, reverse=True) if average[name] >= 0.0005]
+
+
 def base(args):
     """Runs the busy base. The same save plays out the same way every time, so the least of a tick's times in several
     runs is the one with the least noise."""
@@ -137,13 +203,13 @@ def base(args):
     columns = ["wholeUpdate", "scriptUpdate", "luaGarbageIncremental"]
     seen, handlers, garbage, inner = {c: {} for c in columns}, {}, {}, {}
     for _ in range(args.runs):
-        warn_if_busy()
-        out = factorio(root, "--benchmark", save, "--benchmark-ticks", last + 10,
-                       "--benchmark-verbose", ",".join(columns), *extra)
-        for column in columns:
-            for tick, ms in ticks_of(out, column).items():
+        out = measured(root, "--benchmark", save, "--benchmark-ticks", last + 10,
+                       "--benchmark-verbose", "all" if args.engine else ",".join(columns), *extra)
+        for column, ticks in table_of(out).items():
+            if column == "timestamp": continue
+            for tick, ms in ticks.items():
                 if args.first <= tick <= last:
-                    seen[column].setdefault(tick, []).append(ms)
+                    seen.setdefault(column, {}).setdefault(tick, []).append(ms)
         if args.by_handler:
             text = (root / "factorio-current.log").read_text(encoding="utf8", errors="replace")
             this = {}
@@ -155,6 +221,7 @@ def base(args):
                 this[key] = this.get(key, 0) + float(ms)
             for key, ms in this.items():
                 handlers.setdefault(key, []).append(ms)
+    if args.engine: columns = shown(seen)
     print(f"\n{'ms a tick':34}{'average':>9}{'median':>9}{'p99':>9}{'worst':>9}   average of each run")
     for column in columns:
         least = [min(v) for v in seen[column].values()]
@@ -194,6 +261,50 @@ def base(args):
         print(f"  {tick}: {sum(p[0] for p in parts):.2f} = " + " + ".join(f"{ms:.2f} {what}" for ms, what in parts[:4]))
 
 
+def unit(args):
+    """One building at a time: maps with none of it and with many, alike in all else."""
+    counts = [int(n) for n in args.counts.split(",")]
+    jobs = []
+    for scene in args.folders:
+        for count in [0] + counts:
+            mods = {"solarpunk-bench-unit": None} if args.without else {"solarpunk": Path(args.mod).resolve(), "solarpunk-bench-unit": None}
+            root = profile(f"bench-unit-{scene}-{count}" + ("-without" if args.without else ""), mods, args.space_age)
+            copied(root, "solarpunk-bench-unit", f'return {{scene = "{scene}", count = {count}, most = {max(counts)}}}\n')
+            jobs.append((scene, count, root))
+    def build(job):
+        factorio(job[2], "--create", job[2] / "saves" / "unit.zip", "--map-gen-seed", 1)
+        return (job[2] / "factorio-current.log").read_text(errors="replace")
+    with ThreadPoolExecutor(3) as pool: logs = list(pool.map(build, jobs))
+    seen = [{} for _ in jobs]
+    for _ in range(args.runs):  # in turns, so that a slow moment hits all alike
+        for i, (scene, count, root) in enumerate(jobs):
+            table = table_of(measured(root, "--benchmark", root / "saves" / "unit.zip", "--benchmark-ticks", args.first + args.ticks,
+                                      "--benchmark-verbose", "all"))
+            for column, ticks in table.items():
+                if column == "timestamp": continue
+                for tick, ms in ticks.items():
+                    if tick >= args.first: seen[i].setdefault(column, {}).setdefault(tick, []).append(ms)
+    def least(i, column): return [min(v) for v in seen[i][column].values()]
+    print(f"{'us a tick':28}{'whole':>9}{'script':>9}{'worst':>9}   more than with none, us for each 1,000: whole, script; the largest parts")
+    for i, (scene, count, root) in enumerate(jobs):
+        if not count: none = i
+        whole, script = st.mean(least(i, "wholeUpdate")), st.mean(least(i, "scriptUpdate"))
+        line = f"{(scene + ' ' if not count else '') + str(count):>28}{whole * 1000:9.1f}{script * 1000:9.1f}{max(least(i, 'scriptUpdate')) * 1000:9.0f}"
+        made = re.search(r"BENCHUNIT (\d+)", logs[i])
+        if count:
+            each = 1e6 / count
+            more = {name: (st.mean(least(i, name)) - st.mean(least(none, name))) * each for name in seen[i]}
+            parts = sorted((n for n in more if n not in ("wholeUpdate", "gameUpdate", "scriptUpdate")), key=lambda n: -more[n])[:5]
+            line += f"   {more['wholeUpdate']:8.1f}{more['scriptUpdate']:8.1f}  " + ", ".join(f"{n} {more[n]:.1f}" for n in parts if more[n] >= 0.5)
+            if made and int(made[1]) != count: line += f"  ONLY {made[1]} BUILT"
+        print(line)
+        log = (root / "factorio-current.log").read_text(errors="replace")
+        if count == counts[0]:
+            print(" " * 31 + "updated by the game: " + ", ".join(f"{name} {active} of {total}" for name, total, _, active in
+                                                                re.findall(r"BENCHCENSUS\|(.*?)\|(\d+)\|(\d+)\|(\d+)", logs[i]) if active != "0"))
+            print(" " * 31 + "at tick 599: " + ", ".join(f"{n} {status}" for status, n in re.findall(r"BENCHSTATUS\|(.*?)\|(\d+)", log)))
+
+
 def compare(args):
     """Other mod folders against this one: the same save for all, taking turns so that a slow moment hits them alike."""
     scene = f"solarpunk-bench-{'woods' if args.what == 'woods' else 'base'}"
@@ -213,9 +324,8 @@ def compare(args):
     window = range(args.first, args.first + args.ticks)
     seen, means = [{} for _ in roots], [[] for _ in roots]
     for run in range(args.runs):
-        warn_if_busy()
         for i in sorted(range(len(roots)), key=lambda i: (i + run) % len(roots)):
-            ticks = ticks_of(factorio(roots[i], "--benchmark", roots[i] / "saves" / "base.zip", "--benchmark-ticks",
+            ticks = ticks_of(measured(roots[i], "--benchmark", roots[i] / "saves" / "base.zip", "--benchmark-ticks",
                                       window.stop, "--benchmark-verbose", "scriptUpdate"))
             for t in window:
                 if t in ticks:
@@ -242,8 +352,8 @@ def compare(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["micro", "base", "compare", "woods"])
-    parser.add_argument("folders", nargs="*", help="compare: the other mod folders")
+    parser.add_argument("what", choices=["micro", "base", "unit", "compare", "woods"])
+    parser.add_argument("folders", nargs="*", help="compare: the other mod folders; unit: the scenes")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--only")
     parser.add_argument("--with-mod", action="store_true", help="micro: load Solarpunk too, to see what it adds to building")
@@ -252,10 +362,13 @@ if __name__ == "__main__":
     parser.add_argument("--ticks", type=int, default=1200)
     parser.add_argument("--by-handler", action="store_true", help="base: time each script and handler, with stand-in players")
     parser.add_argument("--inside", metavar="SCRIPT", help="base: time the functions inside one script, such as pets")
+    parser.add_argument("--engine", action="store_true", help="base: every part of the engine and every kind of entity too")
+    parser.add_argument("--counts", default="1000", help="unit: how many copies, such as 1000,3000")
+    parser.add_argument("--without", action="store_true", help="unit: without Solarpunk, for a scene of the game's own things")
     parser.add_argument("--top", type=int, default=25)
     parser.add_argument("--mod", default=str(REPO / "solarpunk"), help="base: the mod folder to measure, such as another worktree's")
     parser.add_argument("--tag", default="", help="base: a name for that folder's profile, so it keeps its own save")
     parser.add_argument("--space-age", action="store_true")
     parser.add_argument("--fresh", action="store_true", help="base: build the base again")
     args = parser.parse_args()
-    {"micro": micro, "base": base, "compare": compare, "woods": compare}[args.what](args)
+    {"micro": micro, "base": base, "unit": unit, "compare": compare, "woods": compare}[args.what](args)
