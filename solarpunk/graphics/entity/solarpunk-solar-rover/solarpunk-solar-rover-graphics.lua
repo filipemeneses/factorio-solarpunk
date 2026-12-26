@@ -21,9 +21,23 @@ graphics.animation = {
   {
     layer("solarpunk-solar-rover-main", { direction_count = 64, frame_count = 1 }),
     layer("solarpunk-solar-rover-mask", { direction_count = 64, frame_count = 1, apply_runtime_tint = true }),
-    layer("solarpunk-solar-rover-shadow", { direction_count = 64, frame_count = 1, draw_as_shadow = true }),
-    layer("solarpunk-solar-rover-glow", { direction_count = 64, frame_count = 1, draw_as_glow = true, blend_mode = "additive" })
+    layer("solarpunk-solar-rover-shadow", { direction_count = 64, frame_count = 1, draw_as_shadow = true })
   }
+}
+
+graphics.light_animation = layer("solarpunk-solar-rover-glow", { direction_count = 64, frame_count = 1, draw_as_glow = true, blend_mode = "additive" })
+
+-- its wreck, four ways as the car's, the shadow inside the sprite
+graphics.remnants = {
+  layers =
+  {
+    layer("solarpunk-solar-rover-remnants", { direction_count = 4, frame_count = 1 }),
+    layer("solarpunk-solar-rover-remnants-mask", { direction_count = 4, frame_count = 1, apply_runtime_tint = true })
+  }
+}
+
+graphics.reflection = {
+  filename = path .. "solarpunk-solar-rover-reflection.png", priority = "extra-high", width = 20, height = 24, shift = util.by_pixel(0, 35), variation_count = 1, scale = 5
 }
 
 return graphics
