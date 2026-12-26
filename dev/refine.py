@@ -316,8 +316,11 @@ def wait(a):
 
 
 def alive(lane):
-    """When a lane last wrote a file in its worktree of factorio-art (its builds and renders)."""
+    """When a lane last wrote a file: a build or render in its worktree of factorio-art, or the log of a game test in the mod's."""
     newest = 0.0
+    for log in COMMON.parent.glob(f".claude/worktrees/refine-{lane}-*/dev/profiles/check-*/factorio-current.log"):
+        with contextlib.suppress(OSError):
+            newest = max(newest, log.stat().st_mtime)
     root = ART / ".claude/worktrees" / f"refine-{lane}" / "examples"
     for build in root.glob("*/**/build"):
         with contextlib.suppress(OSError):
