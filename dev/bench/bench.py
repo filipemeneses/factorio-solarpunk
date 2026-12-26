@@ -9,7 +9,9 @@
   python dev/bench/bench.py base --lines       which line of Lua and which function of the engine it goes to, without any timers:
                                                the game is sampled from outside (native.py), which slows it by a tenth or so
   python dev/bench/bench.py unit SCENE...      what one building costs: a scene of unit/control.lua, or the name of any building
+  python dev/bench/bench.py unit SCENE --lines where the script time of that scene goes, with the largest of --counts
   python dev/bench/bench.py moments            what one blueprint, one building set down or many laid tiles cost, with and without us
+  python dev/bench/bench.py crowd --counts 400 one more and one less of everything we make, among 400 of them
   python dev/bench/bench.py compare FOLDER...  this mod against other mod folders, on the same save
   python dev/bench/bench.py woods FOLDER...    the same where someone watches healthy woods with cars, trees are felled and many
                                                ponds are fully grown
@@ -186,9 +188,9 @@ def shown(seen):
 def base(args):
     """Runs the busy base. The same save plays out the same way every time, so the least of a tick's times in several
     runs is the one with the least noise."""
-    name = f"bench-base{'-sa' if args.space_age else ''}-{args.scale:g}" + (f"-{args.tag}" if args.tag else "")
+    name = f"bench-base{'-sa' if args.space_age else ''}-{args.scale:g}" + (f"-p{args.players}" if args.players != 4 else "") + (f"-{args.tag}" if args.tag else "")
     root = profile(name, {"solarpunk": Path(args.mod).resolve(), "solarpunk-bench-base": None}, args.space_age)
-    copied(root, "solarpunk-bench-base", f"return {{scale = {args.scale}}}\n")
+    copied(root, "solarpunk-bench-base", f"return {{scale = {args.scale}, players = {args.players}}}\n")
     save = root / "saves" / "base.zip"
     if args.fresh or not save.exists():
         factorio(root, "--create", save, "--map-gen-seed", 1)
@@ -275,17 +277,17 @@ def with_profile(root, config):
     (root / "mods" / "mod-list.json").write_text(json.dumps(listed))
 
 
-def lines(args, root, save):
+def lines(args, root, save, players=True):
     """Samples the game's call stack and the running line of Lua, a thousand times a second."""
     import native
-    with_profile(root, "return {players_only = true, first = 0, last = 0}\n")
+    if players: with_profile(root, "return {players_only = true, first = 0, last = 0}\n")
     taken, times = [], []
     for _ in range(args.runs):
         with full_check_lock():
             wait_for_quiet()
             said = root / "sampled.txt"  # a file, as nobody reads a pipe meanwhile, and a full one stops the game
             run = subprocess.Popen([FACTORIO, "-c", str(root / "config.ini"), "--disable-audio", "--benchmark", str(save),
-                                    "--benchmark-ticks", str(args.first + args.ticks), "--instrument-mod", "solarpunk-bench-profile"],
+                                    "--benchmark-ticks", str(args.first + args.ticks), *(["--instrument-mod", "solarpunk-bench-profile"] if players else [])],
                                    stdout=said.open("w"), stderr=subprocess.DEVNULL)
             samples = native.Samples(run, wait=1.0)
             lua, seen = native.LuaStates(samples), [0]
@@ -347,7 +349,7 @@ def unit(args):
     counts = [int(n) for n in args.counts.split(",")]
     jobs = []
     for scene in args.folders:
-        for count in [0] + counts:
+        for count in counts[-1:] if args.lines else [0] + counts:
             mods = {"solarpunk-bench-unit": None} if args.without else {"solarpunk": Path(args.mod).resolve(), "solarpunk-bench-unit": None}
             root = profile(f"bench-unit-{scene}-{count}" + ("-without" if args.without else ""), mods, args.space_age)
             copied(root, "solarpunk-bench-unit", f'return {{scene = "{scene}", count = {count}, most = {max(counts)}}}\n')
@@ -356,6 +358,11 @@ def unit(args):
         factorio(job[2], "--create", job[2] / "saves" / "unit.zip", "--map-gen-seed", 1)
         return (job[2] / "factorio-current.log").read_text(errors="replace")
     with ThreadPoolExecutor(3) as pool: logs = list(pool.map(build, jobs))
+    if args.lines:
+        for scene, count, root in jobs:
+            print(f"\n{scene}, {count}")
+            lines(args, root, root / "saves" / "unit.zip", players=False)
+        return
     seen = [{} for _ in jobs]
     for _ in range(args.runs):  # in turns, so that a slow moment hits all alike
         for i, (scene, count, root) in enumerate(jobs):
@@ -396,7 +403,7 @@ def moments(args):
     for _ in range(args.runs):
         for ours, root in roots.items():
             # The whole tick: what robots and projectiles tell our scripts is no part of scriptUpdate.
-            whole = ticks_of(measured(root, "--benchmark", root / "saves" / "moments.zip", "--benchmark-ticks", 5110,
+            whole = ticks_of(measured(root, "--benchmark", root / "saves" / "moments.zip", "--benchmark-ticks", 6610,
                                       "--benchmark-verbose", "wholeUpdate"), "wholeUpdate")
             text = (root / "factorio-current.log").read_text(encoding="utf8", errors="replace")
             for name, count, ms in re.findall(r"MOMENT\|(.*?)\|(\d+)\|.*?([\d.]+)ms", text):
@@ -417,6 +424,30 @@ def moments(args):
         more = {ours: sum(ticks) - idle[ours] * len(ticks) for ours, ticks in by.items()}
         print(f"{name:44}{count:9}{more[True]:9.2f}{more[False]:9.2f}{(more[True] - more[False]) * 1000 / count:15.1f}"
               f"{max(by[True]):12.2f}{max(by[False]):9.2f}   {proof.get((name, True), '')}")
+
+
+def crowd(args):
+    """One more and one less of everything we make, where many stand already: whole ticks beyond the quiet ones next to them."""
+    count = int(args.counts.split(",")[0])
+    root = profile("bench-crowd" + (f"-{args.tag}" if args.tag else ""), {"solarpunk": Path(args.mod).resolve(), "solarpunk-bench-crowd": None}, args.space_age)
+    copied(root, "solarpunk-bench-crowd", f"return {{count = {count}}}\n")
+    save = root / "saves" / "crowd.zip"
+    factorio(root, "--create", save, "--map-gen-seed", 1)
+    kinds, each = map(int, re.search(r"CROWDKINDS\|(\d+)\|(\d+)", (root / "factorio-current.log").read_text(errors="replace")).groups())
+    least, said = {}, {}
+    for _ in range(args.runs):
+        out = measured(root, "--benchmark", save, "--benchmark-ticks", 80 + kinds * each * 2, "--benchmark-verbose", "wholeUpdate")
+        for tick, ms in ticks_of(out, "wholeUpdate").items(): least[tick] = min(ms, least.get(tick, 1e9))
+        text = (root / "factorio-current.log").read_text(encoding="utf8", errors="replace")
+        for name, how, what, n, tick in re.findall(r"CROWD\|(.*?)\|(.*?)\|(.*?)\|(\d+)\|(\d+)", text): said[name, how, what] = int(n), int(tick)
+    def cost(key):  # the game may tell our scripts in the next tick
+        n, tick = said.get(key, (0, 0))
+        return n, sum(least[t] for t in (tick, tick + 1)) - 2 * st.median(least[t] for t in range(tick - 5, tick)) if n else 0
+    whats = ("build all", "one more", "one less", "all gone")
+    rows = {name: [(cost((name, "told", what)), cost((name, "silent", what))) for what in whats] for name, _, _ in said}
+    print(f"{'ms: with our scripts told, and without':44}" + "".join(f"{what:>18}" for what in whats) + f"{'how many':>10}")
+    for name, row in sorted(rows.items(), key=lambda r: -max(t[1] - q[1] for t, q in r[1])):
+        print(f"{name:44}" + "".join(f"{told[1]:10.2f}{quiet[1]:8.2f}" for told, quiet in row) + f"{row[0][0][0]:10}")
 
 
 def compare(args):
@@ -466,7 +497,7 @@ def compare(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["micro", "base", "unit", "moments", "compare", "woods"])
+    parser.add_argument("what", choices=["micro", "base", "unit", "moments", "crowd", "compare", "woods"])
     parser.add_argument("folders", nargs="*", help="compare: the other mod folders; unit: the scenes")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--only")
@@ -485,6 +516,7 @@ if __name__ == "__main__":
     parser.add_argument("--mod", default=str(REPO / "solarpunk"), help="base: the mod folder to measure, such as another worktree's")
     parser.add_argument("--tag", default="", help="base: a name for that folder's profile, so it keeps its own save")
     parser.add_argument("--space-age", action="store_true")
+    parser.add_argument("--players", type=int, default=4, help="base: how many stand-in players walk about")
     parser.add_argument("--fresh", action="store_true", help="base: build the base again")
     args = parser.parse_args()
-    {"micro": micro, "base": base, "unit": unit, "moments": moments, "compare": compare, "woods": compare}[args.what](args)
+    {"micro": micro, "base": base, "unit": unit, "moments": moments, "crowd": crowd, "compare": compare, "woods": compare}[args.what](args)
