@@ -110,6 +110,7 @@ MATERIALS = {
     "orange": lambda: paint("#a84a08", "#e27c14", edge=.6, wear="#ffe0b0", rough=.4),
     "yellow": lambda: paint("#844c02", "#d48806", edge=.45, wear="#ffd888", rough=.45),   # vanilla's car and tank
     "plate": lambda: paint("#b8b8b8", "#ffffff", 6, .5, .5, "#dccbb4", metal=.15),        # any colour of old steel
+    "sheet": lambda: paint("#cdc9c0", "#ffffff", 2.2, .5, 0, bump=.05),                    # a wide pressed lid: calm, no soot
     "slurry": lambda: paint("#16110a", "#30260f", 7, .12, 0),
     "red": lambda: paint("#4e100a", "#98251a", edge=.45, wear="#e0a890", rough=.4),
     "teal": lambda: paint("#1c4f42", "#3d8f78", edge=.5, wear="#c4e4d4", rough=.4),
@@ -766,7 +767,7 @@ GAS = "#c9d36a"                                      # the band painted on every
 
 
 def biogas_digester(rng, k):
-    """A khaki steel drum standing high in a pale ring of slurry: its height is the gas gauge, so it is most of the icon."""
+    """A dark drum under a pale pressed lid, standing high in a ring of slurry: its height is the gas gauge, so it is most of the icon."""
     R, r, H, top = 1.50, 1.12, .42, 1.52
 
     def plaster(a):                                  # pale, with a few patches of green mold
@@ -784,12 +785,12 @@ def biogas_digester(rng, k):
         k.box("dark", d * (R - .135) + Z * (H - .05), (.15, .022, .104), rot("Z", math.degrees(a)), (.9, .8, .7))
         for t in (-1, 1):
             b = a + math.tau / 72 * t
-            c = lin("#b0593c") if rng.random() < .75 else lin("#cdbd9c")
+            c = lin("#8f4c37") if rng.random() < .75 else lin("#b5a688")
             k.box("plate", Vector((math.cos(b), math.sin(b), 0)) * (R - .035) + Z * .11, (.10, .235, .17),
                   rot("Z", math.degrees(b)), np.array(c) * rng.uniform(.6, .95))
     k.lathe("slurry", [(.9, .30), (R - .2, .30)], 48)
 
-    steel, rust, cream, wet = (np.array(lin(x)) for x in ("#a08c6c", "#6a4028", "#f2ead2", "#17120e"))
+    steel, rust, cream, wet = (np.array(lin(x)) for x in ("#7d6f52", "#5f3c22", "#b3a683", "#17120e"))
 
     def corrode(q, mottle):                          # steel, a dark brown edge, then brown rust
         q, e = min(1, max(0, q)), math.exp(-((q - .5) / .22) ** 2)
@@ -808,27 +809,30 @@ def biogas_digester(rng, k):
 
     side = [(r, z) for z in np.linspace(.2, top, 60)]
     k.lathe("plate", side, 160, skin)
-    cone = [(r + .02 - (r - .10) * t, top + .06 + .30 * t ** .85) for t in np.linspace(0, 1, 22)]
+    dome = [(r * q, top + .02 + .30 * (1 - q ** 2.1)) for q in np.linspace(1, .08, 26)]      # one pressed sheet, brown round the rim and the flange
+    sheet, tarnish = np.array(lin("#b3a585")), np.array(lin("#5e3d22"))
 
     def lid(a, z):
-        t = (z - top - .06) / .30
-        n = noise.noise(Vector((math.cos(a) * (1 - t) * 2.6, math.sin(a) * (1 - t) * 2.6, 3)))
-        seam = 1 - abs((a * 8 / math.tau + .3) % 1 - .5) * 8 * (1 - .8 * t) / .9     # riveted seams, running to the middle
-        return corrode(max(4 * (t - .60), .10 - 4 * t, .45 * seam) + n * .35, n)
+        q = min(1, max(0, 1 - (z - top - .02) / .30)) ** (1 / 2.1)
+        n = noise.noise(Vector((math.cos(a) * q * 2.6, math.sin(a) * q * 2.6, 3)))
+        ray = noise.noise(Vector((math.cos(a) * 4, math.sin(a) * 4, q * .8)))
+        w = min(1, max(0, max((q - .80) * 5, (.50 - q) * 3.5) + .5 * n + .5 * ray))
+        swell = 1 + .30 * q * math.cos(a - math.radians(232))                            # bright to the front and the west
+        return (sheet * (1 - w) + tarnish * w) * swell
 
-    k.lathe("plate", cone, 160, lid)
-    k.lathe("plate", [(r - .06, top + .08), (r + .09, top + .08), (r + .09, top - .08), (r - .02, top - .08)], 72,
-            lambda a, z: rust * 1.25)
+    k.lathe("sheet", dome, 160, lid)
+    k.lathe("plate", [(r - .08, top + .04), (r - .05, top + .13), (r + .06, top + .13), (r + .13, top + .07), (r + .13, top - .16), (r - .02, top - .16)], 72,
+            lambda a, z: np.array(lin("#a89870" if z > top else "#5b4d33")))
     for i in range(20):
         a = math.tau * (i + .5) / 20
-        k.ball("pale", (math.cos(a) * (r + .03), math.sin(a) * (r + .03), top + .09), .036)
+        k.ball("pale", (math.cos(a) * (r + .03), math.sin(a) * (r + .03), top + .145), .040)
     for a in (-128, -52):                            # bent-bar handles
         d, t = rot("Z", a) @ X, rot("Z", a) @ Y
         p = d * (r - .16) + Z * (top + .10)
         k.tube("pale", [p - t * .13, p - t * .13 + Z * .17, p + t * .13 + Z * .17, p + t * .13], .032, sides=8)
 
-    k.cyl("steel", (0, 0, top + .30), (0, 0, top + .42), .24)
-    k.cyl("steel", (0, 0, top + .40), (0, 0, top + .56), .14)
+    k.cyl("dark", (0, 0, top + .24), (0, 0, top + .37), .36)
+    k.cyl("steel", (0, 0, top + .34), (0, 0, top + .54), .16)
     pts = [Vector(p) for p in ((0, 0, top + .50), (-.10, .02, top + .70), (-.36, .06, top + .70), (-.72, .12, top + .46),
                                (-1.10, .18, top + .28), (-1.34, .20, top + .05), (-1.42, .20, top - .40), (-1.42, .20, .62))]
     curve = []                                       # a smooth hose through those points
@@ -836,11 +840,12 @@ def biogas_digester(rng, k):
         a, b, c, d = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
         curve += [.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
                   for t in np.linspace(0, 1, 8, False)]
-    k.tube("rubber", curve + pts[-1:], .095)
+    k.tube("rubber", curve + pts[-1:], .115)
     k.cyl("steel", (-1.42, .20, .44), (-1.42, .20, .72), .17)
     k.cyl("pale", (-1.20, .20, .54), (-1.74, .20, .54), .17)
-    k.cyl("glow", (-1.50, .20, .54), (-1.68, .20, .54), .20, colour=np.array(lin(GAS)) * .7)
-    k.cyl("pale", (-1.68, .20, .54), (-1.79, .20, .54), .24)
+    k.cyl("glow", (-1.50, .20, .54), (-1.62, .20, .54), .20, colour=np.array(lin(GAS)) * .5)
+    k.cyl("dark", (-1.62, .20, .54), (-1.70, .20, .54), .25)
+    k.cyl("pale", (-1.70, .20, .54), (-1.79, .20, .54), .27)
 
     for a in (-62, -118):                            # guide rollers on the ring, touching the drum
         d = rot("Z", a) @ X
@@ -855,17 +860,17 @@ def biogas_digester(rng, k):
         k.box("concrete", c + Vector((s * .47, 0, .30)), (.12, 1.06, .62), None, (1.05, 1.0, .9))
         k.box("concrete", c + Vector((0, s * .47, .30)), (1.06, .12, .62), None, (1.05, 1.0, .9))
     for x, z, w in ((-.30, .10, .30), (.08, .10, .34), (.38, .10, .20), (-.12, .28, .30), (.24, .28, .28)):   # bare brick below
-        k.box("plate", c + Vector((x, -.53, z)), (w - .03, .04, .15), None, np.array(lin("#b0593c")) * rng.uniform(.6, .95))
+        k.box("plate", c + Vector((x, -.53, z)), (w - .03, .04, .15), None, np.array(lin("#8f4c37")) * rng.uniform(.6, .95))
     k.box("soil", c + Z * .44, (.86, .86, .16), None, (.7, .6, .5))
     for x, y, z in ((-.26, .10, .60), (.02, .12, .60), (-.12, .16, .80)):
         k.cyl("wood", c + Vector((x, y - .22, z)), c + Vector((x, y + .28, z)), .135, colour=(1.0, .75, .55))
-        k.cyl("glow", c + Vector((x, y - .235, z)), c + Vector((x, y - .22, z)), .115, colour=np.array(lin("#d8b478")) * .75)
-    k.box("glow", c + Vector((-.24, -.26, .56)), (.30, .24, .10), rot("Z", 12), np.array(lin("#e08a1c")) * .8)
+        k.cyl("glow", c + Vector((x, y - .235, z)), c + Vector((x, y - .22, z)), .115, colour=np.array(lin("#c0a070")) * .6)
+    k.box("glow", c + Vector((-.24, -.26, .56)), (.30, .24, .10), rot("Z", 12), np.array(lin("#c07a20")) * .6)
     v, f = ball(3)
     q = rot("Z", -14)
-    k["bloom"].add((v * np.array([.25, .11, .09])) @ np.array(q).T + np.array(c + Vector((.16, -.22, .60))), f, lin("#b9c9a0"))
+    k["bloom"].add((v * np.array([.25, .11, .09])) @ np.array(q).T + np.array(c + Vector((.16, -.22, .60))), f, lin("#94a47a"))
     k["bloom"].add([c + Vector((.16, -.22, .60)) + q @ Vector(p)
-                    for p in ((.20, 0, 0), (.36, .13, .02), (.32, 0, .02), (.36, -.13, .02))], [(0, 1, 2), (0, 2, 3)], lin("#c8705c"))
+                    for p in ((.20, 0, 0), (.36, .13, .02), (.32, 0, .02), (.36, -.13, .02))], [(0, 1, 2), (0, 2, 3)], lin("#97513f"))
 
     foot, tip = Vector((1.28, .62, .42)), Vector((1.52, .92, 1.62))      # the stirrer: a ribbed motor on its slanted shaft
     k.cyl("steel", foot, tip, .07)

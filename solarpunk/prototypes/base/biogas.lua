@@ -177,6 +177,8 @@ data:extend({
     impact_category = "metal",
     circuit_connector = wires{27, 27.5, 46, 3}, -- the same whichever side the pipe is on
     circuit_wire_max_distance = default_circuit_wire_max_distance,
+    open_sound = data.raw["storage-tank"]["storage-tank"].open_sound,
+    close_sound = data.raw["storage-tank"]["storage-tank"].close_sound,
     working_sound =
     {
       main_sounds =
