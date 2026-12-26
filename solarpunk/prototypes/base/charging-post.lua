@@ -5,7 +5,7 @@
 -- its buffer refills at POWER from the network, and the script moves what is in it to the train.
 -- With no train the buffer stays full and nothing is drawn.
 --
--- Art: factorio-art examples/charging-post (export_sprites.py, and make_wreck.py for the remnants).
+-- Art: factorio-art examples/charging-post (finish.py).
 
 local name = "solarpunk-charging-post"
 local dir = "__solarpunk__/graphics/entity/" .. name .. "/" .. name
@@ -32,7 +32,12 @@ post.minable = {mining_time = 0.2, result = name}
 post.corpse = name .. "-remnants"
 post.next_upgrade = nil
 post.fast_replaceable_group = nil
-post.water_reflection = nil
+post.water_reflection = -- from art/reflection.py
+{
+  pictures = {filename = dir .. "-reflection.png", priority = "extra-high", variation_count = 1, width = 12, height = 24, shift = {0.000, 1.250}, scale = 5},
+  rotate = false,
+  orientation_to_variation = false,
+}
 post.drawing_box_vertical_extension = 2
 post.pictures =
 {
@@ -92,8 +97,11 @@ local power =
   energy_usage = "0W",
 }
 
--- The hum of charging. The interface is always on, so its sound would never stop; this stands on the
--- post only while power flows to a train.
+-- The hum of charging and the sparks at the insulators. The interface is always on, so they would never
+-- stop; this stands on the post only while power flows to a train. The engine plays both.
+local sparks = picture("sparks", {frame_count = 24, animation_speed = 0.5, blend_mode = "additive", draw_as_glow = true})
+sparks.line_length = gfx.sparks.line_length
+
 local hum =
 {
   type = "simple-entity",
@@ -107,7 +115,8 @@ local hum =
   selectable_in_game = false,
   collision_box = {{-0.1, -0.1}, {0.1, 0.1}},
   collision_mask = {layers = {}},
-  picture = util.empty_sprite(),
+  animations = sparks,
+  secondary_draw_order = 1, -- over the post, which stands on the same spot
   working_sound =
   {
     sound = {filename = "__solarpunk__/sound/charging-post-charging.ogg", volume = 0.6, audible_distance_modifier = 0.5},
