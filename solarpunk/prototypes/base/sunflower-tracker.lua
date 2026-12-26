@@ -46,6 +46,12 @@ local tracker =
     collision_mask_util.get_mask(data.raw["pipe-to-ground"]["pipe-to-ground"])),
   selection_box = vanilla.selection_box,
   drawing_box_vertical_extension = 1,
+  water_reflection = -- from art/reflection.py
+  {
+    pictures = {filename = path .. name .. "-reflection.png", priority = "extra-high", variation_count = 1, width = 24, height = 28, shift = {-0.156, 2.188}, scale = 5},
+    rotate = false,
+    orientation_to_variation = false,
+  },
   damaged_trigger_effect = vanilla.damaged_trigger_effect,
   impact_category = vanilla.impact_category,
   random_variation_on_create = false, -- the script picks the petals' pose
