@@ -102,6 +102,7 @@ return function(say, expect, lab_surface)
   {
     -- Rates: each load is 60 s of work, alone in its digester.
     function()
+      remote.call("solarpunk-view", "always", true) -- drums that nobody sees rest, and a headless game has no players
       B.surface = lab_surface("biogas")
       B.spage = script.active_mods["space-age"]
       local technology = game.forces.player.technologies["solarpunk-biogas"]
@@ -317,7 +318,14 @@ return function(say, expect, lab_surface)
         expect(animation:find("digester" .. suffix[direction] .. "-level", 1, true), animation, "for", direction)
         way.d.set_fluid(1, {name = GAS, amount = 200})
       end
-      return 300
+      B.half = drum(B.ways[N].d)
+      remote.call("solarpunk-view", "always", nil)
+      return 60
+    end,
+    function()
+      for _, way in pairs(B.ways) do expect(drum(way.d) == B.half, "rests while nobody looks", drum(way.d), B.half) end
+      remote.call("solarpunk-view", "always", true)
+      return 16 -- a round
     end,
     function()
       for _, way in pairs(B.ways) do expect(drum(way.d) == 16, "full", drum(way.d)); way.d.clear_fluid(1); way.pipe.destroy() end
@@ -465,6 +473,7 @@ return function(say, expect, lab_surface)
   local aquilo =
   {
     function()
+      remote.call("solarpunk-view", "always", true)
       for name, watts in pairs{[DIGESTER] = 100000, [GENERATOR] = 50000} do
         expect(near(prototypes.entity[name].heating_energy * 60, watts, 1e-6), name, "heating", prototypes.entity[name].heating_energy * 60)
       end

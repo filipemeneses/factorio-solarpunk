@@ -79,6 +79,75 @@ local SCENES =
     make("infinity-pipe", at.x + 2.5, at.y - 0.5, {raise_built = false}).set_infinity_pipe_filter{name = "water", percentage = 1}
   end},
 }
+-- What feeds, drains or burdens a machine, at a place beside it. What the pipes cost by themselves: the scene pipes-alone.
+local function pipe(x, y, fluid, share, temperature)
+  return function(machine)
+    local at = machine.position
+    make("infinity-pipe", at.x + x, at.y + y, {raise_built = false}).set_infinity_pipe_filter{name = fluid, percentage = share, mode = "exactly", temperature = temperature}
+  end
+end
+local function both(one, other) return function(machine) one(machine); other(machine) end end
+
+-- Generators run only as much as they are asked for: `load` asks for more than they have.
+SCENES["warm-engines"] = {name = S .. "warm-engine", pitch = 9, load = true, each = both(pipe(0, 3, S .. "hot-spring-water", 1, 90), pipe(0, -3, "water", 0))}
+SCENES["biogas-generators"] = {name = S .. "biogas-generator", pitch = 6, load = true, each = pipe(0, -2, S .. "biogas", 1)}
+SCENES["steam-engines"] = {name = "steam-engine", pitch = 9, load = true, each = pipe(0, -3, "steam", 1, 165)}
+SCENES["warm-pools"] = {name = S .. "warm-pool", pitch = 10, each = function(m) m.insert_fluid{name = "water", amount = 1e5, temperature = 60} end}
+SCENES["spring-taps"] = {name = S .. "spring-tap", pitch = 7,
+  before = function(x, y) surface.create_entity{name = S .. "hot-spring", position = {x, y}, amount = 300000} end,
+  each = pipe(0, -2, S .. "hot-spring-water", 0)}
+SCENES["pipes-alone"] = {name = "stone-wall", pitch = 9, each = both(pipe(0, 3, "steam", 1, 165), pipe(0, -3, "water", 0))}
+SCENES["sun-lilies"] = {name = S .. "sun-lily", pitch = 6, ground = "water"}
+SCENES["solar-panels"] = {name = "solar-panel", pitch = 6, power = true}
+SCENES["rovers"] = {name = S .. "solar-rover", pitch = 5}
+SCENES["cars"] = {name = "car", pitch = 5}
+SCENES["fence-gates"] = {name = S .. "timber-fence-gate", pitch = 3}
+SCENES["gates"] = {name = "gate", pitch = 3}
+SCENES["lanterns"] = {name = S .. "beeswax-lantern", pitch = 3, daytime = 0.5}
+SCENES["lamps"] = {name = "small-lamp", pitch = 3, daytime = 0.5, power = true}
+-- What only stands there, by turns: it should cost nothing.
+local STILL = {"hedge", "hedge-arch", "garden-clutter", "retired-gun-turret", "topiary", "beeswax-lantern", "timber-bench", "timber-signpost", "timber-fence", "timber-wall"}
+SCENES["still-things"] = {name = S .. "hedge", pitch = 5, build = function(count)
+  local across, made = math.ceil(math.sqrt(config.most)), 0
+  for i = 0, count - 1 do
+    if make(S .. STILL[i % #STILL + 1], i % across * 5 + 2.5, math.floor(i / across) * 5 + 2.5) then made = made + 1 end
+  end
+  return made
+end}
+
+-- On a space platform in the sun, only with --space-age.
+local function aboard(name, each)
+  return {build = function(count)
+    local platform = game.forces.player.create_space_platform{name = "bench", planet = "nauvis", starter_pack = "space-platform-starter-pack"}
+    platform.apply_starter_pack()
+    surface = platform.surface
+    local side = math.ceil(math.sqrt(config.most))
+    local tiles = {}
+    for x = 20, 20 + side * 6 do for y = 20, 20 + side * 8 do tiles[#tiles + 1] = {name = "space-platform-foundation", position = {x, y}} end end
+    surface.set_tiles(tiles)
+    local made = 0
+    for i = 0, count - 1 do
+      local one = make(name, 24 + i % side * 6, 25 + math.floor(i / side) * 8)
+      if one then made = made + 1; each(one) end
+    end
+    return made
+  end, name = name}
+end
+SCENES["sun-boilers"] = aboard(S .. "sun-boiler", function(m) m.insert_fluid{name = "water", amount = 1e5} end)
+
+-- Ports with all their ground green, that replace dead trees: three on every spot. They look over their land twice first, which
+-- takes 2,420 ticks, so measure from 3600 on. With --space-age they use seeds, which on_nth_tick(300) brings, and it takes
+-- the wood away.
+SCENES["ports-replanting"] = {name = S .. "restoration-port", pitch = 110, feed = true, each = function(port)
+  SCENES["ports-at-work"].each(port)
+  local at = port.position
+  for x = -52.5, 52.5, 5 do for y = -52.5, 52.5, 5 do
+    if math.max(math.abs(x), math.abs(y)) > 12 then
+      for i = -1, 1 do surface.create_entity{name = "dead-grey-trunk", position = {at.x + x + i * 1.5, at.y + y + i * 0.5}, force = "neutral"} end
+    end
+  end end
+end}
+
 SCENES["ports-at-rest"] = {name = S .. "restoration-port", pitch = 110, each = SCENES["ports-at-work"].each}
 
 -- Trains -------------------------------------------------------------------------------------------
@@ -134,6 +203,12 @@ local function parked(post, charge, by_hand)
 end
 
 SCENES["trains-solar"] = {build = driving(S .. "solar-locomotive")}
+SCENES["trains-researched"] = {build = function(count) -- with every level of electric traction that has an end
+  for name, technology in pairs(game.forces.player.technologies) do
+    if name:find("^solarpunk%-electric%-traction") then technology.researched = true end
+  end
+  return driving(S .. "solar-locomotive")(count)
+end}
 SCENES["trains-vanilla"] = {build = driving("locomotive", true)}
 SCENES["locomotives-parked"] = {build = parked(false, 1)}
 SCENES["locomotives-by-hand"] = {build = parked(false, 1, true)}
@@ -142,13 +217,18 @@ SCENES["locomotives-charged"] = {build = parked(true, 1)}
 SCENES["locomotives-out-of-reach"] = {build = parked(true, 1)} -- a free post beside it, but the plug does not reach the socket
 
 -- Dirty air over ground and trees that nobody built anything on: what the mod does by itself on any map.
-SCENES["wild"] = {build = function(count)
-  local half = 400
+-- "wild" is 625 chunks, "wild-large" 10,000, as round a big factory.
+local function wild(half) return {build = function(count)
+  if half > 480 then
+    surface.request_to_generate_chunks({0, 0}, math.ceil(half / 32))
+    surface.force_generate_chunk_requests()
+  end
   for i = 1, count do
     surface.create_entity{name = "tree-01", position = {-half + i * 37 % (2 * half) + math.random(), -half + i * 91.7 % (2 * half) + math.random()}}
   end
   for x = -half, half, 32 do for y = -half, half, 32 do surface.pollute({x, y}, 5000) end end
-end}
+end} end
+SCENES["wild"], SCENES["wild-large"] = wild(400), wild(1600)
 
 -- The usual scene: rows on a square ------------------------------------------------------------------
 
@@ -160,7 +240,16 @@ local function rows(scene, count)
   local columns = math.ceil(math.sqrt(config.most * (scene.power and 1.3 or 1) * down / across))
   local width = columns * across
   local height = math.ceil(config.most * (scene.power and 1.3 or 1) / columns) * down
+  if math.max(width, height) > 500 then -- more than the map has so far
+    surface.request_to_generate_chunks({width / 2, height / 2}, math.ceil(math.max(width, height) / 64) + 2)
+    surface.force_generate_chunk_requests()
+  end
   if scene.ground then fill(scene.ground, 0, 0, width, height) end
+  if scene.load then
+    for x = 0, width + 18, 18 do for y = 0, height + 18, 18 do make("substation", x, y, {raise_built = false}) end end
+    local burden = make("electric-energy-interface", -4, 0, {raise_built = false})
+    burden.power_production, burden.power_usage, burden.electric_buffer_size = 0, 1e9, 1e10
+  end
   if scene.power then
     for x = 0, width + 18, 18 do for y = 0, height + 18, 18 do make("substation", x, y, {raise_built = false}) end end
     make("electric-energy-interface", -4, 0, {raise_built = false})
@@ -171,6 +260,7 @@ local function rows(scene, count)
     if row * down > 4 * height + 100 then break end
     for column = 0, columns - 1 do
       local at = {(column + 0.5) * across, (row + 0.5) * down}
+      if scene.before and made < count then scene.before(at[1], at[2]) end
       if made < count and surface.can_place_entity{name = scene.name, position = at, force = "player"} then
         local one = make(scene.name, at[1], at[2], options)
         if one then
@@ -215,9 +305,22 @@ script.on_init(function()
   for name, of in pairs(seen) do log("BENCHCENSUS|" .. name .. "|" .. of[1] .. "|" .. of[2] .. "|" .. of[3]) end
 end)
 
+if (SCENES[config.scene] or {}).feed then
+  script.on_nth_tick(300, function()
+    for _, port in pairs(game.get_surface("bench").find_entities_filtered{name = S .. "restoration-port"}) do
+      local recipe = port.get_recipe()
+      if recipe and recipe.name == S .. "replanting-flight" then
+        port.get_inventory(defines.inventory.crafter_input).insert{name = "tree-seed", count = 20}
+        port.get_output_inventory().clear()
+      end
+    end
+  end)
+end
+
 script.on_nth_tick(599, function(event) -- after a while: working, asleep or full
   if event.tick == 0 then return end
   local bench, seen = game.get_surface("bench"), {}
+  for _, platform in pairs(game.forces.player.platforms) do bench = platform.surface end
   local scene = SCENES[config.scene] or {name = config.scene}
   -- How many trains hang on a post, by the bars its gauge shows.
   for _, drawn in pairs(script.active_mods["solarpunk"] and rendering.get_all_objects("solarpunk") or {}) do

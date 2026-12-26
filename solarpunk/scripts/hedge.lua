@@ -144,7 +144,7 @@ local function foot_beside(arch)
   end
 end
 
-local names = {"entity-ghost"}
+local names = {}
 for _, list in ipairs({NAMES, arches.NAMES}) do
   for _, name in ipairs(list) do names[#names + 1] = name end
 end
@@ -165,7 +165,7 @@ local events = built.events(names, function(entity, event)
   local look = placed.look
   placed = nil
   if ours then restyle(entity, look) end
-end)
+end, names)
 
 events[defines.events.on_pre_build] = function(event)
   placed = nil

@@ -1,7 +1,7 @@
 -- Wind pole rotors. Each wind pole gets a hidden generator, its rotor, at the pole's position (see
 -- prototypes/base/wind-pole.lua). When the pole goes, mined or destroyed, the rotor goes with it.
 --
--- All rotors follow the shared wind in scripts/wind.lua. Each is updated once a second, a sixth of
+-- All rotors follow the shared wind in scripts/wind.lua. Each is updated every two seconds, a twelfth of
 -- them every UPDATE_TICKS, so a long line of poles never updates in one tick. A better
 -- pole's rotor makes more, by quality's usual multiplier, as a solar panel does. On planets with a weaker wind it makes less.
 
@@ -13,11 +13,9 @@ local wind = require("scripts.wind")
 local POLE = "solarpunk-wind-pole"
 local ROTOR = "solarpunk-wind-pole-rotor"
 local UPDATE_TICKS = 10
-local ROUND = 6 -- updates for every rotor to have its turn: a second
+local ROUND = 12 -- updates for every rotor to have its turn: two seconds, in which the wind changes by 3% at most
 
-local function max_production() -- joules per tick in full wind
-  return prototypes.entity[ROTOR].get_max_energy_production()
-end
+local MAX_PRODUCTION = prototypes.entity[ROTOR].get_max_energy_production() -- joules per tick in full wind
 
 -- storage.wind_poles: a queue of {rotor, multiplier}, the multiplier from the pole's quality and its planet's wind, by the pole's registration number
 local function add_rotor(pole)
@@ -29,7 +27,7 @@ local function add_rotor(pole)
   if not rotor then return end
   rotor.destructible = false
   local multiplier = pole.quality.default_multiplier * wind.share(pole.surface)
-  rotor.power_production = max_production() * multiplier * wind.strength(game.tick)
+  rotor.power_production = MAX_PRODUCTION * multiplier * wind.strength(game.tick)
   queue.add(storage.wind_poles, id, {rotor = rotor, multiplier = multiplier})
 end
 
@@ -83,7 +81,7 @@ lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
   local poles = storage.wind_poles
   if not poles then return rebuild() end
   if not poles.list[1] then return end
-  production = max_production() * wind.strength(event.tick)
+  production = MAX_PRODUCTION * wind.strength(event.tick)
   queue.step(poles, queue.share(poles, ROUND), visit)
 end)
 

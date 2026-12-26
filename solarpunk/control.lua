@@ -1,9 +1,10 @@
 -- Runtime entry point. Each feature lives in scripts/ as an event_handler library: a table with
--- any of on_init, on_load, on_configuration_changed, events and on_nth_tick.
+-- any of on_init, on_load, on_configuration_changed, events and on_nth_tick, and wants (scripts/event-filters.lua).
 -- Check optional mods with script.active_mods["space-age"] / ["recycler"].
 local handler = require("__core__/lualib/event_handler")
 
-handler.add_libraries({
+local libraries =
+{
   require("scripts.in-view"),
   require("scripts.upgrade"),
   require("scripts.seed-bomb"),
@@ -55,4 +56,7 @@ handler.add_libraries({
   require("scripts.tree-blueprints"),
   require("scripts.achievements"), -- after the features it looks back at
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards
-})
+  require("scripts.built").library, -- tells all of the above what was built
+}
+libraries[#libraries + 1] = require("scripts.event-filters")(libraries)
+handler.add_libraries(libraries)

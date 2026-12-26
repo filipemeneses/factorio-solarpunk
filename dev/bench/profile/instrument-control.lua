@@ -4,11 +4,13 @@
 -- functions that scripts give to the event_handler library. Profilers can't be read by scripts, so they are kept and
 -- written to the log at the end: "BENCHH|tick|file|event|KB of memory taken|Duration: x ms".
 --
--- It also gives the mod players. A benchmark has none, so the characters of the bench surface stand in for them.
+-- It also gives the mod players. A benchmark has none, so the characters of the bench surface stand in for them. For
+-- base --lines, which samples the game from outside, that is all it does.
 
 if script.mod_name ~= "solarpunk" then return end
 
-local options = require("config") -- {first, last = ticks to time, inside = a script whose own functions to time, one by one}
+-- {first, last = ticks to time, inside = a script whose own functions to time, one by one, players_only = no timers at all}
+local options = require("config")
 local kept, n = {}, 0
 
 -- Stand-in players ---------------------------------------------------------------------------------
@@ -83,16 +85,18 @@ local EVENTS = {}
 for name, id in pairs(defines.events) do EVENTS[id] = name end
 
 local function timed(file, what, handler)
+  if options.players_only then return function(event) stand_in() handler(event) end end
   return function(event)
     local tick = event.tick
     stand_in()
     if tick < options.first or tick > options.last then return handler(event) end
+    local around = timing -- one handler can set off another, such as by laying tiles: the outer one goes on afterwards
     timing = file == options.inside
     local before = collectgarbage("count")
     local profiler = helpers.create_profiler()
     handler(event)
     profiler.stop()
-    timing = false
+    timing = around
     n = n + 1
     kept[n] = {tick, file, what, profiler, collectgarbage("count") - before}
   end
@@ -103,8 +107,8 @@ local add_lib = library.add_lib
 local function file_of(f) return debug.getinfo(f, "S").source:match("([^/]+)%.lua$") or "?" end
 local reported = false
 function library.add_lib(lib)
-  -- built.events and own_turn give features handlers that live in built.lua and own-turn.lua, so ask the feature's other
-  -- functions for its name.
+  -- own_turn gives features handlers that live in own-turn.lua, and in 0.17.0 and before built.events did so too: ask the
+  -- feature's other functions for its name. What features do about new buildings counts as "built" since then.
   local file
   for _, group in pairs{lib.on_nth_tick or {}, lib.events or {}, {lib.on_init, lib.on_configuration_changed}} do
     for _, f in pairs(group) do if not file or file == "built" or file == "own-turn" then file = file_of(f) end end
@@ -115,6 +119,15 @@ function library.add_lib(lib)
   local copy = {}
   for key, value in pairs(lib) do copy[key] = value end
   copy.events, copy.on_nth_tick = {}, {}
+  -- This mod is new to the save, so the game tells ours that its mods changed, as after an update.
+  if lib.on_configuration_changed then
+    copy.on_configuration_changed = function(data)
+      local profiler = helpers.create_profiler()
+      lib.on_configuration_changed(data)
+      profiler.stop()
+      log{"", "BENCHU|", file, "|", profiler}
+    end
+  end
   for id, f in pairs(lib.events or {}) do copy.events[id] = timed(file, EVENTS[id] or tostring(id), f) end
   for ticks, f in pairs(lib.on_nth_tick or {}) do copy.on_nth_tick[ticks] = timed(file, "every " .. ticks, f) end
   if not reported then

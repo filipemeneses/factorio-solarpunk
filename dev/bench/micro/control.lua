@@ -60,6 +60,18 @@ case("pop with next(t), 5000 entries", 4000, function(n)
   for _ = 1, n do local k = next(t) t[k] = nil end
 end)
 case("make and fill that table", 1, function() local t = {} for i = 1, 5000 do t[i * 977 + 100000] = i end return t end)
+-- Factorio's pairs walks a list of all keys that were ever put in, until the table grows again: also those taken out since.
+local emptied, few, never = {}, {}, {}
+for i = 1, 5000 do emptied[i * 977 + 100000], few[i * 977 + 100000] = i, i end
+for i = 1, 5000 do emptied[i * 977 + 100000] = nil if i > 3 then few[i * 977 + 100000] = nil end end
+case("pairs, a table never used", 2000, function(n) local s for _ = 1, n do for _, v in pairs(never) do s = v end end return s end)
+case("pairs, emptied of 5000 keys", 50, function(n) local s for _ = 1, n do for _, v in pairs(emptied) do s = v end end return s end)
+case("pairs, 3 left of 5000 keys", 50, function(n) local s for _ = 1, n do for _, v in pairs(few) do s = v end end return s end)
+case("next(t), emptied of 5000 keys", 50, function(n) local s for _ = 1, n do s = next(emptied) end return s end)
+case("pairs, emptied, from storage", 50, function(n) local s for _ = 1, n do for _, v in pairs(storage.emptied) do s = v end end return s end)
+case("pairs, emptied, one put in and out", 50, function(n)
+  local s for i = 1, n do emptied[i * 31 + 7] = 1 emptied[i * 31 + 7] = nil for _, v in pairs(emptied) do s = v end end return s
+end)
 local reused = {}
 each("t[n] = into a reused table", function() for i = 1, 1000 do reused[i] = i end return reused end)
 case("table.remove(t, 1) of 1000", 1000, function(n)
@@ -284,6 +296,9 @@ local function set_up()
   storage.polygon = rendering.draw_polygon{surface = surface, color = {1, 1, 1}, vertices = {{0, 0}, {1, 0}, {0, 1}}}
   storage.list = {}
   for i = 1, 5000 do storage.list[i] = i end
+  storage.emptied = {}
+  for i = 1, 5000 do storage.emptied[i * 977 + 100000] = i end
+  for i = 1, 5000 do storage.emptied[i * 977 + 100000] = nil end
   storage.record = {position = storage.entity.position}
 end
 

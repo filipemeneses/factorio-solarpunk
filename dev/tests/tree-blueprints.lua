@@ -82,6 +82,17 @@ return function(say, expect)
       odd.set_blueprint_entities(rest)
       expect(remote.call("solarpunk-tree-blueprints", "capture", odd, S, AREA, odd_map) == 0, "a map that fits nothing adds no misplaced trees")
 
+      -- Without trees, or with only trees about to be felled, the blueprint stays as it is, and the game's map, a list as long
+      -- as the blueprint, is not asked for.
+      for _, tree in pairs(S.find_entities_filtered{area = AREA, type = "tree"}) do tree.order_deconstruction("player") end
+      for _, what in ipairs{"trees about to be felled", "no trees"} do
+        local bare = new_blueprint()
+        bare.create_blueprint{surface = S, force = "player", area = AREA}
+        expect(remote.call("solarpunk-tree-blueprints", "capture", bare, S, AREA) == 0, what, "add nothing")
+        expect(serpent.line(bare.get_blueprint_entities()) == serpent.line(before), "and change nothing")
+        for _, tree in pairs(S.find_entities_filtered{area = AREA, type = "tree"}) do tree.destroy() end
+      end
+
       -- Pasted elsewhere.
       for _, e in pairs(blueprint.build_blueprint{surface = S, force = "player", position = {40, -30}}) do
         if e.ghost_name == "steel-chest" then chest = e.position end

@@ -8,7 +8,7 @@
 --
 -- The work goes by plots, the quarters of a chunk: one plot per update, and none more often than it
 -- needs. A plot grows as fast however often it comes up, as each visit makes up for the time since
--- the last. (Only past a few hundred chunks of garden is a round long enough to slow it a little.)
+-- the last. (Only past a hundred chunks or two of garden is a round long enough to slow it a little: with nine it is 1%.)
 --
 -- Fertilizer (scripts/fertilizer.lua) gives a plot FEED seconds of growth on top of its own. The plot
 -- takes them up over about 200 seconds, not in one jump, so flowers still spread in patches. Dirty
@@ -40,7 +40,7 @@ local ALONE = {21600, 64800, 194400, 583200}
 local BESIDE = {450, 1350, 4050, 12150}
 
 local PLOT = 16
-local UPDATE_TICKS = 10
+local UPDATE_TICKS = 20
 local VISIT_TICKS = 600
 local FEED = 600 -- seconds of growth in a bag of fertilizer
 local FEED_RATE = 3 -- seconds of it a plot takes up each second

@@ -6,6 +6,9 @@
 --
 -- The list is made afresh in every tick that asks, only from what all computers in a multiplayer game
 -- agree on. So it needs no place in storage.
+--
+-- in_view.building(tick, record, entity): the same for a building, which stands still. Its place is kept in its record, as
+-- asking the game for it takes longer than the rest.
 
 local views, count, made = {}, 0, -1
 
@@ -43,7 +46,17 @@ local function in_view(tick, surface_index, position)
   return false
 end
 
+local PLACE_TICKS = 600 -- how long a place is trusted: another mod may move the building
+
+local function building(tick, record, entity)
+  if tick >= (record.place_until or 0) then
+    record.place_until, record.place_surface, record.place = tick + PLACE_TICKS, entity.surface_index, entity.position
+  end
+  return in_view(tick, record.place_surface, record.place)
+end
+
 return setmetatable({
+  building = building,
   -- For tests, trailers and screenshots, where no player looks: draws everything, everywhere.
   add_remote_interface = function()
     remote.add_interface("solarpunk-view", {always = function(on) storage.always_in_view = on or nil end})

@@ -106,9 +106,9 @@ return function(say, expect, lab_surface)
             local average = machine.total / 1000 / seconds
             kw[#kw + 1] = machine.name:sub(11) .. " " .. string.format("%.1f", average)
             expect(math.abs(average / (0.55 * machine.rated * place.share) - 1) < 0.02, place.label, machine.name, "delivers", average)
-            -- Exactly the old wind of its last turn, within the last second.
+            -- Exactly the old wind of its last turn, within the last two seconds.
             local made, exact = machine.maker.power_production, false
-            for tick = game.tick - 61, game.tick do
+            for tick = game.tick - 121, game.tick do
               local want = machine.rated * 1000 / 60 * place.share * old_wind(tick)
               if math.abs(made - want) <= 1e-9 * want then exact = true break end
             end

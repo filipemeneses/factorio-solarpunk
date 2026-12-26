@@ -113,10 +113,10 @@ end
 -- Shows a clip of the pet: a loop the game runs by itself, or one frame of a sheet if `frame` is given.
 local function show(pet, clip, frame)
   if storage.pet_viewers == false or pet.absent or not pet.surface.valid then return undraw(pet) end
-  local name = "solarpunk-pet-" .. pet.animal .. "-" .. clip
   local body, coating = pet.body, pet.coating
   if not (body and body.valid and coating.valid) then
     undraw(pet)
+    local name = "solarpunk-pet-" .. pet.animal .. "-" .. clip
     local function draw(animation, tint)
       return rendering.draw_animation{
         animation = animation, surface = pet.surface, target = {pet.x, pet.y}, render_layer = "object", tint = tint,
@@ -127,6 +127,7 @@ local function show(pet, clip, frame)
     pet.body, pet.coating = body, coating
     pet.frame = nil
   elseif pet.clip ~= clip then
+    local name = "solarpunk-pet-" .. pet.animal .. "-" .. clip
     body.animation, coating.animation = name, name .. "-coat"
     pet.frame = nil
   end
@@ -143,10 +144,12 @@ local function show(pet, clip, frame)
   end
 end
 
+local AT = {0, 0} -- used again every time
 local function place(pet)
-  if not (pet.body and pet.body.valid) then return end
-  local at = {pet.x, pet.y}
-  pet.body.target, pet.coating.target = at, at
+  local body = pet.body
+  if not (body and body.valid) then return end
+  AT[1], AT[2] = pet.x, pet.y
+  body.target, pet.coating.target = AT, AT
 end
 
 local function layer(pet, name)
@@ -404,6 +407,17 @@ local function face(pet, dx, dy, tick)
   end
 end
 
+-- The clips of a pet on its way, by gait and way. Putting a number into a text takes a while, and these are needed every tick.
+local ON_ITS_WAY = {walk = {}, run = {}}
+for gait, clips in pairs(ON_ITS_WAY) do
+  for way = 1, 8 do clips[way] = gait .. "-" .. way end
+end
+local ON_A_RIDE = {} -- the same by vehicle
+for _, kind in pairs(looks.rides) do
+  ON_A_RIDE[kind.clip] = {}
+  for way = 1, 8 do ON_A_RIDE[kind.clip][way] = "ride-" .. kind.clip .. "-" .. way end
+end
+
 local function go(pet, tick)
   local point = pet.route and pet.route[pet.step]
   local stop = pet.plan == "heel" and STOP_AT or 0.02
@@ -431,7 +445,7 @@ local function go(pet, tick)
   end
   if dx * dx + dy * dy > 1e-4 then face(pet, dx, dy, tick) end
   local gait = pet.pace > WALK_MOST and "run" or "walk"
-  show(pet, gait .. "-" .. pet.way, floor(pet.travel / looks.strides[pet.animal][gait] * looks.steps[gait]) % looks.steps[gait])
+  show(pet, ON_ITS_WAY[gait][pet.way], floor(pet.travel / looks.strides[pet.animal][gait] * looks.steps[gait]) % looks.steps[gait])
   place(pet)
 end
 
@@ -569,12 +583,17 @@ function MOVES.ride(pet)
   local ride = pet.ride
   local car = ride.car
   if not car.valid or car.surface ~= pet.surface then return get_off(pet) end -- it never leaves its surface
+  local at, orientation, body = car.position, car.orientation, pet.body
+  if ride.orientation == orientation and body and body.valid and ride.drawn == body.id then -- it goes straight on, or stands
+    pet.x, pet.y = at.x + ride.x, at.y + ride.y
+    return
+  end
+  ride.orientation = orientation
   local x, y, kind = seat_on(ride)
-  local at = car.position
   pet.x, pet.y = at.x + x, at.y + y
-  face_ahead(pet, car.orientation)
-  show(pet, "ride-" .. kind.clip .. "-" .. pet.way)
-  local body = pet.body
+  face_ahead(pet, orientation)
+  show(pet, ON_A_RIDE[kind.clip][pet.way])
+  body = pet.body
   if body and (ride.drawn ~= body.id or ride.x ~= x or ride.y ~= y) then
     local target = {entity = car, offset = {x, y}}
     body.target, pet.coating.target = target, target

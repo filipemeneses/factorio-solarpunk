@@ -1227,7 +1227,7 @@ local function shares(name)
   return low, high
 end
 
--- Every machine has followed the wind in the last second: all are close, and none kept its old output.
+-- Every machine has followed the wind in the last two seconds: all are close, and none kept its old output.
 local function check_wind(label)
   local lows, highs = {}, {}
   for i, name in pairs{TURBINE, TIMBER_TURBINE, TURBINE_2, ROTOR} do lows[i], highs[i] = shares(name) end
@@ -1270,6 +1270,12 @@ local batch_steps =
   function()
     local wind = check_wind("after 15 seconds")
     expect(math.abs(wind - T.wind) > 0.02, "the wind changed", T.wind, wind)
+    local _, unseen = gauges()
+    expect(unseen == 0, "gauges that nobody sees rest", unseen)
+    remote.call("solarpunk-view", "always", true)
+    return 30
+  end,
+  function()
     local all, shown = gauges()
     expect(shown == all, "every gauge shows water", shown, "of", all)
     -- Emptied collectors, lost poles, and gauges another mod wiped.
@@ -1297,6 +1303,29 @@ local batch_steps =
     expect(#T.surface.find_decoratives_filtered(find) > 0, "decals to clear")
     T.surface.set_tiles(tiles, true, false, false, true)
     expect(#T.surface.find_decoratives_filtered(find) == 0, "decals left", #T.surface.find_decoratives_filtered(find))
+    -- Over the corner of four chunks, left of and above zero too. Only two of the chunks have decals. A tile further on is laid
+    -- as what it already is, and keeps its own. It stands apart, as clearing a tile takes those of the tile beside it too.
+    local CONCRETE, REFINED = "solarpunk-overgrown-concrete", "solarpunk-overgrown-refined-concrete"
+    tiles = {}
+    for x = -36, -29 do for y = -4, 3 do tiles[#tiles + 1] = {name = "stone-path", position = {x, y}} end end
+    T.surface.set_tiles(tiles, true, false, true, false)
+    T.surface.set_tiles({{name = CONCRETE, position = {-36, -4}}, {name = REFINED, position = {-20, 3}}, {name = REFINED, position = {-32, 3}}},
+      true, false, true, false)
+    local function decals_at(x, y)
+      return #T.surface.find_decoratives_filtered{position = {x, y}, name = {CONCRETE .. "-decal", REFINED .. "-decal"}}
+    end
+    for _, decal in pairs(T.surface.find_decoratives_filtered{area = {{-36, -4}, {-19, 4}}, name = {CONCRETE .. "-decal", REFINED .. "-decal"}}) do
+      T.surface.destroy_decoratives{position = decal.position}
+    end
+    T.surface.create_decoratives{check_collision = false, decoratives = {
+      {name = CONCRETE .. "-decal", position = {-36, -4}, amount = 1}, {name = REFINED .. "-decal", position = {-20, 3}, amount = 1},
+      {name = REFINED .. "-decal", position = {-32, 3}, amount = 1},
+    }}
+    expect(decals_at(-36, -4) == 1 and decals_at(-20, 3) == 1 and decals_at(-32, 3) == 1, "three decals to look after")
+    tiles[#tiles + 1] = {name = REFINED, position = {-20, 3}}
+    T.surface.set_tiles(tiles, true, false, false, true)
+    expect(decals_at(-36, -4) == 0 and decals_at(-32, 3) == 0, "decals left over a corner of chunks")
+    expect(decals_at(-20, 3) >= 1, "a tile that stays keeps its own")
     return 1
   end,
 }

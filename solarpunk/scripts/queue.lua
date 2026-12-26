@@ -33,15 +33,15 @@ function queue.part(q, step, steps)
   return math.floor((step + 1) * n / steps) - math.floor(step * n / steps)
 end
 
--- Calls visit(record) for the next `count` records at most. A visit that returns false drops its record.
+-- Calls visit(record, with) for the next `count` records at most. A visit that returns false drops its record.
 -- The length is read once: past 1024 records #list is slow.
-function queue.step(q, count, visit)
+function queue.step(q, count, visit, with)
   local list = q.list
   local n = #list
   for _ = 1, math.min(count, n) do
     local at = q.at % n + 1
     q.at = at
-    if visit(list[at]) == false then
+    if visit(list[at], with) == false then
       remove(q, at)
       q.at = at - 1 -- the record moved into the gap is next
       n = #list

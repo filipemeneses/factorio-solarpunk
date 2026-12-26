@@ -9,10 +9,26 @@ Date: ????
     - The daisugi grove needs no seeds but makes less wood than Krastorio's greenhouse, so it comes early there: with your first rainwater collector, and without steel.
     - Our wind turbine is called steel wind turbine there, as Krastorio 2 has a wind turbine too. Our lenses are made of its glass.
     - With Spaced Out, saplings come with Gardening and seed bombs after them. Until now neither could be reached. Our wind machines follow that mod's planets, milder than its own turbine: 231% on Vulcanus, 153% on Fulgora, 58% on Gleba. Their tooltips also tell what they make in a strong wind on the windiest planet.
+  Optimizations:
+    - Mining a restoration port no longer makes the game stop for a moment.
+    - With Space Age, many restoration ports that replace dead trees take much less work: with 100 of them, 40% less.
+    - Pasting a very large blueprint no longer takes almost twice as long as without this mod.
+    - Belts, trees, enemies and most other things that aren't from this mod no longer give it any work when they are built, mined, felled or destroyed.
+    - In games with many players, songbirds take less than half the work. They behave as before.
   Bugfixes:
     - With Space Age, a restoration port that got no seeds because old wood lay inside said that it was out of tree seeds. It now says that there is no room for wood: take the wood out and it goes on.
   Locale:
     - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
+Version: 0.17.2
+Date: 2026-12-25
+  Optimizations:
+    - Copying a very large area without trees no longer makes the game stop for a moment.
+    - The game no longer hangs for a moment when another mod lays thousands of tiles at once.
+    - Everything you or your robots build takes this mod about half as much work, the game's own belts and machines included.
+    - The drums of biogas digesters and the gauges of rainwater collectors rest while nobody looks at them, and are right again when you come near.
+    - Restoration drones, gardens, pets and free charging posts take less work in every tick. All of them look and act as before.
+    - Wind poles and wind turbines follow the wind every 2 seconds instead of every second. They make as much power as before.
 ---------------------------------------------------------------------------------------------------
 Version: 0.17.1
 Date: 2026-12-25

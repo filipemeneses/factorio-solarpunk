@@ -168,8 +168,10 @@ events[defines.events.on_pre_build] = function(event)
   end
 end
 
+local wants = {}
 for _, id in pairs{defines.events.on_player_mined_entity, defines.events.on_robot_mined_entity,
                    defines.events.on_entity_died, defines.events.script_raised_destroy} do
+  wants[id] = {{filter = "type", type = "gate"}}
   events[id] = function(event)
     local entity = event.entity
     if not (entity.valid and GATES[entity.name]) then return end
@@ -214,4 +216,4 @@ local function paint(entity, colour)
   return true
 end
 
-return {events = events, on_configuration_changed = deal_all, paint = paint}
+return {events = events, wants = wants, on_configuration_changed = deal_all, paint = paint}

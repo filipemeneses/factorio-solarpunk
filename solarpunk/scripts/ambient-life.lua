@@ -88,10 +88,12 @@ local SHADOW = {x = 1.114, y = -0.1} -- where a shadow falls, for each tile of h
 
 -- storage.ambient_life =
 --   insects: a list of {object, surface, x, y, cell, born, ends}, and cells[cell] = true for the room each takes
---   flocks[its perch's unit number] = {kind, perch, surface, index = the surface's, position, spots, look, birds, due, quiet, seen}, near a view
---     kind, spots, look: see scripts/perches.lua; birds: the drawn birds while they sit there; quiet: this pole has none;
+--   flocks[its perch's unit number] = {kind, perch, surface, index = the surface's, position, spots, look, birds, due, seen}, near a view
+--     kind, spots, look: see scripts/perches.lua; birds: the drawn birds while they sit there;
 --     due: the tick they come back to a pole, or furniture round here may have birds again;
 --     seen: the last tick someone was near
+--   silent[turn][unit number] = {perch, index, x, y, seen} for the poles near a view that got no flock. There are many more of
+--     these than of flocks, so they are kept apart, each with the others of its turn
 --   perched: the numbers of the flocks that had birds at their perches a moment ago
 --   flights: a list of birds on the wing
 --   rests: a list of {surface = its index, x, y, ends}, where birds of the woods rose a while ago
@@ -111,7 +113,7 @@ local function reset()
       flight.shadow.destroy()
     end
   end
-  storage.ambient_life = {insects = {}, cells = {}, flocks = {}, flights = {}, views = {}, watch = old and old.watch}
+  storage.ambient_life = {insects = {}, cells = {}, flocks = {}, flights = {}, silent = {}, views = {}, watch = old and old.watch}
 end
 
 local random = math.random
@@ -349,41 +351,61 @@ local function add_flock(life, kind, entity, tick)
   return flock
 end
 
--- Finds the wind poles near each view, a third of it at a time, and gives some of them a flock.
+-- How many flocks a view has, on poles and on furniture. With many players there are many flocks and many views, so this goes
+-- through them once for each view.
+local function count_flocks(life, view)
+  local index, x, y = view.index, view.position.x, view.position.y
+  local wide, high, on_poles, on_furniture = FLOCK_VIEW.x, FLOCK_VIEW.y, 0, 0
+  for _, flock in pairs(life.flocks) do
+    local at = flock.position
+    local dx, dy = x - at.x, y - at.y
+    if dx <= wide and dx >= -wide and dy <= high and dy >= -high and flock.index == index then
+      if flock.kind == "pole" then on_poles = on_poles + 1 else on_furniture = on_furniture + 1 end
+    end
+  end
+  return on_poles, on_furniture
+end
+
+-- Finds the wind poles near each view, a third of it at a time, and gives some of them a flock. Returns how many flocks each
+-- view has on furniture.
 local function look_for_poles(life, seen_by, tick)
-  local third = math.floor(tick / LOOK_TICKS) % 3
-  for _, view in pairs(seen_by) do
+  local third, on_furniture = math.floor(tick / LOOK_TICKS) % 3, {}
+  for i, view in ipairs(seen_by) do
     if view.darkness <= DAY then
-      local flocks = 0
-      for _, flock in pairs(life.flocks) do
-        if flock.kind == "pole" and not flock.quiet and in_view(view, flock, 0) then flocks = flocks + 1 end
-      end
+      local flocks
+      flocks, on_furniture[i] = count_flocks(life, view)
       local p, width = view.position, FLOCK_VIEW.x * 2 / 3
       local left = p.x - FLOCK_VIEW.x + width * third
       for _, pole in pairs(view.surface.find_entities_filtered{
         name = perches.kinds.pole.names, area = {{left, p.y - FLOCK_VIEW.y}, {left + width, p.y + FLOCK_VIEW.y}},
       }) do
         local id = pole.unit_number
-        if not life.flocks[id] then
-          local quiet = flocks >= FLOCKS or random() >= FLOCK_CHANCE
-          add_flock(life, "pole", pole, tick).quiet = quiet
-          if not quiet then flocks = flocks + 1 end
+        local turn = id % TURNS
+        local silent = life.silent[turn]
+        if life.flocks[id] or silent and silent[id] then -- it has had its chance
+        elseif flocks >= FLOCKS or random() >= FLOCK_CHANCE then
+          if not silent then
+            silent = {}
+            life.silent[turn] = silent
+          end
+          local at = pole.position
+          silent[id] = {perch = pole, index = view.index, x = at.x, y = at.y, seen = tick}
+        else
+          add_flock(life, "pole", pole, tick)
+          flocks = flocks + 1
         end
       end
     end
   end
+  return on_furniture
 end
 
 -- Tries one spot in each view for each kind of furniture. Furniture near another flock, or near one that just left, stays empty.
-local function look_for_furniture(life, seen_by, tick)
-  for _, view in pairs(seen_by) do
+local function look_for_furniture(life, seen_by, on_furniture, tick)
+  for i, view in ipairs(seen_by) do
     if view.darkness <= DAY then
-      local flocks = 0
-      for _, flock in pairs(life.flocks) do
-        if flock.kind ~= "pole" and in_view(view, flock, 0) then flocks = flocks + 1 end
-      end
       for _, name in pairs(FURNITURE) do
-        if flocks >= ON_FURNITURE then break end
+        if on_furniture[i] >= ON_FURNITURE then break end
         local kind, p = perches.kinds[name], view.position
         local found = view.surface.find_entities_filtered{
           position = {p.x + (random() * 2 - 1) * FLOCK_VIEW.x, p.y + (random() * 2 - 1) * FLOCK_VIEW.y},
@@ -402,8 +424,10 @@ local function look_for_furniture(life, seen_by, tick)
               and (flock.position.x - at.x) ^ 2 + (flock.position.y - at.y) ^ 2 < APART ^ 2 then free = false end
           end
           if free and not passing{surface = view.surface, position = at} then
-            add_flock(life, name, entity, tick)
-            flocks = flocks + 1
+            local flock = add_flock(life, name, entity, tick)
+            for j, other in ipairs(seen_by) do
+              if on_furniture[j] and in_view(other, flock, 0) then on_furniture[j] = on_furniture[j] + 1 end
+            end
           end
         end
       end
@@ -426,18 +450,20 @@ local function look_for_sitters(life, seen_by, tick)
   end
 end
 
--- One flock's turn, with all views.
-local function look_after(life, id, flock, seen_by, tick)
+-- One flock's turn, with all views. xs and ys: the places of these.
+local function look_after(life, id, flock, seen_by, xs, ys, tick)
   if not flock.birds and not flock.perch.valid then -- tend_birds sees to those with birds
     life.flocks[id] = nil
     return
   end
   local day, on_screen
-  for _, view in pairs(seen_by) do
-    if in_view(view, flock, 4) then
-      flock.seen, day = tick, view.darkness <= DAY
-      on_screen = on_screen or math.abs(view.position.x - flock.position.x) < VIEW.x + 4
-        and math.abs(view.position.y - flock.position.y) < VIEW.y + 8
+  local index, x, y = flock.index, flock.position.x, flock.position.y
+  local wide, high = FLOCK_VIEW.x + 4, FLOCK_VIEW.y + 4
+  for i = 1, #xs do
+    local dx, dy = xs[i] - x, ys[i] - y
+    if dx <= wide and dx >= -wide and dy <= high and dy >= -high and seen_by[i].index == index then
+      flock.seen, day = tick, seen_by[i].darkness <= DAY
+      on_screen = on_screen or math.abs(dx) < VIEW.x + 4 and math.abs(dy) < VIEW.y + 8
     end
   end
   if tick - flock.seen > 1800 and tick >= flock.due then -- long out of sight
@@ -446,7 +472,7 @@ local function look_after(life, id, flock, seen_by, tick)
   elseif flock.kind ~= "pole" and not flock.birds and not flock.new and tick >= flock.due
     and not (storage.bench_seats and storage.bench_seats[id]) then
     life.flocks[id] = nil -- the next birds may choose another place
-  elseif day and not flock.quiet and flock.perch.valid then
+  elseif day and flock.perch.valid then
     if flock.birds then
       local _, look = perches.kinds[flock.kind].spots(flock.perch)
       if look ~= flock.look then scatter(life, flock, tick) end -- a pole rewired, a bench turned, a rail gone
@@ -455,6 +481,24 @@ local function look_after(life, id, flock, seen_by, tick)
     end
   end
   flock.new = nil
+end
+
+-- Poles without birds get another chance once nobody has seen them for a while.
+local function look_after_silent(silent, seen_by, xs, ys, tick)
+  local wide, high = FLOCK_VIEW.x + 4, FLOCK_VIEW.y + 4
+  for id, pole in pairs(silent) do
+    local index, x, y, seen = pole.index, pole.x, pole.y, false
+    for i = 1, #xs do
+      local dx, dy = xs[i] - x, ys[i] - y
+      if dx <= wide and dx >= -wide and dy <= high and dy >= -high and seen_by[i].index == index then
+        seen = true
+        break
+      end
+    end
+    if not pole.perch.valid then silent[id] = nil
+    elseif seen then pole.seen = tick
+    elseif tick - pole.seen > 1800 then silent[id] = nil end
+  end
 end
 
 -- Birds of the woods ------------------------------------------------------------------------------
@@ -546,19 +590,24 @@ local function look(event)
   life.views[turn] = seen_by[1] and seen_by or nil
   if seen_by[1] then
     look_for_insects(life, seen_by)
-    look_for_poles(life, seen_by, tick)
-    look_for_furniture(life, seen_by, tick)
+    local on_furniture = look_for_poles(life, seen_by, tick)
+    look_for_furniture(life, seen_by, on_furniture, tick)
     look_for_sitters(life, seen_by, tick)
     look_for_woods(life, seen_by, tick)
   end
-  if not next(life.flocks) then return end
-  local all = {}
+  local silent = life.silent[turn]
+  if not next(life.flocks) and not (silent and next(silent)) then return end
+  local all, xs, ys = {}, {}, {}
   for _, some in pairs(life.views) do
-    for _, view in pairs(some) do all[#all + 1] = view end
+    for _, view in pairs(some) do
+      local n, at = #all + 1, view.position
+      all[n], xs[n], ys[n] = view, at.x, at.y
+    end
   end
   for id, flock in pairs(life.flocks) do
-    if id % TURNS == turn then look_after(life, id, flock, all, tick) end
+    if id % TURNS == turn then look_after(life, id, flock, all, xs, ys, tick) end
   end
+  if silent then look_after_silent(silent, all, xs, ys, tick) end
 end
 
 -- Each flock keeps watch every second time, 20 ticks apart: a train is longer than what that misses.
@@ -631,6 +680,7 @@ return {
     end,
     [defines.events.on_player_mined_entity] = on_mined,
   },
+  wants = {[defines.events.on_player_mined_entity] = {{filter = "type", type = "tree"}, {filter = "type", type = "plant"}}},
   on_nth_tick = {
     [STEP] = function(event)
       local life = storage.ambient_life

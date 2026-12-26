@@ -16,22 +16,28 @@ local function has_saplings(force)
   return recipe and recipe.enabled
 end
 
--- Adds a sapling for each of these trees to a list of blueprint entities, and returns how many.
--- ox and oy: where the blueprint's own origin lies on the map.
-local function add_saplings(entities, trees, ox, oy)
-  local kinds, before = prototypes.mod_data["solarpunk-sapling-variations"].data, #entities
+-- A sapling for each of these trees, where the tree stands on the map.
+local function saplings_for(trees)
+  local kinds, saplings = prototypes.mod_data["solarpunk-sapling-variations"].data, {}
   for _, tree in pairs(trees) do
-    local variation = kinds[tree.name]
+    local name = tree.name
+    local variation = kinds[name]
     if variation and not tree.to_be_deconstructed() then
-      local p, number = tree.position, #entities + 1
-      entities[number] =
-      {
-        entity_number = number, name = NAME, position = {p.x - ox, p.y - oy},
-        variation = variation, tags = {[TAG] = tree.name},
-      }
+      saplings[#saplings + 1] = {name = NAME, position = tree.position, variation = variation, tags = {[TAG] = name}}
     end
   end
-  return #entities - before
+  return saplings
+end
+
+-- Adds them to a list of blueprint entities. ox and oy: where the blueprint's own origin lies on the map.
+local function add_saplings(entities, saplings, ox, oy)
+  local number = #entities
+  for _, sapling in ipairs(saplings) do
+    local p = sapling.position
+    number = number + 1
+    sapling.entity_number, sapling.position = number, {p.x - ox, p.y - oy}
+    entities[number] = sapling
+  end
 end
 
 -- The blueprint's origin on the map, from any of its entities that is still what the game mapped it to:
@@ -52,13 +58,18 @@ end
 
 -- Puts the trees of an area in a blueprint. New entities go last, so the game's mapping, and what other mods
 -- know by number, stay right.
-local function capture(blueprint, surface, area, mapping)
+--
+-- Trees come first: reading a blueprint of 10,000 things takes 20 ms, and most have no trees. get_mapping gives the
+-- game's mapping, a list as long as the blueprint.
+local function capture(blueprint, surface, area, get_mapping)
+  local saplings = saplings_for(surface.find_entities_filtered{area = area, type = TYPES})
+  if not saplings[1] then return 0 end
   local entities = blueprint.get_blueprint_entities() or {}
-  local ox, oy = origin(entities, mapping)
+  local ox, oy = origin(entities, get_mapping())
   if not ox then return 0 end
-  local count = add_saplings(entities, surface.find_entities_filtered{area = area, type = TYPES}, ox, oy)
-  if count > 0 then blueprint.set_blueprint_entities(entities, false) end
-  return count
+  add_saplings(entities, saplings, ox, oy)
+  blueprint.set_blueprint_entities(entities, false)
+  return #saplings
 end
 
 -- A cut leaves the trees where they are, so they don't come along. Its event looks like a copy's, and the
@@ -77,7 +88,8 @@ local function on_setup(event)
   if storage.cutting and storage.cutting[event.player_index] then return end
   local stack = event.stack
   local blueprint = stack and stack.valid_for_read and stack.is_blueprint and stack or event.record
-  if blueprint and blueprint.valid then capture(blueprint, event.surface, event.area, event.mapping.get()) end
+  if not (blueprint and blueprint.valid) then return end
+  capture(blueprint, event.surface, event.area, function() return event.mapping.get() end)
 end
 
 -- The tool's trees go to the clipboard and into the hand, as a copy does.
@@ -85,8 +97,9 @@ local function on_selected(event)
   if event.item ~= TOOL then return end
   local player = game.get_player(event.player_index)
   if not has_saplings(player.force) then return end
-  local entities = {}
-  if add_saplings(entities, event.entities, 0, 0) == 0 then return end
+  local entities, saplings = {}, saplings_for(event.entities)
+  if not saplings[1] then return end
+  add_saplings(entities, saplings, 0, 0)
   local inventory = game.create_inventory(1)
   inventory.insert("blueprint")
   inventory[1].set_blueprint_entities(entities, false)
@@ -104,7 +117,11 @@ end
 return {
   -- For tests, which have no mouse.
   add_remote_interface = function()
-    remote.add_interface("solarpunk-tree-blueprints", {capture = capture})
+    remote.add_interface("solarpunk-tree-blueprints", {
+      capture = function(blueprint, surface, area, mapping)
+        return capture(blueprint, surface, area, function() return mapping end)
+      end,
+    })
   end,
   events = {
     [defines.events.on_player_setup_blueprint] = on_setup,
