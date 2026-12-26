@@ -139,7 +139,7 @@ MATERIALS = {
     "aged wood": lambda: paint("#756a5a", "#b3a893", 4, .75, .4, "#dcd6c8"),
     "stone": lambda: paint("#6e6450", "#aa9e80", 7, .9, .35, "#efe6cc", bump=.4),
     "concrete": lambda: paint("#7c745f", "#b0a688", 6, .85, .5, "#efe8d4", bump=.3),
-    "cast": lambda: paint("#a29a88", "#d6cfbd", 6, .8, .25, "#f4eee0", bump=.12),       # clean cast concrete
+    "cast": lambda: paint("#6b6152", "#a09482", 6, .8, .25, "#c9bfac", bump=.12),       # clean cast concrete
     "rubber": lambda: paint("#1a1a1a", "#38362f", edge=.4, wear="#8a8474", rough=.8),
     "cell": lambda: paint("#16264a", "#2c4880", 4, .3, .25, "#8ea6c8"),
     "soil": lambda: paint("#2c1c10", "#5a3c22", 8, .95, 0),
@@ -489,7 +489,7 @@ def wind_turbine(rng, k):
 
 
 def wind_turbine_2(rng, k):
-    """A stout column of pale cast concrete, bare but for its casting grooves and a green door, a railed gallery, a closed pale pod with louvres, broad whale-fin blades."""
+    """A stout column of cast concrete with its casting grooves, ivy up its side, grass round its foot and a green door, a railed gallery, a closed pale pod with louvres, broad whale-fin blades."""
     k.cyl("concrete", (0, 0, -.22), (0, 0, .02), .92, .88, 14, (1.05, 1.05, 1.05))
     k.cyl("concrete", (0, 0, .02), (0, 0, .16), .74, .64, 24, (1.12, 1.12, 1.12))
     top = 1.70
@@ -515,6 +515,11 @@ def wind_turbine_2(rng, k):
         k.box("dark", (.50 + i * .12, -.91, .15), (.045, .03, .30))
     for i in range(3):
         insulator(k, (.53 + i * .15, -.70, .39), .8)
+    ivy(rng, k, [(-.50, -.44, .10, .10), (-.42, -.42, .30, .08), (-.44, -.32, .50, .08), (-.34, -.38, .70, .07)])
+    for x, y, r in ((-.88, -.22, .10), (-.62, -.66, .11), (-.14, -.90, .09), (.24, -.88, .08)):
+        v, f = lump(rng, (x, y, .02), (r, r, r * .6), .3, 1.8, 3)
+        k["bloom"].add(v, f, lin("#46601a"))
+        blades(rng, k["bloom"], (x, y, .02), (r, r, r * .8), int(620 * r), .17, .045, "#4f7016", "#c4dc58")
     return 0, 24
 
 
