@@ -130,6 +130,7 @@ MATERIALS = {
     "sheet": lambda: paint("#cdc9c0", "#ffffff", 2.2, .5, 0, bump=.05),                    # a wide pressed lid: calm, no soot
     "slurry": lambda: paint("#16110a", "#30260f", 7, .12, 0),
     "red": lambda: paint("#4e100a", "#98251a", edge=.45, wear="#e0a890", rough=.4),
+    "enamel": lambda: paint("#6a160d", "#8e2417", 2.4, .38, .35, "#dc9c84", bump=.05),       # a train's calm, greasy paint
     "teal": lambda: paint("#1c4f42", "#3d8f78", edge=.5, wear="#c4e4d4", rough=.4),
     "wood": lambda: paint("#5c3010", "#a5662c", 4, .75, .55, "#f0c890"),
     "orange wood": lambda: paint("#8a4806", "#cc7c10", 4, .75, .4, "#f0b060"),              # the small electric pole's
@@ -685,7 +686,7 @@ def solar_rover(rng, k):
 
 
 def solar_locomotive(rng, k):
-    """A short, fat moulded nose to the lower left, as vanilla's trains: dark windscreen, lit lamps, solar roof."""
+    """A short, fat nose to the lower left, as vanilla's trains: louvres, dark windscreen, lamps in steel buckets, solar roof, hoops, battery cells behind a frame."""
     X0 = np.array([-2.02, -1.96, -1.80, -1.50, -1.10, -.62, -.20, 1.70, 1.80])
     W0 = np.array([.34, .56, .74, .88, .95, .98, .98, .98, .90])
     H0 = np.array([.22, .40, .60, .82, 1.06, 1.36, 1.44, 1.44, 1.34])
@@ -706,28 +707,45 @@ def solar_locomotive(rng, k):
 
     xs, m = np.unique(np.r_[X0, np.linspace(-1.96, -.2, 16)]), 36
     v = [hull(x, a) for x in xs for a in np.linspace(0, 1, m)]
-    k["red"].add(v, [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(len(xs) - 1)
+    k["enamel"].add(v, [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(len(xs) - 1)
                      for j in range(m - 1)] + [tuple(range(m)), tuple(range(len(v) - m, len(v)))[::-1]])
     patch("dark", -1.36, -.56, .20, .80, .02)                         # windscreen
     for a in (.225, .515):
         patch("glass", -1.30, -.62, a, a + .26, .045, lin("#16303e"))
-    patch("steel", -.30, 1.30, .23, .77, .035)                        # the roof's cells in a pale frame
+    for x, mat, wide in ((-1.46, "dark", .035), (-.40, "steel", .06), (1.36, "dark", .035)):      # a hoop of steel behind the cab, dark seams elsewhere
+        patch(mat, x - wide, x + wide, .02, .98, (.02, .05)[mat == "steel"], n=24)
+    patch("dark", -1.84, -1.56, .40, .60, .03)                        # louvres on the nose
+    for i in range(3):
+        patch("steel", -1.82 + i * .09, -1.775 + i * .09, .41, .59, .06, n=6)
+    patch("steel", -.30, 1.26, .23, .77, .045)                        # the roof's cells in a worn frame
     for i in range(3):
         for j in range(2):
-            g = np.array(lin("#256092")) * (.80 + .30 * (i + j) / 3)
+            g = np.array(lin("#2c587c")) * (.80 + .30 * (i + j) / 3)
             patch("glass", -.24 + i * .51, .22 + i * .51, .25 + j * .255, .485 + j * .255, .075, g)
-    for a in (0, 1):                                                  # battery behind the side opening
-        s = 1 if a == 0 else -1
-        k.box("dark", (.50, s * .99, .92), (1.50, .06, .50))
+    for s in (-1, 1):                                                 # battery cells behind a frame in either side
+        k.box("dark", (.46, s * .98, .92), (1.50, .06, .56))
+        for z in (.62, 1.20):
+            k.box("enamel", (.46, s * 1.02, z), (1.66, .13, .12))
+        for x in (-.34, 1.26):
+            k.box("enamel", (x, s * 1.02, .91), (.12, .13, .66))
+        duct = [hull(x, .5 - s * (.5 - .20), .07) for x in (-.22, .5, 1.16)]      # the fat duct along the edge of the roof, down into its pump
+        k.tube("enamel", [hull(1.26, .5 - s * .20, -.06), *duct[::-1], hull(-.25, .5 - s * .40, .08), hull(-.25, .5 - s * .46, .0)], .105)
+        for x in (.10, .84):
+            at = hull(x, .5 - s * .30, .07)
+            k.cyl("steel", at - Vector((.045, 0, 0)), at + Vector((.045, 0, 0)), .125)
         for i in range(4):
-            k.cyl("copper", (-.06 + i * .37, s * 1.00, .70), (-.06 + i * .37, s * 1.00, 1.14), .13)
-    for s in (-1, 1):
-        at = hull(-1.80, .5 - s * .26)
-        k.cyl("steel", at + Vector((.10, 0, -.04)), at + Vector((-.14, s * .02, .03)), .22)
-        k.ball("glow", at + Vector((-.15, s * .02, .03)), (.06, .15, .15), lin("#ffe9b0"))
+            k.cyl("plate", (-.08 + i * .36, s * 1.00, .68), (-.08 + i * .36, s * 1.00, 1.02), .125, colour=lin("#8d9296"))
+            k.cyl("copper", (-.08 + i * .36, s * 1.00, 1.02), (-.08 + i * .36, s * 1.00, 1.12), .06)
+        at = hull(-1.80, .5 - s * .27)                                 # lamps in steel buckets
+        k.cyl("dark", at + Vector((.12, 0, -.05)), at + Vector((-.10, s * .02, .02)), .25)
+        k.cyl("steel", at + Vector((.10, 0, -.04)), at + Vector((-.16, s * .02, .04)), .215)
+        k.ball("glow", at + Vector((-.15, s * .02, .04)), (.06, .14, .14), lin("#ffe9b0"))
     k.box("dark", (0, 0, .42), (3.3, 1.66, .26))                      # running gear
-    k.box("steel", (-1.98, 0, .40), (.18, 1.30, .22))
+    for s in (-1, 1):                                                 # a plough of two steel plates, a bar over it
+        k.box("steel", (-1.86, s * .42, .26), (.16, .92, .40), rot("Z", -24 * s))
+    k.cyl("pale", (-2.12, -.42, .52), (-2.12, .42, .52), .055)
     for s in (-1, 1):
+        k.cyl("pale", (-2.12, s * .42, .52), (-1.84, s * .74, .52), .055)
         k.box("steel", (.05, s * .92, .50), (3.2, .10, .10))
         for x in (-1.15, -.45, .75, 1.40):
             k.cyl("dark", (x, s * .70, .30), (x, s * .92, .30), .30)
@@ -1140,8 +1158,8 @@ def garden_pond_round(rng, k):
 
 
 def sun_lily(rng, k):
-    """Three petals of a few big solar plates, each in its pale float pipe, round an orange hub with the pole for the wires, on a
-    round patch of water. The real one has five petals: their small plates turned to dots at 32 px."""
+    """Three petals of a few big solar plates, each in its float pipe with rusty clamps, round an orange hub with copper hoses and the pole for the wires,
+    on a round patch of water. The real one has five petals: their small plates turned to dots at 32 px."""
     k.cyl("glass", (0, 0, -.06), (0, 0, 0), 1.62, 1.62, 64, lin("#2a6a74"))
 
     def plate(mat, r0, r1, a0, a1, z0, z1, colour=(1, 1, 1)):
@@ -1151,28 +1169,34 @@ def sun_lily(rng, k):
     for i in range(3):
         a = math.tau * i / 3 + math.tau / 4
         half = math.radians(49)
-        plate("pale", .42, 1.50, a - half, a + half, .02, .09)
+        plate("vane", .42, 1.50, a - half, a + half, .02, .09)
         rim = [(1.50, t) for t in np.linspace(-half + .10, half - .10, 15)] + [(1.44, half - .02), (.52, half - .06)]
         rim += [(.44, t) for t in np.linspace(half - .22, -half + .22, 5)] + [(.52, -half + .06), (1.44, -half + .02)]
         rim = [Vector((r * math.cos(a + t), r * math.sin(a + t), .12)) for r, t in rim]
         for p, q in zip(rim, rim[1:] + rim[:1]):
             k.cyl("pale", p, q, .062, .062, 10)
             k.ball("pale", p, .062)
+        for q in (2, 7, 12, 15, 18, 22):                  # a clamp over each joint of the pipe
+            p, n = rim[q % len(rim)], (rim[(q + 1) % len(rim)] - rim[q % len(rim)]).normalized()
+            k.cyl("rust", p - n * .05, p + n * .05, .088, .088, 12)
+        k.cyl("copper", (.3 * math.cos(a), .3 * math.sin(a), .16), (.62 * math.cos(a), .62 * math.sin(a), .15), .075, .075, 14)      # the hose to the hub
         for (r0, r1), n in (((.48, .92), 2), ((.99, 1.44), 3)):
             for c in range(n):
                 lo, hi, gap = a - half + 2 * half * c / n, a - half + 2 * half * (c + 1) / n, .036 / ((r0 + r1) / 2)
-                tone = (1.55, 1.25)[(c + n) % 2]
+                tone = (1.35, 1.05)[(c + n) % 2]
                 plate("cell", r0, r1, lo + gap, hi - gap, .09, .12, (tone * .9, tone, tone * 1.1))
         s = a + math.tau / 6
         c = Vector((math.cos(s), math.sin(s), 0))
         turn = Matrix.Rotation(s, 3, "Z")
         k.box("aged wood", c * .95 + Vector((0, 0, .08)), (1.0, .17, .10), turn)
         k.ball("orange", c * 1.46 + Vector((0, 0, .10)), .15)
-    k.cyl("orange", (0, 0, 0), (0, 0, .24), .44, .38, 12)
-    k.cyl("pale", (0, 0, .24), (0, 0, .29), .19, .17, 20)
+    k.cyl("orange", (0, 0, 0), (0, 0, .24), .46, .42, 32)
+    k.cyl("dark", (0, 0, .24), (0, 0, .252), .34, .34, 32)
+    k.cyl("orange", (0, 0, .24), (0, 0, .265), .27, .26, 32)
+    k.cyl("pale", (0, 0, .24), (0, 0, .30), .16, .13, 20)
     k.cyl("pale", (0, 0, .29), (0, 0, .62), .085, .085, 14)
     for z in (.56, .68, .80):
-        k.cyl("orange", (0, 0, z), (0, 0, z + .08), .15, .13, 16)
+        k.cyl("copper", (0, 0, z), (0, 0, z + .08), .15, .13, 16)
     return 0, 52
 
 

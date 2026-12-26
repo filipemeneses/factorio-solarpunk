@@ -3,7 +3,7 @@
 python art/preview/capture_biogas.py            everything below
 python art/preview/capture_biogas.py NAME ...   only the named files
 
-The GIFs come from the base game, the picture of Aquilo from Space Age.
+The GIFs come from the base game, the pictures of Aquilo from Space Age.
 """
 import json
 import shutil
@@ -20,7 +20,7 @@ GIFS = {
     "biogas-generator.gif": ("power", 90, 30, (960, 544), None, 720),
     "fertilizer.gif": ("garden", 96, 12, (704, 352), None, 640),
 }
-STILL = "biogas-aquilo.png"
+STILLS = ("solar-furnaces-aquilo.png", "biogas-aquilo.png")
 
 
 def film(space_age, last, script=SCRIPT, name=None, size="1024x768", started=None):
@@ -67,10 +67,10 @@ def film(space_age, last, script=SCRIPT, name=None, size="1024x768", started=Non
 
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:] or [*GIFS, STILL]
-    unknown = [name for name in wanted if name not in (*GIFS, STILL)]
+    wanted = sys.argv[1:] or [*GIFS, *STILLS]
+    unknown = [name for name in wanted if name not in (*GIFS, *STILLS)]
     if unknown:
-        sys.exit(f"Unknown preview: {', '.join(unknown)}. Choose from {', '.join((*GIFS, STILL))}.")
+        sys.exit(f"Unknown preview: {', '.join(unknown)}. Choose from {', '.join((*GIFS, *STILLS))}.")
     if any(name in GIFS for name in wanted):
         base.frames = film(False, "garden095.png")
         for name in wanted:
@@ -79,6 +79,8 @@ if __name__ == "__main__":
                 base.encode(prefix, name, *args)
                 (base.frames / name).replace(base.HERE / name)
                 print(base.HERE / name)
-    if STILL in wanted:
-        shutil.copyfile(film(True, STILL) / STILL, base.HERE / STILL)
-        print(base.HERE / STILL)
+    if stills := [name for name in STILLS if name in wanted]:
+        made = film(True, STILLS[-1])
+        for name in stills:
+            shutil.copyfile(made / name, base.HERE / name)
+            print(base.HERE / name)
