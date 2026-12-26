@@ -60,7 +60,7 @@ local function solar_furnace(spec)
   end
   furnace.graphics_set = light_the_mouth(graphics, spec.light, spec.body_light)
   furnace.graphics_set_flipped = nil
-  furnace.water_reflection = nil
+  furnace.water_reflection = nil -- vanilla's has its own machine's shape; `overrides` gives ours
   furnace.circuit_connector = wires(spec.wires) -- vanilla's is placed for its own sprite
   furnace.crafting_categories = {"smelting"}
   furnace.crafting_speed = spec.crafting_speed
@@ -107,6 +107,21 @@ solar_furnace
   overrides =
   {
     drawing_box_vertical_extension = 1,
+    water_reflection = -- from art/reflection.py
+    {
+      pictures =
+      {
+        filename = "__solarpunk__/graphics/entity/solarpunk-solar-kiln/solarpunk-solar-kiln-reflection.png",
+        priority = "extra-high",
+        width = 20,
+        height = 24,
+        shift = {0, 1.406},
+        variation_count = 1,
+        scale = 5,
+      },
+      rotate = false,
+      orientation_to_variation = false,
+    },
   },
   -- brick kiln, iron frame, copper for the lens's mount, gears for the tracking
   energy_required = 2,

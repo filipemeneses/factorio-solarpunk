@@ -4,6 +4,7 @@
 
 The lens swings the same way there and back, so its two sheets keep one way, 33 of the 64 frames, and the kiln's own graphics.lua plays them in both. All frames lie
 on one row, which packs best. The heat in the mouth is a sheet of its own, simulated by the kit's make_heat.py.
+Its shape in water: python art/reflection.py solarpunk-solar-kiln 2 -base -anim:16
 """
 import re
 import sys
@@ -35,7 +36,7 @@ def take(source, layer, new, frames=(0,)):
 
 
 for old in TO.glob("*"):
-    if not old.name.endswith("-graphics.lua"):
+    if not old.name.endswith(("-graphics.lua", "-reflection.png")):
         old.unlink()
 swing = [(48 + k) % 64 for k in range(33)]                                 # from one end of the swing to the other
 take(FROM, "base", "base")
