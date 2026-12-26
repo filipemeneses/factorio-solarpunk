@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.18.0
-Date: ????
+Date: 2026-12-25
   Compatibility:
     - Krastorio 2 and Krastorio 2 Spaced Out. What this mod adds now follows their numbers: the sunflower tracker and the sun lily grow with its solar panel, and biogas, the daisugi grove, the sun boiler and the steam thruster fit their wood, gas and steam. Without them nothing changes.
     - The solar locomotive starts there about as good as a locomotive on coal. With all of electric traction it reaches nine tenths of one on Krastorio's Fuel, so both kinds of train stay worth using.
