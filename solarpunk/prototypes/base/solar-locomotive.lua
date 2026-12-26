@@ -6,7 +6,7 @@
 -- any pole and leave no room for research levels (research/electric-locomotive.md). A second item, burnt
 -- when the battery is flat, slows it to a crawl through its top speed multiplier.
 --
--- Art: factorio-art examples/solar-locomotive, written by examples/charging-post/export_sprites.py.
+-- Art: factorio-art examples/solar-locomotive, written by its sheets.py and technology.py.
 -- 256 directions, as vanilla has, and with Elevated Rails 160 more for ramps. The game draws the wheels;
 -- prototypes/compat/elevated-rails.lua gives them their ramp pictures.
 
