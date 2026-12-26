@@ -33,6 +33,7 @@ rover.minable = {mining_time = 0.4, result = name}
 rover.animation = graphics.animation
 rover.turret_animation = nil
 rover.light_animation = graphics.light_animation -- the lamps, lit only while its headlights are on
+for _, cone in pairs(rover.light) do cone.color, cone.intensity = {0.79, 0.86, 1}, 0.55 end -- cool white, where the car's are yellow: brown soil warms it
 rover.water_reflection = {pictures = graphics.reflection, rotate = true, orientation_to_variation = false}
 rover.corpse = name .. "-remnants"
 rover.guns = {"solarpunk-solar-rover-sprayer"}

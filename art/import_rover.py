@@ -1,6 +1,6 @@
 """Copies the packed solar rover and its wreck from factorio-art into the mod, renamed, and makes its reflection in water.
 
-    python art/import_rover.py KIT        KIT: a checkout of factorio-art, after `kit.py all` on examples/solar-rover (see its README)
+    python art/import_rover.py KIT        KIT: a checkout of factorio-art, after `kit.py all` on examples/solar-rover and its glass.py (see its README)
 
 It halves the shadow and clears the lamps' black as art/shrink_sheets.py does, for the rover alone. The graphics.lua is the mod's own: it lights the lamps
 only with the headlights and adds the wreck.
