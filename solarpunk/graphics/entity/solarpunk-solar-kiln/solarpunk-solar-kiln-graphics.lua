@@ -28,7 +28,7 @@ return
   },
   working_visualisations =
   {
-    -- the fire in the mouth and its light, and the melt that glows up through the glass: glow, so that they show by day as well
+    -- the fire in the mouth and its light: glow, so that they show by day as well
     {
       fadeout = true,
       animation =
@@ -37,9 +37,13 @@ return
         {
           layer("fire", {frame_count = 48, animation_speed = 1, draw_as_glow = true, blend_mode = "additive"}),
           layer("light", {repeat_count = 48, animation_speed = 1, draw_as_glow = true, blend_mode = "additive"}),
-          layer("melt", {repeat_count = 48, animation_speed = 1, draw_as_glow = true, blend_mode = "additive"}),
         }
       },
+    },
+    -- the melt in the crucible, glowing up through the glass: steady, as all the sunlight is
+    {
+      fadeout = true,
+      animation = layer("melt", {draw_as_glow = true, blend_mode = "additive"}),
     },
     -- the sunlight gathering from the lens to the crucible: turns with the lens and never flickers
     {
