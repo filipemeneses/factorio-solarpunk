@@ -259,17 +259,24 @@ def load_rows(minutes):
 
 
 def watch(a):
+    """Lets more or fewer lanes work. Quick to add one when the computer idles, slow to take one away: renders come in bursts."""
     changed = time.time()
     while True:
         time.sleep(30)
-        rows = load_rows(10)
-        if len(rows) < 8 or time.time() - changed < 900:
+        since = time.time() - changed
+        rows, near = load_rows(12), load_rows(5)
+        if len(near) < 4 or since < 330:
             continue
         cpu, ram, gpu, _, _, _, _, waiting, playing = (sum(c) / len(rows) for c in zip(*rows))
         with ledger() as state:
             n, lanes = state["working"], len(state["lanes"])
-            busy = cpu > 85 or gpu > 85 or waiting >= 2 or ram < 7000 or playing > 0.9
-            new = max(1, n - 1) if busy else min(lanes, n + 1) if cpu < 60 and gpu < 60 and waiting < 1 and n < lanes else n
+            busy = cpu > 88 or gpu > 88 or (waiting >= 3 and cpu > 70) or ram < 7000 or playing > 0.9
+            now_cpu, now_gpu, now_waiting = (sum(r[i] for r in near) / len(near) for i in (0, 2, 7))
+            new = n
+            if busy and since > 900 and len(rows) >= 10:
+                new = max(1, n - 1)
+            elif not busy and now_cpu < 60 and now_gpu < 60 and now_waiting < 1 and near[-1][8] < 1:
+                new, cpu, gpu, waiting = min(lanes, n + 1), now_cpu, now_gpu, now_waiting
             if new != n:
                 state["working"] = new
                 event(state, f"LANES {n} -> {new}: CPU {cpu:.0f}%, graphics card {gpu:.0f}%, {waiting:.1f} renders waiting" + (", the player's game runs" if playing > 0.9 else ""))
