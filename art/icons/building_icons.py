@@ -675,26 +675,31 @@ def solar_locomotive(rng, k):
 
 
 def charging_post(rng, k):
-    """A stout steel cabinet in the accumulator's blue-grey, with a lit gauge, a blue and a red wire, and the plug on its yellow cable."""
-    body, blue, red, hose = lin("#8e9cb2"), lin("#2f55d0"), lin("#c8321e"), lin("#e6b018")
-    k.box("concrete", (0, 0, .08), (1.30, 1.10, .20))
-    k.box("plate", (0, 0, .90), (.98, .82, 1.44), None, body)
-    k.box("steel", (0, 0, 1.36), (1.04, .88, .09))
-    k.box("plate", (0, 0, 1.68), (.88, .72, .16), None, body)
-    k.box("dark", (.10, -.42, .82), (.50, .12, .78))                 # gauge: four lit bars
+    """A steel cabinet in the accumulator's blue-grey under a broad pale lid, a lit gauge, a blue and a red wire on a bent tube, and the plug on its yellow cable, all in a dark tray."""
+    body, pale, blue, red, hose = lin("#8c9fc0"), lin("#e6e6f0"), lin("#2f55d0"), lin("#c8321e"), lin("#e0b41c")
+    for x in (-.50, .50):
+        k.cyl("dark", (x, -.42, 0), (x, -.42, .14), .15)
+    k.box("dark", (0, .02, .22), (1.12, 1.06, .26))
+    k.box("steel", (0, -.52, .37), (1.20, .10, .11), None, lin("#f0bca4"))
+    k.box("plate", (0, 0, .52), (.94, .90, .40), None, body)
+    k.box("plate", (0, -.02, .74), (1.02, .98, .10), None, pale)
+    k.box("plate", (0, .04, 1.18), (.94, .80, .84), None, body)
+    k.box("plate", (0, .06, 1.64), (1.10, 1.06, .13), None, pale)
+    k.box("dark", (.03, -.35, 1.12), (.56, .10, .66))                # gauge: four lit bars
     for i in range(4):
-        k.box("glow", (.10, -.49, .56 + i * .17), (.35, .04, .12), None, lin("#59e46a"))
-    k.cyl("steel", (0, .22, 1.70), (0, .22, 2.40), .075)
-    k.box("steel", (0, .22, 2.36), (1.16, .11, .11))
+        k.box("glow", (.03, -.42, .90 + i * .15), (.40, .04, .105), None, lin("#59e46a"))
+    k.cyl("steel", (0, .34, 1.70), (0, .34, 2.22), .075)
+    k.tube("steel", [(-.52, .34, 2.44), (-.24, .34, 2.22), (.24, .34, 2.22), (.52, .34, 2.44)], .07, (1.2, 1.2, 1.2))
     for s, wire in ((-1, blue), (1, red)):
-        insulator(k, (s * .54, .22, 2.40), 1.25)
-        k.tube("plate", [(s * .54, .18, 2.62), (s * .72, .12, 2.40), (s * .56, .06, 2.12), (s * .36, 0, 1.98), (s * .32, 0, 1.74)], .055, wire)
-    k.cyl("steel", (0, -.14, 1.74), (0, -.14, 1.90), .17, .12)
-    k.tube("plate", [(0, -.14, 1.86), (-.10, -.18, 2.04), (-.40, -.20, 2.06), (-.72, -.20, 1.84), (-.90, -.20, 1.40), (-.94, -.24, .80), (-.90, -.36, .34),
-                     (-.76, -.46, .24), (-.64, -.48, .44)], .085, hose)
-    k.cyl("orange", (-.64, -.46, .42), (-.66, -.40, .90), .17, .16)   # the plug, hung under its hood on the sunny side
-    k.box("steel", (-.66, -.28, 1.06), (.36, .56, .14))
-    return 14, 30
+        insulator(k, (s * .54, .34, 2.42), 1.25)
+        k.tube("plate", [(s * .54, .30, 2.62), (s * .74, .24, 2.42), (s * .58, .20, 2.16), (s * .40, .20, 1.98), (s * .38, .20, 1.70)], .055, wire)
+    k.cyl("steel", (0, -.10, 1.70), (0, -.10, 1.80), .33, .32)
+    k.cyl("steel", (0, -.10, 1.80), (0, -.10, 2.06), .24, .15)
+    k.tube("plate", [(0, -.10, 2.02), (-.10, -.12, 2.20), (-.42, -.14, 2.18), (-.74, -.16, 1.94), (-.90, -.18, 1.46), (-.94, -.24, .84), (-.90, -.36, .36),
+                     (-.76, -.46, .26), (-.66, -.48, .46)], .08, hose)
+    k.cyl("orange", (-.66, -.46, .46), (-.68, -.40, .96), .17, .16)   # the plug, hung under its hood on the sunny side
+    k.box("plate", (-.68, -.28, 1.12), (.38, .56, .13), None, pale)
+    return 14, 37
 
 
 def sunflower_tracker(rng, k):
