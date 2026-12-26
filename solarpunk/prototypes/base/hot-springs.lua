@@ -292,7 +292,7 @@ for i = 1, STEPS do
   state("cooling-" .. i, LASTS, warmer, i > 1 and "cooling-" .. i - 1 or "cold")
 end
 
--- Warm water: the shore stands still, the middle moves over it, and steam rises.
+-- Warm water: the shore stands still, the middle moves over it with the fall and its rings, and steam rises.
 local warm = {}
 local function show(when, animation, layer)
   table.insert(warm, {always_draw = true, draw_in_states = when, constant_speed = true, render_layer = layer, animation = animation})
@@ -300,7 +300,7 @@ end
 local function warm_water(when, strength)
   local tint = {strength, strength, strength, strength}
   show(when, picture("warm", {tint = tint}))
-  show(when, picture("water", {width = 328, height = 340, frame_count = 32, line_length = 16, shift = {0, -0.15625},
+  show(when, picture("water", {width = 328, height = 348, frame_count = 32, line_length = 16, shift = {0, -0.09375},
     animation_speed = 0.25, allow_forced_downscale = true, tint = tint}))
   show(when, steam(pool, 240, 256, {0.75, -0.875}, 0.95 * strength), "smoke")
 end
@@ -372,7 +372,7 @@ data:extend({
     },
     custom_tooltip_fields = {{name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(FLOW)}}},
   },
-  wreck(pool, 7, 7, "production-machine-remnants", "z[" .. pool .. "]", {width = 512, height = 512}),
+  wreck(pool, 7, 7, "production-machine-remnants", "z[" .. pool .. "]", {width = 518, height = 524, shift = util.by_pixel(1, 6.5)}),
   item(pool, pool_icons, "terrain", "c[landfill]-w[" .. pool .. "]", 10),
   recipe(pool, 5, {{"stone-brick", 30}, {"wood", 10}, {"pipe", 5}}),
   {

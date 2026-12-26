@@ -8,6 +8,7 @@ import os
 import random
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector, noise
@@ -98,6 +99,22 @@ def paint(dark, light, scale=5, rough=.55, edge=.55, wear="#e4dccb", metal=.0, r
     return m
 
 
+def steam():
+    """White, as thick as the part's colour says."""
+    m = bpy.data.materials.new("steam")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    at, clear, white, both, out = (n.new("ShaderNode" + t) for t in ("Attribute", "BsdfTransparent", "Emission", "MixShader", "OutputMaterial"))
+    at.attribute_name = "col"
+    white.inputs["Color"].default_value = (.86, .92, .90, 1)
+    l.new(at.outputs["Fac"], both.inputs[0])
+    l.new(clear.outputs[0], both.inputs[1])
+    l.new(white.outputs[0], both.inputs[2])
+    l.new(both.outputs[0], out.inputs[0])
+    return m
+
+
 MATERIALS = {
     "steel": lambda: paint("#4c5256", "#888e90", metal=.25, rough=.42),
     "dark": lambda: paint("#24272a", "#4a4e50", edge=.45, wear="#a8a69c"),
@@ -128,6 +145,7 @@ MATERIALS = {
     "pane": lambda: paint("#b4b8b8", "#f4f4f0", 4, .7, .02, bump=0),        # a solar cell: it does not glare
     "bloom": lambda: paint("#dcdcdc", "#ffffff", 9, .5, 0, bump=0),
     "glow": lambda: paint("", "", glow=1.0),
+    "mist": lambda: steam(),
 }
 
 
@@ -1216,12 +1234,88 @@ def sprinkler(rng, k):
     return -4, 33
 
 
+def rock(rng, k, at, size, turn=0, colour=(1, 1, 1)):
+    """A block with a few flat faces, sunk a little into the ground: the hull of points on a rounded box."""
+    bm = bmesh.new()
+    for _ in range(15):
+        p = Vector([rng.gauss(0, 1) for _ in range(3)]).normalized()
+        p /= max(abs(c) for c in p) ** .72
+        bm.verts.new((p.x * size[0] / 2, p.y * size[1] / 2, p.z * size[2] / 2))
+    hull = bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=[e for e in hull["geom_interior"] if isinstance(e, bmesh.types.BMVert)], context="VERTS")
+    bm.verts.index_update()
+    R = rot("Z", turn)
+    k["stone"].add([tuple(R @ v.co + Vector(at)) for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces], colour)
+    bm.free()
+
+
+def warm_pool(rng, k):
+    """A ring of a few fat rocks round milky turquoise water, a deck of five boards, and an iron pipe that pours in at the back, under a wisp of steam."""
+    grey, warm, pale = (.56, .58, .56), (.66, .52, .38), (.80, .78, .70)
+    ring = [Vector((math.cos(t) * 1.2, math.sin(t) * 1.16, .16)) for t in np.linspace(0, math.tau, 64, False)]
+    k["glow"].add([(0, 0, .16)] + [tuple(p * .62 + Z * .06) for p in ring] + [tuple(p) for p in ring],
+                  [(0, 1 + i, 1 + (i + 1) % 64) for i in range(64)] + [(1 + i, 65 + i, 65 + (i + 1) % 64, 1 + (i + 1) % 64) for i in range(64)],
+                  [lin("#1c6a68")] + [lin("#227672")] * 64 + [lin("#6fb09e")] * 64)
+    for r in (.17, .34, .52):                                                                 # rings where the water lands
+        k["glow"].add([(q * math.cos(t) + .22, .52 + q * .8 * math.sin(t), .185) for q in (r, r + .05) for t in np.linspace(0, math.tau, 40, False)],
+                      [(i, (i + 1) % 40, 40 + (i + 1) % 40, 40 + i) for i in range(40)], lin("#a4d8c8" if r < .3 else "#5ba89b"))
+    for x, y, w in ((-.35, -.42, .22), (.52, -.30, .20), (.05, -.60, .16), (-.62, -.10, .13)):
+        k.ball("glow", (x, y, .19), (w, .022, .002), lin("#8fd6cc"))
+    for deg, out, w, d, h, turn, c in ((68, 1.16, .52, .40, .52, 8, grey), (40, 1.24, .80, .62, .98, 20, pale), (12, 1.24, .50, .56, .64, 60, warm), (-14, 1.24, .48, .56, .58, 100, grey),
+                                       (-38, 1.25, .56, .46, .54, -40, warm), (-62, 1.22, .52, .40, .46, -22, grey), (-88, 1.18, .60, .40, .48, 3, pale), (-114, 1.20, .50, .42, .44, 20, warm),
+                                       (-138, 1.24, .62, .48, .58, 38, grey), (-163, 1.24, .50, .54, .52, 80, pale), (174, 1.26, .46, .46, .48, 95, warm), (90, 1.2, .5, .4, .5, 0, grey)):
+        t = math.radians(deg)
+        at = (math.cos(t) * out * 1.06, math.sin(t) * out * 1.05, h * .28)
+        rock(rng, k, at, (w * 1.34, d * 1.16, h * 1.3), turn, c)
+        if deg in (40, -38, -114, -163):
+            v, f = lump(rng, (at[0], at[1], at[2] + h * .50), (.17, .13, .05), .3, 2, 2)
+            k["bloom"].add(v, f, lin("#5a7020"))
+            blades(rng, k["bloom"], (at[0], at[1], at[2] + h * .50), (.15, .12, .06), 70, .11, .045, "#5a7a1a", "#c0d85c")
+    for i, c in enumerate(((1.05, 1.02, .96), (.84, .82, .78), (1.0, .97, .92), None, (.92, .90, .86))):       # the deck: long boards, one mended
+        x = -1.36 + i * .225
+        k.box("aged wood" if c else "wood", (x, .80 + (i % 2) * .03, .52), (.20, 1.02, .10), colour=c or (1.15, 1.05, .95))
+    k.box("dark", (-.91, .33, .38), (1.1, .10, .20), colour=(1.3, 1.05, .8))
+    for i in range(2):
+        k.box("aged wood", (-.78, .16 - i * .20, .36 - i * .11), (.74, .16, .07), colour=(.86, .84, .8))
+    # the pipe: out of a block, over the rim, pouring
+    k.box("concrete", (.22, 1.10, .34), (.60, .42, .72), colour=(.8, .78, .74))
+    k.cyl("rust", (.22, 1.06, .80), (.22, .66, .74), .20, .20, 28, (.85, .75, .7))
+    k.cyl("pale", (.22, .98, .79), (.22, .76, .755), .205, .205, 28, (.80, .76, .70))
+    k.cyl("rust", (.22, .72, .75), (.22, .60, .73), .26, .26, 28, (.95, .8, .75))
+    k.cyl("slurry", (.22, .61, .73), (.22, .595, .73), .19, .19, 28)
+    k.ring("rust", (.22, 1.10, .96), .19, .04)
+    k.cyl("dark", (.22, 1.10, .7), (.22, 1.10, .98), .05)
+    for i in range(5):
+        x = .22 + (i - 2) * .062
+        k.tube("glow", [(x, .60, .66), (x * 1.0, .54, .60), (x + (i - 2) * .008, .50, .40), (x + (i - 2) * .02, .49, .17)], .040, lin(("#8fd0cc", "#d4f4ee", "#a4dcd6", "#e6fbf6", "#84c6c2")[i]))
+    for x, y, r in ((.10, .46, .07), (.22, .42, .09), (.34, .46, .07)):
+        k.ball("glow", (x, y, .18), (r, r * .6, .04), lin("#eefcf8"))
+    mist(k, [(.46, .0, .45, .36, .55), (.60, .10, .85, .36, .48), (.50, .15, 1.30, .34, .42), (.64, .2, 1.7, .30, .30), (-.34, -.25, .45, .30, .45), (-.26, -.1, .85, .28, .32)], 5)
+    return 0, 54
+
+
+def mist(k, puffs, seed):
+    """Steam: one sheet that faces the viewer, as thick as its puffs (x, y, z, radius, strength), torn by noise."""
+    n, rng = 90, np.random.default_rng(seed)
+    e = math.radians(54)
+    up = np.array((0, math.sin(e), math.cos(e)))
+    pts = np.array([p[:3] for p in puffs])
+    x, y = pts[:, 0], pts @ up
+    u, v = np.meshgrid(np.linspace(x.min() - .8, x.max() + .8, n), np.linspace(y.min() - .8, y.max() + .8, n), indexing="ij")
+    waves = [(rng.uniform(2, 9, 2) * rng.choice((-1, 1), 2), rng.uniform(0, 6)) for _ in range(9)]
+    torn = sum(np.sin(u * a + v * b + p + 1.2 * np.sin(v * 3 + p)) for (a, b), p in waves) / 9 ** .5
+    thick = 1 - np.prod([1 - s * np.exp(-((u - a) ** 2 + (v - b) ** 2) / (r * .7) ** 2) for a, b, (*_, r, s) in zip(x, y, puffs)], 0)
+    thick = np.clip(thick * (1 + .45 * torn) - .04, 0, .8).reshape(-1, 1)
+    front = np.array((0, -math.cos(e), math.sin(e))) * 3
+    k["mist"].add(np.array((1, 0, 0)) * u.reshape(-1, 1) + up * v.reshape(-1, 1) + front, [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)], np.repeat(thick, 3, 1))
+
+
 ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collector, lamp_post_pole, wind_pole, wind_turbine,
                                                    timber_wind_turbine,
                                                    wind_turbine_2, solar_kiln, solar_furnace, solar_rover,
                                                    sunflower_tracker, restoration_port, solar_locomotive, charging_post,
                                                    biogas_digester, biogas_generator, garden_pond_rectangle, garden_pond_bean,
-                                                   garden_pond_round, sun_lily, sprinkler)}
+                                                   garden_pond_round, sun_lily, sprinkler, warm_pool)}
 
 
 def frame_up(scene, elev):
