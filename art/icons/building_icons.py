@@ -116,6 +116,9 @@ MATERIALS = {
     "enamel": lambda: paint("#6a160d", "#8e2417", 2.4, .38, .35, "#dc9c84", bump=.05),       # a train's calm, greasy paint
     "teal": lambda: paint("#1c4f42", "#3d8f78", edge=.5, wear="#c4e4d4", rough=.4),
     "wood": lambda: paint("#5c3010", "#a5662c", 4, .75, .55, "#f0c890"),
+    "orange wood": lambda: paint("#8a4806", "#cc7c10", 4, .75, .4, "#f0b060"),              # the small electric pole's
+    "rail": lambda: paint("#9a9c9c", "#d2d2ce", edge=.3, wear="#f4f2ec", metal=.2, rough=.4),
+    "knob": lambda: paint("#d4d2ca", "#f6f4ee", edge=.2, wear="#ffffff", rough=.35, bump=0),
     "aged wood": lambda: paint("#756a5a", "#b3a893", 4, .75, .4, "#dcd6c8"),
     "stone": lambda: paint("#6e6450", "#aa9e80", 7, .9, .35, "#efe6cc", bump=.4),
     "concrete": lambda: paint("#7c745f", "#b0a688", 6, .85, .5, "#efe8d4", bump=.3),
@@ -321,30 +324,41 @@ def insulator(k, at, s=1.0):
 
 
 def lamp_post_pole(rng, k):
-    """A stout timber pole, three big insulators, and a hooded floodlight glowing."""
-    k.cyl("wood", (0, 0, 0), (0, 0, 2.05), .24, .20, 12)
-    k.cyl("steel", (0, 0, -.04), (0, 0, .30), .34, .28, 8)
-    for z in (1.12, 1.92):
-        k.cyl("steel", (0, 0, z), (0, 0, z + .13), .26)
-    k.box("wood", (0, 0, 1.74), (1.7, .24, .23))
+    """As the small electric pole's icon: a tall orange pole in a blue iron sleeve, knobs on a pale rail; under the rail a hooded floodlight shines."""
+    top = 2.78
+    k.cyl("orange wood", (0, 0, .3), (0, 0, top), .185, .155, 16)
+    k.cyl("blue", (0, 0, -.04), (0, 0, .56), .27, .25, 16)
+    k.ring("blue", (0, 0, .56), .235, .065)
+    k.ring("blue", (0, 0, .08), .27, .05)
+    k.box("blue", (-.42, -.16, .0), (.62, .34, .10))
+    k.tube("blue", [(-.62, -.16, .06), (-.2, -.06, .46)], .06)
+    k.cyl("dark", (0, 0, top - .34), (0, 0, top - .2), .2)
+    k.cyl("steel", (0, 0, top), (0, 0, top + .16), .19, .15)
+    k.tube("rail", [(-.82, 0, top + .02), (.82, 0, top + .02)], .085)
     for s in (-1, 1):
-        k.tube("steel", [(s * .60, -.06, 1.66), (0, -.14, 1.22)], .055)
-        insulator(k, (s * .70, 0, 1.85), 1.35)
-    insulator(k, (0, 0, 2.05), 1.45)
-    R = rot("Z", -16) @ rot("X", -16)
-    c = Vector((-.50, -.42, .84))
-    k.tube("steel", [(0, 0, 1.18), (-.30, -.14, 1.26), (-.48, -.3, 1.18)], .075)
-    k.box("steel", c, (.98, .34, .74), R)
-    k.box("steel", c + R @ Vector((0, -.12, .41)), (1.10, .62, .09), R)
-    n, w, h = 20, .76, .50                           # one frosted pane, brightest in the middle
+        k.tube("dark", [(s * .50, -.02, top), (0, -.12, top - .36)], .045)
+    for x, z, r in ((-.72, top + .08, 1.0), (.72, top + .08, 1.0), (0, top + .14, 1.1)):
+        k.cyl("dark", (x, 0, z), (x, 0, z + .08 * r), .10 * r)
+        k.ball("knob", (x, 0, z + .16 * r), (.155 * r, .155 * r, .12 * r))
+        k.ball("knob", (x, 0, z + .31 * r), (.12 * r, .12 * r, .11 * r))
+    R = rot("Z", -10) @ rot("X", -14)
+    c = Vector((-.74, -.40, top - 1.0))
+    k.tube("rail", [(0, 0, top - .46), (-1.12, -.24, top - .46)], .08)
+    for x in (-1.08, -.38):
+        k.tube("dark", [(x, -.24, top - .46), (x, -.30, top - .64)], .045)
+    k.box("steel", c, (1.14, .30, .68), R)
+    k.box("steel", c + R @ Vector((0, -.10, .38)), (1.26, .56, .11), R)
+    n, w, h = 20, .98, .50                           # one frosted pane, brightest in the middle
     u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij")
-    d = np.clip(np.sqrt(u ** 2 * .8 + v ** 2), 0, 1).ravel()[:, None]
-    pts = np.stack([u * w / 2, np.full_like(u, -.18), v * h / 2], -1).reshape(-1, 3)
+    d = np.clip(np.sqrt(u ** 2 * .7 + v ** 2 * .8), 0, 1).ravel()[:, None]
+    pts = np.stack([u * w / 2, np.full_like(u, -.16), v * h / 2], -1).reshape(-1, 3)
     k["glow"].add(pts @ np.array(R).T + np.array(c), [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1)
                                                       for i in range(n - 1) for j in range(n - 1)],
-                  np.array(lin("#fff6d8")) * (1 - d) ** .8 + np.array(lin("#c89a44")) * d ** .8)
-    k.box("steel", c + R @ Vector((0, -.20, 0)), (.045, .04, .56), R)
-    return 14, 30
+                  np.array(lin("#ffffff")) * (1 - d) ** .7 + np.array(lin("#d8c8a0")) * d ** .7)
+    for x in (-.165, .165):
+        k.box("dark", c + R @ Vector((x, -.17, 0)), (.035, .03, .52), R)
+    ivy(rng, k, ((.17, -.12, .74, .16), (.19, -.10, 1.04, .12), (.27, -.16, .12, .19)), "#5c8418", "#c8d85c")
+    return 14, 22
 
 
 def lattice(k, mat, r0, r1, h, bays, t, brace):
