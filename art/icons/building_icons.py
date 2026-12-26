@@ -1144,12 +1144,70 @@ def sun_lily(rng, k):
     return 0, 52
 
 
+def sprinkler(rng, k):
+    """A squat concrete block with a bolted flange on each side, a woven waist, the honey bamboo tube across it, and a wide copper ring of brass jets on top."""
+    k.box("concrete", (0, 0, .24), (1.24, 1.10, .50))
+    k.box("concrete", (0, -.02, .02), (1.40, 1.24, .16), colour=(.8, .8, .8))
+    for s in (-1, 1):                                                                       # where the pipes join
+        k.cyl("rust", (s * .60, 0, .30), (s * .76, 0, .30), .40, .40, 24, (.8, .75, .75))
+        k.cyl("dark", (s * .74, 0, .30), (s * .84, 0, .30), .44, .44, 24, (1.15, .95, .82))
+    k.cyl("dark", (0, -.52, .26), (0, -.64, .26), .27, .27, 24, (1.15, .95, .82))
+    k.cyl("copper", (0, -.62, .26), (0, -.68, .26), .21, .21, 24)
+    k.cyl("slurry", (0, -.66, .26), (0, -.69, .26), .15, .15, 24)
+    foot, top = .48, 1.92
+    radius = lambda q: .27 + (.13 * ((.45 - q) / .45) ** 1.5 if q < .45 else .20 * ((q - .45) / .55) ** 1.5)
+    k.lathe("slurry", [(radius(q) - .07, foot + (top - foot) * q) for q in np.linspace(0, 1, 12)], 24)
+    for way in (-1, 1):                                                                     # the weave: six broad strips each way
+        for i in range(6):
+            pts = []
+            for q in np.linspace(0, 1, 14):
+                a = i * math.tau / 6 + way * 1.9 * q + (way > 0) * .5
+                r = radius(q) + .025 * way * math.sin(q * 16 + i * math.pi)
+                pts.append((math.cos(a) * r, math.sin(a) * r, foot + (top - foot) * q))
+            k.tube("wood" if (way, i) in ((1, 4), (-1, 5)) else "aged wood", pts, .062, (1.1, 1.1, 1.08) if way > 0 else (.85, .84, .82), 8)
+    for q in (.02, .97):
+        k.ring("dark", (0, 0, foot + (top - foot) * q), radius(q) + .05, .045)
+    # the tube that tips, in its iron straps
+    a, c = Vector((-.74, -.50, .72)), Vector((.72, -.50, 1.24))
+    way = (c - a).normalized()
+    k.cyl("pale", a, c, .17, .17, 24, (1.08, .76, .34))
+    k.cyl("slurry", c - way * .02, c + way * .012, .125, .125, 24)
+    for d in (.50, .94):
+        k.cyl("wood", a + way * (d - .30), a + way * (d - .26), .182, .182, 24, (.8, .7, .6))
+        k.cyl("dark", a + way * d, a + way * (d + .12), .192, .192, 24, (1.0, .85, .75))
+    k.cyl("steel", a + way * .78 - Y * .16, a + way * .78 - Y * .24, .075, .075, 12, (1.4, 1.35, 1.3))
+    # the ring, leaning to the viewer, with its four jets
+    R = rot("X", 14)
+    m = Vector((0, 0, top + .20))
+    big = .80
+    k.ring("copper", m, big, .12, R, (.92, .90, .98), 64)
+    k.cyl("steel", m - Z * .24, m + R @ Z * .02, .10, .12, 16)
+    k.ball("yellow", m + R @ Z * .07, (.15, .15, .12), (.95, 1.0, 1.6))
+    for i in range(4):
+        t = math.radians(90 * i + 24)
+        out = R @ Vector((math.cos(t), math.sin(t), 0))
+        k.cyl("copper", m, m + out * big, .06, .06, 12, (.7, .66, .7))
+        side = R @ Vector((-math.sin(t), math.cos(t), 0))
+        k.cyl("yellow", m + out * big - side * .07, m + out * big + side * .07, .155, .155, 20, (.92, 1.0, 1.6))
+        k.cyl("yellow", m + out * (big + .08), m + out * (big + .27) + Z * .05, .065, .05, 12, (.95, 1.0, 1.6))
+        for off in (30, 60):
+            u = math.radians(90 * i + 24 + off)
+            p, q = R @ Vector((math.cos(u), math.sin(u), 0)), R @ Vector((-math.sin(u), math.cos(u), 0))
+            k.cyl("dark", m + p * big - q * .022, m + p * big + q * .022, .13, .13, 20, (1.0, .82, .7))
+    # grass and moss at the corners
+    for x, y, z, r in ((-.62, -.60, .06, .20), (.64, -.60, .06, .20), (-.52, .10, .52, .15), (.50, .02, .52, .15), (.74, .5, .1, .2), (-.76, .46, .1, .2)):
+        v, f = lump(rng, (x, y, z), (r, r, r * .7), .3, 1.8, 3)
+        k["bloom"].add(v, f, lin("#46601a"))
+        blades(rng, k["bloom"], (x, y, z), (r, r, r * .8), int(620 * r), .17, .045, "#4f7016", "#c4dc58")
+    return -4, 33
+
+
 ICONS = {f.__name__.replace("_", "-"): f for f in (planter_box, rainwater_collector, lamp_post_pole, wind_pole, wind_turbine,
                                                    timber_wind_turbine,
                                                    wind_turbine_2, solar_kiln, solar_furnace, solar_rover,
                                                    sunflower_tracker, restoration_port, solar_locomotive, charging_post,
                                                    biogas_digester, biogas_generator, garden_pond_rectangle, garden_pond_bean,
-                                                   garden_pond_round, sun_lily)}
+                                                   garden_pond_round, sun_lily, sprinkler)}
 
 
 def frame_up(scene, elev):
