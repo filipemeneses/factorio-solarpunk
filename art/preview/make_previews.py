@@ -157,7 +157,7 @@ TURBINE_FRAMES = 30  # a GIF's rotor loop, a third of a turn, picked from the ga
 TURBINE_SHEET_FRAMES = {"wind-turbine": 60, "timber-wind-turbine": 66, "wind-turbine-2": 75}
 
 # Wire points in tiles from the pole's position (the prototypes' connection_points, copper only).
-WIND_POLE_WIRE = {"wire": (0.0, -203 / 64), "shadow": (272.4 / 64, 16.7 / 64)}  # direction 0
+WIND_POLE_WIRE = {"wire": (0.0, -202.9 / 64), "shadow": (253.0 / 64, 1.2 / 64)}  # direction 0
 
 
 # --- canvas ------------------------------------------------------------------------------------
@@ -400,11 +400,6 @@ def wind_pole(canvas, pos, frame, direction=0, layer="body"):
         canvas.sprite(WIND_POLE["anim-shadow"], frame % 24, pos, "shadow")
     elif layer == "body":
         canvas.sprite(WIND_POLE["base"], direction, pos)
-        if direction in (0, 2):
-            # Front insulator from prototypes/base/wind-pole.lua.
-            clamp = image(WIND_POLE["base"].files[0]).crop((300, 85, 314, 102))
-            size = (round(14 * canvas.ppt / 64), round(17 * canvas.ppt / 64))
-            canvas.paint(to_array(resized(clamp, size)), (pos[0], pos[1] - 196.5 / 64))
     elif layer == "rotor":
         canvas.sprite(WIND_POLE["anim"], frame % 24, pos)
 
