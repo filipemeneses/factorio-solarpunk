@@ -35,6 +35,13 @@ local function turbine(spec)
   -- Packed as 4x4 pieces: the empty space between the blades stays out of video memory.
   for _, layer in pairs(entity.animation.layers) do layer.dice = 4 end
   entity.continuous_animation = true
+  if spec.sound then -- a blade passes once a second, as in the picture. A row of turbines sounds like two of them
+    entity.working_sound =
+    {
+      sound = {filename = "__solarpunk__/sound/" .. spec.sound .. ".ogg", volume = 0.35, audible_distance_modifier = 0.5},
+      max_sounds_per_prototype = 2, fade_in_ticks = 30, fade_out_ticks = 30,
+    }
+  end
   entity.energy_source =
   {
     type = "electric",
@@ -103,7 +110,7 @@ end
 
 turbine{
   name = "solarpunk-wind-turbine",
-  size = 3, height = 6, health = 400, power = "300kW",
+  size = 3, height = 6, health = 400, power = "300kW", sound = "wind-turbine",
   order = "b[steam-power]-c[wind-turbine]-a",
   ingredients =
   {

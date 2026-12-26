@@ -5,7 +5,8 @@
 SCENE.lua is the control.lua of a scenario. It sets its scene up in on_player_created, calls game.take_screenshot, and logs
 "Capture complete" once they are written; dev/photo-scene.lua is one to copy. The pictures land in
 dev/profiles/refine-art/photos/NAME. One game runs at a time (factorio-art's tools/slots.py); it is ended from outside and
-never quits by itself, because quitting would write to the player's Steam record. One that hangs is ended after four minutes.
+never quits by itself, because quitting would write to the player's Steam record. Every save writes there too, so a scene must not
+save, and the save on a platform's first trip is switched off. One that hangs is ended after four minutes.
 """
 import argparse, json, shutil, subprocess, sys, time
 from pathlib import Path
@@ -36,11 +37,14 @@ subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(a.mod.resolve())], c
 extra = ("quality", "space-age", "elevated-rails", "recycler")
 (prof / "mods/mod-list.json").write_text(json.dumps({"mods": [{"name": n, "enabled": a.space_age or n not in extra} for n in ("base", "solarpunk", *extra)]}))
 (prof / "config.ini").write_text(f"[path]\nread-data=__PATH__executable__/../../data\nwrite-data={prof.as_posix()}\n[graphics]\nfull-screen=false\n"
-                                 "[other]\nautosave-interval=0\nenable-blueprint-storage-cloud-sync=false\n")
+                                 "[other]\nautosave-interval=0\nautosave-when-platform-travels-to-new-location=false\nenable-blueprint-storage-cloud-sync=false\n")
 (prof / "steam_appid.txt").write_text("427520")
 out, log = prof / "script-output", prof / "factorio-current.log"
 shutil.rmtree(out, ignore_errors=True)
+RECORD = list(Path("C:/Program Files (x86)/Steam/userdata").glob("*/427520/remote/achievements*.dat"))
+stamps = lambda: [p.stat().st_mtime_ns for p in RECORD]
 with slots.hold("game"):
+    untouched = stamps()
     log.unlink(missing_ok=True)
     game = subprocess.Popen([str(FACTORIO), "--config", str(prof / "config.ini"), "--disable-audio", "--window-size", "800x600", "--load-scenario", "photo"], cwd=prof)
     start, text, failed = time.time(), "", "it hung for four minutes"
@@ -63,6 +67,8 @@ with slots.hold("game"):
             game.kill()
             game.wait()
 print("\n".join(l for l in text.splitlines() if "Script @" in l and "Capture complete" not in l)[-3000:])
+if stamps() != untouched:
+    sys.exit("This run wrote to the player's Steam achievement record. Stop taking photos and report it: refine.py blocked LANE --note ...")
 if failed:
     sys.exit(f"{failed}\n{text[-2500:]}")
 print(f"{time.time() - start:.0f} s: " + ", ".join(p.as_posix() for p in sorted(out.rglob("*.*"))))
