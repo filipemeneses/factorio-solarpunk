@@ -122,6 +122,7 @@ MATERIALS = {
     "cell": lambda: paint("#16264a", "#2c4880", 4, .3, .25, "#8ea6c8"),
     "soil": lambda: paint("#2c1c10", "#5a3c22", 8, .95, 0),
     "glass": lambda: paint("#c4c4c0", "#f4f4f0", 3, .34, .02, bump=0),
+    "pane": lambda: paint("#b4b8b8", "#f4f4f0", 4, .7, .02, bump=0),        # a solar cell: it does not glare
     "bloom": lambda: paint("#dcdcdc", "#ffffff", 9, .5, 0, bump=0),
     "glow": lambda: paint("", "", glow=1.0),
 }
@@ -731,40 +732,48 @@ def charging_post(rng, k):
 
 
 def sunflower_tracker(rng, k):
-    """Glass petals opened to the sun on a steel cone, a garden round its foot."""
-    k.cyl("concrete", (0, 0, -.10), (0, 0, .06), .78, .72, 24)
-    k.cyl("steel", (0, 0, 0), (0, 0, 1.25), .52, .16, 20, (1.25, 1.25, 1.25))
-    for z in (.10, .62):
-        k.ring("steel", (0, 0, z), .53 - .36 * z / 1.25, .05)
-    ivy(rng, k, [(-.46, -.34, .02, .17), (.46, -.34, .02, .17)])
+    """Glass petals opened to the sun on a bolted steel cone with vines at its foot."""
+    pale, worn, rust = lin("#f2ecdf"), lin("#7d6c5b"), lin("#8a4f2c")
+    k.cyl("steel", (0, 0, 0), (0, 0, .07), .70, .68, 8, lin("#5b4f47"))
+    k.cyl("plate", (0, 0, .05), (0, 0, 1.25), .50, .18, 8, pale)
+    for i in range(8):                               # flat ribs, and feet with a bolt each
+        a = math.tau * (i + .5) / 8
+        d = Vector((math.cos(a), math.sin(a), 0))
+        k.tube("plate", [d * .54 + Vector((0, 0, .06)), d * .20 + Vector((0, 0, 1.24))], .035, worn, 6)
+        k.cyl("copper", d * .72 + Vector((0, 0, .02)), d * .72 + Vector((0, 0, .15)), .085, .07, 6)
+    k.ring("copper", (0, 0, .62), .36, .045)
+    ivy(rng, k, [(-.44, -.36, .02, .19), (.44, -.36, .02, .19), (-.30, -.30, .40, .13)])
     R = facing(22, 38)
     c = Vector((0, -.10, 1.50))
     petals, n, m = 6, 14, 15               # the real one has ten, too thin to tell apart at 32 px
     for i in range(petals):
         a0 = math.tau * i / petals
         v, col, rim = [], [], []
-        tone = 1.0
+        high = .5 + .5 * math.cos(a0 + .35)          # the glass shows the sky at the top of the flower and the ground at its foot
+        tone = (.42 + .95 * high) * (1, .9, 1.05, .95, 1.08, .88)[i]
         for r in range(n):
             t = r / (n - 1)
             half = math.pi / petals * .94 * math.sqrt(max(0, 1 - max(0, (t - .62) / .38) ** 2))
             q = .24 + .92 * t
             for j in range(m):
                 a = a0 + half * (j / (m - 1) * 2 - 1)
-                pt = c + R @ Vector((math.sin(a) * q, math.cos(a) * q, .20 * t * t))
+                pt = c + R @ Vector((math.sin(a) * q, math.cos(a) * q, .24 * t * t))
                 v.append(pt)
-                sheen = max(0, 1 - abs(math.sin(a) * q * .8 - math.cos(a) * q * .6 + .35) / .26) ** .5
-                g = np.array(lin("#174f66")) * tone * (.7 + .6 * t) + np.array([.45, .8, .85]) * sheen * .28
-                col.append(g)
+                cell = (1, .72, 1.2, .86, 1.1)[(3 * i + 2 * (r > 7) + (j > 7)) % 5]      # no two cells of quite the same glass
+                g = np.array(lin("#1c7f9d")) * tone * cell * (.35 + .95 * t)
+                col.append(g + np.array([.10, .30, .34]) * max(0, high - .55) * t)
             rim.append((v[-m], v[-1]))
-        k["glass"].add(v, [(r * m + j, r * m + j + 1, (r + 1) * m + j + 1, (r + 1) * m + j)
+        k["pane"].add(v, [(r * m + j, r * m + j + 1, (r + 1) * m + j + 1, (r + 1) * m + j)
                            for r in range(n - 1) for j in range(m - 1)], np.clip(col, 0, 1))
         k["dark"].add([p - R @ Vector((0, 0, .03)) for p in v], [(r * m + j, r * m + j + 1, (r + 1) * m + j + 1, (r + 1) * m + j)
                                                                  for r in range(n - 1) for j in range(m - 1)])
-        k.tube("steel", [x[0] for x in rim] + [x[1] for x in rim[::-1]], .05, (1.25, 1.25, 1.25), 8)
+        age = (lin("#b9aea0"), lin("#8f7d6a"), lin("#c9c0b3"), lin("#9a7352"), lin("#bdb2a4"), lin("#93877b"))[i]
+        k.tube("plate", [x[0] for x in rim] + [x[1] for x in rim[::-1]], .052, age, 8)
         for r in (7,):                           # one row between the cells
-            k.tube("steel", v[r * m:(r + 1) * m], .028, (1.1, 1.1, 1.1), 6)
-    k.cyl("copper", c - R @ Vector((0, 0, .10)), c + R @ Vector((0, 0, .10)), .25, .22)
-    k.cyl("steel", c + R @ Vector((0, 0, .10)), c + R @ Vector((0, 0, .20)), .14, .08)
+            k.tube("plate", v[r * m:(r + 1) * m], .028, worn, 6)
+        k.box("copper", c + R @ Vector((math.sin(a0) * .30, math.cos(a0) * .30, .04)), (.12, .12, .06), None, rust)
+    k.cyl("steel", c - R @ Vector((0, 0, .10)), c + R @ Vector((0, 0, .10)), .25, .22, colour=lin("#8d857c"))
+    k.cyl("copper", c + R @ Vector((0, 0, .10)), c + R @ Vector((0, 0, .20)), .14, .08)
     return 0, 30
 
 

@@ -278,11 +278,11 @@ def watch(a):
             n, lanes = state["working"], len(state["lanes"])
             busy = cpu > 88 or gpu > 88 or (waiting >= 3 and cpu > 70) or ram < 7000 or playing > 0.9
             now_cpu, now_gpu, now_waiting = (sum(r[i] for r in near) / len(near) for i in (0, 2, 7))
-            new = n
+            new = max(n, min(2, lanes))                              # a lane mostly thinks, and the renders have a limit of their own (slots.py)
             if busy and since > 900 and len(rows) >= 10:
-                new = max(1, n - 1)
-            elif not busy and now_cpu < 60 and now_gpu < 60 and now_waiting < 1 and near[-1][8] < 1:
-                new, cpu, gpu, waiting = min(lanes, n + 1), now_cpu, now_gpu, now_waiting
+                new = max(min(2, lanes), n - 1)
+            elif not busy and now_cpu < 75 and now_gpu < 75 and now_waiting < 1 and near[-1][8] < 1:
+                new, cpu, gpu, waiting = min(lanes, n + (2 if now_cpu < 40 else 1)), now_cpu, now_gpu, now_waiting
             if new != n:
                 state["working"] = new
                 event(state, f"LANES {n} -> {new}: CPU {cpu:.0f}%, graphics card {gpu:.0f}%, {waiting:.1f} renders waiting" + (", the player's game runs" if playing > 0.9 else ""))
