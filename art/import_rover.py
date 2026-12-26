@@ -2,7 +2,7 @@
 
     python art/import_rover.py KIT        KIT: a checkout of factorio-art, after `kit.py all` on examples/solar-rover (see its README)
 
-Then art/shrink_sheets.py (half-size shadow, clear lamps) and art/save_space.py. The graphics.lua is the mod's own: it lights the lamps
+It halves the shadow and clears the lamps' black as art/shrink_sheets.py does, for the rover alone. The graphics.lua is the mod's own: it lights the lamps
 only with the headlights and adds the wreck.
 """
 import re
@@ -13,17 +13,19 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+import shrink_sheets
+
 KIT, TO = Path(sys.argv[1]), Path(__file__).resolve().parent.parent / "solarpunk/graphics/entity/solarpunk-solar-rover"
 NEW = "solarpunk-solar-rover"
 
 
 def take(folder, name, layer, new):
-    found = sorted(folder.glob(f"{name}-{layer}*.png")) or sys.exit(f"nothing called {name}-{layer} in {folder}")
+    text = (folder / f"{name}-{layer}.lua").read_text(encoding="utf-8")
+    found = [folder / f"{name}-{layer}{end}" for end in re.findall(r'"(-\d+\.png)"', text) or [".png"]]      # an older pack may have left others
     for old in [*TO.glob(f"{new}.png"), *TO.glob(f"{new}-[0-9].png")]:
         old.unlink()
     for png in found:
         shutil.copyfile(png, TO / png.name.replace(f"{name}-{layer}", new))
-    text = (folder / f"{name}-{layer}.lua").read_text(encoding="utf-8").replace(f"{name}-{layer}", new)
     (TO / f"{new}.lua").write_text(text, encoding="utf-8", newline="\n")
     print(new, [Image.open(TO / p.name.replace(f"{name}-{layer}", new)).size for p in found])
 
@@ -34,6 +36,10 @@ for layer in ("main", "mask", "shadow", "glow"):
 wreck = rover.with_name("fa-solar-rover-remnants")
 take(wreck, "fa-solar-rover-remnants", "main", f"{NEW}-remnants")
 take(wreck, "fa-solar-rover-remnants", "mask", f"{NEW}-remnants-mask")
+
+shrink_sheets.shrink_sheet("solar-rover/shadow", shrink_sheets.SHADOW)
+for png in sorted(TO.glob(f"{NEW}-glow*.png")):
+    shrink_sheets.clear_black(png)
 
 # As vanilla's car: a soft red shape, 20 x 24, drawn five times as large, that the engine turns with the vehicle. One pixel is ten of the sheet's.
 text = (TO / f"{NEW}-main.lua").read_text(encoding="utf-8")

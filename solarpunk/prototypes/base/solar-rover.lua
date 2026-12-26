@@ -153,4 +153,4 @@ local technology =
   },
 }
 
-data:extend({sunlight_category, charge_item, rover, item, recipe, technology})
+data:extend({sunlight_category, charge_item, rover, remnants, item, recipe, technology})
