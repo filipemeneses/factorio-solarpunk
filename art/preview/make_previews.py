@@ -149,7 +149,7 @@ def flicker_gains(n=64, seed=5):
 
 FLICKER = flicker_gains()
 ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow")}
-TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow") + ("glow",) * (t != "timber-wind-turbine")}  # no lamp on the timber one
+TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow") + ("glow",) * (GFX / f"entity/solarpunk-{t}/solarpunk-{t}-glow.png").exists()}  # only where a lamp is
            for t in ("wind-turbine", "timber-wind-turbine", "wind-turbine-2")}
 TURBINE_FRAMES = 30  # a GIF's rotor loop, a third of a turn, picked from the game's longer one
 TURBINE_SHEET_FRAMES = {"wind-turbine": 60, "timber-wind-turbine": 66, "wind-turbine-2": 75}
