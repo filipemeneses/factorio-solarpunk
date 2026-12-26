@@ -305,7 +305,8 @@ data:extend({
 
 -- Generator -----------------------------------------------------------------------------------------
 
-local engine = sheets(generator, 64, 0.6)
+local pictures, speed = 64, 0.6 -- one turn of the wheel, in 107 ticks at full power
+local engine = sheets(generator, pictures, speed)
 
 local function engine_picture(way)
   return
@@ -313,26 +314,26 @@ local function engine_picture(way)
     animation = {layers =
     {
       engine(way .. "-base", {}),
-      engine("-anim", {frame_count = 64}), -- the flywheel looks the same in both
+      engine("-anim", {frame_count = pictures}), -- the flywheel looks the same in both
       engine(way .. "-shadow", {draw_as_shadow = true}),
     }},
     frozen_patch = freezes and engine(way .. "-frozen", {}) or nil,
   }
 end
 
--- The exhaust is hardly there: vanilla's smoke, by reference, but paler, thinner and gone sooner.
-local thin = table.deepcopy(data.raw["trivial-smoke"]["light-smoke"])
-thin.name = haze
-thin.color = {0.2, 0.2, 0.185, 0.06}
-thin.duration = 150
-thin.fade_in_duration = 3
-thin.fade_away_duration = 147
-thin.spread_duration = 150
-thin.start_scale = 0.16
-thin.end_scale = 0.75
+-- The cylinder fires once a turn, and each time a puff leaves the exhaust: vanilla's smoke, by reference, but paler and gone sooner.
+local puff = table.deepcopy(data.raw["trivial-smoke"]["light-smoke"])
+puff.name = haze
+puff.color = {0.5, 0.5, 0.47, 0.55}
+puff.duration = 240
+puff.fade_in_duration = 4
+puff.fade_away_duration = 230
+puff.spread_duration = 240
+puff.start_scale = 0.22
+puff.end_scale = 0.9
 
 data:extend({
-  thin,
+  puff,
   remnants(generator, 3, "energy-remnants", "a-b-b", sheets(generator, 1)("-remnants", {direction_count = 4})),
   {
     type = "generator",
@@ -378,10 +379,10 @@ data:extend({
       {
         name = haze,
         -- the exhaust pipe's mouth, in the same place in both pictures
-        north_position = {-0.4, -2.45},
-        east_position = {-0.4, -2.45},
-        frequency = 0.25,
-        starting_vertical_speed = 0.045,
+        north_position = {-0.46, -2.52},
+        east_position = {-0.46, -2.52},
+        frequency = speed / pictures, -- a puff a turn
+        starting_vertical_speed = 0.04,
         starting_frame_deviation = 60,
       },
     },
@@ -389,14 +390,29 @@ data:extend({
     impact_category = "metal-large",
     working_sound =
     {
-      -- the steam engine's beat, slowed from 90 to about 60 a minute
-      sound = {filename = "__base__/sound/steam-engine-90bpm.ogg", volume = 0.45, speed = 0.67, speed_smoothing_window_size = 60, audible_distance_modifier = 0.6},
+      -- the steam engine's 90 beats a minute, slowed to two for each turn of the wheel
+      sound = {filename = "__base__/sound/steam-engine-90bpm.ogg", volume = 0.45, speed = 2 * 3600 * speed / pictures / 90, speed_smoothing_window_size = 60, audible_distance_modifier = 0.6},
       match_speed_to_activity = true,
       max_sounds_per_prototype = 3,
       fade_in_ticks = 4,
       fade_out_ticks = 20,
     },
     perceived_performance = {minimum = 0.25, performance_to_activity_rate = 2},
+    water_reflection = -- from art/reflection.py
+    {
+      pictures =
+      {
+        filename = "__solarpunk__/graphics/entity/" .. generator .. "/" .. generator .. "-reflection.png",
+        priority = "extra-high",
+        width = 24,
+        height = 36,
+        shift = {0, 1.875},
+        variation_count = 1,
+        scale = 5,
+      },
+      rotate = false,
+      orientation_to_variation = false,
+    },
   },
   {
     type = "item",

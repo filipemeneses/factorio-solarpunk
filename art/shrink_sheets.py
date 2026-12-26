@@ -65,7 +65,8 @@ def shrink_sheet(name, ratio):
         print(f"{name}: done already")
         return
     w, h, columns = (int(re.search(rf"\b{key} = (\d+)", text)[1]) for key in ("width", "height", "line_length"))
-    sheet = np.asarray(Image.open(png).convert("RGBA")).astype(np.float32)
+    parts = [Path(f"{base}{end}") for end in re.findall(r'"(-\d+\.png)"', text)] or [png]       # a tall sheet comes in pieces
+    sheet = np.concatenate([np.asarray(Image.open(part).convert("RGBA")) for part in parts]).astype(np.float32)
     rows = sheet.shape[0] // h
     assert sheet.shape[:2] == (rows * h, columns * w), f"{name}: the sidecar doesn't fit the sheet"
     sheet[..., :3] *= sheet[..., 3:] / 255
@@ -81,7 +82,11 @@ def shrink_sheet(name, ratio):
     alpha = np.clip(out[..., 3:], 0, 255)
     colour = np.where(alpha > 0.5, out[..., :3] * 255 / np.maximum(alpha, 0.5), 0)
     out = np.concatenate([np.clip(colour, 0, 255), alpha], axis=-1)
+    assert out.shape[0] <= 8192, f"{name}: still too tall for one file"
+    for part in parts:
+        part.unlink()
     Image.fromarray((out + 0.5).astype(np.uint8), "RGBA").save(png, optimize=True)
+    text = re.sub(r"\n *filenames = \{.*?\},|\n *lines_per_file = \d+,", "", text, flags=re.S)
     scale = 0.5 * ratio[1] / ratio[0]
     text = re.sub(r"\bwidth = \d+", f"width = {nw}", text)
     text = re.sub(r"\bheight = \d+", f"height = {nh}", text)

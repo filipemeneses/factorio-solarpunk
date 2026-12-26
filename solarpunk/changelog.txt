@@ -3,6 +3,9 @@ Version: 0.19.0
 Date: ????
   Graphics:
     - Warm engine: new art, with a new wreck and icon. A plain tank with two sight glasses, a finned generator, fans deep in their stacks and splayed legs, and rust that starts at the joints. Only the look changes.
+    - Restoration port: new art, with a wreck of its own and a new icon. Its arms are built like a roboport's, and water runs in and ripples across the pool while it works. Only the look changes.
+    - Solar rover: new art, with a wreck of its own and a new icon. A painted body in your colour, springs at the wheels, a framed solar roof and a reflection in water. Its lamps now light only with the headlights.
+    - Biogas generator: new art, with a new wreck and icon. A round drum instead of the eight-sided one, a wheel of rusty cast iron deep inside its coils, and a reflection in water. It puffs once for each turn of its wheel and beats in step with it. Only look and sound change.
 ---------------------------------------------------------------------------------------------------
 Version: 0.18.0
 Date: 2026-12-25

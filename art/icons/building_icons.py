@@ -553,7 +553,7 @@ def solar_furnace(rng, k):
 
 
 def solar_rover(rng, k):
-    """The buggy three-quarters on, nose to the lower right like the car: fat tyres, golden wings, a deep body and the solar roof."""
+    """The buggy three-quarters on, nose to the lower right like the car: fat tyres, golden wings and doors, the spray bar and the solar roof."""
     q = .47                                          # tyre radius
 
     def wheel(x, y):
@@ -564,7 +564,7 @@ def solar_rover(rng, k):
             k.box("rubber", (x + math.cos(a) * q, y, q + math.sin(a) * q), (.09, .44, .13), rot("Y", -math.degrees(a)))
         k.cyl("steel", (x, y + s * .18, q), (x, y + s * .25, q), .27)
         k.cyl("dark", (x, y + s * .24, q), (x, y + s * .27, q), .17)
-        k.cyl("yellow", (x, y + s * .26, q), (x, y + s * .30, q), .09)
+        k.cyl("steel", (x, y + s * .26, q), (x, y + s * .30, q), .09)
         ts = np.linspace(.35, math.pi - .35, 9)
         pts = [[Vector((x + math.cos(a) * u, y + w, q + math.sin(a) * u)) for a in ts] for u in (q + .09, q + .17) for w in (-.27, .27)]
         v, m = [p for row in pts for p in row], len(ts)
@@ -584,18 +584,32 @@ def solar_rover(rng, k):
         k.ball("glow", (-1.32, s * .34, .88), (.06, .11, .10), lin("#ffe9b0"))
         k.tube("steel", [(-.64, s * .46, .70), (-.44, s * .46, 1.42), (.66, s * .46, 1.42), (.84, s * .46, .70)], .065)
         for i in range(3):                                            # battery cells between the wheels
-            k.cyl("blue", (-.27 + i * .27, s * .52, .36), (-.27 + i * .27, s * .52, .78), .13)
-            k.cyl("copper", (-.27 + i * .27, s * .52, .78), (-.27 + i * .27, s * .52, .84), .09)
+            k.cyl("steel", (-.27 + i * .27, s * .66, .28), (-.27 + i * .27, s * .66, .62), .125)
+            k.cyl("copper", (-.27 + i * .27, s * .66, .62), (-.27 + i * .27, s * .66, .69), .08)
+        k.box("yellow", (.08, s * .47, .80), (1.42, .07, .42))        # the hull, and in it a door
+        k.box("dark", (.06, s * .505, .82), (.78, .03, .34))
+        k.box("yellow", (.06, s * .52, .82), (.68, .05, .26))
+        k.box("dark", (.28, s * .55, .84), (.13, .02, .05))
+    k.box("dark", (-.98, 0, 1.045), (.36, .46, .02))                  # the raked grille, its slats
+    for i in range(4):
+        k.box("steel", (-1.10 + i * .08, 0, 1.06), (.03, .44, .03))
+    k.tube("copper", [(-1.66, -1.06, .62), (-1.66, 1.06, .62)], .055)  # the spray bar and its jets
+    for i in range(5):
+        k.cyl("steel", (-1.66, -.94 + i * .47, .62), (-1.66, -.78 + i * .47, .62), .11)
+        k.cyl("copper", (-1.68, -.86 + i * .47, .62), (-1.86, -.86 + i * .47, .58), .05, .03)
     k.box("rust", (.10, 0, .84), (.62, .64, .30))                     # seat
     k.box("rust", (.40, 0, 1.08), (.16, .64, .42))
     k.box("yellow", (.98, 0, .88), (.72, .84, .46))
     k.box("dark", (1.0, 0, 1.12), (.46, .56, .08))
     c = Vector((.10, 0, 1.52))
     k.box("steel", c, (1.52, 1.24, .13))
+    for x in (-1, 1):
+        for y in (-1, 1):
+            k.box("copper", c + Vector((x * .68, y * .54, .07)), (.26, .10, .05), rot("Z", -45 * x * y), (.55, .72, .62))
     for i in range(3):
         for j in range(2):
-            g = np.array(lin("#256092")) * (.80 + .30 * ((2 - i) + j) / 3)
-            k.box("glass", c + Vector((-.47 + i * .47, -.285 + j * .57, .065)), (.42, .52, .03), None, g)
+            g = np.array(lin("#2a567c")) * (.70 + .50 * ((2 - i) + j) / 3)
+            k.box("glass", c + Vector((-.45 + i * .45, -.27 + j * .54, .065)), (.41, .50, .03), None, g)
     return 180 - 44, 42
 
 
