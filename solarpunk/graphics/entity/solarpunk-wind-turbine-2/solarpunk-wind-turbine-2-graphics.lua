@@ -22,8 +22,7 @@ graphics.animation = {
     layer("solarpunk-wind-turbine-2-base", { repeat_count = 75 }),
     layer("solarpunk-wind-turbine-2-anim", { frame_count = 75 }),
     layer("solarpunk-wind-turbine-2-shadow", { repeat_count = 75, draw_as_shadow = true }),
-    layer("solarpunk-wind-turbine-2-anim-shadow", { frame_count = 75, draw_as_shadow = true }),
-    layer("solarpunk-wind-turbine-2-glow", { repeat_count = 75, draw_as_glow = true, blend_mode = "additive" })
+    layer("solarpunk-wind-turbine-2-anim-shadow", { frame_count = 75, draw_as_shadow = true })
   }
 }
 
