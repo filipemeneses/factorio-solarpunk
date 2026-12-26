@@ -47,7 +47,18 @@ local function solar_furnace(spec)
   furnace.minable = {mining_time = 0.3, result = spec.name}
   furnace.next_upgrade = nil
   furnace.fast_replaceable_group = "furnace" -- swaps with vanilla furnaces of the same size
-  furnace.graphics_set = light_the_mouth(require(spec.graphics), spec.light, spec.body_light)
+  local graphics = require(spec.graphics)
+  local remnants
+  if graphics.remnants then -- its own wreck; without one it leaves the vanilla furnace's
+    remnants = table.deepcopy(data.raw["corpse"][furnace.corpse])
+    remnants.name = spec.name .. "-remnants"
+    remnants.localised_name = {"remnant-name", {"entity-name." .. spec.name}}
+    remnants.icon, remnants.icon_size, remnants.icons = spec.icon, 64, nil
+    remnants.animation = graphics.remnants
+    graphics.remnants = nil
+    furnace.corpse = remnants.name
+  end
+  furnace.graphics_set = light_the_mouth(graphics, spec.light, spec.body_light)
   furnace.graphics_set_flipped = nil
   furnace.water_reflection = nil
   furnace.circuit_connector = wires(spec.wires) -- vanilla's is placed for its own sprite
@@ -78,6 +89,7 @@ local function solar_furnace(spec)
   }
 
   data:extend({furnace, item, recipe})
+  if remnants then data:extend({remnants}) end
   if spec.technology then unlock(spec.technology, spec.name) end
 end
 
