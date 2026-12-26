@@ -322,13 +322,13 @@ end
 -- The cylinder fires once a turn, and each time a puff leaves the exhaust: vanilla's smoke, by reference, but paler and gone sooner.
 local puff = table.deepcopy(data.raw["trivial-smoke"]["light-smoke"])
 puff.name = haze
-puff.color = {0.3, 0.3, 0.28, 0.16}
-puff.duration = 170
+puff.color = {0.5, 0.5, 0.47, 0.55}
+puff.duration = 240
 puff.fade_in_duration = 4
-puff.fade_away_duration = 160
-puff.spread_duration = 170
-puff.start_scale = 0.14
-puff.end_scale = 0.85
+puff.fade_away_duration = 230
+puff.spread_duration = 240
+puff.start_scale = 0.22
+puff.end_scale = 0.9
 
 data:extend({
   puff,
@@ -380,7 +380,7 @@ data:extend({
         north_position = {-0.46, -2.52},
         east_position = {-0.46, -2.52},
         frequency = speed / pictures, -- a puff a turn
-        starting_vertical_speed = 0.055,
+        starting_vertical_speed = 0.04,
         starting_frame_deviation = 60,
       },
     },

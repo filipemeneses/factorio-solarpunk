@@ -4,13 +4,29 @@
 
 Vanilla's are a tenth of the sheets' size, drawn at scale 5, and purely red: the game only reads how much of a pixel is covered. Needs Pillow.
 """
+import re
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageFilter
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "icons"))
-from sheet_icon import GRAPHICS, sheet
+GRAPHICS = Path(__file__).resolve().parents[1] / "solarpunk/graphics"
+
+
+def sheet(name, part):
+    """One picture of a sheet on a wide canvas whose middle is the building's middle."""
+    suffix, _, frame = part.partition(":")
+    path = GRAPHICS / f"entity/{name}/{name}{suffix}.png"
+    text = path.with_suffix(".lua").read_text(encoding="utf-8")
+    w, h, columns = (int(re.search(rf"\b{key}\s*=\s*(\d+)", text)[1]) for key in ("width", "height", "line_length"))
+    x, y = (float(v) * 2 for v in re.search(r"by_pixel\(\s*([-\d.]+)\s*,\s*([-\d.]+)", text).groups())
+    scale = re.search(r"\bscale = ([\d.]+)", text)
+    size, n = float(scale[1]) * 2 if scale else 1, int(frame or 0)
+    left, top = n % columns * w, n // columns * h
+    picture = Image.open(path).convert("RGBA").crop((left, top, left + w, top + h)).resize((round(w * size), round(h * size)), Image.BICUBIC)
+    out = Image.new("RGBA", (800, 800))
+    out.alpha_composite(picture, (round(400 + x - picture.width / 2), round(400 + y - picture.height / 2)))
+    return out
 
 
 def main(name, tiles, *parts):
