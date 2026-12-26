@@ -179,6 +179,21 @@ data:extend({
     circuit_wire_max_distance = default_circuit_wire_max_distance,
     open_sound = data.raw["storage-tank"]["storage-tank"].open_sound,
     close_sound = data.raw["storage-tank"]["storage-tank"].close_sound,
+    water_reflection = -- from art/reflection.py, with the drum half way up
+    {
+      pictures =
+      {
+        filename = "__solarpunk__/graphics/entity/" .. digester .. "/" .. digester .. "-reflection.png",
+        priority = "extra-high",
+        width = 32,
+        height = 28,
+        shift = {-0.156, 1.719},
+        variation_count = 1,
+        scale = 5,
+      },
+      rotate = false,
+      orientation_to_variation = false,
+    },
     working_sound =
     {
       main_sounds =
