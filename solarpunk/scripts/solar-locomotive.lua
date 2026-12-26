@@ -170,9 +170,9 @@ local function turned(x, y, orientation)
   return x * c + y * s, y * c - x * s
 end
 
--- The train's art is drawn longer the closer it runs to north or south, as vanilla's is.
+-- The train's art is drawn longer the closer it runs to north or south, as vanilla's locomotive is (measured).
 local function stretch(orientation)
-  local along = math.max(0, math.cos(4 * math.pi * orientation))
+  local along = math.cos(2 * math.pi * orientation)
   return 1 + 0.25 * along * along
 end
 

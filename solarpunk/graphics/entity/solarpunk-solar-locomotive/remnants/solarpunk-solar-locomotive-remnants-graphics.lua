@@ -1,2 +1,2 @@
--- Written by factorio-art examples/charging-post/export_sprites.py.
-return {base = {width = 492, height = 434, line_length = 8, shift = {0.1719, -0.125}}, mask = {width = 422, height = 394, line_length = 8, shift = {0.0, -0.4219}}}
+-- Written by factorio-art examples/solar-locomotive/sheets.py.
+return {base = {width = 528, height = 448, line_length = 1, shift = {0.0156, 0.0}}, mask = {width = 430, height = 382, line_length = 1, shift = {0.0, -0.125}}}
