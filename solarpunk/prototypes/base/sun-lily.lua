@@ -31,11 +31,11 @@ for phase = 0, swell.phases - 1 do
   animations[phase + 1] = {layers =
   {
     {
-      filename = path .. "-shadow.png", width = 380, height = 260, shift = {0.15625, 0.09375}, scale = 0.5, draw_as_shadow = true,
+      filename = path .. "-shadow.png", width = 384, height = 264, shift = {0.15625, 0.09375}, scale = 0.5, draw_as_shadow = true,
       repeat_count = swell.frames, animation_speed = swell.speed,
     },
     {
-      filename = path .. ".png", width = 380, height = 278, shift = {0.03125, -0.078125}, scale = 0.5,
+      filename = path .. ".png", width = 376, height = 276, shift = {0.03125, -0.0625}, scale = 0.5,
       frame_count = swell.frames, line_length = 8, frame_sequence = sequence, animation_speed = swell.speed,
     },
   }}
@@ -53,7 +53,7 @@ wreck.localised_name = {"entity-name." .. wreck.name} -- the copy carries the so
 wreck.icon, wreck.icon_size, wreck.icons = icon, 64, nil
 wreck.selection_box = {{-3, -2}, {3, 2}}
 wreck.tile_width, wreck.tile_height = 6, 4
-wreck.animation = {filename = path .. "-remnants.png", width = 372, height = 266, shift = {0.03125, -0.109375}, scale = 0.5, direction_count = 1}
+wreck.animation = {filename = path .. "-remnants.png", width = 372, height = 262, shift = {0.03125, -0.078125}, scale = 0.5, direction_count = 1}
 wreck.animation_overlay = nil
 
 local item = table.deepcopy(data.raw["item"]["solar-panel"])
