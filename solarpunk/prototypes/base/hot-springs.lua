@@ -372,7 +372,7 @@ data:extend({
     },
     custom_tooltip_fields = {{name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(FLOW)}}},
   },
-  wreck(pool, 7, 7, "production-machine-remnants", "z[" .. pool .. "]", {width = 518, height = 524, shift = util.by_pixel(1, 6.5)}),
+  wreck(pool, 7, 7, "production-machine-remnants", "z[" .. pool .. "]", {width = 536, height = 570, shift = util.by_pixel(-2, 1.5)}),
   item(pool, pool_icons, "terrain", "c[landfill]-w[" .. pool .. "]", 10),
   recipe(pool, 5, {{"stone-brick", 30}, {"wood", 10}, {"pipe", 5}}),
   {
