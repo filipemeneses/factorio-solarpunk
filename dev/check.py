@@ -283,7 +283,7 @@ def reload(setup, args, results):
     # The mod with one more library, which sees its storage. Everything but control.lua is linked.
     copy = own_copy(root)
     control = (MOD / "control.lua").read_text(encoding="utf8")
-    hook = "handler.add_libraries({"
+    hook = "handler.add_libraries(libraries)"
     if control.count(hook) != 1:
         results.add(False, setup, "reload", 0, "solarpunk/control.lua has changed: see reload() in dev/check.py")
         return

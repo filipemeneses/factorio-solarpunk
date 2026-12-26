@@ -4,11 +4,15 @@
 local upgrade = {}
 
 local readers = {} -- by entity name
+local wanted = {} -- the same names, as filters for the game (scripts/event-filters.lua)
 -- What the last building mined left behind. It only counts in the tick it was mined, so it needs no saving.
 local left
 
 -- read(entity) gives what to keep of a building with this name that is being mined, for whatever reason.
-function upgrade.remember(name, read) readers[name] = read end
+function upgrade.remember(name, read)
+  readers[name] = read
+  wanted[#wanted + 1] = {filter = "name", name = name}
+end
 
 -- What was read from the building that this new one replaces, or nil if it is no upgrade.
 function upgrade.taken(entity)
@@ -35,5 +39,8 @@ upgrade.events =
   [defines.events.on_robot_mined_entity] = on_mined,
   [defines.events.on_space_platform_mined_entity] = on_mined,
 }
+
+upgrade.wants = {}
+for id in pairs(upgrade.events) do upgrade.wants[id] = wanted end
 
 return upgrade

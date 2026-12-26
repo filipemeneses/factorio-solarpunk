@@ -33,13 +33,10 @@ local function keep_standing(ghost)
   end
 end
 
-return {events = built.events({NAME, "entity-ghost"}, function(sapling, event)
-  if sapling.name == "entity-ghost" then
-    if sapling.ghost_name == NAME then keep_standing(sapling) end
-    return
-  end
+return {events = built.events(NAME, function(sapling, event)
+  if sapling.name == "entity-ghost" then return keep_standing(sapling) end
   if sapling.name ~= NAME then return end
   local surface, position = sapling.surface, sapling.position
   sapling.destroy()
   surface.create_entity{name = kind_of(event.tags, surface, position), position = position, force = "neutral", raise_built = true}
-end)}
+end, NAME)}

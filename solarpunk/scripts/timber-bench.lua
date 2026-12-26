@@ -196,7 +196,7 @@ local lib = {
       watch_all()
     end,
     -- Nobody sits through an attack. Enemies go for the seat, and any harm to it or to the bench gets everyone up.
-    [defines.events.on_entity_damaged] = function(event) -- scripts/bicycle.lua sets this event's filter
+    [defines.events.on_entity_damaged] = function(event)
       local hurt = event.entity
       if not (storage.bench_seats and hurt.valid and (look.get(hurt) or hurt.name == SEAT)) then return end
       for id, seat in pairs(storage.bench_seats) do
@@ -207,6 +207,9 @@ local lib = {
   },
   on_nth_tick = {[ASK_TICKS] = answer, [WATCH_TICKS] = watch_all},
 }
+local hurt = {{filter = "name", name = SEAT}}
+for _, name in pairs(look.entities) do hurt[#hurt + 1] = {filter = "name", name = name} end
+lib.wants = {[defines.events.on_entity_damaged] = hurt}
 for _, way in pairs({"up", "down", "left", "right"}) do lib.events["solarpunk-timber-bench-" .. way] = on_walk_key end
 
 return lib
