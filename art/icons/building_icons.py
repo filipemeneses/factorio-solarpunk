@@ -219,29 +219,16 @@ def ivy(rng, k, spots, dark="#3f5c10", light="#b4cc44"):
         blades(rng, k["bloom"], (x, y, z), (r, r, r * .9), int(700 * r), .13, .045, dark, light)
 
 
-def lens(k, at, w, h, R, frame, bar=.075, eye=0):
-    """The sun-tracking Fresnel lens: a pale, milky sheet cut with bold rings, the sun caught in its middle. `eye`: the size of a bull's eye, and rings that narrow outward."""
-    n = 180 if eye else 90
+def lens(k, at, w, h, R, frame, bar=.075):
+    """The sun-tracking Fresnel lens: a pale, milky sheet cut with bold rings, the sun caught in its middle."""
+    n = 90
     u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij")
     p = np.stack([u * w / 2, np.full_like(u, -.03), v * h / 2], -1).reshape(-1, 3)
     d = np.hypot(u * w / h, v).ravel()               # rings round the middle, five to the frame
     q = (u * .5 - v * .6).ravel()
-    turn = np.where(d < eye, d / max(eye, 1e-6) * .5, .5 + (d - eye) * 2.5 + (d - eye) ** 2 * .8) if eye else d * 3.1
-    ring = .5 + .5 * np.cos(turn * math.tau)
+    ring = .5 + .5 * np.cos(d * math.tau * 3.1)
     c = np.outer(.62 + .38 * ring - .10 * q, np.array(lin("#8fa9a9")))
     c *= (1 - .72 * np.clip((.22 - ring) / .22, 0, 1))[:, None]              # the dark groove between two rings
-    if eye:                                                                  # glass, not pressed metal: flat between its lines, stones behind it, a piece of sky on it
-        far = np.minimum(turn % 1, 1 - turn % 1) / np.gradient(turn.reshape(n, n), axis=0).__abs__().max()
-        line, sunny = np.clip(1.6 - far / 1.3, 0, 1) * (d > eye * .9), np.clip((v * .75 - u * .65).ravel() / np.maximum(d, .1), -1, 1)
-        rows = (v.ravel() + .10 * np.cos(turn * math.tau)) * 3.2                # courses, broken at every ring
-        joint = np.minimum(rows % 1, 1 - rows % 1) < .10
-        joint |= np.abs((u.ravel() * 2.6 + .5 * (np.floor(rows) % 2)) % 1 - .5) < .07
-        c = np.outer(.80 - .10 * q, np.array(lin("#8fa9a9"))) * (1 - .38 * joint * np.clip(1.25 - d, 0, 1))[:, None]
-        c *= (1 - .72 * line * (.75 - .25 * sunny))[:, None]
-        beside = np.clip(1.4 - np.abs(np.where(turn % 1 < .5, turn % 1, 9) - .17) * 9, 0, 1) * np.clip(sunny, 0, 1) * (d > eye)
-        c += np.outer(beside * .45, [1, 1, .95])
-        sky = (u * .8 + v * .55).ravel()
-        c += np.outer(((sky > .62) & (sky < 1.02) | (sky > .44) & (sky < .54)) * .22, [.80, .93, 1])
     c += np.outer(np.exp(-(d / .20) ** 2) * 1.1 + np.exp(-(d / .50) ** 2) * .22, [1, .86, .55])
     f = [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)]
     k["glass"].add(p @ np.array(R).T + np.array(at), f, np.clip(c, 0, 1))
@@ -255,18 +242,18 @@ def lens(k, at, w, h, R, frame, bar=.075, eye=0):
 
 
 def fire(k, at, w, h, bars=0):
-    n = 24
+    """Blotches of yellow, orange and dark red, as the game's furnaces have, brightest in the middle."""
+    n = 40
     u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(0, 1, n), indexing="ij")
-    lick = v * 1.05 + .22 * np.sin(u * 7 + 1) * v + u * u * .55
-    t = np.clip(lick, 0, 1).ravel()[:, None]
-    hot, mid, cool = (np.array(lin(x)) for x in ("#fff3a8", "#ff9a18", "#b02a06"))
-    c = np.where(t < .5, hot + (mid - hot) * t * 2, mid + (cool - mid) * (t * 2 - 1))
+    boil = np.sin(u * 5.2 + 3.1 * np.sin(v * 5 + .4)) * np.sin(v * 8.5 - 2.2 * np.sin(u * 3.4 + 1.2))
+    t = np.clip(.44 - .50 * boil + .30 * u * u + .25 * (v - .45) ** 2, 0, 1).ravel()
+    c = np.stack([np.interp(t, (0, .28, .55, 1), [lin(x)[q] for x in ("#ffe22e", "#ffb00e", "#ea4e04", "#5c0e03")]) for q in range(3)], -1)
     p = np.stack([u * w / 2, np.zeros_like(u), v * h], -1).reshape(-1, 3) + np.array(at)
     k["glow"].add(p, [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1)
                       for i in range(n - 1) for j in range(n - 1)], c)
     for i in range(bars):
         x = at[0] + w * ((i + .5) / bars - .5)
-        k.box("dark", (x, at[1] - .03, at[2] + h / 2), (.028, .03, h))
+        k.box("dark", (x, at[1] - .03, at[2] + h / 2), (.05, .03, h))
 
 
 # ------------------------------------------------------------------------------------ icons
@@ -592,7 +579,7 @@ def solar_kiln(rng, k):
         k["stone"].add(*lump(rng, (s * .41, -foot[1] - .10, .22), (.12, .11, .19), .05, 1.6, 4, square=.6), np.array(lin("#cbbb9c")) * 1.6)
         k["stone"].add(*lump(rng, (s * .28, -foot[1] - .16, .02), (.27, .14, .08), .05, 1.6, 4, square=.6), np.array(lin("#b5a587")) * 1.5)
     k.cyl("steel", (.0, .0, H - .1), (0, 0, H + .40), .08)
-    lens(k, (-.04, -.04, H + .42), 1.94, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .13, eye=.32)
+    lens(k, (-.04, -.04, H + .42), 1.94, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .13)
     return 0, 30
 
 
@@ -621,7 +608,7 @@ def solar_furnace(rng, k):
     k.tube("pale", [(1.0, .1, .95), (1.18, -.12, .92), (1.22, -.30, .70), (1.16, -.45, .30), (1.04, -.55, .15)], .11)
     k.ring("steel", (1.22, -.30, .70), .115, .04)
     k.cyl("steel", (0, 0, H), (0, 0, H + .5), .10)
-    lens(k, (.06, -.22, H + .60), 2.06, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .13, eye=.32)
+    lens(k, (.06, -.22, H + .60), 2.06, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .13)
     return 0, 30
 
 

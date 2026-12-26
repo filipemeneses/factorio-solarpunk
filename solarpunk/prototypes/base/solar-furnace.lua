@@ -21,7 +21,7 @@ local unlock = require("prototypes.unlock")
 local wires = require("prototypes.circuit-wires")
 
 -- The focused sunlight lights the ground in front of the mouth while it works: the first working
--- visualisation (the hot air and its light on the furnace's own body, drawn as glow, so it shows by
+-- visualisation (the fire and its light on the furnace's own body, drawn as glow, so it shows by
 -- day as well, as on vanilla's electric furnace) flickers and carries the light.
 local function light_the_mouth(graphics, light)
   for _, visualisation in pairs(graphics.working_visualisations or {}) do
@@ -159,8 +159,8 @@ solar_furnace
         filename = "__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-reflection.png",
         priority = "extra-high",
         width = 24,
-        height = 36,
-        shift = {0, 2.031},
+        height = 32,
+        shift = {0, 2.188},
         variation_count = 1,
         scale = 5,
       },
