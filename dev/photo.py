@@ -1,6 +1,6 @@
 """Takes pictures of this worktree's mod in the real game, on a throwaway profile.
 
-  python dev/photo.py NAME SCENE.lua [--space-age] [--mod FOLDER]
+  python dev/photo.py NAME SCENE.lua [--space-age] [--mod FOLDER] [--locale de]
 
 SCENE.lua is the control.lua of a scenario. It sets its scene up in on_player_created, calls game.take_screenshot, and logs
 "Capture complete" once they are written; dev/photo-scene.lua is one to copy. The pictures land in
@@ -20,6 +20,7 @@ parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.R
 parser.add_argument("name")
 parser.add_argument("scene", type=Path)
 parser.add_argument("--space-age", action="store_true")
+parser.add_argument("--locale", help="the game's language, to see whether a text fits")
 parser.add_argument("--mod", type=Path, default=HERE.parent / "solarpunk")
 a = parser.parse_args()
 
@@ -36,7 +37,7 @@ subprocess.run(["cmd", "/c", "rmdir", str(link)], capture_output=True)
 subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(a.mod.resolve())], check=True, stdout=subprocess.DEVNULL)
 extra = ("quality", "space-age", "elevated-rails", "recycler")
 (prof / "mods/mod-list.json").write_text(json.dumps({"mods": [{"name": n, "enabled": a.space_age or n not in extra} for n in ("base", "solarpunk", *extra)]}))
-(prof / "config.ini").write_text(f"[path]\nread-data=__PATH__executable__/../../data\nwrite-data={prof.as_posix()}\n[graphics]\nfull-screen=false\n"
+(prof / "config.ini").write_text(f"[path]\nread-data=__PATH__executable__/../../data\nwrite-data={prof.as_posix()}\n" + (f"[general]\nlocale={a.locale}\n" if a.locale else "") + "[graphics]\nfull-screen=false\n"
                                  "[other]\nautosave-interval=0\nautosave-when-platform-travels-to-new-location=false\nenable-blueprint-storage-cloud-sync=false\n")
 (prof / "steam_appid.txt").write_text("427520")
 out, log = prof / "script-output", prof / "factorio-current.log"
