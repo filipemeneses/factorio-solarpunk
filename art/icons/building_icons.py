@@ -197,7 +197,7 @@ def ivy(rng, k, spots, dark="#3f5c10", light="#b4cc44"):
 
 def lens(k, at, w, h, R, frame, bar=.075, eye=0):
     """The sun-tracking Fresnel lens: a pale, milky sheet cut with bold rings, the sun caught in its middle. `eye`: the size of a bull's eye, and rings that narrow outward."""
-    n = 90
+    n = 180 if eye else 90
     u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij")
     p = np.stack([u * w / 2, np.full_like(u, -.03), v * h / 2], -1).reshape(-1, 3)
     d = np.hypot(u * w / h, v).ravel()               # rings round the middle, five to the frame
@@ -206,6 +206,18 @@ def lens(k, at, w, h, R, frame, bar=.075, eye=0):
     ring = .5 + .5 * np.cos(turn * math.tau)
     c = np.outer(.62 + .38 * ring - .10 * q, np.array(lin("#8fa9a9")))
     c *= (1 - .72 * np.clip((.22 - ring) / .22, 0, 1))[:, None]              # the dark groove between two rings
+    if eye:                                                                  # glass, not pressed metal: flat between its lines, stones behind it, a piece of sky on it
+        far = np.minimum(turn % 1, 1 - turn % 1) / np.gradient(turn.reshape(n, n), axis=0).__abs__().max()
+        line, sunny = np.clip(1.6 - far / 1.3, 0, 1) * (d > eye * .9), np.clip((v * .75 - u * .65).ravel() / np.maximum(d, .1), -1, 1)
+        rows = (v.ravel() + .10 * np.cos(turn * math.tau)) * 3.2                # courses, broken at every ring
+        joint = np.minimum(rows % 1, 1 - rows % 1) < .10
+        joint |= np.abs((u.ravel() * 2.6 + .5 * (np.floor(rows) % 2)) % 1 - .5) < .07
+        c = np.outer(.80 - .10 * q, np.array(lin("#8fa9a9"))) * (1 - .38 * joint * np.clip(1.25 - d, 0, 1))[:, None]
+        c *= (1 - .72 * line * (.75 - .25 * sunny))[:, None]
+        beside = np.clip(1.4 - np.abs(np.where(turn % 1 < .5, turn % 1, 9) - .17) * 9, 0, 1) * np.clip(sunny, 0, 1) * (d > eye)
+        c += np.outer(beside * .45, [1, 1, .95])
+        sky = (u * .8 + v * .55).ravel()
+        c += np.outer(((sky > .62) & (sky < 1.02) | (sky > .44) & (sky < .54)) * .22, [.80, .93, 1])
     c += np.outer(np.exp(-(d / .20) ** 2) * 1.1 + np.exp(-(d / .50) ** 2) * .22, [1, .86, .55])
     f = [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)]
     k["glass"].add(p @ np.array(R).T + np.array(at), f, np.clip(c, 0, 1))
