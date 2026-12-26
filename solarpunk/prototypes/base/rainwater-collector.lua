@@ -90,10 +90,11 @@ data:extend({
           animation =
           {
             filename = path .. "trickle.png",
+            flags = {"not-compressed"}, -- compressed in blocks of 4 px, the small drops crumble and twinkle as they slide
             priority = "high",
             width = 124,
             height = 92,
-            frame_count = 48,
+            frame_count = 144,
             line_length = 12,
             scale = 0.5,
             shift = {0, -0.84375},
@@ -121,7 +122,7 @@ data:extend({
     expires = false,
     final_render_layer = "remnants",
     remove_on_tile_placement = false,
-    animation = {filename = path .. "wreck.png", width = 222, height = 218, scale = 0.5, line_length = 1, direction_count = 1},
+    animation = {filename = path .. "wreck.png", width = 222, height = 220, scale = 0.5, line_length = 1, direction_count = 1},
   },
   {
     type = "item",
