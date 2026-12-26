@@ -8,8 +8,9 @@
 -- Its sounds are an electric motor (provisional picks, candidate 1 of each in factorio-art
 -- examples/solar-rover).
 --
--- Art: factorio-art mods/fa-solar-rover (graphics.lua there, copied with its paths renamed). The
--- battery is the eight cells between the wheels, one per battery in the recipe.
+-- Art: factorio-art examples/solar-rover (graphics.lua there, copied with its paths renamed). The
+-- battery is the eight cells between the wheels, one per battery in the recipe. No smoke and no shaking engine,
+-- which the car has: it is electric. Dust and splashes under its wheels are the car's.
 
 local graphics = require("__solarpunk__/graphics/entity/solarpunk-solar-rover/solarpunk-solar-rover-graphics")
 
@@ -31,8 +32,10 @@ rover.icons = nil
 rover.minable = {mining_time = 0.4, result = name}
 rover.animation = graphics.animation
 rover.turret_animation = nil
-rover.light_animation = nil
-rover.water_reflection = nil
+rover.light_animation = graphics.light_animation -- the lamps, lit only while its headlights are on
+for _, cone in pairs(rover.light) do cone.color, cone.intensity = {0.79, 0.86, 1}, 0.55 end -- cool white, where the car's are yellow: brown soil warms it
+rover.water_reflection = {pictures = graphics.reflection, rotate = true, orientation_to_variation = false}
+rover.corpse = name .. "-remnants"
 rover.guns = {"solarpunk-solar-rover-sprayer"}
 rover.turret_rotation_speed = 3 / 60 -- turns a tick: the jet follows the aim at once, where the car's gun takes a second or more
 rover.energy_source =
@@ -68,6 +71,12 @@ rover.working_sound =
   activate_sound = {filename = sound .. "start.ogg", volume = 0.6},
   deactivate_sound = {filename = sound .. "stop.ogg", volume = 0.6},
 }
+
+local remnants = table.deepcopy(data.raw["corpse"]["car-remnants"])
+remnants.name = name .. "-remnants"
+remnants.localised_name = {"remnant-name", {"entity-name." .. name}}
+remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
+remnants.animation = graphics.remnants
 
 local item = table.deepcopy(data.raw["item-with-entity-data"]["car"])
 item.name = name
@@ -145,4 +154,4 @@ local technology =
   },
 }
 
-data:extend({sunlight_category, charge_item, rover, item, recipe, technology})
+data:extend({sunlight_category, charge_item, rover, remnants, item, recipe, technology})

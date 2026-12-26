@@ -80,7 +80,7 @@ local function rest(grove)
   grove.clip, grove.pole, grove.standing, grove.until_tick = nil, nil, nil, nil
   storage.daisugi.working[grove.machine.unit_number] = nil
   local arm = grove.arm
-  arm.animation = NAME .. "-turn"
+  arm.animation = NAME .. "-rest"
   arm.animation_speed = 0
   arm.animation_offset = 0 -- last: the game shifts it when the speed changes
 end
@@ -101,7 +101,7 @@ local function draw(grove)
   for i, at in pairs(layout.poles) do grove.poles[i] = piece("-pole-" .. at[3], at[1], at[2], stage(i, now)) end
   grove.arm = rendering.draw_animation
   {
-    animation = NAME .. "-turn", animation_speed = 0, animation_offset = 0, render_layer = "object",
+    animation = NAME .. "-rest", animation_speed = 0, animation_offset = 0, render_layer = "object",
     surface = machine.surface, target = {entity = machine, offset = {0, layout.front}},
   }
   rest(grove)

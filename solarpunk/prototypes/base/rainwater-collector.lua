@@ -32,6 +32,7 @@ data:extend({
     flags = {"placeable-neutral", "player-creation", "not-rotatable"},
     minable = {mining_time = 0.3, result = name},
     max_health = 200,
+    corpse = name .. "-remnants",
     dying_explosion = "medium-explosion",
     collision_box = {{-0.85, -0.85}, {0.85, 0.85}},
     selection_box = {{-1, -1}, {1, 1}},
@@ -75,12 +76,53 @@ data:extend({
     {
       animation = {layers =
       {
-        {filename = path .. "shadow.png", width = 232, height = 104, scale = 0.5, shift = {0.71875, 0.265625}, draw_as_shadow = true},
+        {filename = path .. "shadow.png", width = 210, height = 126, scale = 0.5, shift = {0.703125, 0.3125}, draw_as_shadow = true},
         -- The gauge's window is see-through: the empty glass (integration_patch) and the water
         -- (scripts/rainwater-collector.lua) are drawn behind it.
-        {filename = path .. "collector.png", width = 142, height = 176, scale = 0.5, shift = {0, -0.3125}},
+        {filename = path .. "collector.png", width = 164, height = 198, scale = 0.5, shift = {0, -0.171875}},
       }},
+      -- Rain runs down the copper into the strainer while there is room for it in the tank.
+      working_visualisations =
+      {
+        {
+          constant_speed = true,
+          fadeout = true,
+          animation =
+          {
+            filename = path .. "trickle.png",
+            flags = {"not-compressed"}, -- compressed in blocks of 4 px, the small drops crumble and twinkle as they slide
+            priority = "high",
+            width = 124,
+            height = 92,
+            frame_count = 144,
+            line_length = 12,
+            scale = 0.5,
+            shift = {0, -0.84375},
+            animation_speed = 1 / 3,
+          },
+        },
+      },
     },
+  },
+  {
+    type = "corpse",
+    name = name .. "-remnants",
+    localised_name = {"remnant-name", {"entity-name." .. name}},
+    icon = icon,
+    icon_size = 64,
+    flags = {"placeable-neutral", "not-on-map"},
+    hidden_in_factoriopedia = true,
+    subgroup = "production-machine-remnants",
+    order = "z[solarpunk-rainwater-collector]",
+    selection_box = {{-1, -1}, {1, 1}},
+    tile_width = 2,
+    tile_height = 2,
+    selectable_in_game = false,
+    time_before_removed = 60 * 60 * 15,
+    expires = false,
+    final_render_layer = "remnants",
+    remove_on_tile_placement = false,
+    animation = {filename = path .. "wreck.png", width = 222, height = 220, scale = 0.5, line_length = 1, direction_count = 1},
   },
   {
     type = "item",

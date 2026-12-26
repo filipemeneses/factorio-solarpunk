@@ -1,7 +1,7 @@
 return
 {
-  width = 236,
-  height = 566,
-  shift = util.by_pixel( 2.5, -86.5),
+  width = 228,
+  height = 556,
+  shift = util.by_pixel( 4.5, -88.5),
   line_length = 1,
 }

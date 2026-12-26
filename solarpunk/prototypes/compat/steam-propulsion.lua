@@ -25,6 +25,30 @@ end
 
 local function icon(name) return "__solarpunk__/graphics/icons/" .. name .. ".png" end
 
+local function wreck(name, picture, order, tiles, box, ...)
+  return
+  {
+    type = "corpse",
+    name = name .. "-remnants",
+    localised_name = {"remnant-name", {"entity-name." .. name}},
+    icon = icon(picture),
+    icon_size = 64,
+    flags = {"placeable-neutral", "not-on-map"},
+    hidden_in_factoriopedia = true,
+    subgroup = "space-platform-remnants",
+    order = order,
+    selection_box = box,
+    tile_width = tiles[1],
+    tile_height = tiles[2],
+    selectable_in_game = false,
+    time_before_removed = 60 * 60 * 15,
+    expires = false,
+    final_render_layer = "remnants",
+    remove_on_tile_placement = false,
+    animation = sheet(name, "wreck", ...),
+  }
+end
+
 -- The sun boiler -----------------------------------------------------------------------------------
 
 local SPEED = 0.3 -- of its pictures
@@ -33,6 +57,9 @@ local function boiler_sheet(...)
   layer.animation_speed = SPEED
   return layer
 end
+
+local breathing = {} -- picture 11 is empty
+for frame = 1, 96 do breathing[frame] = math.min(frame, 11) end
 
 local boiler_entity =
 {
@@ -43,6 +70,7 @@ local boiler_entity =
   flags = {"placeable-neutral", "player-creation", "not-rotatable"},
   minable = {mining_time = 0.3, result = boiler},
   max_health = 300,
+  corpse = boiler .. "-remnants",
   dying_explosion = "medium-explosion",
   damaged_trigger_effect = table.deepcopy(data.raw["assembling-machine"]["chemical-plant"].damaged_trigger_effect),
   impact_category = "metal",
@@ -76,16 +104,20 @@ local boiler_entity =
   {
     animation = {layers =
     {
-      boiler_sheet("base", 368, 412, 0, -9.5, {repeat_count = 32}),
-      boiler_sheet("anim", 198, 236, -14.5, 1, {frame_count = 32}),
-      boiler_sheet("shadow", 466, 314, 37, 2, {repeat_count = 32, draw_as_shadow = true}),
+      boiler_sheet("base", 356, 414, 0, -10, {repeat_count = 32}),
+      boiler_sheet("anim", 198, 216, -14.5, 5.5, {frame_count = 32}),
+      boiler_sheet("shadow", 470, 322, 36.5, 4.5, {repeat_count = 32, draw_as_shadow = true}),
     }},
     working_visualisations =
     {
-      {fadeout = true, animation = boiler_sheet("glow", 246, 294, -3.5, -34, {repeat_count = 32, draw_as_glow = true, blend_mode = "additive"})},
-      {fadeout = true, animation = boiler_sheet("shimmer", 146, 292, -2.5, -30, {frame_count = 32, draw_as_glow = true, blend_mode = "additive"})},
+      {fadeout = true, animation = boiler_sheet("glow", 250, 294, -6.5, -34.5, {repeat_count = 32, draw_as_glow = true, blend_mode = "additive"})},
+      {fadeout = true, animation = boiler_sheet("shimmer", 156, 302, -4.5, -27, {frame_count = 32, draw_as_glow = true, blend_mode = "additive"})},
+      { -- Now and then the drum's relief valve lets a breath of steam go. In vacuum it spreads freely and is gone at once.
+        fadeout = true, constant_speed = true, render_layer = "higher-object-above",
+        animation = boiler_sheet("relief", 80, 88, 56.75, -0.5, {frame_count = 11, line_length = 11, frame_sequence = breathing}),
+      },
     },
-    integration_patch = sheet(boiler, "patch", 388, 364, 1.5, 1.5),
+    integration_patch = sheet(boiler, "patch", 380, 362, -1.5, 0.5),
     integration_patch_render_layer = "floor",
   },
   -- One loop that fades, as the vanilla boiler's. No start or stop sound: the boiler pauses whenever its
@@ -114,6 +146,9 @@ local function engine_sheet(...)
   return layer
 end
 
+local puffing = {} -- picture 11 is empty
+for frame = 1, 32 do puffing[frame] = frame >= 13 and frame <= 22 and frame - 12 or 11 end
+
 local vanilla = data.raw["thruster"]["thruster"]
 local engine = table.deepcopy(vanilla)
 engine.name = thruster
@@ -121,7 +156,7 @@ engine.icon, engine.icon_size, engine.icons = icon("steam-thruster"), 64, nil
 engine.minable = {mining_time = 0.3, result = thruster}
 engine.fast_replaceable_group, engine.next_upgrade = nil, nil
 engine.factoriopedia_simulation = nil
-engine.corpse = nil -- vanilla's wreck is another engine's
+engine.corpse = thruster .. "-remnants"
 engine.localised_name, engine.localised_description = nil, nil
 -- A fifth of vanilla's push, from 20 steam a second: 1/6 a tick is 10 a second at each of the two
 -- inlets. A real steam jet leaves as fast at a trickle as at full flow, so running it lower saves nothing.
@@ -137,9 +172,8 @@ engine.graphics_set =
 {
   animation = {layers =
   {
-    engine_sheet("base", 304, 370, 0, 9.5, {repeat_count = 32}),
-    engine_sheet("anim", 222, 486, 2, 40, {frame_count = 32, line_length = 32}),
-    engine_sheet("shadow", 36, 220, 72.5, -18, {repeat_count = 32, draw_as_shadow = true}),
+    engine_sheet("base", 262, 406, 0, 13.5, {repeat_count = 32}),
+    engine_sheet("anim", 230, 488, 0, 39.5, {frame_count = 32, line_length = 32}),
   }},
   working_visualisations =
   {
@@ -149,13 +183,17 @@ engine.graphics_set =
       fadeout = true, render_layer = "higher-object-under",
       animation = engine_sheet("plume", 384, 448, 0, 543.7, {scale = 2, frame_count = 32}),
     },
-    {always_draw = true, render_layer = "higher-object-above", animation = engine_sheet("hood", 304, 133, 0, 128.25, {frame_count = 32})},
+    { -- The west piston blows its steam out with the clunk of `sound_accents`. In vacuum it spreads freely and is gone at once.
+      render_layer = "higher-object-above",
+      animation = engine_sheet("puff", 128, 96, -61, 41, {frame_count = 11, line_length = 11, frame_sequence = puffing}),
+    },
+    {always_draw = true, render_layer = "higher-object-above", animation = engine_sheet("hood", 262, 133, 0, 128.25, {frame_count = 32, line_length = 16})},
     {
       fadeout = true, render_layer = "higher-object-above",
-      animation = engine_sheet("glow", 210, 380, 0.5, 64.5, {frame_count = 32, line_length = 32, draw_as_glow = true, blend_mode = "additive"}),
+      animation = engine_sheet("glow", 184, 300, 0, 85, {frame_count = 32, line_length = 32, draw_as_glow = true, blend_mode = "additive"}),
     },
   },
-  integration_patch = sheet(thruster, "patch", 324, 342, 1, -4),
+  integration_patch = sheet(thruster, "patch", 320, 350, 0.5, -5),
   integration_patch_render_layer = "floor",
 }
 engine.plumes = table.deepcopy(vanilla.plumes)
@@ -248,8 +286,8 @@ data:extend({
     -- Just hot enough for the thruster. At a turbine's 500 °C it would give far more power than solar panels.
     results = {{type = "fluid", name = "steam", amount = 40, temperature = 315}},
   },
-  boiler_entity,
-  engine,
+  boiler_entity, wreck(boiler, "sun-boiler", "d-t", {5, 5}, boiler_entity.selection_box, 528, 450, 0, 0, {direction_count = 1}),
+  engine, wreck(thruster, "steam-thruster", "d-s", {4, 5}, {{-2, -2.5}, {2, 5.5}}, 420, 418, 0, 20, {direction_count = 1}), -- the bell hangs over the edge, as it did
   item(boiler, "sun-boiler", "thruster", "g[solarpunk-sun-boiler]", 100),
   item(thruster, "steam-thruster", "thruster", "f[thruster]-b[solarpunk-steam-thruster]", 200),
   -- A heat exchanger, and the circuits that aim the mirrors: with a turbine it costs about what solar panels do.

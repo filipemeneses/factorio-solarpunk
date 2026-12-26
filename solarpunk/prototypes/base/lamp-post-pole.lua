@@ -7,7 +7,8 @@
 -- by day. The LED face is a glow, as a light only shows the dark LEDs under it. A glow shows by day too,
 -- and a pole has no way to switch it off then.
 --
--- Art: factorio-art examples/lamp-post-pole (wire points from its wire_points.json, tiles, y down).
+-- Art: factorio-art examples/lamp-post-pole (wire points from its wire_points.json, tiles, y down;
+-- finish.py there prints where the LED face lies in the glow sheet).
 
 
 local name = "solarpunk-lamp-post-pole"
@@ -29,7 +30,15 @@ pole.icon_size = 64
 pole.icons = nil
 pole.minable = {mining_time = 0.1, result = name}
 pole.next_upgrade = nil
-pole.water_reflection = nil
+pole.corpse = name .. "-remnants"
+pole.dying_explosion = "small-electric-pole-explosion" -- it is timber too, and splinters
+pole.impact_category = "wood"
+pole.water_reflection = -- from art/reflection.py
+{
+  pictures = {filename = gfx .. "-reflection.png", priority = "extra-high", variation_count = 1, width = 12, height = 28, shift = {-0.156, 1.875}, scale = 5},
+  rotate = false,
+  orientation_to_variation = false,
+}
 pole.drawing_box_vertical_extension = 2.6
 pole.pictures =
 {
@@ -52,13 +61,22 @@ pole.active_picture =
   {
     sheet("-glow", {draw_as_light = true, blend_mode = "additive"}),
     { -- the LED face, cut out of the same sheet
-      filename = gfx .. "-glow.png", priority = "extra-high", x = 0, y = 28, width = 21, height = 6, scale = 0.5,
-      shift = util.by_pixel(-9.75, -78.5), draw_as_glow = true, blend_mode = "additive",
+      filename = gfx .. "-glow.png", priority = "extra-high", x = 3, y = 2, width = 19, height = 6, scale = 0.5,
+      shift = util.by_pixel(-9.75, -78), draw_as_glow = true, blend_mode = "additive",
     },
   },
 }
 -- The small lamp's intensity and size; the shift puts the light on the ground under the floodlight.
 pole.light = {type = "basic", intensity = 0.9, size = 40, color = led_white, shift = {-0.30, 0.167}}
+
+local remnants = table.deepcopy(data.raw["corpse"]["medium-electric-pole-remnants"])
+remnants.name = name .. "-remnants"
+remnants.localised_name = {"remnant-name", {"entity-name." .. name}} -- the game's own words
+remnants.icon = icon
+remnants.icon_size = 64
+remnants.icons = nil
+remnants.animation = sheet("-remnants", {direction_count = 1})
+remnants.animation_overlay = nil
 
 local item = table.deepcopy(data.raw["item"]["medium-electric-pole"])
 item.name = name
@@ -85,4 +103,4 @@ local recipe =
   results = {{type = "item", name = name, amount = 1}},
 }
 
-data:extend({pole, item, recipe})
+data:extend({pole, remnants, item, recipe})

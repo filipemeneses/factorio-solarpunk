@@ -1,5 +1,5 @@
 -- The solar rover's battery: charged when built, filled by the light a solar panel beside it gets, held at
--- its reserve when flat, at a quarter of its power, and off reserve again at 10%.
+-- its reserve when flat, at a quarter of its power, and off reserve again at 10%. And its wreck.
 
 local ROVER = "solarpunk-solar-rover"
 local FULL = 12e6
@@ -73,7 +73,13 @@ return function(say, expect, lab_surface)
       R.rover.burner.remaining_burning_fuel = FULL - 1000
       return 20
     end,
-    function() expect(charge() == FULL, "and it stops at full", charge()) end,
+    function()
+      expect(charge() == FULL, "and it stops at full", charge())
+      R.rover.color = {0.2, 0.5, 0.9}
+      R.rover.die()
+      local wrecks = R.surface.find_entities_filtered{type = "corpse", name = ROVER .. "-remnants"}
+      expect(#wrecks == 1, "leaves its own wreck", #wrecks)
+    end,
   } do table.insert(steps, step) end
 
   return {["solar-rover"] = steps}

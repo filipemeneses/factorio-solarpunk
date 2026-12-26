@@ -1,54 +1,60 @@
--- Adapted from the packed fa-solar-kiln layers with a separate working fire (art/make_furnace_fire.py).
--- Usage in a prototype:  graphics_set = require("__your-mod__/path/to/this-file")
--- (for non-crafting entities use .animation / .working_visualisations from the returned table)
+-- The solar kiln's sprites (art/import_kiln.py): the still kiln, the lens that follows the sun over it, and what glows while it works.
+-- The fire is simulated by factorio-art and measured against vanilla's stone and steel furnaces: 48 frames, one a tick at crafting speed 1, as theirs. It lights the stones round it, on the sill and the ground.
 
 local path = "__solarpunk__/graphics/entity/solarpunk-solar-kiln/"
-local loop_frames = 64
-local animation_speed = 0.1
+
+-- The sheets of the lens hold one way of its swing, 33 frames; from the middle to one end, to the other and back.
+local swing = {}
+for i = 0, 63 do swing[i + 1] = 33 - math.abs((i + 16) % 64 - 32) end
 
 local function layer(file, extra)
   extra.priority = extra.priority or "high"
-  extra.scale = require(path .. file).scale or 0.5 -- sheets shrunk by art/shrink_sheets.py say so
+  extra.scale = 0.5
   extra.allow_forced_downscale = (extra.frame_count or 1) > 1 -- as vanilla's big animations: weak GPUs may halve them
-  extra.animation_speed = extra.animation_speed or animation_speed
-  return util.sprite_load(path .. file, extra)
+  extra.animation_speed = extra.animation_speed or 0.1
+  return util.sprite_load(path .. "solarpunk-solar-kiln-" .. file, extra)
 end
 
-local graphics = {}
-
-graphics.animation = {
-  layers =
-  {
-    layer("solarpunk-solar-kiln-base", { repeat_count = 64 }),
-    layer("solarpunk-solar-kiln-anim", { frame_count = 64 }),
-    layer("solarpunk-solar-kiln-shadow", { repeat_count = 64, draw_as_shadow = true })
-  }
-}
-
-graphics.working_visualisations =
+return
 {
+  animation =
   {
-    fadeout = true,
-    animation = layer("solarpunk-solar-kiln-fire", { frame_count = loop_frames, draw_as_glow = true, blend_mode = "additive" }),
+    layers =
+    {
+      layer("base", {repeat_count = 64}),
+      layer("anim", {frame_count = 33, frame_sequence = swing}),
+      layer("shadow", {repeat_count = 64, draw_as_shadow = true}),
+    }
   },
+  working_visualisations =
   {
-    fadeout = true,
-    animation = layer("solarpunk-solar-kiln-glow", { repeat_count = 64, draw_as_glow = true, blend_mode = "additive" }),
+    -- the fire in the mouth and its light: glow, so that they show by day as well
+    {
+      fadeout = true,
+      animation =
+      {
+        layers =
+        {
+          layer("fire", {frame_count = 48, animation_speed = 1, draw_as_glow = true, blend_mode = "additive"}),
+          layer("light", {repeat_count = 48, animation_speed = 1, draw_as_glow = true, blend_mode = "additive"}),
+        }
+      },
+    },
+    -- the melt in the crucible, glowing up through the glass: steady, as all the sunlight is
+    {
+      fadeout = true,
+      animation = layer("melt", {draw_as_glow = true, blend_mode = "additive"}),
+    },
+    -- the sunlight gathering from the lens to the crucible: turns with the lens and never flickers
+    {
+      fadeout = true,
+      animation = layer("sun", {frame_count = 33, frame_sequence = swing, draw_as_glow = true, blend_mode = "additive"}),
+    },
   },
-  -- the sunlight gathering from the lens to the crucible: turns with the lens and never flickers
-  {
-    fadeout = true,
-    animation = layer("solarpunk-solar-kiln-sun", { frame_count = 64, draw_as_glow = true, blend_mode = "additive" }),
-  },
-  {
-    fadeout = true,
-    animation = layer("solarpunk-solar-kiln-service", { repeat_count = 64, draw_as_light = true, blend_mode = "additive" }),
-  },
+  -- Space Age, on Aquilo: drawn over it while it is frozen (snow, frost and icicles); its animation
+  -- goes back to the first frame, the one the patch was rendered from.
+  frozen_patch = layer("frozen", {}),
+  reset_animation_when_frozen = true,
+  -- What it leaves when it is destroyed.
+  remnants = layer("remnants", {direction_count = 1}),
 }
-
--- Space Age, on Aquilo: drawn over it while it is frozen (snow, frost and icicles); its animation
--- goes back to the first frame, the one the patch was rendered from.
-graphics.frozen_patch = layer("solarpunk-solar-kiln-frozen", { })
-graphics.reset_animation_when_frozen = true
-
-return graphics

@@ -62,7 +62,7 @@ return function(say, expect, lab_surface)
     end
     expect(moved <= steps, label, "poles that grew", moved, "at most", steps)
   end
-  local function resting(arm) return arm.animation == NAME .. "-turn" and arm.animation_speed == 0 and arm.animation_offset == 0 end
+  local function resting(arm) return arm.animation == NAME .. "-rest" and arm.animation_speed == 0 and arm.animation_offset == 0 end
   local function wood(machine) return machine.get_output_inventory().get_item_count("wood") end
 
   local cut = 0

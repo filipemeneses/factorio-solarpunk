@@ -94,11 +94,7 @@ remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
 remnants.order = remnants.order .. "-t[" .. name .. "]"
 remnants.animation = {}
 for i = 1, 3 do -- the game picks one
-  remnants.animation[i] = {layers = {}}
-  for k, sheet in pairs({"wreck-shadow", "wreck"}) do
-    local width = sheets[sheet].width
-    remnants.animation[i].layers[k] = layer(sheet, {frame_count = 1, line_length = 1, x = (i - 1) * width, draw_as_shadow = k == 1 or nil})
-  end
+  remnants.animation[i] = layer("wreck", {frame_count = 1, line_length = 1, x = (i - 1) * sheets.wreck.width})
 end
 
 data:extend({
@@ -133,7 +129,7 @@ data:extend({
     dying_explosion = "pipe-explosion",
     collision_box = {{-0.29, -0.29}, {0.29, 0.29}},
     selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
-    drawing_box_vertical_extension = 1.8,
+    drawing_box_vertical_extension = 1.9,
     crafting_categories = {raining},
     crafting_speed = 1,
     fixed_recipe = raining,

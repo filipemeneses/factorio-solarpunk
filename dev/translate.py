@@ -55,7 +55,7 @@ Rules:
 - Keep the facts exact: do not add, drop or soften any.
 - Factual notes: "remnants" are what is left of a destroyed building. "Mould" is a fungus,
   not moss, but "moulded plastic" is plastic shaped in a mould.
-  In "Wind turbine 2" the 2 is a tier. "Charge" (solarpunk-charge-value) is the energy stored in
+  The "whale-fin wind turbine" is named after its blades, shaped like a whale's fins. "Charge" (solarpunk-charge-value) is the energy stored in
   a battery fuel item. A "solar kiln" and "solar furnace" are two different smelting buildings.
   A "biogas digester" is the tank of a biogas plant where wood, fish and honey ferment. Its "drum" is the steel
   gas holder that floats and rises as gas collects. "Bag" is one item of fertilizer, thrown by hand.

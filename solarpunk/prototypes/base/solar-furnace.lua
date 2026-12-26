@@ -21,17 +21,12 @@ local unlock = require("prototypes.unlock")
 local wires = require("prototypes.circuit-wires")
 
 -- The focused sunlight lights the ground in front of the mouth while it works: the first working
--- visualisation flickers and carries the light. `body_light`, a sheet of the fire's light on the
--- furnace's own body (art/make_furnace_light.py), is drawn as glow in the same visualisation, so the
--- body catches the light by day as well and flickers with the fire, as on vanilla's electric furnace.
-local function light_the_mouth(graphics, light, body_light)
+-- visualisation (the fire and its light on the furnace's own body, drawn as glow, so it shows by
+-- day as well, as on vanilla's electric furnace) flickers and carries the light.
+local function light_the_mouth(graphics, light)
   for _, visualisation in pairs(graphics.working_visualisations or {}) do
     visualisation.effect = "flicker"
     visualisation.light = light
-    if body_light then
-      visualisation.animation = {layers = {visualisation.animation, util.sprite_load(body_light,
-        {scale = 0.5, priority = "high", repeat_count = 64, draw_as_glow = true, blend_mode = "additive"})}}
-    end
     break
   end
   return graphics
@@ -47,9 +42,20 @@ local function solar_furnace(spec)
   furnace.minable = {mining_time = 0.3, result = spec.name}
   furnace.next_upgrade = nil
   furnace.fast_replaceable_group = "furnace" -- swaps with vanilla furnaces of the same size
-  furnace.graphics_set = light_the_mouth(require(spec.graphics), spec.light, spec.body_light)
+  local graphics = require(spec.graphics)
+  local remnants
+  if graphics.remnants then -- its own wreck; without one it leaves the vanilla furnace's
+    remnants = table.deepcopy(data.raw["corpse"][spec.corpse or furnace.corpse])
+    remnants.name = spec.name .. "-remnants"
+    remnants.localised_name = {"remnant-name", {"entity-name." .. spec.name}}
+    remnants.icon, remnants.icon_size, remnants.icons = spec.icon, 64, nil
+    remnants.animation = graphics.remnants
+    graphics.remnants = nil
+    furnace.corpse = remnants.name
+  end
+  furnace.graphics_set = light_the_mouth(graphics, spec.light)
   furnace.graphics_set_flipped = nil
-  furnace.water_reflection = nil
+  furnace.water_reflection = nil -- vanilla's has its own machine's shape; `overrides` gives ours
   furnace.circuit_connector = wires(spec.wires) -- vanilla's is placed for its own sprite
   furnace.crafting_categories = {"smelting"}
   furnace.crafting_speed = spec.crafting_speed
@@ -78,6 +84,7 @@ local function solar_furnace(spec)
   }
 
   data:extend({furnace, item, recipe})
+  if remnants then data:extend({remnants}) end
   if spec.technology then unlock(spec.technology, spec.name) end
 end
 
@@ -95,6 +102,21 @@ solar_furnace
   overrides =
   {
     drawing_box_vertical_extension = 1,
+    water_reflection = -- from art/reflection.py
+    {
+      pictures =
+      {
+        filename = "__solarpunk__/graphics/entity/solarpunk-solar-kiln/solarpunk-solar-kiln-reflection.png",
+        priority = "extra-high",
+        width = 20,
+        height = 24,
+        shift = {0, 1.406},
+        variation_count = 1,
+        scale = 5,
+      },
+      rotate = false,
+      orientation_to_variation = false,
+    },
   },
   -- brick kiln, iron frame, copper for the lens's mount, gears for the tracking
   energy_required = 2,
@@ -115,8 +137,8 @@ solar_furnace
   icon = "__solarpunk__/graphics/icons/solar-furnace.png",
   graphics = "__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-graphics",
   light = {{intensity = 0.9, size = 3.2, shift = {0, 1.999}, color = {1, 0.5, 0.15}}},
-  body_light = "__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-light",
   wires = {24, -17, 6.5, 8},
+  corpse = "electric-furnace-remnants", -- its own wreck, as large as the 3x3 metal furnace's
   crafting_speed = 2,
   heating_energy = "100kW", -- on Aquilo, as vanilla's electric furnace
   overrides =
@@ -124,13 +146,27 @@ solar_furnace
     collision_box = {{-1.2, -1.2}, {1.2, 1.2}},
     selection_box = {{-1.5, -1.5}, {1.5, 1.5}},
     drawing_box_vertical_extension = 1.5,
-    corpse = "electric-furnace-remnants", -- the 3x3 metal furnace's
     dying_explosion = "electric-furnace-explosion",
     -- one module slot, where the electric furnace has two: with no power to pay for and no pollution,
     -- modules cost it less. Beacons don't reach it
     module_slots = 1,
     allowed_effects = {"consumption", "speed", "productivity", "pollution", "quality"},
     effect_receiver = {uses_module_effects = true, uses_beacon_effects = false, uses_surface_effects = true},
+    water_reflection = -- from art/reflection.py
+    {
+      pictures =
+      {
+        filename = "__solarpunk__/graphics/entity/solarpunk-solar-furnace/solarpunk-solar-furnace-reflection.png",
+        priority = "extra-high",
+        width = 24,
+        height = 32,
+        shift = {0, 2.188},
+        variation_count = 1,
+        scale = 5,
+      },
+      rotate = false,
+      orientation_to_variation = false,
+    },
     icon_draw_specification = {shift = {0, -0.1}},
     icons_positioning = {{inventory_index = defines.inventory.crafter_modules, shift = {0, 0.8}}},
   },

@@ -178,7 +178,7 @@ data:extend({
     minable = {mining_time = 0.5, result = tap},
     max_health = 200,
     corpse = tap .. "-remnants",
-    dying_explosion = "pumpjack-explosion",
+    dying_explosion = "storage-tank-explosion", -- dark scraps, not the green ones of a pumpjack
     collision_box = {{-1.2, -1.2}, {1.2, 1.2}},
     selection_box = {{-1.5, -1.5}, {1.5, 1.5}},
     drawing_box_vertical_extension = 1,
@@ -198,20 +198,20 @@ data:extend({
       pipe_covers = pipecoverspictures(),
       pipe_connections = {{flow_direction = "output", direction = defines.direction.north, position = {0, -1}}}, -- the middle: spring, engine and pool stand in one row
     },
-    graphics_set = {animation = four_ways(tap, 1)},
+    graphics_set = {animation = four_ways(tap, 16, 0.4)}, -- the wheel in the flow glass turns while water runs
     radius_visualisation_picture = pumpjack.radius_visualisation_picture,
     impact_category = "metal",
     working_sound = {sound = loop("spring-tap", 0.6, 0.5), max_sounds_per_prototype = 2, fade_in_ticks = 60, fade_out_ticks = 180},
     circuit_connector = wires{27, 24, 15.5, 3}, -- the same whichever side the outlet is on
     circuit_wire_max_distance = default_circuit_wire_max_distance,
   },
-  wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 258, height = 236}),
+  wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 254, height = 220}),
   item(tap, tap_icons, "extraction-machine", "b[fluids]-b[" .. tap .. "]", 20),
   recipe(tap, 3, {{"steel-plate", 10}, {"stone-brick", 10}, {"pipe", 10}, {"iron-gear-wheel", 5}}),
 })
 
 local steam_engine = data.raw["generator"]["steam-engine"]
-local engine_pictures = four_ways(engine, 32, 0.5) -- fans over the condenser and the gearbox turn
+local engine_pictures = four_ways(engine, 32, 0.5) -- the fans over the cooler, the generator's poles in their cage, the turbine's governor and the feed pump's crank
 for way, picture in pairs(engine_pictures) do engine_pictures[way] = {animation = picture} end
 
 data:extend({
@@ -246,6 +246,12 @@ data:extend({
     -- Before steam engines and turbines, after solar panels: the spring flows anyway, and fuel is saved.
     energy_source = {type = "electric", usage_priority = "primary-output"},
     pictures = engine_pictures,
+    water_reflection = -- from art/reflection.py; one picture for each way it lies, as the steam engine's
+    {
+      pictures = {filename = ENTITY .. engine .. "/" .. engine .. "-reflection.png", priority = "extra-high", width = 40, height = 44, shift = {0.000, 2.656}, variation_count = 2, repeat_count = 2, scale = 5},
+      rotate = false,
+      orientation_to_variation = true,
+    },
     impact_category = "metal-large",
     open_sound = steam_engine.open_sound,
     close_sound = steam_engine.close_sound,
@@ -259,7 +265,7 @@ data:extend({
     },
     perceived_performance = {minimum = 0.25, performance_to_activity_rate = 2},
   },
-  wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 484, height = 448}, 2),
+  wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 402, height = 420}, 2),
   item(engine, engine_icons, "energy", "b[steam-power]-e[" .. engine .. "]", 10),
   recipe(engine, 5, {{"engine-unit", 8}, {"steel-plate", 10}, {"copper-plate", 20}, {"pipe", 10}, {"electronic-circuit", 5}}),
 })
@@ -292,7 +298,7 @@ for i = 1, STEPS do
   state("cooling-" .. i, LASTS, warmer, i > 1 and "cooling-" .. i - 1 or "cold")
 end
 
--- Warm water: the shore stands still, the middle moves over it, and steam rises.
+-- Warm water: the shore stands still, the middle moves over it with the fall and its rings, and steam rises.
 local warm = {}
 local function show(when, animation, layer)
   table.insert(warm, {always_draw = true, draw_in_states = when, constant_speed = true, render_layer = layer, animation = animation})
@@ -300,7 +306,7 @@ end
 local function warm_water(when, strength)
   local tint = {strength, strength, strength, strength}
   show(when, picture("warm", {tint = tint}))
-  show(when, picture("water", {width = 328, height = 340, frame_count = 32, line_length = 16, shift = {0, -0.15625},
+  show(when, picture("water", {width = 328, height = 348, frame_count = 32, line_length = 16, shift = {0, -0.09375},
     animation_speed = 0.25, allow_forced_downscale = true, tint = tint}))
   show(when, steam(pool, 240, 256, {0.75, -0.875}, 0.95 * strength), "smoke")
 end
@@ -372,7 +378,7 @@ data:extend({
     },
     custom_tooltip_fields = {{name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(FLOW)}}},
   },
-  wreck(pool, 7, 7, "production-machine-remnants", "z[" .. pool .. "]", {width = 512, height = 512}),
+  wreck(pool, 7, 7, "production-machine-remnants", "z[" .. pool .. "]", {width = 536, height = 570, shift = util.by_pixel(-2, 1.5)}),
   item(pool, pool_icons, "terrain", "c[landfill]-w[" .. pool .. "]", 10),
   recipe(pool, 5, {{"stone-brick", 30}, {"wood", 10}, {"pipe", 5}}),
   {

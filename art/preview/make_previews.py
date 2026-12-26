@@ -134,9 +134,7 @@ def sheet(entity, layer):
 
 
 WIND_POLE = {k: sheet("wind-pole", k) for k in ("base", "shadow", "anim", "anim-shadow")}
-FURNACE_LAYERS = ("base", "anim", "shadow", "glow", "service", "sun")
-FURNACE = {k: sheet("solar-furnace", k) for k in FURNACE_LAYERS + ("light",)}  # glows, lights its body
-KILN = {k: sheet("solar-kiln", k) for k in FURNACE_LAYERS + ("fire",)}       # flames over its embers
+FURNACE, KILN = ({k: sheet(name, k) for k in ("base", "anim", "shadow", "sun", "fire", "light", "melt")} for name in ("solar-furnace", "solar-kiln"))      # one way of the lens's swing
 
 
 def flicker_gains(n=64, seed=5):
@@ -150,14 +148,14 @@ def flicker_gains(n=64, seed=5):
 
 
 FLICKER = flicker_gains()
-ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow", "glow")}
-TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow") + ("glow",) * (t != "timber-wind-turbine")}  # no lamp on the timber one
+ROVER = {k: sheet("solar-rover", k) for k in ("main", "mask", "shadow")}
+TURBINE = {t: {k: sheet(t, k) for k in ("base", "anim", "shadow", "anim-shadow") + ("glow",) * (GFX / f"entity/solarpunk-{t}/solarpunk-{t}-glow.png").exists()}  # only where a lamp is
            for t in ("wind-turbine", "timber-wind-turbine", "wind-turbine-2")}
 TURBINE_FRAMES = 30  # a GIF's rotor loop, a third of a turn, picked from the game's longer one
 TURBINE_SHEET_FRAMES = {"wind-turbine": 60, "timber-wind-turbine": 66, "wind-turbine-2": 75}
 
 # Wire points in tiles from the pole's position (the prototypes' connection_points, copper only).
-WIND_POLE_WIRE = {"wire": (0.0, -203 / 64), "shadow": (272.4 / 64, 16.7 / 64)}  # direction 0
+WIND_POLE_WIRE = {"wire": (0.0, -202.9 / 64), "shadow": (253.0 / 64, 1.2 / 64)}  # direction 0
 
 
 # --- canvas ------------------------------------------------------------------------------------
@@ -400,11 +398,6 @@ def wind_pole(canvas, pos, frame, direction=0, layer="body"):
         canvas.sprite(WIND_POLE["anim-shadow"], frame % 24, pos, "shadow")
     elif layer == "body":
         canvas.sprite(WIND_POLE["base"], direction, pos)
-        if direction in (0, 2):
-            # Front insulator from prototypes/base/wind-pole.lua.
-            clamp = image(WIND_POLE["base"].files[0]).crop((300, 85, 314, 102))
-            size = (round(14 * canvas.ppt / 64), round(17 * canvas.ppt / 64))
-            canvas.paint(to_array(resized(clamp, size)), (pos[0], pos[1] - 196.5 / 64))
     elif layer == "rotor":
         canvas.sprite(WIND_POLE["anim"], frame % 24, pos)
 
@@ -414,16 +407,14 @@ def furnace(canvas, pos, frame, layer="body", working=True, sheets=FURNACE):
     if layer == "shadow":
         canvas.sprite(sheets["shadow"], 0, pos, "shadow")
     elif layer == "body":
+        turn = 32 - abs((frame + 16) % 64 - 32)
         canvas.sprite(sheets["base"], 0, pos)
-        canvas.sprite(sheets["anim"], frame % 64, pos)
+        canvas.sprite(sheets["anim"], turn, pos)
         if working:
-            if "fire" in sheets:
-                canvas.sprite(sheets["glow"], 0, pos, "add")
-                canvas.sprite(sheets["fire"], frame % 64, pos, "add")
-            else:       # a glow and its light on the body, flickering together as the game draws them
-                canvas.sprite(sheets["glow"], 0, pos, "add", gain=FLICKER[frame % 64])
-                canvas.sprite(sheets["light"], 0, pos, "add", gain=FLICKER[frame % 64])
-            canvas.sprite(sheets["sun"], frame % 64, pos, "add")      # turns with the lens, never flickers
+            canvas.sprite(sheets["fire"], frame * (6 if sheets is FURNACE else 3) % 48, pos, "add", gain=FLICKER[frame % 64])      # the fire and its light on the body, flickering together
+            canvas.sprite(sheets["melt"], 0, pos, "add", gain=FLICKER[frame % 64])
+            canvas.sprite(sheets["light"], 0, pos, "add", gain=FLICKER[frame % 64])
+            canvas.sprite(sheets["sun"], turn, pos, "add")      # turns with the lens, never flickers
 
 
 def rover(canvas, pos, direction, layer="body", tint=None):
@@ -431,8 +422,7 @@ def rover(canvas, pos, direction, layer="body", tint=None):
         canvas.sprite(ROVER["shadow"], direction, pos, "shadow")
     elif layer == "body":
         canvas.sprite(ROVER["main"], direction, pos)
-        canvas.sprite(ROVER["mask"], direction, pos, tint=tint)
-        canvas.sprite(ROVER["glow"], direction, pos, "add")
+        canvas.sprite(ROVER["mask"], direction, pos, tint=tint)          # its lamps are lit at night only
 
 
 def wind_turbine(canvas, tier, pos, frame, layer="body"):
@@ -817,7 +807,7 @@ def rover_scene():
         end = ROVER_COLOURS[(index + 1) % len(ROVER_COLOURS)]
         tint = start + (end - start) * smoothstep(span - 6, span, phase)
         rover(canvas, pos, i, tint=tint)
-        # The in-game mask covers only small accents. Show the selected colour alongside.
+        # Show the selected colour alongside.
         frame = Image.fromarray(canvas.finish())
         draw = ImageDraw.Draw(frame)
         draw.rounded_rectangle((8, 222, 129, 247), radius=4, fill="#242324", outline="#454545")
