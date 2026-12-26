@@ -198,7 +198,7 @@ def ivy(rng, k, spots, dark="#3f5c10", light="#b4cc44"):
 
 def lens(k, at, w, h, R, frame, bar=.075, eye=0):
     """The sun-tracking Fresnel lens: a pale, milky sheet cut with bold rings, the sun caught in its middle. `eye`: the size of a bull's eye, and rings that narrow outward."""
-    n = 90
+    n = 180 if eye else 90
     u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij")
     p = np.stack([u * w / 2, np.full_like(u, -.03), v * h / 2], -1).reshape(-1, 3)
     d = np.hypot(u * w / h, v).ravel()               # rings round the middle, five to the frame
@@ -207,6 +207,18 @@ def lens(k, at, w, h, R, frame, bar=.075, eye=0):
     ring = .5 + .5 * np.cos(turn * math.tau)
     c = np.outer(.62 + .38 * ring - .10 * q, np.array(lin("#8fa9a9")))
     c *= (1 - .72 * np.clip((.22 - ring) / .22, 0, 1))[:, None]              # the dark groove between two rings
+    if eye:                                                                  # glass, not pressed metal: flat between its lines, stones behind it, a piece of sky on it
+        far = np.minimum(turn % 1, 1 - turn % 1) / np.gradient(turn.reshape(n, n), axis=0).__abs__().max()
+        line, sunny = np.clip(1.6 - far / 1.3, 0, 1) * (d > eye * .9), np.clip((v * .75 - u * .65).ravel() / np.maximum(d, .1), -1, 1)
+        rows = (v.ravel() + .10 * np.cos(turn * math.tau)) * 3.2                # courses, broken at every ring
+        joint = np.minimum(rows % 1, 1 - rows % 1) < .10
+        joint |= np.abs((u.ravel() * 2.6 + .5 * (np.floor(rows) % 2)) % 1 - .5) < .07
+        c = np.outer(.80 - .10 * q, np.array(lin("#8fa9a9"))) * (1 - .38 * joint * np.clip(1.25 - d, 0, 1))[:, None]
+        c *= (1 - .72 * line * (.75 - .25 * sunny))[:, None]
+        beside = np.clip(1.4 - np.abs(np.where(turn % 1 < .5, turn % 1, 9) - .17) * 9, 0, 1) * np.clip(sunny, 0, 1) * (d > eye)
+        c += np.outer(beside * .45, [1, 1, .95])
+        sky = (u * .8 + v * .55).ravel()
+        c += np.outer(((sky > .62) & (sky < 1.02) | (sky > .44) & (sky < .54)) * .22, [.80, .93, 1])
     c += np.outer(np.exp(-(d / .20) ** 2) * 1.1 + np.exp(-(d / .50) ** 2) * .22, [1, .86, .55])
     f = [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)]
     k["glass"].add(p @ np.array(R).T + np.array(at), f, np.clip(c, 0, 1))
@@ -350,33 +362,36 @@ def lattice(k, mat, r0, r1, h, bays, t, brace):
 
 
 def wind_pole(rng, k):
-    """The big electric pole, cut short, under an outsized drum of a rotor."""
-    h = 1.30
-    lattice(k, "blue", .62, .24, h, 2, .088, .050)
+    """The big electric pole, cut short: worn pale rails for a crossarm, under an outsized rotor of four twisted blades."""
+    h = 1.26
+    lattice(k, "blue", .62, .26, h, 2, .092, .050)
     for x in (-1, 1):
         for y in (-1, 1):
             k.box("blue", (x * .62, y * .62, 0), (.26, .26, .14))
-    k.box("blue", (0, 0, h), (2.0, .30, .17))
+    for y in (-.17, .17):
+        k.box("vane", (0, y, h), (2.0, .11, .15), colour=(.80, .76, .70))
     for s in (-1, 1):
+        k.box("orange", (s * .97, 0, h - .01), (.11, .46, .17))
+        k.box("orange", (s * .48, 0, h + .01), (.10, .30, .12))
         k.tube("blue", [(s * .84, 0, h - .05), (s * .24, 0, h - .42)], .055)
-        insulator(k, (s * .84, 0, h + .07), 1.35)
-    q, H, z0, m = .56, 1.08, h + .20, 14              # two half-drums, open to the wind either way
-    for s in (0, 1):
+        insulator(k, (s * .80, 0, h + .07), 1.35)
+    q, H, z0, n, m, turn = .62, 1.10, h + .22, 12, 5, -160
+    for j in range(4):                                # as the building's: sheet blades that wind a quarter round
         v = []
-        for i in range(8):
-            t = i / 7
-            for j in range(m):
-                a = math.pi * j / (m - 1) + s * math.pi + math.radians(-34 + 50 * t)
-                b = math.radians(-34 + 50 * t) + s * math.pi
-                c = Vector((math.cos(b), math.sin(b), 0)) * q * .42
-                v.append(Vector((0, 0, z0 + H * t)) + c + Vector((math.cos(a), math.sin(a), 0)) * q * .58)
-        k["vane"].add(v, [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j)
-                          for i in range(7) for j in range(m - 1)], (1, 1, 1) if s else (.62, .66, .70))
-    k.cyl("steel", (0, 0, h), (0, 0, z0 + H + .10), .07)
-    for z in (z0 - .03, z0 + H):
-        k.cyl("steel", (0, 0, z - .01), (0, 0, z + .05), .30)
-        k.cyl("orange", (0, 0, z + .05), (0, 0, z + .08), .20)
-    k.cyl("steel", (0, 0, z0 + H + .05), (0, 0, z0 + H + .16), .13)
+        for i in range(n):
+            t = i / (n - 1)
+            for u in range(m):
+                a = math.radians(turn + 90 * j + 92 * t + (u / (m - 1) - .5) * 60)
+                v.append(Vector((math.cos(a) * q, math.sin(a) * q, z0 + H * t)))
+        k["vane"].add(v, [(i * m + u, i * m + u + 1, (i + 1) * m + u + 1, (i + 1) * m + u) for i in range(n - 1) for u in range(m - 1)],
+                      ((1, .95, .84), (.66, .70, .74))[j % 2])
+        for z, more in ((z0 - .02, 0), (z0 + H, 92)):
+            a = math.radians(turn + 90 * j + more)
+            k.tube("steel", [(0, 0, z), (math.cos(a) * q, math.sin(a) * q, z)], .045, sides=6)
+    k.cyl("steel", (0, 0, h), (0, 0, z0 + H + .10), .075)
+    k.cyl("blue", (0, 0, h + .04), (0, 0, h + .15), .30)
+    k.cyl("orange", (0, 0, h + .15), (0, 0, h + .19), .20)
+    k.cyl("steel", (0, 0, z0 + H + .02), (0, 0, z0 + H + .17), .13)
     return 14, 27
 
 
@@ -421,23 +436,28 @@ def pad(k, r, z=0):
 
 
 def wind_turbine(rng, k):
-    """Riveted steel on splayed legs, cut short under a big rotor braced by stays."""
+    """Riveted steel on splayed legs, cut short under a big rotor braced by stays: a gallery under a round hood with one blue plate."""
     pad(k, .70)
     top = 1.62
     for x in (-1, 1):
         for y in (-1, 1):
-            k.tube("steel", [(x * .64, y * .64, 0), (x * .24, y * .24, .74)], .095, (1.15, 1.15, 1.15))
-    k.cyl("steel", (0, 0, .40), (0, 0, top), .36, .27, colour=(1.2, 1.2, 1.18))
-    for z in (.44, .90, 1.32):
-        k.ring("steel", (0, 0, z), .37 - .09 * (z - .4), .045, colour=(1.2, 1.2, 1.2))
+            k.tube("steel", [(x * .64, y * .64, 0), (x * .24, y * .24, .74)], .095, (1.0, 1.04, 1.02))
+            k.box("dark", (x * .64, y * .64, .06), (.26, .26, .12))
+    k.cyl("steel", (0, 0, .40), (0, 0, top), .36, .27, colour=(1.15, 1.2, 1.2))
+    for z in (.44, .90):
+        k.ring("steel", (0, 0, z), .37 - .09 * (z - .4), .05, colour=(1.2, 1.2, 1.2))
+    k.cyl("dark", (0, 0, 1.22), (0, 0, 1.27), .50, .50)
+    k.ring("yellow", (0, 0, 1.245), .50, .05)
     k.box("rust", (.44, -.66, .22), (.42, .34, .44))
     R = facing(24)
     n = R @ Z
     c = Vector((0, 0, top + .20))
-    k.cyl("steel", c - n * .66, c + n * .34, .33, .33, 10)
-    k.cyl("orange", c - n * .40, c - n * .16, .35, .35, 10)
+    k.cyl("pale", c - n * .70, c + n * .34, .35, .35, 16)
+    k.cyl("blue", c - n * .42, c - n * .06, .375, .375, 16, (1.25, 1.25, 1.2))
+    for d in (-.42, -.06):
+        k.cyl("dark", c + n * (d - .02), c + n * (d + .02), .385, .385, 16)
     hub = c + n * .52
-    rotor(k, hub, R, 1.46, .16, .34, -14, .84)
+    rotor(k, hub, R, 1.46, .15, .31, -14, .84)
     boom = hub + n * .42
     k.tube("steel", [hub, boom], .05)
     for b in range(3):

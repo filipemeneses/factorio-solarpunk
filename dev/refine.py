@@ -8,6 +8,7 @@
   python dev/refine.py blocked LANE --note   give an item back with the reason
   python dev/refine.py status | board        everything at a glance; `board` writes board.html with all pictures
   python dev/refine.py lanes N               how many lanes work at once; the others rest
+  python dev/refine.py say LANE|all TEXT     a note that lane sees at its next step; messages wait until a session ends its turn, this does not
   python dev/refine.py watch                 runs until stopped: fewer lanes when the computer is busy, more when it is idle
   python dev/refine.py wait                  ends at the next thing worth looking at, and says what
 
@@ -64,7 +65,8 @@ STEPS = {
     "refit-2": ("first refinement of our item: the reviewer's three worst faults", 1, ("before", "after"), True, 60),
     "refit-3": ("second refinement of our item, the same way with a new reviewer", 1, ("before", "after"), True, 60),
     "effects": ("smoke, movement, light and sound: added, simulated or left out, and why that is logical for this machine", 0, (), False, 120),
-    "extras": ("wreck, icon, technology picture, page card and tile, snowy and other versions: redone, or why not needed", 1, (), False, 80),
+    "extras": ("wreck, icon, technology picture, snowy and other versions: redone, or why not needed. Page card, tile and README preview: not now, they are filmed for all "
+               "items together at the end; write CARDS: and which of them show this item", 1, (), False, 80),
     "game": ("in the real game beside vanilla, every side, at work and idle, by day and by night; the mod's own tests of this item", 1, ("passed", "failed"), False, 60),
     "learned": ("lessons written down in factorio-art and pushed; mod committed and merged with `refine.py merge`", 0, (), False, 80),
 }
@@ -118,6 +120,8 @@ def resting(state, lane):
 
 
 def tell(state, lane):
+    for note in state["lanes"].get(lane, {}).pop("notes", []):
+        print(f"NOTE FOR YOU: {note}\n")
     name = mine(state, lane)
     if not name:
         return print(f"{lane} has no item: python dev/refine.py claim {lane}")
@@ -321,6 +325,12 @@ def alive(lane):
     return newest
 
 
+def say(a):
+    with ledger() as state:
+        for lane in state["lanes"] if a.lane == "all" else [a.lane]:
+            state["lanes"][lane].setdefault("notes", []).append(a.text)
+
+
 def lanes(a):
     with ledger() as state:
         state["working"] = max(1, a.count)
@@ -378,6 +388,9 @@ def main():
     for name in ("status", "board", "watch", "wait"):
         sub.add_parser(name)
     sub.add_parser("lanes").add_argument("count", type=int)
+    p = sub.add_parser("say")
+    p.add_argument("lane")
+    p.add_argument("text")
     a = parser.parse_args()
     if a.what == "next":
         with ledger() as state:
