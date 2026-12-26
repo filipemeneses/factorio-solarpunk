@@ -294,7 +294,9 @@ def wait(a):
         with ledger() as state:
             news = [f"{t} {e}" for t, e in state["events"][seen:] if e.startswith(("FINISHED", "BLOCKED"))]
             for lane, l in state["lanes"].items():
-                if mine(state, lane) and not resting(state, lane) and lane not in told:
+                if resting(state, lane):
+                    l["seen"] = time.time()                  # a rest is not silence
+                elif mine(state, lane) and lane not in told:
                     quiet = (time.time() - max(l.get("seen", 0), alive(lane))) / 60
                     if quiet > STALE:
                         news.append(f"SILENT for {quiet:.0f} minutes: {lane} on {mine(state, lane)}")
