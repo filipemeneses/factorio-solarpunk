@@ -663,22 +663,27 @@ def solar_locomotive(rng, k):
     patch("dark", -1.36, -.56, .20, .80, .02)                         # windscreen
     for a in (.225, .515):
         patch("glass", -1.30, -.62, a, a + .26, .045, lin("#16303e"))
-    for x in (-1.46, -.40, 1.36):                                     # hoops of steel between the lengths of the coach
-        patch("steel", x - .055, x + .055, .02, .98, .05, n=24)
+    for x, mat, wide in ((-1.46, "dark", .035), (-.40, "steel", .06), (1.36, "dark", .035)):      # a hoop of steel behind the cab, dark seams elsewhere
+        patch(mat, x - wide, x + wide, .02, .98, (.02, .05)[mat == "steel"], n=24)
     patch("dark", -1.84, -1.56, .40, .60, .03)                        # louvres on the nose
     for i in range(3):
         patch("steel", -1.82 + i * .09, -1.775 + i * .09, .41, .59, .06, n=6)
     patch("steel", -.30, 1.26, .23, .77, .045)                        # the roof's cells in a worn frame
     for i in range(3):
         for j in range(2):
-            g = np.array(lin("#256092")) * (.80 + .30 * (i + j) / 3)
+            g = np.array(lin("#2c587c")) * (.80 + .30 * (i + j) / 3)
             patch("glass", -.24 + i * .51, .22 + i * .51, .25 + j * .255, .485 + j * .255, .075, g)
     for s in (-1, 1):                                                 # battery cells behind a frame in either side
         k.box("dark", (.46, s * .98, .92), (1.50, .06, .56))
         for z in (.62, 1.20):
-            k.box("steel", (.46, s * 1.02, z), (1.62, .10, .09))
+            k.box("enamel", (.46, s * 1.02, z), (1.66, .13, .12))
         for x in (-.34, 1.26):
-            k.box("steel", (x, s * 1.02, .91), (.09, .10, .62))
+            k.box("enamel", (x, s * 1.02, .91), (.12, .13, .66))
+        duct = [hull(x, .5 - s * (.5 - .20), .07) for x in (-.22, .5, 1.16)]      # the fat duct along the edge of the roof, down into its pump
+        k.tube("enamel", [hull(1.26, .5 - s * .20, -.06), *duct[::-1], hull(-.25, .5 - s * .40, .08), hull(-.25, .5 - s * .46, .0)], .105)
+        for x in (.10, .84):
+            at = hull(x, .5 - s * .30, .07)
+            k.cyl("steel", at - Vector((.045, 0, 0)), at + Vector((.045, 0, 0)), .125)
         for i in range(4):
             k.cyl("plate", (-.08 + i * .36, s * 1.00, .68), (-.08 + i * .36, s * 1.00, 1.02), .125, colour=lin("#8d9296"))
             k.cyl("copper", (-.08 + i * .36, s * 1.00, 1.02), (-.08 + i * .36, s * 1.00, 1.12), .06)
