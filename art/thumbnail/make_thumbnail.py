@@ -1,9 +1,9 @@
 """Draw solarpunk/thumbnail.png: the living gear, a floating building of steel, solar glass and hedge, on bright water.
 
-    uv run --no-project --with pillow --with numpy python art/thumbnail/make_thumbnail.py [--gear] [--size 288] [--out FILE]
+    uv run --no-project --with pillow --with numpy python art/thumbnail/make_thumbnail.py [--first] [--size 288] [--out FILE]
 
-- building.png is the render of build_building.py, the gear that is live.
-- --gear takes gear.png instead, the second version (build_gear.py, then paint_gear.py). Both lie over each other to the pixel.
+- gear.png is the living gear of 0.19.0 (build_gear.py, then paint_gear.py).
+- --first takes building.png instead, the gear of 0.3.0 to 0.18.0 (build_building.py). Both lie over each other to the pixel.
 - The water is the game's own (water.png, cut from a gallery picture that has changed since), moved to a brighter cyan (WATER).
 
 What we learned (2026-12-24):
@@ -26,7 +26,7 @@ yy, xx = np.mgrid[0:N, 0:N] / N
 WATER, RIPPLES = (40, 226, 250), 1.3                 # the water's mean colour, and how strong its own ripples are
 GLASS = ((10, 30, 66), (24, 84, 150), (150, 214, 240))   # its shade, its middle and its glints
 WIDTH, LAMP = 540, (.47, .40)                        # the building's width, and where its lamp is on it
-GEAR, ROOM = False, 12                               # --gear, and the pixels left round it
+GEAR, ROOM = True, 12                                # False with --first, and the pixels left round the gear
 
 
 def picture(a):
@@ -108,11 +108,11 @@ def afloat(bg, im):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ROOT / "solarpunk/thumbnail.png")
-    ap.add_argument("--gear", action="store_true", help="the second version of the building")
+    ap.add_argument("--first", action="store_true", help="the first version of the building")
     ap.add_argument("--size", type=int, default=288, help="288 for the mod, 576 to look at it")
     o = ap.parse_args()
     global GEAR
-    GEAR = o.gear
+    GEAR = not o.first
     im = afloat(water(), building())
     if o.size != N:
         im = im.resize((o.size, o.size), LANCZOS).filter(ImageFilter.UnsharpMask(.6, 50, 0))
