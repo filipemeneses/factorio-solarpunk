@@ -134,7 +134,7 @@ def sheet(entity, layer):
 
 
 WIND_POLE = {k: sheet("wind-pole", k) for k in ("base", "shadow", "anim", "anim-shadow")}
-FURNACE, KILN = ({k: sheet(name, k) for k in ("base", "anim", "shadow", "sun", "heat", "light")} for name in ("solar-furnace", "solar-kiln"))      # one way of the lens's swing
+FURNACE, KILN = ({k: sheet(name, k) for k in ("base", "anim", "shadow", "sun", "fire", "light", "melt")} for name in ("solar-furnace", "solar-kiln"))      # one way of the lens's swing
 
 
 def flicker_gains(n=64, seed=5):
@@ -411,7 +411,8 @@ def furnace(canvas, pos, frame, layer="body", working=True, sheets=FURNACE):
         canvas.sprite(sheets["base"], 0, pos)
         canvas.sprite(sheets["anim"], turn, pos)
         if working:
-            canvas.sprite(sheets["heat"], frame * 3 % 48, pos, "add", gain=FLICKER[frame % 64])      # the hot air and its light on the body, flickering together
+            canvas.sprite(sheets["fire"], frame * (6 if sheets is FURNACE else 3) % 48, pos, "add", gain=FLICKER[frame % 64])      # the fire and its light on the body, flickering together
+            canvas.sprite(sheets["melt"], 0, pos, "add", gain=FLICKER[frame % 64])
             canvas.sprite(sheets["light"], 0, pos, "add", gain=FLICKER[frame % 64])
             canvas.sprite(sheets["sun"], turn, pos, "add")      # turns with the lens, never flickers
 
