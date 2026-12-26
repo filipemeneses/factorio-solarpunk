@@ -830,7 +830,7 @@ def biogas_digester(rng, k):
         q = min(1, max(0, 1 - (z - top - .02) / .30)) ** (1 / 2.1)
         n = noise.noise(Vector((math.cos(a) * q * 2.6, math.sin(a) * q * 2.6, 3)))
         ray = noise.noise(Vector((math.cos(a) * 4, math.sin(a) * 4, q * .8)))
-        w = min(1, max(0, max((q - .80) * 5, (.50 - q) * 3.5) + .5 * n + .5 * ray))
+        w = min(1, max(0, max((q - .66) * 3.4, (.58 - q) * 3.2) + .5 * n + .5 * ray))
         swell = 1 + .30 * q * math.cos(a - math.radians(232))                            # bright to the front and the west
         return (sheet * (1 - w) + tarnish * w) * swell
 
