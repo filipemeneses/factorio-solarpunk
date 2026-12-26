@@ -9,7 +9,7 @@ Date: ????
     - Solar kiln: new art, with a wreck of its own and a new icon. A low kiln of fat stones under a glass lens that shows the melt behind it, and warm air that rolls in the mouth while it works. Only the look changes.
     - Biogas digester: new art, with new wrecks and a new icon. A pressed steel lid browned with age, a thicker hose, an open pipe mouth and a reflection in water. Its window opens and closes with the sound of a storage tank. Only look and sound change.
     - Steam thruster: new art, with a wreck of its own and a new icon. Moulded cream shells over dark machinery, hoses that cross under them, a lined bell carried by two dampers, and a puff of steam at each stroke of its piston. Only the look changes.
-    - Wind turbine: new art, with a new wreck and icon. A riveted dark tower on legs of steel girders, a blue hood with the generator showing, broken slabs with weeds between them, and a quiet sound in step with its blades. Only look and sound change.
+    - Wind turbine: new art, with a new wreck and icon. A riveted dark tower on legs of steel girders, a blue hood with the generator showing, and broken slabs with weeds between them. Only the look changes.
     - Wind pole: new art, with new wrecks and a new icon. A mast of thin blue-grey irons like the big electric pole's, a pale crossarm and four twisted blades of worn sheet. Only the look changes.
     - Solar furnace: new art, with a wreck of its own and a new icon. A riveted blue tank with a studded door under a glass lens, and warm air that rolls behind the grate while it works. Only the look changes.
     - Sun boiler: new art, with a wreck of its own and a new icon. A dish of loose mirrors in worn frames on a white machine, and a safety valve that lets off a breath of steam while it works. Only the look changes.
@@ -18,14 +18,15 @@ Date: ????
     - Spring tap: new art, with a new wreck and a new icon. A teal wellhead with a copper line on a worn ring of pipes, and a small wheel behind glass that turns while water runs. Only the look changes.
     - Rainwater collector: new art, with a wreck of its own. Worn copper sheets under bolted ribs on a round stone foot, and a few drops that slide down the funnel while the tank has room. Only the look changes.
     - Sunflower tracker: new art, with a new wreck, a new icon and a reflection in water. Ten worn petals of dark glass that lean in like a shallow dish, on a cone of old steel plates. Only the look changes.
-    - Wind turbine 2: new art, with a new wreck and a new icon. A weathered concrete tower in steel hoops, its tanks, pipes and transformer packed round the foot, and blades that throw their shade on it as they turn. Only the look changes.
+    - Wind turbine 2 has a new name: Whale-fin wind turbine.
+    - Whale-fin wind turbine: new art, with a new wreck, a new icon and a new technology picture. A tall column of pale cast concrete, clear from foot to top, a light closed pod, and blades whose soft shade moves over the tower as they turn. Only the look changes.
     - Lamp-post pole: new art, with a wreck of its own, a new icon and technology picture and a reflection in water. A burnt timber pole with ivy in tufts, a flower basket and a hooded floodlight. Only its look and the sound of it breaking change.
     - Sprinkler: new art, with new wrecks and a new icon. A worn copper ring whose shine stays on its sunny side as it turns, a woven bamboo tower with a dark inside, and a concrete block with iron flanges for the pipes. Only the look changes.
     - Solar locomotive: new art from every side and on ramps, with a new wreck, a new icon and new technology pictures. Worn painted plates in your colour, a fat duct and a row of batteries along each side, tanks under the floor and an open hatch on the roof. On curves it is now as long as the game's locomotive looks, and its charging cable follows. Only the look changes.
     - Bicycle: new art parked, ridden and fallen, with a wreck in pieces, a new icon and a new technology picture. A chipped coat in your colour, tyres with a tread, a willow basket, and a lamp at the front that you can see shine at night. Only the look changes.
     - Sun lily: new art, with a new wreck, a new icon and a new technology picture. Clamped float pipes, framed panels on racks and thick ribbed cables to the middle. Every part rides the waves by itself, the light runs over the glass as a wave passes, and the wreck sinks at its edges. Only the look changes.
     - Warm pool: new art, with a new wreck and a new icon. Heaps of split stone in place of round boulders, a deck of single worn boards, and rings that run over the water where the pipe pours in. Only the look changes.
-    - Timber wind turbine: new art, with a new wreck and a new icon. A tower of long single boards held by iron hoops on a cracked stone slab. It now has a quiet sound of its own: a swish as each blade passes and creaking wood. Its power stays the same.
+    - Timber wind turbine: new art, with a new wreck and a new icon. A tower of long single boards held by iron hoops on a cracked stone slab. Only the look changes.
 ---------------------------------------------------------------------------------------------------
 Version: 0.18.0
 Date: 2026-12-25
