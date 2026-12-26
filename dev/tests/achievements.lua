@@ -122,12 +122,14 @@ return function(say, expect, lab_surface)
     function() -- a stray
       A.player.set_driving(false, true)
       lay("solarpunk-garden-grass", -8, 92, 8, 104)
-      remote.call("solarpunk-pets", "stray", A.player.index, A.surface.name, {x = 0, y = 98})
-      return 60
+      return 1
     end,
-    function()
+    function() -- it comes from a random side, and not at all if there is no way in from there: then another is sent
       local pet = remote.call("solarpunk-pets", "get", A.player.index)
-      if not pet and game.tick < A.since + 3000 then return 10, true end
+      if not pet and game.tick < A.since + 3000 then
+        remote.call("solarpunk-pets", "stray", A.player.index, A.surface.name, {x = 0, y = 98})
+        return 60, true
+      end
       expect(pet, "a stray comes")
       if pet then remote.call("solarpunk-pet-window", "click", A.player.index, {x = pet.x, y = pet.y - 0.2}) end
       A.since = game.tick
