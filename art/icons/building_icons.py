@@ -470,26 +470,26 @@ def pad(k, r, z=0):
 
 
 def wind_turbine(rng, k):
-    """Riveted steel on splayed legs, cut short under a big rotor braced by stays: a gallery under a round hood with one blue plate."""
+    """Pale painted steel on four solid legs, cut short under a big rotor braced by stays: a gallery under a round hood with one blue plate."""
     pad(k, .70)
     top = 1.62
     for x in (-1, 1):
         for y in (-1, 1):
-            k.tube("steel", [(x * .64, y * .64, 0), (x * .24, y * .24, .74)], .095, (1.0, 1.04, 1.02))
-            k.box("dark", (x * .64, y * .64, .06), (.26, .26, .12))
-    k.cyl("steel", (0, 0, .40), (0, 0, top), .36, .27, colour=(1.15, 1.2, 1.2))
+            k.tube("pale", [(x * .64, y * .64, 0), (x * .24, y * .24, .74)], .105, (.72, .80, .84))
+            k.box("steel", (x * .64, y * .64, .06), (.26, .26, .12), colour=(1.2, 1.2, 1.2))
+    k.cyl("pale", (0, 0, .40), (0, 0, top), .36, .27, colour=(.72, .80, .84))
     for z in (.44, .90):
-        k.ring("steel", (0, 0, z), .37 - .09 * (z - .4), .05, colour=(1.2, 1.2, 1.2))
-    k.cyl("dark", (0, 0, 1.22), (0, 0, 1.27), .50, .50)
-    k.ring("yellow", (0, 0, 1.245), .50, .05)
-    k.box("rust", (.44, -.66, .22), (.42, .34, .44))
+        k.ring("steel", (0, 0, z), .37 - .09 * (z - .4), .045, colour=(1.35, 1.38, 1.38))
+    k.cyl("steel", (0, 0, 1.22), (0, 0, 1.27), .50, .50, colour=(1.1, 1.1, 1.1))
+    k.ring("pale", (0, 0, 1.245), .50, .045, colour=(.9, .92, .92))
+    k.box("pale", (.44, -.66, .22), (.42, .34, .44), colour=(.86, .88, .86))
     R = facing(24)
     n = R @ Z
     c = Vector((0, 0, top + .20))
     k.cyl("pale", c - n * .70, c + n * .34, .35, .35, 16)
-    k.cyl("blue", c - n * .42, c - n * .06, .375, .375, 16, (1.25, 1.25, 1.2))
+    k.cyl("blue", c - n * .42, c - n * .06, .375, .375, 16, (1.7, 1.75, 1.6))
     for d in (-.42, -.06):
-        k.cyl("dark", c + n * (d - .02), c + n * (d + .02), .385, .385, 16)
+        k.cyl("steel", c + n * (d - .02), c + n * (d + .02), .385, .385, 16)
     hub = c + n * .52
     rotor(k, hub, R, 1.46, .15, .31, -14, .84)
     boom = hub + n * .42
