@@ -551,26 +551,31 @@ def solar_kiln(rng, k):
 
 
 def solar_furnace(rng, k):
-    """A cut-down steel tank, patched and riveted, with a glowing grate and a bigger lens."""
+    """A cut-down tank in blue enamel, strapped and riveted, with a glowing grate behind a pale studded door and a bigger lens."""
     H, r = .92, 1.02
-    k.cyl("steel", (0, 0, 0), (0, 0, H), r + .03, r, 40, (.74, .76, .8))
+    k.cyl("blue", (0, 0, 0), (0, 0, H), r + .03, r, 40, (1.15, 1.12, 1.1))
     k.cyl("steel", (0, 0, H), (0, 0, H + .16), r - .03, .45, 40)
     for z in (.07, H):
-        k.ring("rust", (0, 0, z), r + .03, .06)
+        k.ring("steel" if z > .5 else "rust", (0, 0, z), r + .03, .07 if z > .5 else .06)
     for a in range(200, 345, 18):                    # rivets round the front
         d = Vector((math.cos(math.radians(a)), math.sin(math.radians(a)), 0)) * (r + .04)
         for z in (.22, .72):
             k.ball("pale", d + Z * z, .035)
     k.box("rust", (-.69, -.78, .48), (.36, .05, .36), rot("Z", -42))
     R = Matrix.Identity(3)
-    k.box("steel", (0, -1.00, .42), (.92, .36, .84), R)
-    k.box("dark", (0, -1.17, .42), (.68, .06, .58))
-    fire(k, (0, -1.21, .16), .58, .50, 4)
+    k.box("blue", (0, -1.00, .44), (1.06, .36, .90), R, (1.35, 1.3, 1.28))
+    for s in (-1, 1):                                # the pale rim of the door
+        k.box("pale", (s * .36, -1.19, .44), (.12, .08, .74), R, (1.25, 1.25, 1.25))
+        k.box("pale", (0, -1.19, .44 + s * .33), (.84, .08, .12), R, (1.25, 1.25, 1.25))
+        for z in (.20, .44, .68):
+            k.ball("dark", (s * .36, -1.235, z), .032)
+    k.box("dark", (0, -1.18, .44), (.62, .04, .56))
+    fire(k, (0, -1.21, .18), .58, .50, 4)
     k.box("steel", (0, -1.26, .06), (1.0, .26, .12))
-    k.tube("copper", [(1.0, .1, .95), (1.18, -.12, .92), (1.22, -.30, .70), (1.16, -.45, .30), (1.04, -.55, .15)], .11)
+    k.tube("pale", [(1.0, .1, .95), (1.18, -.12, .92), (1.22, -.30, .70), (1.16, -.45, .30), (1.04, -.55, .15)], .11)
     k.ring("steel", (1.22, -.30, .70), .115, .04)
     k.cyl("steel", (0, 0, H), (0, 0, H + .5), .10)
-    lens(k, (.06, -.22, H + .60), 2.06, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .13)
+    lens(k, (.06, -.22, H + .60), 2.06, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .13, eye=.32)
     return 0, 30
 
 
