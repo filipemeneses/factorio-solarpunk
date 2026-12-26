@@ -178,7 +178,7 @@ data:extend({
     minable = {mining_time = 0.5, result = tap},
     max_health = 200,
     corpse = tap .. "-remnants",
-    dying_explosion = "pumpjack-explosion",
+    dying_explosion = "storage-tank-explosion", -- dark scraps, not the green ones of a pumpjack
     collision_box = {{-1.2, -1.2}, {1.2, 1.2}},
     selection_box = {{-1.5, -1.5}, {1.5, 1.5}},
     drawing_box_vertical_extension = 1,
@@ -198,14 +198,14 @@ data:extend({
       pipe_covers = pipecoverspictures(),
       pipe_connections = {{flow_direction = "output", direction = defines.direction.north, position = {0, -1}}}, -- the middle: spring, engine and pool stand in one row
     },
-    graphics_set = {animation = four_ways(tap, 1)},
+    graphics_set = {animation = four_ways(tap, 16, 0.4)}, -- the wheel in the flow glass turns while water runs
     radius_visualisation_picture = pumpjack.radius_visualisation_picture,
     impact_category = "metal",
     working_sound = {sound = loop("spring-tap", 0.6, 0.5), max_sounds_per_prototype = 2, fade_in_ticks = 60, fade_out_ticks = 180},
     circuit_connector = wires{27, 24, 15.5, 3}, -- the same whichever side the outlet is on
     circuit_wire_max_distance = default_circuit_wire_max_distance,
   },
-  wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 258, height = 236}),
+  wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 254, height = 220}),
   item(tap, tap_icons, "extraction-machine", "b[fluids]-b[" .. tap .. "]", 20),
   recipe(tap, 3, {{"steel-plate", 10}, {"stone-brick", 10}, {"pipe", 10}, {"iron-gear-wheel", 5}}),
 })
