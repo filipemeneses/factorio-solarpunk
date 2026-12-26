@@ -41,13 +41,23 @@ end
 for i = 1, #layout.trees do part("stool-" .. i, layout.behind) end
 for i = 1, layout.kinds do part("pole-" .. i, -layout.height) end
 
--- The arm's clips. It carries a pole back the way it came, so that turn plays backward.
+-- The arm's clips. It carries a pole back the way it came, so that turn plays backward. The light of its work lamp is a
+-- layer of its own, which the game shows only in the dark.
 local function clip(key, more)
   local layers = {both(key, more)}
+  local light = sheet("light-" .. key, more)
+  light.draw_as_light = true
+  light.blend_mode = "additive"
+  layers[#layers + 1] = light
   for _, layer in pairs(layers) do layer.shift[2] = layer.shift[2] - layout.front end
   data:extend({{type = "animation", name = name .. "-" .. key, layers = layers}})
 end
 clip("turn")
+do -- the arm at rest over the shed, its lamp off
+  local layers = {both("turn", {frame_count = 1, line_length = 1})}
+  for _, layer in pairs(layers) do layer.shift[2] = layer.shift[2] - layout.front end
+  data:extend({{type = "animation", name = name .. "-rest", layers = layers}})
+end
 clip("turn-loaded", {run_mode = "backward"})
 clip("strip")
 for i = 1, #layout.trees do
@@ -76,8 +86,31 @@ while sheets["water-" .. #running + 1] do
   }
 end
 
+local wreck = require(path .. "remnants")
+wreck.filename = path .. name .. "-remnants.png"
+wreck.direction_count = 1
+
 data:extend({
   {type = "recipe-category", name = cutting},
+  {
+    type = "corpse",
+    name = name .. "-remnants",
+    icon = icon,
+    icon_size = 64,
+    flags = {"placeable-neutral", "not-on-map"},
+    hidden_in_factoriopedia = true,
+    subgroup = "production-machine-remnants",
+    order = "z[" .. name .. "]",
+    selection_box = {{-3.5, -3.5}, {3.5, 3.5}},
+    tile_width = 7,
+    tile_height = 7,
+    selectable_in_game = false,
+    time_before_removed = 60 * 60 * 15,
+    expires = false,
+    final_render_layer = "remnants",
+    remove_on_tile_placement = false,
+    animation = wreck,
+  },
   {
     type = "recipe",
     name = cutting,
@@ -104,7 +137,7 @@ data:extend({
     flags = {"placeable-neutral", "player-creation", "not-rotatable"},
     minable = {mining_time = 1, result = name},
     max_health = 400,
-    corpse = "big-remnants",
+    corpse = name .. "-remnants",
     dying_explosion = "big-explosion",
     collision_box = {{-3.3, -3.3}, {3.3, 3.3}},
     selection_box = {{-3.5, -3.5}, {3.5, 3.5}},
@@ -127,6 +160,21 @@ data:extend({
     integration_patch = sheet("yard"),
     integration_patch_render_layer = "ground-patch",
     graphics_set = {animation = {layers = grounds}, working_visualisations = running},
+    water_reflection = -- from factorio-art examples/daisugi-grove/pack_reflection.py
+    {
+      pictures =
+      {
+        filename = path .. name .. "-reflection.png",
+        priority = "extra-high",
+        width = 44,
+        height = 32,
+        shift = {0.094, 4.562},
+        variation_count = 1,
+        scale = 5,
+      },
+      rotate = false,
+      orientation_to_variation = false,
+    },
     impact_category = "wood",
     circuit_connector = wires{4, -4.5, 63, 6},
     circuit_wire_max_distance = default_circuit_wire_max_distance,
