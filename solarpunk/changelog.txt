@@ -19,7 +19,7 @@ Date: ????
     - Rainwater collector: new art, with a wreck of its own. Worn copper sheets under bolted ribs on a round stone foot, and rain that runs down the funnel while the tank has room. Only the look changes.
     - Sunflower tracker: new art, with a new wreck, a new icon and a reflection in water. Ten worn petals of dark glass that lean in like a shallow dish, on a cone of old steel plates. Only the look changes.
     - Wind turbine 2: new art, with a new wreck and a new icon. A weathered concrete tower in steel hoops, its tanks, pipes and transformer packed round the foot, and blades that throw their shade on it as they turn. Only the look changes.
-    - Lamp post: new art, with its first own wreck, a new icon and technology picture and a reflection in water. A burnt timber pole with ivy in tufts, a flower basket and a hooded floodlight. Only the look changes.
+    - Lamp-post pole: new art, with a wreck of its own, a new icon and technology picture and a reflection in water. A burnt timber pole with ivy in tufts, a flower basket and a hooded floodlight. Only its look and the sound of it breaking change.
 ---------------------------------------------------------------------------------------------------
 Version: 0.18.0
 Date: 2026-12-25
