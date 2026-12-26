@@ -8,6 +8,9 @@
 --
 -- Art: factorio-art examples/wind-pole (graphics.lua there is copied as is).
 
+-- Every planet's share of the wind, for all that follows it (scripts/wind.lua).
+data:extend({{type = "mod-data", name = "solarpunk-winds", data = table.deepcopy(require("scripts.wind").PLANETS)}})
+
 local graphics = require("__solarpunk__/graphics/entity/solarpunk-wind-pole/solarpunk-wind-pole-graphics")
 
 local name = "solarpunk-wind-pole"

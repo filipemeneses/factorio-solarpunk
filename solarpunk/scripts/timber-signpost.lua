@@ -221,7 +221,7 @@ local function mirror(entity, kind)
   if kind.aim ~= "s" and kind.aim % 2 == 1 then entity.direction = (entity.direction - 4) % 16 end
 end
 
-local handled = {NAME, "entity-ghost"}
+local handled = {NAME}
 for name in pairs(BOARDS) do handled[#handled + 1] = name end
 
 local events = built.events(handled, function(entity, event)
@@ -237,7 +237,7 @@ local events = built.events(handled, function(entity, event)
   if #boards >= MOST then return give_back(entity, player, true) end
   if entity.name == NAME then settle(entity, boards, ghosts) end
   arrange(surface, position, force)
-end)
+end, BOARDS)
 
 events[defines.events.on_pre_build] = function(event)
   local mirrored = (event.flip_horizontal or false) ~= (event.flip_vertical or false)
@@ -246,8 +246,10 @@ events[defines.events.on_pre_build] = function(event)
   storage.signpost_mirrored[event.player_index] = mirrored and event.tick or nil
 end
 
+local wants = {}
 for _, id in pairs{defines.events.on_player_mined_entity, defines.events.on_robot_mined_entity, defines.events.on_entity_died,
                    defines.events.script_raised_destroy} do
+  wants[id] = {{filter = "type", type = "display-panel"}}
   events[id] = function(event)
     local entity = event.entity
     if not (entity.valid and BOARDS[entity.name]) then return end
@@ -460,4 +462,4 @@ local function watch()
   end
 end
 
-return {events = events, on_nth_tick = {[7] = watch}}
+return {events = events, wants = wants, on_nth_tick = {[7] = watch}}

@@ -2,8 +2,9 @@
 -- pollution, the drum, pipes in every direction, and fertilizer on gardens.
 -- Used by control.lua, which passes its helpers.
 return function(say, expect, lab_surface)
+  local OURS = require("numbers")
   local DIGESTER, GENERATOR = "solarpunk-biogas-digester", "solarpunk-biogas-generator"
-  local GAS, FERTILIZER = "solarpunk-biogas", "solarpunk-fertilizer"
+  local GAS, BAG = "solarpunk-biogas", OURS.bag
   local GRASS, MEADOW = "solarpunk-garden-grass", "solarpunk-flower-meadow"
   local working, full = defines.entity_status.working, defines.entity_status.full_output
   local N, E, S, W = defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west
@@ -20,7 +21,7 @@ return function(say, expect, lab_surface)
     return d
   end
   local function power(x, y) put("electric-energy-interface", x, y); put("substation", x + 3, y) end
-  local function fertilizer(d) return d.get_output_inventory().get_item_count(FERTILIZER) end
+  local function fertilizer(d) return d.get_output_inventory().get_item_count(BAG) end
   local function near(got, want, share) return math.abs(got - want) <= share * want end
 
   -- The drum pictures of a digester: the height shown (1 to 16) and the animation's name.
@@ -113,14 +114,14 @@ return function(say, expect, lab_surface)
       refining.researched = true
       B.plant = put("chemical-plant", 40.5, -49.5)
       B.plant.set_recipe(recipe)
-      B.plant.insert_fluid{name = GAS, amount = 60}
+      B.plant.insert_fluid{name = GAS, amount = 2 * OURS.refining[1]}
       game.map_settings.pollution.enabled = true
       game.map_settings.pollution.diffusion_ratio, game.map_settings.pollution.ageing = 0, 0
       for x = -90, 90, 15 do for y = -53, 52, 15 do
         B.surface.create_entity{name = "substation", position = {x, y}, force = "player"}
       end end
       put("electric-energy-interface", -93, -60)
-      B.loads = {wood = {9, 180, 3600}, ["raw-fish"] = {3, 150, 3000}, ["solarpunk-honey"] = {6, 180, 3600}, spoilage = B.spage and {36, 180, 3600} or nil}
+      B.loads = {wood = {9, 9 * OURS.gas, 180 * OURS.gas}, ["raw-fish"] = {3, 150, 3000}, ["solarpunk-honey"] = {6, 180, 3600}, spoilage = B.spage and {36, 180, 3600} or nil}
       B.rates = {}
       local x = -80
       for item, load in pairs(B.loads) do
@@ -145,8 +146,8 @@ return function(say, expect, lab_surface)
       for item in pairs(B.loads) do expect(B[item], item, "finished") end
       expect(fertilizer(B.rates["raw-fish"]) == 3, "a fertilizer from every fish")
       local refined = B.plant.get_fluid_count("petroleum-gas")
-      expect(B.plant.products_finished == 2 and refined == 10, "60 biogas make 10 petroleum gas:", B.plant.products_finished, refined)
-      say("refining: 60 biogas ->", refined, "petroleum gas")
+      expect(B.plant.products_finished == 2 and refined == OURS.refining[2] * 2, "two loads of biogas make petroleum gas:", B.plant.products_finished, refined)
+      say("refining:", 2 * OURS.refining[1], "biogas ->", refined, "petroleum gas")
       return 1
     end,
 
@@ -174,16 +175,16 @@ return function(say, expect, lab_surface)
       B.edge = digester(-30, -30, {wood = 1})
       B.edge.set_fluid(1, {name = GAS, amount = 190})
       B.heap = digester(-20, -30, {["raw-fish"] = 5})
-      B.heap.get_output_inventory()[1].set_stack{name = FERTILIZER, count = 100}
+      B.heap.get_output_inventory()[1].set_stack{name = BAG, count = 100}
       put("storage-tank", -23.5, -32.5) -- its lower right connection
       put("pipe", -22.5, -30.5)
       if B.spage then
         B.fine = digester(-10, -30)
         B.fine.insert{name = "raw-fish", count = 2}
-        B.fine.get_output_inventory()[1].set_stack{name = FERTILIZER, count = 1}
+        B.fine.get_output_inventory()[1].set_stack{name = BAG, count = 1}
         B.best = digester(0, -30)
         B.best.insert{name = "raw-fish", count = 2, quality = "legendary"}
-        B.best.get_output_inventory()[1].set_stack{name = FERTILIZER, count = 1}
+        B.best.get_output_inventory()[1].set_stack{name = BAG, count = 1}
         B.old = digester(10, -30, {["raw-fish"] = 2})
       end
       return 600
@@ -199,7 +200,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect(B.stuck.status == full, "a full digester stops, status", B.stuck.status)
-      expect(B.stuck.get_fluid_count() == 200 and B.stuck.products_finished == 10, "full at", B.stuck.get_fluid_count(), B.stuck.products_finished)
+      expect(B.stuck.get_fluid_count() == OURS.gas * math.floor(200 / OURS.gas) and B.stuck.products_finished == math.floor(200 / OURS.gas), "full at", B.stuck.get_fluid_count(), B.stuck.products_finished)
       expect(not B.stuck.is_crafting() or B.stuck.crafting_progress == 1 or B.stuck.crafting_progress == 0, "holds still, progress", B.stuck.crafting_progress)
       say("full: ", B.stuck.get_fluid_count(), "gas after", B.stuck.products_finished, "wood, progress", B.stuck.crafting_progress, ", left", B.stuck.get_inventory(defines.inventory.crafter_input).get_item_count())
       B.pipe = put("pipe", -42.5, -30.5)
@@ -218,7 +219,7 @@ return function(say, expect, lab_surface)
     function()
       local gas = B.tank.get_fluid_count() + B.pipe.get_fluid_count() + B.stuck.get_fluid_count()
       say("restarted: finished", B.stuck.products_finished, "of 20 wood, gas", gas)
-      expect(B.stuck.products_finished == 20 and near(gas, 400, 0.001), "starts again, and no gas is lost", B.stuck.products_finished, gas)
+      expect(B.stuck.products_finished == 20 and near(gas, 20 * OURS.gas, 0.001), "starts again, and no gas is lost", B.stuck.products_finished, gas)
       return 1
     end,
     function()
@@ -392,7 +393,7 @@ return function(say, expect, lab_surface)
     return count
   end
   local function throw(x, y, from)
-    B.surface.create_entity{name = FERTILIZER, position = {x + 2, y + 2}, target = {x, y}, speed = 0.3, source = from, force = "player"}
+    B.surface.create_entity{name = "solarpunk-fertilizer", position = {x + 2, y + 2}, target = {x, y}, speed = 0.3, source = from, force = "player"}
   end
   local garden =
   {
@@ -434,7 +435,7 @@ return function(say, expect, lab_surface)
       return 120
     end,
     function()
-      local kept = B.hand.get_item_count(FERTILIZER)
+      local kept = B.hand.get_item_count(BAG)
       local spilled = B.surface.count_entities_filtered{name = "item-on-ground"}
       say("dirty air, full bloom and bare ground:", kept, "of 3 bags back with the thrower,", spilled, "on the ground")
       expect(kept == 3 and spilled == 1, "bags that would do nothing come back", kept, spilled)

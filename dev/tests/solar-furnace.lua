@@ -11,6 +11,7 @@ return function(say, expect, lab_surface)
     return furnace
   end
   local function feed(furnace)
+    if furnace.type == "assembling-machine" and not furnace.get_recipe() then furnace.set_recipe("iron-plate") end -- with Krastorio 2
     furnace.get_inventory(defines.inventory.crafter_input).insert{name = "iron-ore", count = 50}
     furnace.get_output_inventory().clear()
   end

@@ -135,6 +135,19 @@ local function aboard(name, each)
 end
 SCENES["sun-boilers"] = aboard(S .. "sun-boiler", function(m) m.insert_fluid{name = "water", amount = 1e5} end)
 
+-- Ports with all their ground green, that replace dead trees: three on every spot. They look over their land twice first, which
+-- takes 2,420 ticks, so measure from 3600 on. With --space-age they use seeds, which on_nth_tick(300) brings, and it takes
+-- the wood away.
+SCENES["ports-replanting"] = {name = S .. "restoration-port", pitch = 110, feed = true, each = function(port)
+  SCENES["ports-at-work"].each(port)
+  local at = port.position
+  for x = -52.5, 52.5, 5 do for y = -52.5, 52.5, 5 do
+    if math.max(math.abs(x), math.abs(y)) > 12 then
+      for i = -1, 1 do surface.create_entity{name = "dead-grey-trunk", position = {at.x + x + i * 1.5, at.y + y + i * 0.5}, force = "neutral"} end
+    end
+  end end
+end}
+
 SCENES["ports-at-rest"] = {name = S .. "restoration-port", pitch = 110, each = SCENES["ports-at-work"].each}
 
 -- Trains -------------------------------------------------------------------------------------------
@@ -204,13 +217,18 @@ SCENES["locomotives-charged"] = {build = parked(true, 1)}
 SCENES["locomotives-out-of-reach"] = {build = parked(true, 1)} -- a free post beside it, but the plug does not reach the socket
 
 -- Dirty air over ground and trees that nobody built anything on: what the mod does by itself on any map.
-SCENES["wild"] = {build = function(count)
-  local half = 400
+-- "wild" is 625 chunks, "wild-large" 10,000, as round a big factory.
+local function wild(half) return {build = function(count)
+  if half > 480 then
+    surface.request_to_generate_chunks({0, 0}, math.ceil(half / 32))
+    surface.force_generate_chunk_requests()
+  end
   for i = 1, count do
     surface.create_entity{name = "tree-01", position = {-half + i * 37 % (2 * half) + math.random(), -half + i * 91.7 % (2 * half) + math.random()}}
   end
   for x = -half, half, 32 do for y = -half, half, 32 do surface.pollute({x, y}, 5000) end end
-end}
+end} end
+SCENES["wild"], SCENES["wild-large"] = wild(400), wild(1600)
 
 -- The usual scene: rows on a square ------------------------------------------------------------------
 
@@ -222,6 +240,10 @@ local function rows(scene, count)
   local columns = math.ceil(math.sqrt(config.most * (scene.power and 1.3 or 1) * down / across))
   local width = columns * across
   local height = math.ceil(config.most * (scene.power and 1.3 or 1) / columns) * down
+  if math.max(width, height) > 500 then -- more than the map has so far
+    surface.request_to_generate_chunks({width / 2, height / 2}, math.ceil(math.max(width, height) / 64) + 2)
+    surface.force_generate_chunk_requests()
+  end
   if scene.ground then fill(scene.ground, 0, 0, width, height) end
   if scene.load then
     for x = 0, width + 18, 18 do for y = 0, height + 18, 18 do make("substation", x, y, {raise_built = false}) end end
@@ -282,6 +304,18 @@ script.on_init(function()
   end
   for name, of in pairs(seen) do log("BENCHCENSUS|" .. name .. "|" .. of[1] .. "|" .. of[2] .. "|" .. of[3]) end
 end)
+
+if (SCENES[config.scene] or {}).feed then
+  script.on_nth_tick(300, function()
+    for _, port in pairs(game.get_surface("bench").find_entities_filtered{name = S .. "restoration-port"}) do
+      local recipe = port.get_recipe()
+      if recipe and recipe.name == S .. "replanting-flight" then
+        port.get_inventory(defines.inventory.crafter_input).insert{name = "tree-seed", count = 20}
+        port.get_output_inventory().clear()
+      end
+    end
+  end)
+end
 
 script.on_nth_tick(599, function(event) -- after a while: working, asleep or full
   if event.tick == 0 then return end

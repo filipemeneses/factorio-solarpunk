@@ -1,7 +1,7 @@
 -- Robots upgrade a restoration port to another quality while it holds things only the script knows of: the seeds set aside
 -- for the next round of trees, the flights left from a bag of fertilizer, and the bag the script lends each craft.
 return function(say, expect)
-  local PORT, BAG, SEED = "solarpunk-restoration-port", "solarpunk-fertilizer", "tree-seed"
+  local PORT, BAG, SEED = "solarpunk-restoration-port", require("numbers").bag, "tree-seed"
   local BARE = {"sand-1", "sand-2", "sand-3", "red-desert-0", "red-desert-1", "red-desert-2", "red-desert-3",
     "dry-dirt", "dirt-1", "dirt-2", "dirt-3", "dirt-4", "dirt-5", "dirt-6", "dirt-7"}
   local S, seeds, bags = nil, {}, {}

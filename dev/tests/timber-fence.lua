@@ -3,6 +3,7 @@
 -- leaves: a pair on the outer posts, by the gate's width.
 
 local E, N = defines.direction.east, defines.direction.north
+local FUEL = require("numbers").fuel
 
 local function test(say, expect, lab_surface, KIND)
   local FENCE, GATE, FROZEN = "solarpunk-" .. KIND, "solarpunk-" .. KIND .. "-gate", "solarpunk-frozen-" .. KIND
@@ -44,7 +45,7 @@ local function test(say, expect, lab_surface, KIND)
       C.gates = s.find_entities_filtered{type = "gate", area = {{-3, 0}, {0, 1}}}
       C.blocked, C.passing = walker(-10, 4), walker(-1.5, 4)
       C.car = s.create_entity{name = "car", position = {-1.5, 14}, direction = N, force = "player"}
-      C.car.insert{name = "coal", count = 5}
+      C.car.insert{name = FUEL, count = 5}
       C.car.set_driver(walker(-8, 14))
 
       -- A train through a gate in a fence, and a gate across a north-south fence.

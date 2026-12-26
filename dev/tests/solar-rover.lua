@@ -3,7 +3,7 @@
 
 local ROVER = "solarpunk-solar-rover"
 local FULL = 12e6
-local RATIO = 200 / 60 -- the canopy's kW in full sun against a solar panel's
+local RATIO = 200e3 / require("numbers").panel -- the canopy's kW in full sun against a solar panel's
 
 return function(say, expect, lab_surface)
   local R = {}

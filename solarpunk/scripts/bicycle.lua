@@ -14,7 +14,6 @@
 -- A crash hurts the bicycle and not what it hits. The prototype makes the game's own damage, the same
 -- for both sides, too small to change any health. Its event still tells how hard the crash was.
 
-local BENCHES = require("scripts.bench-look").entities
 local built = require("scripts.built")
 
 local PARKED = "solarpunk-bicycle"
@@ -157,16 +156,9 @@ lib.events[defines.events.on_entity_damaged] = function(event)
   bicycle.damage(energy * CRASH_DAMAGE, bicycle.force, "impact")
 end
 
--- Everything in the world raises on_entity_damaged, and the mod has one filter for it. The other script here that uses
--- the event is scripts/timber-bench.lua: one more must add its entities too.
-local function only_ours()
-  local filters = {{filter = "name", name = "solarpunk-timber-bench-seat"}}
-  for _, name in pairs(BENCHES) do filters[#filters + 1] = {filter = "name", name = name} end
-  for name in pairs(BICYCLES) do filters[#filters + 1] = {filter = "name", name = name} end
-  script.set_event_filter(defines.events.on_entity_damaged, filters)
-end
-
-lib.on_load = only_ours
+local hurt = {}
+for name in pairs(BICYCLES) do hurt[#hurt + 1] = {filter = "name", name = name} end
+lib.wants = {[defines.events.on_entity_damaged] = hurt}
 
 lib.events[defines.events.on_player_driving_changed_state] = function(event)
   local player = game.get_player(event.player_index)
@@ -179,10 +171,7 @@ lib.events[defines.events.on_player_driving_changed_state] = function(event)
   end
 end
 
-lib.on_init = function()
-  rebuild()
-  only_ours()
-end
+lib.on_init = rebuild
 
 lib.on_nth_tick = {[UPDATE_TICKS] = update}
 

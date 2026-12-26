@@ -52,6 +52,29 @@ local function blueprint(name, left, count, trees)
   end
 end
 
+-- A blueprint pasted as ghosts, told to all scripts, as the game does for a player: an event for every ghost.
+local function paste(name, left, count, what)
+  local inventory
+  return function(round)
+    local side = math.ceil(math.sqrt(count))
+    if not inventory then
+      inventory = game.create_inventory(1)
+      inventory.insert("blueprint")
+      local entities = {}
+      for i = 0, count - 1 do entities[#entities + 1] = {entity_number = i + 1, name = what, position = {i % side + 0.5, math.floor(i / side) + 0.5}} end
+      inventory[1].set_blueprint_entities(entities)
+    end
+    for _, raise in ipairs{false, true} do
+      local ghosts
+      timed("paste, " .. (raise and "told: " or "silent: ") .. name, count, function()
+        ghosts = inventory[1].build_blueprint{surface = s, force = "player", position = {left + side / 2, side / 2}, raise_built = raise, skip_fog_of_war = false}
+      end)
+      if round == 1 and raise then log("PROOF|ghosts of " .. name .. "|" .. #ghosts) end
+      for _, one in pairs(ghosts) do if one.valid then one.destroy() end end
+    end
+  end
+end
+
 -- One building many times, first without telling any script, then telling them.
 local function build(name, pitch, count, tile)
   return function(round)
@@ -84,6 +107,8 @@ local CASES =
     tiles = square(names[(round + 1) % 2 + 1], -400, 0, 100)
     timed("tiles, told", #tiles, function() s.set_tiles(tiles, false, false, false, true) end)
   end,
+  paste("10,000 belts", 100, 10000, "transport-belt"),
+  paste("2,000 poles", 100, 2000, "small-electric-pole"),
   build("steel-chest", 2, 400),
   build("stone-wall", 1, 400),
   build("transport-belt", 1, 400),
@@ -132,7 +157,7 @@ script.on_init(function()
       tile = {treat_missing_as_default = false, settings = {["grass-1"] = {}}},
     },
   })
-  storage.surface, storage.shooters = s, {}
+  storage.surface, storage.shooters, storage.ports = s, {}, {}
   s.request_to_generate_chunks({100, 150}, 20)
   s.force_generate_chunk_requests()
   game.forces.player.enable_all_recipes()
@@ -144,10 +169,21 @@ script.on_init(function()
   box.insert{name = "stone-brick", count = 2400}
   put("storage-chest", 23.5, 602.5)
   game.forces.player.worker_robots_speed_modifier = 5
+  if OURS then
+    for name, x in pairs{["at-work"] = 500, ["at-rest"] = 640} do
+      if name == "at-work" then s.set_tiles(square("sand-1", x - 55, 545, 110), false) end
+      local port = put(S .. "restoration-port", x, 600, true)
+      port.insert_fluid{name = "water", amount = 1e6}
+      put("substation", x + 6, 606)
+      put("electric-energy-interface", x + 10, 606)
+      put("infinity-pipe", x + 2.5, 599.5).set_infinity_pipe_filter{name = "water", percentage = 1}
+      storage.ports[name] = port
+    end
+  end
 end)
 
 -- What happens some ticks after it was set off: {name, how many, ticks to watch, set off, what to log as proof}.
-local LATER, STEP = 900, 700
+local LATER, STEP = 1000, 700
 
 -- Robots at work round (0, 600): ghosts of belts, then of floor, then the belts taken away again.
 local function ghosts(name, count)
@@ -160,6 +196,8 @@ end
 local YARD = {{-20, 575}, {20, 600}}
 local function belts() return s.count_entities_filtered{area = YARD, name = "transport-belt"} .. " belts, "
   .. s.count_tiles_filtered{area = YARD, name = "stone-path"} .. " tiles of path" end
+
+local function ports_left() return OURS and s.count_entities_filtered{name = S .. "restoration-port"} .. " ports left" or "" end
 
 local EVENTS =
 {
@@ -181,6 +219,12 @@ local EVENTS =
     local area = {{-520, 400}, {-400, 500}}
     return s.count_entities_filtered{area = area, name = "dead-grey-trunk"} .. " dead of " .. s.count_entities_filtered{area = area, type = "tree"} .. " trees"
   end},
+  -- One port that has greened a part of its land, and one on green land next to it. The game tells our script at the end of
+  -- the tick. The worst tick counts here.
+  {"a restoration port is mined", 1, 120, function() storage.mined = {name = "at-work", tick = game.tick + 60} end,
+    function() return ports_left() end},
+  {"a port on green land is mined", 1, 120, function() storage.mined = {name = "at-rest", tick = game.tick + 60} end,
+    function() return ports_left() end},
   -- Twenty jets that hold still for two seconds, on bare sand.
   {"soil sprayers for two seconds", 20, 120, function()
     if not OURS then return end
@@ -208,6 +252,11 @@ script.on_event(defines.events.on_tick, function(event)
   end
   for _, one in pairs(storage.shooters) do
     if one[1].valid then one[1].shooting_state = {state = defines.shooting.shooting_selected, position = one[2]} end
+  end
+  if storage.mined and storage.mined.tick == tick then
+    local port = storage.ports[storage.mined.name]
+    if port then port.destroy() end
+    storage.mined = nil
   end
   local since = tick - LATER
   local one = EVENTS[math.floor(since / STEP) + 1]

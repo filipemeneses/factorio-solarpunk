@@ -195,8 +195,8 @@ Both look at up to 50 machines in one tick (147 to 150 and 123 to 126). **Now** 
 - **Gardens in two halves.** They took under 0.05 ms on average in the older study and don't grow with the base.
 - **Making idle machines sleep.** The game decides that, and its own machines cost the same.
 - **Poles wired to nothing, weather vanes, beehives.** Too cheap, or too few of them.
-- **Handlers switched off when idle, filters on build events (but see fix 10), more locals, `LuaNotificationQueue`**: turned down before, or worth a few µs at most.
-- **Rewriting pets, birds or insects.** They cost per player, not per building.
+- **Handlers switched off when idle, filters on build events (but see fixes 10 and 23), more locals, `LuaNotificationQueue`**: turned down before, or worth a few µs at most.
+- **Rewriting pets, birds or insects.** They cost per player, not per building. (But see fix 25, for many players.)
 
 ## 6. How it was measured, and how to do it again
 
@@ -362,7 +362,88 @@ Large base, ticks 600 to 1,800, the least of three to five runs of each version 
 
 What is left is spread thin. The largest single line is the drones laying tiles, 2% of the tick, and all of that is the game's own work: borders between tiles, telling other mods, and a check for enemy bases.
 
-## 10. Limits
+## 10. Fourth round: what grows with the base
+
+Measured on 25 December 2026 with 0.17.2 and Factorio 2.1.28. The average is nearly used up, so this round looked for costs that grow faster than the base, and for single slow ticks. All of it turned out to be in `restoration-port.lua`. What happens by the thousand in a big game, and never in a test base, is in [part 11](#11-fifth-round-what-is-not-ours).
+
+### Made
+
+| | What | Why it was slow |
+|---|---|---|
+| 19 | The drones out for dead trees are counted once a tick for all ports | With Space Age every port that replaces trees went through the drones of *all* ports, six times a second, and asked the game for its own number at each one. Twice the ports cost four times as much |
+| 20 | A port that leaves passes over land without a memory whole | It asked about 17,424 tiles one by one, and about every other port for many of them. With drones in the air it also made a text for each of its 484 spots |
+| 21 | Only ports near a place are asked about it | Tufts of grass, returning desert and a newly placed port went through all ports, or all land ever left |
+| 22 | The port's status is compared as a number, its place is taken from its record | Each visit put the percentage into a text |
+
+| | 0.17.2 | Now |
+|---|---|---|
+| 100 ports replacing trees, scripts, ms a tick | 1.08 | **0.64** |
+| 16 ports replacing trees | 0.126 | 0.118 |
+| 100 ports on bare ground | 0.72 | 0.69 |
+| A port at work is mined, whole tick, ms | 8.3 | **1.1** |
+| A port on green land is mined | 8.4 | **0.8** |
+| Large base, scripts, ms a tick | 0.297 | 0.292, within the noise |
+
+- A port that replaces trees now costs 6.2 µs a tick, whether there are 16 or 100. It was 6.7 and 10.6.
+- With 25 ports whose land overlaps, listing the land of one that leaves took up to 19 ms, and now 2.3 at most. These two are rough, as tests ran at the same time.
+- The new list of land is the same as the old one: compared for 62 ports of the moments scene and those 25, no difference.
+
+### Measured, and not made
+
+| Idea | Measured | Why not |
+|---|---|---|
+| Drones nobody sees lay their spot in one go | 17% less script for a working port, about 17 µs with 16 ports. That is the most it can give | The game would depend on where players look, which `in-view.lua` rules out. It also plants fewer trees, as each step has its own chance |
+| Ports at rest sleep until something happens | 0.44 µs a tick for each, 7 with 16 ports | At most 1% |
+| Emptied tables are replaced | 0.5 µs to go through one that held 5,000 keys, 0.06 for a new one | Nothing to gain. Only a table with a few keys left of thousands is slow: 39 µs with 3 of 5,000 |
+
+- **The game's own Lua profiler** (`--dap`) gave no answer through a plain pipe on this computer, in two tries. `bench.py unit SCENE --lines` found everything above.
+- Not measured again: hidden solar panels (fix 5), and switching off full collectors and dry sprinklers.
+- New in `bench.py`: the scene `ports-replanting` (with `--space-age --first 3600`), `--lines` for `unit`, two mined ports in `moments`, and emptied tables in `micro`. Every 300 ticks `ports-replanting` brings seeds, which shows as a worst tick of 8 ms that is not ours.
+
+## 11. Fifth round: what is not ours
+
+Measured on the same day. A big game has things that no test base had: thousands of ghosts in one tick, forests marked for removal, battles, and many players.
+
+### Made
+
+| | What | Why it was slow |
+|---|---|---|
+| 23 | The game turns away events about things that aren't ours (`event-filters.lua`) | Every ghost, belt, felled tree and dead biter came to our Lua, only to be sent back |
+| 24 | Ghosts are handed out by the name of what they will become (`built.lua`) | Hedges, saplings and signposts each looked at every ghost |
+| 25 | Poles without birds are kept apart from the flocks, and a view goes through the flocks once (`ambient-life.lua`) | With 16 players it kept 545 "flocks", of which 485 were poles that have no birds. All were gone through several times every 3 ticks |
+
+| Single tick, median, ms | 0.17.2 | Now | The game alone |
+|---|---|---|---|
+| Blueprint of 10,000 belts pasted as ghosts | 90 | **59** | 51 to 53 |
+| 1,000 trees marked for removal | 1.7 | **0.6** | 0.4 |
+| 200 biters die | 2.7 | **2.0** | 1.9 |
+
+| Birds and insects, µs a tick | 0.17.2 | Now |
+|---|---|---|
+| 4 players | 61 | 60, within the noise |
+| 16 players | 379 | **162** |
+
+- The filters for building go by type and not by name. There are hundreds of names, and the game goes through a filter one by one: a filter with 60 names costs as much as a handler that reads the name.
+- The mod can have only one filter for each event. A script says what it wants in `wants`, next to its events. If one script that listens says nothing, all of them hear of everything, so forgetting it costs time and breaks nothing.
+- The birds are the same as before, tick for tick: number, places, times and birds in the air, compared six times in 1,500 ticks.
+- This turns around what [part 5](#not-worth-doing) says about filters on build events. For one chest there is still nothing to gain. For 10,000 ghosts in one tick there is.
+
+### Measured, and nothing to gain
+
+| What | Measured |
+|---|---|
+| One more and one less of each building and floor, among 1,600 of them | Around 1 ms or less, and mostly under 0.3. A few took up to 2.8 ms once and not when repeated. Only one restoration port less took 2.5 ms, but nobody has 1,600 ports: with 400 it is under 1 |
+| Charging posts in one block | Up to 0.8 ms for one less, but that is the game's work on the power network. Ours is 7 µs. With posts 8 tiles apart it takes 0.14 ms |
+| Gates in one solid block | Several ms each. Nobody builds that: a row of 60 takes 0.2 ms |
+| Beehives | One more takes 40 µs, and 87 with 1,600 of them, as each looks at all hives |
+| Dirty air over 10,000 chunks and not 625 | No difference in script time worth the name: 20 to 23 µs a tick |
+| 100 of the game's own trains | 1 to 2 µs a tick |
+| Copying 10,000 belts and 500 trees | Still 42 ms on top of the game's own 35. The game has no way to add to a blueprint: all of it has to be read and written again |
+
+- The large base takes the same as before: 0.298 ms of scripts a tick, and 0.301 with 0.17.2. Nothing of this round happens there.
+- New in `bench.py`: `crowd`, `base --players 16`, the scene `wild-large`, and pasted blueprints in `moments`.
+
+## 12. Limits
 
 - **A real megabase was not measured.** That needs a large save, either a download from [Factorio Bench](https://factoriobench.com) or one of your own.
 - Not measured: other planets' ground, other mods beside ours, and the time the graphics card takes. Our pictures were only counted.

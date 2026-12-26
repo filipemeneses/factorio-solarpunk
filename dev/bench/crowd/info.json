@@ -1,0 +1,8 @@
+{
+  "name": "solarpunk-bench-crowd",
+  "version": "0.0.1",
+  "title": "Solarpunk bench: one more in a crowd",
+  "author": "Filipe",
+  "factorio_version": "2.1",
+  "dependencies": ["base", "solarpunk"]
+}

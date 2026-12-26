@@ -1,5 +1,6 @@
 -- How much of its land a restoration port says is restored. Used by control.lua, which passes its helpers.
 return function(say, expect)
+  local BAG = require("numbers").bag
   local PORT = "solarpunk-restoration-port"
   local SOIL = {"dry-dirt", "dirt-1", "dirt-2", "dirt-3", "dirt-4", "dirt-5", "dirt-6", "dirt-7"}
   local GRASS = {"grass-1", "grass-2", "grass-3", "grass-4"}
@@ -25,7 +26,7 @@ return function(say, expect)
     put("substation", x + 3, -5)
     local d = {x = x, port = put(PORT, x, 0), low = 100, high = -1, start = game.tick}
     put("infinity-pipe", x - 2.5, -0.5).set_infinity_pipe_filter{name = "water", percentage = 1}
-    if bags then d.port.insert{name = "solarpunk-fertilizer", count = bags} end
+    if bags then d.port.insert{name = BAG, count = bags} end
     P[key] = d
   end
   local function shown(d)

@@ -66,8 +66,9 @@ return function(say, expect)
       say(count, "kinds of tree can be saplings")
 
       -- Unlock, and a price of the 4 wood a tree gives: as much as two tree seeds.
+      local late = seedlings and not script.active_mods["Krastorio2-spaced-out"] -- that gives tree seeds early
       local force = game.forces.player
-      local recipe, tech = force.recipes[NAME], force.technologies[seedlings and "tree-seeding" or "solarpunk-gardening"]
+      local recipe, tech = force.recipes[NAME], force.technologies[late and "tree-seeding" or "solarpunk-gardening"]
       expect(not recipe.enabled, "saplings wait for", tech.name)
       for _, shortcut in pairs{"solarpunk-tree-copier", "solarpunk-leave-trees-out"} do
         local lock = prototypes.shortcut[shortcut].technology_to_unlock
@@ -81,7 +82,7 @@ return function(say, expect)
         local wood = force.recipes["tree-seed"].ingredients[1]
         expect(wood.name == "wood" and wood.amount * 2 == 4, "two seeds cost a tree's wood", serpent.line(wood))
         for _, effect in pairs(force.technologies["solarpunk-gardening"].prototype.effects) do
-          expect(effect.recipe ~= NAME, "Gardening leaves saplings to Tree seeding")
+          expect(not late or effect.recipe ~= NAME, "Gardening leaves saplings to Tree seeding")
         end
       end
 

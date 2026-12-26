@@ -2,9 +2,9 @@
 --
 -- The motor burns a hidden charge item (prototypes/base/solar-locomotive.lua), so the engine drains
 -- the battery exactly as the train pulls and the fuel bar shows it. It gains charge three ways:
---   the roof      SOLAR_POWER in full sun, enough to slow the drain, not to run a busy line
+--   the roof      a third of a solar panel in full sun, enough to slow the drain, not to run a busy line
 --   braking       RECOVERY of the energy the train loses when it brakes
---   a post        whatever the post's hidden interface drew from the network, up to 1 MW
+--   a post        whatever the post's hidden interface drew from the network, up to 1 MW, or more with Krastorio 2
 --
 -- A flat battery never strands a train: it is held at FLOOR and burns the "-flat" item, whose top
 -- speed multiplier brings it down to a crawl, until it is charged to FLAT_EXIT.
@@ -46,7 +46,6 @@ local UPDATE_TICKS = 10
 local DRIVE_TICKS = 30       -- between two visits to a train on its way, or parked by hand
 local REST_TICKS = 60        -- and to one that waits
 local SEARCH_AGAIN = 300     -- to twice that, until a standing train looks again: another mod may have moved it or a post
-local SOLAR_POWER = 20000    -- watts in full sun on Nauvis: a third of a solar panel, for a third of its area
 local RECOVERY = 1 / 3       -- of the energy lost in braking
 local JOULES = 1000          -- the motor spends per weight * tile per tick gained (measured: dev/tests); not squared
 local START = 0.10           -- of capacity: what a new locomotive holds, so replacing one is no way to charge it
@@ -91,6 +90,12 @@ local capacity_cache
 local function capacity()
   capacity_cache = capacity_cache or prototypes.item[CHARGE].fuel_value
   return capacity_cache
+end
+
+local roof_cache
+local function roof_power() -- watts in full sun on Nauvis
+  roof_cache = roof_cache or prototypes.mod_data[LOCO].data.roof
+  return roof_cache
 end
 
 -- Battery ------------------------------------------------------------------------------------------
@@ -673,7 +678,7 @@ local function visit(record, unit, tick, now)
   local roof, level = now.roofs[surface_index], now.levels[force_index]
   if not roof then
     local surface = loco.surface
-    roof = SOLAR_POWER * sunlight.daylight(surface) * sunlight.strength(surface)
+    roof = roof_power() * sunlight.daylight(surface) * sunlight.strength(surface)
     now.roofs[surface_index] = roof
   end
   if not level then

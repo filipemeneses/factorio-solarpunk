@@ -1,7 +1,7 @@
 -- Fertilizer in the restoration port: what it does, how much is used, and that none is lost or made.
 -- Used by control.lua, which passes its helpers.
 return function(say, expect)
-  local PORT, BAG, SEED = "solarpunk-restoration-port", "solarpunk-fertilizer", "tree-seed"
+  local PORT, BAG, SEED = "solarpunk-restoration-port", require("numbers").bag, "tree-seed"
   local DESERT = {"sand-1", "sand-2", "sand-3", "red-desert-0", "red-desert-1", "red-desert-2", "red-desert-3"}
   local SOIL = {"dry-dirt", "dirt-1", "dirt-2", "dirt-3", "dirt-4", "dirt-5", "dirt-6", "dirt-7"}
   local SPACE_AGE = script.active_mods["space-age"] ~= nil

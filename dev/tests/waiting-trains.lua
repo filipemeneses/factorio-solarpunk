@@ -2,7 +2,8 @@
 -- Used by control.lua, which passes its helpers.
 return function(say, expect, lab_surface)
   local LOCO, POST = "solarpunk-solar-locomotive", "solarpunk-charging-post"
-  local EAST, FULL = defines.direction.east, 40e6
+  local N = require("numbers")
+  local EAST, FULL = defines.direction.east, N.battery
   local state = defines.train_state
   local s
   local W = {}
@@ -79,13 +80,13 @@ return function(say, expect, lab_surface)
     function()
       expect(plugged(W.second), "a post set free takes the next train")
       expect(plugged(W.two), "a train that lost its post takes the other")
-      expect(charge(W.late) > W.lone + 1.4e6, "and it charges at full power", (charge(W.late) - W.lone) / 1.5e6, "MW")
+      expect(charge(W.late) > W.lone + 1.4 * N.post, "and it charges at full power", (charge(W.late) - W.lone) / 1.5e6, "MW")
       return 450
     end,
     function()
       local watts = (charge(W.sun) - W.before) * 60 / (game.tick - W.tick)
       say("the roof of a waiting train gives", watts / 1e3, "kW")
-      expect(math.abs(watts - 20e3) < 2100, "a waiting train gets its sun", watts)
+      expect(math.abs(watts / N.roof - 1) < 0.105, "a waiting train gets its sun", watts)
       -- Both are full by now, and visited once a second.
       for _, name in pairs{"mined", "hand"} do
         expect(plugged(W[name]) and charge(W[name]) == FULL, name, "full at its post", charge(W[name]))

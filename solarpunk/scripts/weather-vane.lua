@@ -93,7 +93,7 @@ local function move(record, tick, strength)
   local entity = record.entity
   local surface = entity.surface
   if not in_view(tick, surface.index, entity.position) then return end
-  strength = strength * record.share
+  strength = math.min(1, strength * record.share) -- a faster picture of the cups would seem to flicker
   -- Gusts: it swings a little, more in a stronger wind, each vane in its own time.
   local own = entity.unit_number * 1.7
   local gust = (math.sin(tick / 47 + own) + 0.6 * math.sin(tick / 19 + own * 2)) * 0.018 * strength

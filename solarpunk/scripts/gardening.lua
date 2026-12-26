@@ -2,10 +2,14 @@
 -- Gardening, and after it the beehive and the Daisugi grove. storage.gardening: tiles grown, by force, until the force has them all.
 local garden = require("prototypes.base.planter-garden")
 local TECHNOLOGY, GRASS = "solarpunk-gardening", "solarpunk-garden-grass"
-local GOALS = -- in their order
-{
+local GOALS = {} -- in their order
+for _, goal in ipairs({
   {TECHNOLOGY, garden.unlock_tiles}, {"solarpunk-beehive", garden.hive_tiles}, {"solarpunk-daisugi-grove", garden.grove_tiles},
-}
+}) do
+  local technology = prototypes.technology[goal[1]]
+  local trigger = technology and technology.research_trigger
+  if trigger and trigger.type == "scripted" then GOALS[#GOALS + 1] = goal end -- with Krastorio 2 the grove is earned another way
+end
 local LAST = GOALS[#GOALS]
 
 local lib = {}

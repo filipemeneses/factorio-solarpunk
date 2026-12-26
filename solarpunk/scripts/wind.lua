@@ -18,6 +18,11 @@ wind.PLANETS =
 -- Everywhere else, such as other mods' planets and surfaces made by a script, it blows as on Nauvis.
 local ELSEWHERE = 1
 
+-- Krastorio 2 Spaced Out gives the planets winds of its own, and with it the machines follow those instead
+-- (prototypes/compat/krastorio.lua): the square root of a planet's, against the usual one, and never more than MOST.
+wind.MOST = 2.5
+function wind.from_speed(speed, usual) return math.min(wind.MOST, math.sqrt(speed / usual)) end
+
 wind.CALM = 0.1 -- rotors never quite stop
 
 -- Wind strength on Nauvis in [CALM, 1]: three slow waves of different lengths, so it never quite repeats.
@@ -39,10 +44,13 @@ function wind.average()
   return total / LOOKS
 end
 
--- The share of that wind a surface gets. It never changes, so each machine keeps it from when it was built.
+-- The share of that wind a surface gets. It never changes, so each machine keeps it from when it was built. The shares lie in the
+-- mod-data, where another mod's winds take their place.
+local shares
 function wind.share(surface)
+  shares = shares or prototypes.mod_data["solarpunk-winds"].data
   local planet = surface.planet
-  return planet and wind.PLANETS[planet.name] or ELSEWHERE
+  return planet and shares[planet.name] or ELSEWHERE
 end
 
 return wind

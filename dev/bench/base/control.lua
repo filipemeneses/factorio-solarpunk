@@ -1,5 +1,5 @@
 -- A large, busy base with every part of the mod that has a script, for dev/bench/bench.py base.
--- bench.py writes config.lua beside this file: {scale = how many times the counts below}.
+-- bench.py writes config.lua beside this file: {scale = how many times the counts below, players = how many characters}.
 --
 -- The surface "bench", from west to east: polluted grey woods, the town with its gardens, players and machines (the
 -- railway to the north, ponds of sun lilies to the south), and a desert that restoration ports are greening.
@@ -21,7 +21,7 @@ local IN_GARDENS = -- scattered over them
   {"solarpunk-garden-pond", 20}, {"solarpunk-wind-pole", 60}, {"solarpunk-planter-box", 60},
 }
 local PORTS, TRAINS, LILIES = 16, 30, 100
-local PLAYERS = 4
+local PLAYERS = require("config").players or 4
 local GARDEN = 96 -- tiles from the middle to the edge of the gardens
 
 local surface
