@@ -1,9 +1,10 @@
 """Draw solarpunk/thumbnail.png: the living gear, a floating building of steel, solar glass and hedge, on bright water.
 
-    uv run --no-project --with pillow --with numpy python art/thumbnail/make_thumbnail.py [--out FILE]
+    uv run --no-project --with pillow --with numpy python art/thumbnail/make_thumbnail.py [--gear] [--size 288] [--out FILE]
 
-- building.png is the render of build_building.py.
-- The water is the game's own, cut from art/preview/gallery/01-one-base.png and moved to a brighter cyan (WATER).
+- building.png is the render of build_building.py, the gear that is live.
+- --gear takes gear.png instead, the second version (build_gear.py, then paint_gear.py). Both lie over each other to the pixel.
+- The water is the game's own (water.png, cut from a gallery picture that has changed since), moved to a brighter cyan (WATER).
 
 What we learned (2026-12-24):
 - The portal shows the picture at 144 px and the game's mod list at 72 px: judge it at both, among other mods.
@@ -25,6 +26,7 @@ yy, xx = np.mgrid[0:N, 0:N] / N
 WATER, RIPPLES = (40, 226, 250), 1.3                 # the water's mean colour, and how strong its own ripples are
 GLASS = ((10, 30, 66), (24, 84, 150), (150, 214, 240))   # its shade, its middle and its glints
 WIDTH, LAMP = 540, (.47, .40)                        # the building's width, and where its lamp is on it
+GEAR, ROOM = False, 12                               # --gear, and the pixels left round it
 
 
 def picture(a):
@@ -47,8 +49,7 @@ def noise(cells, seed):
 
 
 def water():
-    im = Image.open(ROOT / "art/preview/gallery/01-one-base.png").convert("RGB")
-    im = im.crop((1878, 865, 2140, 1127)).resize((N, N), LANCZOS)
+    im = Image.open(HERE / "water.png").convert("RGB").resize((N, N), LANCZOS)
     a, slow = np.asarray(im).astype(float), np.asarray(blur(im, 90)).astype(float)
     away = np.clip(np.hypot(xx - .45, yy - .42) / .8, 0, 1)[..., None] ** 2      # a little darker toward the corners
     a = (a - slow + slow.mean((0, 1))) * (1.05 - .30 * away)                    # without the picture's own vignette
@@ -57,7 +58,12 @@ def water():
 
 def building():
     im = Image.open(HERE / "building.png").convert("RGBA")
-    im = im.crop(im.getchannel("A").point(lambda v: 255 * (v > 30)).getbbox())
+    box = im.getchannel("A").point(lambda v: 255 * (v > 30)).getbbox()
+    if GEAR:                                          # seen by the same camera, so it takes the same frame, with room for a loose leaf
+        im = Image.open(HERE / "gear.png").convert("RGBA").crop((box[0] - ROOM, box[1] - ROOM, box[2] + ROOM, box[3] + ROOM))
+        k = WIDTH / (box[2] - box[0])
+        return im.resize((round(im.width * k), round(im.height * k)), LANCZOS)       # its glass and tone are finished already
+    im = im.crop(box)
     a = np.asarray(im).astype(float)
     glass = (a[..., 3] > 250) & (a[..., 2] > np.maximum(a[..., 0], a[..., 1] * .92) + 26)
     lo, hi = np.percentile(a[..., :3].mean(2)[glass], [4, 97])
@@ -92,7 +98,8 @@ def afloat(bg, im):
     layer.paste(im, (x, y))
     bg.alpha_composite(layer)
     # the lamp's glow
-    lx, ly = (x + im.width * LAMP[0]) / N, (y + im.height * LAMP[1]) / N
+    room = ROOM if GEAR else 0
+    lx, ly = (x + room + (im.width - 2 * room) * LAMP[0]) / N, (y + room + (im.height - 2 * room) * LAMP[1]) / N
     glow = np.clip(1 - np.hypot(xx - lx, (yy - ly) * 1.15) / (WIDTH / N * .36), 0, 1) ** 2.2 * 60 / 255
     a = np.asarray(bg.convert("RGB")).astype(float)
     return picture(255 - (255 - a) * (1 - glow[..., None] * np.array([1, .62, .2])))
@@ -101,9 +108,15 @@ def afloat(bg, im):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ROOT / "solarpunk/thumbnail.png")
-    out = ap.parse_args().out
-    im = afloat(water(), building()).resize((288, 288), LANCZOS)
-    im.filter(ImageFilter.UnsharpMask(.6, 50, 0)).save(out, optimize=True)
+    ap.add_argument("--gear", action="store_true", help="the second version of the building")
+    ap.add_argument("--size", type=int, default=288, help="288 for the mod, 576 to look at it")
+    o = ap.parse_args()
+    global GEAR
+    GEAR = o.gear
+    im = afloat(water(), building())
+    if o.size != N:
+        im = im.resize((o.size, o.size), LANCZOS).filter(ImageFilter.UnsharpMask(.6, 50, 0))
+    im.save(o.out, optimize=True)
 
 
 if __name__ == "__main__":
