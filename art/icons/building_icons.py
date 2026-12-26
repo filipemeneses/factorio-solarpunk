@@ -139,6 +139,7 @@ MATERIALS = {
     "aged wood": lambda: paint("#756a5a", "#b3a893", 4, .75, .4, "#dcd6c8"),
     "stone": lambda: paint("#6e6450", "#aa9e80", 7, .9, .35, "#efe6cc", bump=.4),
     "concrete": lambda: paint("#7c745f", "#b0a688", 6, .85, .5, "#efe8d4", bump=.3),
+    "cast": lambda: paint("#a29a88", "#d6cfbd", 6, .8, .25, "#f4eee0", bump=.12),       # clean cast concrete
     "rubber": lambda: paint("#1a1a1a", "#38362f", edge=.4, wear="#8a8474", rough=.8),
     "cell": lambda: paint("#16264a", "#2c4880", 4, .3, .25, "#8ea6c8"),
     "soil": lambda: paint("#2c1c10", "#5a3c22", 8, .95, 0),
@@ -501,34 +502,32 @@ def wind_turbine(rng, k):
 
 
 def wind_turbine_2(rng, k):
-    """A stout tower of cast rings with one green steel sleeve and a copper line, a railed gallery, a round hood with a green plate, broad whale-fin blades."""
-    k.cyl("concrete", (0, 0, -.22), (0, 0, .02), .92, .88, 14, (.8, .8, .8))
-    k.ring("steel", (0, 0, .05), .72, .08)
+    """A stout column of pale cast concrete, bare but for its casting grooves and a green door, a railed gallery, a closed pale pod with louvres, broad whale-fin blades."""
+    k.cyl("concrete", (0, 0, -.22), (0, 0, .02), .92, .88, 14, (1.05, 1.05, 1.05))
+    k.cyl("concrete", (0, 0, .02), (0, 0, .16), .74, .64, 24, (1.12, 1.12, 1.12))
     top = 1.70
-    radius = lambda z: .62 - .25 * (z / top) ** .8
-    joints = (0, .52, .98, 1.36, top)
+    radius = lambda z: .60 - .22 * (z / top) ** .8
+    joints = (.10, .52, .94, 1.34, top)
     for i, (a, b) in enumerate(zip(joints, joints[1:])):
-        out = .05 * (i == 1)
-        k.cyl(("concrete", "teal", "concrete", "concrete")[i], (0, 0, a + .02), (0, 0, b - .02), radius(a) + out, radius(b) + out, 24, (.92, .84, .92) if i == 1 else (.80, .78, .75))
-        if i:
-            k.ring("steel", (0, 0, a), radius(a) + .04, .045)
-    k.cyl("concrete", (0, 0, .02), (0, 0, top - .02), .57, .33, colour=(.4, .4, .4))
-    k.tube("copper", [(.62, -.62, .10), (.40, -.52, .30), (.33, -.42, .98), (.24, -.34, top)], .075, (1.1, 1.05, 1.0))
-    k.cyl("dark", (0, 0, top - .14), (0, 0, top - .08), .56, .56)
-    k.ring("yellow", (0, 0, top - .11), .56, .055)
+        k.cyl("cast", (0, 0, a + .015), (0, 0, b - .015), radius(a), radius(b), 32, ((1, 1, 1), (.95, .95, .95), (1.02, 1.02, 1.02), (.97, .97, .97))[i])
+    k.cyl("concrete", (0, 0, .02), (0, 0, top - .02), .55, .34, colour=(.62, .62, .62))        # what the grooves show
+    d = Vector((math.sin(math.radians(-6)), -math.cos(math.radians(-6)), 0))
+    k.box("teal", d * .57 + Vector((0, 0, .34)), (.26, .08, .46), colour=(1.3, 1.3, 1.3))
+    k.cyl("steel", (0, 0, top - .14), (0, 0, top - .08), .56, .56, colour=(1.3, 1.3, 1.3))
+    k.ring("yellow", (0, 0, top - .04), .56, .045)
     R = facing(24)
     n = R @ Z
-    c = Vector((0, 0, top + .30))
-    k.cyl("pale", c - n * .80, c + n * .36, .39, .39, 16)
-    k.cyl("teal", c - n * .46, c - n * .02, .415, .415, 16, (1.05, .95, 1.05))
-    for d in (-.46, -.02):
-        k.cyl("dark", c + n * (d - .02), c + n * (d + .02), .425, .425, 16)
+    c = Vector((0, 0, top + .32))
+    k.cyl("sheet", c - n * .80, c + n * .36, .40, .40, 20, (.70, .73, .70))
+    for q in (-.44, -.02):
+        k.cyl("steel", c + n * (q - .012), c + n * (q + .012), .408, .408, 20, (1.2, 1.2, 1.2))
+    k.cyl("steel", c + n * .34, c + n * .40, .34, .34, 20, (1.2, 1.2, 1.2))
     rotor(k, c + n * .56, R, 1.56, .22, .50, 14, .84, True)
-    k.box("dark", (.68, -.72, .16), (.50, .40, .46))
+    k.box("teal", (.68, -.70, .16), (.50, .40, .46), colour=(1.35, 1.25, 1.3))
+    for i in range(4):
+        k.box("dark", (.50 + i * .12, -.91, .15), (.045, .03, .30))
     for i in range(3):
-        insulator(k, (.53 + i * .15, -.72, .39), .8)
-    k.cyl("teal", (-.72, -.42, -.1), (-.72, -.42, .42), .20, .20, 16, (.95, .85, .9))
-    k.ring("steel", (-.72, -.42, .24), .20, .03)
+        insulator(k, (.53 + i * .15, -.70, .39), .8)
     return 0, 24
 
 

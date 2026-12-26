@@ -12,7 +12,7 @@ How the mod's items compare with the ones you already know. Back to the [mod's p
 
 The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 
-| Wind | Wind turbine, steel or timber | Wind turbine 2 | Solar panel |
+| Wind | Wind turbine, steel or timber | Whale-fin wind turbine | Solar panel |
 |---|---|---|---|
 | Average power | **165 kW** | **550 kW** | 42 kW |
 | Range | 30–300 kW | 100 kW–1 MW | 0–60 kW |
@@ -20,7 +20,7 @@ The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 
 With Space Age, by planet:
 
-| Average power | Wind turbine, steel or timber | Wind turbine 2 | Solar panel |
+| Average power | Wind turbine, steel or timber | Whale-fin wind turbine | Solar panel |
 |---|---|---|---|
 | Nauvis | **165 kW** | **550 kW** | 42 kW |
 | Vulcanus | 165 kW | **550 kW** | **168 kW** |

@@ -161,9 +161,10 @@ def make(folder):
     add("entity-description", "solarpunk-steam-thruster-krastorio", once(alone(20), "13", base["entity-description", "solarpunk-steam-thruster"]))
 
     turbine, remains = words["names"]
-    for tier in ("", "2"):
-        add("entity-name", "solarpunk-steel-wind-turbine" + (tier and "-" + tier), turbine + (tier and ("" if folder.name == "ja" else " ") + tier))
-        add("entity-name", "solarpunk-steel-wind-turbine" + (tier and "-" + tier) + "-remnants", remains_of(folder.name, remains, tier))
+    big = "solarpunk-wind-turbine-2"                      # the whale-fin turbine keeps its own name: Krastorio 2 has none like it
+    for name, text in (("solarpunk-steel-wind-turbine", turbine), ("solarpunk-steel-wind-turbine-remnants", remains),
+                       ("solarpunk-steel-wind-turbine-2", base["entity-name", big]), ("solarpunk-steel-wind-turbine-2-remnants", base["entity-name", big + "-remnants"])):
+        add("entity-name", name, text)
     for key, text in zip(("turbine", "pole", "vane"), words["winds"]): add("solarpunk", f"wind-by-planet-{key}-krastorio", text)
 
     lines = ["; Made by dev/krastorio_texts.py from the other files here. Don't edit this one."]
@@ -171,16 +172,6 @@ def make(folder):
         lines += ["", f"[{section}]"] if len(lines) > 1 else [f"[{section}]"]
         lines += [f"{key}={text}" for key, text in rows]
     return "\n".join(lines) + "\n"
-
-
-def remains_of(language, remains, tier):
-    """The remains of the second tier: where the number goes differs."""
-    if not tier: return remains
-    if language == "en": return "Steel wind turbine 2 remnants"
-    if language == "de": return "Überreste von Stahl-Windturbine 2"
-    for word in ("の残骸", " 잔해", " kalıntıları", "残骸", "殘骸"):
-        if remains.endswith(word): return remains[:-len(word)] + ("2" if language == "ja" else " 2") + (" " if language.startswith("zh") else "") + word
-    return remains + " 2"
 
 
 def main():
