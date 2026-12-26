@@ -8,6 +8,7 @@
   python dev/refine.py blocked LANE --note   give an item back with the reason
   python dev/refine.py status | board        everything at a glance; `board` writes board.html with all pictures
   python dev/refine.py lanes N               how many lanes work at once; the others rest
+  python dev/refine.py say LANE|all TEXT     a note that lane sees at its next step; messages wait until a session ends its turn, this does not
   python dev/refine.py watch                 runs until stopped: fewer lanes when the computer is busy, more when it is idle
   python dev/refine.py wait                  ends at the next thing worth looking at, and says what
 
@@ -22,7 +23,7 @@ COMMON = Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--g
 HOME = COMMON.parent / "dev/profiles/refine-art"
 ART = Path("M:/code/factorio-art")
 BRANCH, TOGETHER = "refine-all-art", COMMON.parent / ".claude/worktrees/warm-engine-refine"
-STALE, FREE_C = 60, 2.5            # minutes without a sign of life, GB
+STALE, FREE = 60, {"C:": 2.5, "M:": 30}      # minutes without a sign of life, GB
 
 # item: (vanilla's machine to remake first, folder in factorio-art's examples)
 ITEMS = {
@@ -118,6 +119,8 @@ def resting(state, lane):
 
 
 def tell(state, lane):
+    for note in state["lanes"].get(lane, {}).pop("notes", []):
+        print(f"NOTE FOR YOU: {note}\n")
     name = mine(state, lane)
     if not name:
         return print(f"{lane} has no item: python dev/refine.py claim {lane}")
@@ -199,7 +202,9 @@ def done(a):
         past[step] = {"at": time.strftime("%Y-%m-%d %H:%M"), "note": a.note, "numbers": numbers, "files": kept}
         if not step_of(item):
             event(state, f"FINISHED {name} ({a.lane})")
-            print(f"{name} is finished. Take the next one: python dev/refine.py claim {a.lane}")
+            print(f"{name} is finished. Tidy up first, drive M: is nearly full: delete what this item left behind and nobody needs again, only what you made yourself: "
+                  f"dev/profiles/preview-* and check-* in your worktree of the mod, old folders of .cache/ and examples/*/build in your worktree of factorio-art, "
+                  f"frames in your scratchpad. Then take the next one: python dev/refine.py claim {a.lane}")
         else:
             event(state, f"{a.lane} {name}: {step} " + " ".join(f"{k}={v:g}" for k, v in numbers.items()))
             tell(state, a.lane)
@@ -284,7 +289,7 @@ def watch(a):
 
 
 def wait(a):
-    """Ends when an item is finished or blocked, a lane fell silent or drive C: runs low."""
+    """Ends when an item is finished or blocked, a lane fell silent or a drive runs low."""
     with ledger() as state:
         seen = state.setdefault("told", 0)
     told = set()
@@ -292,14 +297,17 @@ def wait(a):
         with ledger() as state:
             news = [f"{t} {e}" for t, e in state["events"][seen:] if e.startswith(("FINISHED", "BLOCKED"))]
             for lane, l in state["lanes"].items():
-                if mine(state, lane) and not resting(state, lane) and lane not in told:
+                if resting(state, lane):
+                    l["seen"] = time.time()                  # a rest is not silence
+                elif mine(state, lane) and lane not in told:
                     quiet = (time.time() - max(l.get("seen", 0), alive(lane))) / 60
                     if quiet > STALE:
                         news.append(f"SILENT for {quiet:.0f} minutes: {lane} on {mine(state, lane)}")
                         told.add(lane)
-            free = shutil.disk_usage("C:/").free / 2 ** 30
-            if free < FREE_C:
-                news.append(f"DRIVE C: has only {free:.1f} GB left")
+            for drive, least in FREE.items():
+                free = shutil.disk_usage(drive + "/").free / 2 ** 30
+                if free < least:
+                    news.append(f"DRIVE {drive} has only {free:.1f} GB left")
             if news:
                 state["told"] = len(state["events"])
                 return print("\n".join(news))
@@ -314,6 +322,12 @@ def alive(lane):
         with contextlib.suppress(OSError):
             newest = max(newest, build.stat().st_mtime, *(f.stat().st_mtime for f in build.iterdir()))
     return newest
+
+
+def say(a):
+    with ledger() as state:
+        for lane in state["lanes"] if a.lane == "all" else [a.lane]:
+            state["lanes"][lane].setdefault("notes", []).append(a.text)
 
 
 def lanes(a):
@@ -373,6 +387,9 @@ def main():
     for name in ("status", "board", "watch", "wait"):
         sub.add_parser(name)
     sub.add_parser("lanes").add_argument("count", type=int)
+    p = sub.add_parser("say")
+    p.add_argument("lane")
+    p.add_argument("text")
     a = parser.parse_args()
     if a.what == "next":
         with ledger() as state:
