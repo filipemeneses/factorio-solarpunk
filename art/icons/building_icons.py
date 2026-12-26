@@ -113,6 +113,7 @@ MATERIALS = {
     "sheet": lambda: paint("#cdc9c0", "#ffffff", 2.2, .5, 0, bump=.05),                    # a wide pressed lid: calm, no soot
     "slurry": lambda: paint("#16110a", "#30260f", 7, .12, 0),
     "red": lambda: paint("#4e100a", "#98251a", edge=.45, wear="#e0a890", rough=.4),
+    "enamel": lambda: paint("#6a160d", "#8e2417", 2.4, .38, .35, "#dc9c84", bump=.05),       # a train's calm, greasy paint
     "teal": lambda: paint("#1c4f42", "#3d8f78", edge=.5, wear="#c4e4d4", rough=.4),
     "wood": lambda: paint("#5c3010", "#a5662c", 4, .75, .55, "#f0c890"),
     "aged wood": lambda: paint("#756a5a", "#b3a893", 4, .75, .4, "#dcd6c8"),
@@ -616,7 +617,7 @@ def solar_rover(rng, k):
 
 
 def solar_locomotive(rng, k):
-    """A short, fat moulded nose to the lower left, as vanilla's trains: dark windscreen, lit lamps, solar roof."""
+    """A short, fat nose to the lower left, as vanilla's trains: louvres, dark windscreen, lamps in steel buckets, solar roof, hoops, battery cells behind a frame."""
     X0 = np.array([-2.02, -1.96, -1.80, -1.50, -1.10, -.62, -.20, 1.70, 1.80])
     W0 = np.array([.34, .56, .74, .88, .95, .98, .98, .98, .90])
     H0 = np.array([.22, .40, .60, .82, 1.06, 1.36, 1.44, 1.44, 1.34])
@@ -637,28 +638,40 @@ def solar_locomotive(rng, k):
 
     xs, m = np.unique(np.r_[X0, np.linspace(-1.96, -.2, 16)]), 36
     v = [hull(x, a) for x in xs for a in np.linspace(0, 1, m)]
-    k["red"].add(v, [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(len(xs) - 1)
+    k["enamel"].add(v, [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(len(xs) - 1)
                      for j in range(m - 1)] + [tuple(range(m)), tuple(range(len(v) - m, len(v)))[::-1]])
     patch("dark", -1.36, -.56, .20, .80, .02)                         # windscreen
     for a in (.225, .515):
         patch("glass", -1.30, -.62, a, a + .26, .045, lin("#16303e"))
-    patch("steel", -.30, 1.30, .23, .77, .035)                        # the roof's cells in a pale frame
+    for x in (-1.46, -.40, 1.36):                                     # hoops of steel between the lengths of the coach
+        patch("steel", x - .055, x + .055, .02, .98, .05, n=24)
+    patch("dark", -1.84, -1.56, .40, .60, .03)                        # louvres on the nose
+    for i in range(3):
+        patch("steel", -1.82 + i * .09, -1.775 + i * .09, .41, .59, .06, n=6)
+    patch("steel", -.30, 1.26, .23, .77, .045)                        # the roof's cells in a worn frame
     for i in range(3):
         for j in range(2):
             g = np.array(lin("#256092")) * (.80 + .30 * (i + j) / 3)
             patch("glass", -.24 + i * .51, .22 + i * .51, .25 + j * .255, .485 + j * .255, .075, g)
-    for a in (0, 1):                                                  # battery behind the side opening
-        s = 1 if a == 0 else -1
-        k.box("dark", (.50, s * .99, .92), (1.50, .06, .50))
+    for s in (-1, 1):                                                 # battery cells behind a frame in either side
+        k.box("dark", (.46, s * .98, .92), (1.50, .06, .56))
+        for z in (.62, 1.20):
+            k.box("steel", (.46, s * 1.02, z), (1.62, .10, .09))
+        for x in (-.34, 1.26):
+            k.box("steel", (x, s * 1.02, .91), (.09, .10, .62))
         for i in range(4):
-            k.cyl("copper", (-.06 + i * .37, s * 1.00, .70), (-.06 + i * .37, s * 1.00, 1.14), .13)
-    for s in (-1, 1):
-        at = hull(-1.80, .5 - s * .26)
-        k.cyl("steel", at + Vector((.10, 0, -.04)), at + Vector((-.14, s * .02, .03)), .22)
-        k.ball("glow", at + Vector((-.15, s * .02, .03)), (.06, .15, .15), lin("#ffe9b0"))
+            k.cyl("plate", (-.08 + i * .36, s * 1.00, .68), (-.08 + i * .36, s * 1.00, 1.02), .125, colour=lin("#8d9296"))
+            k.cyl("copper", (-.08 + i * .36, s * 1.00, 1.02), (-.08 + i * .36, s * 1.00, 1.12), .06)
+        at = hull(-1.80, .5 - s * .27)                                 # lamps in steel buckets
+        k.cyl("dark", at + Vector((.12, 0, -.05)), at + Vector((-.10, s * .02, .02)), .25)
+        k.cyl("steel", at + Vector((.10, 0, -.04)), at + Vector((-.16, s * .02, .04)), .215)
+        k.ball("glow", at + Vector((-.15, s * .02, .04)), (.06, .14, .14), lin("#ffe9b0"))
     k.box("dark", (0, 0, .42), (3.3, 1.66, .26))                      # running gear
-    k.box("steel", (-1.98, 0, .40), (.18, 1.30, .22))
+    for s in (-1, 1):                                                 # a plough of two steel plates, a bar over it
+        k.box("steel", (-1.86, s * .42, .26), (.16, .92, .40), rot("Z", -24 * s))
+    k.cyl("pale", (-2.12, -.42, .52), (-2.12, .42, .52), .055)
     for s in (-1, 1):
+        k.cyl("pale", (-2.12, s * .42, .52), (-1.84, s * .74, .52), .055)
         k.box("steel", (.05, s * .92, .50), (3.2, .10, .10))
         for x in (-1.15, -.45, .75, 1.40):
             k.cyl("dark", (x, s * .70, .30), (x, s * .92, .30), .30)
