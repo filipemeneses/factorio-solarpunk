@@ -10,6 +10,7 @@ Date: ????
     - Biogas digester: new art, with new wrecks and a new icon. A pressed steel lid browned with age, a thicker hose, an open pipe mouth and a reflection in water. Its window opens and closes with the sound of a storage tank. Only look and sound change.
     - Steam thruster: new art, with a wreck of its own and a new icon. Moulded cream shells over dark machinery, hoses that cross under them, a lined bell carried by two dampers, and a puff of steam at each stroke of its piston. Only the look changes.
     - Wind turbine: new art, with a new wreck and icon. A riveted dark tower on legs of steel girders, a blue hood with the generator showing, broken slabs with weeds between them, and a quiet sound in step with its blades. Only look and sound change.
+    - Wind pole: new art, with new wrecks and a new icon. A mast of thin blue-grey irons like the big electric pole's, a pale crossarm and four twisted blades of worn sheet. Only the look changes.
 ---------------------------------------------------------------------------------------------------
 Version: 0.18.0
 Date: 2026-12-25
