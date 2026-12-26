@@ -127,7 +127,7 @@ turbine{
 
 turbine{
   name = "solarpunk-timber-wind-turbine",
-  size = 3, height = 7, health = 400, power = "300kW", impact = "wood",
+  size = 3, height = 7, health = 400, power = "300kW", impact = "wood", sound = "timber-wind-turbine",
   order = "b[steam-power]-c[wind-turbine]-a[timber]",
   ingredients =
   {

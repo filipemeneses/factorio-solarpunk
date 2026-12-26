@@ -533,31 +533,32 @@ def wind_turbine_2(rng, k):
 
 
 def timber_wind_turbine(rng, k):
-    """A stout tube of curved wooden panels, silver with age and mended here and there, under a plank nacelle and wooden blades."""
+    """Long silver staves held by dark iron hoops, as in a barrel, honey-coloured under the head: a boarded head with iron bands and a fin, wooden blades."""
     pad(k, .74)
-    top, rings = 1.74, 3
-    radius = lambda z: .62 - .27 * (z / top) ** .7
-    k.cyl("dark", (0, 0, .02), (0, 0, top - .02), .56, .30)
-    for r in range(rings):
-        z0, z1 = top * r / rings + .02, top * (r + 1) / rings - .02
-        for p in range(10):
-            a0, a1 = (math.tau * (p + q + .5 * (r % 2)) / 10 for q in (.04, .96))
-            v = [Vector((math.cos(a), math.sin(a), 0)) * radius(z) + Z * z
-                 for z in (z0, z1) for a in np.linspace(a0, a1, 7)]
-            fresh = r == rings - 1 or (r, p) in ((0, 8), (1, 6), (1, 7))
-            tone = rng.uniform(1.25, 1.55) if fresh else rng.uniform(.75, 1.4)
-            k["wood" if fresh else "aged wood"].add(v, [(j, j + 1, j + 8, j + 7) for j in range(6)], (tone, tone, tone))
-    k.cyl("steel", (0, 0, 0), (0, 0, .07), .70, .66)
+    top = 1.74
+    radius = lambda z: .60 - .27 * (z / top) ** .6
+    k.cyl("dark", (0, 0, .02), (0, 0, top - .02), .52, .27)
+    zs = np.linspace(.05, top, 6)
+    for p in range(10):                              # few and broad: at 32 px each is a pixel and a half
+        a0, a1 = (math.tau * (p + q) / 10 for q in (.09, .91))
+        for i, (z0, z1) in enumerate(zip(zs, zs[1:])):
+            v = [Vector((math.cos(a), math.sin(a), 0)) * radius(z) + Z * z for z in (z0, z1) for a in np.linspace(a0, a1, 7)]
+            honey = i >= 3 or p in (8, 9, 0) or p == 7 and i in (1, 2)
+            tone = (1.5, 1.05, 1.35, .9, 1.45, 1.15, 1.5, 1.2, 1.4, 1.0)[p] * (.95 if honey else 1.1)
+            k["wood" if honey else "aged wood"].add(v, [(j, j + 1, j + 8, j + 7) for j in range(6)], (tone, tone, tone))
+    for z in (.50, .95, 1.36):
+        k.cyl("dark", (0, 0, z - .035), (0, 0, z + .035), radius(z) + .035, radius(z) + .035, colour=(1.5, 1.6, 1.7))
+    k.cyl("steel", (0, 0, 0), (0, 0, .13), .74, .68, colour=(.62, .68, .72))
     R = facing(24)
     n = R @ Z
     c = Vector((0, 0, top + .27))
-    k.box("wood", c - n * .24, (.66, .62, 1.16), R, (1.9, 1.85, 1.75))
-    k.box("aged wood", c - n * .24 + R @ Y * .21, (.68, .24, 1.17), R, (1.2, 1.2, 1.15))
-    for q in (-.62, .10):
-        k.box("steel", c + n * q, (.71, .67, .11), R)
-    k.box("aged wood", c - n * 1.12 + R @ Y * .34, (.07, .80, .46), R, (1.2, 1.2, 1.15))
-    rotor(k, c + n * .52, R, 1.52, .20, .42, -14, .86, mat="aged wood")
-    k.box("steel", (.60, -.72, .20), (.44, .34, .42))
+    k.box("wood", c - n * .24, (.66, .62, 1.16), R, (1.7, 1.6, 1.5))
+    k.box("aged wood", c - n * .24 + R @ Y * .21, (.68, .24, 1.17), R, (1.35, 1.35, 1.3))
+    for q in (-.70, -.24, .20):
+        k.box("dark", c + n * q, (.72, .68, .08), R, (1.5, 1.6, 1.7))
+    k.box("aged wood", c - n * 1.12 + R @ Y * .34, (.07, .80, .46), R, (1.3, 1.3, 1.25))
+    rotor(k, c + n * .52, R, 1.52, .20, .40, -14, .86, mat="aged wood")
+    k.box("steel", (.60, -.72, .20), (.44, .34, .42), None, (.75, .82, .86))
     return 0, 24
 
 
