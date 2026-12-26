@@ -141,11 +141,14 @@ return function(say, expect)
       local want = math.sqrt((3.56 * 20.4 - 36) * 1e6 / (90 * (W.p.weight / 200) ^ 0.8))
       say("top speed wanted about", want, "to", want - 10, "km/s")
     end,
-    function() -- a destroyed one leaves its own wreck
-      local s, at = W.hot.surface, W.hot.position
-      W.hot.die()
-      expect(s.count_entities_filtered{name = THRUSTER .. "-remnants", position = at, radius = 3} == 1, "no wreck of its own")
-      expect(#s.find_entities_filtered{type = "corpse", position = at, radius = 3} == 1, "another wreck beside it")
+    function() -- a destroyed one leaves its own wreck, and so does a boiler
+      local machines = {W.hot, (assert(build(W.p, BOILER, 9, -9), "no boiler to destroy"))}
+      for _, machine in pairs(machines) do
+        local s, at, name = machine.surface, machine.position, machine.name
+        machine.die()
+        expect(s.count_entities_filtered{name = name .. "-remnants", position = at, radius = 3} == 1, "no wreck of its own:", name)
+        expect(#s.find_entities_filtered{type = "corpse", position = at, radius = 3} == 1, "another wreck beside", name)
+      end
     end,
   }
 

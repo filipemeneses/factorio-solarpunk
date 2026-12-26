@@ -1,2 +1,2 @@
--- Written by factorio-art examples/charging-post/make_wreck.py: 4 variations, one a row.
-return {width = 210, height = 152, shift = {0.1875, -0.1562}}
+-- Written by factorio-art examples/charging-post/finish.py: the wreck from four sides, one a row.
+return {width = 186, height = 130, shift = {0.0156, 0.0000}}

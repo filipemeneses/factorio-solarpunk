@@ -6,11 +6,19 @@ Date: ????
     - Restoration port: new art, with a wreck of its own and a new icon. Its arms are built like a roboport's, and water runs in and ripples across the pool while it works. Only the look changes.
     - Solar rover: new art, with a wreck of its own and a new icon. A painted body in your colour, springs at the wheels, a framed solar roof and a reflection in water. Its lamps now light only with the headlights.
     - Biogas generator: new art, with a new wreck and icon. A round drum instead of the eight-sided one, a wheel of rusty cast iron deep inside its coils, and a reflection in water. It puffs once for each turn of its wheel and beats in step with it. Only look and sound change.
-    - Solar kiln: new art, with a wreck of its own and a new icon. A low kiln of fat stones under its ringed lens, and warm air that rolls in the mouth while it works. Only the look changes.
+    - Solar kiln: new art, with a wreck of its own and a new icon. A low kiln of fat stones under a glass lens that shows the melt behind it, and warm air that rolls in the mouth while it works. Only the look changes.
     - Biogas digester: new art, with new wrecks and a new icon. A pressed steel lid browned with age, a thicker hose, an open pipe mouth and a reflection in water. Its window opens and closes with the sound of a storage tank. Only look and sound change.
     - Steam thruster: new art, with a wreck of its own and a new icon. Moulded cream shells over dark machinery, hoses that cross under them, a lined bell carried by two dampers, and a puff of steam at each stroke of its piston. Only the look changes.
     - Wind turbine: new art, with a new wreck and icon. A riveted dark tower on legs of steel girders, a blue hood with the generator showing, broken slabs with weeds between them, and a quiet sound in step with its blades. Only look and sound change.
     - Wind pole: new art, with new wrecks and a new icon. A mast of thin blue-grey irons like the big electric pole's, a pale crossarm and four twisted blades of worn sheet. Only the look changes.
+    - Solar furnace: new art, with a wreck of its own and a new icon. A riveted blue tank with a studded door under a glass lens, and warm air that rolls behind the grate while it works. Only the look changes.
+    - Sun boiler: new art, with a wreck of its own and a new icon. A dish of loose mirrors in worn frames on a white machine, and a safety valve that lets off a breath of steam while it works. Only the look changes.
+    - Charging post: new art, with new wrecks and a new icon. It is built like the accumulator now, on a steel tray under a heat-tinted lid, and sparks play at its insulators while it charges a train. Only the look changes.
+    - Daisugi grove: new art, with a wreck of its own, a new icon and a reflection in water. An ochre lattice arm with fat orange hoses, a shed with a patched roof and creepers, and a work lamp on the arm that lights the tree it cuts at night. Only the look changes.
+    - Spring tap: new art, with a new wreck and a new icon. A teal wellhead with a copper line on a worn ring of pipes, and a small wheel behind glass that turns while water runs. Only the look changes.
+    - Rainwater collector: new art, with a wreck of its own. Worn copper sheets under bolted ribs on a round stone foot, and rain that runs down the funnel while the tank has room. Only the look changes.
+    - Sunflower tracker: new art, with a new wreck, a new icon and a reflection in water. Ten worn petals of dark glass that lean in like a shallow dish, on a cone of old steel plates. Only the look changes.
+    - Wind turbine 2: new art, with a new wreck and a new icon. A weathered concrete tower in steel hoops, its tanks, pipes and transformer packed round the foot, and blades that throw their shade on it as they turn. Only the look changes.
 ---------------------------------------------------------------------------------------------------
 Version: 0.18.0
 Date: 2026-12-25

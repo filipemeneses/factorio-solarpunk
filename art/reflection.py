@@ -24,28 +24,28 @@ def sheet(name, part):
     size, n = float(scale[1]) * 2 if scale else 1, int(frame or 0)
     left, top = n % columns * w, n // columns * h
     picture = Image.open(path).convert("RGBA").crop((left, top, left + w, top + h)).resize((round(w * size), round(h * size)), Image.BICUBIC)
-    out = Image.new("RGBA", (800, 800))
-    out.alpha_composite(picture, (round(400 + x - picture.width / 2), round(400 + y - picture.height / 2)))
+    out = Image.new("RGBA", (1600, 1600))                         # wide enough for the big wind turbine, ten tiles tall
+    out.alpha_composite(picture, (round(800 + x - picture.width / 2), round(800 + y - picture.height / 2)))
     return out
 
 
 def main(name, tiles, *parts):
-    whole = Image.new("RGBA", (800, 800))
+    whole = Image.new("RGBA", (1600, 1600))
     for part in parts:
         whole.alpha_composite(sheet(name, part))
     solid = whole.getchannel("A").point(lambda a: 255 * (a > 150))
     left, top, right, bottom = solid.getbbox()
     axis = int(tiles) * 16                                        # vanilla's fold half way between the middle of the tiles and their front edge
-    mirrored = Image.new("L", (800, 1600))
-    mirrored.paste(solid.crop((left, top, right, bottom)).transpose(Image.FLIP_TOP_BOTTOM), (left, 400 + 2 * axis - (bottom - 400)))
-    small = mirrored.filter(ImageFilter.GaussianBlur(8)).resize((80, 160), Image.BOX)
+    mirrored = Image.new("L", (1600, 3200))
+    mirrored.paste(solid.crop((left, top, right, bottom)).transpose(Image.FLIP_TOP_BOTTOM), (left, 800 + 2 * axis - (bottom - 800)))
+    small = mirrored.filter(ImageFilter.GaussianBlur(8)).resize((160, 320), Image.BOX)
     x0, y0, x1, y1 = small.point(lambda a: 255 * (a > 4)).getbbox()
     w, h = (x1 - x0 + 5) // 4 * 4, (y1 - y0 + 5) // 4 * 4             # sides in fours
     x0, y0 = (x0 + x1 - w) // 2, (y0 + y1 - h) // 2
     mask = small.crop((x0, y0, x0 + w, y0 + h))
     out = Image.merge("RGBA", (mask.point(lambda a: 255), *(Image.new("L", mask.size) for _ in "gb"), mask))
     out.save(GRAPHICS / f"entity/{name}/{name}-reflection.png", optimize=True)
-    print(f"width = {w}, height = {h}, shift = {{{(x0 + w / 2 - 40) * 10 / 64:.3f}, {(y0 + h / 2 - 40) * 10 / 64:.3f}}}, scale = 5")
+    print(f"width = {w}, height = {h}, shift = {{{(x0 + w / 2 - 80) * 10 / 64:.3f}, {(y0 + h / 2 - 80) * 10 / 64:.3f}}}, scale = 5")
 
 
 if __name__ == "__main__":
