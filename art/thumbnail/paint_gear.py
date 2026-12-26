@@ -2,8 +2,8 @@
 
     FACTORIO-ART/.venv/Scripts/python art/thumbnail/paint_gear.py FACTORIO-ART RENDER-FOLDER [--out art/thumbnail/gear.png] [--plain]
 
-The metal goes through the kit's painter with roles-gear.yaml. The rest is done here, from the same passes: the glass gets the
-first version's three blues, the hull a line of algae where it meets the water, the hedge its dark gaps.
+Metal and glass go through the kit's painter with roles-gear.yaml. The rest is done here, from the same passes: the hull gets a
+line of algae where it meets the water, the hedge its dark gaps, and the solar cells keep their blue under the lamp.
 """
 import argparse, json, sys
 from pathlib import Path
@@ -18,7 +18,6 @@ o = ap.parse_args(); sys.path.insert(0, str(o.kit / 'tools'))
 import painter
 from spritesheet import load_passes
 
-GLASS = ((10, 30, 66), (24, 84, 150), (150, 214, 240))              # make_thumbnail.py's: shade, middle, glints
 ALGAE = np.array((62, 84, 34)) / 255
 soft = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
@@ -29,17 +28,10 @@ rgb, alpha = big[..., :3].copy(), big[..., 3]
 of = lambda *starts: np.isin(passes['id'], [k for k, n in names.items() if n.startswith(starts)])
 lum = lambda a: a @ np.array([.2126, .7152, .0722], np.float32)
 
-# glass: its own light and shade, in the first version's blues
-pane = of('pane'); light = lum(rgb); lo, hi = np.percentile(light[pane], [3, 98])
-t = np.clip((light - lo) / (hi - lo), 0, 1)**1.45
-# the sky in the panes to the north-east, as before: each hangs a little differently, so it takes a whole pane, with a clear edge at its bars
-for k, n in names.items():
-    lift = {'pane-0-MID': (.40, .50), 'pane-7-MID': (.46, .50), 'pane-7-HUB': (.16, .42), 'pane-0-HUB': (.10, .40), 'pane-1-MID': (.12, .42)}.get(n)
-    if lift and (on := passes['id'] == k).any():
-        a, b = np.percentile(light[on], [2, 98]); t[on] = lift[0] + lift[1] * np.clip((light[on] - a) / (b - a), 0, 1)
-t = np.clip(t, 0, 1)
-blue = np.dstack([np.interp(t, [0, .55, 1], c) for c in zip(*GLASS)]) / 255
-rgb[pane] = blue[pane]
+# solar cells: under the orange lamp their dark side would turn purple brown; they stay blue, and a little of the light stays on them
+cell = np.isin(passes['id'], [k for k, n in names.items() if n.startswith('petal-') and n.split('/')[-1].startswith(('glass', 'cells', 'etch', 'dim', 'lines'))])
+r, g, b = np.moveaxis(rgb[cell], -1, 0); lost = np.maximum(r - (.42 * b + .015), 0)
+rgb[cell] = np.stack([r - lost, g + .25 * lost, b + .9 * lost], -1)
 # algae on the hull, in ragged tufts just over the water
 wet = of('hull', 'strake'); z = (passes['height'] - meta['lift']) / meta['k']
 rag = gaussian_filter(np.random.default_rng(4).normal(size=z.shape), 2.2 * ss); rag /= rag.std()

@@ -18,7 +18,10 @@ args = sys.argv[sys.argv.index('--') + 1:]
 KIT, OUT = Path(args[0]), Path(args[1]).resolve()
 SAMPLES, SS = (int(v) for v in (args[2:] + ['96', '3'][len(args) - 2:])[:2])
 sys.path[:0] = [str(KIT / 'blender'), str(Path(__file__).resolve().parent)]
-import factorio_rig as fr, solarglass
+import factorio_rig as fr
+from fakit import panel
+from fakit.geo import Builder
+from fakit.parts import DEFAULTS as PARTS
 
 K, LIFT = 4.0, .075                                                # metres to the gear's radius; the hull goes under water, the kit's ground does not
 T, H = 8, .36
@@ -203,41 +206,25 @@ for j, a in enumerate(np.linspace(a0 + .10, a1 - .10, 4)[:-1] + (a1 - a0 - .2) /
     put(f'saddle-{j}', *turned([(rp - .020, .322), (rp + .040, .322), (rp + .040, .334), (rp - .020, .334)], 3, a - .018, a + .018), DARK, .003)
     put(f'saddle-band-{j}', *swept([polar(rp + math.cos(t) * .0275, a, zp + math.sin(t) * .0275) for t in np.linspace(-.5, math.pi + .5, 16)], flat(.024, .005) - (0, .002), polar(1, a + tau / 4)), DARK)
 
-# --- the solar roof: eight petals of two panes, each its own shade, in bars with a rib, on dark gaskets -------------------------
-def glass(name, h, glow):
-    m = solarglass.solar_material(h).copy(); m.name = f'FA_Pane_{name}'; b = solarglass._bsdf(m)
-    old = b.inputs['Base Color'].links[0].from_socket; m.node_tree.links.new(old, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = glow
-    b.inputs['Coat Weight'].default_value = .25; b.inputs['Coat Roughness'].default_value = .12; return m
-
-
-solarglass.HEX = .132
-PANES = [glass(n, h, g) for n, h, g in (('a', '#1f638c', .34), ('b', '#1c5a84', .26), ('c', '#246e98', .42))]
-zz = lambda r: H * (.60 + .30 * (r - HUB) / (RIM - HUB)); MID = (HUB + RIM) / 2 + .02; tone = np.random.default_rng(3)
+# --- the solar roof: eight petals of the sunflower tracker's glass (the kit's `petal`), leaning up to the rim, under bars with a rib -----
+# Its cells are twice as large as on the flower, or they are sand at 144 px, and blue: in the flower's teal the roof looked like a hole down to the water.
+GLASS = dict(glass=('#051127', '#08214a', '#0f3d7d', '#2470ba'), lines=('#163f70', '#24629f', '#4391cc', '#7fc4ee'), dim=('#0e3159', '#184c84', '#2c75b0', '#529fd6'), etch=('#040d1c', '#091f3f', '#103a69', '#1d5c94'))
+zz = lambda r: H * (.60 + .30 * (r - HUB) / (RIM - HUB)); MID = (HUB + RIM) / 2 + .02; slope = math.atan2(zz(RIM) - zz(HUB), RIM - HUB)
 for i in range(T):
-    am = (i + 1) / T * tau
-    for lo, hi in ((HUB, MID), (MID, RIM)):
-        V, F, UM, UC, nA, nR = [], [], [], [], 10, 4
-        for j in range(nR + 1):
-            for k in range(nA + 1):
-                r = lo + (hi - lo) * j / nR; w = (k / nA - .5) * 2 * r * math.tan(tau / T / 2) * .97
-                V.append((r * math.cos(am) - w * math.sin(am), r * math.sin(am) + w * math.cos(am), zz(r) + .05 * (k / nA - .5) * (1 if i % 2 else -1))); UM.append(V[-1][:2]); UC.append((j / nR, k / nA))
-        F = [(q, q + nA + 1, q + nA + 2, q + 1) for j in range(nR) for q in range(j * (nA + 1), j * (nA + 1) + nA)]
-        o = put(f"pane-{i}-{'HUB' if lo == HUB else 'MID'}", V, F, PANES[tone.integers(3)])
-        for name, uv in (('metres', UM), ('cell', UC)):
-            l = o.data.uv_layers.new(name=name)
-            for lp in o.data.loops: l.data[lp.index].uv = uv[lp.vertex_index]
-    a = (i + .5) / T * tau; inner, outer = polar(HUB * .9, a, zz(HUB) + .008), polar(RIM + .004, a, zz(RIM) + .008)
-    put(f'gasket-{i}', *swept([inner, outer], flat(.062, .008)), GASKET)
-    put(f'bar-{i}', *swept([inner + (0, 0, .006), outer + (0, 0, .006)], flat(.044, .012)), FRAME, .003)
-    put(f'bar-rib-{i}', *swept([inner + (0, 0, .016), outer + (0, 0, .016)], flat(.019, .020)), LIP, .004)
-    shoe = polar(RIM - .030, a, zz(RIM - .03) + .010)
-    put(f'shoe-{i}', *swept([shoe - polar(.026, a), shoe + polar(.028, a)], flat(.078, .026)), FRAME, .005)
-    put(f'shoe-bolts-{i}', *joined([stud(shoe + polar(t, a + tau / 4) + (0, 0, .025), r=.010, h=.011) for t in (-.026, .026)]), BOLT, smooth=25)
-cross = [(MID / math.cos(tau / T / 2) * math.cos((i + .5) / T * tau), MID / math.cos(tau / T / 2) * math.sin((i + .5) / T * tau), zz(MID) + .006) for i in range(T)]
-for i in range(T):
-    p, q = np.array(cross[i]), np.array(cross[(i + 1) % T]); d = (q - p) * .06
-    put(f'cross-gasket-{i}', *swept([p + d, q - d], flat(.044, .007)), GASKET)
-    put(f'cross-{i}', *swept([p + d + (0, 0, .005), q - d + (0, 0, .005)], flat(.027, .014)), FRAME, .003)
+    am = (i + 1) / T * tau; k = K / math.cos(slope)
+    root = bpy.data.objects.new(f'petal-{i}', None); scene.collection.objects.link(root); root.location = (0, 0, (zz(0) + LIFT + .010) * K); root.rotation_euler = (0, -slope, am)
+    light = (1, 1.07, .95, 1.04, .92, 1.05, .97, 1.08)[i] * (.84 + .46 * math.cos(am - math.radians(25)))      # the roof is a shallow dish: its eastern side lies towards the sun
+    tone = {n: ['#' + ''.join(f'{min(round(int(c[q:q + 2], 16) * light), 255):02x}' for q in (1, 3, 5)) for c in v] for n, v in GLASS.items()}
+    cell = .085 * K
+    panel.petal(Builder(f'petal-{i}', root, scene.collection), {**PARTS['petal'], 'radii': [(HUB - .03) * k, .462 * k, .551 * k], 'spread': math.degrees(2 * math.atan(math.tan(tau / T / 2) * math.cos(slope))),
+                'gap': .013 * K, 'frame': .017 * K, 'depth': .022 * K, 'sunk': .006 * K, 'fall': .002 * K, 'seal': .0045 * K, 'bars': [MID * k], 'bar': .022 * K, 'cells': [cell, cell * .866, cell * .577, .031 * K * i % cell],
+                'tones': [.66, .82, .92, 1, 1.1, 1.26], 'seed': i, 'line': .018, 'clamp': None, 'paint': 'bare_steel#a3988c', 'bar_paint': 'bare_steel#aba094', **tone})
+    a = (i + .5) / T * tau; inner, outer = polar(HUB * .9, a, zz(HUB) + .012), polar(RIM + .004, a, zz(RIM) + .012)
+    put(f'bar-{i}', *swept([inner, outer], flat(.030, .014)), FRAME, .003)
+    put(f'bar-rib-{i}', *swept([inner + (0, 0, .012), outer + (0, 0, .012)], flat(.015, .016)), LIP, .004)
+    shoe = polar(RIM - .030, a, zz(RIM - .03) + .014)
+    put(f'shoe-{i}', *swept([shoe - polar(.024, a), shoe + polar(.028, a)], flat(.074, .024)), FRAME, .005)
+    put(f'shoe-bolts-{i}', *joined([stud(shoe + polar(t, a + tau / 4) + (0, 0, .023), r=.010, h=.011) for t in (-.025, .025)]), BOLT, smooth=25)
 put('glass-seat', *turned([(RIM - .024, zz(RIM) - .02), (RIM + .004, zz(RIM) - .02), (RIM + .004, zz(RIM) + .022), (RIM - .024, zz(RIM) + .022)]), FRAME, .004)
 put('glass-seal', *turned([(RIM - .036, zz(RIM) - .02), (RIM - .020, zz(RIM) - .02), (RIM - .020, zz(RIM) + .010), (RIM - .036, zz(RIM) + .010)]), GASKET)
 put('floor', *turned([(.05, .06), (RIM + .05, .06), (RIM + .05, .10), (.05, .10)], 64), GASKET)

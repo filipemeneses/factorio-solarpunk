@@ -7,3 +7,5 @@ black:  {outline: 1}
 iron:   {grain1: 2.2, grain2: 2, marks: 2, film: .45, rust: .4, runs: .8, sink: .4, soot: .4, deep: .2, outline: 1}
 steel:  {grain1: 1.2, marks: 1, rust: .06, soot: .4, fold: .8, deep: .3, gild: .2, glints: .5}
 bronze: {grain1: 1.8, grain2: 1.6, marks: 2, colour1: 1.6, colour4: 3, strokes: 1.4, rust: .15, rust_reach: 3, glints: .6, outline: 1, soot: .5, fold: .8, round: .3, deep: .2}
+# the solar flower's glass (roles-tracker.yaml), with less dust: the roof is small and must stay clear
+cell:   {match: [Solar_Cell], fixed: [strokes, rust, rust_reach, runs], grain1: 1, grain2: 2, marks: 2.6, vivid: .9, grime: .25}
