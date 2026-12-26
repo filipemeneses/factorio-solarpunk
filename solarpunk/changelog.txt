@@ -15,6 +15,7 @@ Date: ????
     - Sun boiler: new art, with a wreck of its own and a new icon. A dish of loose mirrors in worn frames on a white machine, and a safety valve that lets off a breath of steam while it works. Only the look changes.
     - Charging post: new art, with new wrecks and a new icon. It is built like the accumulator now, on a steel tray under a heat-tinted lid, and sparks play at its insulators while it charges a train. Only the look changes.
     - Daisugi grove: new art, with a wreck of its own, a new icon and a reflection in water. An ochre lattice arm with fat orange hoses, a shed with a patched roof and creepers, and a work lamp on the arm that lights the tree it cuts at night. Only the look changes.
+    - Spring tap: new art, with a new wreck and a new icon. A teal wellhead with a copper line on a worn ring of pipes, and a small wheel behind glass that turns while water runs. Only the look changes.
 ---------------------------------------------------------------------------------------------------
 Version: 0.18.0
 Date: 2026-12-25
