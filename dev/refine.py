@@ -277,13 +277,13 @@ def watch(a):
 
 
 def wait(a):
-    """Ends when an item is finished or blocked, lanes changed, a lane fell silent or drive C: runs low."""
+    """Ends when an item is finished or blocked, a lane fell silent or drive C: runs low."""
     with ledger() as state:
         seen = state.setdefault("told", 0)
     told = set()
     while True:
         with ledger() as state:
-            news = [f"{t} {e}" for t, e in state["events"][seen:] if e.startswith(("FINISHED", "BLOCKED", "LANES"))]
+            news = [f"{t} {e}" for t, e in state["events"][seen:] if e.startswith(("FINISHED", "BLOCKED"))]
             for lane, l in state["lanes"].items():
                 if mine(state, lane) and not resting(state, lane) and lane not in told:
                     quiet = (time.time() - max(l.get("seen", 0), alive(lane))) / 60
