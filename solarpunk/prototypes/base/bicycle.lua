@@ -97,7 +97,12 @@ parked.inventory_size = 10
 parked.guns = nil
 parked.turret_animation = nil
 parked.light_animation = nil
-parked.water_reflection = nil
+parked.water_reflection = -- narrow, and turned with it, as the car's
+{
+  pictures = {filename = path .. "solarpunk-bicycle-reflection.png", priority = "extra-high", width = 8, height = 14, shift = util.by_pixel(0, 26), variation_count = 1, scale = 5},
+  rotate = true,
+  orientation_to_variation = false,
+}
 parked.working_sound = nil
 parked.sound_no_fuel = nil
 parked.stop_trigger = nil -- the car's screech and tyre smoke
@@ -174,6 +179,7 @@ lamp.shift = {0, -10.2} -- the cone is 20 tiles long at this size, so it starts 
 lamp.size = 1.6
 lamp.intensity = 0.5
 ridden.light = {lamp}
+ridden.light_animation = layer("ridden-glow", {frame_count = 1, repeat_count = 8, draw_as_glow = true, blend_mode = "additive"}) -- its lens, lit with that light
 
 local item = table.deepcopy(data.raw["item-with-entity-data"]["car"])
 item.name = name

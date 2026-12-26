@@ -1,4 +1,5 @@
-/** Render README recipe diagrams from the base profile's dump and local Factorio data. */
+/** Render README recipe diagrams from the base profile's dump and local Factorio data.
+ *  node recipes.cjs [name ...]: only recipe-name.png, else all. */
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -140,15 +141,18 @@ async function render(file, rows) {
 const digestion = ['biogas-from-wood', 'biogas-from-solarpunk-honey', 'biogas-from-raw-fish'];
 const families = { digestion, 'garden-tiles': gardens, 'garden-paths': paths, 'timber-boardwalk': boardwalk, 'timber-fence': fence, 'timber-wall': wall, 'overgrown-concrete': overgrown, 'wind-turbines': ['wind-turbine', 'timber-wind-turbine', 'wind-turbine-2'] };
 
+const asked = process.argv.slice(2);
+const wanted = file => !asked.length || asked.includes(file);
+
 async function main() {
     const grouped = new Set(Object.values(families).flat());
     for (const [file, ids] of Object.entries(families)) {
-        await render(file, ids.map(id => raw.recipe['solarpunk-' + id]));
+        if (wanted(file)) await render(file, ids.map(id => raw.recipe['solarpunk-' + id]));
     }
     for (const recipe of Object.values(raw.recipe)) {
         if (recipe.hidden || !recipe.name.startsWith('solarpunk-') || recipe.name.endsWith('-barrel')) continue;
         const id = recipe.name.slice(10);
-        if (!grouped.has(id)) await render(id, [recipe]);
+        if (!grouped.has(id) && wanted(id)) await render(id, [recipe]);
     }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

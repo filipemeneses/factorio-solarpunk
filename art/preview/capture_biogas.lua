@@ -1,7 +1,8 @@
 -- The biogas previews for README.md, run by capture_biogas.py.
 -- With the base game, three GIFs: a digester whose drum rises as its tank fills and sinks as it empties;
 -- two digesters feeding a tank and two generators; and two garden plots side by side, one of them fed.
--- With Space Age, one picture: the frozen buildings on Aquilo beside vanilla's steam engine.
+-- With Space Age, two pictures of frozen buildings on Aquilo: these beside vanilla's steam engine, and the solar kiln
+-- and furnace beside its electric furnace.
 local N, E, S, W = defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west
 local SP, GAS = "solarpunk-", "solarpunk-biogas"
 
@@ -134,7 +135,7 @@ end
 local function prepare_aquilo()
   local s = game.planets["aquilo"].create_surface()
   s.freeze_daytime, s.daytime = true, 0
-  field(s, 0, 32, function() return "ice-platform" end)
+  field(s, 0, 32, function(_, y) return y < 9 and "ice-platform" or "snow-lumpy" end)
   put(s, "steam-engine", -7.5, 0.5)
   -- Half full before the script first sees them, since a frozen drum stands still.
   for i, way in pairs{W, N} do
@@ -143,6 +144,9 @@ local function prepare_aquilo()
     script.raise_script_built{entity = d}
   end
   put(s, SP .. "biogas-generator", 6.5, 0.5, N)
+  put(s, "electric-furnace", -7.5, 16.5)
+  put(s, SP .. "solar-kiln", -1, 17)
+  put(s, SP .. "solar-furnace", 5.5, 16.5)
   storage.aquilo = s
 end
 
@@ -163,10 +167,11 @@ script.on_event(defines.events.on_tick, function(event)
     film_garden(s, t - GARDEN.from)
     if storage.last and t == storage.last + 5 then log("Capture complete") end
   elseif storage.aquilo and t == 1200 then
-    for _, e in pairs(storage.aquilo.find_entities_filtered{name = {SP .. "biogas-digester", SP .. "biogas-generator"}}) do
+    for _, e in pairs(storage.aquilo.find_entities_filtered{name = {SP .. "biogas-digester", SP .. "biogas-generator", SP .. "solar-kiln", SP .. "solar-furnace"}}) do
       assert(e.frozen, "Not frozen")
     end
     shot(storage.aquilo, "biogas-aquilo.png", -0.8, 0, {1094, 500}, 1.7)
+    shot(storage.aquilo, "solar-furnaces-aquilo.png", -0.25, 15.92, {1200, 310}, 2)
   elseif storage.aquilo and t == 1210 then
     log("Capture complete")
   end

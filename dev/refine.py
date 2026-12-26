@@ -65,8 +65,7 @@ STEPS = {
     "refit-2": ("first refinement of our item: the reviewer's three worst faults", 1, ("before", "after"), True, 60),
     "refit-3": ("second refinement of our item, the same way with a new reviewer", 1, ("before", "after"), True, 60),
     "effects": ("smoke, movement, light and sound: added, simulated or left out, and why that is logical for this machine", 0, (), False, 120),
-    "extras": ("wreck, icon, technology picture, snowy and other versions: redone, or why not needed. Page card, tile and README preview: not now, they are filmed for all "
-               "items together at the end; write CARDS: and which of them show this item", 1, (), False, 80),
+    "extras": ("wreck, icon, technology picture, snowy and other versions: redone, or why not needed. Page cards and their tiles: none, the user wants no more of those GIFs", 1, (), False, 80),
     "game": ("in the real game beside vanilla, every side, at work and idle, by day and by night; the mod's own tests of this item", 1, ("passed", "failed"), False, 60),
     "learned": ("lessons written down in factorio-art and pushed; mod committed and merged with `refine.py merge`", 0, (), False, 80),
 }
@@ -316,8 +315,11 @@ def wait(a):
 
 
 def alive(lane):
-    """When a lane last wrote a file in its worktree of factorio-art (its builds and renders)."""
+    """When a lane last wrote a file: a build or render in its worktree of factorio-art, or the log of a game test in the mod's."""
     newest = 0.0
+    for log in COMMON.parent.glob(f".claude/worktrees/refine-{lane}-*/dev/profiles/check-*/factorio-current.log"):
+        with contextlib.suppress(OSError):
+            newest = max(newest, log.stat().st_mtime)
     root = ART / ".claude/worktrees" / f"refine-{lane}" / "examples"
     for build in root.glob("*/**/build"):
         with contextlib.suppress(OSError):
