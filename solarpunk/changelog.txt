@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.17.3
+Date: ????
+  Optimizations:
+    - Mining a restoration port no longer makes the game stop for a moment.
+    - With Space Age, many restoration ports that replace dead trees take much less work: with 100 of them, 40% less.
+    - Pasting a very large blueprint no longer takes almost twice as long as without this mod.
+    - Belts, trees, enemies and most other things that aren't from this mod no longer give it any work when they are built, mined, felled or destroyed.
+    - In games with many players, songbirds take less than half the work. They behave as before.
+---------------------------------------------------------------------------------------------------
 Version: 0.17.2
 Date: 2026-12-25
   Optimizations:
