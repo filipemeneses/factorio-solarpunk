@@ -482,23 +482,34 @@ def wind_turbine(rng, k):
 
 
 def wind_turbine_2(rng, k):
-    """A cast concrete tower twice as stout, a boxy nacelle and broad whale-fin blades."""
-    pad(k, .80)
-    top = 1.74
-    zs = np.linspace(0, top, 5)
-    for a, b in zip(zs, zs[1:]):
-        q = (.64 - .25 * (a / top) ** .8, .64 - .25 * (b / top) ** .8)
-        k.cyl("concrete", (0, 0, a + .02), (0, 0, b - .02), *q, colour=(.74, .72, .70))
-    k.cyl("concrete", (0, 0, .02), (0, 0, top - .02), .58, .35, colour=(.4, .4, .4))
+    """A stout tower of cast rings with one green steel sleeve and a copper line, a railed gallery, a round hood with a green plate, broad whale-fin blades."""
+    k.cyl("concrete", (0, 0, -.22), (0, 0, .02), .92, .88, 14, (.8, .8, .8))
+    k.ring("steel", (0, 0, .05), .72, .08)
+    top = 1.70
+    radius = lambda z: .62 - .25 * (z / top) ** .8
+    joints = (0, .52, .98, 1.36, top)
+    for i, (a, b) in enumerate(zip(joints, joints[1:])):
+        out = .05 * (i == 1)
+        k.cyl(("concrete", "teal", "concrete", "concrete")[i], (0, 0, a + .02), (0, 0, b - .02), radius(a) + out, radius(b) + out, 24, (.92, .84, .92) if i == 1 else (.80, .78, .75))
+        if i:
+            k.ring("steel", (0, 0, a), radius(a) + .04, .045)
+    k.cyl("concrete", (0, 0, .02), (0, 0, top - .02), .57, .33, colour=(.4, .4, .4))
+    k.tube("copper", [(.62, -.62, .10), (.40, -.52, .30), (.33, -.42, .98), (.24, -.34, top)], .075, (1.1, 1.05, 1.0))
+    k.cyl("dark", (0, 0, top - .14), (0, 0, top - .08), .56, .56)
+    k.ring("yellow", (0, 0, top - .11), .56, .055)
     R = facing(24)
     n = R @ Z
     c = Vector((0, 0, top + .30))
-    k.box("steel", c - n * .24, (.76, .70, 1.20), R)
-    k.box("orange", c - n * .30, (.80, .74, .20), R)
-    rotor(k, c + n * .52, R, 1.56, .22, .50, 14, .84, True)
-    k.box("blue", (.60, -.76, .24), (.54, .40, .50))
+    k.cyl("pale", c - n * .80, c + n * .36, .39, .39, 16)
+    k.cyl("teal", c - n * .46, c - n * .02, .415, .415, 16, (1.05, .95, 1.05))
+    for d in (-.46, -.02):
+        k.cyl("dark", c + n * (d - .02), c + n * (d + .02), .425, .425, 16)
+    rotor(k, c + n * .56, R, 1.56, .22, .50, 14, .84, True)
+    k.box("dark", (.68, -.72, .16), (.50, .40, .46))
     for i in range(3):
-        insulator(k, (.44 + i * .16, -.76, .49), .8)
+        insulator(k, (.53 + i * .15, -.72, .39), .8)
+    k.cyl("teal", (-.72, -.42, -.1), (-.72, -.42, .42), .20, .20, 16, (.95, .85, .9))
+    k.ring("steel", (-.72, -.42, .24), .20, .03)
     return 0, 24
 
 
