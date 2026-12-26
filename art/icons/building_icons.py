@@ -348,33 +348,36 @@ def lattice(k, mat, r0, r1, h, bays, t, brace):
 
 
 def wind_pole(rng, k):
-    """The big electric pole, cut short, under an outsized drum of a rotor."""
-    h = 1.30
-    lattice(k, "blue", .62, .24, h, 2, .088, .050)
+    """The big electric pole, cut short: worn pale rails for a crossarm, under an outsized rotor of four twisted blades."""
+    h = 1.26
+    lattice(k, "blue", .62, .26, h, 2, .092, .050)
     for x in (-1, 1):
         for y in (-1, 1):
             k.box("blue", (x * .62, y * .62, 0), (.26, .26, .14))
-    k.box("blue", (0, 0, h), (2.0, .30, .17))
+    for y in (-.17, .17):
+        k.box("vane", (0, y, h), (2.0, .11, .15), colour=(.80, .76, .70))
     for s in (-1, 1):
+        k.box("orange", (s * .97, 0, h - .01), (.11, .46, .17))
+        k.box("orange", (s * .48, 0, h + .01), (.10, .30, .12))
         k.tube("blue", [(s * .84, 0, h - .05), (s * .24, 0, h - .42)], .055)
-        insulator(k, (s * .84, 0, h + .07), 1.35)
-    q, H, z0, m = .56, 1.08, h + .20, 14              # two half-drums, open to the wind either way
-    for s in (0, 1):
+        insulator(k, (s * .80, 0, h + .07), 1.35)
+    q, H, z0, n, m, turn = .62, 1.10, h + .22, 12, 5, -160
+    for j in range(4):                                # as the building's: sheet blades that wind a quarter round
         v = []
-        for i in range(8):
-            t = i / 7
-            for j in range(m):
-                a = math.pi * j / (m - 1) + s * math.pi + math.radians(-34 + 50 * t)
-                b = math.radians(-34 + 50 * t) + s * math.pi
-                c = Vector((math.cos(b), math.sin(b), 0)) * q * .42
-                v.append(Vector((0, 0, z0 + H * t)) + c + Vector((math.cos(a), math.sin(a), 0)) * q * .58)
-        k["vane"].add(v, [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j)
-                          for i in range(7) for j in range(m - 1)], (1, 1, 1) if s else (.62, .66, .70))
-    k.cyl("steel", (0, 0, h), (0, 0, z0 + H + .10), .07)
-    for z in (z0 - .03, z0 + H):
-        k.cyl("steel", (0, 0, z - .01), (0, 0, z + .05), .30)
-        k.cyl("orange", (0, 0, z + .05), (0, 0, z + .08), .20)
-    k.cyl("steel", (0, 0, z0 + H + .05), (0, 0, z0 + H + .16), .13)
+        for i in range(n):
+            t = i / (n - 1)
+            for u in range(m):
+                a = math.radians(turn + 90 * j + 92 * t + (u / (m - 1) - .5) * 60)
+                v.append(Vector((math.cos(a) * q, math.sin(a) * q, z0 + H * t)))
+        k["vane"].add(v, [(i * m + u, i * m + u + 1, (i + 1) * m + u + 1, (i + 1) * m + u) for i in range(n - 1) for u in range(m - 1)],
+                      ((1, .95, .84), (.66, .70, .74))[j % 2])
+        for z, more in ((z0 - .02, 0), (z0 + H, 92)):
+            a = math.radians(turn + 90 * j + more)
+            k.tube("steel", [(0, 0, z), (math.cos(a) * q, math.sin(a) * q, z)], .045, sides=6)
+    k.cyl("steel", (0, 0, h), (0, 0, z0 + H + .10), .075)
+    k.cyl("blue", (0, 0, h + .04), (0, 0, h + .15), .30)
+    k.cyl("orange", (0, 0, h + .15), (0, 0, h + .19), .20)
+    k.cyl("steel", (0, 0, z0 + H + .02), (0, 0, z0 + H + .17), .13)
     return 14, 27
 
 
