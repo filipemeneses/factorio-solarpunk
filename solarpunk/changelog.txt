@@ -11,8 +11,9 @@ Date: ????
     - Steam thruster: new art, with a wreck of its own and a new icon. Moulded cream shells over dark machinery, hoses that cross under them, a lined bell carried by two dampers, and a puff of steam at each stroke of its piston. Only the look changes.
     - Wind turbine: new art, with a new wreck and icon. A riveted dark tower on legs of steel girders, a blue hood with the generator showing, broken slabs with weeds between them, and a quiet sound in step with its blades. Only look and sound change.
     - Wind pole: new art, with new wrecks and a new icon. A mast of thin blue-grey irons like the big electric pole's, a pale crossarm and four twisted blades of worn sheet. Only the look changes.
-    - Solar furnace: new art, with a wreck of its own and a new icon. A riveted blue tank with a studded door under a glass lens, and warm air that rolls behind the grate while it works.
-    - Sun boiler: new art, with a wreck of its own and a new icon. A dish of loose mirrors in worn frames on a white machine, and a safety valve that lets off a breath of steam while it works.
+    - Solar furnace: new art, with a wreck of its own and a new icon. A riveted blue tank with a studded door under a glass lens, and warm air that rolls behind the grate while it works. Only the look changes.
+    - Sun boiler: new art, with a wreck of its own and a new icon. A dish of loose mirrors in worn frames on a white machine, and a safety valve that lets off a breath of steam while it works. Only the look changes.
+    - Charging post: new art, with new wrecks and a new icon. It is built like the accumulator now, on a steel tray under a heat-tinted lid, and sparks play at its insulators while it charges a train. Only the look changes.
 ---------------------------------------------------------------------------------------------------
 Version: 0.18.0
 Date: 2026-12-25
