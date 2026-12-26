@@ -162,6 +162,17 @@ local function is_covered(ports, surface_index, x, y, radius)
   return false
 end
 
+-- The ports whose middle is up to `far` tiles from a place each way. Whoever has many tiles to ask about asks for these
+-- first: a base may have a hundred ports.
+local function ports_near(ports, surface_index, x, y, far)
+  local near = {}
+  for _, port in pairs(ports) do
+    local at = port.position
+    if port.surface == surface_index and math.abs(x - at.x) <= far and math.abs(y - at.y) <= far then near[#near + 1] = port end
+  end
+  return near
+end
+
 local function sixteenth(at) return math.floor(at * 16 + 0.5) end
 
 local function key(surface_index, position)
@@ -202,6 +213,24 @@ local function old_ground(surface_index, x, y)
   local cell, at = in_cell(x, y)
   local name = cells[cell] and MEMORY[cells[cell]:byte(at) - 64]
   return STAGE[name] and name or nil -- not the ground of a mod that is gone
+end
+
+-- Whether anything at all is remembered of these tiles. Quick, as it reads whole rows of letters: a row of a cell is eight.
+local function any_old_ground(cells, left, top, right, bottom)
+  for cy = math.floor(top / CELL), math.floor(bottom / CELL) do
+    for cx = math.floor(left / CELL), math.floor(right / CELL) do
+      local letters = cells[(cx + 131072) * 262144 + cy + 131072]
+      if letters then
+        local from, to = math.max(left - cx * CELL, 0) + 1, math.min(right - cx * CELL, CELL - 1) + 1
+        for y = math.max(top - cy * CELL, 0), math.min(bottom - cy * CELL, CELL - 1) do
+          local at = letters:find("[^.]", y * CELL + from)
+          if not at then break end -- nor in the rows below
+          if at <= y * CELL + to then return true end
+        end
+      end
+    end
+  end
+  return false
 end
 
 -- `name` nil forgets the tile.
@@ -315,11 +344,11 @@ end
 
 -- What the port's window says: a key of STATUS, or nil for the game's own words. `percent` goes with those that show it.
 local function tell(port, status, percent)
-  local told = percent and status .. percent or status or false
-  if port.told == told then return end
+  local told = status or false
+  if port.told == told and port.told_percent == percent then return end
   local shown = STATUS[status]
   if percent then shown = {diode = shown.diode, label = {shown.label[1], tostring(percent)}} end
-  port.told, port.entity.custom_status = told, shown
+  port.told, port.told_percent, port.entity.custom_status = told, percent, shown
 end
 
 -- The lent bag. Every craft eats a bag from the slot, so the script puts one there just before, and the
@@ -404,20 +433,28 @@ end
 
 -- Land no port stands over any more. Its spots are listed from the outside inwards, only those with
 -- land that was restored. The list is made whether or not the setting is on, and waits until it is.
+-- It covers 17,000 tiles in one tick, so spots without any remembered ground, or all under one other port, are passed over whole.
 local function leave_land(all, unit_number, port)
   if not game.surfaces[port.surface] then return end
   local coming = {} -- drones still on their way plant their spot after the port is gone
   for _, flight in pairs(all.flights) do
-    if flight.home == unit_number then coming[key(flight.surface, flight.position)] = true end
+    if flight.home == unit_number and flight.surface == port.surface then coming[#coming + 1] = flight.position end
   end
-  local todo = {}
+  local todo, cells, others = {}, all.was[port.surface] or {}, ports_near(all.ports, port.surface, port.position.x, port.position.y, 2 * RADIUS + SPOT)
+  if not coming[1] and not next(cells) then return end
   for i = #spots, 1, -1 do
     local center = {x = port.position.x + spots[i].x, y = port.position.y + spots[i].y}
-    local found = coming[key(port.surface, center)]
-    if not found then
-      for x = math.floor(center.x - SPOT / 2), math.floor(center.x + SPOT / 2) do
-        for y = math.floor(center.y - SPOT / 2), math.floor(center.y + SPOT / 2) do
-          if old_ground(port.surface, x, y) and not is_covered(all.ports, port.surface, x + 0.5, y + 0.5, RADIUS) then
+    local found = false
+    for _, at in pairs(coming) do -- a few at most: making a key for every spot would take longer than all the rest
+      found = found or math.abs(at.x - center.x) < 0.1 and math.abs(at.y - center.y) < 0.1
+    end
+    local left, right = math.floor(center.x - SPOT / 2), math.floor(center.x + SPOT / 2)
+    local top, bottom = math.floor(center.y - SPOT / 2), math.floor(center.y + SPOT / 2)
+    if not found and any_old_ground(cells, left, top, right, bottom)
+      and not is_covered(others, port.surface, center.x, center.y, RADIUS - SPOT / 2 - 1) then
+      for x = left, right do
+        for y = top, bottom do
+          if old_ground(port.surface, x, y) and not is_covered(others, port.surface, x + 0.5, y + 0.5, RADIUS) then
             found = true
             break
           end
@@ -432,19 +469,23 @@ local function leave_land(all, unit_number, port)
   end
 end
 
--- A new port takes over the land within its reach: if it leaves too, the wait starts again.
+-- A new port takes over the land within its reach: if it leaves too, the wait starts again. Land left far away is none of its
+-- business, and there may be a lot of it: with the setting off it is kept for ever.
 local function keep_land(all, port)
   local ports, radius = {port}, RADIUS - SPOT / 2
   for id, fade in pairs(all.fades) do
-    local todo = {}
-    -- Spots that are done stay counted, so the rest keeps its place.
-    for n, i in ipairs(fade.todo) do
-      todo[n] = i ~= 0 and is_covered(ports, fade.surface, fade.position.x + spots[i].x, fade.position.y + spots[i].y, radius) and 0 or i
+    if fade.surface == port.surface and math.abs(fade.position.x - port.position.x) <= 2 * RADIUS
+      and math.abs(fade.position.y - port.position.y) <= 2 * RADIUS then
+      local todo = {}
+      -- Spots that are done stay counted, so the rest keeps its place.
+      for n, i in ipairs(fade.todo) do
+        todo[n] = i ~= 0 and is_covered(ports, fade.surface, fade.position.x + spots[i].x, fade.position.y + spots[i].y, radius) and 0 or i
+      end
+      fade.todo = todo
+      local left = false
+      for n = math.max(1, fade.at - FADE_LAG), #todo do left = left or todo[n] ~= 0 end
+      if not left then all.fades[id] = nil end
     end
-    fade.todo = todo
-    local left = false
-    for n = math.max(1, fade.at - FADE_LAG), #todo do left = left or todo[n] ~= 0 end
-    if not left then all.fades[id] = nil end
   end
 end
 
@@ -462,11 +503,12 @@ local function fade_spot(all, fade, n, from, to, drying)
   if not spot then return end
   local surface, tiles = game.surfaces[fade.surface], {}
   local center = {x = fade.position.x + spot.x, y = fade.position.y + spot.y}
+  local ports = ports_near(all.ports, fade.surface, center.x, center.y, RADIUS + REACH + RAGGED + 1)
   for _, place in ipairs(tiles_reached(center)) do
     local x, y = place.x, place.y
     if place.share > to then break end
     local old = place.share > from and old_ground(fade.surface, x, y)
-    if old and not is_covered(all.ports, fade.surface, x + 0.5, y + 0.5, RADIUS) then
+    if old and not is_covered(ports, fade.surface, x + 0.5, y + 0.5, RADIUS) then
       local tile = surface.get_tile(x, y)
       if tile.valid then
         local name, hidden = faded(tile.name, old, drying, x, y), tile.hidden_tile
@@ -646,9 +688,10 @@ end
 
 -- Another drone is on its way to this spot, or one of a neighbouring port's overlapping spots.
 local function is_taken(flights, surface_index, position)
+  local x, y = position.x, position.y
   for _, flight in pairs(flights) do
-    if flight.surface == surface_index and math.abs(flight.position.x - position.x) < SPOT
-      and math.abs(flight.position.y - position.y) < SPOT then return true end
+    local at = flight.position
+    if math.abs(at.x - x) < SPOT and math.abs(at.y - y) < SPOT and flight.surface == surface_index then return true end
   end
   return false
 end
@@ -679,7 +722,7 @@ local function can_replant(port)
 end
 
 local function spot_of(port, at)
-  local center, spot = port.entity.position, spots[at]
+  local center, spot = port.position, spots[at]
   return {x = center.x + spot.x, y = center.y + spot.y}
 end
 
@@ -733,8 +776,8 @@ local function next_round(port)
 end
 
 -- Looks at the next spot of the round, and makes it the target if it needs a drone.
-local function look(port, flights)
-  local surface = port.entity.surface
+local function look(port, flights, tick)
+  local surface = surface_of(port, tick)
   port.at = port.at + 1
   if not spots[port.at] then return next_round(port) end
   local position = spot_of(port, port.at)
@@ -747,14 +790,15 @@ local function look(port, flights)
     return
   end
   port.found = true
-  if is_taken(flights, surface.index, position) then return end
+  if is_taken(flights, port.surface, position) then return end
   set_target(port, position, trees)
 end
 
 -- A drone that has charged and waits between the arms, for when the hatch is in use.
 local function charged_guest(guests, port, tick)
+  local unit = port.entity.unit_number
   for id, guest in pairs(guests) do
-    if guest.port == port.entity.unit_number and guest.step == "charge" and tick >= guest.ready then return id, guest end
+    if guest.port == unit and guest.step == "charge" and tick >= guest.ready then return id, guest end
   end
 end
 
@@ -826,13 +870,25 @@ local function update_pool(port, tick)
   port.shade = port.floor and port.dry or nil
 end
 
--- Whether there is room for all the wood that one more flight could bring, besides those on their way.
-local function has_room(port, flights)
-  local wood = port.entity.get_output_inventory().get_item_count(WOOD) + MOST_WOOD
-  for _, flight in pairs(flights) do
-    if flight.home == port.entity.unit_number and flight.trees then wood = wood + MOST_WOOD end
+-- How many drones each port has out for dead trees, by its unit number. Every such port asks, so the drones are counted once
+-- in a tick for all of them. What other ports do later in the tick changes nothing for this one.
+local carriers, carriers_at = {}, -1
+local function carriers_of(unit, flights, tick)
+  if carriers_at ~= tick then
+    carriers, carriers_at = {}, tick
+    for _, flight in pairs(flights) do
+      if flight.trees and flight.home then carriers[flight.home] = (carriers[flight.home] or 0) + 1 end
+    end
   end
-  return wood < prototypes.item[WOOD].stack_size -- a full stack would stop every craft, for bare ground too
+  return carriers[unit] or 0
+end
+
+-- Whether there is room for all the wood that one more flight could bring, besides those on their way.
+local WOOD_STACK = prototypes.item[WOOD].stack_size
+local function has_room(port, flights, tick)
+  local entity = port.entity
+  local wood = entity.get_output_inventory().get_item_count(WOOD) + MOST_WOOD * (1 + carriers_of(entity.unit_number, flights, tick))
+  return wood < WOOD_STACK -- a full stack would stop every craft, for bare ground too
 end
 
 local ALERTS = {
@@ -910,7 +966,7 @@ local function mind_seeds(port, all, tick)
   if port.stash and port.stash > 0 then return_seeds(port, 0) end
   local paid, seeds = paid_flights(port) > 0, slots(port).get_item_count(SEED)
   if seeds > 0 then port.seeded = true end
-  local room = not port.trees or has_room(port, all.flights)
+  local room = not port.trees or has_room(port, all.flights, tick)
   local short = port.target and port.trees and (not room and "wood"
     or not paid and seeds == 0 and not entity.is_crafting() and "seeds") or nil
   if short ~= port.short then port.short, port.short_since = short, tick end
@@ -956,12 +1012,12 @@ local function update_port(port, all, tick)
     if port.resting then set_resting(port, true) end
   end
   if port.resting then
-    if tick % REST_TICKS < UPDATE_TICKS then look(port, flights) end
+    if tick % REST_TICKS < UPDATE_TICKS then look(port, flights, tick) end
     return
   end
   for _ = 1, LOOKS do
     if port.target or port.resting then break end
-    look(port, flights)
+    look(port, flights, tick)
   end
   if port.resting then return end
   if NEEDS_SEEDS then
@@ -975,20 +1031,21 @@ local function update_port(port, all, tick)
   if port.target and port.entity.products_finished > port.launched then launch(port, all, tick) end
 end
 
--- Whether a port stands there: nothing may grow through its pool.
-local function under_port(surface, position)
-  for _, port in pairs(storage.restoration and storage.restoration.ports or {}) do
+-- Whether a port stands there: nothing may grow through its pool. `ports` are those that may, or all.
+local function under_port(surface, position, ports)
+  local index = surface.index
+  for _, port in pairs(ports or storage.restoration and storage.restoration.ports or {}) do
     local x, y = position.x + 0.5 - port.position.x, position.y + 0.5 - port.position.y
-    if port.surface == surface.index and math.abs(x) < 3 and y > -3 and y < 4 then return true end
+    if port.surface == index and math.abs(x) < 3 and y > -3 and y < 4 then return true end
   end
   return false
 end
 
 -- Plants a little of what grew: tufts of vanilla's grasses, and here and there a tree in the open.
 local function plant(surface, position, grass)
-  local tufts = {}
+  local tufts, ports = {}, ports_near(storage.restoration.ports, surface.index, position.x, position.y, REACH + RAGGED + 5)
   for _, tile in pairs(grass) do
-    if math.random() < TUFT_CHANCE and not under_port(surface, tile.position) then
+    if math.random() < TUFT_CHANCE and not (ports[1] and under_port(surface, tile.position, ports)) then
       tufts[#tufts + 1] = {name = TUFTS[math.random(#TUFTS)], position = tile.position, amount = 1}
     end
   end
@@ -1238,10 +1295,12 @@ end
 -- A drone has come home, or to the next place at its port. The one due first, if several head there.
 local function come_home(event)
   local all, found = state(), nil
-  local surface, x, y = event.surface_index, sixteenth(event.target_position.x), sixteenth(event.target_position.y)
+  local surface, at = event.surface_index, event.target_position
+  local left, x, y = at.x - 0.1, sixteenth(at.x), sixteenth(at.y)
   for id, guest in pairs(all.guests) do
     local to = guest.to
-    if to and guest.surface == surface and sixteenth(to.x) == x and sixteenth(to.y) == y
+    -- The first two turn nearly all away, and are quick.
+    if to and to.x > left and to.x < left + 0.2 and guest.surface == surface and sixteenth(to.x) == x and sixteenth(to.y) == y
       and (not found or guest.due < all.guests[found].due) then found = id end
   end
   local guest = found and all.guests[found]
@@ -1305,6 +1364,11 @@ return {
   under_port = under_port, -- for scripts/soil-sprayer.lua
   on_configuration_changed = find_ports,
   events = events,
+  wants =
+  {
+    [defines.events.on_player_mined_entity] = {{filter = "name", name = NAME}},
+    [defines.events.on_marked_for_deconstruction] = {{filter = "name", name = NAME}},
+  },
   -- For scenarios and other mods, which can't change our setting themselves.
   add_remote_interface = function()
     remote.add_interface("solarpunk-restoration", {
