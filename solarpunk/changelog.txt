@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.18.0
+Date: ????
+  Graphics:
+    - Warm engine: new art, with a new wreck and icon. A plain tank with two sight glasses, a finned generator, fans deep in their stacks and splayed legs, and rust that starts at the joints. Only the look changes.
+---------------------------------------------------------------------------------------------------
 Version: 0.17.2
 Date: 2026-12-25
   Optimizations:

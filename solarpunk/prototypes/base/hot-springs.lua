@@ -259,7 +259,7 @@ data:extend({
     },
     perceived_performance = {minimum = 0.25, performance_to_activity_rate = 2},
   },
-  wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 484, height = 448}, 2),
+  wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 456, height = 414}, 2),
   item(engine, engine_icons, "energy", "b[steam-power]-e[" .. engine .. "]", 10),
   recipe(engine, 5, {{"engine-unit", 8}, {"steel-plate", 10}, {"copper-plate", 20}, {"pipe", 10}, {"electronic-circuit", 5}}),
 })
