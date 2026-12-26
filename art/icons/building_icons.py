@@ -641,7 +641,7 @@ def solar_rover(rng, k):
     k.box("dark", (-1.32, 0, .84), (.05, .50, .24))
     k.box("steel", (-1.42, 0, .50), (.14, 1.06, .20))
     for s in (-1, 1):
-        k.ball("glow", (-1.32, s * .34, .88), (.06, .11, .10), lin("#ffe9b0"))
+        k.ball("glow", (-1.32, s * .34, .88), (.06, .11, .10), lin("#e8f2ff"))
         k.tube("steel", [(-.64, s * .46, .70), (-.44, s * .46, 1.42), (.66, s * .46, 1.42), (.84, s * .46, .70)], .065)
         for i in range(3):                                            # battery cells between the wheels
             k.cyl("steel", (-.27 + i * .27, s * .66, .28), (-.27 + i * .27, s * .66, .62), .125)
