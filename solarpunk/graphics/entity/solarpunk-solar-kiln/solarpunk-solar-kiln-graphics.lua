@@ -1,5 +1,5 @@
 -- The solar kiln's sprites (art/import_kiln.py): the still kiln, the lens that follows the sun over it, and what glows while it works.
--- Nothing burns in it, so it has neither flames nor smoke: warm air rolls over the melt, simulated, and its light falls on the arch and the step.
+-- The fire is simulated by factorio-art and measured against vanilla's stone and steel furnaces: 48 frames, one a tick at crafting speed 1, as theirs. It lights the stones round it, on the sill and the ground.
 
 local path = "__solarpunk__/graphics/entity/solarpunk-solar-kiln/"
 
@@ -28,15 +28,16 @@ return
   },
   working_visualisations =
   {
-    -- the heat in the mouth and its light on the stones round it: glow, so that they show by day as well
+    -- the fire in the mouth and its light, and the melt that glows up through the glass: glow, so that they show by day as well
     {
       fadeout = true,
       animation =
       {
         layers =
         {
-          layer("heat", {frame_count = 48, animation_speed = 0.3, draw_as_glow = true, blend_mode = "additive"}),
-          layer("light", {repeat_count = 48, animation_speed = 0.3, draw_as_glow = true, blend_mode = "additive"}),
+          layer("fire", {frame_count = 48, animation_speed = 1, draw_as_glow = true, blend_mode = "additive"}),
+          layer("light", {repeat_count = 48, animation_speed = 1, draw_as_glow = true, blend_mode = "additive"}),
+          layer("melt", {repeat_count = 48, animation_speed = 1, draw_as_glow = true, blend_mode = "additive"}),
         }
       },
     },
