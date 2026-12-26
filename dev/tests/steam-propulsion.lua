@@ -141,6 +141,12 @@ return function(say, expect)
       local want = math.sqrt((3.56 * 20.4 - 36) * 1e6 / (90 * (W.p.weight / 200) ^ 0.8))
       say("top speed wanted about", want, "to", want - 10, "km/s")
     end,
+    function() -- a destroyed one leaves its own wreck
+      local s, at = W.hot.surface, W.hot.position
+      W.hot.die()
+      expect(s.count_entities_filtered{name = THRUSTER .. "-remnants", position = at, radius = 3} == 1, "no wreck of its own")
+      expect(#s.find_entities_filtered{type = "corpse", position = at, radius = 3} == 1, "another wreck beside it")
+    end,
   }
 
   -- A whole ship with real pipes: a tank of water, two boilers, two engines.
