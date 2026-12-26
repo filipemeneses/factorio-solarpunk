@@ -1,6 +1,7 @@
 """A building's shape in water, as the game's own machines have one: a small red silhouette, upside down, which the game's water breaks up.
 
     python art/reflection.py solarpunk-biogas-generator 3 -base -anim           its depth in tiles, then the sheets that together make the outline; writes <name>-reflection.png
+    python art/reflection.py solarpunk-warm-engine 5 -base -anim and 3 -east-base -east-anim      one that lies two ways: both on one sheet, for `variation_count = 2`
 
 Vanilla's are a tenth of the sheets' size, drawn at scale 5, and purely red: the game only reads how much of a pixel is covered. Needs Pillow.
 """
@@ -29,7 +30,8 @@ def sheet(name, part):
     return out
 
 
-def main(name, tiles, *parts):
+def upside_down(name, tiles, *parts):
+    """The shape in water at a tenth of its size, on a canvas of 160 x 320 whose (80, 80) is the building's middle."""
     whole = Image.new("RGBA", (1600, 1600))
     for part in parts:
         whole.alpha_composite(sheet(name, part))
@@ -38,14 +40,22 @@ def main(name, tiles, *parts):
     axis = int(tiles) * 16                                        # vanilla's fold half way between the middle of the tiles and their front edge
     mirrored = Image.new("L", (1600, 3200))
     mirrored.paste(solid.crop((left, top, right, bottom)).transpose(Image.FLIP_TOP_BOTTOM), (left, 800 + 2 * axis - (bottom - 800)))
-    small = mirrored.filter(ImageFilter.GaussianBlur(8)).resize((160, 320), Image.BOX)
-    x0, y0, x1, y1 = small.point(lambda a: 255 * (a > 4)).getbbox()
+    return mirrored.filter(ImageFilter.GaussianBlur(8)).resize((160, 320), Image.BOX)
+
+
+def main(name, *args):
+    cut = [-1, *(i for i, a in enumerate(args) if a == "and"), len(args)]
+    ways = [upside_down(name, *args[i + 1:j]) for i, j in zip(cut, cut[1:])]
+    boxes = [small.point(lambda a: 255 * (a > 4)).getbbox() for small in ways]
+    x0, y0, x1, y1 = (f(box[i] for box in boxes) for i, f in enumerate((min, min, max, max)))
     w, h = (x1 - x0 + 5) // 4 * 4, (y1 - y0 + 5) // 4 * 4             # sides in fours
     x0, y0 = (x0 + x1 - w) // 2, (y0 + y1 - h) // 2
-    mask = small.crop((x0, y0, x0 + w, y0 + h))
+    mask = Image.new("L", (w * len(ways), h))
+    for i, small in enumerate(ways):
+        mask.paste(small.crop((x0, y0, x0 + w, y0 + h)), (i * w, 0))
     out = Image.merge("RGBA", (mask.point(lambda a: 255), *(Image.new("L", mask.size) for _ in "gb"), mask))
     out.save(GRAPHICS / f"entity/{name}/{name}-reflection.png", optimize=True)
-    print(f"width = {w}, height = {h}, shift = {{{(x0 + w / 2 - 80) * 10 / 64:.3f}, {(y0 + h / 2 - 80) * 10 / 64:.3f}}}, scale = 5")
+    print(f"width = {w}, height = {h}, shift = {{{(x0 + w / 2 - 80) * 10 / 64:.3f}, {(y0 + h / 2 - 80) * 10 / 64:.3f}}}, scale = 5, variation_count = {len(ways)}")
 
 
 if __name__ == "__main__":

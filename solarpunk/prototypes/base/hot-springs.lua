@@ -211,7 +211,7 @@ data:extend({
 })
 
 local steam_engine = data.raw["generator"]["steam-engine"]
-local engine_pictures = four_ways(engine, 32, 0.5) -- fans over the condenser and the gearbox turn
+local engine_pictures = four_ways(engine, 32, 0.5) -- the fans over the cooler, the generator's poles in their cage, the turbine's governor and the feed pump's crank
 for way, picture in pairs(engine_pictures) do engine_pictures[way] = {animation = picture} end
 
 data:extend({
@@ -246,6 +246,12 @@ data:extend({
     -- Before steam engines and turbines, after solar panels: the spring flows anyway, and fuel is saved.
     energy_source = {type = "electric", usage_priority = "primary-output"},
     pictures = engine_pictures,
+    water_reflection = -- from art/reflection.py; one picture for each way it lies, as the steam engine's
+    {
+      pictures = {filename = ENTITY .. engine .. "/" .. engine .. "-reflection.png", priority = "extra-high", width = 40, height = 44, shift = {0.000, 2.656}, variation_count = 2, repeat_count = 2, scale = 5},
+      rotate = false,
+      orientation_to_variation = true,
+    },
     impact_category = "metal-large",
     open_sound = steam_engine.open_sound,
     close_sound = steam_engine.close_sound,
@@ -259,7 +265,7 @@ data:extend({
     },
     perceived_performance = {minimum = 0.25, performance_to_activity_rate = 2},
   },
-  wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 456, height = 414}, 2),
+  wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 402, height = 420}, 2),
   item(engine, engine_icons, "energy", "b[steam-power]-e[" .. engine .. "]", 10),
   recipe(engine, 5, {{"engine-unit", 8}, {"steel-plate", 10}, {"copper-plate", 20}, {"pipe", 10}, {"electronic-circuit", 5}}),
 })
