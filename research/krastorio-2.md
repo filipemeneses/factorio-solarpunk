@@ -6,6 +6,37 @@ start that the train tests may still move; tell the user if they do. Section 5 i
 **Built the same day** on branch `krastorio-2`, as planned. Tested with stand-ins for both mods (`dev/stand-ins`), then with the
 mods themselves: Krastorio 2 2.1.4 and Spaced Out 2.0.19. What building it showed is in the last section before the sources.
 
+**Changed the same day, after the user played** a map with both mods side by side. Where it differs from the plan below, this holds:
+
+| What | What the user said | Now |
+|---|---|---|
+| **Solar locomotive** | "Ours make theirs pointless" | 45% of a locomotive's power (900 kW) and 78% of its speed. Battery 90 MJ, charging post 2.25 MW |
+| **Fertilizer** | Compost and Fertilizer feel like the same thing, "we could use theirs" | Only K2's. Digesters make it, ports take it, and it can be thrown at gardens. No compost, and no recipe of ours in the greenhouse |
+| **Daisugi grove** | Less relevant. Its only advantage is that it needs no seeds, so it should come early | With the first rainwater collector, and 10 iron beams instead of 10 steel. Still 16 wood a minute |
+| **Wind on Vulcanus** | Fine. Change it only if it is easy | One more line in the tooltip: the most a machine makes on the windiest planet. The blades stay: turning them faster needs a script for every turbine |
+
+Left as they were: choosing the recipe of a kiln, which isn't clear but is expected in K2; the two wind turbines, which look
+different enough; saplings with Gardening; and the looks: our buildings don't fit between K2's, but neither do K2's own.
+
+Why the locomotive was too strong: K2 grades its fuels. Coal gives a locomotive half its power and 60% of its speed, solid fuel
+three quarters of both, K2's Fuel all of both, biofuel 110% and advanced fuel 125%. Electric traction doubles our power and adds
+15% to our speed. From two thirds of a locomotive that came to 133% and 115%, above everything but advanced fuel.
+
+| Electric traction | None | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Power, against a locomotive on Fuel | 45% | 56% | 68% | 90% |
+| Top speed | 78% | 82% | 86% | 90% |
+
+Raced on the real mods, 677 tiles from a standstill, in seconds:
+
+| | Coal | Solid fuel | Fuel | Advanced fuel | Ours, new | 1 | 2 | 3 |
+|---|---|---|---|---|---|---|---|---|
+| 3 wagons | 26.9 | 22.3 | 19.3 | 17.8 | 26.0 | 23.6 | 22.0 | 20.1 |
+| 8 wagons | 33.5 | 26.7 | 23.4 | 21.4 | 34.7 | 30.4 | 27.6 | 24.1 |
+
+K2's fertilizer, made throwable, survives adding and removing Solarpunk: in a chest, on a belt, in a greenhouse, on the ground and
+in an inserter's filter (tried on the real mods).
+
 ## What K2SO is now
 
 For Factorio 2.1, K2SO is a layer on top of Krastorio 2 (K2), which it requires. Most clashes come from K2 itself, so support has two parts:
@@ -124,8 +155,9 @@ This needs the mods from the portal, with your login: Krastorio2-spaced-out, Kra
 
 Measured with the stand-ins, and the same with the mods themselves.
 
-- **Solar locomotive: the numbers stay.** With three of K2's wagons it does 960 tiles in 26.3 s, against 32.1 s without K2, and in
-  21.3 s with all research. The post charges at 3.33 MW and the roof gives 33 kW. Braking gives back a third, as before.
+- **Solar locomotive:** with three of K2's wagons it does 960 tiles in 31.7 s, against 32.1 s without K2, and in 25.0 s with all
+  research. The post charges at 2.25 MW and the roof gives 33 kW. Braking gives back a third, as before. The first numbers, two
+  thirds of a locomotive, gave 26.3 and 21.3 s and were too strong.
 - **Sun:** over a day a panel averages 70 kW, a tracker 89 and a lily 210.
 - **Wind:** K2SO's percentages are its wind divided by 15. In full wind on Vulcanus its turbine gives 107 kW (533%), and ours 693, 693 and
   2,309 kW, and 69 for a pole (231%). Legendary ones give 2.5 times that, so nothing is lost at a limit.

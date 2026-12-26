@@ -3,10 +3,11 @@
 
 local gardens = require("scripts.garden-growth")
 
-local NAME = "solarpunk-fertilizer"
+local BAG = require("scripts.bag")
+local NAME = "solarpunk-fertilizer" -- of what a bag does where it lands
 
 local function give_back(event, surface, reason)
-  local bag = {name = NAME, count = 1, quality = event.quality}
+  local bag = {name = BAG, count = 1, quality = event.quality}
   local thrower = event.cause_entity or event.source_entity
   local inserted = 0
   if thrower and thrower.valid and thrower.type == "character" then

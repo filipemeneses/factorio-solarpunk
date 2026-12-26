@@ -18,7 +18,7 @@ local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 
 local NAME = "solarpunk-biogas-digester"
-local FERTILIZER = "solarpunk-fertilizer"
+local FERTILIZER = require("scripts.bag")
 -- Each digester is looked at every 15 ticks, a fifth of them at a time. From 50 on it takes longer: 200 a second at most.
 local UPDATE_TICKS, ROUND = 3, 5
 local PER_UPDATE = 10

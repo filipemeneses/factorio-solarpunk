@@ -57,7 +57,9 @@ data:extend({
   {type = "recipe-category", name = "kr-growing"},
   {type = "fuel-category", name = "kr-vehicle-fuel"}, fuel,
   item("kr-sand", "stone"), item("kr-glass", "iron-plate"), item("kr-coke", "coal"), item("kr-fertilizer", "sulfur"),
+  item("kr-iron-beam", "iron-stick"),
   greenhouse, placed("kr-greenhouse", "assembling-machine-2"), turbine, placed("kr-wind-turbine", "solar-panel"),
+  recipe("kr-iron-beam", "crafting", 2, {{"iron-plate", 2}}, "kr-iron-beam", 1),
   recipe("kr-sand", "crafting", 1, {{"stone", 2}}, "kr-sand", 2),
   recipe("kr-glass", "smelting", 16, {{"kr-sand", 16}}, "kr-glass", 8),
   recipe("kr-coke", "smelting", 16, {{"coal", 6}, {"wood", 6}}, "kr-coke", 6),
@@ -70,7 +72,7 @@ data:extend({
   technology("kr-greenhouse", RED, {"kr-stone-processing"}, "kr-greenhouse", "wood"),
   technology("kr-bio-processing", RED, {"kr-greenhouse", "sulfur-processing"}, "kr-fertilizer", "kr-wood-with-fertilizer"),
 })
-data.raw["recipe"]["kr-wind-turbine"].enabled = true
+for _, name in pairs({"kr-wind-turbine", "kr-iron-beam"}) do data.raw["recipe"][name].enabled = true end
 data.raw["recipe"]["kr-wood-with-fertilizer"].main_product = ""
 data.raw["recipe"]["kr-wood-with-fertilizer"].icon = "__base__/graphics/icons/wood.png"
 data.raw["recipe"]["kr-wood-with-fertilizer"].subgroup = "raw-resource"

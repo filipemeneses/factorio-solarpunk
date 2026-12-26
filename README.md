@@ -91,8 +91,10 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 ## With Krastorio 2
 
 - Our solar, train, biogas and steam machines match its numbers, with and without Spaced Out.
+- A solar locomotive with all its research reaches nine tenths of a locomotive on Krastorio's Fuel.
 - Solar kilns and furnaces smelt its recipes without pollution. You choose the recipe, as in its own furnaces.
-- Our fertilizer is called compost there, and its greenhouse takes it. Our wind turbine is called steel wind turbine.
+- Digesters make Krastorio's own fertilizer, and ports and gardens take it. The daisugi grove comes with your first rainwater collector.
+- Our wind turbine is called steel wind turbine there.
 - With Spaced Out, saplings come with Gardening, and our wind machines follow its planets.
 
 **More** · [Recipes, research, options and inspirations](https://github.com/filipemeneses/factorio-solarpunk#more-detail)
@@ -475,7 +477,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |
 | `alien-biomes`, `alien-biomes-fade` | Alien Biomes: what grows on its ground, restoring, wearing out, the sprayer, layers; the desert's return | `-ExtraMods`, `-Ticks 200000`, `1300000` |
-| `krastorio-numbers`, `krastorio-kiln`, `krastorio-sun`, `krastorio-saplings`, `krastorio-wind` | Krastorio 2 and Spaced Out: names, energy from wood to petroleum, glass, compost, no pollution, a day of sun, Gardening's saplings, and the wind of Vulcanus up to legendary turbines. The numbers that other tests expect with it are in `dev/tests/numbers.lua` | `-Setup space-age`, `-ExtraMods dev\stand-ins`, `-Ticks 100000` |
+| `krastorio-numbers`, `krastorio-kiln`, `krastorio-grove`, `krastorio-sun`, `krastorio-saplings`, `krastorio-wind` | Krastorio 2 and Spaced Out: names, energy from wood to petroleum, glass, the one fertilizer, how good the solar locomotive is at most, no pollution, what brings the grove, a day of sun, Gardening's saplings, and the wind of Vulcanus up to legendary turbines. The numbers that other tests expect with it are in `dev/tests/numbers.lua` | `-Setup space-age`, `-ExtraMods dev\stand-ins`, `-Ticks 100000` |
 | `rover-sprayer`, `rover-sprayer-sweep`, `rover-sprayer-tonic`, `rover-sprayer-jobs` | The solar rover's sprayer: the strip it greens at full speed, how tonic is loaded and how long it lasts, fires, planter boxes, no harm | |
 | `timber-fence`, `timber-wall` | Who gets through, what breaks it, gates 1 to 6 tiles wide, snow on Aquilo | |
 | `paint-brush`, `paint-brush-fence` | Every paint on walls, fences, gates, ghosts and blueprints. Clicks and drags are told to its script; a real mouse needs the game | |

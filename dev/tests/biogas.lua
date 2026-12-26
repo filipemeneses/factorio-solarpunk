@@ -4,7 +4,7 @@
 return function(say, expect, lab_surface)
   local OURS = require("numbers")
   local DIGESTER, GENERATOR = "solarpunk-biogas-digester", "solarpunk-biogas-generator"
-  local GAS, FERTILIZER = "solarpunk-biogas", "solarpunk-fertilizer"
+  local GAS, BAG = "solarpunk-biogas", OURS.bag
   local GRASS, MEADOW = "solarpunk-garden-grass", "solarpunk-flower-meadow"
   local working, full = defines.entity_status.working, defines.entity_status.full_output
   local N, E, S, W = defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west
@@ -21,7 +21,7 @@ return function(say, expect, lab_surface)
     return d
   end
   local function power(x, y) put("electric-energy-interface", x, y); put("substation", x + 3, y) end
-  local function fertilizer(d) return d.get_output_inventory().get_item_count(FERTILIZER) end
+  local function fertilizer(d) return d.get_output_inventory().get_item_count(BAG) end
   local function near(got, want, share) return math.abs(got - want) <= share * want end
 
   -- The drum pictures of a digester: the height shown (1 to 16) and the animation's name.
@@ -174,16 +174,16 @@ return function(say, expect, lab_surface)
       B.edge = digester(-30, -30, {wood = 1})
       B.edge.set_fluid(1, {name = GAS, amount = 190})
       B.heap = digester(-20, -30, {["raw-fish"] = 5})
-      B.heap.get_output_inventory()[1].set_stack{name = FERTILIZER, count = 100}
+      B.heap.get_output_inventory()[1].set_stack{name = BAG, count = 100}
       put("storage-tank", -23.5, -32.5) -- its lower right connection
       put("pipe", -22.5, -30.5)
       if B.spage then
         B.fine = digester(-10, -30)
         B.fine.insert{name = "raw-fish", count = 2}
-        B.fine.get_output_inventory()[1].set_stack{name = FERTILIZER, count = 1}
+        B.fine.get_output_inventory()[1].set_stack{name = BAG, count = 1}
         B.best = digester(0, -30)
         B.best.insert{name = "raw-fish", count = 2, quality = "legendary"}
-        B.best.get_output_inventory()[1].set_stack{name = FERTILIZER, count = 1}
+        B.best.get_output_inventory()[1].set_stack{name = BAG, count = 1}
         B.old = digester(10, -30, {["raw-fish"] = 2})
       end
       return 600
@@ -385,7 +385,7 @@ return function(say, expect, lab_surface)
     return count
   end
   local function throw(x, y, from)
-    B.surface.create_entity{name = FERTILIZER, position = {x + 2, y + 2}, target = {x, y}, speed = 0.3, source = from, force = "player"}
+    B.surface.create_entity{name = "solarpunk-fertilizer", position = {x + 2, y + 2}, target = {x, y}, speed = 0.3, source = from, force = "player"}
   end
   local garden =
   {
@@ -427,7 +427,7 @@ return function(say, expect, lab_surface)
       return 120
     end,
     function()
-      local kept = B.hand.get_item_count(FERTILIZER)
+      local kept = B.hand.get_item_count(BAG)
       local spilled = B.surface.count_entities_filtered{name = "item-on-ground"}
       say("dirty air, full bloom and bare ground:", kept, "of 3 bags back with the thrower,", spilled, "on the ground")
       expect(kept == 3 and spilled == 1, "bags that would do nothing come back", kept, spilled)

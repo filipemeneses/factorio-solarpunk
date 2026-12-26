@@ -20,6 +20,7 @@ raw["boiler"]["heat-exchanger"].energy_consumption, raw["boiler"]["heat-exchange
 local turbine = raw["generator"]["steam-turbine"]
 turbine.fluid_usage_per_tick, turbine.max_power_output, turbine.maximum_temperature = 50 / 60, "10MW", 415
 raw["item"]["wood"].fuel_value, raw["item"]["coal"].fuel_value = "1.25MJ", "6MJ"
+raw["item"]["coal"].fuel_acceleration_multiplier, raw["item"]["coal"].fuel_top_speed_multiplier = 0.5, 0.6
 raw["item"]["wood"].stack_size = 200 -- as most of its raw materials
 
 -- Cars and tanks take only fuel made for them, and an offshore pump needs electricity.

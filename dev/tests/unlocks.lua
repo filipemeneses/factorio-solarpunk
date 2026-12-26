@@ -36,9 +36,6 @@ return function(say, expect)
       end
       say(count, "recipes from the start")
 
-      local function recipe_of(list, name)
-        for _, recipe in pairs(list) do if recipe == name then return true end end
-      end
       local function research(technology)
         for _, p in pairs(technology.prerequisites) do if not p.researched then research(p) end end
         technology.researched = true
@@ -52,8 +49,6 @@ return function(say, expect)
         if ours[1] then
           for _, t in pairs(force.technologies) do t.researched = false end
           research(technology)
-          local growing = force.technologies["kr-greenhouse"] -- Krastorio 2's, which the wood with compost is grown in
-          if growing and recipe_of(ours, "solarpunk-wood-with-compost") then research(growing) end
           local trigger = technology.prototype.research_trigger
           local made = trigger and trigger.type == "craft-item" and (type(trigger.item) == "table" and trigger.item.name or trigger.item)
           for _, recipe in pairs(ours) do

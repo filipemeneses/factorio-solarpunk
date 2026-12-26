@@ -51,15 +51,13 @@ return function(say, expect, lab_surface)
   {
     ["krastorio-numbers"] = {function()
       -- Names, and the texts that tell other numbers.
-      readable("solarpunk-compost", item["solarpunk-fertilizer"], {"localised_name"})
       for ours, steel in pairs({["solarpunk-wind-turbine"] = "steel-wind-turbine", ["solarpunk-wind-turbine-2"] = "steel-wind-turbine-2"}) do
         for _, kind in pairs({"entity", "item", "recipe", "technology"}) do readable(steel, prototypes[kind][ours], {"localised_name"}) end
         readable(steel, entity[ours .. "-remnants"], {"localised_name"})
       end
-      for _, name in pairs({"solarpunk-biogas-digester", "solarpunk-restoration-port", "solarpunk-daisugi-grove", "solarpunk-charging-post"}) do
+      for _, name in pairs({"solarpunk-daisugi-grove", "solarpunk-charging-post"}) do
         readable(name .. "-krastorio", entity[name], {"localised_description"})
       end
-      readable("solarpunk-biogas-krastorio", prototypes.technology["solarpunk-biogas"], {"localised_description"})
 
       -- Nothing gains energy on its way from wood to petroleum, and little is lost.
       local digest, refine = recipe["solarpunk-biogas-from-wood"], recipe["solarpunk-petroleum-gas-from-biogas"]
@@ -68,29 +66,50 @@ return function(say, expect, lab_surface)
         energy(refine.products) / 1e6, "MJ in", refine.energy, "s")
       expect(gas <= wood and gas > 0.9 * wood, "gas from wood", gas, "of", wood)
       expect(amount(digest.products, "solarpunk-biogas") == 12, "biogas from wood", amount(digest.products, "solarpunk-biogas"))
-      local _, chance = amount(digest.products, "solarpunk-fertilizer")
-      expect(close(chance, 0.4), "the chance of compost", chance)
+      local _, chance = amount(digest.products, "kr-fertilizer")
+      expect(close(chance, 0.4), "the chance of fertilizer", chance)
       expect(close(12 / digest.energy, 3), "the digester's pace", 12 / digest.energy) -- 3 biogas a second, as everywhere
       local into, out = energy(refine.ingredients), energy(refine.products)
       expect(out <= into and out > 0.9 * into, "petroleum from gas", out, "of", into)
 
       expect(amount(recipe["solarpunk-daisugi-cutting"].products, "wood") == 16, "wood of a cut", amount(recipe["solarpunk-daisugi-cutting"].products, "wood"))
 
-      -- Glass for the lenses, and compost for the greenhouse.
+      -- Glass for the lenses.
       for name, count in pairs({[KILN] = 5, [FURNACE] = 10}) do
         expect(amount(recipe[name].ingredients, "kr-glass") == count and amount(recipe[name].ingredients, "copper-plate") == 0, name, "takes glass")
         local back = recipe[name .. "-recycling"]
         if back then expect(amount(back.products, "kr-glass") > 0 and amount(back.products, "copper-plate") == 0, name, "gives its glass back") end
       end
-      local ours, theirs = recipe["solarpunk-wood-with-compost"], recipe["kr-wood-with-fertilizer"]
-      expect(amount(ours.ingredients, "solarpunk-fertilizer") == 1 and amount(ours.ingredients, "kr-fertilizer") == 0, "wood grows with compost")
-      expect(amount(ours.products, "wood") == amount(theirs.products, "wood") and ours.energy == theirs.energy
-        and amount(ours.ingredients, "tree-seed") == amount(theirs.ingredients, "tree-seed"), "as much as with K2's fertilizer")
 
-      -- The solar locomotive: two thirds of a locomotive's power, its weight, brakes and speed, and a battery that lasts as long.
+      -- One fertilizer: K2's, which can be thrown as ours was. Nothing that players see makes or takes ours.
+      local bag, ours = item["kr-fertilizer"], item["solarpunk-fertilizer"]
+      expect(bag.type == "capsule" and serpent.line(bag.capsule_action) == serpent.line(ours.capsule_action), "it is thrown", bag.type)
+      expect(ours.hidden and not bag.hidden, "ours is hidden")
+      local crushed = recipe["kr-crush-solarpunk-fertilizer"]
+      expect(not crushed or crushed.hidden, "and so is what a crusher does with it")
+      expect(bag.stack_size == 200, "it is still K2's own", bag.stack_size)
+      local seen = {}
+      for name, made in pairs(recipe) do
+        for _, list in pairs({made.ingredients, made.products}) do
+          -- K2 has a hidden recipe for every item there is, to destroy it in a crusher.
+          if name ~= "solarpunk-fertilizer-recycling" and name ~= "kr-crush-solarpunk-fertilizer" then expect(amount(list, "solarpunk-fertilizer") == 0, name, "still knows our fertilizer") end
+          if name:find("^solarpunk%-") and amount(list, "kr-fertilizer") > 0 then seen[name] = true end
+        end
+      end
+      for _, name in pairs({"solarpunk-biogas-from-wood", "solarpunk-biogas-from-raw-fish", "solarpunk-restoration-flight"}) do expect(seen[name], name, "without fertilizer") end
+
+      -- The solar locomotive: 45% of a locomotive's power and 78% of its speed, its weight and brakes, and a battery that lasts as
+      -- long. New, it is no slower than a locomotive on coal, and with all research never as good as one on K2's Fuel.
       local solar, coal = entity["solarpunk-solar-locomotive"], entity["locomotive"]
-      expect(close(solar.get_max_energy_usage(), coal.get_max_energy_usage() * 2 / 3), "its power", solar.get_max_energy_usage() * 60)
-      expect(solar.weight == coal.weight and solar.speed == coal.speed and solar.braking_force == coal.braking_force, "weight, speed and brakes")
+      expect(close(solar.get_max_energy_usage(), coal.get_max_energy_usage() * 0.45), "its power", solar.get_max_energy_usage() * 60)
+      expect(close(solar.get_max_speed(), coal.get_max_speed() * 0.78), "its speed", solar.get_max_speed() / coal.get_max_speed())
+      expect(solar.weight == coal.weight and solar.braking_force == coal.braking_force, "weight and brakes")
+      local best, fuel, poor = item["solarpunk-solar-locomotive-charge-3"], item["kr-fuel"], item["coal"]
+      local pull = 0.45 * best.fuel_acceleration_multiplier / fuel.fuel_acceleration_multiplier
+      local speed = 0.78 * best.fuel_top_speed_multiplier / fuel.fuel_top_speed_multiplier
+      say("with all research, against a locomotive on Fuel: power", pull, ", speed", speed)
+      expect(pull > 0.85 and pull < 0.95 and speed > 0.85 and speed < 0.95, "nine tenths of one on Fuel", pull, speed)
+      expect(0.78 > poor.fuel_top_speed_multiplier and 0.45 > 0.85 * poor.fuel_acceleration_multiplier, "about as good as one on coal")
       local lasts = item["solarpunk-solar-locomotive-charge"].fuel_value / solar.get_max_energy_usage() / 60
       expect(close(lasts, 100), "a battery lasts", lasts, "s at full power") -- 40 MJ at 400 kW without K2
       say("solar locomotive", solar.get_max_energy_usage() * 60 / 1000, "kW, battery", item["solarpunk-solar-locomotive-charge"].fuel_value / 1e6, "MJ")
@@ -126,6 +145,29 @@ return function(say, expect, lab_surface)
         say("pollution of kiln and furnace", ours, "; of a stone furnace", theirs)
         expect(ours == 0, "kiln and furnace pollute", ours)
         expect(theirs > 0, "the stone furnace doesn't, so this shows nothing")
+      end,
+    },
+
+    -- The grove comes with the first rainwater collector, and needs no steel.
+    ["krastorio-grove"] =
+    {
+      function()
+        local force, surface = game.create_force("krastorio-grove"), lab_surface("krastorio-grove")
+        C = {force = force}
+        expect(amount(recipe["solarpunk-daisugi-grove"].ingredients, "kr-iron-beam") == 10 and amount(recipe["solarpunk-daisugi-grove"].ingredients, "steel-plate") == 0, "built of iron beams")
+        force.technologies["automation"].researched = true
+        force.technologies["solarpunk-rainwater-collector"].researched = true
+        surface.create_entity{name = "electric-energy-interface", position = {0, -4}, force = force}
+        surface.create_entity{name = "substation", position = {4, -4}, force = force}
+        local maker = surface.create_entity{name = "assembling-machine-2", position = {0.5, 0.5}, force = force}
+        maker.set_recipe("solarpunk-rainwater-collector")
+        for _, part in pairs(recipe["solarpunk-rainwater-collector"].ingredients) do maker.insert{name = part.name, count = part.amount} end
+        expect(not force.technologies["solarpunk-daisugi-grove"].researched, "not before there is a collector")
+        return 1200
+      end,
+      function()
+        expect(C.force.technologies["solarpunk-daisugi-grove"].researched and C.force.recipes["solarpunk-daisugi-grove"].enabled, "the first collector brings the grove")
+        expect(not C.force.technologies["steel-processing"].researched, "before steel")
       end,
     },
 
@@ -217,6 +259,16 @@ return function(say, expect, lab_surface)
         local want = RATED[machine.name] and RATED[machine.name] * math.sqrt(80 / 15) or 20 * 80 / 15
         say(machine.quality, machine.name, "on Vulcanus", machine.kw, "kW, want", want * times[machine.quality])
         expect(close(machine.kw, want * times[machine.quality], 0.02), machine.quality, machine.name, "gives", machine.kw, "kW")
+        if RATED[machine.name] then -- and its tooltip tells it, for the windiest planet
+          local told
+          for _, field in pairs(entity[machine.name].custom_tooltip_fields) do
+            local value = field.quality_values[machine.quality]
+            if type(field.name[2]) == "table" and field.name[2][1] == "solarpunk.output-in-strong-wind" then
+              told = tonumber(value[2]) * (value[3][1] == "si-prefix-symbol-mega" and 1000 or 1)
+            end
+          end
+          expect(told and close(told, want * times[machine.quality], 0.002), machine.quality, machine.name, "tells", told, "kW on Vulcanus")
+        end
       end
       -- On a moon without wind, none of them.
       local calm = lab_surface("krastorio-calm")

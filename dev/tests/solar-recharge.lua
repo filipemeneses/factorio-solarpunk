@@ -129,7 +129,7 @@ return function(say, expect, lab_surface)
         line("manual", 60, {manual = true})
         return 1
       end,
-      run_for(5000),
+      run_for(6000),
       function()
         for _, name in pairs{"low", "both", "mixed"} do
           local run = runs[name]
@@ -201,7 +201,7 @@ return function(say, expect, lab_surface)
         line("weak", 0, {weak = 50000})
         return 1
       end,
-      run_for(8900),
+      run_for(9800),
       function()
         starts(runs.weak, "C A")
         local stay = runs.weak.stays and runs.weak.stays[1] or 0
@@ -241,7 +241,7 @@ return function(say, expect, lab_surface)
         line("two", 40, {targets = {{station = "twoC"}, {station = "twoB", wait_conditions = {{type = "time", ticks = 60}}}}})
         return 1
       end,
-      run_for(5000),
+      run_for(6000),
       function()
         starts(runs.group, "C A B")
         starts(runs.mate, "A B A")

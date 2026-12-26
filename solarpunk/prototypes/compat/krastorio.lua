@@ -8,9 +8,21 @@
 local wind = require("scripts.wind")
 local raw = data.raw
 local SPACED_OUT = mods["Krastorio2-spaced-out"] ~= nil
-local FERTILIZER = "solarpunk-fertilizer"
+local OUR_BAG, BAG = "solarpunk-fertilizer", "kr-fertilizer" -- scripts/bag.lua names the second one too
 
 local function watts(text) return util.parse_energy(text) * 60 end
+
+-- Puts one item in the place of another, in a recipe and in what a recycler gives back of it.
+local function swap(recipe, old, new)
+  for _, name in pairs({recipe, recipe .. "-recycling"}) do
+    local made = raw["recipe"][name] or {}
+    for _, parts in pairs({made.ingredients or {}, made.results or {}}) do
+      for _, part in pairs(parts) do
+        if part.name == old then part.name = new end
+      end
+    end
+  end
+end
 
 -- Pollution ---------------------------------------------------------------------------------------
 
@@ -29,12 +41,16 @@ raw["solar-panel"]["solarpunk-sun-lily-power"].production = string.format("%.0fW
 
 -- Solar locomotive --------------------------------------------------------------------------------
 
--- It has two thirds of a locomotive's power, whatever a locomotive has. Its battery and its charging post grow with that, so it
--- runs as long on a charge, and charges as fast, as it does without K2.
+-- K2 grades its fuels: on coal a locomotive has half its power and 60% of its speed, and all of both only on K2's own Fuel. With
+-- two thirds of the power, as without K2, ours overtook even that one once it had all its research, and made it pointless (a race
+-- with the user, 2026-12-25). So it starts about as good as a locomotive on coal. All of electric traction, which doubles the
+-- power and adds 15% to the speed, takes it to nine tenths of one on Fuel. Its battery and its charging post follow its power, so
+-- it runs as long on a charge, and charges as fast, as it does without K2.
+local POWER, SPEED = 0.45, 0.78
 local coal, train = raw["locomotive"]["locomotive"], raw["locomotive"]["solarpunk-solar-locomotive"]
-local stronger = watts(coal.max_power) / 600000
-train.max_power = string.format("%.0fW", watts(train.max_power) * stronger)
-train.weight, train.braking_force, train.max_speed = coal.weight, coal.braking_force, coal.max_speed
+local stronger = watts(coal.max_power) * POWER / watts(train.max_power)
+train.max_power = string.format("%.0fW", watts(coal.max_power) * POWER)
+train.weight, train.braking_force, train.max_speed = coal.weight, coal.braking_force, coal.max_speed * SPEED
 for name, item in pairs(raw["item"]) do
   if name:find("^solarpunk%-solar%-locomotive%-charge") or name == "solarpunk-solar-locomotive-flat" then
     item.fuel_value = string.format("%.0fJ", util.parse_energy(item.fuel_value) * stronger)
@@ -62,8 +78,14 @@ if petroleum then
   refine.energy_required = refine.energy_required * refine.ingredients[1].amount / taken
 end
 
--- Daisugi grove: 40% of what K2's greenhouse grows on the same 7x7, for a fifth of its power.
+-- Daisugi grove: 40% of what K2's greenhouse grows on the same 7x7, for a fifth of its power. That it needs no seeds is all it has
+-- over the greenhouse, so it is there as early (the user, 2026-12-25): it comes with the first rainwater collector instead of
+-- 200 tiles of garden, and is built of iron beams, as the greenhouse, instead of steel.
+local grove, collector = "solarpunk-daisugi-grove", "solarpunk-rainwater-collector"
 raw["recipe"]["solarpunk-daisugi-cutting"].results[1].amount = 16
+swap(grove, "steel-plate", "kr-iron-beam")
+raw["technology"][grove].prerequisites = {collector}
+raw["technology"][grove].research_trigger = {type = "craft-item", item = collector}
 
 -- Steam -------------------------------------------------------------------------------------------
 
@@ -78,38 +100,24 @@ if boiling and thruster then
   end
 end
 
--- Glass and compost -------------------------------------------------------------------------------
+-- Glass and fertilizer ----------------------------------------------------------------------------
 
--- The lenses are of K2's glass, instead of the copper of their mounts. A recycler gives that back too.
+-- The lenses are of K2's glass, instead of the copper of their mounts.
 if raw["item"]["kr-glass"] then
-  for _, name in pairs({"solarpunk-solar-kiln", "solarpunk-solar-furnace"}) do
-    local recycling = raw["recipe"][name .. "-recycling"]
-    for _, parts in pairs({raw["recipe"][name].ingredients, recycling and recycling.results}) do
-      for _, part in pairs(parts) do
-        if part.name == "copper-plate" then part.name = "kr-glass" end
-      end
-    end
-  end
+  for _, name in pairs({"solarpunk-solar-kiln", "solarpunk-solar-furnace"}) do swap(name, "copper-plate", "kr-glass") end
 end
 
--- Our fertilizer is called compost beside K2's own, and K2's greenhouse takes either.
-local growing = raw["recipe"]["kr-wood-with-fertilizer"]
-if growing then
-  local composted = table.deepcopy(growing)
-  composted.name = "solarpunk-wood-with-compost"
-  composted.localised_name = {"recipe-name.solarpunk-wood-with-compost"}
-  composted.order = "a[wood-with-fertilizer]-s[compost]"
-  composted.icon = nil
-  composted.icons =
-  {
-    {icon = "__base__/graphics/icons/wood.png", icon_size = 64},
-    {icon = "__solarpunk__/graphics/icons/fertilizer.png", icon_size = 64, scale = 0.25, shift = {-8, -8}},
-  }
-  for _, ingredient in pairs(composted.ingredients) do
-    if ingredient.name == "kr-fertilizer" then ingredient.name = FERTILIZER end
-  end
-  data:extend({composted})
-  table.insert(raw["technology"]["solarpunk-biogas"].effects, {type = "unlock-recipe", recipe = composted.name})
+-- There is one fertilizer, K2's: two of them felt like the same thing (the user, 2026-12-25). Digesters make it and restoration
+-- ports take it. It can be thrown at a garden as ours, which only a capsule can, so K2's item becomes one. Ours is hidden, but
+-- stays for games that had some before K2.
+local ours, bag = raw["capsule"][OUR_BAG], raw["item"][BAG]
+raw["item"][BAG] = nil
+bag.type, bag.capsule_action, bag.radius_color = "capsule", table.deepcopy(ours.capsule_action), ours.radius_color
+bag.localised_description = {"", bag.localised_description or {"item-description." .. BAG}, "\n", {"item-description." .. OUR_BAG}}
+data:extend({bag})
+ours.hidden = true
+for name in pairs(raw["recipe"]) do
+  if name:find("^solarpunk%-") and name ~= OUR_BAG .. "-recycling" then swap(name, OUR_BAG, BAG) end
 end
 
 -- What comes first --------------------------------------------------------------------------------
@@ -122,32 +130,26 @@ end
 
 -- Names and texts ---------------------------------------------------------------------------------
 
--- K2 has a Wind turbine and a Fertilizer of its own.
+-- K2 has a Wind turbine of its own.
 local function call(name, new, ...)
   for _, kind in pairs({...}) do raw[kind][name].localised_name = new end
   local recycling = raw["recipe"][name .. "-recycling"]
   if recycling then recycling.localised_name = {"recipe-name.recycling", new} end
 end
-call(FERTILIZER, {"item-name.solarpunk-compost"}, "capsule")
 for ours, steel in pairs({["solarpunk-wind-turbine"] = "solarpunk-steel-wind-turbine", ["solarpunk-wind-turbine-2"] = "solarpunk-steel-wind-turbine-2"}) do
   call(ours, {"entity-name." .. steel}, "electric-energy-interface", "item", "recipe", "technology")
   call(ours .. "-remnants", {"entity-name." .. steel .. "-remnants"}, "corpse")
 end
 
--- Texts that name the fertilizer, or tell a number changed above, have a second version for K2, whose key ends in "-krastorio"
+-- Texts that show our fertilizer, or tell a number changed above, have a second version for K2, whose key ends in "-krastorio"
 -- (locale/*/krastorio.cfg, made by dev/krastorio_texts.py). Another part of the mod may have put a text together from
 -- several, so only the piece that differs is swapped.
 local RETOLD =
 {
-  {"furnace", "entity", "solarpunk-biogas-digester"},
-  {"technology", "technology", "solarpunk-biogas"},
-  {"assembling-machine", "entity", "solarpunk-restoration-port"},
   {"assembling-machine", "entity", "solarpunk-daisugi-grove"},
   {"electric-pole", "entity", "solarpunk-charging-post"},
   {"assembling-machine", "entity", "solarpunk-sun-boiler"},
   {"thruster", "entity", "solarpunk-steam-thruster"},
-  {"recipe", "recipe", "solarpunk-restoration-flight"},
-  {"recipe", "recipe", "solarpunk-replanting-flight"},
   {"tips-and-tricks-item", "tips-and-tricks-item", "solarpunk-gardens-in-bloom"},
   {"tips-and-tricks-item", "tips-and-tricks-item", "solarpunk-greening-the-desert"},
   {"tips-and-tricks-item", "tips-and-tricks-item", "solarpunk-charging-trains"},

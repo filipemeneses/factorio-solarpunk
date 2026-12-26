@@ -2,6 +2,9 @@
 -- least. So a player knows how many to build. The numbers are for Nauvis, its day as every map starts with it, and a
 -- tracker that nothing shades.
 --
+-- Where another planet has more wind than Nauvis, as with Krastorio 2 Spaced Out, one more line tells the most they make on the
+-- windiest one.
+--
 -- They are worked out from what makes the power: each building's rating here, times the shares in scripts/wind.lua and
 -- scripts/sunlight.lua. It runs last, when other mods have added their qualities and changed what they wanted to.
 
@@ -15,16 +18,24 @@ local function power(watts)
   return {"", number .. " ", {"si-prefix-symbol-" .. prefix}, {"si-unit-symbol-watt"}}
 end
 
-local function line(name, watts)
+local function line(name, watts, planet)
   local values = {}
   for quality, spec in pairs(data.raw["quality"]) do
     values[quality] = power(watts * (spec.default_multiplier or 1 + 0.3 * spec.level))
   end
-  return {name = {name}, value = power(watts), quality_header = "quality-tooltip.maximum-power-output", quality_values = values}
+  local label = {name}
+  if planet then label = {"", label, " (", data.raw["planet"][planet].localised_name or {"space-location-name." .. planet}, ")"} end
+  return {name = label, value = power(watts), quality_header = "quality-tooltip.maximum-power-output", quality_values = values}
 end
 
 -- Where there are other planets, the average says that it is Nauvis's.
 local average = table_size(data.raw["planet"]) > 1 and "solarpunk.average-output-nauvis" or "solarpunk.average-output"
+
+-- The planet with the most wind, if any has more than Nauvis.
+local windiest, gale = nil, 1
+for name, share in pairs(data.raw["mod-data"]["solarpunk-winds"].data) do
+  if share > gale and data.raw["planet"][name] then windiest, gale = name, share end
+end
 
 -- `rating` is what the building, or the hidden part that works for it, makes at the most. The lines for the wind name it, as
 -- the game puts a "Max. output" of its own under a turbine, which knows no quality.
@@ -33,6 +44,7 @@ local function tell(building, rating, share, calm)
   local fields = building.custom_tooltip_fields or {}
   building.custom_tooltip_fields = fields
   fields[#fields + 1] = line(calm and "solarpunk.output-in-strong-wind" or "description.maximum-power-output", watts)
+  if calm and windiest then fields[#fields + 1] = line("solarpunk.output-in-strong-wind", watts * gale, windiest) end
   fields[#fields + 1] = line(average, watts * share)
   if calm then fields[#fields + 1] = line("solarpunk.output-in-calm", watts * calm) end
 end

@@ -4,6 +4,7 @@ return function(say, expect, lab_surface)
   local P = {}
   local BOX, TANK, GRASS = "solarpunk-planter-box", "solarpunk-planter-box-water", "solarpunk-garden-grass"
   local TECH, GROVE = "solarpunk-gardening", "solarpunk-daisugi-grove"
+  local K2 = require("numbers").k2 -- there the grove is earned with a rainwater collector (test krastorio-grove)
   local SECOND = 60
 
   local function lay(name, x0, y0, x1, y1)
@@ -99,8 +100,12 @@ return function(say, expect, lab_surface)
       expect(force.technologies[TECH].researched, "four boxes earned Gardening")
       expect(force.recipes[GRASS].enabled, "garden grass can be crafted")
       local grove = force.technologies[GROVE]
-      say("tiles so far, of the grove's 200", grove.saved_progress * 200)
       expect(not grove.researched and not force.recipes[GROVE].enabled, "the daisugi grove waits for more")
+      if K2 then
+        expect(grove.saved_progress == 0, "tiles don't count for the grove", grove.saved_progress)
+        return 500 * SECOND
+      end
+      say("tiles so far, of the grove's 200", grove.saved_progress * 200)
       expect(grove.saved_progress >= 0.25 and grove.saved_progress < 1, "but its count goes on", grove.saved_progress)
       local hive = force.technologies["solarpunk-beehive"]
       expect(hive.researched == (grove.saved_progress * 200 >= 100) and force.recipes["solarpunk-beehive"].enabled == hive.researched, "the beehive comes at 100")
@@ -110,11 +115,13 @@ return function(say, expect, lab_surface)
       status("grown", P.a, "complete")
       local force = game.forces.player
       expect(force.recipes["solarpunk-beehive"].enabled, "a garden this large earned the beehive")
-      expect(not force.technologies[GROVE].researched, "200 tiles, but the grove waits for steel")
-      force.technologies["automation-science-pack"].researched = true
-      expect(not force.technologies[GROVE].researched, "not for any other research")
-      force.technologies["steel-processing"].researched = true
-      expect(force.technologies[GROVE].researched and force.recipes[GROVE].enabled, "steel brings the grove the tiles had earned")
+      if not K2 then
+        expect(not force.technologies[GROVE].researched, "200 tiles, but the grove waits for steel")
+        force.technologies["automation-science-pack"].researched = true
+        expect(not force.technologies[GROVE].researched, "not for any other research")
+        force.technologies["steel-processing"].researched = true
+        expect(force.technologies[GROVE].researched and force.recipes[GROVE].enabled, "steel brings the grove the tiles had earned")
+      end
       local reach = 0
       for x = -6, 5 do for y = -6, 5 do
         if (x + 0.5) ^ 2 + (y + 0.5) ^ 2 <= 36 then reach = reach + 1 end

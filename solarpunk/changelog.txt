@@ -2,10 +2,13 @@
 Version: 0.18.0
 Date: ????
   Compatibility:
-    - Krastorio 2 and Krastorio 2 Spaced Out. What this mod adds now follows their numbers: the sunflower tracker, the sun lily, the solar locomotive and its charging post grow with the machines they are measured by, and biogas, the daisugi grove, the sun boiler and the steam thruster fit their wood, gas and steam. Without them nothing changes.
+    - Krastorio 2 and Krastorio 2 Spaced Out. What this mod adds now follows their numbers: the sunflower tracker and the sun lily grow with its solar panel, and biogas, the daisugi grove, the sun boiler and the steam thruster fit their wood, gas and steam. Without them nothing changes.
+    - The solar locomotive starts there about as good as a locomotive on coal. With all of electric traction it reaches nine tenths of one on Krastorio's Fuel, so both kinds of train stay worth using.
     - Solar kilns and furnaces no longer pollute there. As with every furnace of Krastorio 2, you choose the recipe. If you add it to a running game, all furnaces start empty and need a recipe, ours too.
-    - Our fertilizer is called compost there, and our wind turbine steel wind turbine, as Krastorio 2 has both names. Its greenhouse grows wood with our compost, and our lenses are made of its glass.
-    - With Spaced Out, saplings come with Gardening and seed bombs after them. Until now neither could be reached. Our wind machines follow that mod's planets, milder than its own turbine: 231% on Vulcanus, 153% on Fulgora, 58% on Gleba.
+    - There is one fertilizer there, Krastorio's own. Our digesters make it, our restoration ports take it, and you can throw it at a garden. Fertilizer you had before you added Krastorio 2 can still be thrown.
+    - The daisugi grove needs no seeds but makes less wood than Krastorio's greenhouse, so it comes early there: with your first rainwater collector, and without steel.
+    - Our wind turbine is called steel wind turbine there, as Krastorio 2 has a wind turbine too. Our lenses are made of its glass.
+    - With Spaced Out, saplings come with Gardening and seed bombs after them. Until now neither could be reached. Our wind machines follow that mod's planets, milder than its own turbine: 231% on Vulcanus, 153% on Fulgora, 58% on Gleba. Their tooltips also tell what they make in a strong wind on the windiest planet.
   Bugfixes:
     - With Space Age, a restoration port that got no seeds because old wood lay inside said that it was out of tree seeds. It now says that there is no room for wood: take the wood out and it goes on.
   Locale:

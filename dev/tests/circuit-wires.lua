@@ -6,7 +6,7 @@ return function(say, expect, lab_surface)
   local GREEN = defines.wire_connector_id.circuit_green
   local GO = {type = "virtual", name = "signal-A"}
   local PORT = "solarpunk-restoration-port"
-  local BAG = "solarpunk-fertilizer"
+  local BAG = require("numbers").bag
   local OFF = defines.entity_status.disabled_by_control_behavior
   local NAMES =
   {
