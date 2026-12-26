@@ -196,14 +196,15 @@ def ivy(rng, k, spots, dark="#3f5c10", light="#b4cc44"):
         blades(rng, k["bloom"], (x, y, z), (r, r, r * .9), int(700 * r), .13, .045, dark, light)
 
 
-def lens(k, at, w, h, R, frame, bar=.075):
-    """The sun-tracking Fresnel lens: a pale, milky sheet cut with bold rings, the sun caught in its middle."""
+def lens(k, at, w, h, R, frame, bar=.075, eye=0):
+    """The sun-tracking Fresnel lens: a pale, milky sheet cut with bold rings, the sun caught in its middle. `eye`: the size of a bull's eye, and rings that narrow outward."""
     n = 90
     u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij")
     p = np.stack([u * w / 2, np.full_like(u, -.03), v * h / 2], -1).reshape(-1, 3)
     d = np.hypot(u * w / h, v).ravel()               # rings round the middle, five to the frame
     q = (u * .5 - v * .6).ravel()
-    ring = .5 + .5 * np.cos(d * math.tau * 3.1)
+    turn = np.where(d < eye, d / max(eye, 1e-6) * .5, .5 + (d - eye) * 2.5 + (d - eye) ** 2 * .8) if eye else d * 3.1
+    ring = .5 + .5 * np.cos(turn * math.tau)
     c = np.outer(.62 + .38 * ring - .10 * q, np.array(lin("#8fa9a9")))
     c *= (1 - .72 * np.clip((.22 - ring) / .22, 0, 1))[:, None]              # the dark groove between two rings
     c += np.outer(np.exp(-(d / .20) ** 2) * 1.1 + np.exp(-(d / .50) ** 2) * .22, [1, .86, .55])
@@ -496,35 +497,36 @@ def timber_wind_turbine(rng, k):
 
 
 def solar_kiln(rng, k):
-    """A cobbled kiln, its mouth alight, under the lens."""
-    W, D, H = 1.8, 1.3, 1.22
-    k.box("stone", (0, 0, H / 2), (W - .12, D - .12, H - .04), None, (.28, .25, .22))
-    for face in ("front", "left", "top"):
-        rows, cols = (4, 4) if face != "top" else (3, 4)
+    """A kiln of a few fat stones that leans in, its mouth alight, under the lens."""
+    H, foot, top = 1.42, (1.10, .56), (.68, .36)          # half width and depth, at the foot and at the top
+    at = lambda z: [a + (b - a) * z / H for a, b in zip(foot, top)]
+    v = [Vector((sx * (f[0] - .07), sy * (f[1] - .07), z)) for z, f in ((0, foot), (H - .03, top)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    k["dark"].add(v, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], (.6, .5, .4))
+    rows = 4
+    for face in ("front", "left", "right"):
         for i in range(rows):
-            for j in range(cols + 1):
-                x = (j + (i % 2) * .5) / cols - .5
-                if abs(x) > .5 or face == "front" and (i + .5) / rows * H < .75 and abs(x * W) < .34:
+            z = (i + .5) / rows * H
+            w, d = at(z)
+            edges = np.cumsum([0] + [1 + .28 * math.sin(2.3 * i + 1.9 * j) for j in range(5 if face == "front" else 2)])
+            edges = edges / edges[-1] * 2 - 1
+            for q0, q1 in zip(edges, edges[1:]):
+                q, half = (q0 + q1) / 2, (q1 - q0) / 2 * .97
+                if face == "front" and z < .72 and abs(q * w) < .36:
                     continue
-                c = np.array(lin(rng.choice(["#ffffff", "#e8dcc4", "#d6d2cc", "#f4e4c0"]))) * rng.uniform(.75, 1.1)
-                s = (W if face != "left" else D) / cols * .53
-                y = (i + .5) / rows
-                at, rad = {"front": ((x * W, -D / 2, y * H), (s, .10, H / rows * .53)),
-                           "left": ((-W / 2, x * D, y * H), (.10, s, H / rows * .53)),
-                           "top": ((x * W, (y - .5) * D, H), (s, D / rows * .53, .07))}[face]
-                v, f = lump(rng, at, rad, .14, 1.4, 3, square=.35)
-                k["stone"].add(v, f, c)
-    k.box("dark", (0, -D / 2 - .01, .32), (.52, .10, .62))
-    fire(k, (0, -D / 2 - .085, .10), .44, .50)
-    for i in range(7):                               # the arch
-        a = math.pi * i / 6
-        v, f = lump(rng, (math.cos(a) * .33, -D / 2 - .09, .40 + math.sin(a) * .27), (.095, .10, .095), .1, 1.4, 3, square=.3)
-        k["stone"].add(v, f, (1.1, 1.05, .95))
+                c = np.array(lin(rng.choice(["#cfc0a2", "#b9a98b", "#d9cbb0", "#c6b697", "#a99a80", "#cfc0a2", "#b9a98b", "#b98f6c"]))) * rng.uniform(.95, 1.35) * (.60 + .75 * (i + 1) / rows)
+                size = H / rows * .485
+                where, rad = {"front": ((q * w, -d, z), (half * w, .11, size)), "left": ((-w, q * d, z), (.11, half * d, size)), "right": ((w, q * d, z), (.11, half * d, size))}[face]
+                k["stone"].add(*lump(rng, where, rad, .05, 1.6, 4, square=.66), c)
+    k.box("dark", (0, -foot[1] - .02, .34), (.62, .12, .66))
+    fire(k, (0, -foot[1] - .10, .10), .56, .58)
+    for i in range(5):                               # the arch: five wedges on two jambs
+        a = math.pi * (i + .5) / 5
+        k["stone"].add(*lump(rng, (math.cos(a) * .40, -foot[1] - .10, .40 + math.sin(a) * .36), (.125, .11, .125), .05, 1.6, 4, square=.45), np.array(lin("#d3c4a6")) * rng.uniform(1.6, 1.9))
     for s in (-1, 1):
-        k.box("stone", (s * .33, -D / 2 - .09, .19), (.17, .16, .38), None, (1.1, 1.05, .95))
-    k.box("stone", (0, -D / 2 - .14, .04), (.90, .24, .10))
-    k.cyl("steel", (.0, .0, H), (0, 0, H + .40), .08)
-    lens(k, (-.06, -.18, H + .46), 1.86, 1.20, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .12)
+        k["stone"].add(*lump(rng, (s * .41, -foot[1] - .10, .22), (.12, .11, .19), .05, 1.6, 4, square=.6), np.array(lin("#cbbb9c")) * 1.6)
+        k["stone"].add(*lump(rng, (s * .28, -foot[1] - .16, .02), (.27, .14, .08), .05, 1.6, 4, square=.6), np.array(lin("#b5a587")) * 1.5)
+    k.cyl("steel", (.0, .0, H - .1), (0, 0, H + .40), .08)
+    lens(k, (-.04, -.04, H + .42), 1.94, 1.30, rot("Z", 20) @ rot("Y", -10) @ rot("X", -30), "steel", .13, eye=.32)
     return 0, 30
 
 
