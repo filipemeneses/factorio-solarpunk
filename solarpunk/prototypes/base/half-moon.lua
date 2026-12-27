@@ -1,6 +1,6 @@
 -- Half-moon: a curved bank of earth and stones, dug by hand, that holds the rain. The bare ground round it turns green by itself
 -- (scripts/half-moon.lua). After the half-moons of the Sahel, and at their size: 4 metres wide and 2 deep. It is low, so people,
--- vehicles and animals go over it; only buildings don't fit on it. The ash hollow of Vulcanus (compat/vulcanus.lua) is its relative.
+-- vehicles and animals go over it; only buildings don't fit on it.
 --
 -- Art: factorio-art, examples/hollow-and-moon.
 local shape = require("prototypes.base.half-moon-shape")
@@ -76,7 +76,7 @@ data:extend({
     energy_required = 2,
     ingredients =
     {
-      {type = "item", name = "stone", amount = 5},
+      {type = "item", name = "stone", amount = 10},
       {type = "item", name = "solarpunk-garden-grass", amount = 1},
     },
     results = {{type = "item", name = name, amount = 1}},

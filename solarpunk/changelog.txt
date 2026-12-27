@@ -30,24 +30,25 @@ Date: 2026-12-27
 Version: 0.22.0
 Date: 2026-12-27
   Major Features:
-    - Half-moon: a curved bank of earth and stones that holds the rain. The desert around it turns green by itself, 88 tiles in 15 minutes, from the inside out, without water or power. The green stays even without the half-moon. People and vehicles go over it. It is made of 5 stone and 1 garden grass by hand, stands only on Nauvis, and opens after your first garden grass, once you know Gardening.
     - Ember lantern: a stone cast from lava that split as it cooled, with a heart that glows and never goes out. It shines day and night without power, air or heat, so it also lights space platforms and Aquilo. A foundry makes 8 of 100 lava, 1 calcite and 4 copper plates. It opens after 20 basalt paving. Space Age only.
   Features:
     - Basalt paving: slabs cast from lava that keep the folds it set in, as good underfoot as concrete. A foundry makes 10 of 100 lava and 10 stone, without water. It opens after your first foundry. Space Age only.
     - Ash hollow: one green plant in a pit of black ash behind a ring of stones, on 3x3 tiles. It needs no water and is only there to look at. Which plant grows in it is a surprise, and blueprints and better qualities keep it. It is made of 1 garden grass, 10 stone and 1 calcite by hand, stands only on Vulcanus, and opens after 50 basalt paving, once you know Gardening and Calcite processing.
     - In a running game, whatever you have already earned of these opens as soon as you load it.
   Locale:
-    - The new texts come in all fourteen translations, and the tips on greening the desert tell of the half-moon.
+    - The new texts come in all fourteen translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.21.0
 Date: 2026-12-27
   Major Features:
     - Solar canopy: a timber canopy with a roof of solar panels. On one tile of ground it makes as much power as three of them, 180 kW at noon and 126 kW on average, and belts, trains, machines and gardens still go on underneath. An electric pole anywhere under its 6x6 roof connects it. It is made of a timber canopy and 3 solar panels, meets timber canopies edge to edge, and can be placed over one to swap the two. It opens after your first timber canopy, once you know Solar energy.
-    - Metal garden: plants that draw the iron out of ordinary ground. 5 water a second and 60 kW give 15 iron ore a minute, for ever, without a mine and without pollution: half as much as an electric mining drill, and enough to feed one solar kiln. It is made of 6 planter boxes, 20 steel plates, 20 pipes and 10 electronic circuits, stands only on Nauvis, and opens after your first planter box, once you know Railway.
+    - Half-moon: a curved bank of earth and stones that holds the rain. The desert around it turns green by itself, 88 tiles in 30 minutes, from the inside out, without water or power. The green stays even without the half-moon. People and vehicles go over it. It is made of 10 stone and 1 garden grass by hand, stands only on Nauvis, and opens after your first garden grass, once you know Gardening.
   Features:
     - In a running game, whatever you have already earned of these opens as soon as you load it.
+  Balancing:
+    - A solar kiln made from a stone furnace takes 5 stone bricks more. Even a new furnace had made it for little more than half of the normal price.
   Locale:
-    - The new texts come in all fourteen translations.
+    - The new texts come in all fourteen translations, and the tips on greening the desert tell of the half-moon.
 ---------------------------------------------------------------------------------------------------
 Version: 0.20.0
 Date: 2026-12-27

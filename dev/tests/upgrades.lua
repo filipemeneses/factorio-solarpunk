@@ -73,7 +73,7 @@ return function(say, expect, lab_surface)
         expect(before[POND] == 10 and before[CANOPY] % 4 == 3, "grown", before[POND], before[CANOPY])
         expect(before[TOPIARY] == 7, "a brown spidertron", before[TOPIARY])
         expect(pool() == 6, "a pool under the port", pool())
-        expect(greened() == 12, "a half-moon three looks on", greened())
+        expect(greened() == 4, "a half-moon one look on", greened())
         return 1200
       end,
       function()
@@ -96,7 +96,7 @@ return function(say, expect, lab_surface)
         local rows = new[BOX].get_tooltip_fields()
         expect(#rows == 1 and rows[1].name[1] == "solarpunk.absorbs-now", "the box still tells what it cleans", #rows)
         expect(new[POND].graphics_variation == 11, "the pond grows on from there", new[POND].graphics_variation)
-        expect(greened() == 24, "the half-moon goes on from where it was", greened()) -- 12 if it had started anew
+        expect(greened() == 12, "the half-moon goes on from where it was", greened()) -- 8 at most if it had started anew
         new[POND].destroy()
         new[PORT].destroy()
         local fresh = put(POND, AT[POND])
