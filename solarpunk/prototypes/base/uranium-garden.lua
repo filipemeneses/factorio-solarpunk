@@ -74,7 +74,7 @@ data:extend({
     {
       {
         production_type = "input", filter = "water", volume = 2 * WATER * SECONDS,
-        pipe_connections = {{flow_direction = "input", direction = defines.direction.south, position = {0, 2}}},
+        pipe_connections = {{flow_direction = "input", direction = defines.direction.north, position = {-2, -2}}},
       },
     },
     graphics_set = graphics,

@@ -35,7 +35,7 @@ return function(say, expect, lab_surface)
       C.garden = put(NAME, 0.5, 0.5)
       put("substation", 5, 0)
       C.source = put("electric-energy-interface", 9, 0)
-      C.pipe = put("infinity-pipe", 0.5, 3.5)
+      C.pipe = put("infinity-pipe", -1.5, -2.5)
       C.pipe.set_infinity_pipe_filter{name = "water", percentage = 1, mode = "at-least"}
       return 60 * 41
     end,
