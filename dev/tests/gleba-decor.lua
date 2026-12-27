@@ -4,7 +4,7 @@ return function(say, expect, lab_surface)
   local GARDEN, MOSS, GLOW = "solarpunk-spore-garden", "solarpunk-moss-garden", "solarpunk-mushroom-garden"
   local LAMP, ARCH = "solarpunk-mycelium-lamp", "solarpunk-root-arch"
   local MANUAL = defines.build_check_type.manual
-  local N, E = defines.direction.north, defines.direction.east
+  local N, E, SOUTH = defines.direction.north, defines.direction.east, defines.direction.south
   local s, C
 
   local function fill(on, name, x0, y0, x1, y1)
@@ -81,7 +81,7 @@ return function(say, expect, lab_surface)
       end
       -- Arches, over a path either way.
       C.north, C.east = put(s, ARCH, -20, 40.5), put(s, ARCH, -10.5, 40, {direction = E})
-      C.gone, C.hurt, C.turned = put(s, ARCH, 0, 40.5), put(s, ARCH, 10, 40.5), put(s, ARCH, 20, 40.5)
+      C.gone, C.hurt, C.turned = put(s, ARCH, 0, 40.5), put(s, ARCH, 10, 40.5, {direction = SOUTH}), put(s, ARCH, 20, 40.5)
       for _, arch in pairs{C.north, C.east} do
         expect(stage(arch) == 1 and legs_at(arch.position.x, arch.position.y) == 2, "begins as canes, on two legs", stage(arch), legs_at(arch.position.x, arch.position.y))
       end
@@ -110,6 +110,12 @@ return function(say, expect, lab_surface)
         end
         local hurt = arch_at(10, 40.5)
         expect(math.abs(hurt.get_health_ratio() - 0.5) < 0.05, "a hurt arch stays hurt as it grows", hurt.get_health_ratio())
+        -- Turned round it is another plant, and stays that one when it grows and when robots bring a better one.
+        expect(hurt.direction == SOUTH, "it keeps its plant as it grows", hurt.direction)
+        put(s, "electric-energy-interface", 18, 47) put(s, "substation", 14, 47)
+        put(s, "roboport", 10, 47).insert{name = "construction-robot", count = 2}
+        put(s, "storage-chest", 13.5, 44.5).insert{name = ARCH, count = 1, quality = "epic"}
+        expect(hurt.order_upgrade{target = {name = hurt.name, quality = "epic"}, force = "player"}, "can be marked for a better one")
         -- One that is copied by a blueprint begins anew, a clone goes on, and one that is turned keeps its roots.
         local bag = game.create_inventory(1)
         bag.insert("blueprint")
@@ -142,10 +148,13 @@ return function(say, expect, lab_surface)
       expect(moss[30] > 100 and moss[30] < moss[60] * 0.75, "it grows slower with few of them", moss[30], moss[60])
       expect(moss[60] > 750 and math.abs(moss[600] - moss[60]) < 250, "at full speed, 60 or 600 are the same", moss[60], moss[600])
       expect(stage(arch_at(-20, 40.5)) == 3, "at half an hour it is at the third stage", stage(arch_at(-20, 40.5)))
+      local new = arch_at(10, 40.5)
+      expect(new.quality.name == "epic" and new.direction == SOUTH and stage(new) == 3 and legs_at(10, 40.5) == 2, "one that robots made better keeps its plant and its time",
+        new.quality.name, new.direction, stage(new), legs_at(10, 40.5))
       return 108000 + 4200
     end,
     function()
-      for _, at in pairs{{-20, 40.5}, {-10.5, 40}, {-20, 60.5}, {20, 40.5}} do
+      for _, at in pairs{{-20, 40.5}, {-10.5, 40}, {-20, 60.5}, {20, 40.5}, {10, 40.5}} do
         local arch = arch_at(at[1], at[2])
         expect(stage(arch) == 4 and legs_at(at[1], at[2]) == 2, "closed after an hour", stage(arch), legs_at(at[1], at[2]))
       end
