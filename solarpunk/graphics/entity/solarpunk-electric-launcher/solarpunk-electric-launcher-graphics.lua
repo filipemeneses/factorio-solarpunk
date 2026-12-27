@@ -3,29 +3,32 @@
 -- A long arm takes a parcel out of the loader and whirls it round, faster and faster, for as long as the parcel is made. Then the shutter slides off the chute and the arm
 -- whirls on until a ship calls; the claw lets go, the parcel flies up the chute, and the empty arm slows down to its rest. No script: all of it hangs on what a silo shows and when.
 --
--- While a parcel is made, the visual states play over everything else: `load`, then EVERY states in each of the speeds, then `full` round and round until it is done, and `hold`,
+-- While a parcel is made, the visual states play over everything else: `load`, then some states in each of the speeds, then `full` round and round until it is done, and `hold`,
 -- which covers the silo's arms on their way. Without power they go back one by one, so the arm coasts down; `unload` lays the parcel back.
 -- While a parcel waits, the silo's arms stand at their last picture, which is empty: through it one sees the whirling arm that is always drawn under them.
 -- The silo's arms go back from there to their first picture while the parcel flies: these pictures are the empty arm that stops. The first one is the arm at rest.
 -- The silo's doors are the shutter. They open by themselves when the parcel is done and shut after the throw.
 
 local path = "__solarpunk__/graphics/entity/solarpunk-electric-launcher/solarpunk-electric-launcher-"
-local STOPS, LOAD = 30, 12 -- pictures of `stop` and of `load`
+local STOPS = 30 -- pictures of `stop`
+local HOLD = 6 -- turns that cover the silo's arms on their way up
 
--- Seconds for a turn at normal quality and full power: STATE / 60 / turns. Each state is a whole number of turns, so that the next one begins where it ends, with the arm at rest over the loader.
--- `air`: the name its sounds hang on.
-local STATE, PACE, EVERY = 120, 0.1, 3 -- a state lasts STATE / PACE ticks
+-- How the arm gathers speed. A layer that belongs to a state shows its pictures evenly over that state, once, and its animation_speed counts for nothing: so what a state plays is
+-- written out picture by picture. An animation has room for 255 of them and a machine for 32 states, which makes 5 minutes; after that the arm goes on at full speed until the parcel is done.
+-- Vanilla's electromagnetic plant shows a new picture every 4 ticks. Here it is every 2 to 3.
+-- `air`: the name its sounds hang on. `turns` in a state of `ticks`; a half turn is allowed, as long as the arm is back at the loader when the last state ends. `skip`: every second picture.
+local PACE = 0.1 -- a state of duration 1 lasts 10 ticks
 local SPEEDS = {
-  {air = "air-1", turns = 5, sheet = "turn-a"},  -- 4.0 s
-  {air = "air-2", turns = 7, sheet = "turn-a"},  -- 2.9 s
-  {air = "air-3", turns = 10, sheet = "turn-a"}, -- 2.0 s
-  {air = "air-4", turns = 14, sheet = "turn-b"}, -- 1.4 s
-  {air = "air-5", turns = 18, sheet = "turn-b"}, -- 1.1 s
-  {air = "air-6", turns = 22, sheet = "turn-c"}, -- 0.9 s
-  {air = "air-7", turns = 26, sheet = "turn-c"}, -- 0.77 s
-  {air = "air-8", turns = 30, sheet = "turn-d"}, -- 0.67 s
+  {air = "air-1", sheet = "turn-a", turns = 2.5, ticks = 750, states = 6},          -- 5.0 s a turn
+  {air = "air-2", sheet = "turn-b", turns = 3.5, ticks = 760, states = 5},          -- 3.6 s
+  {air = "air-3", sheet = "turn-b", turns = 3.5, ticks = 570, states = 5},          -- 2.7 s
+  {air = "air-4", sheet = "turn-c", turns = 5, ticks = 600, states = 4},            -- 2.0 s
+  {air = "air-5", sheet = "turn-c", turns = 5, ticks = 450, states = 2},            -- 1.5 s
+  {air = "air-6", sheet = "turn-d", turns = 10, ticks = 660, states = 3, skip = 2}, -- 1.1 s
+  {air = "air-7", sheet = "turn-d", turns = 10, ticks = 510, states = 2, skip = 2}, -- 0.85 s
 }
-local FULL = SPEEDS[#SPEEDS]
+local FULL = {air = "air-8", sheet = "turn-d", ticks = 40} -- one turn, 0.67 s
+local START = 30 -- the first pictures, in which the arm gets going
 
 -- One sheet, or one picture of it (`frame`, from 1), with what its numbers say.
 local function sheet(file, extra)
@@ -41,42 +44,55 @@ local function pictures(file, extra)
   t.allow_forced_downscale = true -- as vanilla's big animations: weak GPUs may halve them
   return t
 end
-local function whirl(speed, per_tick) -- `per_tick`: how much of a state goes by in a tick
-  local count = require(path .. speed.sheet).frame_count
-  return pictures(speed.sheet, {animation_speed = count * speed.turns / STATE * (per_tick or 1)})
+local function whirl(speed, turns, from, start) -- `from`: where the arm stands at first, in turns. `start`: it stands still at first
+  local count, skip, played = require(path .. speed.sheet).frame_count, speed.skip or 1, {}
+  if start then for k = 0, START - 1 do played[k + 1] = math.floor(k * k / START / 2 + from * count + 0.5) % count + 1 end end
+  local gone = start and START / 2 or 0
+  for k = gone, turns * count / skip - 1 do played[#played + 1] = (k * skip + from * count) % count + 1 end
+  return pictures(speed.sheet, {frame_sequence = played})
 end
 
 local states = {{name = "still", duration = 1, next_active = "load", next_inactive = "still"}}
 local function state(name, duration, active, inactive) states[#states + 1] = {name = name, duration = duration, next_active = active, next_inactive = inactive} end
 state("load", 8, "air-1-1", "unload")
 state("unload", 8, "still", "still")
-local covered, shown = {"load", "unload"}, {} -- states with the floor drawn anew, so that nothing below shows
-local before = "unload"
+local covered, whirls = {"load", "unload"}, {} -- covered: states with the floor drawn anew, so that nothing below shows
+local angle, back = 0, {[0] = "unload"} -- where the arm stands, and the state to go back to from there
 for i, speed in ipairs(SPEEDS) do
-  shown[i] = {}
-  for k = 1, EVERY do
-    local name = speed.air .. "-" .. k
-    local next = k < EVERY and speed.air .. "-" .. k + 1 or SPEEDS[i + 1] and SPEEDS[i + 1].air .. "-1" or "full"
-    state(name, STATE, next, before)
-    before = name
-    covered[#covered + 1], shown[i][k] = name, name
+  whirls[i] = {}
+  for k = 1, speed.states do
+    local name, start = speed.air .. "-" .. k, i == 1 and k == 1
+    local next = k < speed.states and speed.air .. "-" .. k + 1 or SPEEDS[i + 1] and SPEEDS[i + 1].air .. "-1" or "full"
+    local stop = (angle + speed.turns) % 1
+    -- Without power the arm goes back state by state, each time into the last one that begins where it stands. Not into the first, where it gets going: from the second it lays the parcel down
+    state(name, speed.ticks * PACE + (start and 5 or 0), next, start and next or back[stop])
+    if not start then back[angle] = name end
+    local view = start and "start" or angle
+    whirls[i][view] = whirls[i][view] or {from = angle, start = start, states = {}}
+    table.insert(whirls[i][view].states, name)
+    covered[#covered + 1] = name
+    angle = stop
   end
 end
-state("full", STATE / FULL.turns, "full", "hold") -- one turn
-state("hold", 6 * STATE / FULL.turns, "still", "still")
+assert(angle == 0, "the arm has to end over the loader")
+state("full", FULL.ticks * PACE, "full", "hold") -- one turn
+state("hold", HOLD * FULL.ticks * PACE, "full", "still") -- to `full`: after a short power cut
 
 return function(launcher, parcel, remnants)
   local views = {
     -- always there, under the silo's arms: what one sees while a parcel waits
-    {name = FULL.air, animation = whirl(FULL, PACE), always_draw = true, constant_speed = true, secondary_draw_order = 1},
+    {name = FULL.air, animation = pictures(FULL.sheet, {animation_speed = require(path .. FULL.sheet).frame_count / FULL.ticks}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
     {animation = sheet("floor", {frame = 1}), draw_in_states = covered, always_draw = true, secondary_draw_order = 100},
     {animation = sheet("floor", {frame = 1}), draw_in_states = {"full", "hold"}, always_draw = true, secondary_draw_order = 100},
     {animation = sheet("stop", {frame = STOPS}), draw_in_states = {"load", "unload"}, always_draw = true, secondary_draw_order = 101},
-    {name = "load", animation = pictures("load", {animation_speed = LOAD / 8}), draw_in_states = {"load"}, always_draw = true, secondary_draw_order = 102},
-    {animation = pictures("load", {animation_speed = LOAD / 8, run_mode = "backward"}), draw_in_states = {"unload"}, always_draw = true, secondary_draw_order = 102},
-    {name = FULL.air, animation = whirl(FULL), draw_in_states = {"full", "hold"}, always_draw = true, secondary_draw_order = 101},
+    {name = "load", animation = pictures("load"), draw_in_states = {"load"}, always_draw = true, secondary_draw_order = 102},
+    {animation = pictures("load", {run_mode = "backward"}), draw_in_states = {"unload"}, always_draw = true, secondary_draw_order = 102},
+    {name = FULL.air, animation = whirl(FULL, 1, 0), draw_in_states = {"full"}, always_draw = true, secondary_draw_order = 101},
+    {name = FULL.air, animation = whirl({sheet = FULL.sheet, skip = 2}, HOLD, 0), draw_in_states = {"hold"}, always_draw = true, secondary_draw_order = 101},
   }
-  for i, speed in ipairs(SPEEDS) do views[#views + 1] = {name = speed.air, animation = whirl(speed), draw_in_states = shown[i], always_draw = true, secondary_draw_order = 101} end
+  for i, speed in ipairs(SPEEDS) do
+    for _, w in pairs(whirls[i]) do views[#views + 1] = {name = speed.air, animation = whirl(speed, speed.turns, w.from, w.start), draw_in_states = w.states, always_draw = true, secondary_draw_order = 101} end
+  end
   launcher.graphics_set = {
     animation_progress = PACE,
     states = states,
