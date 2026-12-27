@@ -16,7 +16,7 @@ local concrete = data.raw.tile["concrete"]
 paved({
   name = "solarpunk-basalt-paving",
   art = "basalt-paving",
-  mask = "garden-floor-mask",
+  mask = "garden-floor-edge-mask",
   layer = 38,
   map_color = {62, 60, 62},
   order = "g[basalt-paving]",
