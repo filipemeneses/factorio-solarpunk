@@ -11,6 +11,8 @@ local LOSES_FLUID = -- the engine empties machines with a fixed recipe on any ch
 local WAITS_FOR_GARDENING = {[P .. "garden-grass"] = true, [P .. "seed-bomb"] = true}
 -- Until 0.7.0 a canopy's variation was its vine, 1 to 4. Now each vine has four stages, and old ones keep their look, the third.
 local function old_canopy(variation) return (variation - 1) * 4 + 3 end
+-- Until 0.19.0 the wave that rocks the sun lilies ran wrong from north to south. Each lily gets its place in the new one.
+local swell = require("__solarpunk__.prototypes.base.swell")
 -- Until 0.12.0 solar furnaces had two module slots. Each is swapped for one with a single slot, so it gets a new number.
 local SWAPPED = P .. "solar-furnace"
 local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true}
@@ -45,6 +47,10 @@ return function(t, look)
     local swapped = {}
     for id, is in pairs(now) do if not before.buildings[id] and is.name:match("/(.*)") == SWAPPED then swapped[#swapped + 1] = id end end
     if not e.furnace.valid then e.furnace = game.surfaces.nauvis.find_entities_filtered{name = SWAPPED, position = {-140, 40}, radius = 2}[1] end
+    local rocks = {} -- the variation each lily should have, by its number
+    if helpers.compare_versions(storage.saved_by, "0.19.0") < 0 then
+      for _, s in pairs(game.surfaces) do for _, lily in pairs(s.find_entities_filtered{name = P .. "sun-lily"}) do rocks[lily.unit_number] = swell.variation(lily.position) end end
+    end
     for id, was in pairs(before.buildings) do
       local is = now[id]
       if not is and was.name:match("/(.*)") == SWAPPED then
@@ -54,6 +60,7 @@ return function(t, look)
       end
       expect(is, "on opening: gone:", was.name)
       if was.name:find(P .. "timber-canopy", 1, true) and helpers.compare_versions(storage.saved_by, "0.7.0") < 0 then was.variation = old_canopy(was.variation) end
+      if rocks[id] then was.variation = rocks[id] end
       for _, key in pairs(is and {"name", "direction", "variation", "items", "text"} or {}) do expect(is[key] == was[key], "on opening:", was.name, key, "was", was[key], "is", is[key]) end
       if is and not LOSES_FLUID[was.name:match("/(.*)")] then
         for fluid, amount in pairs(was.fluids) do expect((is.fluids[fluid] or 0) > amount * 0.95 - 5, "on opening:", was.name, "had", amount, fluid, "has", is.fluids[fluid] or 0) end
