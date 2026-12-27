@@ -100,7 +100,6 @@ SCENES["pipes-alone"] = {name = "stone-wall", pitch = 9, each = both(pipe(0, 3, 
 SCENES["sun-lilies"] = {name = S .. "sun-lily", pitch = 6, ground = "water"}
 SCENES["solar-panels"] = {name = "solar-panel", pitch = 6, power = true}
 SCENES["solar-canopies"] = {name = S .. "solar-canopy", pitch = 6, power = true} -- against solar-panels
-SCENES["metal-gardens-working"] = {name = S .. "metal-garden", power = true, each = water(1e5)} -- against assembling-machines-1-working
 SCENES["rovers"] = {name = S .. "solar-rover", pitch = 5}
 SCENES["cars"] = {name = "car", pitch = 5}
 SCENES["fence-gates"] = {name = S .. "timber-fence-gate", pitch = 3}

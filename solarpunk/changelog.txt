@@ -3,9 +3,8 @@ Version: 0.21.0
 Date: 2026-12-27
   Major Features:
     - Solar canopy: a timber canopy with a roof of solar panels. On one tile of ground it makes as much power as three of them, 180 kW at noon and 126 kW on average, and belts, trains, machines and gardens still go on underneath. An electric pole anywhere under its 6x6 roof connects it. It is made of a timber canopy and 3 solar panels, meets timber canopies edge to edge, and can be placed over one to swap the two. It opens after your first timber canopy, once you know Solar energy.
-    - Metal garden: plants that draw the iron out of ordinary ground. 5 water a second and 60 kW give 15 iron ore a minute, for ever, without a mine and without pollution: half as much as an electric mining drill, and enough to feed one solar kiln. It is made of 6 planter boxes, 20 steel plates, 20 pipes and 10 electronic circuits, stands only on Nauvis, and opens after your first planter box, once you know Railway.
   Features:
-    - In a running game, whatever you have already earned of these opens as soon as you load it.
+    - In a running game it opens as soon as you load it, if you have already earned it.
   Locale:
     - The new texts come in all fourteen translations.
 ---------------------------------------------------------------------------------------------------
