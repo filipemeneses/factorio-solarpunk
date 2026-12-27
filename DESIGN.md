@@ -351,7 +351,7 @@ Always optional: spent cells stay harmless, and vanilla reprocessing doesn't cha
 
 ### Other planets
 
-- **Gleba: spore garden.** Garden tiles absorb no spores and stop growing above 60. A Gleba version from moss to glowing mushrooms would live on them. Also a Gleba seed bomb and a mycelium lamp.
+- **Gleba: a seed bomb of its own.** The spore garden and the mycelium lamp are in the table above.
 - **Fulgora: lightning garden.** A rod whose glass flowers light up when struck. Also scrap mosaic floors.
 - **Aquilo: heated garden dome.**
 
