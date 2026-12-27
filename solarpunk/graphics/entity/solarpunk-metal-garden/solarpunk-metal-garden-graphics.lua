@@ -1,4 +1,4 @@
--- The uranium garden's sprites (factorio-art examples/uranium-garden) and how they play together.
+-- The metal garden's sprites (factorio-art examples/metal-garden) and how they play together.
 --
 -- A bed of flowers goes east on a belt, one row at a time, and a roller presses the ripe ones. Each step ends in the
 -- picture it began with, one row on, so it can go round for ever.
@@ -9,7 +9,7 @@
 -- pauses as well. Between two crafts it waits a while with water in the trough; only after that the last lump drops, the
 -- roller goes up, the water sinks into the earth and the earth dries.
 
-local path = "__solarpunk__/graphics/entity/solarpunk-uranium-garden/solarpunk-uranium-garden-"
+local path = "__solarpunk__/graphics/entity/solarpunk-metal-garden/solarpunk-metal-garden-"
 
 -- The pictures in the sheets, counted from 1. `step`: 20, the last looks as the first. `lift`: 9, from the roller on the bed
 -- to the roller at rest. `ore`: a lump drops from the lip, lands at 8 and sinks behind another (1 to 11), the next one rolls

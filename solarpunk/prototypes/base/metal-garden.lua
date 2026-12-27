@@ -1,20 +1,19 @@
--- Uranium garden: plants in shallow water draw the trace of uranium out of ordinary ground, and are pressed for it. A start on nuclear
--- power without an outpost and without sulfuric acid: six of them and one centrifuge keep one reactor burning (DESIGN.md).
+-- Metal garden: plants with their roots in water draw the iron out of ordinary ground, and are pressed for it. A little iron ore that never
+-- runs out, wherever there is water: half of what an electric mining drill gives, enough for one solar kiln (DESIGN.md).
 --
--- It is a crafting machine with one fixed recipe, so the engine does it all and no script runs. Its first ore opens the centrifuge:
--- scripts/uranium-garden.lua.
+-- It is a crafting machine with one fixed recipe, so the engine does it all and no script runs.
 --
--- Art: factorio-art examples/uranium-garden. How its pictures play together: solarpunk-uranium-garden-graphics.lua.
+-- Art: factorio-art examples/metal-garden. How its pictures play together: solarpunk-metal-garden-graphics.lua.
 
 local wires = require("prototypes.circuit-wires")
 
-local name = "solarpunk-uranium-garden"
-local growing = "solarpunk-uranium-growing"
-local icon = "__solarpunk__/graphics/icons/uranium-garden.png"
-local ore = data.raw["item"]["uranium-ore"]
+local name = "solarpunk-metal-garden"
+local growing = "solarpunk-metal-growing"
+local icon = "__solarpunk__/graphics/icons/metal-garden.png"
+local ore = data.raw["item"]["iron-ore"]
 local graphics = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
 
-local SECONDS, WATER, ORE = 40, 5, 5 -- of one harvest, a second, a harvest
+local SECONDS, WATER = 4, 5 -- of one harvest, a second. Its pictures drop one lump every four seconds, and each is one ore
 
 -- In time with the pictures: an accent's `frame` counts those of the state it names. All are sounds the mod or the game has: the
 -- grove's running water, the workbench's turning wheel for the bed and the roller, and ore as it is moved in an inventory.
@@ -65,19 +64,18 @@ data:extend({
     icon_size = ore.icon_size or 64,
     subgroup = "raw-resource",
     hidden = true,
-    hidden_in_factoriopedia = false, -- so that the page of uranium ore says where it comes from
+    hidden_in_factoriopedia = false, -- so that the page of iron ore says where it comes from
     hide_from_player_crafting = true,
     allow_productivity = false,
     allow_quality = false,
     auto_recycle = false,
     energy_required = SECONDS,
     ingredients = {{type = "fluid", name = "water", amount = WATER * SECONDS}},
-    results = {{type = "item", name = "uranium-ore", amount = ORE}},
+    results = {{type = "item", name = "iron-ore", amount = 1}},
   },
   {
     type = "assembling-machine",
     name = name,
-    localised_description = {"", {"entity-description." .. name}, " ", {"solarpunk.six-uranium-gardens"}},
     icon = icon,
     icon_size = 64,
     flags = {"placeable-neutral", "player-creation", "not-rotatable"},
@@ -131,7 +129,7 @@ data:extend({
     icon = icon,
     icon_size = 64,
     subgroup = "extraction-machine",
-    order = "z[solarpunk-uranium-garden]",
+    order = "z[solarpunk-metal-garden]",
     place_result = name,
     stack_size = 10,
   },
@@ -148,18 +146,5 @@ data:extend({
       {type = "item", name = "electronic-circuit", amount = 10},
     },
     results = {{type = "item", name = name, amount = 1}},
-  },
-  -- The game opens uranium processing, and so the centrifuge, only to whoever mines uranium ore, which takes sulfuric acid. A machine's first
-  -- ore opens this one, which nobody sees, and the script passes it on.
-  {
-    type = "technology",
-    name = "solarpunk-grown-uranium",
-    icon = ore.icon,
-    icon_size = ore.icon_size or 64,
-    hidden = true,
-    hidden_in_factoriopedia = true,
-    prerequisites = {name},
-    effects = {},
-    research_trigger = {type = "craft-item", item = "uranium-ore", count = 1},
   },
 })

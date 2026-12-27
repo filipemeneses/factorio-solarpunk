@@ -138,16 +138,17 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 
 The workbench is no recycler: it takes nothing apart, and an old machine only counts for the parts it is made of.
 
-| Uranium | Uranium garden | Electric mining drill |
+| Iron ore | Metal garden | Electric mining drill |
 |---|---|---|
-| Ore a minute | 7.5 | **15** |
-| Needs | **Water**, 5/s | A uranium patch, and 15 sulfuric acid a minute |
+| Ore a minute | 15 | **30** |
+| Needs | **Water**, 5/s | An iron patch |
 | Runs out | **Never** | With its patch |
 | Energy | **60 kW** | 90 kW |
 | Pollution | **None** | 10/min |
+| Made of | 130 iron, 15 copper, 24 stone bricks and 48 wood | **23 iron and 4.5 copper** |
 | Footprint | 5×5 | **3×3** |
 
-A nuclear reactor burns 43 ore a minute on average: six gardens and one centrifuge.
+One garden keeps one solar kiln fed. A mine is still the way to feed a large base: it takes a hundred gardens for the ore of 50 drills.
 
 ## Clean air
 
