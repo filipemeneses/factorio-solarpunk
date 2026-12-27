@@ -2,6 +2,8 @@
 --
 -- One rule for all the numbers: the old machine takes the place of the parts it is made of, and the rest is paid as in the
 -- normal recipe. So an old machine is worth as much as its parts, and nobody saves metal by making a new one for the bench.
+-- Only the stone furnace counts for more than it is made of: its 5 stone stand for 10 bricks, which take 20 stone and a
+-- furnace's time. That closes no loop: a recycled kiln gives 2.5 bricks, just what a furnace makes of 5 stone.
 
 local function retrofit(made, old, parts, suffix)
   local plain = data.raw["recipe"][made]
