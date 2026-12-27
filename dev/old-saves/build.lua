@@ -109,6 +109,21 @@ local function veteran()
   end
 end
 
+-- Shuts what the veteran's machines opened, all but what the new steps need. It has made what these steps wait for and researched
+-- what comes first, but the game only looks when the next one is made: so it is in a game that had this mod added half way.
+local function wait_again()
+  local waiting, force = {}, game.forces.veteran
+  local steps, made = prototypes.mod_data["solarpunk-steps"], force.get_item_production_statistics("workshop")
+  for name in pairs(steps and steps.data or {}) do
+    local trigger = prototypes.technology[name].research_trigger
+    if name ~= P .. "solar-kiln" and trigger.type == "craft-item" and made.get_input_count(trigger.item.name) >= trigger.count then
+      force.technologies[name].researched = false
+      waiting[#waiting + 1] = name
+    end
+  end
+  return waiting
+end
+
 local function railway(s, e)
   for x = -80, 80, 2 do put(s, "straight-rail", x + 1, -51, {direction = E}) put(s, "straight-rail", x + 1, -41, {direction = E}) end
   e.parked = put(s, P .. "solar-locomotive", 0, -51, {direction = E}) put(s, P .. "charging-post", 0, -54)
@@ -300,11 +315,12 @@ function build.tick(tick)
     end
     return
   end
+  storage.waiting = wait_again()
   storage.before = {counts = look.counts(), tiles = look.tiles(), buildings = look.buildings(), forces = look.forces(), workshop = look.workshop(), work = work, slime = look.slime()}
   storage.technologies = {}
   for name in pairs(prototypes.technology) do storage.technologies[name] = true end
   storage.saved_by = script.active_mods.solarpunk
-  look.say("saving", serpent.line(work), "buildings", table_size(storage.before.buildings), "recipes", table_size(storage.workshop), "forces", #game.forces)
+  look.say("saving", serpent.line(work), "buildings", table_size(storage.before.buildings), "recipes", table_size(storage.workshop), "forces", #game.forces, "steps that wait", serpent.line(storage.waiting))
   game.server_save("old")
 end
 

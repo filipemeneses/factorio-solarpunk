@@ -68,6 +68,9 @@ return function(t, look)
       end
     end
     look.say(when .. ":", "new steps that are open", serpent.line(open))
+    -- One that the save already had waits for the next thing made, as it did: no update opens a heap of them at once.
+    expect(stepless or #storage.waiting > 0, when .. ": no older step waits")
+    for _, name in pairs(storage.waiting) do expect(not game.forces.veteran.technologies[name].researched, when .. ":", name, "waited, and the update opened it") end
     for _, force in pairs(game.forces) do -- what an update adds to a step that was open already
       for name, technology in pairs(force.technologies) do
         for _, effect in pairs(technology.researched and name:find("^solarpunk") and technology.prototype.effects or {}) do

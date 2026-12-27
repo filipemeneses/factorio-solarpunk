@@ -30,7 +30,9 @@ local function had(force, was)
 end
 
 -- Has all that the step waits for been researched and made? The game only looks when something is made, so whoever made an
--- assembling machine before the update that brought a step after it would have to make another one.
+-- assembling machine before the update that brought a step after it would have to make another one. Asked only of steps that came
+-- later (was = false): in a game that had this mod added half way, older ones still wait for the next such thing, to open one by one,
+-- and an update must not open them all at once.
 local function earned(force, technology)
   local trigger = technology.prototype.research_trigger
   if trigger.type ~= "craft-item" then return false end
@@ -57,7 +59,7 @@ function lib.on_configuration_changed(change)
     for name, was in pairs(prototypes.mod_data["solarpunk-steps"].data) do
       for _, force in pairs(game.forces) do
         local technology = force.technologies[name]
-        if technology and not technology.researched and (old and had(force, was) or earned(force, technology)) then
+        if technology and not technology.researched and (old and had(force, was) or was == false and earned(force, technology)) then
           technology.researched = true
           more = more or technology.researched
         end
