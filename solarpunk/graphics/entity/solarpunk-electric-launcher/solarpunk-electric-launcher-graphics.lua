@@ -130,7 +130,7 @@ return function(launcher, parcel, remnants)
   parcel.rocket_sprite, parcel.rocket_shadow_sprite = nil, nil
   parcel.rocket_glare_overlay_sprite = sheet("parcel", {shift = util.add_shift(require(path .. "parcel").shift, {2.8, 0.566})}) -- from where the claw lets go
   parcel.rocket_initial_offset, parcel.rocket_rise_offset, parcel.rocket_launch_offset = {0, 0}, {0, 0}, {0, -256}
-  parcel.effects_fade_in_start_distance, parcel.effects_fade_in_end_distance = 0.1, 0.5
+  parcel.effects_fade_in_start_distance, parcel.effects_fade_in_end_distance = 0.7, 1.1 -- only when the arm lets go: the silo's arms keep their last picture for two ticks more
 
   remnants.animation = sheet("remnants", {direction_count = 1})
 end
