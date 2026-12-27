@@ -5,7 +5,7 @@ return function(say, expect)
   -- Mined, pumped, grown or gathered without a recipe.
   local FOUND = {"iron-ore", "copper-ore", "stone", "coal", "wood", "water", "crude-oil", "raw-fish", "steam", "spoilage",
     "solarpunk-garden-grass", "solarpunk-honey", "solarpunk-beeswax",
-    "scrap", "yumako", "carbonic-asteroid-chunk", "tungsten-ore", "calcite", "lava"} -- from Fulgora, Gleba, space and Vulcanus
+    "scrap", "yumako", "jellynut", "carbonic-asteroid-chunk", "tungsten-ore", "calcite", "lava"} -- from Fulgora, Gleba, space and Vulcanus
 
   local function missing(force, recipe, made)
     local have, more = {[made or ""] = true}, true
