@@ -5,12 +5,14 @@ return
   {
     {x = 0, y = 0, width = 236, height = 222, shift = {-0.0625, -0.203125}},
     {x = 236, y = 0, width = 242, height = 226, shift = {-0.0625, -0.078125}},
-    {x = 478, y = 0, width = 238, height = 204, shift = {0.078125, -0.0625}},
-    {x = 716, y = 0, width = 230, height = 224, shift = {-0.140625, 0.0625}},
+    {x = 478, y = 0, width = 238, height = 234, shift = {0.078125, -0.15625}},
+    {x = 716, y = 0, width = 230, height = 222, shift = {-0.140625, 0.046875}},
     {x = 946, y = 0, width = 274, height = 220, shift = {-0.203125, -0.046875}},
-    {x = 1220, y = 0, width = 222, height = 228, shift = {0.015625, -0.296875}},
+    {x = 1220, y = 0, width = 222, height = 240, shift = {-0.09375, -0.203125}},
     {x = 1442, y = 0, width = 222, height = 216, shift = {0.0625, 0.109375}},
     {x = 1664, y = 0, width = 230, height = 244, shift = {0.078125, -0.15625}},
+    {x = 0, y = 244, width = 276, height = 212, shift = {0.109375, -0.1875}},
+    {x = 276, y = 244, width = 218, height = 254, shift = {-0.1875, 0.0625}},
   },
   ["fern"] =
   {
