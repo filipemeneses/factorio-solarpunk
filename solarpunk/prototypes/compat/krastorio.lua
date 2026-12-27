@@ -124,9 +124,6 @@ for name in pairs(raw["recipe"]) do
   if name:find("^solarpunk%-") and name ~= OUR_BAG .. "-recycling" then swap(name, OUR_BAG, BAG) end
 end
 
--- K2's reactor takes twenty times the ore, so six uranium gardens are far from enough for one, and the text doesn't say so.
-raw["assembling-machine"]["solarpunk-uranium-garden"].localised_description = {"entity-description.solarpunk-uranium-garden"}
-
 -- What comes first --------------------------------------------------------------------------------
 
 -- K2's engines need neither steel nor pipes to be researched, so what we have behind Fluid handling and Landfill could be there

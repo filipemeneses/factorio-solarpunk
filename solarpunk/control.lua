@@ -55,7 +55,6 @@ local libraries =
   require("scripts.land-health"),
   require("scripts.tree-health"),
   require("scripts.daisugi-grove"),
-  require("scripts.uranium-garden"),
   require("scripts.tree-blueprints"),
   require("scripts.achievements"), -- after the features it looks back at
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards

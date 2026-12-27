@@ -144,8 +144,8 @@ data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions 
   {property = "pressure", min = 1000, max = 1000},
 }
 
--- Uranium is in Nauvis's ground alone.
-data.raw["assembling-machine"]["solarpunk-uranium-garden"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
+-- Elsewhere iron comes from lava, bacteria or scrap, and the ground is no garden soil.
+data.raw["assembling-machine"]["solarpunk-metal-garden"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
 
 -- The half-moon holds Nauvis's rain, on Nauvis's own ground.
 data.raw["simple-entity-with-owner"]["solarpunk-half-moon"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
