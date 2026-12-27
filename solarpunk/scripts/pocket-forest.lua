@@ -61,8 +61,9 @@ local function near(surface, x, y, reach, names, count)
 end
 
 -- One more piece somewhere in reach, unless the spot it falls on isn't free. grown: how much of its reach the wood has, up to 1.
--- True if it came up.
-local function sow(surface, record, kind, grown)
+-- True if it comes up: it is added to `new`, which is planted all at once, as one call for each costs three times as much. A spot that was tried is remembered, so that a wood that has filled up asks the game no more: of the tries for
+-- mushrooms more than nine in ten fall on such spots.
+local function sow(surface, record, kind, grown, new)
   local angle = record.turn
   if kind.at then -- radians from the first drift; the first gap is the one nearer to the south
     angle = angle + kind.at[math.random(#kind.at)] * (angle > math.pi / 2 and -1 or 1) + (math.random() - 0.5) * kind.wide
@@ -72,6 +73,17 @@ local function sow(surface, record, kind, grown)
   end
   local out = kind.near + (kind.far - kind.near) * grown * math.sqrt(math.random())
   local x, y = math.floor(record.x + math.cos(angle) * out), math.floor(record.y + SOUTH + math.sin(angle) * out)
+  local tried, spot = nil, nil
+  if kind.at then
+    tried = record.tried[kind.name]
+    if not tried then
+      tried = {}
+      record.tried[kind.name] = tried
+    end
+    spot = (x - math.floor(record.x)) * 64 + y - math.floor(record.y)
+    if tried[spot] then return end
+    tried[spot] = true
+  end
   -- In a larger planting this may be deep under the crowns. The southern drift goes on to where the trees end, and so does every other
   -- piece of floor. The other two drifts only come up at the sides of a planting, so that gaps stay between the drifts along a long one.
   if kind.at or record.floors % 2 == 0 then
@@ -85,31 +97,44 @@ local function sow(surface, record, kind, grown)
   if not (tile.valid and natural[tile.name]) then return end
   local long = kind.long or 0
   local there = {area = {{x - long, y}, {x + 1 + long, y + 1}}, limit = 1}
-  if kind.name == FLOOR then there.type, there.invert = TYPES, true end -- it lies under the trees too
-  if surface.count_entities_filtered(there) > 0 then return end
-  if kind.at then -- never two of a kind on a tile, and none on a bare lawn
-    if near(surface, x, y, 0, kind.name) or not near(surface, x, y, 1, FLOOR, natural[tile.name]) then return end
-    if kind.apart and near(surface, x, y, kind.apart, kind.name) then return end
-    if kind.clear and near(surface, x, y, 1, kind.clear) then return end
+  if surface.count_entities_filtered(there) > 0 then
+    if kind.name ~= FLOOR then return end
+    there.type, there.invert = TYPES, true -- it lies under the trees too
+    if surface.count_entities_filtered(there) > 0 then return end
   end
-  surface.create_decoratives{check_collision = true, decoratives = {{name = kind.name, position = {x, y}, amount = 1}}}
+  if kind.at then -- never two of a kind on a tile, and none on a bare lawn
+    if not near(surface, x, y, 1, FLOOR, natural[tile.name]) then
+      tried[spot] = nil -- the floor may still come
+      return
+    end
+    if near(surface, x, y, 0, kind.name) then return end
+    if kind.apart and near(surface, x, y, kind.apart, kind.name) then return end
+    if kind.clear then
+      if near(surface, x, y, 1, kind.clear) then return end
+      for _, one in pairs(new) do -- floor aside, no two kinds side by side among those of this look either
+        if one.name ~= FLOOR and math.abs(one.position[1] - x) <= 1 and math.abs(one.position[2] - y) <= 1 then return end
+      end
+    end
+  end
+  new[#new + 1] = {name = kind.name, position = {x, y}, amount = 1}
   return true
 end
 
 -- storage.pocket_forests = the woods still coming up (scripts/queue.lua): {surface, x, y, grown = looks done, with a fraction,
 -- turn = which way its first drift lies, within 35 degrees of south, floors = pieces of floor sown,
--- young = its trees still grow}
+-- young = its trees still grow, tried = the spots tried for each kind of plant}
 local function look(record)
   local surface = record.surface
   if not surface.valid then return false end
   local speed = settings.global[SPEED].value * garden_air(surface, record)
   if speed == 0 then return end
   if surface.count_entities_filtered{area = box(record.x, record.y, REACH), type = TYPES, limit = SIDE} < SIDE then -- felled
-    surface.destroy_decoratives{area = box(record.x, record.y, REACH), name = FLOOR}
+    surface.destroy_decoratives{area = box(record.x, record.y + SOUTH, REACH), name = FLOOR}
     return false
   end
   local first = math.floor(record.grown) + 1
   record.grown = math.min(LOOKS, record.grown + speed)
+  local new = {}
   for step = first, math.floor(record.grown) do
     for _, kind in ipairs(PLAN) do
       local from = record.young and kind.young or kind.from
@@ -118,12 +143,13 @@ local function look(record)
         local done = step - from
         for _ = 1, math.floor((done + 1) * kind.count / length) - math.floor(done * kind.count / length) do
           for _ = 1, kind.at and TRIES or 1 do
-            if sow(surface, record, kind, math.min(1, 0.4 + 0.8 * done / length)) then break end
+            if sow(surface, record, kind, math.min(1, 0.4 + 0.8 * done / length), new) then break end
           end
         end
       end
     end
   end
+  if new[1] then surface.create_decoratives{check_collision = true, decoratives = new} end
   return record.grown < LOOKS
 end
 
@@ -165,7 +191,7 @@ function lib.planted(surface, position)
   surface.create_decoratives{check_collision = false, decoratives = {{name = FLOOR, position = {math.floor(x), math.floor(y)}, amount = 1}}}
   storage.pocket_forests = storage.pocket_forests or queue.new()
   storage.pocket_forest_count = (storage.pocket_forest_count or 0) + 1
-  queue.add(storage.pocket_forests, storage.pocket_forest_count, {surface = surface, x = x, y = y, grown = 0, floors = 0,
+  queue.add(storage.pocket_forests, storage.pocket_forest_count, {surface = surface, x = x, y = y, grown = 0, floors = 0, tried = {},
     turn = math.pi / 2 + (math.random() - 0.5) * 1.2, young = surface.count_entities_filtered{area = box(x, y, SIDE), type = "plant", limit = 1} > 0})
 end
 
