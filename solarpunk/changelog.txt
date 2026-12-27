@@ -6,7 +6,7 @@ Date: 2026-12-27
     - Ember lantern: a stone cast from lava that split as it cooled, with a heart that glows and never goes out. It shines day and night without power, air or heat, so it also lights space platforms and Aquilo. A foundry makes 8 of 100 lava, 1 calcite and 4 copper plates. It opens after 20 basalt paving. Space Age only.
   Features:
     - Basalt paving: slabs cast from lava that keep the folds it set in, as good underfoot as concrete. A foundry makes 10 of 100 lava and 10 stone, without water. It opens after your first foundry. Space Age only.
-    - Ash hollow: one green plant in a pit of black ash behind a ring of stones, on 3x3 tiles. It needs no water and is only there to look at. Which plant grows in it is a surprise, and blueprints keep it. It is made of 1 garden grass, 10 stone and 1 calcite by hand, stands only on Vulcanus, and opens after 50 basalt paving, once you know Gardening and Calcite processing.
+    - Ash hollow: one green plant in a pit of black ash behind a ring of stones, on 3x3 tiles. It needs no water and is only there to look at. Which plant grows in it is a surprise, and blueprints and better qualities keep it. It is made of 1 garden grass, 10 stone and 1 calcite by hand, stands only on Vulcanus, and opens after 50 basalt paving, once you know Gardening and Calcite processing.
     - In a running game, whatever you have already earned of these opens as soon as you load it.
   Locale:
     - The new texts come in all fourteen translations, and the tips on greening the desert tell of the half-moon.
