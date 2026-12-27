@@ -1,8 +1,9 @@
--- Retrofit workbench: a small timber workbench where a machine you have outgrown is rebuilt into one of ours. It is an ordinary
+-- Retrofit workbench: a small timber frame where a machine you have outgrown is rebuilt into one of ours. It is an ordinary
 -- crafting machine with a recipe category of its own, so it costs no script. It takes nothing apart: that is the recycler's
 -- work. What it makes is in retrofits.lua, and prototypes/steps.lua opens it.
 --
--- PLACEHOLDER ART: the assembling machine's, until factorio-art examples/retrofit-workbench is done.
+-- Art: factorio-art examples/retrofit-workbench, brought here by art/import_workbench.py. It has no frozen look: it can't
+-- stand on Aquilo.
 
 local wires = require("prototypes.circuit-wires")
 
@@ -24,7 +25,7 @@ bench.selection_box = {{-1, -1}, {1, 1}}
 bench.circuit_connector = wires{26, 18, 16.5, 8}
 bench.crafting_categories = {retrofitting}
 bench.crafting_speed = 1
--- A small motor under the top drives the drill. The assembling machine takes 75 kW for half the speed, and pollutes.
+-- A small motor turns the wheel the machine stands on. The assembling machine takes 75 kW for half the speed, and pollutes.
 bench.energy_usage = "30kW"
 bench.energy_source = {type = "electric", usage_priority = "secondary-input"}
 bench.module_slots = 0
