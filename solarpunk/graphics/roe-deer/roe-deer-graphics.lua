@@ -1,9 +1,9 @@
--- Sizes in pixels, shifts in tiles. steps = pictures in a stride, stride = its length in tiles.
+-- Written by factorio-art, examples/green-bridge/deer_sheets.py. Sizes in pixels, shifts in tiles; the shadows are half as fine. steps = pictures in a stride, stride = its length in tiles.
 return
 {
-  steps = 16, stride = 0.58,
-  ["walk"] = {width = 144, height = 124, line_length = 16, shift = {0, -0.375}},
-  ["walk-shadow"] = {width = 168, height = 102, line_length = 16, shift = {0.4375, -0.0156}},
-  ["stand"] = {width = 144, height = 130, line_length = 4, shift = {0, -0.4219}},
-  ["stand-shadow"] = {width = 176, height = 102, line_length = 4, shift = {0.5, -0.0156}},
+  steps = 16, stride = 1.36,
+  ["walk"] = {width = 140, height = 174, line_length = 16, scale = 0.5, shift = {0, -0.390625}},
+  ["walk-shadow"] = {width = 110, height = 64, line_length = 16, scale = 1, shift = {0.78125, 0}},
+  ["stand"] = {width = 148, height = 156, line_length = 4, scale = 0.5, shift = {0, -0.59375}},
+  ["stand-shadow"] = {width = 100, height = 54, line_length = 4, scale = 1, shift = {0.6875, -0.03125}},
 }

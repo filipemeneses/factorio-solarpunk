@@ -3,7 +3,8 @@
 --
 -- An entity has one collision box, so the bridge itself stops nothing but the posts of canopies. scripts/green-bridge.lua puts a hidden solid end under
 -- each ramp. The ends also draw what has to lie over a train: the bridge as a whole is drawn among the buildings, so that people stand in front of
--- its ramps and behind them, and an end draws the span again over it all, and the southern ramp in front of a train from west to east.
+-- its ramps and behind them, and an end draws the span again over it all, and the southern ramp in front of a train from west to east. The feet of the
+-- bow at the far, northern end stand behind such a train: only the northern end draws them, so a bridge in the hand or as a ghost is without them.
 --
 -- Art: factorio-art, examples/green-bridge.
 local shape = require("prototypes.base.green-bridge-shape")
@@ -16,13 +17,14 @@ local rock, brick = data.raw["simple-entity"]["big-rock"], data.raw["item"]["sto
 local canopy_mask = data.raw["simple-entity-with-owner"]["solarpunk-solar-canopy-edge-lying"].collision_mask
 
 local function picture(key, x, y, extra)
-  local sprite = {filename = path .. key .. ".png", scale = 0.5, draw_as_shadow = key:find("%-shadow$") ~= nil}
+  local sprite = {filename = not (extra and extra.filenames) and path .. key .. ".png" or nil, scale = 0.5, draw_as_shadow = key:find("%-shadow$") ~= nil}
   for k, v in pairs(gfx[key]) do sprite[k] = v end
   sprite.shift = {sprite.shift[1] - (x or 0), sprite.shift[2] - (y or 0)}
   for k, v in pairs(extra or {}) do sprite[k] = v end
   return sprite
 end
 
+local lying, turned = path .. "wreck-ew.png", path .. "wreck-ns.png"
 local half_long, half_wide = shape.LONG / 2, shape.WIDE / 2
 local at = half_long - shape.RAMP / 2 -- from the middle of the bridge to that of each end
 local across, along = {layers = {picture("ew-shadow"), picture("ew")}}, {layers = {picture("ns-shadow"), picture("ns")}}
@@ -71,11 +73,8 @@ data:extend({
     tile_height = shape.WIDE,
     time_before_removed = 60 * 60 * 15,
     final_render_layer = "remnants",
-    animation = {layers =
-    {
-      picture("wreck-shadow", 0, 0, {direction_count = 4, line_length = 2}),
-      picture("wreck", 0, 0, {direction_count = 4, line_length = 2}),
-    }},
+    -- It looks the same from north and south, as the bridge does, so two files serve its four directions. Its shadow is in them: the game draws shadows over remnants.
+    animation = picture("wreck", 0, 0, {direction_count = 4, line_length = 1, lines_per_file = 1, filenames = {lying, turned, lying, turned}}),
   },
   {
     type = "item",
@@ -109,7 +108,7 @@ data:extend({
 for side, spec in pairs({
   west = {x = -at, y = 0},
   east = {x = at, y = 0, draws = "ew-span", layer = "above-inserters"},
-  north = {x = 0, y = -at, draws = "ns-span", layer = "above-inserters"},
+  north = {x = 0, y = -at, draws = "ns-span", layer = "above-inserters", behind = "ns-far"},
   south = {x = 0, y = at, draws = "ns-ramp", layer = "object"},
 }) do
   local x, y = shape.RAMP / 2 - 0.1, half_wide - 0.1
@@ -134,5 +133,7 @@ for side, spec in pairs({
     tall = true,
     render_layer = spec.layer or "object",
     picture = spec.draws and picture(spec.draws, spec.x, spec.y) or util.empty_sprite(),
+    lower_pictures = spec.behind and {picture(spec.behind, spec.x, spec.y)} or nil,
+    lower_render_layer = spec.behind and "object" or nil,
   }})
 end
