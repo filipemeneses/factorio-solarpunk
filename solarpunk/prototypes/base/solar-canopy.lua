@@ -8,12 +8,21 @@
 --           nothing but the posts of canopies, through a collision layer of their own. The post's tile stays free, so that another
 --           quality or the timber canopy can be swapped on the spot.
 --
--- Art: factorio-art examples/solar-canopy.
+-- Art: factorio-art examples/solar-canopy (run.sh, then pack.py, which writes the -graphics.lua).
 
 local name = "solarpunk-solar-canopy"
 local timber = data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"]
-local icon = "__solarpunk__/graphics/icons/timber-canopy.png" -- stand-in
+local path = "__solarpunk__/graphics/entity/" .. name .. "/"
+local gfx = require(path .. name .. "-graphics")
+local icon = "__solarpunk__/graphics/icons/solar-canopy.png"
 local PANELS, WATTS = 3, 60 -- solar panels in it, and kW of each
+
+local function picture(key, extra)
+  local sprite = {filename = path .. key .. ".png", scale = 0.5}
+  for k, v in pairs(gfx[key]) do sprite[k] = v end
+  for k, v in pairs(extra or {}) do sprite[k] = v end
+  return sprite
+end
 
 local layer = "solarpunk_canopy"
 data:extend({{type = "collision-layer", name = layer}})
@@ -28,16 +37,27 @@ canopy.icon = icon
 canopy.minable = {mining_time = 0.3, result = name}
 canopy.max_health = 250
 canopy.corpse = name .. "-remnants"
-canopy.pictures, canopy.lower_pictures = canopy.pictures[1], canopy.lower_pictures[1]
+canopy.pictures = {layers = {picture("roof")}}
+canopy.lower_pictures = {layers = {picture("shadow", {draw_as_shadow = true}), picture("post")}}
 canopy.stateless_visualisation_variations = nil
-canopy.stateless_visualisation = table.deepcopy(timber.stateless_visualisation_variations[1])
-for _, sheet in pairs(canopy.pictures.layers) do sheet.tint = {0.55, 0.65, 0.9} end -- stand-in
+canopy.stateless_visualisation = table.deepcopy(timber.stateless_visualisation_variations[1]) -- the same light
+canopy.stateless_visualisation.animation = picture("lamps", {draw_as_light = true, blend_mode = "additive"})
 
 local remnants = table.deepcopy(data.raw["corpse"]["solarpunk-timber-canopy-remnants"])
 remnants.name = canopy.corpse
 remnants.localised_name = {"entity-name." .. remnants.name}
 remnants.icon = icon
 remnants.order = remnants.order:gsub("timber", "solar")
+for i = 1, 2 do
+  remnants.animation[i] =
+  {
+    layers =
+    {
+      picture("remnants-shadow-" .. i, {draw_as_shadow = true, direction_count = 1}),
+      picture("remnants-" .. i, {direction_count = 1}),
+    },
+  }
+end
 
 local hidden_flags =
 {
