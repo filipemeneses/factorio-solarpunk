@@ -127,6 +127,17 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 | Module slots | 1, no beacons | **2** |
 | Footprint | 3×3 | 3×3 |
 
+| Workshops | Retrofit workbench | Assembling machine 1 |
+|---|---|---|
+| Makes | Our machines, out of ones you have outgrown | **Almost everything** |
+| Crafting speed | **1** | 0.5 |
+| Energy | **30 kW** | 75 kW |
+| Pollution | **None** | 4/min |
+| Made of | 14 iron and 10 wood | 22 iron and 4.5 copper |
+| Footprint | **2×2** | 3×3 |
+
+The workbench is no recycler: it takes nothing apart, and an old machine only counts for the parts it is made of.
+
 ## Clean air
 
 | A full chunk of | Pollution absorbed |
