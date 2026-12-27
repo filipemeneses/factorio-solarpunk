@@ -7,7 +7,8 @@
 --
 -- A step: {the recipes it opens; the first one names it, after = what has to be made, count = how many of it (1),
 --   needs = technologies that come first, was = those that opened all of this until 0.16.0, if other than `needs`: a save
---   from then that has them keeps what it had. False for what came later: older saves have to earn it, or have already}.
+--   from then that has them keeps what it had, since = the version that brought it, if later than 0.17.0: older saves have to
+--   earn it, or have already}.
 --   A step that waits for what another step opens comes after it by itself.
 local STEPS =
 {
@@ -24,7 +25,7 @@ local STEPS =
 
   -- From the planter box: its first water, then its garden (prototypes/base/gardening.lua), then all that grows from there.
   {"solarpunk-rainwater-collector", after = "solarpunk-planter-box", needs = {"steam-power"}, shown = true},
-  {"solarpunk-uranium-garden", after = "solarpunk-planter-box", needs = {"uranium-mining"}, was = false, shown = true},
+  {"solarpunk-uranium-garden", after = "solarpunk-planter-box", needs = {"uranium-mining"}, since = "0.21.0", shown = true},
   {"solarpunk-hedge", after = "solarpunk-planter-box"},
   {"solarpunk-hedge-arch", after = "solarpunk-hedge", count = 10},
   {"solarpunk-topiary", after = "solarpunk-hedge", count = 20, needs = {"solarpunk-gardening"}},
@@ -44,17 +45,17 @@ local STEPS =
   -- Each after the game's own thing that it is made of, or stands by. The retrofit workbench waits for Lamp too: until the solar
   -- kiln is there it would have nothing to make. The other retrofits (base/retrofits.lua) wait for the old machine and for what they make.
   {"solarpunk-retrofit-workbench", "solarpunk-retrofit-solar-kiln", after = "assembling-machine-1", needs = {"automation", "lamp"},
-   was = false, shown = true},
+   since = "0.20.0", shown = true},
   {"solarpunk-wind-pole", after = "big-electric-pole", needs = {"electric-energy-distribution-1"}, shown = true},
   {"solarpunk-lamp-post-pole", "solarpunk-retrofit-lamp-post-pole", after = "medium-electric-pole", needs = {"electric-energy-distribution-1", "lamp"},
    was = {"electric-energy-distribution-1"}, shown = true},
   {"solarpunk-timber-canopy", after = "train-stop", needs = {"railway", "lamp"}, was = {"railway"}, shown = true},
   {"solarpunk-solar-furnace", after = "solarpunk-solar-kiln", needs = {"solar-energy", "lamp"}, was = {"solar-energy"}, shown = true},
   {"solarpunk-retrofit-solar-furnace-from-steel-furnace", after = "steel-furnace",
-   needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}, was = false},
+   needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}, since = "0.20.0"},
   {"solarpunk-retrofit-solar-furnace-from-electric-furnace", after = "electric-furnace",
-   needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}, was = false},
-  {"solarpunk-solar-canopy", after = "solarpunk-timber-canopy", needs = {"solar-energy"}, was = false, shown = true},
+   needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}, since = "0.20.0"},
+  {"solarpunk-solar-canopy", after = "solarpunk-timber-canopy", needs = {"solar-energy"}, since = "0.21.0", shown = true},
   {"solarpunk-sunflower-tracker", after = "solar-panel", needs = {"solar-energy"}, shown = true},
   {"solarpunk-sun-lily", after = "solar-panel", count = 10, needs = {"solar-energy"}, shown = true},
   {"solarpunk-soil-sprayer", "solarpunk-soil-tonic", after = "landfill", needs = {"landfill"}, shown = true},
@@ -122,7 +123,7 @@ for _, step in ipairs(STEPS) do
     effects = effects,
     research_trigger = {type = "craft-item", item = step.after, count = count},
   }})
-  if step.was == nil then before[name] = step.needs or {} else before[name] = step.was end
+  before[name] = step.since and {since = step.since} or step.was or step.needs or {}
 end
 
 data:extend({{type = "mod-data", name = "solarpunk-steps", data = before}}) -- for scripts/steps.lua

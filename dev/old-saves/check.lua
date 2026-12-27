@@ -62,7 +62,7 @@ return function(t, look)
           for _, first in pairs(force.technologies[name].prerequisites) do due = due and first.researched end
           local is = force.technologies[name].researched
           expect(is or not due, when .. ":", name, "is still shut for", force.name)
-          expect(due or not is or stepless and was, when .. ":", name, "opened early for", force.name)
+          expect(due or not is or stepless and not was.since, when .. ":", name, "opened early for", force.name)
           if is then open[force.name] = (open[force.name] or 0) + 1 end
         end
       end

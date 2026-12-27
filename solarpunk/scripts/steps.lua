@@ -18,9 +18,9 @@ lib.events =
 }
 
 -- was: the technologies that opened a step's recipes until 0.16.0, none for what was there from the start, the machine a
--- retired one came with, or false for what came later.
+-- retired one came with, or {since = version} for what came later.
 local function had(force, was)
-  if not was then return false end
+  if was.since then return false end
   if type(was) == "string" then return force.recipes[was] and force.recipes[was].enabled end
   for _, name in pairs(was) do
     local technology = force.technologies[name]
@@ -30,8 +30,8 @@ local function had(force, was)
 end
 
 -- Has all that the step waits for been researched and made? The game only looks when something is made, so whoever made an
--- assembling machine before the update that brought a step after it would have to make another one. Asked only of steps that came
--- later (was = false): in a game that had this mod added half way, older ones still wait for the next such thing, to open one by one,
+-- assembling machine before the update that brought a step after it would have to make another one. Asked only of steps newer than
+-- the save (since): in a game that had this mod added half way, older ones still wait for the next such thing, to open one by one,
 -- and an update must not open them all at once.
 local function earned(force, technology)
   local trigger = technology.prototype.research_trigger
@@ -53,13 +53,14 @@ function lib.on_configuration_changed(change)
   if ours and not ours.old_version then return end
   local old = not storage.steps -- a save from before the steps lacks it
   storage.steps = true
+  local function newer(was) return ours and was.since and helpers.compare_versions(ours.old_version, was.since) < 0 end
   local more = true
   while more do -- one step may wait for another
     more = false
     for name, was in pairs(prototypes.mod_data["solarpunk-steps"].data) do
       for _, force in pairs(game.forces) do
         local technology = force.technologies[name]
-        if technology and not technology.researched and (old and had(force, was) or was == false and earned(force, technology)) then
+        if technology and not technology.researched and (old and had(force, was) or newer(was) and earned(force, technology)) then
           technology.researched = true
           more = more or technology.researched
         end

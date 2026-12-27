@@ -296,7 +296,8 @@ function build.tick(tick)
     train.manual_mode = false
     storage.e.parked.burner.remaining_burning_fuel = 1e6
   end
-  if tick < 2400 or tick % 60 ~= 20 then return end
+  -- counted soon after the workshop started again: the save is written a few ticks later, and a craft that ends in between would look like lost goods
+  if tick < 2400 or tick % 60 ~= (storage.restocked and 30 or 20) then return end
   local work = look.work()
   local ready = work.drones > 2 and work.cables > 0 and work.birds > 0 and work.insects > 0 and work.honey > 0 and work.digested > 0
     and (storage.washes or storage.e.resting.disabled_by_script)
