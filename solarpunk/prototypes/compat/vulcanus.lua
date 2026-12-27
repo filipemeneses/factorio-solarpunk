@@ -40,6 +40,7 @@ lantern.icon, lantern.icon_size, lantern.icons = icon, 64, nil
 lantern.minable = {mining_time = 0.1, result = name}
 lantern.next_upgrade = nil
 lantern.corpse = "small-remnants"
+lantern.impact_category = "stone"
 lantern.resistances = {{type = "fire", percent = 100}}
 lantern.energy_source = {type = "void"}
 lantern.heating_energy = nil -- it is warm enough
@@ -72,7 +73,7 @@ data:extend({
 
 -- Ash hollow --------------------------------------------------------------------------------------
 
--- One plant in a pit of black ash behind a half-ring of basalt, after the vine pits of La Geria on Lanzarote. Only to look at.
+-- One plant in a pit dug through the ash behind a half-ring of stones, after the vine pits of La Geria on Lanzarote. Only to look at.
 -- Which plant it is comes by chance as it is placed; the game keeps that in the graphics variation, and so do blueprints.
 name = "solarpunk-ash-hollow"
 path = graphics .. "entity/" .. name .. "/"
