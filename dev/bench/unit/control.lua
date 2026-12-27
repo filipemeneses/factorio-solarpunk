@@ -123,6 +123,37 @@ SCENES["pocket-forests"] = {name = "tree-04", build = function(count)
     for dx = -2, 2, 2 do for dy = -2, 2, 2 do make(S .. "sapling", x + dx, y + dy) end end
   end
 end}
+-- Green bridges stand still. Root arches grow through the canopies' queue; the grown ones are clones, as an arch that is built starts anew.
+SCENES["green-bridges"] = {name = S .. "green-bridge", pitch = {16, 8}}
+SCENES["canopies-growing"] = {name = S .. "timber-canopy", pitch = 6}
+SCENES["root-arches-growing"] = {name = S .. "root-arch", pitch = {5, 3}} -- with --space-age
+SCENES["root-arches-grown"] = {name = S .. "root-arch-4", build = function(count)
+  local across = math.ceil(math.sqrt(config.most))
+  local first = make(S .. "root-arch-4", -20, -20.5, {raise_built = false})
+  for i = 0, count - 1 do first.clone{position = {i % across * 5 + 2, math.floor(i / across) * 3 + 0.5}, create_build_effect_smoke = false} end
+  first.destroy()
+end}
+-- Plots of 16 by 16 tiles of garden in air that lets them grow at full speed: ours, and with --space-age Gleba's.
+SCENES["garden-plots"] = {build = function(count)
+  local across = math.ceil(math.sqrt(config.most)) * 16
+  for i = 0, count - 1 do
+    local x, y = i * 16 % across, math.floor(i * 16 / across) * 16
+    fill(S .. "garden-grass", x, y, x + 16, y + 16)
+  end
+end}
+SCENES["spore-garden-plots"] = {build = function(count)
+  surface = game.planets["gleba"].create_surface()
+  surface.request_to_generate_chunks({128, 128}, 6)
+  surface.force_generate_chunk_requests()
+  for _, one in pairs(surface.find_entities()) do if one.type ~= "character" then one.destroy() end end
+  local across = math.ceil(math.sqrt(config.most)) * 16
+  fill("midland-turquoise-bark", 0, 0, across, across)
+  for x = 0, across, 32 do for y = 0, across, 32 do surface.pollute({x, y}, 5000) end end
+  for i = 0, count - 1 do
+    local x, y = i * 16 % across, math.floor(i * 16 / across) * 16
+    fill(S .. "spore-garden", x, y, x + 16, y + 16)
+  end
+end}
 -- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
 -- with a recipe but no parts. The parts last for 2,400 ticks.
 local function kilns(recipe, brick)
