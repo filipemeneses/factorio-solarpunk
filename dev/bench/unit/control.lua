@@ -100,7 +100,6 @@ SCENES["pipes-alone"] = {name = "stone-wall", pitch = 9, each = both(pipe(0, 3, 
 SCENES["sun-lilies"] = {name = S .. "sun-lily", pitch = 6, ground = "water"}
 SCENES["solar-panels"] = {name = "solar-panel", pitch = 6, power = true}
 SCENES["solar-canopies"] = {name = S .. "solar-canopy", pitch = 6, power = true} -- against solar-panels
-SCENES["metal-gardens-working"] = {name = S .. "metal-garden", power = true, each = water(1e5)} -- against assembling-machines-1-working
 SCENES["rovers"] = {name = S .. "solar-rover", pitch = 5}
 SCENES["cars"] = {name = "car", pitch = 5}
 SCENES["fence-gates"] = {name = S .. "timber-fence-gate", pitch = 3}
@@ -108,7 +107,7 @@ SCENES["gates"] = {name = "gate", pitch = 3}
 SCENES["lanterns"] = {name = S .. "beeswax-lantern", pitch = 3, daytime = 0.5}
 SCENES["lamps"] = {name = "small-lamp", pitch = 3, daytime = 0.5, power = true}
 SCENES["ember-lanterns"] = {name = S .. "ember-lantern", pitch = 3, daytime = 0.5} -- only with --space-age, against lanterns
--- Half-moons, each with a desert of its own to green: at work up to tick 54000, and finished after that (--first 55000).
+-- Half-moons, each with a desert of its own to green: at work up to tick 108000, and finished after that (--first 109000).
 SCENES["half-moons"] = {name = S .. "half-moon", pitch = 12, ground = "sand-1"}
 -- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
 -- with a recipe but no parts. The parts last for 2,400 ticks.
