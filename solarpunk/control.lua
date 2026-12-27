@@ -55,6 +55,7 @@ local libraries =
   require("scripts.sun-boiler"),
   require("scripts.land-health"),
   require("scripts.tree-health"),
+  require("scripts.pocket-forest"),
   require("scripts.daisugi-grove"),
   require("scripts.tree-blueprints"),
   require("scripts.achievements"), -- after the features it looks back at

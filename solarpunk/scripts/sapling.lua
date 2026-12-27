@@ -7,6 +7,7 @@
 -- This library has to be the last in control.lua: the others would be handed a sapling that is gone.
 local built = require("scripts.built")
 local dead_trees = require("scripts.dead-trees")
+local pocket_forest = require("scripts.pocket-forest")
 
 local NAME, TAG, SEEDLING = "solarpunk-sapling", "solarpunk_tree", "tree-plant"
 
@@ -39,4 +40,5 @@ return {events = built.events(NAME, function(sapling, event)
   local surface, position = sapling.surface, sapling.position
   sapling.destroy()
   surface.create_entity{name = kind_of(event.tags, surface, position), position = position, force = "neutral", raise_built = true}
+  if surface.valid then pocket_forest.planted(surface, position) end
 end, NAME)}

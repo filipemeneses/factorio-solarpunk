@@ -115,6 +115,14 @@ local function hurt(wall) wall.damage(wall.max_health * 0.95, "enemy", "poison")
 SCENES["living-walls"] = {name = S .. "living-wall", pitch = {1, 3}}
 SCENES["stone-walls"] = {name = "stone-wall", pitch = {1, 3}}
 SCENES["living-walls-healing"] = {name = S .. "living-wall", pitch = {1, 3}, each = hurt}
+-- Pocket forests of nine saplings: at work up to tick 36000, and finished after that (--first 38000).
+SCENES["pocket-forests"] = {name = "tree-04", build = function(count)
+  local across = math.ceil(math.sqrt(config.most))
+  for i = 0, count - 1 do
+    local x, y = i % across * 14 + 7.5, math.floor(i / across) * 14 + 7.5
+    for dx = -2, 2, 2 do for dy = -2, 2, 2 do make(S .. "sapling", x + dx, y + dy) end end
+  end
+end}
 -- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
 -- with a recipe but no parts. The parts last for 2,400 ticks.
 local function kilns(recipe, brick)

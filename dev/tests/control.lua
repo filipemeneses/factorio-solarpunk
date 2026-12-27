@@ -1390,6 +1390,7 @@ for name, steps in pairs(require("tree-health")(say, expect)) do tests[name] = s
 for name, steps in pairs(require("garden-trees")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("garden-plots")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("sapling")(say, expect)) do tests[name] = steps end
+for name, steps in pairs(require("pocket-forest")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("tree-blueprints")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("unlocks")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("steps")(say, expect, lab_surface)) do tests[name] = steps end

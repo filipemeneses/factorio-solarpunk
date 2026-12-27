@@ -18,6 +18,7 @@
 -- birds tell that they have healed. Nothing is kept about the woods: one random spot in each view is tried
 -- every LOOK_TICKS. After birds rise, the woods around stay still for a minute or two, and few are in the air at once. Trees felled
 -- by robots, fire, guns or machines raise none, so clearing a forest costs nothing. They make no sound.
+-- In a pocket forest (scripts/pocket-forest.lua) they also come and go by themselves, one to three at a time.
 --
 -- Players take turns, and so do flocks: each is looked after every LOOK_TICKS, but not all in one tick.
 --
@@ -28,6 +29,7 @@ local achievements = require("scripts.achievements")
 local clean_air_limit = require("scripts.clean-air")
 local dead_trees = require("scripts.dead-trees")
 local perches = require("scripts.perches")
+local pocket_forest = require("scripts.pocket-forest")
 
 local SETTING = "solarpunk-ambient-life"
 local BLOOM = "solarpunk-flower-carpet"
@@ -83,6 +85,7 @@ local WOODS =
   rest = {3600, 7200}, apart = 40, -- ticks that woods this many tiles around stay still after a flock
   pause = {600, 1200},      -- ticks until something driving by can startle others, anywhere
   height = 2,               -- of the crowns
+  calm = {900, 2700}, floor = 3, -- ticks between two visits to a pocket forest, and tiles from a spot to its floor
 }
 local SHADOW = {x = 1.114, y = -0.1} -- where a shadow falls, for each tile of height, as the pole's own does
 
@@ -541,13 +544,25 @@ local function rise(life, surface, x, y, trees, from, tick)
   end
 end
 
+-- One to three birds come to these crowns, or leave them, for no reason but their own.
+local function wander(life, surface, x, y, trees, tick)
+  life.rests = life.rests or {}
+  life.rests[#life.rests + 1] = {surface = surface.index, x = x, y = y, ends = tick + random(WOODS.calm[1], WOODS.calm[2])}
+  local home, angle, first = random(2) == 1, random() * 2 * math.pi, random(#trees)
+  for i = 1, random(3) do
+    local at = trees[(first + i) % #trees + 1].position
+    local flight = launch(life, surface, at.x + random() - 0.5, at.y - WOODS.height, WOODS.height, i * random(10, 40), angle + (random() - 0.5) * 0.6)
+    flight.woods, flight.home = true, home
+  end
+end
+
 local function room_in_air(life)
   local flying = 0
   for _, flight in pairs(life.flights) do if flight.woods then flying = flying + 1 end end
   return flying + WOODS.birds[2] <= WOODS.in_air
 end
 
--- Tries one spot in each view: is it in healthy woods, and does something drive by?
+-- Tries one spot in each view: is it in healthy woods, and does something drive by? Or is it a pocket forest?
 local function look_for_woods(life, seen_by, tick)
   if tick < (life.woods_after or 0) then return end
   for _, view in pairs(seen_by) do
@@ -560,6 +575,10 @@ local function look_for_woods(life, seen_by, tick)
         if from and room_in_air(life) then
           life.woods_after = tick + random(WOODS.pause[1], WOODS.pause[2])
           return rise(life, view.surface, x, y, trees, from, tick)
+        end
+        if trees and view.surface.find_decoratives_filtered{area = {{x - WOODS.floor, y - WOODS.floor}, {x + WOODS.floor, y + WOODS.floor}},
+          name = pocket_forest.floor, limit = 1}[1] and room_in_air(life) then
+          wander(life, view.surface, x, y, trees, tick)
         end
       end
     end
