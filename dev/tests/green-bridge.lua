@@ -62,7 +62,7 @@ return function(say, expect, lab_surface)
       if #deer() > 0 and game.tick < C.start + 2000 then return 5, true end
       local t = game.tick - C.start
       expect(t > 700 and t < 1300, "over in ten to twenty seconds", t)
-      expect(C.high > 1.1 and C.high < 3.3, "it walks over the top", C.high)
+      expect(C.high > 1.5 and C.high < 3.7, "it walks over the top", C.high) -- 2.6 up, and its lane up to one to each side
       expect(not C.hidden, "on the bridge it is drawn over the meadow, and beside it among the trees", C.hidden)
       for _, clip in pairs{"ground-2", "ground-1", "flat-2", "up-2", "down-2", "stand-2", "flat-1", "up-1", "down-1", "stand-1"} do expect(C.seen[clip], "it was seen in", clip) end
       -- One that is startled hurries, and one whose bridge goes is gone too.

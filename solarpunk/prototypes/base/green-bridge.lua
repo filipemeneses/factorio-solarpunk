@@ -23,6 +23,14 @@ local function picture(key, x, y, extra)
   return sprite
 end
 
+-- What is left of it looks the same from north and south, as the bridge does, so two files serve its four directions.
+local function wreck(key)
+  local lying, turned = path .. key .. "-ew.png", path .. key .. "-ns.png"
+  local sprite = picture(key, 0, 0, {direction_count = 4, line_length = 1, lines_per_file = 1, filenames = {lying, turned, lying, turned}})
+  sprite.filename = nil
+  return sprite
+end
+
 local half_long, half_wide = shape.LONG / 2, shape.WIDE / 2
 local at = half_long - shape.RAMP / 2 -- from the middle of the bridge to that of each end
 local across, along = {layers = {picture("ew-shadow"), picture("ew")}}, {layers = {picture("ns-shadow"), picture("ns")}}
@@ -73,8 +81,8 @@ data:extend({
     final_render_layer = "remnants",
     animation = {layers =
     {
-      picture("wreck-shadow", 0, 0, {direction_count = 4, line_length = 2}),
-      picture("wreck", 0, 0, {direction_count = 4, line_length = 2}),
+      wreck("wreck-shadow"),
+      wreck("wreck"),
     }},
   },
   {
