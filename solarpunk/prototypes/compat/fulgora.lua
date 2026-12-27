@@ -25,6 +25,7 @@ local function look_of(sheet, look, extra)
   local sprite = {filename = path .. sheet.file .. ".png", width = sheet.width, height = sheet.height, shift = sheet.shift, scale = 0.5}
   if sheet.frames then
     sprite.y, sprite.frame_count, sprite.line_length = (look - 1) * sheet.height, sheet.frames, sheet.frames
+    sprite.frame_sequence, sprite.animation_speed = sheet.sequence, #sheet.sequence / sheet.ticks
   else
     sprite.x = (look - 1) * sheet.width
   end
@@ -41,7 +42,7 @@ for look = 1, gfx.looks do
     {
       look_of(gfx.shadow, look, {draw_as_shadow = true}),
       look_of(gfx.body, look),
-      look_of(gfx.glow, look, {draw_as_light = true}),
+      look_of(gfx.glow, look, {draw_as_light = true, blend_mode = "additive"}),
     },
   }
   for ring, step in ipairs(rings) do
@@ -60,7 +61,7 @@ for look = 1, gfx.looks do
       height = 0,
       render_layer = "object",
       animations = look_of(gfx.flash, look,
-        {draw_as_glow = true, blend_mode = "additive", animation_speed = gfx.flash.frames / gfx.flash.ticks, tint = {step.strength, step.strength, step.strength}}),
+        {draw_as_glow = true, blend_mode = "additive", tint = {step.strength, step.strength, step.strength}}),
       light = {intensity = gfx.light.intensity * step.strength, size = gfx.light.size, color = gfx.light.color},
       -- The light's size stays, and its strength falls from the start.
       light_intensity_factor_initial = 1,

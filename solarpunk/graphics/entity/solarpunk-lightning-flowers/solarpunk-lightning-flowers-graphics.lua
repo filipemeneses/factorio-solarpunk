@@ -1,10 +1,11 @@
--- STAND-IN sizes. Eight looks: side by side in body, shadow and glow, and a row of frames for each in flash.
+-- Written by factorio-art's examples/lightning-flowers/pack.py. Eight looks: side by side in body, shadow and glow, and a row of frames for each in flash.
+-- `sequence`: which picture is shown when; the first ones are short, for that is when the light runs up the stems.
 return
 {
   looks = 8,
-  body = {file = "body", width = 64, height = 96, shift = {0, -0.6}},
-  shadow = {file = "shadow", width = 64, height = 96, shift = {0, -0.6}},
-  glow = {file = "glow", width = 64, height = 96, shift = {0, -0.6}},
-  flash = {file = "flash", width = 64, height = 96, shift = {0, -0.6}, frames = 12, ticks = 96},
-  light = {color = {1, 0.75, 0.95}, size = 7, intensity = 0.5},
+  body = {file = "body", width = 76, height = 92, shift = {0.015625, -0.515625}},
+  shadow = {file = "shadow", width = 116, height = 32, shift = {0.625, 0.03125}},
+  glow = {file = "glow", width = 76, height = 92, shift = {0.015625, -0.515625}},
+  flash = {file = "flash", width = 76, height = 92, shift = {0.015625, -0.515625}, frames = 16, ticks = 96, sequence = {1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16}},
+  light = {color = {1, 0.45, 0.95}, size = 3.5, intensity = 0.22},
 }
