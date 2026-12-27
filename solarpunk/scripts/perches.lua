@@ -155,7 +155,7 @@ local kinds =
   },
   canopy =
   {
-    names = "solarpunk-timber-canopy", height = 2.5, layer = "above-inserters", tall = true, most = 3, reach = 8,
+    names = {"solarpunk-timber-canopy", "solarpunk-solar-canopy"}, height = 2.5, layer = "above-inserters", tall = true, most = 3, reach = 8,
     spots = function() return ROOF, "roof" end,
   },
   signpost =
