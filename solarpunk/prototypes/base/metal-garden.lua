@@ -13,22 +13,22 @@ local icon = "__solarpunk__/graphics/icons/metal-garden.png"
 local ore = data.raw["item"]["iron-ore"]
 local graphics = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
 
+local FAR = 0.5 -- how far one hears it, against the game's usual distance
 local SECONDS, WATER = 4, 5 -- of one harvest, a second. Its pictures drop one lump every four seconds, and each is one ore
 
--- In time with the pictures: an accent's `frame` counts those of the state it names. All are sounds the mod or the game has: the
--- grove's running water, the workbench's turning wheel for the bed and the roller, and ore as it is moved in an inventory.
-local function accent(during, frame, file, count, volume)
+-- What one hears of it (factorio-art examples/metal-garden/sound): water runs all the time, the rest is in time with the pictures.
+-- An accent's `frame` counts those of the state it names.
+local function accent(during, frame, what, count, volume)
   local variations = {}
-  for i = 1, count do variations[i] = {filename = file .. (count > 1 and "-" .. i or "") .. ".ogg", volume = volume} end
-  return {sound = {variations = variations, audible_distance_modifier = 0.4}, play_for_working_visualisation = during, frame = frame}
+  for i = 1, count do variations[i] = {filename = "__solarpunk__/sound/metal-garden-" .. what .. "-" .. i .. ".ogg", volume = volume} end
+  return {sound = {variations = variations, audible_distance_modifier = FAR}, play_for_working_visualisation = during, frame = frame}
 end
-local wheel, falls = "__solarpunk__/sound/retrofit-workbench-wheel", "__base__/sound/item/resource-inventory-move"
 local working_sound =
 {
   main_sounds =
   {
     {
-      sound = {filename = "__solarpunk__/sound/daisugi-grove-water.ogg", volume = 0.3, audible_distance_modifier = 0.4},
+      sound = {filename = "__solarpunk__/sound/metal-garden-water.ogg", volume = 0.28, audible_distance_modifier = FAR},
       play_for_working_visualisations = {"starts", "step", "waits"},
       fade_in_ticks = 20,
       fade_out_ticks = 20,
@@ -36,11 +36,10 @@ local working_sound =
   },
   sound_accents =
   {
-    accent("starts", 1, wheel, 3, 0.4), -- the roller comes down
-    accent("step", 1, wheel, 3, 0.4), -- the bed goes on by a row
-    accent("step", 8, falls, 1, 0.2), -- a lump lands in the tray
-    accent("lifts", 6, wheel, 3, 0.4), -- the roller goes up
-    accent("lifts", 8, falls, 1, 0.2),
+    accent("starts", 1, "roller", 2, 0.2), -- the roller comes down; it thumps half a second in, when it reaches the bed. Going up it is silent
+    accent("step", 1, "press", 4, 0.25), -- the bed goes on by a row, and the roller presses the ripe flowers
+    accent("step", 11, "mould", 3, 0.2), -- the wheel of moulds comes to rest
+    accent("step", 20, "ore", 4, 0.2), -- a lump lands in the tray
   },
   max_sounds_per_prototype = 3,
 }
@@ -110,7 +109,7 @@ data:extend({
         priority = "extra-high",
         width = 40,
         height = 40,
-        shift = {0.000, 2.656},
+        shift = {0.000, 2.500},
         variation_count = 1,
         scale = 5,
       },
@@ -119,7 +118,7 @@ data:extend({
     },
     working_sound = working_sound,
     impact_category = "wood",
-    circuit_connector = wires{26, 68, 49, 8},
+    circuit_connector = wires{26, -4.5, 63.5, 3}, -- on the basin, clear of the wheel
     circuit_wire_max_distance = default_circuit_wire_max_distance,
   },
   remnants,
