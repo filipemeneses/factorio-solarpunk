@@ -17,7 +17,10 @@ return
       local ring = ring_of[event.effect_id]
       local flower = ring and event.target_entity
       if not (flower and flower.valid) then return end
-      if lit_at ~= event.tick then lit, lit_at = {}, event.tick end
+      if lit_at ~= event.tick then
+        lit, lit_at = {}, event.tick
+        flower.surface.play_sound{path = FLOWERS .. "-ring", position = flower.position}
+      end
       local number = flower.unit_number
       if lit[number] then return end
       lit[number] = true

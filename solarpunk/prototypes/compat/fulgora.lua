@@ -33,6 +33,14 @@ local function look_of(sheet, look, extra)
 end
 
 data:extend({{type = "trigger-target-type", name = name}})
+
+-- One faint ring of glass for a bolt, after its thunder, however many flowers it lit. The files begin with the wait.
+local rung = {}
+for i = 1, 3 do rung[i] = {filename = "__solarpunk__/sound/lightning-flowers-ring-" .. i .. ".ogg", volume = 0.13} end
+data:extend({{
+  type = "sound", name = name .. "-ring", category = "environment", variations = rung, audible_distance_modifier = 0.4,
+  aggregation = {max_count = 2, remove = true},
+}})
 local pictures = {}
 for look = 1, gfx.looks do
   pictures[look] =
