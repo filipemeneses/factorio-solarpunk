@@ -67,6 +67,18 @@ return function(say, expect, lab_surface)
       inventory[1].create_blueprint{surface = s, force = "player", area = first.bounding_box}
       local kept = inventory[1].get_blueprint_entities()
       expect(kept and kept[1].variation == 3, "a blueprint keeps the plant", kept and serpent.line(kept[1]))
+      -- Robots put better ones in place of eight of them.
+      put(s, "electric-energy-interface", -26, 17) put(s, "substation", -16, 17)
+      put(s, "roboport", -20, 17).insert{name = "construction-robot", count = 10}
+      put(s, "storage-chest", -15.5, 19.5).insert{name = HOLLOW, count = 8, quality = "legendary"}
+      C.upgraded = {}
+      for i = 0, 7 do
+        local at = {x = -26 + i % 4 * 4 + 0.5, y = 26.5 + math.floor(i / 4) * 4}
+        local hollow = s.find_entity(HOLLOW, at)
+        hollow.graphics_variation = i % C.kinds + 1
+        expect(hollow.order_upgrade{target = {name = HOLLOW, quality = "legendary"}, force = "player"}, "can be marked")
+        C.upgraded[i] = at
+      end
       -- It stands in the way, as a planter box does.
       expect(not s.can_place_entity{name = "wooden-chest", position = first.position, force = "player"}, "nothing goes on it")
       return 120
@@ -108,6 +120,11 @@ return function(say, expect, lab_surface)
       return 600
     end,
     function()
+      for i = 0, 7 do
+        local hollow = s.find_entities_filtered{name = HOLLOW, position = C.upgraded[i]}[1]
+        expect(hollow and hollow.quality.name == "legendary", "robots built the better hollow", i)
+        expect(hollow and hollow.graphics_variation == i % C.kinds + 1, "a better hollow keeps its plant", i % C.kinds + 1, hollow and hollow.graphics_variation)
+      end
       expect(C.aquilo.get_tile(-10, 1).name == "solarpunk-frozen-basalt-paving", "paving freezes", C.aquilo.get_tile(-10, 1).name)
       expect(C.aquilo.get_tile(14, 1).name == PAVING, "and thaws beside heat", C.aquilo.get_tile(14, 1).name)
       for where, one in pairs{aquilo = C.cold, space = C.space} do

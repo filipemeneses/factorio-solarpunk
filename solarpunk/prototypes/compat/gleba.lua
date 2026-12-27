@@ -25,26 +25,40 @@ table.sort(ground)
 
 local TIERS =
 {
-  {name = "solarpunk-spore-garden", art = "spore-garden", layer = 96, map_color = {66, 60, 70}},
-  {name = "solarpunk-moss-garden", art = "moss-garden", layer = 97, map_color = {52, 78, 56}},
-  {name = "solarpunk-mushroom-garden", art = "mushroom-garden", layer = 98, map_color = {60, 96, 92}, light = true},
+  {name = "solarpunk-spore-garden", art = "spore-garden", layer = 96, map_color = {96, 86, 74}},
+  {name = "solarpunk-moss-garden", art = "moss-garden", layer = 97, map_color = {66, 84, 42}},
+  {name = "solarpunk-mushroom-garden", art = "mushroom-garden", layer = 98, map_color = {84, 108, 66}, light = true},
 }
-local even = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
-local function sheet(file, light)
-  local rows =
-  {
-    {picture = file, count = 16, size = 1, y = 0, line_length = 16, scale = 0.5},
-    {picture = file, count = 16, size = 2, y = 128, line_length = 16, scale = 0.5},
-    {picture = file, count = 16, size = 4, y = 320, line_length = 16, scale = 0.5},
-  }
-  if not light then
-    for i, row in pairs(rows) do row.weights, row.probability = even, i > 1 and 0.75 or nil end
-  end
-  return rows
+-- One picture of 24 by 24 tiles, laid by the map's own coordinates: no tile has a rim, and a hill of threads, moss or mushrooms stays on its spot as its tile grows.
+local PATCH = 24
+local function patch(file) return {picture = graphics .. "terrain/" .. file .. ".png", count = 1, line_length = 1, scale = 0.5} end
+
+local function layout(file)
+  local function at(y, count) return {spritesheet = graphics .. "terrain/" .. file .. ".png", count = count, x = 0, y = y, scale = 0.5} end
+  return {inner_corner = at(0, 8), outer_corner = at(256, 8), side = at(512, 16), u_transition = at(768, 4), o_transition = at(1024, 4)}
 end
 
+-- Toward other ground the garden runs a little into the tile beside it, and goes straight at 45 degrees along a slanted side; there lie crumbs of its compost, and threads that feel their way out.
+local function edge() return {mask_layout = layout("spore-garden-edge-mask"), overlay_layout = layout("spore-garden-edge")} end
+
+-- Toward threads the moss thins out over half a tile. The tier with mushrooms has the same moss as the one before it, so nothing lies between those two (an empty mask).
+local function onward(to, mask) return {to_tiles = {to}, transition_group = 0, mask_layout = layout(mask), overlay_enabled = false, background_enabled = false} end
+local ONWARD =
+{
+  {},
+  {onward("solarpunk-spore-garden", "spore-garden-moss-mask")},
+  {onward("solarpunk-spore-garden", "spore-garden-moss-mask"), onward("solarpunk-moss-garden", "garden-floor-mask")},
+}
+
 for i, tier in ipairs(TIERS) do
-  local name, file, icon = tier.name, graphics .. "terrain/" .. tier.art, graphics .. "icons/" .. tier.art .. ".png"
+  local transitions = copy(peer.transitions) or {}
+  for _, one in pairs(transitions) do
+    if one.effect_map_layout then -- toward water: the garden's own bank of damp compost instead of the peer's bark, under the same waves
+      one.spritesheet, one.layout, one.mask_layout, one.overlay_layout = nil, nil, layout("spore-garden-edge-mask"), layout("spore-garden-shore")
+    end
+  end
+  for _, one in ipairs(ONWARD[i]) do transitions[#transitions + 1] = one end
+  local name, icon = tier.name, graphics .. "icons/" .. tier.art .. ".png"
   data:extend({
     {
       type = "tile",
@@ -54,10 +68,17 @@ for i, tier in ipairs(TIERS) do
       collision_mask = copy(peer.collision_mask),
       layer = tier.layer,
       sprite_usage_surface = "gleba",
-      variants = {main = sheet(file .. ".png"), light = tier.light and sheet(file .. "-light.png", true) or nil, transition = copy(peer.variants.transition)},
-      transitions = copy(peer.transitions),
+      variants =
+      {
+        material_background = patch(tier.art),
+        material_light = tier.light and patch(tier.art .. "-light") or nil,
+        material_texture_width_in_tiles = PATCH,
+        material_texture_height_in_tiles = PATCH,
+        transition = edge(),
+      },
+      transitions = transitions,
       transitions_between_transitions = copy(peer.transitions_between_transitions),
-      walking_sound = copy(peer.walking_sound),
+      walking_sound = copy((i == 1 and peer or data.raw.tile["grass-1"]).walking_sound), -- moss is as soft underfoot as a lawn
       landing_steps_sound = copy(peer.landing_steps_sound),
       driving_sound = copy(peer.driving_sound),
       ambient_sounds = copy(peer.ambient_sounds),
@@ -98,8 +119,8 @@ data:extend({{
 
 -- Mycelium lamp -----------------------------------------------------------------------------------
 
--- Glowing mushrooms under a glass bell on a foot of iron sticks. It shines day and night without power, and as they live in their own air, on every planet.
--- Dimmer and colder than the beeswax lantern: it marks a way, and lights no workplace.
+-- Glowing mushrooms under a bell of jelly that dried on two iron hoops. It shines day and night without power, and as they live in their own air, on
+-- every planet. Dimmer and colder than the beeswax lantern: it marks a way, and lights no workplace. Its light is the green of real fungi, 520 to 530 nm.
 local name = "solarpunk-mycelium-lamp"
 local path = graphics .. "entity/" .. name .. "/"
 local icon = graphics .. "icons/mycelium-lamp.png"
@@ -110,17 +131,28 @@ lamp.icon, lamp.icon_size, lamp.icons = icon, 64, nil
 lamp.minable = {mining_time = 0.1, result = name}
 lamp.next_upgrade = nil
 lamp.max_health = 60
-lamp.corpse = "small-remnants"
-lamp.impact_category = "glass"
+lamp.corpse = name .. "-remnants"
+lamp.impact_category = "metal"
 lamp.energy_source = {type = "void"}
 lamp.heating_energy = nil
 lamp.always_on = true
 lamp.circuit_connector, lamp.circuit_wire_max_distance = nil, 0 -- nothing to wire
-lamp.light = {intensity = 0.5, size = 14, color = {0.45, 1, 0.82}}
+lamp.light = {intensity = 0.4, size = 14, color = {0.42, 1, 0.6}}
 lamp.light_when_colored = lamp.light
 lamp.water_reflection = nil
 lamp.surface_conditions = {{property = "pressure", min = 10}}
-for key, value in pairs(require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")(path)) do lamp[key] = value end
+lamp.picture_on = nil -- all of it is in picture_off, by night in its own light
+local pictures, broken = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")(path)
+for key, value in pairs(pictures) do lamp[key] = value end
+
+local remnants = copy(data.raw["corpse"]["small-remnants"])
+remnants.name = name .. "-remnants"
+remnants.localised_name = {"remnant-name", {"entity-name." .. name}} -- the game's own words
+remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
+remnants.order = remnants.order .. "-s[" .. name .. "]"
+remnants.hidden_in_factoriopedia = true
+remnants.selection_box = {{-0.5, -0.5}, {0.5, 0.5}}
+remnants.animation = broken
 
 local lamp_item = copy(data.raw["item"]["small-lamp"])
 lamp_item.name = name
@@ -130,6 +162,7 @@ lamp_item.place_result = name
 
 data:extend({
   lamp,
+  remnants,
   lamp_item,
   {
     type = "recipe",
@@ -145,7 +178,8 @@ data:extend({
 
 -- Living roots led over a path, after the root bridges of Meghalaya, 4 x 1 tiles with a way 2 tiles wide through it. It begins as two bent canes with a few
 -- threads and closes over an hour (scripts/root-arch.lua), a prototype for each stage. As the hedge arch, it stops nobody itself: hidden legs do. Over a path from
--- west to east, the southern leg also draws the crown again, so that the game draws it over whoever is under the arch.
+-- west to east, the southern leg also draws the crown again, so that the game draws it over whoever is under the arch, and the northern one draws its own foot, which
+-- people pass in front of.
 local STAGES = require("prototypes.base.root-arch-stages")
 name = STAGES.names[1]
 path = graphics .. "entity/" .. name .. "/"
@@ -162,7 +196,7 @@ end
 
 for stage, arch in ipairs(STAGES.names) do
   local function look(way) return {layers = {picture(stage .. "-" .. way .. "-shadow"), picture(stage .. "-" .. way)}} end
-  local across, along = look("ew"), look("ns")
+  local across, along, again = look("ew"), look("ns"), look("south") -- again: another plant for whoever turns the arch twice, so that a row need not repeat
   data:extend({{
     type = "simple-entity-with-owner",
     name = arch,
@@ -187,15 +221,15 @@ for stage, arch in ipairs(STAGES.names) do
     selection_box = {{-2, -0.5}, {2, 0.5}},
     drawing_box_vertical_extension = 2,
     render_layer = "object",
-    picture = {north = across, east = along, south = across, west = along},
+    picture = {north = across, east = along, south = again, west = along},
     surface_conditions = {{property = "pressure", min = 2000, max = 2000}},
     custom_tooltip_fields = stage == 1 and {{name = {"solarpunk.takes"}, value = {"solarpunk.minutes", tostring(STAGES.seconds[#STAGES.seconds] / 60)}}} or nil,
   }})
-  for _, side in pairs({"leg", "south"}) do
-    if side == "south" or stage == 1 then
+  for _, side in pairs({"leg", "south", "north"}) do
+    if side ~= "leg" or stage == 1 then
       data:extend({{
         type = "simple-entity-with-owner",
-        name = side == "leg" and name .. "-leg" or arch .. "-leg-south",
+        name = side == "leg" and name .. "-leg" or arch .. "-leg-" .. side,
         localised_name = {"entity-name." .. name},
         icon = icon,
         icon_size = 64,
@@ -213,17 +247,15 @@ for stage, arch in ipairs(STAGES.names) do
         selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
         impact_category = "tree",
         render_layer = "object",
-        picture = side == "south" and picture(stage .. "-ns-crown", 1.5) or {filename = "__core__/graphics/empty.png", size = 1},
+        picture = side == "south" and picture(stage .. "-ns-crown", 1.5) or side == "north" and picture(stage .. "-ns-foot", -1.5)
+          or {filename = "__core__/graphics/empty.png", size = 1},
       }})
     end
   end
 end
 
-local wreck = {layers = {}}
-for i, key in ipairs({"wreck-shadow", "wreck"}) do
-  wreck.layers[i] = picture(key)
-  wreck.layers[i].direction_count, wreck.layers[i].line_length = 4, 4
-end
+local wreck = picture("wreck") -- with its own shadow in it: the game would draw a shadow of its own over the wreck
+wreck.direction_count, wreck.line_length = 4, 4
 data:extend({
   {
     type = "corpse",

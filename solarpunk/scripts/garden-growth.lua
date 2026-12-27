@@ -214,8 +214,8 @@ local function visit(record)
       grown[#grown + 1] = {name = TIERS[tier], position = {left + x - 1, top + (at - x) / W - 1}}
     end
   end
-  -- No tile correction: garden tiles border anything.
-  if grown[1] then own_tiles.set(surface, grown, false) end
+  -- The gardens of Nauvis border anything without tile correction. The spore garden needs it, or the game leaves out the borders where moss runs into threads.
+  if grown[1] then own_tiles.set(surface, grown, family ~= GARDENS) end
   if full_bloom then achievements.everyone("solarpunk-in-full-bloom") end -- a garden is nobody's own
 end
 

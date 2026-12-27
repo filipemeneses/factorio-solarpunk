@@ -4,7 +4,7 @@ return function(say, expect, lab_surface)
   local GARDEN, MOSS, GLOW = "solarpunk-spore-garden", "solarpunk-moss-garden", "solarpunk-mushroom-garden"
   local LAMP, ARCH = "solarpunk-mycelium-lamp", "solarpunk-root-arch"
   local MANUAL = defines.build_check_type.manual
-  local N, E = defines.direction.north, defines.direction.east
+  local N, E, SOUTH = defines.direction.north, defines.direction.east, defines.direction.south
   local s, C
 
   local function fill(on, name, x0, y0, x1, y1)
@@ -28,10 +28,10 @@ return function(say, expect, lab_surface)
   local function can_lay(on, x, y)
     return on.can_place_entity{name = "tile-ghost", inner_name = GARDEN, position = {x, y}, force = "player", build_check_type = MANUAL}
   end
-  -- Gardens of 16 by 16, each in a plot of its own and in air with this many spores.
+  -- Gardens of a whole chunk, each in air with this many spores. Where moss starts is chance: beds of 16 by 16 were too small, and failed on three maps of twelve.
   local AIR = {[-128] = 0, [-64] = 30, [0] = 60, [64] = 600}
-  local function air(x, much) s.pollute({x + 8, 8}, much - s.get_pollution({x + 8, 8})) end
-  local function count(x, name) return s.count_tiles_filtered{area = {{x, 0}, {x + 16, 16}}, name = name} end
+  local function air(x, much) s.pollute({x + 16, 80}, much - s.get_pollution({x + 16, 80})) end
+  local function count(x, name) return s.count_tiles_filtered{area = {{x, 64}, {x + 32, 96}}, name = name} end
   local function stage(arch) return arch.valid and (tonumber(arch.name:match("%-(%d)$")) or 1) end
   local function arch_at(x, y) return s.find_entities_filtered{position = {x, y}, name = C.names, radius = 0.5}[1] end
   local function legs_at(x, y) return s.count_entities_filtered{area = {{x - 2.5, y - 2.5}, {x + 2.5, y + 2.5}}, name = C.legs} end
@@ -41,7 +41,7 @@ return function(say, expect, lab_surface)
       s, C = planet("gleba"), {names = {}, legs = {ARCH .. "-leg"}}
       for i = 1, 4 do
         C.names[i] = ARCH .. (i > 1 and "-" .. i or "")
-        C.legs[i + 1] = C.names[i] .. "-leg-south"
+        C.legs[2 * i], C.legs[2 * i + 1] = C.names[i] .. "-leg-north", C.names[i] .. "-leg-south"
       end
       fill(s, "midland-turquoise-bark", -130, -130, 130, 130)
       -- Where the garden can lie.
@@ -64,7 +64,7 @@ return function(say, expect, lab_surface)
         expect(serpent.line(prototypes.tile[name].absorptions_per_second) == serpent.line(ground), name, "takes in as many spores as the ground", serpent.line(ground))
       end
       for x, much in pairs(AIR) do
-        fill(s, GARDEN, x, 0, x + 16, 16)
+        fill(s, GARDEN, x, 64, x + 32, 96)
         air(x, much)
       end
       -- Lamps: lit by day and by night, with no power, and where they can stand.
@@ -81,7 +81,7 @@ return function(say, expect, lab_surface)
       end
       -- Arches, over a path either way.
       C.north, C.east = put(s, ARCH, -20, 40.5), put(s, ARCH, -10.5, 40, {direction = E})
-      C.gone, C.hurt, C.turned = put(s, ARCH, 0, 40.5), put(s, ARCH, 10, 40.5), put(s, ARCH, 20, 40.5)
+      C.gone, C.hurt, C.turned = put(s, ARCH, 0, 40.5), put(s, ARCH, 10, 40.5, {direction = SOUTH}), put(s, ARCH, 20, 40.5)
       for _, arch in pairs{C.north, C.east} do
         expect(stage(arch) == 1 and legs_at(arch.position.x, arch.position.y) == 2, "begins as canes, on two legs", stage(arch), legs_at(arch.position.x, arch.position.y))
       end
@@ -110,6 +110,12 @@ return function(say, expect, lab_surface)
         end
         local hurt = arch_at(10, 40.5)
         expect(math.abs(hurt.get_health_ratio() - 0.5) < 0.05, "a hurt arch stays hurt as it grows", hurt.get_health_ratio())
+        -- Turned round it is another plant, and stays that one when it grows and when robots bring a better one.
+        expect(hurt.direction == SOUTH, "it keeps its plant as it grows", hurt.direction)
+        put(s, "electric-energy-interface", 18, 47) put(s, "substation", 14, 47)
+        put(s, "roboport", 10, 47).insert{name = "construction-robot", count = 2}
+        put(s, "storage-chest", 13.5, 44.5).insert{name = ARCH, count = 1, quality = "epic"}
+        expect(hurt.order_upgrade{target = {name = hurt.name, quality = "epic"}, force = "player"}, "can be marked for a better one")
         -- One that is copied by a blueprint begins anew, a clone goes on, and one that is turned keeps its roots.
         local bag = game.create_inventory(1)
         bag.insert("blueprint")
@@ -139,13 +145,16 @@ return function(say, expect, lab_surface)
       local moss = {}
       for x, much in pairs(AIR) do moss[much] = count(x, {MOSS, GLOW}) say(much, "spores: moss", count(x, MOSS), "mushrooms", count(x, GLOW)) end
       expect(moss[0] == 0, "nothing grows without spores", moss[0])
-      expect(moss[30] > 10 and moss[30] < moss[60] * 0.7, "it grows slower with few of them", moss[30], moss[60])
-      expect(moss[60] > 130 and math.abs(moss[600] - moss[60]) < 90, "at full speed, 60 or 600 are the same", moss[60], moss[600])
+      expect(moss[30] > 100 and moss[30] < moss[60] * 0.75, "it grows slower with few of them", moss[30], moss[60])
+      expect(moss[60] > 750 and math.abs(moss[600] - moss[60]) < 250, "at full speed, 60 or 600 are the same", moss[60], moss[600])
       expect(stage(arch_at(-20, 40.5)) == 3, "at half an hour it is at the third stage", stage(arch_at(-20, 40.5)))
+      local new = arch_at(10, 40.5)
+      expect(new.quality.name == "epic" and new.direction == SOUTH and stage(new) == 3 and legs_at(10, 40.5) == 2, "one that robots made better keeps its plant and its time",
+        new.quality.name, new.direction, stage(new), legs_at(10, 40.5))
       return 108000 + 4200
     end,
     function()
-      for _, at in pairs{{-20, 40.5}, {-10.5, 40}, {-20, 60.5}, {20, 40.5}} do
+      for _, at in pairs{{-20, 40.5}, {-10.5, 40}, {-20, 60.5}, {20, 40.5}, {10, 40.5}} do
         local arch = arch_at(at[1], at[2])
         expect(stage(arch) == 4 and legs_at(at[1], at[2]) == 2, "closed after an hour", stage(arch), legs_at(at[1], at[2]))
       end
