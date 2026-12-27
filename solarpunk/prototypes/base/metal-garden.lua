@@ -36,11 +36,10 @@ local working_sound =
   },
   sound_accents =
   {
-    accent("starts", 1, "roller", 2, 0.2), -- the roller comes down
+    accent("starts", 1, "roller", 2, 0.2), -- the roller comes down; it thumps half a second in, when it reaches the bed. Going up it is silent
     accent("step", 1, "press", 4, 0.25), -- the bed goes on by a row, and the roller presses the ripe flowers
     accent("step", 11, "mould", 3, 0.2), -- the wheel of moulds comes to rest
     accent("step", 20, "ore", 4, 0.2), -- a lump lands in the tray
-    accent("lifts", 6, "roller", 2, 0.2), -- the roller goes up
   },
   max_sounds_per_prototype = 3,
 }
