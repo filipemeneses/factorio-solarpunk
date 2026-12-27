@@ -23,11 +23,12 @@ local FLOWERS, MUSHROOMS = "solarpunk-wood-flowers", "solarpunk-wood-mushrooms"
 -- they grow where the light falls in, and drifts look wild where single plants look planted. Mushrooms and the log lie in the gaps between
 -- them. The log waits until Space Age's trees, which take ten minutes to grow, are taller than it is long. `clear` = what may not be within
 -- a tile of a piece: a mushroom on a fern looks like its fruit. `apart` = how far the next of its kind has to be: logs along the foot of a
--- long strip look like a kerb.
+-- long strip look like a kerb. `young` = from which look when the trees themselves still grow: for two minutes they are small tufts that would
+-- be lost among leaves.
 local PLAN =
 {
-  {name = FLOOR, count = 22, from = 1, to = 16, near = 0, far = 4.2},
-  {name = FERN, count = 14, from = 4, to = 16, near = 2.4, far = 4.2, at = {0, 1.8, -1.8}, wide = 1, clear = {LOG, MUSHROOMS}},
+  {name = FLOOR, count = 22, from = 1, young = 5, to = 16, near = 0, far = 4.2},
+  {name = FERN, count = 14, from = 4, young = 7, to = 16, near = 2.4, far = 4.2, at = {0, 1.8, -1.8}, wide = 1, clear = {LOG, MUSHROOMS}},
   {name = LOG, count = 1, from = 12, to = 12, near = 3.1, far = 3.8, at = {0.9}, wide = 0.2, long = 1, apart = 8},
   {name = FLOWERS, count = 9, from = 9, to = 20, near = 2.8, far = 4.4, at = {0, 1.8, -1.8}, wide = 1, clear = {LOG, MUSHROOMS}},
   {name = MUSHROOMS, count = 6, from = 9, to = 18, near = 3, far = 4.6, at = {0.9, -0.9}, wide = 0.7, clear = {FERN, FLOWERS, MUSHROOMS}},
@@ -94,7 +95,8 @@ local function sow(surface, record, kind, grown)
 end
 
 -- storage.pocket_forests = the woods still coming up (scripts/queue.lua): {surface, x, y, grown = looks done, with a fraction,
--- turn = which way its first drift lies, within 35 degrees of south, floors = pieces of floor sown}
+-- turn = which way its first drift lies, within 35 degrees of south, floors = pieces of floor sown,
+-- young = its trees still grow}
 local function look(record)
   local surface = record.surface
   if not surface.valid then return false end
@@ -105,9 +107,10 @@ local function look(record)
   record.grown = math.min(LOOKS, record.grown + speed)
   for step = first, math.floor(record.grown) do
     for _, kind in ipairs(PLAN) do
-      if step >= kind.from and step <= kind.to then
-        local length = kind.to - kind.from + 1
-        local done = step - kind.from
+      local from = record.young and kind.young or kind.from
+      if step >= from and step <= kind.to then
+        local length = kind.to - from + 1
+        local done = step - from
         for _ = 1, math.floor((done + 1) * kind.count / length) - math.floor(done * kind.count / length) do
           for _ = 1, kind.at and TRIES or 1 do
             if sow(surface, record, kind, math.min(1, 0.4 + 0.8 * done / length)) then break end
@@ -156,7 +159,7 @@ function lib.planted(surface, position)
   storage.pocket_forests = storage.pocket_forests or queue.new()
   storage.pocket_forest_count = (storage.pocket_forest_count or 0) + 1
   queue.add(storage.pocket_forests, storage.pocket_forest_count, {surface = surface, x = x, y = y, grown = 0, floors = 0,
-    turn = math.pi / 2 + (math.random() - 0.5) * 1.2})
+    turn = math.pi / 2 + (math.random() - 0.5) * 1.2, young = surface.count_entities_filtered{area = box(x, y, SIDE), type = "plant", limit = 1} > 0})
 end
 
 lib.on_nth_tick = own_turn(UPDATE, 4, function(event)
