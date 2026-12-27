@@ -39,12 +39,19 @@ local STEPS =
   {"solarpunk-overgrown-refined-concrete", after = "refined-concrete", count = 10, needs = {"concrete", "solarpunk-gardening"},
    was = {"concrete"}},
 
-  -- Each after the game's own thing that it is made of, or stands by.
+  -- Each after the game's own thing that it is made of, or stands by. The retrofit workbench waits for Lamp too: until the solar
+  -- kiln is there it would have nothing to make. The other retrofits (base/retrofits.lua) wait for the old machine and for what they make.
+  {"solarpunk-retrofit-workbench", "solarpunk-retrofit-solar-kiln", after = "assembling-machine-1", needs = {"automation", "lamp"},
+   shown = true},
   {"solarpunk-wind-pole", after = "big-electric-pole", needs = {"electric-energy-distribution-1"}, shown = true},
-  {"solarpunk-lamp-post-pole", after = "medium-electric-pole", needs = {"electric-energy-distribution-1", "lamp"},
+  {"solarpunk-lamp-post-pole", "solarpunk-retrofit-lamp-post-pole", after = "medium-electric-pole", needs = {"electric-energy-distribution-1", "lamp"},
    was = {"electric-energy-distribution-1"}, shown = true},
   {"solarpunk-timber-canopy", after = "train-stop", needs = {"railway", "lamp"}, was = {"railway"}, shown = true},
   {"solarpunk-solar-furnace", after = "solarpunk-solar-kiln", needs = {"solar-energy", "lamp"}, was = {"solar-energy"}, shown = true},
+  {"solarpunk-retrofit-solar-furnace-from-steel-furnace", after = "steel-furnace",
+   needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}},
+  {"solarpunk-retrofit-solar-furnace-from-electric-furnace", after = "electric-furnace",
+   needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}},
   {"solarpunk-sunflower-tracker", after = "solar-panel", needs = {"solar-energy"}, shown = true},
   {"solarpunk-sun-lily", after = "solar-panel", count = 10, needs = {"solar-energy"}, shown = true},
   {"solarpunk-soil-sprayer", "solarpunk-soil-tonic", after = "landfill", needs = {"landfill"}, shown = true},
@@ -78,7 +85,9 @@ end
 
 for _, step in ipairs(STEPS) do
   local name, count = step[1], step.count or 1
-  local item, made = find(name), find(step.after)
+  local recipe = data.raw["recipe"][name]
+  local item, made = find(name) or find(recipe.results[1].name), find(step.after) -- a retrofit is a second way to an item
+  local title = find(name) and text_of("name", item) or {"recipe-name." .. name}
   local prerequisites = {}
   for _, technology in ipairs(step.needs or {}) do
     if data.raw["technology"][technology] then prerequisites[#prerequisites + 1] = technology end -- another mod may have removed it
@@ -100,7 +109,7 @@ for _, step in ipairs(STEPS) do
   data:extend({{
     type = "technology",
     name = name,
-    localised_name = text_of("name", item),
+    localised_name = title,
     localised_description = text_of("description", item),
     icon = step.shown and "__solarpunk__/graphics/technology/" .. name:sub(#"solarpunk-" + 1) .. ".png" or "__core__/graphics/empty.png",
     icon_size = step.shown and 256 or 1,

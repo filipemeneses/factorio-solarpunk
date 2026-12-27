@@ -91,6 +91,9 @@ for i, look in ipairs(require("prototypes.base.bench-looks")) do
   }
 end
 
+-- And round the retrofit workbench.
+data.raw["assembling-machine"]["solarpunk-retrofit-workbench"].surface_conditions = {{property = "pressure", min = 400}}
+
 -- And so does the grass round garden clutter.
 data.raw["simple-entity-with-owner"]["solarpunk-garden-clutter"].surface_conditions =
 {

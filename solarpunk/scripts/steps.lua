@@ -9,7 +9,7 @@ lib.events =
     local technology = event.research
     if event.by_script or not technology.prototype.hidden or not prototypes.mod_data["solarpunk-steps"].data[technology.name] then return end
     local made = {""}
-    for i, effect in ipairs(technology.prototype.effects) do made[i + 1] = (i > 1 and ", " or "") .. "[item=" .. effect.recipe .. "]" end
+    for i, effect in ipairs(technology.prototype.effects) do made[i + 1] = (i > 1 and ", " or "") .. (prototypes.item[effect.recipe] and "[item=" or "[recipe=") .. effect.recipe .. "]" end
     technology.force.print({"solarpunk.new-to-craft", made}, {sound = defines.print_sound.never})
   end,
 }
