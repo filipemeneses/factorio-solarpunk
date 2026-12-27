@@ -37,7 +37,7 @@ return function(say, expect, lab_surface)
     local all = {}
     for _, one in pairs(rendering.get_all_objects("solarpunk")) do
       if one.type == "animation" and one.animation:find("^solarpunk%-roe%-deer") then
-        all[#all + 1] = {x = one.target.position.x, y = one.target.position.y, clip = one.animation:sub(20), alpha = one.color.a}
+        all[#all + 1] = {x = one.target.position.x, y = one.target.position.y, clip = one.animation:sub(20), alpha = one.color.a, layer = one.render_layer}
       end
     end
     return all
@@ -56,13 +56,15 @@ return function(say, expect, lab_surface)
     function()
       for _, one in pairs(deer()) do
         C.seen[one.clip] = true
+        if (one.layer == "wires") == (one.clip:find("^ground") ~= nil) then C.hidden = one.clip .. " on " .. one.layer end
         if one.x < 30 then C.high = math.max(C.high, -one.y) end
       end
       if #deer() > 0 and game.tick < C.start + 2000 then return 5, true end
       local t = game.tick - C.start
       expect(t > 700 and t < 1300, "over in ten to twenty seconds", t)
       expect(C.high > 1.1 and C.high < 3.3, "it walks over the top", C.high)
-      for _, clip in pairs{"flat-2", "up-2", "down-2", "stand-2", "flat-1", "up-1", "down-1", "stand-1"} do expect(C.seen[clip], "it was seen in", clip) end
+      expect(not C.hidden, "on the bridge it is drawn over the meadow, and beside it among the trees", C.hidden)
+      for _, clip in pairs{"ground-2", "ground-1", "flat-2", "up-2", "down-2", "stand-2", "flat-1", "up-1", "down-1", "stand-1"} do expect(C.seen[clip], "it was seen in", clip) end
       -- One that is startled hurries, and one whose bridge goes is gone too.
       remote.call("solarpunk-ambient-life", "deer", C.east, 4)
       C.someone = put("character", 0, 4)

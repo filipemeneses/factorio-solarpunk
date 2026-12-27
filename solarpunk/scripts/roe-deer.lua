@@ -42,8 +42,11 @@ local function show(deer)
   end
   local data = lib.data or prototypes.mod_data["solarpunk-roe-deer"].data
   lib.data = data
-  local clip = deer.wait and "stand-" or slope == 0 and "flat-" or along < 0 and "up-" or "down-"
+  local clip = deer.wait and "stand-" or height == 0 and "ground-" or slope == 0 and "flat-" or along < 0 and "up-" or "down-"
   if clip ~= deer.clip then
+    if clip == "ground-" or not deer.clip or deer.clip == "ground-" then
+      deer.object.render_layer = clip == "ground-" and "higher-object-under" or "wires" -- the bridge's own meadow is drawn over the trains, on "above-inserters"
+    end
     deer.clip = clip
     deer.object.animation = CLIP .. clip .. deer.way
     deer.object.animation_speed = deer.wait and 1 or 0
@@ -61,7 +64,7 @@ function lib.start(life, bridge, way)
     x = at.x + (across and 0 or lane), y = at.y + (across and lane or 0),
   }
   deer.object = rendering.draw_animation{
-    animation = CLIP .. "flat-" .. way, animation_speed = 0, surface = surface, target = at, render_layer = "higher-object-under", tint = {0, 0, 0, 0},
+    animation = CLIP .. "ground-" .. way, animation_speed = 0, surface = surface, target = at, render_layer = "higher-object-under", tint = {0, 0, 0, 0},
   }
   show(deer)
   life.deer = life.deer or {}

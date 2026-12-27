@@ -4,20 +4,23 @@
 local PATH = "__solarpunk__/graphics/roe-deer/"
 local gfx = require(PATH .. "roe-deer-graphics")
 
-local function layer(file, row, count, sequence)
-  local sprite = {filename = PATH .. file .. ".png", scale = 0.5, frame_count = count, draw_as_shadow = file:find("%-shadow$") ~= nil}
+-- raised: for the bridge. The game draws all shadows on the ground, which would be under the bridge, so up there it is a dark picture like any other.
+local function layer(file, row, count, sequence, raised)
+  local shadow = file:find("%-shadow$") ~= nil
+  local sprite = {filename = PATH .. file .. ".png", scale = 0.5, frame_count = count, draw_as_shadow = shadow and not raised}
+  if shadow and raised then sprite.tint = {0, 0, 0, 0.5} end
   for k, v in pairs(gfx[file]) do sprite[k] = v end
   sprite.y = row * sprite.height
   if sequence then sprite.frame_sequence, sprite.animation_speed = sequence, 0.1 end
   return sprite
 end
 
--- Rows of the sheets: north, east, south and west on the flat, then the same uphill and downhill.
-for slope, name in ipairs({"flat", "up", "down"}) do
+-- Rows of the sheets: north, east, south and west on the flat, then the same uphill and downhill. "ground" is on the grass before and after the bridge.
+for name, slope in pairs({ground = 0, flat = 0, up = 1, down = 2}) do
   for way = 1, 4 do
-    local row = (slope - 1) * 4 + way - 1
+    local row = slope * 4 + way - 1
     data:extend({{type = "animation", name = "solarpunk-roe-deer-" .. name .. "-" .. way, layers =
-      {layer("walk-shadow", row, gfx.steps), layer("walk", row, gfx.steps)}}})
+      {layer("walk-shadow", row, gfx.steps, nil, name ~= "ground"), layer("walk", row, gfx.steps)}}})
   end
 end
 -- Standing still on the top: 1 head up, 2 looking about, 3 an ear turned, 4 grazing.
@@ -26,6 +29,6 @@ for _, step in ipairs({{1, 12}, {3, 2}, {1, 9}, {2, 14}, {1, 5}, {4, 22}, {1, 6}
   for _ = 1, step[2] do LOOKING[#LOOKING + 1] = step[1] end
 end
 for way = 1, 4 do
-  data:extend({{type = "animation", name = "solarpunk-roe-deer-stand-" .. way, layers = {layer("stand-shadow", way - 1, 4, LOOKING), layer("stand", way - 1, 4, LOOKING)}}})
+  data:extend({{type = "animation", name = "solarpunk-roe-deer-stand-" .. way, layers = {layer("stand-shadow", way - 1, 4, LOOKING, true), layer("stand", way - 1, 4, LOOKING)}}})
 end
 data:extend({{type = "mod-data", name = "solarpunk-roe-deer", data = {steps = gfx.steps, stride = gfx.stride, looks = #LOOKING * 10}}})
