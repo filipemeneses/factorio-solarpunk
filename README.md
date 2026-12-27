@@ -365,7 +365,7 @@ dev/krastorio_texts.py       makes locale/*/krastorio.cfg, the texts that differ
 python dev\check.py
 ```
 
-**Run this only when preparing a release.** It keeps the whole computer busy for ten minutes or more. For any other change,
+**Run this only when preparing a release.** It keeps the whole computer busy for about seven minutes. For any other change,
 run only the tests it touches, such as `python dev\check.py tests beehive`. When preparing a release:
 
 1. Merge everything that goes into the release first, so that one run covers it all.
@@ -383,12 +383,18 @@ This needs Windows, Python and the game, and shows no window. It works on a copy
 | `locale` | Every language has all the lines of the English one, with their numbers, placeholders and pictures. Takes a second, without the game: run it after any change to a text. If it says so, run `python dev\krastorio_texts.py`, which makes the texts for Krastorio 2 from the others |
 | `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, and sheets that could be stored smaller. The last needs Pillow: start it with the Python of factorio-art's `.venv` |
 | `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
-| `old-saves` | Saves of every release since 0.0.25, each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
-| `tests` | Every test and scenario below, on the base game and on Space Age. On the setups `k2` and `k2so`, with stand-ins for Krastorio 2 and Spaced Out, those of what they change; `--setup k2so` runs all of them there |
+| `old-saves` | Saves of three releases (0.0.25, 0.16.0 and the newest), each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
+| `tests` | Every test and scenario below, on the base game and on Space Age. With stand-ins for Krastorio 2 and Spaced Out only the least: does it load, are our numbers right, can everything be made |
 
 Run one part with `python dev\check.py reload`, and some tests with `python dev\check.py tests beehive`. All maps have the
 same seed. The long measurements `balance-cloud-*`, `balance-land-*`, `balance-drive`, `balance-garden-*` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
 one that needs Space Age is left out of the list its file returns when the mod is not on.
+
+Krastorio 2 is no priority, so little of it is checked by itself. After a change to `prototypes/compat/krastorio.lua`, run
+`python dev\check.py tests krastorio`, and before a release that changes much there, every test with it: `python dev\check.py tests --setup k2so`.
+
+After a change to migrations or to what the mod stores, open the saves of every release: `python dev\check.py old-saves all`, about three
+minutes. `old-saves 0.4.0` opens those of one.
 
 After each release, add its version and tag to `RELEASES` in `dev/check.py`. Its save is built once, in about 10 seconds,
 and kept in `dev/profiles/old-saves`. The factory is in `dev/old-saves/build.lua` and takes along every new item, recipe and

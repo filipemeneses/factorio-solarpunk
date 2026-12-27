@@ -4,13 +4,13 @@
   python dev/check.py tests            every test of dev/tests and dev/scenarios, on the base game and on Space Age
   python dev/check.py tests beehive    only the tests with "beehive" in their name
   python dev/check.py reload           saves and loads a busy base half way: does the mod's state come out the same?
-  python dev/check.py old-saves        opens saves of earlier releases, full of machines at work: is anything lost or broken?
-  python dev/check.py old-saves 0.0.25 only the saves of that release
+  python dev/check.py old-saves        opens saves of three earlier releases, full of machines at work: is anything lost or broken?
+  python dev/check.py old-saves 0.4.0  the saves of that release; `old-saves all` for those of every release
   python dev/check.py fields           values in our prototypes that the game never reads, such as misspelled ones
   python dev/check.py locale           translations: lines missing or left over, lost numbers, placeholders and pictures; takes a second
   python dev/check.py art              files that nothing uses, pictures outside their sheet, sheets that could be smaller
 
-The first two, without names, are for preparing a release only: they keep the whole computer busy for ten minutes or more.
+The first two, without names, are for preparing a release only: they keep the whole computer busy, everything for about seven minutes.
 For any other change, name the tests it touches. Only one of these long runs goes at a time, whichever worktree starts it;
 the next one waits for its turn by itself.
 
@@ -20,9 +20,8 @@ Every map has the same seed, so a failure comes back. Now and then run `tests --
 the map. The seed is printed. Exits with 1 if anything failed; the logs of failures stay in dev/profiles/check-failed.
 To run one test and read its log, dev/run.ps1 -Mode test is still the quicker way.
 """
-import argparse, hashlib, io, json, msvcrt, os, queue, random, re, shutil, socket, subprocess, sys, tarfile, threading, time, zipfile
+import argparse, hashlib, io, itertools, json, msvcrt, os, queue, random, re, shutil, socket, subprocess, sys, tarfile, threading, time, zipfile
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -44,12 +43,15 @@ SETUPS = {  # the built-in mods that are on
 # Krastorio 2 and Krastorio 2 Spaced Out: small mods of our own in dev/stand-ins that change the game as those do where it touches us.
 # The real ones are other people's and stay out of the repository: dev/run.ps1 -ExtraMods, see README.md.
 STAND_INS = {"k2": ("Krastorio2",), "k2so": ("Krastorio2", "Krastorio2-spaced-out")}
-K2_TESTS = ("unlocks", "steps", "krastorio", "solar-locomotive", "electric-traction", "sunflower-tracker", "sun-lily", "biogas", "port-fertilizer", "daisugi-grove")
-FEW = {"recycler": ("unlocks",), "k2": K2_TESTS, "k2so": K2_TESTS + ("planet-wind", "steam-propulsion")}  # how their names begin
-RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0", "0.17.1": "0.17.1", "0.17.2": "0.17.2", "0.18.0": "0.18.0"}  # whose saves must open: version, tag or commit
+# These setups only get the tests named here, unless --setup asks for one. Krastorio 2 is no priority: does the mod load with it, are our
+# numbers set against its own, can everything be made?
+FEW = {"recycler": ("unlocks",), "k2": ("krastorio-numbers",), "k2so": ("krastorio-numbers", "unlocks")}
+RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0", "0.17.1": "0.17.1", "0.17.2": "0.17.2", "0.18.0": "0.18.0", "0.19.0": "0.19.0"}  # whose saves must open: version, tag or commit
+# Opened unless others are named: the oldest, the last before recipes were unlocked step by step, with the most checks, and the newest.
+OPENED = ("0.0.25", "0.16.0", list(RELEASES)[-1])
 SCENARIOS = ("planter", "gardens", "restoration", "restoration-fade", "seed-bomb")
-SLOW = ("restoration-fade", "dead-trees-port", "balance-power", "port-fertilizer-full", "restoration", "tree-health", "daisugi-grove",
-        "beehive", "gardens", "land-health", "fertilizer", "planter-garden", "dead-trees-bomb")  # these start first, so none is left running alone at the end
+SLOW = ("restoration-fade", "planet-wind", "balance-power", "dead-trees-port", "port-fertilizer-full", "tree-health", "daisugi-grove", "beehive",
+        "gardens", "land-health", "rough-play", "nest-slime", "restoration", "planter-garden", "hot-springs-map", "fertilizer")  # these start first, so none is left running alone at the end
 MEASURES = ("balance-cloud", "balance-port", "balance-land", "balance-drive", "balance-garden")  # long measurements that check nothing: only run when named
 TICKS = 3_000_000  # far more than any test needs: --timeout is what stops one that hangs
 LOW = subprocess.BELOW_NORMAL_PRIORITY_CLASS
@@ -106,8 +108,10 @@ def mirror(source, to):
         shutil.copy2(path, copy)
 
 
-def profile(name, setup, mods):
-    """A write-data folder of its own. mods: {name: folder to link, or None if it is already in place}."""
+def profile(name, setup, mods, cache=False):
+    """A write-data folder of its own. mods: {name: folder to link, or None if it is already in place}. With `cache` the game keeps the
+    prototypes it made and starts in two thirds of the time from then on. It makes them anew after any change to a mod's files, even one
+    that leaves size and time as they were (tried in 2.1.28). Writing them costs two seconds, so not for a folder used once or twice."""
     root = PROFILES / name
     for folder in ("mods", "saves", "scenarios"):
         (root / folder).mkdir(parents=True, exist_ok=True)
@@ -120,7 +124,9 @@ def profile(name, setup, mods):
     listed += [{"name": m, "enabled": True} for m in mods]
     (root / "mods" / "mod-list.json").write_text(json.dumps({"mods": listed}))
     data = str(root).replace("\\", "/")
-    (root / "config.ini").write_text(f"[path]\nread-data=__PATH__executable__/../../data\nwrite-data={data}\n")
+    (root / "config.ini").write_text(f"[path]\nread-data=__PATH__executable__/../../data\nwrite-data={data}\n"
+        # One thread for each game: with six side by side, the twelve that each would start only get in each other's way.
+        f"[other]\nupdate-runner-threads-count=1\ncache-prototype-data={str(cache).lower()}\n")
     return root
 
 
@@ -195,6 +201,32 @@ class Results:
                 (FAILED / f"{setup}-{name}.log").write_text(output, encoding="utf8")
 
 
+class Queue:
+    """Everything there is to do, side by side, the most urgent first (0). A job may add others. Each gets the number of its place, for a
+    profile no other job uses meanwhile."""
+    def __init__(self, places, results):
+        self.places, self.results, self.waiting, self.order = places, results, queue.PriorityQueue(), itertools.count()
+
+    def add(self, urgency, job, *args):
+        self.waiting.put((urgency, next(self.order), job, args))
+
+    def work(self, place):
+        while True:
+            _, _, job, args = self.waiting.get()
+            if not job: return
+            try: job(place, *args)
+            except (Exception, SystemExit) as error:
+                self.results.add(False, "-", job.__name__, 0, f"check.py: {error!r}, for {' '.join(a for a in args if isinstance(a, str))}")
+            finally: self.waiting.task_done()
+
+    def run(self):
+        workers = [threading.Thread(target=self.work, args=(i,)) for i in range(self.places)]
+        for t in workers: t.start()
+        self.waiting.join()
+        for t in workers: self.add(0, None)
+        for t in workers: t.join()
+
+
 # Tests --------------------------------------------------------------------------------------------
 
 def one_test(root, setup, name, seed, args, results):
@@ -217,53 +249,43 @@ def one_test(root, setup, name, seed, args, results):
     results.add(ok, setup, name, time.time() - start, note, output, () if ok else errors(output))
 
 
-def tests(args, results):
+def tests(args, results, todo):
+    """Gives a list that fills with the tests found."""
     seed = random.randrange(1, 2**32) if args.seed == "random" else int(args.seed)
     print(f"tests, map seed {seed}, {args.jobs} games at a time", flush=True)
-    # The recycler setup only adds one small file to the base game, so by default it gets the test of what can be made. Those of
-    # Krastorio 2 get the tests of what it changes: the others were written for the game's own numbers.
-    setups = [args.setup] if args.setup else list(SETUPS)
-    mods = {"solarpunk": MOD, "solarpunk-tests": TESTS}
-    roots, jobs = {}, []
-    asked = threading.Lock()
+    mods, found = {"solarpunk": MOD, "solarpunk-tests": TESTS}, []
 
-    def prepare(setup):
+    def takes_part(setup):
+        if args.setup: return setup == args.setup
+        if setup not in FEW or not args.names: return True
+        return any(part in name for part in args.names for name in FEW[setup]) or (
+            setup in STAND_INS and any(part.startswith("krastorio") for part in args.names))
+
+    def wanted(setup, name):
+        if not (any(part in name for part in args.names) if args.names else not name.startswith(MEASURES)): return False
+        return bool(args.setup) or setup not in FEW or name in FEW[setup] or bool(args.names) and name.startswith("krastorio")
+
+    def prepare(place, setup):
         start = time.time()
-        roots[setup] = [profile(f"check-{setup}-{i}", setup, mods) for i in range(args.jobs)]
-        save = roots[setup][0] / "saves" / "test.zip"
+        root, save = profile(f"check-{setup}-{place}", setup, mods), PROFILES / f"check-{setup}-0" / "saves" / "test.zip"
+        save.parent.mkdir(parents=True, exist_ok=True)
         save.unlink(missing_ok=True)
-        code, output = factorio(roots[setup][0], "--create", save, "--map-gen-seed", seed)
+        code, output = factorio(root, "--create", save, "--map-gen-seed", seed)
         if code == 0:
-            code, output = factorio(roots[setup][0], "--test-save", save, "--test-ticks", 60, "--test-arg", "list")
+            code, output = factorio(root, "--test-save", save, "--test-ticks", 60, "--test-arg", "list")
         names = re.findall(r"TEST: NAME (\S+)", output)
         if code != 0 or not names:
             return results.add(False, setup, "load", time.time() - start, "the mod or its tests don't load", output, errors(output))
-        names += SCENARIOS
-        if setup in FEW and not args.setup and not args.names:
-            names = [name for name in names if name.startswith(FEW[setup])]
-        with asked:
-            jobs.extend((setup, name) for name in names if (any(part in name for part in args.names) if args.names
-                                                            else not name.startswith(MEASURES)))
+        names = [name for name in names + list(SCENARIOS) if wanted(setup, name)]
+        found.extend(names)
+        for name in names:
+            todo.add(SLOW.index(name) if name in SLOW else len(SLOW) + 1, run, setup, name, len(names) > 3 * args.jobs)
 
-    starters = [threading.Thread(target=prepare, args=(setup,)) for setup in setups]
-    for t in starters: t.start()
-    for t in starters: t.join()
-    if not jobs and not any(not row[0] for row in results.rows):
-        return results.add(False, "-", "tests", 0, f"no test is called {' or '.join(args.names)}")
-    jobs.sort(key=lambda job: SLOW.index(job[1]) if job[1] in SLOW else len(SLOW))
-    waiting = queue.SimpleQueue()
-    for job in jobs: waiting.put(job)
+    def run(place, setup, name, cache):
+        one_test(profile(f"check-{setup}-{place}", setup, mods, cache), setup, name, seed, args, results)
 
-    def work(slot):
-        while True:
-            try: setup, name = waiting.get_nowait()
-            except queue.Empty: return
-            try: one_test(roots[setup][slot], setup, name, seed, args, results)
-            except Exception as error: results.add(False, setup, name, 0, f"check.py: {error!r}")
-
-    workers = [threading.Thread(target=work, args=(i,)) for i in range(args.jobs)]
-    for t in workers: t.start()
-    for t in workers: t.join()
+    for setup in filter(takes_part, SETUPS): todo.add(0, prepare, setup)
+    return found
 
 
 # Reload -------------------------------------------------------------------------------------------
@@ -287,9 +309,9 @@ def states_of(root, save, last, timeout):
     return states, text
 
 
-def reload(setup, args, results):
+def reload(place, setup, args, results):
     start = time.time()
-    root = profile(f"check-reload-{setup}", setup, {"solarpunk": None, "solarpunk-bench-base": None})
+    root = profile(f"check-reload-{setup}", setup, {"solarpunk": None, "solarpunk-bench-base": None}, cache=True)
     # The mod with one more library, which sees its storage. Everything but control.lua is linked.
     copy = own_copy(root)
     control = (MOD / "control.lua").read_text(encoding="utf8")
@@ -335,22 +357,25 @@ def extract(commit, folder, to):
     with tarfile.open(fileobj=io.BytesIO(packed)) as tar: tar.extractall(to)
 
 
-def old_saves(args, results):
-    if unknown := [v for v in args.names if v not in RELEASES]:
+def old_saves(args, results, todo):
+    versions = list(RELEASES) if args.names == ["all"] else args.names or OPENED
+    if unknown := [v for v in versions if v not in RELEASES]:
         return results.add(False, "-", "old-saves", 0, f"not in RELEASES of dev/check.py: {' '.join(unknown)}")
     mod = HERE / "old-saves"
     recipe = b"".join((mod / f).read_bytes() for f in ("build.lua", "look.lua", "control.lua"))
-    versions = args.names or list(RELEASES)
     setups = [args.setup] if args.setup else ["base", "space-age"]
     kept = {(v, setup): OLD_SAVES / f"{v}-{setup}-{hashlib.sha1(recipe + RELEASES[v].encode()).hexdigest()[:10]}.zip" for v in versions for setup in setups}
     OLD_SAVES.mkdir(exist_ok=True)
     # A version of its own, so that the game takes it for an update even before info.json has the next number.
     new = json.loads((MOD / "info.json").read_text(encoding="utf8")) | {"version": "999.0.0"}
-    releases = COPY / "releases"
+    releases = COPY / "releases"  # 140 MB each: main() removes them
 
-    def build(job):
-        version, setup = job
-        start = time.time()
+    def unpack(place, version, setups):
+        extract(RELEASES[version], "solarpunk", releases / version)
+        for setup in setups: todo.add(0, build, version, setup)
+
+    def build(place, version, setup):
+        start, job = time.time(), (version, setup)
         root = profile(f"check-old-{setup}-{version}-build", setup, {"solarpunk": releases / version / "solarpunk", "solarpunk-old-saves": mod})
         first, save = root / "saves" / "first.zip", root / "saves" / "old.zip"
         for file in (first, save): file.unlink(missing_ok=True)
@@ -361,12 +386,11 @@ def old_saves(args, results):
         for file in OLD_SAVES.glob(f"{version}-{setup}-*.zip"): file.unlink()
         shutil.copy(save, kept[job])
         print(f"built {setup:10}save of {version} {time.time() - start:12.0f} s  kept for the next time", flush=True)
+        todo.add(len(SLOW), check, version, setup)
 
-    def check(job):
-        version, setup = job
-        if not kept[job].exists(): return
-        start = time.time()
-        root = profile(f"check-old-{setup}-{version}", setup, {"solarpunk": None, "solarpunk-old-saves": mod})
+    def check(place, version, setup):
+        start, job = time.time(), (version, setup)
+        root = profile(f"check-old-{setup}-{place}", setup, {"solarpunk": None, "solarpunk-old-saves": mod}, cache=True)
         copy = own_copy(root)
         (copy / "info.json").write_text(json.dumps(new), encoding="utf8")
         again = root / "saves" / "again.zip"
@@ -380,17 +404,16 @@ def old_saves(args, results):
         ok = code == 0 and bool(passed)
         results.add(ok, setup, f"old-saves {version}", time.time() - start, passed[1] if ok else "", output, () if ok else errors(output))
 
-    missing = [job for job, file in kept.items() if not file.exists()]
-    for version in {version for version, _ in missing}: extract(RELEASES[version], "solarpunk", releases / version)
-    with ThreadPoolExecutor(args.jobs) as pool:
-        list(pool.map(build, missing))
-        shutil.rmtree(releases, ignore_errors=True)  # 140 MB each
-        list(pool.map(check, kept))
+    for version in versions:
+        missing = [setup for setup in setups if not kept[version, setup].exists()]
+        if missing: todo.add(0, unpack, version, missing)
+        for setup in setups:
+            if setup not in missing: todo.add(len(SLOW), check, version, setup)
 
 
 # Fields -------------------------------------------------------------------------------------------
 
-def fields(setup, args, results):
+def fields(place, setup, args, results):
     start = time.time()
     root = profile(f"check-fields-{setup}", setup, {"solarpunk": MOD})
     code, output = factorio(root, "--check-unused-prototype-data", "--create", root / "saves" / "fields.zip", "--map-gen-seed", 1)
@@ -454,7 +477,7 @@ def locale(args, results):
 
 # Art ----------------------------------------------------------------------------------------------
 
-def art(args, results):
+def art(place, args, results):
     sys.path.insert(0, str(HERE.parent / "art"))
     import save_space
     start = time.time()
@@ -474,12 +497,12 @@ def art(args, results):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("what", nargs="?", choices=["all", "tests", "reload", "old-saves", "fields", "locale", "art"], default="all")
-    parser.add_argument("names", nargs="*", help="tests: parts of the names to run; old-saves: releases")
+    parser.add_argument("names", nargs="*", help="tests: parts of the names to run; old-saves: releases, or all")
     parser.add_argument("--setup", choices=list(SETUPS), help="only this setup, with all its tests")
     parser.add_argument("--jobs", type=int, default=6, help="games at a time")
     parser.add_argument("--seed", default="1", help="tests: a map seed, or random")
     parser.add_argument("--timeout", type=int, default=900,
-                        help="seconds one game may take. The longest needs about 200 with six at a time")
+                        help="seconds one game may take. The longest needs about 100 with six at a time")
     parser.add_argument("--commit", help="check this commit instead of the files in the folder")
     parser.add_argument("--plant", action="store_true", help="reload: add a fault on purpose, to see that it is found")
     args = parser.parse_args()
@@ -496,17 +519,18 @@ def main():
                 extract(args.commit, folder, COPY)
                 if folder != "solarpunk": (COPY / folder).rename(to)
             else: mirror(REPO / folder, to)
-        if args.what in ("all", "fields", "reload"):
-            # Each setup has a folder of its own, so these run side by side.
-            with ThreadPoolExecutor(args.jobs) as pool:
-                runs = [pool.submit(what, setup, args, results)
-                        for what in (reload, fields) if args.what in ("all", what.__name__)
-                        for setup in ([args.setup] if args.setup else ["base", "space-age"])]
-            for run in runs: run.result()
         if args.what in ("all", "locale"): locale(args, results)
-        if args.what in ("all", "art"): art(args, results)
-        if args.what in ("all", "old-saves"): old_saves(args, results)
-        if args.what in ("all", "tests"): tests(args, results)
+        todo, found = Queue(args.jobs, results), None
+        for setup in [args.setup] if args.setup else ["base", "space-age"]:
+            if args.what in ("all", "reload"): todo.add(0, reload, setup, args, results)
+            if args.what in ("all", "fields"): todo.add(0, fields, setup, args, results)
+        if args.what in ("all", "tests"): found = tests(args, results, todo)
+        if args.what in ("all", "old-saves"): old_saves(args, results, todo)
+        if args.what in ("all", "art"): todo.add(len(SLOW), art, args, results)
+        todo.run()
+        shutil.rmtree(COPY / "releases", ignore_errors=True)
+        if found == [] and all(row[0] for row in results.rows):
+            results.add(False, "-", "tests", 0, f"no test is called {' or '.join(args.names)}")
     failed = [row for row in results.rows if not row[0]]
     print(f"\n{len(results.rows) - len(failed)} passed, {len(failed)} failed, in {time.time() - start:.0f} s")
     for _, setup, name, _, note, _ in sorted(failed): print(f"  FAIL  {setup:10}{name:26}{note}")
