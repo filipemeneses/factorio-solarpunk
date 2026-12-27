@@ -10,8 +10,8 @@ local function lava(amount) return {type = "fluid", name = "lava", amount = amou
 
 -- Basalt paving -----------------------------------------------------------------------------------
 
--- Lava and the stone that every load of molten metal leaves over, cast and split into slabs with three to eight sides, as lava
--- cracks when it cools. As good underfoot as concrete, which takes water: that is dear on Vulcanus.
+-- Lava and the stone that every load of molten metal leaves over, cast in slabs that keep the folds the lava set in. As good
+-- underfoot as concrete, which takes water: that is dear on Vulcanus.
 local concrete = data.raw.tile["concrete"]
 paved({
   name = "solarpunk-basalt-paving",
@@ -27,7 +27,7 @@ paved({
 
 -- Ember lantern -----------------------------------------------------------------------------------
 
--- A lump of lava in black glass that never goes out: always_on is the game's own switch. It needs no power, no air and no heat,
+-- A stone cast from lava that split as it cooled, its heart still glowing: always_on is the game's own switch. It needs no power, no air and no heat,
 -- so it stands on space platforms and on Aquilo too. The ember breathes by itself: the game plays that without a script.
 local name = "solarpunk-ember-lantern"
 local path = graphics .. "entity/" .. name .. "/"
@@ -65,7 +65,7 @@ data:extend({
     categories = {"metallurgy"},
     enabled = false, -- opened by a step: prototypes/steps.lua
     energy_required = 8,
-    ingredients = {lava(100), item("calcite", 1), item("copper-plate", 4)}, -- calcite makes a melt run, and set as glass
+    ingredients = {lava(100), item("calcite", 1), item("copper-plate", 4)}, -- calcite makes a melt run
     results = {item(name, 8)},
   },
 })
