@@ -40,6 +40,25 @@ return function(say, expect)
     end,
     function()
       remote.call("solarpunk-gardens", "set_growth_speed", 1)
+      -- The game corrects tiles as gardens grow, and once in old saves (migrations/solarpunk-0.23.0.lua). It must never change one: strips a
+      -- tile wide, single tiles, water, paths and every tier beside every other.
+      local s = game.create_surface("garden-correction")
+      s.generate_with_lab_tiles = true
+      s.request_to_generate_chunks({0, 0}, 2)
+      s.force_generate_chunk_requests()
+      local kinds = {"solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden", "solarpunk-flower-carpet",
+        "grass-1", "sand-1", "water", "deepwater", "landfill", "stone-path", "refined-concrete"}
+      local random, tiles, gardens = game.create_random_generator(1), {}, {}
+      for x = -40, 39 do for y = -40, 39 do
+        local one = {name = kinds[random(#kinds)], position = {x, y}}
+        tiles[#tiles + 1] = one
+        if one.name:find("^solarpunk") then gardens[#gardens + 1] = one end
+      end end
+      s.set_tiles(tiles, false)
+      s.set_tiles(gardens, true, false, false, false)
+      local changed = 0
+      for _, tile in pairs(tiles) do if s.get_tile(tile.position[1], tile.position[2]).name ~= tile.name then changed = changed + 1 end end
+      expect(#gardens > 2000 and changed == 0, "laid again with correction, every tile stays what it was", #gardens, changed)
       return 1
     end,
   }

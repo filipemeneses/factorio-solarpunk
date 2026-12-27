@@ -13,6 +13,7 @@ Date: 2026-12-27
   Bugfixes:
     - Hedge arches of a better quality now stand as much as they say: their hidden legs have their quality too. Whoever stands where a leg comes down is moved aside.
     - A better hedge arch can be built over the old one by hand, as robots always could, and keeps its foot.
+    - Gardens that grow by themselves now have soft edges between their stages and show their large bunches of flowers. Before, they were made of hard squares with the same small bunches again and again. Gardens in saved games are mended once when the save is loaded.
   Locale:
     - The new texts come in all fourteen translations, and the tips on trees tell of the pocket forest.
 ---------------------------------------------------------------------------------------------------
