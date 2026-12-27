@@ -25,9 +25,9 @@ table.sort(ground)
 
 local TIERS =
 {
-  {name = "solarpunk-spore-garden", art = "spore-garden", layer = 96, map_color = {66, 60, 70}},
-  {name = "solarpunk-moss-garden", art = "moss-garden", layer = 97, map_color = {52, 78, 56}},
-  {name = "solarpunk-mushroom-garden", art = "mushroom-garden", layer = 98, map_color = {60, 96, 92}, light = true},
+  {name = "solarpunk-spore-garden", art = "spore-garden", layer = 96, map_color = {96, 86, 74}},
+  {name = "solarpunk-moss-garden", art = "moss-garden", layer = 97, map_color = {66, 84, 42}},
+  {name = "solarpunk-mushroom-garden", art = "mushroom-garden", layer = 98, map_color = {84, 108, 66}, light = true},
 }
 local even = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
 local function sheet(file, light)
@@ -43,7 +43,24 @@ local function sheet(file, light)
   return rows
 end
 
+-- The garden's own edge: its ground runs a little into the tile beside it, and goes straight at 45 degrees along a slanted side. Toward other ground lie
+-- crumbs of its compost there, and threads that feel their way out. Between two tiers there are none: one grows into the other.
+local function edge(crumbs)
+  local function layout(file)
+    local function at(y, count) return {spritesheet = graphics .. "terrain/" .. file, count = count, x = 0, y = y, scale = 0.5} end
+    return {inner_corner = at(0, 8), outer_corner = at(256, 8), side = at(512, 16), u_transition = at(768, 4), o_transition = at(1024, 4)}
+  end
+  return {mask_layout = layout("spore-garden-edge-mask.png"), overlay_layout = crumbs and layout("spore-garden-edge.png") or nil}
+end
+
 for i, tier in ipairs(TIERS) do
+  local transitions = copy(peer.transitions) or {}
+  if i > 1 then
+    local younger = edge(false)
+    younger.transition_group, younger.to_tiles = 0, {}
+    for k = 1, i - 1 do younger.to_tiles[k] = TIERS[k].name end
+    transitions[#transitions + 1] = younger
+  end
   local name, file, icon = tier.name, graphics .. "terrain/" .. tier.art, graphics .. "icons/" .. tier.art .. ".png"
   data:extend({
     {
@@ -54,10 +71,10 @@ for i, tier in ipairs(TIERS) do
       collision_mask = copy(peer.collision_mask),
       layer = tier.layer,
       sprite_usage_surface = "gleba",
-      variants = {main = sheet(file .. ".png"), light = tier.light and sheet(file .. "-light.png", true) or nil, transition = copy(peer.variants.transition)},
-      transitions = copy(peer.transitions),
+      variants = {main = sheet(file .. ".png"), light = tier.light and sheet(file .. "-light.png", true) or nil, transition = edge(true)},
+      transitions = transitions,
       transitions_between_transitions = copy(peer.transitions_between_transitions),
-      walking_sound = copy(peer.walking_sound),
+      walking_sound = copy((i == 1 and peer or data.raw.tile["grass-1"]).walking_sound), -- moss is as soft underfoot as a lawn
       landing_steps_sound = copy(peer.landing_steps_sound),
       driving_sound = copy(peer.driving_sound),
       ambient_sounds = copy(peer.ambient_sounds),
@@ -98,8 +115,8 @@ data:extend({{
 
 -- Mycelium lamp -----------------------------------------------------------------------------------
 
--- Glowing mushrooms under a glass bell on a foot of iron sticks. It shines day and night without power, and as they live in their own air, on every planet.
--- Dimmer and colder than the beeswax lantern: it marks a way, and lights no workplace.
+-- Glowing mushrooms under a bell of jelly that dried on two iron hoops. It shines day and night without power, and as they live in their own air, on
+-- every planet. Dimmer and colder than the beeswax lantern: it marks a way, and lights no workplace. Its light is the green of real fungi, 520 to 530 nm.
 local name = "solarpunk-mycelium-lamp"
 local path = graphics .. "entity/" .. name .. "/"
 local icon = graphics .. "icons/mycelium-lamp.png"
@@ -110,17 +127,28 @@ lamp.icon, lamp.icon_size, lamp.icons = icon, 64, nil
 lamp.minable = {mining_time = 0.1, result = name}
 lamp.next_upgrade = nil
 lamp.max_health = 60
-lamp.corpse = "small-remnants"
-lamp.impact_category = "glass"
+lamp.corpse = name .. "-remnants"
+lamp.impact_category = "metal"
 lamp.energy_source = {type = "void"}
 lamp.heating_energy = nil
 lamp.always_on = true
 lamp.circuit_connector, lamp.circuit_wire_max_distance = nil, 0 -- nothing to wire
-lamp.light = {intensity = 0.5, size = 14, color = {0.45, 1, 0.82}}
+lamp.light = {intensity = 0.4, size = 14, color = {0.42, 1, 0.6}}
 lamp.light_when_colored = lamp.light
 lamp.water_reflection = nil
 lamp.surface_conditions = {{property = "pressure", min = 10}}
-for key, value in pairs(require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")(path)) do lamp[key] = value end
+lamp.picture_on = nil -- all of it is in picture_off, by night in its own light
+local pictures, broken = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")(path)
+for key, value in pairs(pictures) do lamp[key] = value end
+
+local remnants = copy(data.raw["corpse"]["small-remnants"])
+remnants.name = name .. "-remnants"
+remnants.localised_name = {"remnant-name", {"entity-name." .. name}} -- the game's own words
+remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
+remnants.order = remnants.order .. "-s[" .. name .. "]"
+remnants.hidden_in_factoriopedia = true
+remnants.selection_box = {{-0.5, -0.5}, {0.5, 0.5}}
+remnants.animation = broken
 
 local lamp_item = copy(data.raw["item"]["small-lamp"])
 lamp_item.name = name
@@ -130,6 +158,7 @@ lamp_item.place_result = name
 
 data:extend({
   lamp,
+  remnants,
   lamp_item,
   {
     type = "recipe",
