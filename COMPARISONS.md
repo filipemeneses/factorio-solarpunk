@@ -4,11 +4,11 @@ How the mod's items compare with the ones you already know. Back to the [mod's p
 
 ## Energy
 
-| Solar | Sunflower tracker | Sun lily | Solar panel |
-|---|---|---|---|
-| Average power | **53 kW** | **126 kW** | 42 kW |
-| Peak | 60 kW | 180 kW | 60 kW |
-| Footprint | 3×3, open to walk under | 6×4, on water | 3×3 |
+| Solar | Sunflower tracker | Sun lily | Solar canopy | Solar panel |
+|---|---|---|---|---|
+| Average power | **53 kW** | **126 kW** | **126 kW** | 42 kW |
+| Peak | 60 kW | 180 kW | 180 kW | 60 kW |
+| Footprint | 3×3, open to walk under | 6×4, on water | **1×1**, with a 6×6 roof | 3×3 |
 
 The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 
@@ -137,6 +137,17 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 | Footprint | **2×2** | 3×3 |
 
 The workbench is no recycler: it takes nothing apart, and an old machine only counts for the parts it is made of.
+
+| Uranium | Uranium garden | Electric mining drill |
+|---|---|---|
+| Ore a minute | 7.5 | **15** |
+| Needs | **Water**, 5/s | A uranium patch, and 15 sulfuric acid a minute |
+| Runs out | **Never** | With its patch |
+| Energy | **60 kW** | 90 kW |
+| Pollution | **None** | 10/min |
+| Footprint | 5×5 | **3×3** |
+
+A nuclear reactor burns 43 ore a minute on average: six gardens and one centrifuge.
 
 ## Clean air
 
