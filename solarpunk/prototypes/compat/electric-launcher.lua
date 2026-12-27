@@ -39,7 +39,7 @@ launcher.can_launch_without_landing_pads = false -- it sends to ships only
 launcher.module_slots = 0
 launcher.allowed_effects = {}
 launcher.energy_usage = "20MW"
-launcher.active_energy_usage = "20MW"
+launcher.active_energy_usage = "1MW" -- on top, for the seconds of the throw
 launcher.lamp_energy_usage = "0kW"
 launcher.energy_source = {type = "electric", usage_priority = "secondary-input", drain = "100kW"}
 launcher.heating_energy = "200kW"

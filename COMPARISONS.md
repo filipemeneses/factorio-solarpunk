@@ -150,6 +150,21 @@ The workbench is no recycler: it takes nothing apart, and an old machine only co
 
 One garden keeps one solar kiln fed. A mine is still the way to feed a large base: it takes a hundred gardens for the ore of 50 drills.
 
+## To space
+
+| Loads for ships | Electric launcher | Rocket silo |
+|---|---|---|
+| Lifts | 200 kg | **1,000 kg** |
+| 2 inserters asked for: sent | **10** | 50 |
+| One load takes | 10 processing units, 10 low density structures, 2 rocket fuel, 10 GJ | 50 of each |
+| For 1,000 kg | 50, 50, 10 and 50 GJ | 50, 50 and 50 |
+| Time for one load, without modules | 500 s | **150 s and the launch** |
+| Power while it builds | 20 MW | **0.25 MW** |
+| Modules and beacons | None | **4, productivity too** |
+| Footprint | **7×7** | 9×9 |
+
+For ten inserters the launcher takes a fifth of what a rocket does. For a whole ship's foundation a silo is five times as fast and never dearer.
+
 ## Clean air
 
 | A full chunk of | Pollution absorbed |
@@ -203,4 +218,5 @@ One garden keeps one solar kiln fed. A mine is still the way to feed a large bas
 | Grass pavers | +40% | 1.0 |
 | Hexagon pavers | +40% | 0.9 |
 | Basalt paving | +40% | 0.8 |
+| Scrap mosaic | +40% | 0.8 |
 | *Concrete*, plain or overgrown | +40% | 0.8 |
