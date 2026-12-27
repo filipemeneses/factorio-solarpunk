@@ -76,7 +76,7 @@ end
 -- floor wherever the two meet and keeps its kerb toward other ground), decals (per chunk, for over),
 -- material (true: the art is four 8 x 8-tile textures laid on the world's grid, as vanilla concrete's, instead of
 -- a sheet of small variants; probability is not used), mask (the edge's mask sheet, if not its own),
--- recipe = {energy, count, ingredients, enabled}.
+-- recipe = {energy, count, ingredients, enabled, categories}.
 local function path_tile(def)
   local peer = data.raw.tile[def.peer]
   local over = def.over and data.raw.tile[def.over]
@@ -145,6 +145,7 @@ local function path_tile(def)
       type = "recipe",
       name = def.name,
       enabled = def.recipe.enabled ~= false,
+      categories = def.recipe.categories,
       energy_required = def.recipe.energy,
       ingredients = def.recipe.ingredients,
       results = {{type = "item", name = def.name, amount = def.recipe.count}},
@@ -183,7 +184,7 @@ path_tile({
 
 -- The four paved paths. Each is four 8 x 8-tile textures, so nothing repeats from tile to tile, worn in patches:
 -- stones sunk, cracked or gone, dirt over the lowest, moss and grass in the joints. They lie over stone path (11),
--- concrete (13) and refined concrete (17) at layers 21-23, and frozen at 24-26; hexagon pavers at 32 and 35: used by no other tile, Space Age's
+-- concrete (13) and refined concrete (17) at layers 21-23, and frozen at 24-26; hexagon pavers at 32 and 35, basalt paving at 38 and 41: used by no other tile, Space Age's
 -- included. On Aquilo they freeze away from heat, as concrete does.
 local function paved(def)
   def.peer, def.edge, def.material = "stone-path", true, true
@@ -317,3 +318,5 @@ path_tile({
   recipe = {energy = 1, count = 10, enabled = false,
             ingredients = {item("refined-concrete", 10), item("solarpunk-garden-grass", 1)}},
 })
+
+return paved -- for the floor of another planet (compat/vulcanus.lua)

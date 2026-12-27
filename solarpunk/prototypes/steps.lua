@@ -9,7 +9,8 @@
 --   needs = technologies that come first, was = those that opened all of this until 0.16.0, if other than `needs`: a save
 --   from then that has them keeps what it had, since = the version that brought it, if later than 0.17.0: older saves have to
 --   earn it, or have already}.
---   A step that waits for what another step opens comes after it by itself.
+--   A step that waits for what another step opens comes after it by itself. Only one that is shown can't come after one that is
+--   not: the research screen would have a hole there. It names what it needs itself.
 local STEPS =
 {
   -- From the gravel path: what lies and stands along it.
@@ -31,6 +32,7 @@ local STEPS =
   {"solarpunk-topiary", after = "solarpunk-hedge", count = 20, needs = {"solarpunk-gardening"}},
   {"solarpunk-beeswax-lantern", after = "solarpunk-beehive", needs = {"solarpunk-beehive"}, was = {}, shown = true},
   {"solarpunk-seed-bomb", after = "solarpunk-sapling", count = 5, needs = {"solarpunk-gardening"}, shown = true},
+  {"solarpunk-half-moon", after = "solarpunk-garden-grass", count = 5, needs = {"solarpunk-gardening"}, since = "0.22.0", shown = true},
   {"solarpunk-garden-pond", after = "solarpunk-sprinkler", needs = {"concrete", "solarpunk-gardening"}, shown = true},
 
   -- Garden floors.
@@ -60,6 +62,14 @@ local STEPS =
   {"solarpunk-sun-lily", after = "solar-panel", count = 10, needs = {"solar-energy"}, shown = true},
   {"solarpunk-soil-sprayer", "solarpunk-soil-tonic", after = "landfill", needs = {"landfill"}, shown = true},
 }
+-- On Vulcanus: from the foundry the floor, and what stands along it (compat/vulcanus.lua).
+if mods["space-age"] then
+  for _, step in ipairs({
+    {"solarpunk-basalt-paving", after = "foundry", needs = {"foundry"}, since = "0.22.0"},
+    {"solarpunk-ember-lantern", after = "solarpunk-basalt-paving", count = 20, needs = {"foundry"}, since = "0.22.0", shown = true},
+    {"solarpunk-ash-hollow", after = "solarpunk-basalt-paving", count = 50, needs = {"calcite-processing", "solarpunk-gardening"}, since = "0.22.0"},
+  }) do STEPS[#STEPS + 1] = step end
+end
 -- A retired machine, after the machine it is made of. `was` is that machine: whoever could make it had the retired one too.
 for _, row in ipairs(require("prototypes.base.retired-list")) do
   for _, machine in ipairs(row) do
@@ -82,9 +92,10 @@ local function text_of(what, item)
     {"?", {"item-" .. what .. "." .. item.name}, {"entity-" .. what .. "." .. name}, {"tile-" .. what .. "." .. name}, ""}
 end
 
-local step_of, before = {}, {["solarpunk-beehive"] = {}} -- the beehive has its technology in prototypes/base/gardening.lua
+local step_of, shown, before = {}, {}, {["solarpunk-beehive"] = {}} -- the beehive has its technology in prototypes/base/gardening.lua
 for _, step in ipairs(STEPS) do
   for _, recipe in ipairs(step) do step_of[recipe] = step[1] end
+  shown[step[1]] = step.shown
 end
 
 for _, step in ipairs(STEPS) do
@@ -96,7 +107,8 @@ for _, step in ipairs(STEPS) do
   for _, technology in ipairs(step.needs or {}) do
     if data.raw["technology"][technology] then prerequisites[#prerequisites + 1] = technology end -- another mod may have removed it
   end
-  if step_of[step.after] then prerequisites[#prerequisites + 1] = step_of[step.after] end
+  local first = step_of[step.after]
+  if first and (shown[first] or not step.shown) then prerequisites[#prerequisites + 1] = first end
 
   local effects = {}
   for i, recipe in ipairs(step) do

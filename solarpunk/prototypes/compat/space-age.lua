@@ -147,6 +147,9 @@ data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions 
 -- Uranium is in Nauvis's ground alone.
 data.raw["assembling-machine"]["solarpunk-uranium-garden"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
 
+-- The half-moon holds Nauvis's rain, on Nauvis's own ground.
+data.raw["simple-entity-with-owner"]["solarpunk-half-moon"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
+
 -- Hot springs come up on Nauvis alone, and so what is built on them. Free heat would spoil Aquilo.
 for kind, name in pairs({["mining-drill"] = "solarpunk-spring-tap", generator = "solarpunk-warm-engine", ["assembling-machine"] = "solarpunk-warm-pool"}) do
   data.raw[kind][name].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}

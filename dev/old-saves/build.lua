@@ -56,7 +56,7 @@ local function workshop()
   local i = 0
   for name, recipe in pairs(prototypes.recipe) do
     if name:find("^solarpunk") and not name:find("barrel") and not recipe.hidden then
-      for _, machine in ipairs{"assembling-machine-3", "chemical-plant", "oil-refinery", P .. "retrofit-workbench"} do
+      for _, machine in ipairs{"assembling-machine-3", "chemical-plant", "oil-refinery", P .. "retrofit-workbench", "foundry"} do
         local m = put(s, machine, -44 + i % 12 * 8 + 0.5, -8 + math.floor(i / 12) * 8 + 0.5)
         if m and pcall(m.set_recipe, name) and m.get_recipe() then
           for _, x in pairs(recipe.ingredients) do
@@ -104,7 +104,7 @@ local function veteran()
   put(s, "electric-energy-interface", 0, -46, {force = force}) put(s, "substation", 0, -40, {force = force})
   local ROWS = {-36.5, -32.5, -44.5} -- in reach of the substation
   for i, name in ipairs{"assembling-machine-1", "stone-furnace", "steel-furnace", "electric-furnace", "medium-electric-pole", "big-electric-pole", "solar-panel",
-    P .. "planter-box", P .. "timber-canopy"} do
+    P .. "planter-box", P .. "timber-canopy", P .. "garden-grass"} do
     if prototypes.recipe[name] then
       local m = put(s, "assembling-machine-3", -6.5 + (i - 1) % 4 * 4, ROWS[math.ceil(i / 4)], {force = force})
       m.set_recipe(name)

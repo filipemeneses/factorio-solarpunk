@@ -40,6 +40,7 @@ require("prototypes.base.charging-post")
 require("prototypes.base.restoration-port")
 require("prototypes.base.soil-sprayer")
 require("prototypes.base.rover-sprayer")
+require("prototypes.base.half-moon")
 require("prototypes.base.sunflower-tracker")
 require("prototypes.base.biogas")
 require("prototypes.base.hot-springs")
@@ -49,6 +50,7 @@ require("prototypes.base.beehive")
 require("prototypes.base.beeswax-lantern")
 require("prototypes.base.tips")
 require("prototypes.base.achievements")
+if mods["space-age"] then require("prototypes.compat.vulcanus") end
 require("prototypes.steps") -- after all that it opens
 
 if mods["recycler"] then

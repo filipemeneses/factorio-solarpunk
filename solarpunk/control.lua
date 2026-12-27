@@ -31,6 +31,7 @@ local libraries =
   require("scripts.rainwater-collector"),
   require("scripts.restoration-port"),
   require("scripts.soil-sprayer"),
+  require("scripts.half-moon"),
   require("scripts.sunflower-tracker"),
   require("scripts.biogas-digester"),
   require("scripts.fertilizer"),
