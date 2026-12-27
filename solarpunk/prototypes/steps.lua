@@ -35,6 +35,8 @@ local STEPS =
   {"solarpunk-half-moon", after = "solarpunk-garden-grass", count = 5, needs = {"solarpunk-gardening"}, since = "0.22.0", shown = true},
   {"solarpunk-garden-pond", after = "solarpunk-sprinkler", needs = {"concrete", "solarpunk-gardening"}, shown = true},
 
+  {"solarpunk-living-wall", after = "stone-wall", count = 10, needs = {"stone-wall", "solarpunk-gardening"}, since = "0.23.0", shown = true},
+
   -- Garden floors.
   {"solarpunk-flagstone-lawn", after = "solarpunk-garden-grass", count = 20, needs = {"solarpunk-gardening"}},
   {"solarpunk-stone-brick-path", after = "solarpunk-flagstone-lawn", count = 20, needs = {"solarpunk-gardening"}},

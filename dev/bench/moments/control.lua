@@ -128,6 +128,17 @@ local CASES =
   build(S .. "topiary", 3, 100),
   build(S .. "half-moon", 5, 400, "sand-1"),
   build(S .. "restoration-port", 12, 20),
+  build(S .. "living-wall", 1, 400),
+  -- An attack: every wall hit once in one tick, then all of them again. Without us, stone walls.
+  function()
+    local walls = {}
+    for i = 0, 499 do walls[i + 1] = put(OURS and S .. "living-wall" or "stone-wall", -150.5 + i % 100, 650.5 + math.floor(i / 100) * 2, true) end
+    for _, what in ipairs{"first", "second"} do
+      timed("500 walls hit, the " .. what .. " time", 500, function() for _, wall in ipairs(walls) do wall.damage(20, "enemy", "poison") end end)
+    end
+    timed("500 walls in a fire", 500, function() for _, wall in ipairs(walls) do wall.damage(20, "enemy", "fire") end end)
+    for _, wall in ipairs(walls) do wall.destroy() end
+  end,
   -- Gates in one long row, one after another, as a player drags them.
   function()
     if not OURS then return end

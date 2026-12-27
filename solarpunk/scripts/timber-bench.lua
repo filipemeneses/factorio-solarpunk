@@ -9,6 +9,7 @@
 -- The game doesn't get into a vehicle made during the same key press, and doesn't always get out of this one. So the script
 -- waits a moment for the game, then does what the game hasn't.
 
+local hurt = require("scripts.hurt")
 local look = require("scripts.bench-look")
 
 local SEAT = "solarpunk-timber-bench-seat"
@@ -195,21 +196,20 @@ local lib = {
       end
       watch_all()
     end,
-    -- Nobody sits through an attack. Enemies go for the seat, and any harm to it or to the bench gets everyone up.
-    [defines.events.on_entity_damaged] = function(event)
-      local hurt = event.entity
-      if not (storage.bench_seats and hurt.valid and (look.get(hurt) or hurt.name == SEAT)) then return end
-      for id, seat in pairs(storage.bench_seats) do
-        if seat.bench == hurt or seat.car == hurt then return remove(id, seat) end
-      end
-    end,
     [defines.events.on_object_destroyed] = watch_all,
   },
   on_nth_tick = {[ASK_TICKS] = answer, [WATCH_TICKS] = watch_all},
 }
-local hurt = {{filter = "name", name = SEAT}}
-for _, name in pairs(look.entities) do hurt[#hurt + 1] = {filter = "name", name = name} end
-lib.wants = {[defines.events.on_entity_damaged] = hurt}
+
+-- Nobody sits through an attack. Enemies go for the seat, and any harm to it or to the bench gets everyone up.
+local function get_up(entity)
+  for id, seat in pairs(storage.bench_seats or {}) do
+    if seat.bench == entity or seat.car == entity then return remove(id, seat) end
+  end
+end
+hurt.tell({SEAT}, get_up)
+hurt.tell(look.entities, get_up)
+
 for _, way in pairs({"up", "down", "left", "right"}) do lib.events["solarpunk-timber-bench-" .. way] = on_walk_key end
 
 return lib

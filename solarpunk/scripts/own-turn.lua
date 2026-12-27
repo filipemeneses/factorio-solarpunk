@@ -4,7 +4,7 @@
 --
 -- Turns taken: of every 10 ticks, 1 wind poles, 2 wind turbines, 7 solar rovers and 8 weather vanes; of every 20,
 -- 3 gardens; of every 30, 5 timber canopies and 9 topiaries. A few at a time, so on many ticks: of every 2,
--- 0 half-moons and 1 rainwater collectors; of every 3, 2 biogas digesters.
+-- 0 half-moons and 1 rainwater collectors; of every 3, 2 biogas digesters; of every 5, 4 living walls.
 return function(every, turn, update)
   return {[1] = function(event) if event.tick % every == turn then update(event) end end}
 end

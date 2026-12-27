@@ -15,6 +15,7 @@
 -- for both sides, too small to change any health. Its event still tells how hard the crash was.
 
 local built = require("scripts.built")
+local hurt = require("scripts.hurt")
 
 local PARKED = "solarpunk-bicycle"
 local RIDDEN = "solarpunk-bicycle-ridden"
@@ -143,9 +144,7 @@ lib.events = built.events({RIDDEN, PARKED}, function(entity, event)
   end
 end)
 
-lib.events[defines.events.on_entity_damaged] = function(event)
-  local bicycle = event.entity
-  if not (bicycle.valid and BICYCLES[bicycle.name]) then return end
+hurt.tell({PARKED, RIDDEN, FALLEN}, function(bicycle, event)
   if event.damage_type.name ~= "impact" or event.original_damage_amount > 1e-4 then return end -- hit by a car
   local energy = event.original_damage_amount * CRASH_SCALE
   if energy < CRASH_LEAST then return end
@@ -154,11 +153,7 @@ lib.events[defines.events.on_entity_damaged] = function(event)
     volume_modifier = math.min(1, 0.3 + 0.7 * energy / CRASH_HARD),
   }
   bicycle.damage(energy * CRASH_DAMAGE, bicycle.force, "impact")
-end
-
-local hurt = {}
-for name in pairs(BICYCLES) do hurt[#hurt + 1] = {filter = "name", name = name} end
-lib.wants = {[defines.events.on_entity_damaged] = hurt}
+end)
 
 lib.events[defines.events.on_player_driving_changed_state] = function(event)
   local player = game.get_player(event.player_index)

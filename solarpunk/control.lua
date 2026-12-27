@@ -45,6 +45,7 @@ local libraries =
   require("scripts.paint-brush"),
   require("scripts.hedge-arch").lib,
   require("scripts.hedge"),
+  require("scripts.living-wall"),
   require("scripts.timber-signpost"),
   require("scripts.timber-bench"),
   require("scripts.timber-canopy"),
@@ -57,6 +58,7 @@ local libraries =
   require("scripts.daisugi-grove"),
   require("scripts.tree-blueprints"),
   require("scripts.achievements"), -- after the features it looks back at
+  require("scripts.hurt").library, -- tells the above what was hit
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards
   require("scripts.built").library, -- tells all of the above what was built
 }

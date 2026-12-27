@@ -110,6 +110,11 @@ SCENES["lamps"] = {name = "small-lamp", pitch = 3, daytime = 0.5, power = true}
 SCENES["ember-lanterns"] = {name = S .. "ember-lantern", pitch = 3, daytime = 0.5} -- only with --space-age, against lanterns
 -- Half-moons, each with a desert of its own to green: at work up to tick 54000, and finished after that (--first 55000).
 SCENES["half-moons"] = {name = S .. "half-moon", pitch = 12, ground = "sand-1"}
+-- Living walls in rows, as a wall stands: whole, against stone-walls; every one damaged and healing for ten minutes; and hit again and again.
+local function hurt(wall) wall.damage(wall.max_health * 0.95, "enemy", "poison") end
+SCENES["living-walls"] = {name = S .. "living-wall", pitch = {1, 3}}
+SCENES["stone-walls"] = {name = "stone-wall", pitch = {1, 3}}
+SCENES["living-walls-healing"] = {name = S .. "living-wall", pitch = {1, 3}, each = hurt}
 -- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
 -- with a recipe but no parts. The parts last for 2,400 ticks.
 local function kilns(recipe, brick)

@@ -4,6 +4,8 @@
 --
 -- The mod has one filter for each event, however many scripts listen. So a script says what it waits for, next to its events:
 --   wants = {[an event's id] = {a filter of the game, another, ...}}, or a function that returns that
+-- Any one of them is enough. A list of filters in place of one counts as one: all in it have to hold, and the second and later ones say
+-- mode = "and".
 -- The filter is only set if every script that listens to the event says so. If one doesn't, all of them hear of everything,
 -- so a script that forgets costs time and breaks nothing.
 return function(libraries)
@@ -17,7 +19,10 @@ return function(libraries)
           wanted[event] = false
         elseif wanted[event] ~= false then
           local all = wanted[event] or {}
-          for _, filter in pairs(wants) do all[filter.filter .. " " .. (filter.name or filter.type)] = filter end
+          for _, filter in pairs(wants) do
+            local first = filter[1] or filter
+            all[first.filter .. " " .. (first.name or first.type)] = filter
+          end
           wanted[event] = all
         end
       end
@@ -25,7 +30,9 @@ return function(libraries)
     for event, filters in pairs(wanted) do
       if filters then
         local list = {}
-        for _, filter in pairs(filters) do list[#list + 1] = filter end
+        for _, filter in pairs(filters) do
+          for _, one in ipairs(filter[1] and filter or {filter}) do list[#list + 1] = one end
+        end
         script.set_event_filter(event, list)
       end
     end
