@@ -50,6 +50,9 @@ return function(say, expect)
       nine(AT.garden[1], AT.garden[2], 2) nine(AT.half[1] - 0.5, AT.half[2], 1.5) nine(AT.felled[1], AT.felled[2], 2) nine(AT.built[1], AT.built[2], 2)
       nine(AT.wild[1], AT.wild[2], 1, wild)
       for i = -1, 1 do for j = -1, 1 do if i < 1 or j < 1 then sapling(AT.eight[1] + i, AT.eight[2] + j) end end end
+      S.create_entity{name = "dead-grey-trunk", position = {AT.eight[1] + 1, AT.eight[2] + 1}}
+      sapling(AT.eight[1] + 9, AT.eight[2]) -- far enough
+      S.create_entity{name = "dead-dry-hairy-tree", position = {AT.eight[1] - 1, AT.eight[2] + 9}}
       nine(AT.late[1], AT.late[2], 2, wild) -- stood there all the time
       fill("concrete", 1, 16, 9, 32) -- under the right of that wood
       expect(count(AT.late) == 0, "trees that stand make nothing by themselves")
@@ -67,7 +70,7 @@ return function(say, expect)
       end
       expect(count(AT.two, "solarpunk-wood-flowers") < 6, "the flowers come last", count(AT.two, "solarpunk-wood-flowers"))
       for _, tree in pairs(S.find_entities_filtered{type = {"tree", "plant"}, area = {{16, 16}, {33, 33}}}) do tree.destroy() end
-      C.felled = count(AT.felled)
+      C.felled = count(AT.felled, REST)
       return 5 * 3600 + 1900
     end,
     function()
@@ -78,7 +81,10 @@ return function(say, expect)
         if name ~= "felled" and name ~= "half" then expect(floor >= 6 and rest >= 12, name, "is all up", floor, rest) end
         expect(far <= 5.5, name, "keeps to its reach", far)
       end
-      expect(count(AT.felled) == C.felled, "nothing more comes up where the trees were felled, and what was there stays", C.felled, count(AT.felled))
+      expect(count(AT.felled, REST) == C.felled, "nothing more comes up where the trees were felled, and what was there stays", C.felled, count(AT.felled, REST))
+      expect(count(AT.felled, FLOOR) == 0, "but for the floor, as the wood was still coming up", count(AT.felled, FLOOR))
+      nine(AT.felled[1], AT.felled[2], 2)
+      expect(count(AT.felled, FLOOR) == 1, "so new trees start a new wood", count(AT.felled, FLOOR))
       local on_floor = 0
       for _, one in pairs(S.find_decoratives_filtered{area = {{1, 16}, {9, 32}}, name = ALL}) do
         if S.get_tile(one.position.x, one.position.y).name == "concrete" then on_floor = on_floor + 1 end

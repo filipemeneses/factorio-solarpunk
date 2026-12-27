@@ -160,6 +160,18 @@ return function(say, expect, lab_surface)
       s.set_tiles({{name = "water", position = {46, 60}}, {name = "water", position = {47, 60}}, {name = "water", position = {46, 61}}, {name = "water", position = {47, 61}}})
       expect(not s.can_place_entity{name = BRIDGE, position = {40, 60}, force = "player", build_check_type = defines.build_check_type.manual}, "no end on water")
 
+      -- Somebody stands where an end comes down.
+      local player = game.players[1]
+      player.teleport({5.5, 100.5}, s)
+      player.cursor_stack.set_stack{name = BRIDGE, count = 1}
+      player.build_from_cursor{position = {0, 100}, direction = N}
+      player.clear_cursor()
+      expect(ends(0, 100) == "east west" and math.max(math.abs(player.position.x - 5.5) / 1.5, math.abs(player.position.y - 100) / 3) > 1, "whoever stands where an end comes down is moved aside",
+        ends(0, 100), player.position.x, player.position.y)
+      C.sleeper = put("character", -5.5, 120)
+      put(BRIDGE, 0, 120)
+      expect(math.max(math.abs(C.sleeper.position.x + 5.5) / 1.5, math.abs(C.sleeper.position.y - 120) / 3) > 1, "by robots too", C.sleeper.position.x, C.sleeper.position.y)
+
       -- Turned: the game turns a long building only halfway round, so its ends stay where they are.
       C.hand.rotate{by_player = game.players[1]}
       expect(C.hand.valid and C.hand.direction == S and ends(0, 60) == "east west", "turned, it keeps its ends", C.hand.direction, ends(0, 60))
@@ -189,6 +201,8 @@ return function(say, expect, lab_surface)
         local better = s.find_entities_filtered{name = BRIDGE, position = {60, 80}}[1]
         expect(better and better.quality.name == "legendary" and better.max_health == 1500 and ends(60, 80) == "east west", "a better one takes its place, with its ends",
           better and better.quality.name, ends(60, 80))
+        local foot = s.find_entities_filtered{name = END .. "west", position = {54.5, 80}}[1]
+        expect(foot and foot.quality.name == "legendary", "as good as itself", foot and foot.quality.name)
         player.clear_cursor()
       end
       if script.active_mods["space-age"] then

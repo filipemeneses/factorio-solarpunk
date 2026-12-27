@@ -5,7 +5,9 @@
 --
 -- Only a planted sapling makes anyone look (scripts/sapling.lua), and only at the trees round it. Nothing is kept about trees, so wild
 -- woods stay as they are, and trees planted long ago count too. The undergrowth is of decoratives: once it is up the wood is
--- forgotten, and costs nothing. It stays when the trees are felled, as the game's own plants do, until something is built there.
+-- forgotten, and costs nothing. It stays when the trees are felled, as the game's own plants do, until something is built there. Of a wood that
+-- is felled while it still comes up, the floor goes, so that new trees there start afresh.
+local dead_trees = require("scripts.dead-trees")
 local garden_air = require("scripts.garden-air")
 local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
@@ -56,7 +58,10 @@ local function look(record)
   if not surface.valid then return false end
   local speed = settings.global[SPEED].value * garden_air(surface, record)
   if speed == 0 then return end
-  if surface.count_entities_filtered{area = box(record.x, record.y, REACH), type = TYPES, limit = SIDE} < SIDE then return false end -- felled
+  if surface.count_entities_filtered{area = box(record.x, record.y, REACH), type = TYPES, limit = SIDE} < SIDE then -- felled
+    surface.destroy_decoratives{area = box(record.x, record.y, REACH), name = FLOOR}
+    return false
+  end
   local first = math.floor(record.grown) + 1
   record.grown = math.min(LOOKS, record.grown + speed)
   local new = {}
@@ -83,9 +88,11 @@ function lib.planted(surface, position)
   local floors = surface.find_decoratives_filtered{area = box(x, y, APART + half), name = FLOOR}
   -- The square is laid round each tree that has the new one in its square and no floor near, and the fullest counts.
   local xs, ys = {}, {}
-  for i, tree in pairs(surface.find_entities_filtered{area = box(x, y, SIDE), type = TYPES}) do
-    local at = tree.position
-    xs[i], ys[i] = at.x, at.y
+  for _, tree in pairs(surface.find_entities_filtered{area = box(x, y, SIDE), type = TYPES}) do
+    if not dead_trees.is_bare(tree) then
+      local at = tree.position
+      xs[#xs + 1], ys[#ys + 1] = at.x, at.y
+    end
   end
   local most, middle = TREES - 1, nil
   for i = 1, #xs do
@@ -106,7 +113,7 @@ function lib.planted(surface, position)
   if not middle then return end
   x, y = xs[middle], ys[middle]
   local tile = surface.get_tile(x, y)
-  if not natural[tile.name] then return end
+  if not natural[tile.name] or surface.count_entities_filtered{position = {x, y}, type = "resource", limit = 1} > 0 then return end
   surface.create_decoratives{check_collision = false, decoratives = {{name = FLOOR, position = {math.floor(x), math.floor(y)}, amount = 1}}}
   storage.pocket_forests = storage.pocket_forests or queue.new()
   storage.pocket_forest_count = (storage.pocket_forest_count or 0) + 1

@@ -53,8 +53,11 @@ end)
 hurt.tell({WALL}, function(entity, event)
   if event.final_health <= 0 then return end
   local all = storage.damaged_walls
-  local at = all and all.index[entity.unit_number]
-  if at then all.list[at].hit = true else add(entity, event.tick) end
+  if not (all and all.index[entity.unit_number]) then
+    add(entity, event.tick)
+    all = storage.damaged_walls
+  end
+  all.list[all.index[entity.unit_number]].hit = true
 end, true)
 
 lib.on_nth_tick = own_turn(UPDATE, 4, function(event)

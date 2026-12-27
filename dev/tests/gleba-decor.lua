@@ -159,6 +159,16 @@ return function(say, expect, lab_surface)
     function()
       expect(not arch_at(-20, 40.5) and legs_at(-20, 40.5) == 0, "without a leg it falls")
       expect(legs_at(-20, 60.5) == 0, "and leaves nothing behind when it is mined", legs_at(-20, 60.5))
+      -- On a map without pollution there are no spores to live on, and the garden grows as in a full cloud.
+      s.clear_pollution()
+      game.map_settings.pollution.enabled = false
+      C.bare = count(-128, {MOSS, GLOW})
+      remote.call("solarpunk-gardens", "set_growth_speed", 20)
+      return 3600
+    end,
+    function()
+      say("without pollution: moss", C.bare, "then", count(-128, {MOSS, GLOW}))
+      expect(count(-128, {MOSS, GLOW}) > C.bare + 40, "it grows on a map without pollution", C.bare, count(-128, {MOSS, GLOW}))
     end,
   }}
 end

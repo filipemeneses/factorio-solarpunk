@@ -32,7 +32,11 @@ return function(key, names, parts, places)
     for _, place in pairs(places(entity)) do
       -- The parts of a building that this one has just replaced still stand, and would keep the new ones out.
       for _, old in pairs(surface.find_entities_filtered{name = parts, position = {place[2], place[3]}}) do old.destroy() end
-      local part = surface.create_entity{name = place[1], position = {place[2], place[3]}, force = entity.force, create_build_effect_smoke = false}
+      -- As good as the building, which falls with them. Whoever stands there is moved aside.
+      local part = surface.create_entity{
+        name = place[1], position = {place[2], place[3]}, force = entity.force, quality = entity.quality,
+        create_build_effect_smoke = false, move_stuck_players = true,
+      }
       if part then
         set.parts[#set.parts + 1] = {entity = part, unit = part.unit_number}
         all.owners[part.unit_number] = unit

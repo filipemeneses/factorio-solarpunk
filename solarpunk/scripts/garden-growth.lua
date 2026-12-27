@@ -49,7 +49,9 @@ local SPORES =
   alone = {21600, 64800},
   beside = {450, 1350},
   speed = function(surface, position)
-    return surface.pollutant_type and surface.pollutant_type.name == "spores" and math.min(1, surface.get_pollution(position) / clean_air_limit()) or 0
+    if not (surface.pollutant_type and surface.pollutant_type.name == "spores") then return 0 end
+    local enough = clean_air_limit()
+    return storage.clean_air.enabled == false and 1 or math.min(1, surface.get_pollution(position) / enough) -- a map without pollution has no spores either
   end,
 }
 local FAMILIES = {[""] = GARDENS, ["spores:"] = script.active_mods["space-age"] and SPORES or nil} -- by what their plots' keys begin with

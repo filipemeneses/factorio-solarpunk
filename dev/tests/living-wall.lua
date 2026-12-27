@@ -11,9 +11,10 @@ return function(say, expect, lab_surface)
   end
   -- Takes a wall down to this share of its health, with the one harm that no wall resists.
   local function hurt(entity, share) entity.damage(entity.health - entity.max_health * share, "enemy", "poison") end
+  -- It heals from the first look after the hit to the last one: up to 20 seconds less than the time since, and 30 where the list was changed.
   local function near(entity, share, what)
     local got = entity.valid and entity.get_health_ratio()
-    expect(got and math.abs(got - share) < 0.025, what, "is at", got, "of its health, not", share)
+    expect(got and math.abs(got - share) < 0.045, what, "is at", got, "of its health, not", share)
   end
   local function waiting() return remote.call("solarpunk-living-wall", "waiting") end
 
@@ -62,7 +63,11 @@ return function(say, expect, lab_surface)
       expect(not C.swapped.valid, "swapped for a stone wall")
       C.over = put(WALL, -100.5, 20.5, {fast_replace = true})
       expect(not C.stone.valid, "and a stone wall for a living one")
-      C.start = game.tick
+      C.start, C.last = game.tick, C.last or C.clean.health
+      return 620
+    end,
+    function()
+      expect(C.clean.health == C.last, "in the ten seconds after a hit nothing heals", C.last, C.clean.health)
       return 1
     end,
     -- Five minutes, in air that is kept as dirty as it should be, while one is hit every three seconds.
@@ -89,7 +94,7 @@ return function(say, expect, lab_surface)
       near(C.fight, 0.6, "after the fight it heals as well: it")
       expect(waiting() == 4, "the whole ones are forgotten", waiting()) -- half, dirty, worst and fight
       for _, one in pairs(s.find_entities_filtered{name = WALL}) do one.destroy() end
-      return 700
+      return 1300
     end,
     function()
       expect(waiting() == 0, "and so are those that are gone", waiting())
