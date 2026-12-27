@@ -13,5 +13,6 @@ node_modules/
 # Python bytecode
 __pycache__/
 
-# Claude Code: local settings, worktrees and notes
-.claude/
+# Claude Code: local settings, worktrees and notes. Only the setting that keeps it out of the commits is shared
+.claude/*
+!.claude/settings.json
