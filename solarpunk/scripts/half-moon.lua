@@ -112,6 +112,7 @@ end
 -- {entity, way = the way it faced when it was built, looks = how many it has had}
 local function start(entity, looks)
   if looks > 0 then dress(entity, growth_after(looks)) end
+  if looks == 0 then entity.surface.destroy_decoratives{area = entity.bounding_box} end -- dug free: the taller shrubs would stand in the bowl
   if looks >= LAST then return end
   storage.half_moons = storage.half_moons or queue.new()
   queue.add(storage.half_moons, entity.unit_number, {entity = entity, way = entity.direction, looks = looks})

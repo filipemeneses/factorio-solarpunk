@@ -96,6 +96,7 @@ local hollow =
   resistances = {{type = "fire", percent = 100}},
   collision_box = {{-1.2, -1.2}, {1.2, 1.2}},
   selection_box = {{-1.5, -1.5}, {1.5, 1.5}},
+  remove_decoratives = "true", -- as every building does
   render_layer = "object",
   random_variation_on_create = true,
   surface_conditions = {{property = "pressure", min = 4000, max = 4000}},

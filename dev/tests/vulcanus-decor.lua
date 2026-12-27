@@ -58,7 +58,7 @@ return function(say, expect, lab_surface)
         local plant = hollow.graphics_variation
         if not C.seen[plant] then C.seen[plant], C.kinds = true, C.kinds + 1 end
       end
-      expect(C.kinds >= 4, "the plants vary", C.kinds)
+      expect(C.kinds >= 5, "the plants vary", C.kinds)
       -- A blueprint keeps the plant.
       local first = s.find_entities_filtered{name = HOLLOW}[1]
       first.graphics_variation = 3

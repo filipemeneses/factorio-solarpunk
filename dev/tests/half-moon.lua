@@ -46,11 +46,18 @@ return function(say, expect, lab_surface)
       fill("water", 37, -3, 1)
       fill("red-desert-1", 43, -3, 1)
       fill("dry-dirt", 40, 4, 1)
+      -- Pebbles and shrubs lie where the half-moons come, and beside them.
+      local wild = {}
+      for _, x in pairs({-1.5, -0.5, 0.5, 1.5, 4.5}) do wild[#wild + 1] = {name = "red-desert-bush", position = {x, 0.5}, amount = 1} end
+      s.create_decoratives{check_collision = false, decoratives = wild}
+      expect(#s.find_decoratives_filtered{area = area(AT.plain), name = "red-desert-bush"} == 5, "five shrubs")
       for name, at in pairs(AT) do C[name] = put(at[1], at[2], name == "east" and E or name == "mixed" and S or N) end
       for name, at in pairs(AT) do
         expect(count(GRASS, at) + count(SOIL, at) == 0, name, "nothing is green at once")
         expect(not growth(C[name]), name, "is bare at first")
       end
+      local left = s.find_decoratives_filtered{area = area(AT.plain), name = "red-desert-bush"}
+      expect(#left == 1 and left[1].position.x == 4, "it is dug free of shrubs, and only there", #left, left[1] and left[1].position.x)
       return 5 * 3600
     end,
     function()
