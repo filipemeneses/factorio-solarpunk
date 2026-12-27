@@ -20,24 +20,39 @@
 -- A garden pond with lilies makes the tiles in its reach grow garden.pond_growth times as fast by themselves, on top of
 -- what bees add. More ponds in reach add nothing. A plot knows the ponds that reach into it (storage.pond_plots), as
 -- they join when they are built (scripts/garden-pond.lua).
+--
+-- The spore garden of Gleba (prototypes/compat/gleba.lua) is a second family of three tiers, with plots of its own. It lives on what our
+-- gardens can't stand: it grows at full speed where the air holds as many spores as our gardens' air may hold dirt, slower where there are
+-- fewer, and not at all in air without. It takes none of them. Fertilizer, bees and ponds are nothing to it.
 
 local garden = require("prototypes.base.planter-garden")
 local achievements = require("scripts.achievements")
+local clean_air_limit = require("scripts.clean-air")
 local garden_air = require("scripts.garden-air")
 local own_tiles = require("scripts.own-tiles")
 local own_turn = require("scripts.own-turn")
 local pond_shape = require("scripts.pond-shape")
 local queue = require("scripts.queue")
 
-local TIERS = {
-  "solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden",
-  "solarpunk-flower-garden", "solarpunk-flower-carpet",
+-- tiers: the tiles, each growing into the next. alone, beside: seconds, on average, for a tile of each tier to become the next, alone and
+-- for each side that touches a richer tile. speed(surface, position): how fast it grows in the air there, from 1 to 0.
+local GARDENS =
+{
+  tiers = {"solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden", "solarpunk-flower-carpet"},
+  alone = {21600, 64800, 194400, 583200},
+  beside = {450, 1350, 4050, 12150},
+  speed = garden_air,
 }
-local TOP = #TIERS
--- Seconds, on average, for a tile of each tier to become the next: alone, and for each side that
--- touches a richer tile.
-local ALONE = {21600, 64800, 194400, 583200}
-local BESIDE = {450, 1350, 4050, 12150}
+local SPORES =
+{
+  tiers = {"solarpunk-spore-garden", "solarpunk-moss-garden", "solarpunk-mushroom-garden"},
+  alone = {21600, 64800},
+  beside = {450, 1350},
+  speed = function(surface, position)
+    return surface.pollutant_type and surface.pollutant_type.name == "spores" and math.min(1, surface.get_pollution(position) / clean_air_limit()) or 0
+  end,
+}
+local FAMILIES = {[""] = GARDENS, ["spores:"] = script.active_mods["space-age"] and SPORES or nil} -- by what their plots' keys begin with
 
 local PLOT = 16
 local UPDATE_TICKS = 20
@@ -48,21 +63,25 @@ local FEED_PASS = 20 -- and grows by at a time, so what just bloomed spreads too
 local BEES = 1.5
 local SPEED = "solarpunk-garden-growth-speed"
 
-local GROWS, GROWING, TIER_OF = {}, {}, {}
-for tier, name in pairs(TIERS) do TIER_OF[name] = tier end
-for tier = 1, TOP - 1 do
-  GROWS[TIERS[tier]] = true
-  GROWING[tier] = TIERS[tier]
+local FAMILY_OF, GROWING = {}, {} -- the key of each growing tile's family, and all growing tiles
+for key, family in pairs(FAMILIES) do
+  family.tier_of, family.growing = {}, {}
+  for tier, name in ipairs(family.tiers) do
+    family.tier_of[name] = tier
+    if tier < #family.tiers then
+      FAMILY_OF[name], family.growing[tier], GROWING[#GROWING + 1] = key, name, name
+    end
+  end
 end
 
-local function add_plot(surface_index, x, y)
+local function add_plot(surface_index, x, y, key)
   storage.gardens = storage.gardens or queue.new()
-  queue.add(storage.gardens, surface_index .. ":" .. x .. ":" .. y,
-    {surface = surface_index, x = x, y = y, tick = game.tick})
+  queue.add(storage.gardens, key .. surface_index .. ":" .. x .. ":" .. y,
+    {surface = surface_index, x = x, y = y, tick = game.tick, family = key ~= "" and key or nil})
 end
 
-local function add_tile(surface_index, position)
-  add_plot(surface_index, math.floor(position.x / PLOT), math.floor(position.y / PLOT))
+local function add_tile(surface_index, position, name)
+  add_plot(surface_index, math.floor(position.x / PLOT), math.floor(position.y / PLOT), FAMILY_OF[name])
 end
 
 -- A new pond joins the plots it reaches into.
@@ -102,12 +121,15 @@ local W = PLOT + 2
 local function visit(record)
   local surface = game.surfaces[record.surface]
   if not surface then return false end
+  local family = FAMILIES[record.family or ""]
+  if not family then return false end -- Space Age was taken out
+  local TIERS, TOP, TIER_OF, ALONE, BESIDE = family.tiers, #family.tiers, family.tier_of, family.alone, family.beside
   local tick, speed = game.tick, settings.global[SPEED].value
   if tick - record.tick < math.max(60, VISIT_TICKS / math.max(speed, 1)) then return end
   local seconds = (tick - record.tick) / 60 * speed
   record.tick = tick
   local left, top = record.x * PLOT, record.y * PLOT
-  if seconds > 0 then seconds = seconds * garden_air(surface, {left, top}) end
+  if seconds > 0 then seconds = seconds * family.speed(surface, {left, top}) end
   if seconds == 0 then return end
   local passes, own = 1, seconds
   if record.fed then
@@ -154,7 +176,7 @@ local function visit(record)
     return chance
   end
   local usual, by_pond, near_pond = chances(seconds), nil, {}
-  local ponds = lily_ponds(record.key)
+  local ponds = family == GARDENS and lily_ponds(record.key)
   if ponds then
     by_pond = chances(seconds + own * (garden.pond_growth - 1))
     local reach = garden.pond_reach * garden.pond_reach
@@ -185,7 +207,7 @@ local function visit(record)
     end
     for at, tier in pairs(risen) do
       grid[at] = tier
-      if tier == TOP then full_bloom = true end
+      if tier == TOP and family == GARDENS then full_bloom = true end
       local x = at % W
       grown[#grown + 1] = {name = TIERS[tier], position = {left + x - 1, top + (at - x) / W - 1}}
     end
@@ -201,10 +223,10 @@ local function feed(surface, position)
   local x, y = math.floor(position.x / PLOT), math.floor(position.y / PLOT)
   local area = {{x * PLOT, y * PLOT}, {(x + 1) * PLOT, (y + 1) * PLOT}}
   local function has(tiles) return surface.count_tiles_filtered{area = area, name = tiles, limit = 1} > 0 end
-  if not has(GROWING) then return has(TIERS[TOP]) and "full-bloom" or "no-garden" end
+  if not has(GARDENS.growing) then return has(GARDENS.tiers[#GARDENS.tiers]) and "full-bloom" or "no-garden" end
   if settings.global[SPEED].value == 0 then return "growth-off" end
   if garden_air(surface, area[1]) == 0 then return "dirty-air" end
-  add_plot(surface.index, x, y)
+  add_plot(surface.index, x, y, "")
   local record = storage.gardens.list[storage.gardens.index[surface.index .. ":" .. x .. ":" .. y]]
   record.fed = (record.fed or 0) + FEED
 end
@@ -229,10 +251,11 @@ local function find_on(surface, area)
   for _, tile in pairs(surface.find_tiles_filtered{area = area, name = GROWING}) do
     local p = tile.position
     local x, y = math.floor(p.x / PLOT), math.floor(p.y / PLOT)
-    local key = x .. ":" .. y
+    local family = FAMILY_OF[tile.name]
+    local key = family .. x .. ":" .. y
     if not seen[key] then
       seen[key] = true
-      add_plot(surface.index, x, y)
+      add_plot(surface.index, x, y, family)
     end
   end
 end
@@ -243,8 +266,9 @@ local function find_gardens()
 end
 
 local function built_tiles(event)
-  if not GROWS[event.tile.name] then return end
-  for _, tile in pairs(event.tiles) do add_tile(event.surface_index, tile.position) end
+  local name = event.tile.name
+  if not FAMILY_OF[name] then return end
+  for _, tile in pairs(event.tiles) do add_tile(event.surface_index, tile.position, name) end
 end
 
 return {
@@ -265,7 +289,7 @@ return {
     [defines.events.on_robot_built_tile] = built_tiles,
     [defines.events.script_raised_set_tiles] = function(event)
       for _, tile in pairs(event.tiles) do
-        if GROWS[tile.name] then add_tile(event.surface_index, tile.position) end
+        if FAMILY_OF[tile.name] then add_tile(event.surface_index, tile.position, tile.name) end
       end
     end,
     -- Another mod copied land: the game raises no event for its tiles.
@@ -278,7 +302,7 @@ return {
       for _, at in pairs(event.source_positions) do
         local x, y = at.x - from.x + to.x, at.y - from.y + to.y
         local tile = surface.get_tile(x, y)
-        if tile.valid and GROWS[tile.name] then add_tile(surface.index, {x = x, y = y}) end
+        if tile.valid and FAMILY_OF[tile.name] then add_tile(surface.index, {x = x, y = y}, tile.name) end
       end
     end,
   },

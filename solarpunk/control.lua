@@ -49,6 +49,7 @@ local libraries =
   require("scripts.timber-signpost"),
   require("scripts.timber-bench"),
   require("scripts.timber-canopy"),
+  require("scripts.growing").lib,
   require("scripts.bench-window"),
   require("scripts.garden-clutter"),
   require("scripts.clutter-window"),
@@ -63,5 +64,6 @@ local libraries =
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards
   require("scripts.built").library, -- tells all of the above what was built
 }
+if script.active_mods["space-age"] then table.insert(libraries, 1, require("scripts.root-arch")) end
 libraries[#libraries + 1] = require("scripts.event-filters")(libraries)
 handler.add_libraries(libraries)

@@ -1,0 +1,41 @@
+-- The root arch closes over an hour (scripts/growing.lua), a prototype for each stage (prototypes/base/root-arch-stages.lua), on solid legs of its own
+-- (scripts/hidden-parts.lua). Gleba's air is what it is used to, so spores don't slow it. Only loaded with Space Age.
+local built = require("scripts.built")
+local growing = require("scripts.growing")
+local hidden_parts = require("scripts.hidden-parts")
+local STAGES = require("prototypes.base.root-arch-stages")
+local upgrade = require("scripts.upgrade")
+
+local NAMES = STAGES.names
+local REACH = 1.5 -- tiles from the middle of the arch to that of each leg
+local STAGE_OF, LEG, SOUTH = {}, NAMES[1] .. "-leg", "-leg-south"
+local LEGS = {LEG}
+for stage, name in ipairs(NAMES) do STAGE_OF[name], LEGS[stage + 1] = stage, name .. SOUTH end
+
+local parts = hidden_parts("root_arches", NAMES, LEGS, function(arch)
+  local x, y, way = arch.position.x, arch.position.y, arch.direction
+  if way == defines.direction.east or way == defines.direction.west then return {{LEG, x, y - REACH}, {arch.name .. SOUTH, x, y + REACH}} end
+  return {{LEG, x - REACH, y}, {LEG, x + REACH, y}}
+end)
+
+growing.kind(NAMES,
+{
+  stages = STAGES.seconds,
+  status = "roots-growing",
+  any_air = true,
+  get = function(arch) return STAGE_OF[arch.name] end,
+  set = function(arch, stage) return parts.swap(arch, NAMES[stage]) end,
+})
+
+for _, name in pairs(NAMES) do
+  upgrade.remember(name, function(arch) return {seconds = growing.seconds(arch)} end)
+end
+
+-- A blueprint shows the arch as it was copied, but what is built of it starts from the canes.
+built.events(NAMES, function(arch, event)
+  local old = upgrade.taken(arch)
+  if not old and event.name ~= defines.events.on_entity_cloned and STAGE_OF[arch.name] > 1 then arch = parts.swap(arch, NAMES[1]) end
+  if arch then growing.add(arch, old and old.seconds) end
+end)
+
+return parts

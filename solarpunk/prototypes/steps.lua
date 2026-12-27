@@ -64,12 +64,16 @@ local STEPS =
   {"solarpunk-sun-lily", after = "solar-panel", count = 10, needs = {"solar-energy"}, shown = true},
   {"solarpunk-soil-sprayer", "solarpunk-soil-tonic", after = "landfill", needs = {"landfill"}, shown = true},
 }
--- On Vulcanus: from the foundry the floor, and what stands along it (compat/vulcanus.lua).
+-- On Vulcanus: from the foundry the floor, and what stands along it (compat/vulcanus.lua). On Gleba: from the first jelly the garden, and the arch once a
+-- farm has seeds to spare (compat/gleba.lua).
 if mods["space-age"] then
   for _, step in ipairs({
     {"solarpunk-basalt-paving", after = "foundry", needs = {"foundry"}, since = "0.22.0"},
     {"solarpunk-ember-lantern", after = "solarpunk-basalt-paving", count = 20, needs = {"foundry"}, since = "0.22.0", shown = true},
     {"solarpunk-ash-hollow", after = "solarpunk-basalt-paving", count = 50, needs = {"calcite-processing", "solarpunk-gardening"}, since = "0.22.0"},
+    {"solarpunk-spore-garden", after = "jelly", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
+    {"solarpunk-mycelium-lamp", after = "solarpunk-spore-garden", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
+    {"solarpunk-root-arch", after = "jellynut-seed", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
   }) do STEPS[#STEPS + 1] = step end
 end
 -- A retired machine, after the machine it is made of. `was` is that machine: whoever could make it had the retired one too.

@@ -162,7 +162,7 @@ return function(say, expect, lab_surface)
 
       -- Hedge, arch, hedge: one run. The script here is a second copy with a memory of its own, so the mod takes the old legs away
       -- a tick later.
-      storage.hedge_arches = {sets = {}, legs = {}}
+      storage.hedge_arches = {sets = {}, owners = {}}
       C.player, C.press, C.hedges, C.hedge_at = player, press, hedges, hedge_at
       for _, x in ipairs{57.5, 58.5, 63.5, 64.5} do build(HEDGE, x, 80.5) end
       build(ARCH, 61, 80.5)
