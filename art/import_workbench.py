@@ -21,7 +21,7 @@ TO = Path(__file__).resolve().parent.parent / "solarpunk/graphics/entity" / NAME
 
 def take(part, layer, new, count=1, first=0, still=9):
     """first: the pictures before it only tell the kit something. still: how far a colour may be off, on average over what changes, for two pictures to count as one."""
-    source = KIT / f"mods/{NAME}{part}/graphics/entity/{NAME}{part}/{NAME}{part}-{layer}"
+    source = KIT / f"mods/{NAME}{part}/graphics/entity/{NAME}{part}/{NAME}{part}{layer and '-' + layer}"
     text = Path(f"{source}.lua").read_text(encoding="utf-8")
     w, h, line = (int(re.search(rf"\b{k} = (\d+)", text)[1]) for k in ("width", "height", "line_length"))
     old, kept, sequence = Image.open(f"{source}.png").convert("RGBA"), [], []
@@ -50,9 +50,9 @@ if __name__ == "__main__":
             old.unlink()
     take("-frame", "base", "base")
     take("-frame", "shadow", "shadow")
-    for part, count in (("wait", 1), ("turn", 18), ("pile", 2), ("load", 14), ("work", 48)):
-        take(f"-{part}", "anim", part, count, first=int(part == "pile"))
-        if part != "pile":
-            take(f"-{part}", "shadow", f"{part}-shadow", count if part in ("load", "work") else 1)
-    if (KIT / f"mods/{NAME}-remnants").exists():
-        take("-remnants", "main", "remnants")
+    take("-pile", "anim", "old", first=1)                                  # with the panel that still sits in the machine
+    take("-pile", "anim", "pile", first=2)
+    for part, count in (("wait", 1), ("turn", 18), ("load", 14), ("work", 48)):
+        take(f"-{part}", "anim", part, count)
+        take(f"-{part}", "shadow", f"{part}-shadow", count if part in ("load", "work") else 1)
+    take("", "remnants", "remnants")
