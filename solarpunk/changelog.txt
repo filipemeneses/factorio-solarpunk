@@ -7,6 +7,8 @@ Date: 2026-12-27
   Features:
     - The first uranium ore from a garden opens Uranium processing, as ore from a mine does.
     - In a running game, whatever you have already earned of these opens as soon as you load it.
+  Locale:
+    - The new texts come in all fourteen translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.20.0
 Date: 2026-12-27
