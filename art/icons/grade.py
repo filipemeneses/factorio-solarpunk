@@ -20,9 +20,9 @@ BLACK, WHITE, GAMMA = .015, .93, .98     # levels; vanilla's icons run from near
 SHARPEN = {64: 70, 32: 60, 16: 40, 8: 0}
 BUILDINGS = {"planter-box", "rainwater-collector", "lamp-post-pole", "wind-pole", "wind-turbine", "wind-turbine-2", "timber-wind-turbine",
              "solar-kiln", "solar-furnace", "sunflower-tracker", "solar-rover", "restoration-port", "solar-locomotive", "charging-post",
-             "biogas-digester", "biogas-generator", "timber-canopy", "timber-bench", "timber-fence",
+             "biogas-digester", "biogas-generator", "timber-canopy", "solar-canopy", "timber-bench", "timber-fence",
              "timber-fence-gate", "timber-wall", "timber-wall-gate", "timber-signpost", "garden-pond-rectangle", "garden-pond-bean", "garden-pond-round", "sun-lily", "sprinkler", "warm-pool", "daisugi-grove", "daisugi-grove-technology"}
-SHADOW = {"lamp-post-pole", "wind-pole", "solar-rover", "charging-post", "timber-canopy", "timber-bench",
+SHADOW = {"lamp-post-pole", "wind-pole", "solar-rover", "charging-post", "timber-canopy", "solar-canopy", "timber-bench",
           "timber-fence", "timber-fence-gate", "timber-wall", "timber-wall-gate", "timber-signpost"}
 
 BENCHES = {"bench-painted", "bench-iron", "bench-pipes", "bench-willow", "bench-glass"} # the timber bench's looks, for its window
