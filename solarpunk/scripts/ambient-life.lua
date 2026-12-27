@@ -20,6 +20,8 @@
 -- by robots, fire, guns or machines raise none, so clearing a forest costs nothing. They make no sound.
 -- In a pocket forest (scripts/pocket-forest.lua) they also come and go by themselves, one to three at a time.
 --
+-- A roe deer crosses the green bridge now and then (scripts/roe-deer.lua).
+--
 -- Players take turns, and so do flocks: each is looked after every LOOK_TICKS, but not all in one tick.
 --
 -- It lives where Nauvis's own trees would: surfaces with Nauvis's air pressure. Other planets and space
@@ -30,6 +32,7 @@ local clean_air_limit = require("scripts.clean-air")
 local dead_trees = require("scripts.dead-trees")
 local perches = require("scripts.perches")
 local pocket_forest = require("scripts.pocket-forest")
+local roe_deer = require("scripts.roe-deer")
 
 local SETTING = "solarpunk-ambient-life"
 local BLOOM = "solarpunk-flower-carpet"
@@ -103,6 +106,7 @@ local SHADOW = {x = 1.114, y = -0.1} -- where a shadow falls, for each tile of h
 --   woods_after: the tick from which something driving by may startle birds again
 --   limit, limit_until: the clean air limit, and when to read it again
 --   views[turn]: what the players of that turn saw at their last one: a list of {surface, index, position, darkness}
+--   deer, crossed: see scripts/roe-deer.lua
 --   watch: {surface, position} to treat as one more player's view (see the remote interface)
 local function reset()
   local old = storage.ambient_life
@@ -115,6 +119,7 @@ local function reset()
       flight.object.destroy()
       flight.shadow.destroy()
     end
+    for _, deer in pairs(old.deer or {}) do deer.object.destroy() end
   end
   storage.ambient_life = {insects = {}, cells = {}, flocks = {}, flights = {}, silent = {}, views = {}, watch = old and old.watch}
 end
@@ -613,6 +618,9 @@ local function look(event)
     look_for_furniture(life, seen_by, on_furniture, tick)
     look_for_sitters(life, seen_by, tick)
     look_for_woods(life, seen_by, tick)
+    for _, view in pairs(seen_by) do
+      if view.darkness <= DAY then roe_deer.look(life, view, VIEW, tick) end
+    end
   end
   local silent = life.silent[turn]
   if not next(life.flocks) and not (silent and next(silent)) then return end
@@ -687,6 +695,11 @@ return {
         storage.ambient_life.watch = surface
           and {surface = game.surfaces[surface], position = {x = position.x or position[1], y = position.y or position[2]}}
       end,
+      -- A deer crosses this green bridge now, for scenarios, trailers and tests: to the north (1), east (2), south (3) or west (4).
+      deer = function(bridge, way)
+        if not storage.ambient_life then reset() end
+        roe_deer.start(storage.ambient_life, bridge, way)
+      end,
       -- The map setting, which other mods can't change themselves.
       switch = function(on) settings.global[SETTING] = {value = on} end,
     })
@@ -705,6 +718,7 @@ return {
       local life = storage.ambient_life
       if not life then return end
       move_birds(life, event)
+      roe_deer.move(life, event.tick, STEP)
       tend_insects(life, event.tick)
       tend_birds(life, event.tick)
     end,

@@ -32,7 +32,81 @@ return function(say, expect, lab_surface)
     return stands, left
   end
 
-  return {["green-bridge"] = {
+  -- The deer that are on their way now: where each is, and what it does.
+  local function deer()
+    local all = {}
+    for _, one in pairs(rendering.get_all_objects("solarpunk")) do
+      if one.type == "animation" and one.animation:find("^solarpunk%-roe%-deer") then
+        all[#all + 1] = {x = one.target.position.x, y = one.target.position.y, clip = one.animation:sub(20), alpha = one.color.a}
+      end
+    end
+    return all
+  end
+
+  return {["roe-deer"] = {
+    function()
+      s, C = lab_surface("deer"), {seen = {}, high = 0}
+      C.east, C.north = put(BRIDGE, 0, 0), put(BRIDGE, 60, 0, {direction = E})
+      remote.call("solarpunk-ambient-life", "deer", C.east, 2)
+      remote.call("solarpunk-ambient-life", "deer", C.north, 1)
+      expect(#deer() == 2 and deer()[1].alpha < 0.1, "deer come out of the grass", #deer())
+      C.start = game.tick
+      return 1
+    end,
+    function()
+      for _, one in pairs(deer()) do
+        C.seen[one.clip] = true
+        if one.x < 30 then C.high = math.max(C.high, -one.y) end
+      end
+      if #deer() > 0 and game.tick < C.start + 2000 then return 5, true end
+      local t = game.tick - C.start
+      expect(t > 700 and t < 1300, "over in ten to twenty seconds", t)
+      expect(C.high > 1.1 and C.high < 3.3, "it walks over the top", C.high)
+      for _, clip in pairs{"flat-2", "up-2", "down-2", "stand-2", "flat-1", "up-1", "down-1", "stand-1"} do expect(C.seen[clip], "it was seen in", clip) end
+      -- One that is startled hurries, and one whose bridge goes is gone too.
+      remote.call("solarpunk-ambient-life", "deer", C.east, 4)
+      C.someone = put("character", 0, 4)
+      C.start = game.tick
+      return 340
+    end,
+    function()
+      expect(#deer() == 0, "it hurries away from people", #deer())
+      C.someone.destroy()
+      remote.call("solarpunk-ambient-life", "deer", C.east, 4)
+      C.east.destroy()
+      return 4
+    end,
+    function()
+      expect(#deer() == 0, "it goes with its bridge", #deer())
+      -- By itself, where someone looks: by day, in clean air, with nobody near and both feet free.
+      s.freeze_daytime, s.daytime = true, 0
+      remote.call("solarpunk-ambient-life", "watch", s.name, {60, 10})
+      C.start = game.tick
+      return 5
+    end,
+    function()
+      if #deer() == 0 and game.tick < C.start + 7200 then return 5, true end
+      expect(#deer() == 1, "one comes by itself", (game.tick - C.start) / 60, "seconds")
+      return 1300
+    end,
+    function()
+      expect(#deer() == 0, "and none follows at once")
+      -- A second bridge with a chest at one foot, a third in dirty air.
+      C.north.destroy()
+      put(BRIDGE, 60, 40, {direction = E})
+      put("iron-chest", 60.5, 48.5)
+      put(BRIDGE, 100, 40)
+      s.pollute({100, 40}, 1e5)
+      remote.call("solarpunk-ambient-life", "watch", s.name, {80, 40})
+      C.start = game.tick
+      return 5
+    end,
+    function()
+      if #deer() == 0 and game.tick < C.start + 3600 then return 5, true end
+      expect(#deer() == 0, "none where its way is blocked or the air is dirty", #deer())
+      remote.call("solarpunk-ambient-life", "watch")
+    end,
+  }, ["green-bridge"] = {
     function()
       s, C = lab_surface("green-bridge"), {}
       local player = game.players[1]

@@ -14,6 +14,7 @@ require("prototypes.base.daisugi-grove")
 require("prototypes.base.metal-garden")
 require("prototypes.base.timber-canopy")
 require("prototypes.base.solar-canopy") -- after the timber one, which it copies
+require("prototypes.base.roe-deer")
 require("prototypes.base.green-bridge") -- after the canopies, whose collision layer it shares
 require("prototypes.base.timber-bench")
 require("prototypes.base.garden-clutter")

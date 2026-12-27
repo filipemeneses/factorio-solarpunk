@@ -125,8 +125,9 @@ SCENES["pocket-forests"] = {name = "tree-04", build = function(count)
 end}
 -- Green bridges stand still. Root arches grow through the canopies' queue; the grown ones are clones, as an arch that is built starts anew.
 SCENES["green-bridges"] = {name = S .. "green-bridge", pitch = {16, 8}}
+SCENES["deer-walking"] = {name = S .. "green-bridge", pitch = {20, 8}, deer = true} -- a deer on each, off again every 600 ticks
 SCENES["canopies-growing"] = {name = S .. "timber-canopy", pitch = 6}
-SCENES["root-arches-growing"] = {name = S .. "root-arch", pitch = {5, 3}} -- with --space-age
+SCENES["root-arches-growing"] = {name = S .. "root-arch", pitch = {5, 3}, pressure = 2000} -- with --space-age
 SCENES["root-arches-grown"] = {name = S .. "root-arch-4", build = function(count)
   local across = math.ceil(math.sqrt(config.most))
   local first = make(S .. "root-arch-4", -20, -20.5, {raise_built = false})
@@ -356,6 +357,7 @@ script.on_init(function()
   local scene = SCENES[config.scene] or {name = config.scene}
   surface.daytime = scene.daytime or 0
   surface.freeze_daytime = not scene.daytime
+  if scene.pressure then surface.set_property("pressure", scene.pressure) end
   local made = scene.build and (scene.build(config.count) or config.count) or rows(scene, config.count)
   log("BENCHUNIT " .. made)
   -- How many the game updates, by name: hidden parts and what goes with a building too.
@@ -380,6 +382,14 @@ if (SCENES[config.scene] or {}).feed then
         port.get_inventory(defines.inventory.crafter_input).insert{name = "tree-seed", count = 20}
         port.get_output_inventory().clear()
       end
+    end
+  end)
+end
+
+if (SCENES[config.scene] or {}).deer then
+  script.on_nth_tick(600, function()
+    for _, bridge in pairs(game.get_surface("bench").find_entities_filtered{name = S .. "green-bridge"}) do
+      remote.call("solarpunk-ambient-life", "deer", bridge, 2)
     end
   end)
 end
