@@ -21,7 +21,7 @@ return function(path)
       picture("shadow", 76, 32, 6.5, 0.5, {draw_as_shadow = true}),
       picture("light", 46, 62, 1.5, -6.5, {draw_as_light = true}),
     }},
-    picture_on = picture("ground", 60, 86, -1, 0.5, {draw_as_glow = true, blend_mode = "additive"}),
+    picture_on = picture("ground", 60, 84, -1, 0.5, {draw_as_glow = true, blend_mode = "additive"}),
     stateless_visualisation =
     {
       behind({count = 1}, "heart", 22, 54, 0.5, -7),
