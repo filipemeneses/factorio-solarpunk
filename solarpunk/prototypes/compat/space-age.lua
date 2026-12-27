@@ -150,8 +150,9 @@ data.raw["assembling-machine"]["solarpunk-metal-garden"].surface_conditions = {{
 -- The half-moon holds Nauvis's rain, on Nauvis's own ground.
 data.raw["simple-entity-with-owner"]["solarpunk-half-moon"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
 
--- And the living wall grows on it.
+-- And the living wall and the green bridge grow on it.
 data.raw["wall"]["solarpunk-living-wall"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
+data.raw["simple-entity-with-owner"]["solarpunk-green-bridge"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
 
 -- Hot springs come up on Nauvis alone, and so what is built on them. Free heat would spoil Aquilo.
 for kind, name in pairs({["mining-drill"] = "solarpunk-spring-tap", generator = "solarpunk-warm-engine", ["assembling-machine"] = "solarpunk-warm-pool"}) do

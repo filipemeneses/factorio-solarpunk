@@ -80,7 +80,8 @@ function lib.planted(surface, position)
   local x, y, half = position.x, position.y, SIDE / 2
   if surface.count_entities_filtered{area = box(x, y, SIDE), type = TYPES, limit = TREES} < TREES then return end
   if surface.find_decoratives_filtered{area = box(x, y, APART - half), name = FLOOR, limit = 1}[1] then return end -- it covers all of these
-  -- The square is laid round each tree that has the new one in its square, and the fullest counts.
+  local floors = surface.find_decoratives_filtered{area = box(x, y, APART + half), name = FLOOR}
+  -- The square is laid round each tree that has the new one in its square and no floor near, and the fullest counts.
   local xs, ys = {}, {}
   for i, tree in pairs(surface.find_entities_filtered{area = box(x, y, SIDE), type = TYPES}) do
     local at = tree.position
@@ -89,7 +90,12 @@ function lib.planted(surface, position)
   local most, middle = TREES - 1, nil
   for i = 1, #xs do
     local cx, cy = xs[i], ys[i]
-    if math.abs(cx - x) <= half and math.abs(cy - y) <= half then
+    local free = math.abs(cx - x) <= half and math.abs(cy - y) <= half
+    for _, floor in pairs(free and floors or {}) do
+      local at = floor.position
+      if math.abs(at.x + 0.5 - cx) <= APART and math.abs(at.y + 0.5 - cy) <= APART then free = false break end
+    end
+    if free then
       local count = 0
       for j = 1, #xs do
         if math.abs(xs[j] - cx) <= half and math.abs(ys[j] - cy) <= half then count = count + 1 end
@@ -99,7 +105,6 @@ function lib.planted(surface, position)
   end
   if not middle then return end
   x, y = xs[middle], ys[middle]
-  if surface.find_decoratives_filtered{area = box(x, y, APART), name = FLOOR, limit = 1}[1] then return end
   local tile = surface.get_tile(x, y)
   if not natural[tile.name] then return end
   surface.create_decoratives{check_collision = false, decoratives = {{name = FLOOR, position = {math.floor(x), math.floor(y)}, amount = 1}}}

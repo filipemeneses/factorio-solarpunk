@@ -50,6 +50,7 @@ local libraries =
   require("scripts.timber-bench"),
   require("scripts.timber-canopy"),
   require("scripts.growing").lib,
+  require("scripts.green-bridge"),
   require("scripts.bench-window"),
   require("scripts.garden-clutter"),
   require("scripts.clutter-window"),

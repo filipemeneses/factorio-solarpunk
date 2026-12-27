@@ -96,6 +96,7 @@ return function(say, expect)
     end,
     function()
       expect(count({-24.5, 72.5}) <= 1, "nothing comes up in the worst air", count({-24.5, 72.5}))
+      S.clear_pollution() -- it would drift over what follows
       -- Twenty by twenty saplings in one go, two tiles apart.
       local whole, ours, alone = helpers.create_profiler(), helpers.create_profiler(true), helpers.create_profiler(true)
       for x = 0, 19 do for y = 0, 19 do sapling(20.5 + x * 2, 50.5 + y * 2) end end

@@ -60,6 +60,7 @@ local STEPS =
   {"solarpunk-retrofit-solar-furnace-from-electric-furnace", after = "electric-furnace",
    needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}, since = "0.20.0"},
   {"solarpunk-solar-canopy", after = "solarpunk-timber-canopy", needs = {"solar-energy"}, since = "0.21.0", shown = true},
+  {"solarpunk-green-bridge", after = "solarpunk-timber-canopy", count = 2, needs = {"solarpunk-gardening"}, since = "0.23.0", shown = true},
   {"solarpunk-sunflower-tracker", after = "solar-panel", needs = {"solar-energy"}, shown = true},
   {"solarpunk-sun-lily", after = "solar-panel", count = 10, needs = {"solar-energy"}, shown = true},
   {"solarpunk-soil-sprayer", "solarpunk-soil-tonic", after = "landfill", needs = {"landfill"}, shown = true},

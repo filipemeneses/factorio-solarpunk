@@ -1378,6 +1378,7 @@ for name, steps in pairs(require("half-moon")(say, expect, lab_surface)) do test
 for name, steps in pairs(require("living-wall")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("vulcanus-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("gleba-decor")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("green-bridge")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-fence")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("paint-brush")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("hedge")(say, expect, lab_surface)) do tests[name] = steps end
