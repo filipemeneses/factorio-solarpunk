@@ -55,7 +55,9 @@ return function(say, expect)
       expect(count(AT.late) == 0, "trees that stand make nothing by themselves")
       sapling(AT.late[1] + 1, AT.late[2] + 1)
       S.create_entity{name = "stone-furnace", position = {AT.built[1] + 1.5, AT.built[2] + 1.5}, force = "player"}
-      for _, name in pairs(WOODS) do expect(count(AT[name], FLOOR) == 1, name, "shows at once that it is a wood", count(AT[name], FLOOR)) end
+      for _, name in pairs(WOODS) do
+        if name ~= "half" then expect(count(AT[name], FLOOR) == 1, name, "shows at once that it is a wood", count(AT[name], FLOOR)) end -- laying concrete sweeps away the leaves it touches
+      end
       for _, name in pairs{"three", "eight", "wild", "garden"} do expect(count(AT[name]) == 0, name, "is no pocket forest", count(AT[name])) end
       return 5 * 3600
     end,

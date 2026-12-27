@@ -12,21 +12,26 @@ local queue = require("scripts.queue")
 
 local TREES, SIDE = 9, 5
 local TYPES = {"tree", "plant"} -- Space Age's planted trees are plants
-local REACH = 4.5 -- tiles from the middle to the outermost fern
 local APART = 4 -- from the middle to another wood's floor: there it goes on by itself
 local LOOKS, EVERY = 20, 1800 -- so many looks until all is up, and ticks from one to the next
 local UPDATE = 10
 local SPEED = "solarpunk-garden-growth-speed"
-local FLOOR = "solarpunk-forest-floor"
--- What comes up: how many pieces, from which look to which, and how far out at the last one.
+local FLOOR, LOG = "solarpunk-forest-floor", "solarpunk-mossy-log"
+-- What comes up: how many pieces, from which look to which, from how near the middle to how far at the last one, in tiles. The floor lies all
+-- round. What is green stands in three drifts, the first of them in the south, further out than most of the trees: in a wood it grows
+-- where the light falls in, and drifts look wild where single plants look planted.
 local PLAN =
 {
-  {name = FLOOR, count = 16, from = 1, to = 12, over_trees = true},
-  {name = "solarpunk-fern", count = 14, from = 4, to = 16},
-  {name = "solarpunk-mossy-log", count = 1, from = 8, to = 8},
-  {name = "solarpunk-wood-flowers", count = 16, from = 9, to = 20},
-  {name = "solarpunk-wood-mushrooms", count = 5, from = 12, to = 20},
+  {name = FLOOR, count = 20, from = 1, to = 12, near = 0, far = 4, over_trees = true},
+  {name = "solarpunk-fern", count = 14, from = 4, to = 16, near = 2.4, far = 4.2, drift = true},
+  {name = LOG, count = 1, from = 8, to = 8, near = 3, far = 3.8},
+  {name = "solarpunk-wood-flowers", count = 9, from = 9, to = 20, near = 2.8, far = 4.6, drift = true},
+  {name = "solarpunk-wood-mushrooms", count = 4, from = 12, to = 20, near = 2.4, far = 4.2, drift = true},
 }
+local REACH = 4.5 -- as far as nearly all of it stands
+local SOUTH = 0.8 -- all of it lies so far south of the trees' middle: their crowns hide what is north of them
+local GOLDEN = 2.4 -- radians from one piece of floor to the next, as sunflowers set their seeds: no side stays bare
+local DRIFTS, WIDE = {0, 1.7, -1.7}, 0.9 -- radians from the first drift, and how wide each is
 
 local lib = {floor = FLOOR}
 
@@ -38,10 +43,17 @@ for name, tile in pairs(prototypes.tile) do
   if tile.autoplace_specification and not tile.collision_mask.layers["water_tile"] then natural[name] = true end
 end
 
--- One more piece somewhere in reach, or none if the spot it falls on isn't free.
-local function sow(surface, record, kind, reach)
-  local angle, far = math.random() * 2 * math.pi, reach * math.sqrt(math.random())
-  local x, y = math.floor(record.x + math.cos(angle) * far), math.floor(record.y + math.sin(angle) * far)
+-- One more piece somewhere in reach, or none if the spot it falls on isn't free. grown: how much of its reach the wood has, up to 1.
+local function sow(surface, record, kind, grown)
+  local angle
+  if kind.drift then angle = record.turn + DRIFTS[math.random(#DRIFTS)] + (math.random() - 0.5) * WIDE
+  elseif kind.name == LOG then angle = record.turn + (record.turn > math.pi / 2 and -0.9 or 0.9) -- beside the southern drift, not under it
+  else
+    record.floors = record.floors + 1
+    angle = record.turn + record.floors * GOLDEN
+  end
+  local out = kind.near + (kind.far - kind.near) * grown * math.sqrt(math.random())
+  local x, y = math.floor(record.x + math.cos(angle) * out), math.floor(record.y + SOUTH + math.sin(angle) * out)
   local tile = surface.get_tile(x, y)
   if not (tile.valid and natural[tile.name]) then return end
   local there = {area = {{x, y}, {x + 1, y + 1}}, limit = 1}
@@ -50,7 +62,8 @@ local function sow(surface, record, kind, reach)
   return {name = kind.name, position = {x, y}, amount = 1}
 end
 
--- storage.pocket_forests = the woods still coming up (scripts/queue.lua): {surface, x, y, grown = looks done, with a fraction}
+-- storage.pocket_forests = the woods still coming up (scripts/queue.lua): {surface, x, y, grown = looks done, with a fraction,
+-- turn = which way its first drift lies, within 35 degrees of south, floors = pieces of floor sown}
 local function look(record)
   local surface = record.surface
   if not surface.valid then return false end
@@ -66,7 +79,7 @@ local function look(record)
         local length = kind.to - kind.from + 1
         local done = step - kind.from
         for _ = 1, math.floor((done + 1) * kind.count / length) - math.floor(done * kind.count / length) do
-          new[#new + 1] = sow(surface, record, kind, REACH * math.min(1, 0.4 + 0.8 * done / length))
+          new[#new + 1] = sow(surface, record, kind, math.min(1, 0.4 + 0.8 * done / length))
         end
       end
     end
@@ -110,7 +123,8 @@ function lib.planted(surface, position)
   surface.create_decoratives{check_collision = false, decoratives = {{name = FLOOR, position = {math.floor(x), math.floor(y)}, amount = 1}}}
   storage.pocket_forests = storage.pocket_forests or queue.new()
   storage.pocket_forest_count = (storage.pocket_forest_count or 0) + 1
-  queue.add(storage.pocket_forests, storage.pocket_forest_count, {surface = surface, x = x, y = y, grown = 0})
+  queue.add(storage.pocket_forests, storage.pocket_forest_count, {surface = surface, x = x, y = y, grown = 0, floors = 0,
+    turn = math.pi / 2 + (math.random() - 0.5) * 1.2})
 end
 
 lib.on_nth_tick = own_turn(UPDATE, 4, function(event)
