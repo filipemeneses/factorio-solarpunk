@@ -32,7 +32,7 @@ local function look_of(sheet, look, extra)
   return sprite
 end
 
-data:extend({{type = "trigger-target-type", name = name}})
+data:extend({{type = "trigger-target-type", name = name}, {type = "custom-event", name = name .. "-struck"}})
 
 -- One faint ring of glass for a bolt, after its thunder, however many flowers it lit. The files begin with the wait.
 local rung = {}
@@ -94,7 +94,7 @@ data:extend({
     damaged_trigger_effect = copy(data.raw["lamp"]["small-lamp"].damaged_trigger_effect),
     impact_category = "glass",
     resistances = {{type = "electric", percent = 100}},
-    trigger_target_mask = {"common", "ground-unit", name},
+    trigger_target_mask = {"common", name}, -- not "ground-unit": the puddles of worms and spitters would kill them and nothing else that is built
     collision_box = {{-0.35, -0.35}, {0.35, 0.35}},
     selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
     drawing_box_vertical_extension = 1,
@@ -134,7 +134,7 @@ paved({
   name = "solarpunk-scrap-mosaic",
   art = "scrap-mosaic",
   mask = "garden-floor-edge-mask",
-  layer = 44,
+  layer = 27,
   map_color = {88, 82, 78},
   order = "h[scrap-mosaic]",
   walking_speed = concrete.walking_speed_modifier,

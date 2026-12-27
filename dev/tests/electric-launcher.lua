@@ -1,5 +1,5 @@
 -- The electric launcher: a parcel costs what a rocket's weight costs, a ship's small order goes up in one, different things share it, what is too heavy waits, and nothing
--- makes it cheaper. The orders are the game's own, so this watches a real one from the request to the hub.
+-- makes it cheaper. A player can go up in one. The orders are the game's own, so this watches a real one from the request to the hub.
 return function(say, expect, lab_surface)
   if not script.active_mods["space-age"] then return {} end
   local LAUNCHER, PARCEL = "solarpunk-electric-launcher", "solarpunk-launcher-parcel"
@@ -72,7 +72,12 @@ return function(say, expect, lab_surface)
       ship.apply_starter_pack()
       ship.paused = true
       ship.hub.get_inventory(defines.inventory.hub_main).clear() -- what came with it
-      expect(not ship.surface.can_place_entity{name = LAUNCHER, position = {0.5, 20.5}, force = "player", build_check_type = MANUAL}, "it doesn't stand on a ship")
+      local deck = {}
+      for x = -8, 8 do for y = 12, 28 do deck[#deck + 1] = {name = "space-platform-foundation", position = {x, y}} end end
+      ship.surface.set_tiles(deck)
+      local function fits(name) return ship.surface.can_place_entity{name = name, position = {0.5, 20.5}, force = "player", build_check_type = MANUAL} end
+      expect(fits("assembling-machine-3"), "there is room on the ship")
+      expect(not fits(LAUNCHER), "but it doesn't stand on a ship")
 
       put(s, "electric-energy-interface", 0, 0, nil).power_production = 1e9
       put(s, "substation", 4, 0) put(s, "substation", -14, 0) put(s, "substation", 14, 4) put(s, "roboport", -4, 6).insert{name = "logistic-robot", count = 50}
@@ -106,8 +111,20 @@ return function(say, expect, lab_surface)
       say("2 fast inserters asked for:", has("fast-inserter"), "came,", weight_up() / 1000, "kg, after", waited * 30, "ticks")
       expect(has("fast-inserter") >= 2, "what the ship asked for is there", has("fast-inserter"))
       expect(weight_up() <= LIFT, "and no more than a parcel holds", weight_up())
-      expect(has("nuclear-reactor") == 0, "a reactor is too heavy for it")
       ship.hub.get_inventory(defines.inventory.hub_main).clear()
+      want{{"nuclear-reactor", 1}}
+      waited = 0
+      return 60
+    end,
+    function()
+      hurry()
+      waited = waited + 1
+      if launcher.rocket_silo_status ~= READY and waited < 60 then return 60, true end
+      expect(launcher.rocket_silo_status == READY, "the second parcel stands ready")
+      return 900
+    end,
+    function()
+      expect(launcher.rocket_silo_status == READY, "a reactor is too heavy for it, so it waits")
       want{{"fast-inserter", 1}, {"pipe", 5}, {"small-lamp", 3}}
       waited = 0
       return 60
@@ -119,6 +136,29 @@ return function(say, expect, lab_surface)
       say("mixed:", has("fast-inserter"), "inserters,", has("pipe"), "pipes,", has("small-lamp"), "lamps")
       expect(has("fast-inserter") >= 1 and has("pipe") >= 5 and has("small-lamp") >= 3, "different things share one parcel")
       expect(launcher.get_item_count("processing-unit") == 0, "made of what two parcels cost")
+      want{}
+      for _, part in pairs(prototypes.recipe[PARCEL].ingredients) do launcher.insert{name = part.name, count = part.amount} end
+      waited = 0
+      return 60
+    end,
+    function()
+      hurry()
+      waited = waited + 1
+      if launcher.rocket_silo_status ~= READY and waited < 60 then return 60, true end
+      local player = game.players[1]
+      if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end -- the landing
+      player.teleport({10.5, 17}, s)
+      if not player.character then player.create_character() end
+      player.clear_items_inside()
+      expect(launcher.launch_rocket({type = defines.cargo_destination.station, station = ship.hub}, player.character), "a player gets in")
+      waited = 0
+      return 60
+    end,
+    function()
+      waited = waited + 1
+      local player = game.players[1]
+      if not player.hub and waited < 60 then return 60, true end
+      expect(player.hub == ship.hub, "and arrives in the ship")
       launcher.die()
       expect(s.count_entities_filtered{name = LAUNCHER .. "-remnants"} == 1, "remnants")
 

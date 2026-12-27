@@ -155,9 +155,9 @@ SCENES["spore-garden-plots"] = {build = function(count)
     fill(S .. "spore-garden", x, y, x + 16, y + 16)
   end
 end}
--- With --space-age. Lightning flowers in a full storm on Fulgora: 2 tiles apart, side by side in one thick field, and the storm without a flower near it. Beside
--- them the launcher and the game's silo, at work and with a parcel or a rocket that waits (from tick 1300 on).
-local function storm(step, off)
+-- With --space-age. Lightning flowers in a full storm on Fulgora: 2 tiles apart, side by side in one thick field, the storm without a flower near it, and
+-- packed round a legendary collector, which draws most of the bolts. Beside them the launcher and the game's silo, at work and with a parcel or a rocket that waits (from tick 1300 on).
+local function storm(step, off, collector)
   return {build = function(count)
     surface = game.planets["fulgora"].create_surface()
     surface.request_to_generate_chunks({0, 0}, 3)
@@ -165,11 +165,13 @@ local function storm(step, off)
     for _, one in pairs(surface.find_entities()) do if one.type ~= "character" then one.destroy() end end
     fill("fulgoran-rock", -96, -96, 96, 96)
     surface.freeze_daytime, surface.daytime = true, off or 0.5
-    local across = math.ceil(math.sqrt(config.most))
+    if collector then make("lightning-collector", 0, 0, {quality = "legendary"}) end
+    local across = math.ceil(math.sqrt(config.most + (collector and 4 or 0)))
     for i = 0, count - 1 do make(S .. "lightning-flowers", (i % across - across / 2) * step + 0.5, (math.floor(i / across) - across / 2) * step + 0.5) end
   end}
 end
 SCENES["flowers-storm"], SCENES["flowers-field-storm"], SCENES["flowers-calm"] = storm(2), storm(1), storm(2, 0)
+SCENES["flowers-collector"] = storm(1, nil, true)
 for scene, name in pairs{launchers = S .. "electric-launcher", silos = "rocket-silo"} do
   local function stocked(progress)
     return function(silo)

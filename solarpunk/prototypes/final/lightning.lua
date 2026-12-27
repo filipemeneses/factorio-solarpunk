@@ -1,5 +1,6 @@
 -- Lightning tells the lightning flowers of a bolt (scripts/lightning-flowers.lua). Every kind of lightning does, whatever planet or mod it belongs to, whether
--- it ends in the ground, in a building or in a rod. Its rings touch only what carries the flowers' mark, so a bolt with none of them near raises no event.
+-- it ends in the ground, in a building or in a rod. Its rings touch only what carries the flowers' mark, so a bolt with none of them near raises no event. The event is
+-- one of their own, so that no other script and no other mod hears of it.
 local flowers = "solarpunk-lightning-flowers"
 local rings = require("prototypes.compat.lightning-rings")
 
@@ -13,7 +14,7 @@ for _, lightning in pairs(data.raw["lightning"] or {}) do
         type = "area",
         radius = ring.radius,
         trigger_target_mask = {flowers},
-        action_delivery = {type = "instant", target_effects = {type = "script", effect_id = flowers .. "-" .. i}},
+        action_delivery = {type = "instant", target_effects = {type = "script", effect_id = tostring(i), custom_event = flowers .. "-struck"}},
       }
     end
     lightning[field] = effect

@@ -2,7 +2,8 @@
 -- their own requests, in orders as small as what fits in a parcel. It needs no script.
 --
 -- A smaller rocket, not a cheaper one: 200 kg cost a fifth of the electronics and metal of the rocket's 1,000 kg, and electricity in place of most of the fuel. It takes no modules
--- and no beacons, as productivity would give every few parcels for nothing. Quality makes it faster and lifts no more.
+-- and no beacons, as productivity would give every few parcels for nothing. Quality makes it faster and lifts no more. If another mod changes the rocket's price,
+-- prototypes/final/launcher-parcel.lua changes the parcel's with it.
 --
 -- Art: factorio-art, examples/electric-launcher.
 local graphics = "__solarpunk__/graphics/"
@@ -75,6 +76,7 @@ remnants.selection_box = launcher.selection_box
 remnants.tile_width, remnants.tile_height = 2 * HALF, 2 * HALF
 
 require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")(launcher, flight, remnants)
+assert(launcher.circuit_connector, "the launcher takes circuit wires, as the silo does")
 
 local part = copy(data.raw["item"]["rocket-part"])
 part.name = parcel

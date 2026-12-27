@@ -14,10 +14,11 @@ local function shrink(value)
 end
 
 return function(launcher, parcel, remnants)
+  local connector = launcher.circuit_connector
+  launcher.circuit_connector = nil
   for _, thing in ipairs({launcher, parcel, remnants}) do shrink(thing) end
   launcher.hole_clipping_box = {{-2.75 * BY, -1.15 * BY}, {2.75 * BY, 2.25 * BY}}
   launcher.robot_door = nil
   launcher.working_sound = nil
-  launcher.circuit_connector = nil
-  launcher.circuit_wire_max_distance = 0
+  launcher.circuit_connector = connector
 end

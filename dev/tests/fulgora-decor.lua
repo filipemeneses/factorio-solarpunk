@@ -1,4 +1,4 @@
--- What scrap and lightning give: lightning flowers light up round a bolt, each once, the nearest first, and never take a bolt from a building. The scrap mosaic is a
+-- What scrap and lightning give: lightning flowers light up round a bolt, each once, the nearest first, stay calm beside a collector that draws every bolt, and never take a bolt from a building. The scrap mosaic is a
 -- floor as good as concrete, and the scrap figures are picked and turned as garden clutter is. (Their window is in windows.lua, their upgrade to another quality
 -- in upgrades.lua.)
 return function(say, expect, lab_surface)
@@ -9,7 +9,7 @@ return function(say, expect, lab_surface)
   local looks = require("__solarpunk__/prototypes/compat/figure-looks")
   local figures = require("__solarpunk__/scripts/scrap-figures")
   local look = require("__solarpunk__/scripts/figure-look")
-  local s, at, flowers, lit, seen, most, chests
+  local s, at, flowers, lit, seen, most, chests, times, dark
 
   local function fill(on, name, x0, y0, x1, y1)
     local tiles = {}
@@ -28,13 +28,13 @@ return function(say, expect, lab_surface)
     return assert(s.create_entity{name = name, position = {x, y}, force = "player", quality = quality, raise_built = true}, name)
   end
   -- All flashes there are: by flower, which ring.
-  local function flashes(storm)
+  local function flashes()
     local found, count = {}, 0
     for _, e in pairs(s.find_entities_filtered{type = "explosion"}) do
       local shape, ring = e.name:match("^" .. FLOWERS:gsub("%-", "%%-") .. "%-flash%-(%d+)%-(%d+)$")
       if shape then
         local key = e.position.x .. "," .. e.position.y
-        expect(storm or not found[key], "one flash for a flower, not two, at", key)
+        expect(not found[key], "one flash at a time on a flower, not two, at", key)
         found[key], count = {shape = tonumber(shape), ring = tonumber(ring)}, count + 1
       end
     end
@@ -51,11 +51,14 @@ return function(say, expect, lab_surface)
         local x, y = flower.position.x, flower.position.y
         local far = math.sqrt((x - where()[1]) ^ 2 + (y - where()[2]) ^ 2)
         local flash = found[x .. "," .. y]
-        local ring
-        for i = #rings, 1, -1 do if far <= rings[i].radius - 0.6 then ring = i end end -- the engine counts from the edge of a box, so leave out the borders
+        local ring, inner -- the engine counts from the edge of a flower's box, which is between 0.35 and 0.5 tiles nearer: near a border it can be either ring
+        for i = #rings, 1, -1 do
+          if far - 0.35 <= rings[i].radius then ring = i end
+          if far - 0.5 <= rings[i].radius then inner = i end
+        end
         if ring then
           expect(flash, what, "lights a flower", string.format("%.1f", far), "tiles away")
-          expect(flash and flash.ring <= ring, "in ring", ring, "but it is in", flash and flash.ring)
+          expect(flash and flash.ring >= inner and flash.ring <= ring, "in ring", ring, "but it is in", flash and flash.ring)
           expect(flash and flash.shape == flower.graphics_variation, "with a flash of its own shape")
         elseif far > rings[#rings].radius + 1 then
           expect(not flash, what, "leaves a flower", string.format("%.1f", far), "tiles away dark")
@@ -112,6 +115,9 @@ return function(say, expect, lab_surface)
       local _, count = flashes()
       expect(count == 0, "all dark again after two and a half seconds", count)
       for _, flower in pairs(flowers) do expect(flower.valid and flower.health == flower.max_health, "no flower is hurt") end
+      return 120 -- until they have rested
+    end,
+    function()
       -- With a rod: it takes the bolt, and the flowers round the rod light up.
       at, lit = {6.5, 0.5 + 1}, 0
       put("lightning-rod", at[1], at[2])
@@ -127,6 +133,26 @@ return function(say, expect, lab_surface)
     function()
       local _, count = flashes()
       expect(count == 0, "a bolt far off lights none", count)
+      -- Beside a collector, which draws every bolt: two bolts a second for ten seconds.
+      put("lightning-collector", 7, -7)
+      times, dark, seen = 0, true, game.tick
+      return 300 -- all have rested
+    end,
+    function()
+      local past = game.tick - seen - 300
+      if past % 30 == 0 then s.execute_lightning{name = "lightning", position = {9, -9}} end
+      local _, count = flashes()
+      if count > 0 and dark then times = times + 1 end
+      dark = count == 0
+      if past < 600 then return 5, true end
+      expect(times >= 2 and times <= 3, "20 bolts into a collector light the flowers beside it two or three times, and they go dark in between", times)
+      -- Worms spit at gardens too. Nothing that is built minds their puddles.
+      s.create_entity{name = "acid-splash-fire-worm-big", position = flowers[1].position, force = "enemy"}
+      return 120
+    end,
+    function()
+      expect(flowers[1].valid and flowers[1].health == flowers[1].max_health, "a worm's puddle does a flower no harm")
+      s.find_entities_filtered{name = "lightning-collector"}[1].destroy()
       -- A storm over wooden chests, each in the middle of flowers and figures. These take no bolt from the chests, so most chests burn. If they did, half of the chests would be left.
       for _, e in pairs(s.find_entities_filtered{name = {FLOWERS, "lightning-rod"}}) do e.destroy() end
       chests, most = {}, 0
@@ -139,7 +165,7 @@ return function(say, expect, lab_surface)
       return 5
     end,
     function()
-      local _, count = flashes(true) -- two bolts close by light a flower twice
+      local _, count = flashes()
       most = math.max(most, count)
       if game.tick - seen < 3600 then return 5, true end
       local burnt = 0

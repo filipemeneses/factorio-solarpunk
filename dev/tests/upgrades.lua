@@ -1,5 +1,5 @@
 -- Robots upgrade buildings to another quality: a pond keeps its shape and its lilies, a canopy its vine, a topiary its shape and its
--- health, garden clutter and a scrap figure their look and side, a planter box its planting, its health and its water, a half-moon how far it is, and a
+-- health, garden clutter and a scrap figure their look and side, lightning flowers their look, a planter box its planting, its health and its water, a half-moon how far it is, and a
 -- restoration port its pool.
 -- What is built anew on an old spot starts afresh. The same for a player who builds the better ones over the old by hand.
 return function(say, expect, lab_surface)
@@ -9,8 +9,8 @@ return function(say, expect, lab_surface)
   local HALF_MOON = "solarpunk-half-moon"
   local TANK, POOL = "solarpunk-planter-box-water", "solarpunk-restoration-port-pool"
   local AT = {[POND] = {0, 0}, [CANOPY] = {12.5, 0.5}, [BOX] = {-14, 0}, [PORT] = {-10, 14}, [TOPIARY] = {0, -10}, [CLUTTER] = {5.5, -10.5}, [HALF_MOON] = {26, 0}}
-  local FIGURE = "solarpunk-scrap-figures"
-  if script.active_mods["space-age"] then AT[FIGURE] = {9.5, -10.5} end
+  local FIGURE, FLOWERS = "solarpunk-scrap-figures", "solarpunk-lightning-flowers"
+  if script.active_mods["space-age"] then AT[FIGURE], AT[FLOWERS] = {9.5, -10.5}, {12.5, -10.5} end
   local s, new, before = nil, {}, {}
 
   local function put(name, at)
@@ -61,7 +61,7 @@ return function(say, expect, lab_surface)
         pollution.enabled, pollution.diffusion_ratio, pollution.ageing = true, 0, 0 -- so it stays in one chunk
         s.set_pollution(AT[TOPIARY], 135) -- withers it, in a chunk of its own
         new[CLUTTER].graphics_variation = 35 -- a toy locomotive, turned twice
-        if new[FIGURE] then new[FIGURE].graphics_variation = 10 end -- a snail, turned once
+        if new[FIGURE] then new[FIGURE].graphics_variation, new[FLOWERS].graphics_variation = 10, 6 end -- a snail, turned once; the sixth bunch
         put("solarpunk-rainwater-collector", {-16.5, -0.5})
         s.find_entity(TANK, AT[BOX]).set_fluid(1, {name = "water", amount = 100})
         return 7200
