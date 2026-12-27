@@ -10,19 +10,23 @@ local function copy(v)
   return table.deepcopy(v)
 end
 
-local STEM = "__solarpunk__/graphics/terrain/timber-boardwalk-"
+local TERRAIN = "__solarpunk__/graphics/terrain/"
+local STEM = TERRAIN .. "timber-boardwalk-"
 
 -- The trim's sheets share one layout: each shape's four directions in rows a quarter turn clockwise apart.
 local COUNTS = {inner_corner = 4, outer_corner = 4, side = 16, u_transition = 2, o_transition = 2}
 local ROWS = {inner_corner = 0, outer_corner = 256, side = 512, u_transition = 768, o_transition = 1024}
 
-local function layout(sheet)
+local function layout(sheet, stem)
   local out = {}
   for shape, count in pairs(COUNTS) do
-    out[shape] = {spritesheet = STEM .. sheet .. ".png", count = count, x = 0, y = ROWS[shape], scale = 0.5}
+    out[shape] = {spritesheet = (stem or STEM) .. sheet .. ".png", count = count, x = 0, y = ROWS[shape], scale = 0.5}
   end
   return out
 end
+
+-- "edge-mask": where the planks run on into the next cell, up to the 45-degree beam in a corner. This one is empty.
+local function no_mask() return layout("garden-floor-mask", TERRAIN) end
 
 -- The ripple mask beside the deck: the same rows, one sprite in each.
 local function effect_map()
@@ -43,7 +47,8 @@ local function toward_water(transitions)
       t.spritesheet = nil
       t.layout = nil
       t.background_enabled = false
-      t.mask_enabled = false
+      t.mask_enabled = true
+      t.mask_layout = layout("edge-mask")
       t.overlay_layout = layout("shore")
       t.effect_map_layout = effect_map()
     end
@@ -86,8 +91,10 @@ local function floor_pair(def)
         transition = name == MERGE and {overlay_layout = layout("edge"), mask_layout = layout("edge-mask")}
           or {mask_layout = layout("edge-mask")},
       },
-      transitions = toward_water(concrete.transitions),
-      transitions_between_transitions = toward_water(concrete.transitions_between_transitions),
+      -- The first draws the trim of all four, over water too, as concrete does for hazard concrete: with trims of their
+      -- own, a corner between two of them would get straight beams across its slanted one.
+      transitions = name == MERGE and toward_water(concrete.transitions) or nil,
+      transitions_between_transitions = name == MERGE and toward_water(concrete.transitions_between_transitions) or nil,
       walking_sound = footsteps("walk-timber", 0.5),
       driving_sound = copy(concrete.driving_sound),
       build_sound = copy(concrete.build_sound),
@@ -181,7 +188,7 @@ if mods["space-age"] then
       to_tiles = {MERGE, MERGE .. "-horizontal", "solarpunk-pier", "solarpunk-pier-horizontal",
                   "solarpunk-frozen-boardwalk", "solarpunk-frozen-boardwalk-horizontal"},
       transition_group = 200,
-      background_enabled = false, overlay_enabled = false, mask_layout = layout("edge-mask"), -- an empty mask
+      background_enabled = false, overlay_enabled = false, mask_layout = no_mask(),
     }}
     frozen.transitions_between_transitions = nil
     frozen.walking_sound = footsteps("walk-timber-frozen", 0.8)
