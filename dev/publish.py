@@ -15,7 +15,8 @@ bump and changelog first. Other work in progress in the checkout stays out of th
 script lists any uncommitted changes under solarpunk/ that it leaves out.
 
 The portal description is README.md down to its "---" line (the portal shows the title itself),
-which is why the README's image links are absolute.
+which is why the README's image links are absolute. Pictures keep only the first sentence of
+their description there.
 
 The slideshow becomes exactly the PNGs of art/preview/gallery: images already on the page are not
 sent again, and others are taken off it. The slides are built by examples/solarpunk-gallery in the
@@ -107,6 +108,9 @@ def portal_description():
     text = committed("README.md").decode("utf-8").replace("\r\n", "\n").split("\n---\n", 1)[0]
     text = re.sub(r"^# .*\n", "", text, count=1, flags=re.M)  # the portal shows its own title
     text = re.sub(r"\)\n(?=\[!\[)", ") ", text)  # the portal breaks at each line end: keep a chapter's tiles side by side
+    # The portal shows pictures without their descriptions (seen on the live page 2026-12-22 and 2026-12-27: 54 pictures, no alt text), yet
+    # counts them against its 35,000 characters. So each keeps its first sentence, the item's name. GitHub shows the whole one.
+    text = re.sub(r"!\[([^\].]*)[^\]]*\]\(", r"![\1](", text)
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
