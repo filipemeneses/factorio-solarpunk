@@ -4,7 +4,7 @@ Date: 2026-12-27
   Major Features:
     - Retrofit workbench: a small timber workbench where a machine you have outgrown is rebuilt into one of ours. The old machine takes the place of the parts it is made of, and you pay the rest as before. It needs 10 wood, 4 iron plates and 5 gears, runs on 30 kW and makes no pollution. It opens after your first assembling machine, once you know Automation and Lamp. It takes nothing apart: that stays the recycler's work.
   Features:
-    - A stone furnace becomes a solar kiln, for 5 iron plates, 5 copper plates and 2 gears instead of the 10 stone bricks as well.
+    - A stone furnace becomes a solar kiln, for 5 iron plates, 5 copper plates and 2 gears. You save the 10 stone bricks.
     - A steel furnace becomes a solar furnace, for 4 steel plates, 10 copper plates and 5 gears. This opens once you have made a steel furnace.
     - An electric furnace becomes a solar furnace too, for 10 copper plates and 5 gears. This opens once you have made an electric furnace.
     - A medium electric pole becomes a lamp-post pole, for a lamp and 4 wood.
