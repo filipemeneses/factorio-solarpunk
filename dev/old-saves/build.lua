@@ -45,7 +45,7 @@ local function one_of_each(s)
   for x = -250, 250, 17 do put(s, "substation", x, -64) put(s, "substation", x, -80) end
 end
 
--- Every recipe of ours that a vanilla machine can make, under way.
+-- Every recipe of ours that a vanilla machine or our own workbench can make, under way.
 local function workshop()
   local s = game.create_surface("workshop")
   s.generate_with_lab_tiles = true
@@ -56,7 +56,7 @@ local function workshop()
   local i = 0
   for name, recipe in pairs(prototypes.recipe) do
     if name:find("^solarpunk") and not name:find("barrel") and not recipe.hidden then
-      for _, machine in ipairs{"assembling-machine-3", "chemical-plant", "oil-refinery"} do
+      for _, machine in ipairs{"assembling-machine-3", "chemical-plant", "oil-refinery", P .. "retrofit-workbench"} do
         local m = put(s, machine, -44 + i % 12 * 8 + 0.5, -8 + math.floor(i / 12) * 8 + 0.5)
         if m and pcall(m.set_recipe, name) and m.get_recipe() then
           for _, x in pairs(recipe.ingredients) do
@@ -94,6 +94,19 @@ local function forces(s)
   game.create_force("newcomer")
   for _, t in pairs(game.forces.player.technologies) do t.researched = true end
   game.forces.player.get_item_production_statistics(s).on_flow(P .. "garden-grass", 5)
+end
+
+-- A force that knows everything and made the game's own machines long ago, for steps that a later version adds. Machines make them:
+-- the game doesn't count what a script writes into the statistics. The player's force knows as much, but never made any of these.
+local function veteran()
+  local s, force = game.surfaces.workshop, game.create_force("veteran")
+  for _, t in pairs(force.technologies) do t.researched = true end
+  put(s, "electric-energy-interface", 0, -46, {force = force}) put(s, "substation", 0, -40, {force = force})
+  for i, name in ipairs{"assembling-machine-1", "stone-furnace", "steel-furnace", "electric-furnace", "medium-electric-pole", "big-electric-pole", "solar-panel"} do
+    local m = put(s, "assembling-machine-3", -6.5 + (i - 1) % 4 * 4, i > 4 and -32.5 or -36.5, {force = force}) -- in reach of the substation
+    m.set_recipe(name)
+    for _, x in pairs(prototypes.recipe[name].ingredients) do m.insert{name = x.name, count = x.amount} end
+  end
 end
 
 local function railway(s, e)
@@ -199,7 +212,7 @@ local function setup()
   fill(s, -260, -220, 260, 220, "grass-1") s.destroy_decoratives{}
   s.freeze_daytime, s.daytime, s.peaceful_mode = true, 0, true
   game.map_settings.enemy_expansion.enabled = false
-  forces(s) one_of_each(s) workshop() railway(s, e) desert(s, e) slime(s, e) garden(s, e) machines(s, e)
+  forces(s) one_of_each(s) workshop() veteran() railway(s, e) desert(s, e) slime(s, e) garden(s, e) machines(s, e)
   -- dirty air over grass and trees, and trees greyed by it in clean air
   for x = -255, -190, 5 do for y = 100, 215, 10 do
     local t = s.create_entity{name = "tree-01", position = {x, y}}
@@ -288,6 +301,8 @@ function build.tick(tick)
     return
   end
   storage.before = {counts = look.counts(), tiles = look.tiles(), buildings = look.buildings(), forces = look.forces(), workshop = look.workshop(), work = work, slime = look.slime()}
+  storage.technologies = {}
+  for name in pairs(prototypes.technology) do storage.technologies[name] = true end
   storage.saved_by = script.active_mods.solarpunk
   look.say("saving", serpent.line(work), "buildings", table_size(storage.before.buildings), "recipes", table_size(storage.workshop), "forces", #game.forces)
   game.server_save("old")
