@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.23.0
+Date: 2026-12-27
+  Major Features:
+    - Living wall: a stone wall that mends itself. Its plants close the cracks within 10 minutes of clean air, slower in dirty air, and not while it is under attack. In all else it is a stone wall: as strong, joined to stone walls and gates, and placed over one to swap the two. A better quality mends as large a share in the same time. It is made of 1 stone wall and 1 garden grass by hand, stands only on Nauvis, and opens after 10 stone walls, once you know Gardening.
+    - Pocket forests: saplings planted close together become a small wood of their own. Where nine trees stand within 5 by 5 tiles, leaf litter, moss, ferns, wood flowers and mushrooms come up among them within 10 minutes of clean air, and birds come and go. It needs nothing else, and is only there for its look. Wild woods stay as they are.
+    - Green bridge: a planted hill over the rails, 14x6 tiles, with room for two tracks under it. Now and then a roe deer crosses it, by day and in clean air. It is only there to look at. It is made of 2 timber canopies, 20 stone bricks and 20 garden grass by hand, stands only on Nauvis, and opens after 2 timber canopies, once you know Gardening.
+  Features:
+    - Spore garden: a garden for Gleba. It begins as threads of fungus on dark ground and grows by itself into moss, and the moss into mushrooms that glow at night, faster where there are more spores in the air. It takes no more spores away than the ground under it did. 10 spoilage and 2 jelly make 10. It opens after 20 jelly. Space Age only.
+    - Mycelium lamp: a small, cold glow that never goes out and needs no power, to mark a way. 10 spoilage, 4 jelly and 4 iron sticks make 8. It opens after 20 spore garden. Space Age only.
+    - Root arch: living roots led over a path, that close by themselves over an hour. People, vehicles and animals pass through. It is made of 4 jellynut seeds and 20 spoilage by hand, stands only on Gleba, and opens after 20 jellynut seeds. Space Age only.
+    - In a running game, whatever you have already earned of these opens as soon as you load it.
+  Locale:
+    - The new texts come in all fourteen translations, and the tips on trees tell of the pocket forest.
+---------------------------------------------------------------------------------------------------
 Version: 0.22.0
 Date: 2026-12-27
   Major Features:

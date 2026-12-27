@@ -170,17 +170,26 @@ One garden keeps one solar kiln fed. A mine is still the way to feed a large bas
 | Replaces dead trees | No | No | **Yes** |
 | Opens with | **Gardening** | Landfill | Land restoration |
 
+## Walls
+
+| | Living wall | *Stone wall* |
+|---|---|---|
+| Health | 350 | 350 |
+| Mends itself | **In 10 minutes of clean air** | No |
+| Mends under attack | No | No |
+| Stands on | Nauvis | **Every planet** |
+
 ## Lights
 
-| | Ember lantern | Beeswax lantern | *Lamp* |
-|---|---|---|---|
-| Needs | **Nothing** | Air | 5 kW and a wire |
-| Shines | Day and night | At night | At night |
-| Reach of its light | 26 | 22 | **40** |
-| On space platforms | **Yes** | No | **Yes** |
-| On Aquilo without heat | **Yes** | **Yes** | No |
-| Colours and circuits | No | No | **Yes** |
-| Made in | A foundry | By hand | By hand |
+| | Ember lantern | Beeswax lantern | Mycelium lamp | *Lamp* |
+|---|---|---|---|---|
+| Needs | **Nothing** | Air | Air | 5 kW and a wire |
+| Shines | Day and night | At night | Day and night | At night |
+| Reach of its light | 26 | 22 | 14 | **40** |
+| On space platforms | **Yes** | No | No | **Yes** |
+| On Aquilo without heat | **Yes** | **Yes** | **Yes** | No |
+| Colours and circuits | No | No | No | **Yes** |
+| Made in | A foundry | By hand | By hand | By hand |
 
 ## Paths
 
