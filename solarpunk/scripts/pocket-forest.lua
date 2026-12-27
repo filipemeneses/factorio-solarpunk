@@ -25,7 +25,8 @@ local FLOWERS, MUSHROOMS = "solarpunk-wood-flowers", "solarpunk-wood-mushrooms"
 -- they grow where the light falls in, and drifts look wild where single plants look planted. Mushrooms and the log lie in the gaps between
 -- them. The log waits until Space Age's trees, which take ten minutes to grow, are taller than it is long. `clear` = what may not be within
 -- a tile of a piece: a mushroom on a fern looks like its fruit. `apart` = how far the next of its kind has to be: logs along the foot of a
--- long strip look like a kerb. `young` = from which look when the trees themselves still grow: for two minutes they are small tufts that would
+-- long strip look like a kerb. `leaves` = how many pieces of floor it needs by it at least: brown mushrooms alone on a
+-- lawn look like stones. `young` = from which look when the trees themselves still grow: for two minutes they are small tufts that would
 -- be lost among leaves.
 local PLAN =
 {
@@ -33,7 +34,7 @@ local PLAN =
   {name = FERN, count = 14, from = 4, young = 7, to = 16, near = 2.4, far = 4.2, at = {0, 1.8, -1.8}, wide = 1, clear = {LOG, MUSHROOMS}},
   {name = LOG, count = 1, from = 12, to = 12, near = 3.1, far = 3.8, at = {0.9}, wide = 0.2, long = 1, apart = 8},
   {name = FLOWERS, count = 9, from = 9, to = 20, near = 2.8, far = 4.4, at = {0, 1.8, -1.8}, wide = 1, clear = {LOG, MUSHROOMS}},
-  {name = MUSHROOMS, count = 6, from = 9, to = 18, near = 3, far = 4.6, at = {0.9, -0.9}, wide = 0.7, clear = {FERN, FLOWERS, MUSHROOMS}},
+  {name = MUSHROOMS, count = 6, from = 9, to = 18, near = 3, far = 4.6, at = {0.9, -0.9}, wide = 0.7, leaves = 2, clear = {FERN, FLOWERS, MUSHROOMS}},
 }
 local REACH = 4.5 -- as far as nearly all of it stands
 local SOUTH = 0.8 -- all of it lies so far south of the trees' middle: their crowns hide what is north of them
@@ -103,7 +104,7 @@ local function sow(surface, record, kind, grown, new)
     if surface.count_entities_filtered(there) > 0 then return end
   end
   if kind.at then -- never two of a kind on a tile, and none on a bare lawn
-    if not near(surface, x, y, 1, FLOOR, natural[tile.name]) then
+    if not near(surface, x, y, 1, FLOOR, math.max(kind.leaves or 1, natural[tile.name])) then
       tried[spot] = nil -- the floor may still come
       return
     end
