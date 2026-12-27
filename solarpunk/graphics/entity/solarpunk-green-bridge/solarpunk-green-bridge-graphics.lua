@@ -9,5 +9,5 @@ return
   ["ns-span"] = {width = 410, height = 678, shift = {0.203125, -1.09773}},
   ["ns-ramp"] = {width = 406, height = 352, shift = {0, 4.57414}},
   ["ns-far"] = {width = 400, height = 78, shift = {0, -4.41023}},
-  ["wreck"] = {width = 954, height = 952, shift = {-0.1875, -0.189093}},
+  ["wreck"] = {width = 968, height = 948, shift = {-0.171875, -0.157843}},
 }
