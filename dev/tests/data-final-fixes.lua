@@ -43,7 +43,7 @@ assert(#canopy.stateless_visualisation_variations == #canopy.pictures and #canop
 -- "Toggle visibility of tall entities" makes these see-through and lets the mouse through. Nothing else may lose its mouse unasked.
 local TALL =
 {
-  ["solarpunk-timber-canopy"] = true, ["solarpunk-wind-turbine"] = true,
+  ["solarpunk-timber-canopy"] = true, ["solarpunk-solar-canopy"] = true, ["solarpunk-wind-turbine"] = true,
   ["solarpunk-timber-wind-turbine"] = true, ["solarpunk-wind-turbine-2"] = true,
 }
 for kind in pairs(defines.prototypes.entity) do

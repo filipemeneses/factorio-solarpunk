@@ -13,6 +13,7 @@ return function(say, expect, lab_surface)
     ["solarpunk-sunflower-tracker"] = {"solarpunk-sunflower-tracker-power", "solarpunk-sunflower-tracker-cone"},
     ["solarpunk-planter-box"] = {"solarpunk-planter-box-water"},
     ["solarpunk-sun-lily"] = {"solarpunk-sun-lily-power", "solarpunk-sun-lily-pole"},
+    ["solarpunk-solar-canopy"] = {"solarpunk-solar-canopy-power"},
   }
   local function check(label)
     for name, parts in pairs(PARTS) do
@@ -44,6 +45,7 @@ return function(say, expect, lab_surface)
         all["solarpunk-sunflower-tracker"] = put("solarpunk-sunflower-tracker", 15.5, 0.5)
         all["solarpunk-planter-box"] = put("solarpunk-planter-box", 30, 0)
         all["solarpunk-sun-lily"] = put("solarpunk-sun-lily", 55, 0)
+        all["solarpunk-solar-canopy"] = put("solarpunk-solar-canopy", 22.5, 0.5)
         all["solarpunk-restoration-port"] = put("solarpunk-restoration-port", -20, 0)
         for x = -55, -29, 2 do put("straight-rail", x, 1, defines.direction.east) end
         put("solarpunk-solar-locomotive", -42, 1, defines.direction.east)

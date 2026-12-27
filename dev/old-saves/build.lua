@@ -102,10 +102,14 @@ local function veteran()
   local s, force = game.surfaces.workshop, game.create_force("veteran")
   for _, t in pairs(force.technologies) do t.researched = true end
   put(s, "electric-energy-interface", 0, -46, {force = force}) put(s, "substation", 0, -40, {force = force})
-  for i, name in ipairs{"assembling-machine-1", "stone-furnace", "steel-furnace", "electric-furnace", "medium-electric-pole", "big-electric-pole", "solar-panel"} do
-    local m = put(s, "assembling-machine-3", -6.5 + (i - 1) % 4 * 4, i > 4 and -32.5 or -36.5, {force = force}) -- in reach of the substation
-    m.set_recipe(name)
-    for _, x in pairs(prototypes.recipe[name].ingredients) do m.insert{name = x.name, count = x.amount} end
+  local ROWS = {-36.5, -32.5, -44.5} -- in reach of the substation
+  for i, name in ipairs{"assembling-machine-1", "stone-furnace", "steel-furnace", "electric-furnace", "medium-electric-pole", "big-electric-pole", "solar-panel",
+    P .. "planter-box", P .. "timber-canopy"} do
+    if prototypes.recipe[name] then
+      local m = put(s, "assembling-machine-3", -6.5 + (i - 1) % 4 * 4, ROWS[math.ceil(i / 4)], {force = force})
+      m.set_recipe(name)
+      for _, x in pairs(prototypes.recipe[name].ingredients) do m.insert{name = x.name, count = x.amount} end
+    end
   end
 end
 

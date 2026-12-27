@@ -38,6 +38,7 @@ end
 local panel = raw["solar-panel"]["solar-panel"].production
 raw["electric-energy-interface"]["solarpunk-sunflower-tracker-power"].energy_production = panel
 raw["solar-panel"]["solarpunk-sun-lily-power"].production = string.format("%.0fW", 3 * watts(panel)) -- of the three panels in it
+raw["solar-panel"]["solarpunk-solar-canopy-power"].production = string.format("%.0fW", 3 * watts(panel))
 
 -- Solar locomotive --------------------------------------------------------------------------------
 
@@ -122,6 +123,9 @@ ours.hidden = true
 for name in pairs(raw["recipe"]) do
   if name:find("^solarpunk%-") and name ~= OUR_BAG .. "-recycling" then swap(name, OUR_BAG, BAG) end
 end
+
+-- K2's reactor takes twenty times the ore, so six uranium gardens are far from enough for one, and the text doesn't say so.
+raw["assembling-machine"]["solarpunk-uranium-garden"].localised_description = {"entity-description.solarpunk-uranium-garden"}
 
 -- What comes first --------------------------------------------------------------------------------
 

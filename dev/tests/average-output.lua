@@ -12,6 +12,7 @@ return function(say, expect, lab_surface)
     {name = "solarpunk-wind-turbine-2", wind = true, sink = 2.6},
     {name = POLE, wind = true, sink = 1.5, maker = "-rotor"},
     {name = LILY, sink = 0, maker = "-power"}, -- its own hidden pole reaches no farther than its hub
+    {name = "solarpunk-solar-canopy", sink = 2.6, maker = "-power"},
     {name = "solarpunk-sunflower-tracker", sink = 2.6, maker = "-power"},
   }
   local wind, sunlight = require("__solarpunk__.scripts.wind"), require("__solarpunk__.scripts.sunlight")

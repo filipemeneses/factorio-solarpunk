@@ -65,6 +65,12 @@ data.raw["simple-entity-with-owner"]["solarpunk-timber-canopy"].surface_conditio
   {property = "pressure", min = 400},
 }
 
+-- The solar canopy goes wherever the timber canopy it is made of does.
+data.raw["simple-entity-with-owner"]["solarpunk-solar-canopy"].surface_conditions =
+{
+  {property = "pressure", min = 400},
+}
+
 -- So does the topiary.
 data.raw["simple-entity-with-owner"]["solarpunk-topiary"].surface_conditions =
 {
@@ -137,6 +143,9 @@ data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions 
 {
   {property = "pressure", min = 1000, max = 1000},
 }
+
+-- Uranium is in Nauvis's ground alone.
+data.raw["assembling-machine"]["solarpunk-uranium-garden"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
 
 -- Hot springs come up on Nauvis alone, and so what is built on them. Free heat would spoil Aquilo.
 for kind, name in pairs({["mining-drill"] = "solarpunk-spring-tap", generator = "solarpunk-warm-engine", ["assembling-machine"] = "solarpunk-warm-pool"}) do

@@ -56,4 +56,5 @@ for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine",
 end
 tell(data.raw["electric-pole"]["solarpunk-wind-pole"], interfaces["solarpunk-wind-pole-rotor"].energy_production, windy, wind.CALM)
 tell(simple["solarpunk-sun-lily"], data.raw["solar-panel"]["solarpunk-sun-lily-power"].production, sunlight.average())
+tell(simple["solarpunk-solar-canopy"], data.raw["solar-panel"]["solarpunk-solar-canopy-power"].production, sunlight.average())
 tell(simple["solarpunk-sunflower-tracker"], interfaces["solarpunk-sunflower-tracker-power"].energy_production, sunlight.average(sunlight.tracked))

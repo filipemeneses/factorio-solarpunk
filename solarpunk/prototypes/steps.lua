@@ -24,6 +24,7 @@ local STEPS =
 
   -- From the planter box: its first water, then its garden (prototypes/base/gardening.lua), then all that grows from there.
   {"solarpunk-rainwater-collector", after = "solarpunk-planter-box", needs = {"steam-power"}, shown = true},
+  {"solarpunk-uranium-garden", after = "solarpunk-planter-box", needs = {"uranium-mining"}, was = false, shown = true},
   {"solarpunk-hedge", after = "solarpunk-planter-box"},
   {"solarpunk-hedge-arch", after = "solarpunk-hedge", count = 10},
   {"solarpunk-topiary", after = "solarpunk-hedge", count = 20, needs = {"solarpunk-gardening"}},
@@ -53,6 +54,7 @@ local STEPS =
    needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}, was = false},
   {"solarpunk-retrofit-solar-furnace-from-electric-furnace", after = "electric-furnace",
    needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}, was = false},
+  {"solarpunk-solar-canopy", after = "solarpunk-timber-canopy", needs = {"solar-energy"}, was = false, shown = true},
   {"solarpunk-sunflower-tracker", after = "solar-panel", needs = {"solar-energy"}, shown = true},
   {"solarpunk-sun-lily", after = "solar-panel", count = 10, needs = {"solar-energy"}, shown = true},
   {"solarpunk-soil-sprayer", "solarpunk-soil-tonic", after = "landfill", needs = {"landfill"}, shown = true},
