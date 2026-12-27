@@ -10,7 +10,7 @@ return
   ["cat"] = {width = 78, height = 106, shift = {-0.015625, -0.34375}},
   ["cat-shadow"] = {width = 130, height = 106, shift = {0.421875, -0.34375}},
   ["whale"] = {width = 108, height = 128, shift = {0.03125, -0.71875}},
-  ["whale-shadow"] = {width = 196, height = 140, shift = {0.71875, -0.625}},
+  ["whale-shadow"] = {width = 196, height = 138, shift = {0.71875, -0.640625}},
   ["robot"] = {width = 90, height = 112, shift = {0, -0.578125}},
   ["robot-shadow"] = {width = 156, height = 130, shift = {0.515625, -0.4375}},
   ["wreck"] = {width = 72, height = 58, shift = {0.015625, 0}},
