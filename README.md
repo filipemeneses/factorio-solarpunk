@@ -485,6 +485,8 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `retrofit` | The retrofit workbench: exact parts in and one machine out, there and nowhere else, no modules or beacons, quality in gives quality out, and a recycler gives back the normal recipe's parts, never an old machine | `-Setup space-age` for quality and the recycler |
 | `solar-canopy` | The solar canopy: three panels' power, a pole anywhere under the roof, no two roofs over each other, what fits under it, and swapping it with the timber canopy, by hand and by robots | `-Setup space-age` for quality and where it can stand |
 | `uranium-garden` | The uranium garden: its pace, water and power, no modules, and that its first ore opens Uranium processing for its own force | `-Ticks 120000`; `-Setup space-age` for where it can stand |
+| `half-moon` | The half-moon: greens 88 tiles in 15 minutes from the inside out and nothing but bare ground, keeps its place when turned or cloned, and stops nobody | `-Ticks 90000`; `-Setup space-age` for where it can stand |
+| `vulcanus-decor` | Basalt paving, ember lantern and ash hollow: cast in the foundry, speed, freezing, light without power, and where each can stand | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |

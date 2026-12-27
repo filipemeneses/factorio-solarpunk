@@ -159,6 +159,28 @@ A nuclear reactor burns 43 ore a minute on average: six gardens and one centrifu
 | *Concrete* | None |
 | Planter boxes | **0.5/min each, at most 8/min together** |
 
+## Greening the desert
+
+| | Half-moon | Soil sprayer | Restoration port |
+|---|---|---|---|
+| Needs | **Nothing** | Soil tonic, and you | Power and water |
+| Greens | 88 tiles | What you point at | **12,100 tiles** |
+| Takes | 15 minutes | **Up to 30 seconds** | About 50 minutes |
+| Replaces dead trees | No | No | **Yes** |
+| Opens with | **Gardening** | Landfill | Land restoration |
+
+## Lights
+
+| | Ember lantern | Beeswax lantern | *Lamp* |
+|---|---|---|---|
+| Needs | **Nothing** | Air | 5 kW and a wire |
+| Shines | Day and night | At night | At night |
+| Reach of its light | 26 | 22 | **40** |
+| On space platforms | **Yes** | No | **Yes** |
+| On Aquilo without heat | **Yes** | **Yes** | No |
+| Colours and circuits | No | No | **Yes** |
+| Made in | A foundry | By hand | By hand |
+
 ## Paths
 
 | Path | Walking speed | Vehicle friction, lower is faster |
@@ -170,4 +192,5 @@ A nuclear reactor burns 43 ore a minute on average: six gardens and one centrifu
 | *Stone path* | +30% | 1.1 |
 | Grass pavers | +40% | 1.0 |
 | Hexagon pavers | +40% | 0.9 |
+| Basalt paving | +40% | 0.8 |
 | *Concrete*, plain or overgrown | +40% | 0.8 |
