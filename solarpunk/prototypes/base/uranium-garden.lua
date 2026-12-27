@@ -121,7 +121,7 @@ data:extend({
     },
     working_sound = working_sound,
     impact_category = "wood",
-    circuit_connector = wires{26, 68, 56, 8},
+    circuit_connector = wires{26, 68, 49, 8},
     circuit_wire_max_distance = default_circuit_wire_max_distance,
   },
   remnants,
