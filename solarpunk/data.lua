@@ -57,6 +57,8 @@ require("prototypes.base.achievements")
 if mods["space-age"] then
   require("prototypes.compat.vulcanus")
   require("prototypes.compat.gleba")
+  require("prototypes.compat.fulgora")
+  require("prototypes.compat.electric-launcher")
 end
 require("prototypes.steps") -- after all that it opens
 

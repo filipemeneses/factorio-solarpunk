@@ -1,0 +1,140 @@
+-- The electric launcher: a parcel costs what a rocket's weight costs, a ship's small order goes up in one, different things share it, what is too heavy waits, and nothing
+-- makes it cheaper. The orders are the game's own, so this watches a real one from the request to the hub.
+return function(say, expect, lab_surface)
+  if not script.active_mods["space-age"] then return {} end
+  local LAUNCHER, PARCEL = "solarpunk-electric-launcher", "solarpunk-launcher-parcel"
+  local MANUAL = defines.build_check_type.manual
+  local READY = defines.rocket_silo_status.rocket_ready
+  local LIFT = prototypes.entity[LAUNCHER].lift_weight
+  local s, ship, launcher, cold, warm, waited, before, parcels
+
+  local function put(on, name, x, y, more)
+    local spec = {name = name, position = {x, y}, force = "player", raise_built = true}
+    for k, v in pairs(more or {}) do spec[k] = v end
+    return assert(on.create_entity(spec), name)
+  end
+  local function clear(on, floor)
+    on.request_to_generate_chunks({0, 0}, 2)
+    on.force_generate_chunk_requests()
+    for _, e in pairs(on.find_entities{{-40, -40}, {40, 40}}) do if e.type ~= "character" then e.destroy() end end
+    local tiles = {}
+    for x = -40, 39 do for y = -40, 39 do tiles[#tiles + 1] = {name = floor, position = {x, y}} end end
+    on.set_tiles(tiles)
+  end
+  local function want(items)
+    local point = ship.hub.get_logistic_point(defines.logistic_member_index.space_platform_hub_requester)
+    local section
+    for i = 1, point.sections_count do if point.get_section(i).is_manual then section = point.get_section(i) end end
+    section = section or point.add_section()
+    for i = 1, 10 do section.clear_slot(i) end
+    for i, item in ipairs(items) do
+      section.set_slot(i, {value = {type = "item", name = item[1], quality = "normal", comparator = "="}, min = item[2], import_from = "nauvis"})
+    end
+  end
+  local function has(name) return ship.hub.get_inventory(defines.inventory.hub_main).get_item_count(name) end
+  local function weight_up()
+    local sum = 0
+    for _, item in pairs(ship.hub.get_inventory(defines.inventory.hub_main).get_contents()) do sum = sum + item.count * prototypes.item[item.name].weight end
+    return sum
+  end
+  local function hurry() -- a parcel takes over eight minutes
+    if launcher.is_crafting() and launcher.crafting_progress < 0.99 then launcher.crafting_progress = 0.99 end
+  end
+
+  return {["electric-launcher"] = {
+    function()
+      -- "A smaller rocket, not a cheaper one."
+      local rocket, silo, parcel = prototypes.recipe["rocket-part"], prototypes.entity["rocket-silo"], prototypes.recipe[PARCEL]
+      local share = LIFT / silo.lift_weight
+      expect(math.abs(share - 0.2) < 1e-9, "it lifts a fifth of a rocket", share)
+      local cost, energy = {}, 0
+      for _, part in pairs(parcel.ingredients) do cost[part.name] = part.amount end
+      for _, part in pairs(rocket.ingredients) do
+        local for_as_much = part.amount * silo.rocket_parts_required * share
+        if part.name == "rocket-fuel" then energy = (for_as_much - cost[part.name]) * prototypes.item["rocket-fuel"].fuel_value
+        else expect(cost[part.name] >= for_as_much, part.name, "costs as much as in a rocket for the same weight:", cost[part.name], "and", for_as_much) end
+      end
+      local used = parcel.energy * 60 * prototypes.entity[LAUNCHER].get_max_energy_usage()
+      say(string.format("a parcel takes %.1f GJ, for fuel of %.1f GJ", used / 1e9, energy / 1e9))
+      expect(used >= energy, "and electricity for the fuel it saves")
+      expect(prototypes.entity[LAUNCHER].module_inventory_size == 0, "no modules")
+      for effect, allowed in pairs(prototypes.entity[LAUNCHER].allowed_effects or {}) do expect(not allowed, "no beacon changes its", effect) end
+      expect(prototypes.item[LAUNCHER].weight <= silo.lift_weight, "a rocket can carry one to another planet")
+      expect(#prototypes.entity[LAUNCHER].items_to_place_this == 1, "placed by its item")
+
+      s = game.surfaces.nauvis
+      clear(s, "concrete")
+      s.freeze_daytime, s.daytime = true, 0
+      game.forces.player.technologies["rocket-silo"].research_recursive() -- ships
+      game.forces.player.technologies["logistic-system"].research_recursive()
+      game.forces.player.recipes[PARCEL].enabled = true
+      ship = game.forces.player.create_space_platform{name = "Test", planet = "nauvis", starter_pack = "space-platform-starter-pack"}
+      ship.apply_starter_pack()
+      ship.paused = true
+      ship.hub.get_inventory(defines.inventory.hub_main).clear() -- what came with it
+      expect(not ship.surface.can_place_entity{name = LAUNCHER, position = {0.5, 20.5}, force = "player", build_check_type = MANUAL}, "it doesn't stand on a ship")
+
+      put(s, "electric-energy-interface", 0, 0, nil).power_production = 1e9
+      put(s, "substation", 4, 0) put(s, "substation", -14, 0) put(s, "substation", 14, 4) put(s, "roboport", -4, 6).insert{name = "logistic-robot", count = 50}
+      for i, name in ipairs{"fast-inserter", "pipe", "small-lamp", "nuclear-reactor", "transport-belt"} do
+        put(s, "passive-provider-chest", -12.5 + i, -5.5).insert{name = name, count = name == "nuclear-reactor" and 1 or 400}
+      end
+      launcher = put(s, LAUNCHER, 10.5, 10.5)
+      launcher.use_transitional_requests = true
+      for _, part in pairs(parcel.ingredients) do launcher.insert{name = part.name, count = 2 * part.amount} end
+      parcels, before = 2, launcher.get_item_count("processing-unit")
+      expect(before == 2 * cost["processing-unit"], "it takes in parts for two parcels", before)
+      waited = 0
+      return 60
+    end,
+    function()
+      hurry()
+      waited = waited + 1
+      if launcher.rocket_silo_status ~= READY and waited < 60 then return 60, true end
+      expect(launcher.rocket_silo_status == READY, "a parcel stands ready")
+      return 900
+    end,
+    function()
+      expect(not launcher.is_crafting() and launcher.get_item_count("processing-unit") == before / 2, "it makes no second one while the first waits", launcher.get_item_count("processing-unit"))
+      want{{"fast-inserter", 2}, {"nuclear-reactor", 1}}
+      waited = 0
+      return 60
+    end,
+    function()
+      waited = waited + 1
+      if has("fast-inserter") == 0 and waited < 100 then return 30, true end
+      say("2 fast inserters asked for:", has("fast-inserter"), "came,", weight_up() / 1000, "kg, after", waited * 30, "ticks")
+      expect(has("fast-inserter") >= 2, "what the ship asked for is there", has("fast-inserter"))
+      expect(weight_up() <= LIFT, "and no more than a parcel holds", weight_up())
+      expect(has("nuclear-reactor") == 0, "a reactor is too heavy for it")
+      ship.hub.get_inventory(defines.inventory.hub_main).clear()
+      want{{"fast-inserter", 1}, {"pipe", 5}, {"small-lamp", 3}}
+      waited = 0
+      return 60
+    end,
+    function()
+      hurry()
+      waited = waited + 1
+      if has("small-lamp") == 0 and waited < 160 then return 30, true end
+      say("mixed:", has("fast-inserter"), "inserters,", has("pipe"), "pipes,", has("small-lamp"), "lamps")
+      expect(has("fast-inserter") >= 1 and has("pipe") >= 5 and has("small-lamp") >= 3, "different things share one parcel")
+      expect(launcher.get_item_count("processing-unit") == 0, "made of what two parcels cost")
+      launcher.die()
+      expect(s.count_entities_filtered{name = LAUNCHER .. "-remnants"} == 1, "remnants")
+
+      -- Aquilo: it stands still without heat.
+      local a = game.planets.aquilo.create_surface()
+      clear(a, "concrete")
+      cold = put(a, LAUNCHER, 0.5, 0.5)
+      return 120
+    end,
+    function()
+      expect(cold.frozen, "it freezes on Aquilo")
+      for _, planet in pairs{"vulcanus", "gleba", "fulgora"} do
+        local on = game.planets[planet].surface or game.planets[planet].create_surface()
+        clear(on, "concrete")
+        expect(on.can_place_entity{name = LAUNCHER, position = {0.5, 0.5}, force = "player", build_check_type = MANUAL}, "it stands on", planet)
+      end
+    end,
+  }}
+end

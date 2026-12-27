@@ -155,6 +155,31 @@ SCENES["spore-garden-plots"] = {build = function(count)
     fill(S .. "spore-garden", x, y, x + 16, y + 16)
   end
 end}
+-- With --space-age. Lightning flowers in a full storm on Fulgora: 2 tiles apart, side by side in one thick field, and the storm without a flower near it. Beside
+-- them the launcher and the game's silo, at work and with a parcel or a rocket that waits (from tick 1300 on).
+local function storm(step, off)
+  return {build = function(count)
+    surface = game.planets["fulgora"].create_surface()
+    surface.request_to_generate_chunks({0, 0}, 3)
+    surface.force_generate_chunk_requests()
+    for _, one in pairs(surface.find_entities()) do if one.type ~= "character" then one.destroy() end end
+    fill("fulgoran-rock", -96, -96, 96, 96)
+    surface.freeze_daytime, surface.daytime = true, off or 0.5
+    local across = math.ceil(math.sqrt(config.most))
+    for i = 0, count - 1 do make(S .. "lightning-flowers", (i % across - across / 2) * step + 0.5, (math.floor(i / across) - across / 2) * step + 0.5) end
+  end}
+end
+SCENES["flowers-storm"], SCENES["flowers-field-storm"], SCENES["flowers-calm"] = storm(2), storm(1), storm(2, 0)
+for scene, name in pairs{launchers = S .. "electric-launcher", silos = "rocket-silo"} do
+  local function stocked(progress)
+    return function(silo)
+      for _, part in pairs{"processing-unit", "low-density-structure", "rocket-fuel"} do silo.insert{name = part, count = 100} end
+      if progress then silo.rocket_parts = progress end
+    end
+  end
+  SCENES[scene .. "-working"] = {name = name, pitch = 10, power = true, each = stocked()}
+  SCENES[scene .. "-waiting"] = {name = name, pitch = 10, power = true, each = stocked(scene == "silos" and 50 or 1)}
+end
 -- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
 -- with a recipe but no parts. The parts last for 2,400 ticks.
 local function kilns(recipe, brick)

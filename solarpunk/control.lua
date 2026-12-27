@@ -65,6 +65,8 @@ local libraries =
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards
   require("scripts.built").library, -- tells all of the above what was built
 }
-if script.active_mods["space-age"] then table.insert(libraries, 1, require("scripts.root-arch")) end
+if script.active_mods["space-age"] then
+  for _, name in ipairs({"root-arch", "lightning-flowers", "scrap-figures", "figure-window"}) do table.insert(libraries, 1, require("scripts." .. name)) end
+end
 libraries[#libraries + 1] = require("scripts.event-filters")(libraries)
 handler.add_libraries(libraries)
