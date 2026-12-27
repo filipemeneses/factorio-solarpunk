@@ -74,7 +74,19 @@ for look = 1, gfx.looks do
   end
 end
 
+local remnants = copy(data.raw["corpse"]["small-remnants"])
+remnants.name = name .. "-remnants"
+remnants.localised_name = {"entity-name." .. name}
+remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
+remnants.order = remnants.order .. "-x[" .. name .. "]"
+remnants.animation = {}
+for k = 1, 3 do -- the game picks one
+  remnants.animation[k] = {layers = {
+    look_of(gfx.wreck_shadow, k, {draw_as_shadow = true, direction_count = 1}), look_of(gfx.wreck, k, {direction_count = 1})}}
+end
+
 data:extend({
+  remnants,
   {
     type = "simple-entity-with-owner",
     name = name,
@@ -83,7 +95,7 @@ data:extend({
     flags = {"placeable-neutral", "player-creation", "not-rotatable"},
     minable = {mining_time = 0.1, result = name},
     max_health = 40,
-    corpse = "small-remnants",
+    corpse = remnants.name,
     damaged_trigger_effect = copy(data.raw["lamp"]["small-lamp"].damaged_trigger_effect),
     impact_category = "glass",
     resistances = {{type = "electric", percent = 100}},
@@ -92,6 +104,7 @@ data:extend({
     selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
     drawing_box_vertical_extension = 1,
     render_layer = "object",
+    secondary_draw_order = -1, -- under its own flash, which stands on the same spot
     random_variation_on_create = true,
     pictures = pictures,
   },
