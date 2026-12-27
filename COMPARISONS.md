@@ -148,6 +148,16 @@ The workbench is no recycler: it takes nothing apart, and an old machine only co
 | *Concrete* | None |
 | Planter boxes | **0.5/min each, at most 8/min together** |
 
+## Greening the desert
+
+| | Half-moon | Soil sprayer | Restoration port |
+|---|---|---|---|
+| Needs | **Nothing** | Soil tonic, and you | Power and water |
+| Greens | 88 tiles | What you point at | **12,100 tiles** |
+| Takes | 30 minutes | **Up to 30 seconds** | About 50 minutes |
+| Replaces dead trees | No | No | **Yes** |
+| Opens with | **Gardening** | Landfill | Land restoration |
+
 ## Paths
 
 | Path | Walking speed | Vehicle friction, lower is faster |

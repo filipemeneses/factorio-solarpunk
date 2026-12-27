@@ -1,5 +1,5 @@
 -- What the mod knows about Nauvis's bare ground, and how it turns green, a step at a time: desert to soil,
--- soil to grass. For the restoration port and the soil sprayer. Everything goes by name, so water,
+-- soil to grass. For the restoration port, the soil sprayer and half-moons. Everything goes by name, so water,
 -- floors, gardens and other planets' ground stay as they are.
 local alien_ground = require("scripts.alien-ground")
 local bare_ground = {}
@@ -76,6 +76,12 @@ function bare_ground.next_tile(name, x, y)
   -- Mostly green, with drier patches.
   local dry, grasses = patches(x, y, 2), GRASSES[name] or VANILLA_GRASSES
   return grasses[dry > 0.7 and 4 or dry > 0.5 and 3 or dry > -0.4 and 1 or 2]
+end
+
+-- What bare ground turns into in the end.
+function bare_ground.grown(name, x, y)
+  while STAGE[name] do name = bare_ground.next_tile(name, x, y) end
+  return name
 end
 
 return bare_ground

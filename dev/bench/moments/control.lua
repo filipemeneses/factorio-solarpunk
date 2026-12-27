@@ -126,6 +126,7 @@ local CASES =
   build(S .. "garden-pond", 8, 60),
   build(S .. "beehive", 3, 100),
   build(S .. "topiary", 3, 100),
+  build(S .. "half-moon", 5, 400, "sand-1"),
   build(S .. "restoration-port", 12, 20),
   -- Gates in one long row, one after another, as a player drags them.
   function()

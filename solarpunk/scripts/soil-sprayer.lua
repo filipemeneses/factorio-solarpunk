@@ -110,11 +110,6 @@ local function water(surface, index, cx, cy, tick, jet)
   return true
 end
 
-local function grown(name, x, y)
-  while bare_ground.STAGE[name] do name = bare_ground.next_tile(name, x, y) end
-  return name
-end
-
 -- Grass comes up on watered tiles. If someone laid a floor there meanwhile, it does so under the floor.
 local function sprout_grass(all, surface, index, list, tick)
   local STAGE, wet, green = bare_ground.STAGE, all.wet[index], {}
@@ -124,13 +119,13 @@ local function sprout_grass(all, surface, index, list, tick)
     local tile = surface.get_tile(x, y)
     local name = tile.valid and tile.name
     if STAGE[name] then
-      green[#green + 1] = {name = grown(name, x, y), position = {x, y}}
+      green[#green + 1] = {name = bare_ground.grown(name, x, y), position = {x, y}}
       surface.destroy_decoratives{position = {x, y}, name = bare_ground.DESERT_DECALS}
       if math.random() < bare_ground.TUFT_CHANCE then
         plan(all, tick + TUFT + TUFT_SPREAD * math.random(), index, "tufts", x, y)
       end
     elseif name and STAGE[tile.hidden_tile] then
-      surface.set_hidden_tile({x, y}, grown(tile.hidden_tile, x, y))
+      surface.set_hidden_tile({x, y}, bare_ground.grown(tile.hidden_tile, x, y))
     end
   end
   if not next(wet) then all.wet[index] = nil end

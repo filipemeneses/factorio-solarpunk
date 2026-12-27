@@ -1,18 +1,21 @@
 -- Robots upgrade buildings to another quality: a pond keeps its shape and its lilies, a canopy its vine, a topiary its shape and its
--- health, garden clutter its look and side, a planter box its planting, its health and its water, and a restoration port its pool.
+-- health, garden clutter its look and side, a planter box its planting, its health and its water, a half-moon how far it is, and a
+-- restoration port its pool.
 -- What is built anew on an old spot starts afresh. The same for a player who builds the better ones over the old by hand.
 return function(say, expect, lab_surface)
   local POND, CANOPY, BOX, PORT = "solarpunk-garden-pond", "solarpunk-timber-canopy", "solarpunk-planter-box", "solarpunk-restoration-port"
   local TOPIARY = "solarpunk-topiary"
   local CLUTTER = "solarpunk-garden-clutter"
+  local HALF_MOON = "solarpunk-half-moon"
   local TANK, POOL = "solarpunk-planter-box-water", "solarpunk-restoration-port-pool"
-  local AT = {[POND] = {0, 0}, [CANOPY] = {12.5, 0.5}, [BOX] = {-14, 0}, [PORT] = {-10, 14}, [TOPIARY] = {0, -10}, [CLUTTER] = {5.5, -10.5}}
+  local AT = {[POND] = {0, 0}, [CANOPY] = {12.5, 0.5}, [BOX] = {-14, 0}, [PORT] = {-10, 14}, [TOPIARY] = {0, -10}, [CLUTTER] = {5.5, -10.5}, [HALF_MOON] = {26, 0}}
   local s, new, before = nil, {}, {}
 
   local function put(name, at)
     return assert(s.create_entity{name = name, position = at, force = "player", raise_built = true}, name)
   end
   local function speed(value) remote.call("solarpunk-gardens", "set_growth_speed", value) end
+  local function greened() return s.count_tiles_filtered{name = "sand-1", invert = true, area = {{18, -8}, {34, 8}}} end
   local function pool() return s.count_tiles_filtered{name = POOL} end
 
   local function by_robots()
@@ -45,6 +48,9 @@ return function(say, expect, lab_surface)
         s = lab_surface("upgrades")
         speed(20) -- lilies and vines in 30 s, the next stages in 90 and 150 s
         before.ground = s.get_tile(AT[PORT][1], AT[PORT][2] - 1).name
+        local sand = {}
+        for x = 18, 33 do for y = -8, 7 do sand[#sand + 1] = {name = "sand-1", position = {x, y}} end end
+        s.set_tiles(sand)
         for name, at in pairs(AT) do new[name] = put(name, at) end
         new[POND].graphics_variation = 9 -- a round one
         new[BOX].graphics_variation = 7 -- the third planting
@@ -64,6 +70,7 @@ return function(say, expect, lab_surface)
         expect(before[POND] == 10 and before[CANOPY] % 4 == 3, "grown", before[POND], before[CANOPY])
         expect(before[TOPIARY] == 7, "a brown spidertron", before[TOPIARY])
         expect(pool() == 6, "a pool under the port", pool())
+        expect(greened() == 4, "a half-moon one look on", greened())
         return 1200
       end,
       function()
@@ -86,6 +93,7 @@ return function(say, expect, lab_surface)
         local rows = new[BOX].get_tooltip_fields()
         expect(#rows == 1 and rows[1].name[1] == "solarpunk.absorbs-now", "the box still tells what it cleans", #rows)
         expect(new[POND].graphics_variation == 11, "the pond grows on from there", new[POND].graphics_variation)
+        expect(greened() == 12, "the half-moon goes on from where it was", greened()) -- 8 at most if it had started anew
         new[POND].destroy()
         new[PORT].destroy()
         local fresh = put(POND, AT[POND])

@@ -22,6 +22,11 @@ local function remove(q, i)
   q.list[#q.list] = nil
 end
 
+-- Takes a record off before its turn, if there is one under the key.
+function queue.drop(q, key)
+  if q.index[key] then remove(q, q.index[key]) end
+end
+
 -- How many records to visit per step for a whole round to take `steps` steps.
 function queue.share(q, steps) return math.ceil(#q.list / steps) end
 

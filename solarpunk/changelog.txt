@@ -3,10 +3,13 @@ Version: 0.21.0
 Date: 2026-12-27
   Major Features:
     - Solar canopy: a timber canopy with a roof of solar panels. On one tile of ground it makes as much power as three of them, 180 kW at noon and 126 kW on average, and belts, trains, machines and gardens still go on underneath. An electric pole anywhere under its 6x6 roof connects it. It is made of a timber canopy and 3 solar panels, meets timber canopies edge to edge, and can be placed over one to swap the two. It opens after your first timber canopy, once you know Solar energy.
+    - Half-moon: a curved bank of earth and stones that holds the rain. The desert around it turns green by itself, 88 tiles in 30 minutes, from the inside out, without water or power. The green stays even without the half-moon. People and vehicles go over it. It is made of 10 stone and 1 garden grass by hand, stands only on Nauvis, and opens after your first garden grass, once you know Gardening.
   Features:
-    - In a running game it opens as soon as you load it, if you have already earned it.
+    - In a running game, whatever you have already earned of these opens as soon as you load it.
+  Balancing:
+    - A solar kiln made from a stone furnace takes 5 stone bricks more. Even a new furnace had made it for little more than half of the normal price.
   Locale:
-    - The new texts come in all fourteen translations.
+    - The new texts come in all fourteen translations, and the tips on greening the desert tell of the half-moon.
 ---------------------------------------------------------------------------------------------------
 Version: 0.20.0
 Date: 2026-12-27
