@@ -146,6 +146,7 @@ for i, foot in ipairs(STYLES.feet) do
         max_health = 150,
         healing_per_tick = 0.1,
         collision_box = {{-0.35, -0.35}, {0.35, 0.35}},
+        collision_mask = {layers = {player = true}}, -- nothing more, or a better arch can't be built over this one by hand: the arch itself keeps the ground
         selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
         impact_category = "tree",
         visual_merge_group = wall.visual_merge_group,
