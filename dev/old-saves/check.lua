@@ -11,11 +11,21 @@ local LOSES_FLUID = -- the engine empties machines with a fixed recipe on any ch
 local WAITS_FOR_GARDENING = {[P .. "garden-grass"] = true, [P .. "seed-bomb"] = true}
 -- Until 0.7.0 a canopy's variation was its vine, 1 to 4. Now each vine has four stages, and old ones keep their look, the third.
 local function old_canopy(variation) return (variation - 1) * 4 + 3 end
--- Until 0.19.0 the wave that rocks the sun lilies ran wrong from north to south. Each lily gets its place in the new one.
-local swell = require("__solarpunk__.prototypes.base.swell")
+-- Until 0.19.0 the wave that rocks the sun lilies ran wrong from north to south. Each lily gets its place in the new one. Releases
+-- from before there were any lack the file, and load this one too when they build their save.
+local _, swell = pcall(require, "__solarpunk__.prototypes.base.swell")
 -- Until 0.12.0 solar furnaces had two module slots. Each is swapped for one with a single slot, so it gets a new number.
 local SWAPPED = P .. "solar-furnace"
-local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true}
+local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true, veteran = true}
+
+local function made(force, item)
+  local count = 0
+  for _, s in pairs(game.surfaces) do
+    local statistics = force.get_item_production_statistics(s)
+    for quality in pairs(prototypes.quality) do count = count + statistics.get_input_count{name = item, quality = quality} end
+  end
+  return count
+end
 
 return function(t, look)
   local before, e = storage.before, storage.e
@@ -36,6 +46,37 @@ return function(t, look)
         if (prototypes.recipe[k] or prototypes.technology[k]) and not waits then expect(now[name][kind][k], when .. ":", name, "lost", kind, k) end
         if k:find("^solarpunk") then expect(prototypes.recipe[k] or prototypes.technology[k], when .. ": no longer exists:", k) end
       end end
+    end
+  end
+
+  -- A step that is newer than the save is open for whoever has made what it waits for, however long ago, and for nobody else. In saves
+  -- from before 0.17.0, which had no steps, the technologies of that time open those that have any (prototypes/steps.lua).
+  local function steps(when)
+    local open, stepless = {}, helpers.compare_versions(storage.saved_by, "0.17.0") < 0
+    for name, was in pairs(prototypes.mod_data["solarpunk-steps"].data) do
+      local technology = prototypes.technology[name]
+      local trigger = technology.research_trigger
+      if not storage.technologies[name] and trigger.type == "craft-item" then
+        for _, force in pairs(game.forces) do
+          local due = made(force, trigger.item.name) >= trigger.count
+          for _, first in pairs(force.technologies[name].prerequisites) do due = due and first.researched end
+          local is = force.technologies[name].researched
+          expect(is or not due, when .. ":", name, "is still shut for", force.name)
+          expect(due or not is or stepless and was, when .. ":", name, "opened early for", force.name)
+          if is then open[force.name] = (open[force.name] or 0) + 1 end
+        end
+      end
+    end
+    look.say(when .. ":", "new steps that are open", serpent.line(open))
+    -- One that the save already had waits for the next thing made, as it did: no update opens a heap of them at once.
+    expect(stepless or #storage.waiting > 0, when .. ": no older step waits")
+    for _, name in pairs(storage.waiting) do expect(not game.forces.veteran.technologies[name].researched, when .. ":", name, "waited, and the update opened it") end
+    for _, force in pairs(game.forces) do -- what an update adds to a step that was open already
+      for name, technology in pairs(force.technologies) do
+        for _, effect in pairs(technology.researched and name:find("^solarpunk") and technology.prototype.effects or {}) do
+          if effect.type == "unlock-recipe" then expect(force.recipes[effect.recipe].enabled, when .. ":", name, "is open for", force.name, "without", effect.recipe) end
+        end
+      end
     end
   end
 
@@ -67,6 +108,7 @@ return function(t, look)
       end
     end
     knowledge("on opening")
+    steps("on opening")
     -- Rovers from before 0.15.0 had no sprayer.
     local slot = e.rover.valid and e.rover.get_inventory(defines.inventory.car_ammo)
     expect(slot and #slot == 1 and slot.can_insert{name = P .. "soil-tonic"}, "on opening: the rover has no sprayer")
@@ -81,6 +123,7 @@ return function(t, look)
     if storage.washes then expect(before.slime.desert > 0 and before.slime.rest > 0 and before.slime.rest < 169, "on opening: a port half way through the slime", serpent.line(before.slime))
     else expect(e.resting.disabled_by_script and before.slime.desert == 25 and before.slime.rest == 169, "on opening: a port at rest among slime", serpent.line(before.slime)) end
     for name, m in pairs(storage.workshop) do expect(m.valid and m.get_recipe() and m.get_recipe().name == name, "on opening: a machine forgot its recipe", name) end
+  elseif t == 60 then steps("after 1 s")
   elseif t == AGAIN then
     expect(e.rover.get_inventory(defines.inventory.car_ammo).get_item_count() == 0 or e.rover.get_inventory(defines.inventory.car_ammo)[1].ammo < 300, "after 10 s: the old rover sprays no tonic")
     game.server_save("again")

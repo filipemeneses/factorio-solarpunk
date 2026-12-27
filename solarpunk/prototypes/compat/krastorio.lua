@@ -102,9 +102,12 @@ end
 
 -- Glass and fertilizer ----------------------------------------------------------------------------
 
--- The lenses are of K2's glass, instead of the copper of their mounts.
+-- The lenses are of K2's glass, instead of the copper of their mounts, also when an old furnace is rebuilt.
 if raw["item"]["kr-glass"] then
-  for _, name in pairs({"solarpunk-solar-kiln", "solarpunk-solar-furnace"}) do swap(name, "copper-plate", "kr-glass") end
+  for _, name in pairs({"solarpunk-solar-kiln", "solarpunk-solar-furnace", "solarpunk-retrofit-solar-kiln",
+    "solarpunk-retrofit-solar-furnace-from-steel-furnace", "solarpunk-retrofit-solar-furnace-from-electric-furnace"}) do
+    swap(name, "copper-plate", "kr-glass")
+  end
 end
 
 -- There is one fertilizer, K2's: two of them felt like the same thing (the user, 2026-12-25). Digesters make it and restoration
