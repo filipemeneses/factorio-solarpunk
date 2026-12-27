@@ -6,7 +6,7 @@ local function leave_out(kind, name)
   if piece then piece.bottleneck_ignore = true end
 end
 
-for _, name in ipairs({"sprinkler", "rainwater-collector", "warm-pool", "daisugi-grove", "restoration-port"}) do
+for _, name in ipairs({"sprinkler", "rainwater-collector", "warm-pool", "daisugi-grove", "metal-garden", "restoration-port"}) do
   leave_out("assembling-machine", name)
 end
 leave_out("mining-drill", "spring-tap")

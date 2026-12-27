@@ -138,6 +138,9 @@ data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions 
   {property = "pressure", min = 1000, max = 1000},
 }
 
+-- Elsewhere iron comes from lava, bacteria or scrap, and the ground is no garden soil.
+data.raw["assembling-machine"]["solarpunk-metal-garden"].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}
+
 -- Hot springs come up on Nauvis alone, and so what is built on them. Free heat would spoil Aquilo.
 for kind, name in pairs({["mining-drill"] = "solarpunk-spring-tap", generator = "solarpunk-warm-engine", ["assembling-machine"] = "solarpunk-warm-pool"}) do
   data.raw[kind][name].surface_conditions = {{property = "pressure", min = 1000, max = 1000}}

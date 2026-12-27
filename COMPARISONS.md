@@ -138,6 +138,18 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 
 The workbench is no recycler: it takes nothing apart, and an old machine only counts for the parts it is made of.
 
+| Iron ore | Metal garden | Electric mining drill |
+|---|---|---|
+| Ore a minute | 15 | **30** |
+| Needs | **Water**, 5/s | An iron patch |
+| Runs out | **Never** | With its patch |
+| Energy | **60 kW** | 90 kW |
+| Pollution | **None** | 10/min |
+| Made of | 130 iron, 15 copper, 24 stone bricks and 48 wood | **23 iron and 4.5 copper** |
+| Footprint | 5×5 | **3×3** |
+
+One garden keeps one solar kiln fed. A mine is still the way to feed a large base: it takes a hundred gardens for the ore of 50 drills.
+
 ## Clean air
 
 | A full chunk of | Pollution absorbed |
