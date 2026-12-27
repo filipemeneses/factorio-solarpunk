@@ -5,8 +5,8 @@
 -- A car with a burner that takes no items: no fuel slot, only a hidden "charge" item that the
 -- script keeps burning. The engine drains it exactly as the car drives (100 kW when accelerating),
 -- and the car's own fuel bar shows the battery. 64 directions, the player's colour on its mask.
--- Its sounds are an electric motor (provisional picks, candidate 1 of each in factorio-art
--- examples/solar-rover).
+-- Its sounds are an electric motor (candidate 6 for driving, 1 of each other, in factorio-art
+-- examples/solar-rover). The driving one is shaped to the tone of the car's, with none of the car's sound in it.
 --
 -- Art: factorio-art examples/solar-rover (graphics.lua there, copied with its paths renamed). The
 -- battery is the eight cells between the wheels, one per battery in the recipe. No smoke and no shaking engine,
