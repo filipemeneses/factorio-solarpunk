@@ -121,6 +121,18 @@ return function(say, expect, lab_surface)
         arch_at(-20, 40.5).clone{position = {-20, 60.5}}
         expect(stage(arch_at(-20, 60.5)) == 2 and legs_at(-20, 60.5) == 2, "a clone is as far", legs_at(-20, 60.5))
         arch_at(0, 40.5).destroy()
+        -- A better one built over it, by hand, goes on where the old one was.
+        local player = game.players[1]
+        if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end -- the landing
+        player.teleport({20, 45}, s)
+        if not player.character then player.create_character() end
+        player.cursor_stack.set_stack{name = ARCH, count = 1, quality = "legendary"}
+        player.build_from_cursor{position = {20, 40.5}}
+        player.clear_cursor()
+        player.teleport({100, 100}, s)
+        local better = arch_at(20, 40.5)
+        expect(better.quality.name == "legendary" and stage(better) == 2 and better.max_health == 250 and legs_at(20, 40.5) == 2, "a better arch keeps its roots",
+          better.quality.name, stage(better), better.max_health, legs_at(20, 40.5))
       end
       if since < 108000 then return 60, true end
       expect(legs_at(0, 40.5) == 0, "no legs are left where an arch is gone", legs_at(0, 40.5))
@@ -133,7 +145,7 @@ return function(say, expect, lab_surface)
       return 108000 + 4200
     end,
     function()
-      for _, at in pairs{{-20, 40.5}, {-10.5, 40}, {-20, 60.5}} do
+      for _, at in pairs{{-20, 40.5}, {-10.5, 40}, {-20, 60.5}, {20, 40.5}} do
         local arch = arch_at(at[1], at[2])
         expect(stage(arch) == 4 and legs_at(at[1], at[2]) == 2, "closed after an hour", stage(arch), legs_at(at[1], at[2]))
       end

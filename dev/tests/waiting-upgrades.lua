@@ -153,7 +153,7 @@ return function(say, expect, lab_surface)
         new = s.find_entities_filtered{type = "wall", position = {30.5, 0.5}}[1]
         target, quality = quality_waiting(new)
         expect(new.name ~= HEDGE and target == new.name and quality == BEST, "a hedge with another shape still waits", new.name, target, quality)
-        storage.hedge_arches = {sets = {}, legs = {}}
+        storage.hedge_arches = {sets = {}, owners = {}}
         arches.set_foot(arch, 2)
         new = s.find_entities_filtered{name = arches.NAMES, position = {20, 0.5}, radius = 1}[1]
         target, quality = quality_waiting(new)

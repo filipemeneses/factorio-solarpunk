@@ -209,6 +209,7 @@ for stage, arch in ipairs(STAGES.names) do
         max_health = 150,
         healing_per_tick = 0.1,
         collision_box = {{-0.35, -0.35}, {0.35, 0.35}},
+        collision_mask = {layers = {player = true}}, -- stops characters, vehicles and animals, and lets a better arch be built over this one
         selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
         impact_category = "tree",
         render_layer = "object",

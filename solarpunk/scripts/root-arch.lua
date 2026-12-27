@@ -28,13 +28,14 @@ growing.kind(NAMES,
 })
 
 for _, name in pairs(NAMES) do
-  upgrade.remember(name, function(arch) return {seconds = growing.seconds(arch)} end)
+  upgrade.remember(name, function(arch) return {name = arch.name, seconds = growing.seconds(arch)} end, NAMES[1])
 end
 
--- A blueprint shows the arch as it was copied, but what is built of it starts from the canes.
+-- A blueprint shows the arch as it was copied, but what is built of it starts from the canes. A better one goes on where the old one was.
 built.events(NAMES, function(arch, event)
   local old = upgrade.taken(arch)
-  if not old and event.name ~= defines.events.on_entity_cloned and STAGE_OF[arch.name] > 1 then arch = parts.swap(arch, NAMES[1]) end
+  local name = old and old.name or event.name == defines.events.on_entity_cloned and arch.name or NAMES[1]
+  if arch.name ~= name then arch = parts.swap(arch, name) end
   if arch then growing.add(arch, old and old.seconds) end
 end)
 

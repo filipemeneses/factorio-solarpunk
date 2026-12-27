@@ -179,6 +179,16 @@ return function(say, expect, lab_surface)
       expect(not C.shot.valid and ends(140, 60) == "", "without an end it falls", ends(140, 60))
       expect(s.count_entities_filtered{name = BRIDGE .. "-remnants", position = {140, 60}, radius = 3} == 1, "and leaves its remains")
       expect(ends(170, 60) == "", "mined, it leaves none", ends(170, 60))
+      if script.active_mods["quality"] then -- a better one built over it by hand
+        local player = game.players[1]
+        player.teleport({60, 88}, s)
+        player.cursor_stack.set_stack{name = BRIDGE, count = 1, quality = "legendary"}
+        player.build_from_cursor{position = {60, 80}}
+        local better = s.find_entities_filtered{name = BRIDGE, position = {60, 80}}[1]
+        expect(better and better.quality.name == "legendary" and better.max_health == 1500 and ends(60, 80) == "east west", "a better one takes its place, with its ends",
+          better and better.quality.name, ends(60, 80))
+        player.clear_cursor()
+      end
       if script.active_mods["space-age"] then
         for pressure, allowed in pairs({[0] = false, [1000] = true, [2000] = false, [4000] = false}) do
           s.set_property("pressure", pressure)
