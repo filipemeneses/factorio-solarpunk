@@ -75,7 +75,8 @@ return function(say, expect, lab_surface)
       expect(amount(recipe["solarpunk-daisugi-cutting"].products, "wood") == 16, "wood of a cut", amount(recipe["solarpunk-daisugi-cutting"].products, "wood"))
 
       -- Glass for the lenses.
-      for name, count in pairs({[KILN] = 5, [FURNACE] = 10}) do
+      for name, count in pairs({[KILN] = 5, [FURNACE] = 10, ["solarpunk-retrofit-solar-kiln"] = 5,
+        ["solarpunk-retrofit-solar-furnace-from-steel-furnace"] = 10, ["solarpunk-retrofit-solar-furnace-from-electric-furnace"] = 10}) do
         expect(amount(recipe[name].ingredients, "kr-glass") == count and amount(recipe[name].ingredients, "copper-plate") == 0, name, "takes glass")
         local back = recipe[name .. "-recycling"]
         if back then expect(amount(back.products, "kr-glass") > 0 and amount(back.products, "copper-plate") == 0, name, "gives its glass back") end
@@ -145,6 +146,40 @@ return function(say, expect, lab_surface)
         say("pollution of kiln and furnace", ours, "; of a stone furnace", theirs)
         expect(ours == 0, "kiln and furnace pollute", ours)
         expect(theirs > 0, "the stone furnace doesn't, so this shows nothing")
+      end,
+    },
+
+    -- Its furnaces are assembling machines. One that stood on the ground is still a furnace to the retrofit workbench.
+    ["krastorio-retrofit"] =
+    {
+      function()
+        local surface, player = lab_surface("krastorio-retrofit"), game.players[1]
+        if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end
+        if not player.character then player.create_character() end
+        player.clear_items_inside() -- a new player has a stone furnace
+        put(surface, "electric-energy-interface", 0, -4)
+        put(surface, "substation", 4, -4)
+        C = {}
+        for i, row in pairs({{"stone-furnace", "solarpunk-retrofit-solar-kiln", KILN},
+          {"steel-furnace", "solarpunk-retrofit-solar-furnace-from-steel-furnace", FURNACE},
+          {"electric-furnace", "solarpunk-retrofit-solar-furnace-from-electric-furnace", FURNACE}}) do
+          local old, bench = put(surface, row[1], -8 + i * 4, 8), put(surface, "solarpunk-retrofit-workbench", -8 + i * 4, 2)
+          expect(old.type == "assembling-machine", row[1], "is a", old.type)
+          expect(player.mine_entity(old, true) and player.get_item_count(row[1]) == 1, row[1], "is mined")
+          game.forces.player.recipes[row[2]].enabled = true
+          bench.set_recipe(row[2])
+          for _, part in pairs(recipe[row[2]].ingredients) do
+            local from = part.name == row[1] and player.remove_item{name = part.name, count = 1} or part.amount
+            expect(bench.insert{name = part.name, count = from} == part.amount, row[2], "takes", part.amount, part.name)
+          end
+          C[i] = {bench = bench, makes = row[3]}
+        end
+        return 330
+      end,
+      function()
+        for _, row in ipairs(C) do
+          expect(row.bench.get_output_inventory().get_item_count(row.makes) == 1, "a workbench made", row.makes)
+        end
       end,
     },
 

@@ -105,6 +105,24 @@ SCENES["fence-gates"] = {name = S .. "timber-fence-gate", pitch = 3}
 SCENES["gates"] = {name = "gate", pitch = 3}
 SCENES["lanterns"] = {name = S .. "beeswax-lantern", pitch = 3, daytime = 0.5}
 SCENES["lamps"] = {name = "small-lamp", pitch = 3, daytime = 0.5, power = true}
+-- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
+-- with a recipe but no parts. The parts last for 2,400 ticks.
+local function kilns(recipe, brick)
+  return function(machine)
+    machine.set_recipe(recipe)
+    for name, count in pairs{[brick.name] = brick.count, ["iron-plate"] = 5, ["copper-plate"] = 5, ["iron-gear-wheel"] = 2} do
+      machine.insert{name = name, count = count * 20}
+    end
+  end
+end
+for scene, row in pairs{
+  workbenches = {S .. "retrofit-workbench", S .. "retrofit-solar-kiln", {name = "stone-furnace", count = 1}},
+  ["assembling-machines-1"] = {"assembling-machine-1", S .. "solar-kiln", {name = "stone-brick", count = 10}},
+} do
+  SCENES[scene .. "-working"] = {name = row[1], pitch = 4, power = true, each = kilns(row[2], row[3])}
+  SCENES[scene .. "-empty"] = {name = row[1], pitch = 4, power = true}
+  SCENES[scene .. "-without-parts"] = {name = row[1], pitch = 4, power = true, each = plant(row[2])}
+end
 -- What only stands there, by turns: it should cost nothing.
 local STILL = {"hedge", "hedge-arch", "garden-clutter", "retired-gun-turret", "topiary", "beeswax-lantern", "timber-bench", "timber-signpost", "timber-fence", "timber-wall"}
 SCENES["still-things"] = {name = S .. "hedge", pitch = 5, build = function(count)
