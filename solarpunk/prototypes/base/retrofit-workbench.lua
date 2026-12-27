@@ -14,9 +14,9 @@ local wood = data.raw["item"]["wood"]
 local graphics = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
 
 -- Quieter than the assembling machine beside it, and in time with the pictures: an accent's `frame` counts the pictures of
--- the visualisation it names. The motor and the wheel are ours (art/sound/make_workbench.py), as loud as that machine's
--- hum and accents; the arm is the game's inserter, a new panel goes home as a wooden chest closes, an old one lands as
--- a repair pack taps.
+-- the visualisation it names. Made with ElevenLabs, cut and levelled by factorio-art's tools/sound.py, which also says how
+-- loud each is to play: examples/retrofit-workbench/sound/sounds.yaml. Most knock 0.08 s after they begin, so they start a
+-- picture early.
 local function sound(file, count, volume)
   local variations = {}
   for i = 1, count do
@@ -28,13 +28,13 @@ local ours = "__solarpunk__/sound/retrofit-workbench-"
 local function accent(during, frame, ...)
   return {sound = sound(...), play_for_working_visualisation = during, frame = frame}
 end
-local arm = {"__base__/sound/inserter-basic", 5, 0.35}
+local arm, fits, wheel, lands = {ours .. "arm", 4, 0.14}, {ours .. "fits", 4, 0.22}, {ours .. "wheel", 3, 0.2}, {ours .. "lands", 4, 0.2}
 local working_sound =
 {
   main_sounds =
   {
     {
-      sound = {filename = ours .. "motor.ogg", volume = 0.45, audible_distance_modifier = 0.5},
+      sound = {filename = ours .. "motor.ogg", volume = 0.25, audible_distance_modifier = 0.5},
       play_for_working_visualisations = {"fetches", "works", "pushes", "turns-back"},
       fade_in_ticks = 15,
       fade_out_ticks = 30,
@@ -42,19 +42,17 @@ local working_sound =
   },
   sound_accents =
   {
-    accent("fetches", 1, table.unpack(arm)),
-    accent("fetches", 9, table.unpack(arm)),
-    accent("works", 2, table.unpack(arm)), -- it pushes the new panel in
-    accent("works", 12, "__base__/sound/wooden-chest-close", 1, 0.12), -- which goes home
-    accent("works", 15, ours .. "wheel", 3, 0.5), -- the wheel turns
-    accent("works", 16, table.unpack(arm)), -- while the arm goes to fetch the next one
-    accent("works", 23, "__base__/sound/manual-repair-simple", 5, 0.1), -- the old one lands on the pile
-    accent("works", 28, table.unpack(arm)),
-    accent("pushes", 2, table.unpack(arm)), -- the end of the work: the last panel goes in and the wheel turns back
-    accent("pushes", 12, "__base__/sound/wooden-chest-close", 1, 0.12),
-    accent("turns-back", 1, ours .. "wheel", 3, 0.5),
-    accent("turns-back", 2, table.unpack(arm)),
-    accent("turns-back", 9, "__base__/sound/manual-repair-simple", 5, 0.1),
+    accent("fetches", 7, table.unpack(arm)), -- its claws take a new panel
+    accent("fetches", 14, table.unpack(arm)), -- it stops beside the machine
+    accent("works", 11, table.unpack(fits)), -- the new panel goes home
+    accent("works", 15, table.unpack(wheel)), -- the wheel turns
+    accent("works", 22, table.unpack(lands)), -- the old panel lands on the pile
+    accent("works", 24, table.unpack(arm)), -- while the claws take the next one
+    accent("works", 43, table.unpack(arm)),
+    accent("pushes", 11, table.unpack(fits)), -- the end of the work: the last panel goes in and the wheel turns back
+    accent("turns-back", 1, table.unpack(wheel)),
+    accent("turns-back", 8, table.unpack(lands)),
+    accent("turns-back", 11, table.unpack(arm)), -- and the arm is at rest
   },
   max_sounds_per_prototype = 4,
 }
