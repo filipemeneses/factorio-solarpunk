@@ -78,7 +78,7 @@ return function(say, expect)
         local _, far = count(AT[name])
         say(name, "after 10 minutes: floor", floor, "rest", rest, "farthest", far)
         if name ~= "felled" and name ~= "half" then expect(floor >= 6 and rest >= 12, name, "is all up", floor, rest) end
-        expect(far <= 5.5, name, "keeps to its reach", far)
+        expect(far <= 6, name, "keeps to its reach", far) -- 4.6 tiles and the whole wood 0.8 to the south, rounded to tiles
       end
       expect(count(AT.felled) == C.felled, "nothing more comes up where the trees were felled, and what was there stays", C.felled, count(AT.felled))
       local on_floor = 0
