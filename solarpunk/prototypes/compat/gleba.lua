@@ -38,25 +38,25 @@ local function sheet(file, light)
     {picture = file, count = 16, size = 4, y = 320, line_length = 16, scale = 0.5},
   }
   if not light then
-    for i, row in pairs(rows) do row.weights, row.probability = even, i > 1 and 0.75 or nil end
+    for i, row in pairs(rows) do row.weights, row.probability = even, ({nil, 1, 0.85})[i] end
   end
   return rows
 end
 
 -- The garden's own edge: its ground runs a little into the tile beside it, and goes straight at 45 degrees along a slanted side. Toward other ground lie
--- crumbs of its compost there, and threads that feel their way out. Between two tiers there are none: one grows into the other.
-local function edge(crumbs)
+-- crumbs of its compost there, and threads that feel their way out. An older tier goes on into a younger one a hill at a time, as both have their hills on the same spots.
+local function edge(younger)
   local function layout(file)
     local function at(y, count) return {spritesheet = graphics .. "terrain/" .. file, count = count, x = 0, y = y, scale = 0.5} end
     return {inner_corner = at(0, 8), outer_corner = at(256, 8), side = at(512, 16), u_transition = at(768, 4), o_transition = at(1024, 4)}
   end
-  return {mask_layout = layout("spore-garden-edge-mask.png"), overlay_layout = crumbs and layout("spore-garden-edge.png") or nil}
+  return {mask_layout = layout(younger and "spore-garden-growth-mask.png" or "spore-garden-edge-mask.png"), overlay_layout = not younger and layout("spore-garden-edge.png") or nil}
 end
 
 for i, tier in ipairs(TIERS) do
   local transitions = copy(peer.transitions) or {}
   if i > 1 then
-    local younger = edge(false)
+    local younger = edge(true)
     younger.transition_group, younger.to_tiles = 0, {}
     for k = 1, i - 1 do younger.to_tiles[k] = TIERS[k].name end
     transitions[#transitions + 1] = younger
@@ -71,7 +71,7 @@ for i, tier in ipairs(TIERS) do
       collision_mask = copy(peer.collision_mask),
       layer = tier.layer,
       sprite_usage_surface = "gleba",
-      variants = {main = sheet(file .. ".png"), light = tier.light and sheet(file .. "-light.png", true) or nil, transition = edge(true)},
+      variants = {main = sheet(file .. ".png"), light = tier.light and sheet(file .. "-light.png", true) or nil, transition = edge()},
       transitions = transitions,
       transitions_between_transitions = copy(peer.transitions_between_transitions),
       walking_sound = copy((i == 1 and peer or data.raw.tile["grass-1"]).walking_sound), -- moss is as soft underfoot as a lawn

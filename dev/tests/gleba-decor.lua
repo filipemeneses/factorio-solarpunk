@@ -28,10 +28,10 @@ return function(say, expect, lab_surface)
   local function can_lay(on, x, y)
     return on.can_place_entity{name = "tile-ghost", inner_name = GARDEN, position = {x, y}, force = "player", build_check_type = MANUAL}
   end
-  -- Gardens of 16 by 16, each in a plot of its own and in air with this many spores.
+  -- Gardens of a whole chunk, each in air with this many spores. Where moss starts is chance: beds of 16 by 16 were too small, and failed on three maps of twelve.
   local AIR = {[-128] = 0, [-64] = 30, [0] = 60, [64] = 600}
-  local function air(x, much) s.pollute({x + 8, 8}, much - s.get_pollution({x + 8, 8})) end
-  local function count(x, name) return s.count_tiles_filtered{area = {{x, 0}, {x + 16, 16}}, name = name} end
+  local function air(x, much) s.pollute({x + 16, 80}, much - s.get_pollution({x + 16, 80})) end
+  local function count(x, name) return s.count_tiles_filtered{area = {{x, 64}, {x + 32, 96}}, name = name} end
   local function stage(arch) return arch.valid and (tonumber(arch.name:match("%-(%d)$")) or 1) end
   local function arch_at(x, y) return s.find_entities_filtered{position = {x, y}, name = C.names, radius = 0.5}[1] end
   local function legs_at(x, y) return s.count_entities_filtered{area = {{x - 2.5, y - 2.5}, {x + 2.5, y + 2.5}}, name = C.legs} end
@@ -64,7 +64,7 @@ return function(say, expect, lab_surface)
         expect(serpent.line(prototypes.tile[name].absorptions_per_second) == serpent.line(ground), name, "takes in as many spores as the ground", serpent.line(ground))
       end
       for x, much in pairs(AIR) do
-        fill(s, GARDEN, x, 0, x + 16, 16)
+        fill(s, GARDEN, x, 64, x + 32, 96)
         air(x, much)
       end
       -- Lamps: lit by day and by night, with no power, and where they can stand.
@@ -139,8 +139,8 @@ return function(say, expect, lab_surface)
       local moss = {}
       for x, much in pairs(AIR) do moss[much] = count(x, {MOSS, GLOW}) say(much, "spores: moss", count(x, MOSS), "mushrooms", count(x, GLOW)) end
       expect(moss[0] == 0, "nothing grows without spores", moss[0])
-      expect(moss[30] > 10 and moss[30] < moss[60] * 0.7, "it grows slower with few of them", moss[30], moss[60])
-      expect(moss[60] > 130 and math.abs(moss[600] - moss[60]) < 90, "at full speed, 60 or 600 are the same", moss[60], moss[600])
+      expect(moss[30] > 100 and moss[30] < moss[60] * 0.75, "it grows slower with few of them", moss[30], moss[60])
+      expect(moss[60] > 750 and math.abs(moss[600] - moss[60]) < 250, "at full speed, 60 or 600 are the same", moss[60], moss[600])
       expect(stage(arch_at(-20, 40.5)) == 3, "at half an hour it is at the third stage", stage(arch_at(-20, 40.5)))
       return 108000 + 4200
     end,

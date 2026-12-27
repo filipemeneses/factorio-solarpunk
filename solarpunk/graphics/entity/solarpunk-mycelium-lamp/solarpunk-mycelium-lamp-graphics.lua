@@ -11,14 +11,14 @@ return function(path)
   {
     picture_off = {layers =
     {
-      picture("lamp", 50, 60, 0, -5),
-      picture("shadow", 72, 38, 6, 0, {draw_as_shadow = true}),
+      picture("lamp", 50, 60, 0, -5.5),
+      picture("shadow", 74, 38, 6.5, 0, {draw_as_shadow = true}),
       picture("light", 46, 52, -0.5, -6, {draw_as_light = true}),
     }},
   },
   {layers =
   {
-    picture("wreck", 52, 40, 1, -1.5, {direction_count = 1}),
+    picture("wreck", 54, 40, 1, -1.5, {direction_count = 1}),
     picture("wreck-shadow", 54, 34, 1.5, 0.5, {direction_count = 1, draw_as_shadow = true}),
   }}
 end
