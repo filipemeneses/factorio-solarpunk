@@ -22,12 +22,13 @@ local FLOWERS, MUSHROOMS = "solarpunk-wood-flowers", "solarpunk-wood-mushrooms"
 -- lies all round. Ferns and flowers stand in three drifts, the first of them in the south and further out than most of the trees: in a wood
 -- they grow where the light falls in, and drifts look wild where single plants look planted. Mushrooms and the log lie in the gaps between
 -- them. The log waits until Space Age's trees, which take ten minutes to grow, are taller than it is long. `clear` = what may not be within
--- a tile of a piece: a mushroom on a fern looks like its fruit.
+-- a tile of a piece: a mushroom on a fern looks like its fruit. `apart` = how far the next of its kind has to be: logs along the foot of a
+-- long strip look like a kerb.
 local PLAN =
 {
   {name = FLOOR, count = 22, from = 1, to = 16, near = 0, far = 4.2},
   {name = FERN, count = 14, from = 4, to = 16, near = 2.4, far = 4.2, at = {0, 1.8, -1.8}, wide = 1, clear = {LOG, MUSHROOMS}},
-  {name = LOG, count = 1, from = 12, to = 12, near = 3.1, far = 3.8, at = {0.9}, wide = 0.2, long = 1},
+  {name = LOG, count = 1, from = 12, to = 12, near = 3.1, far = 3.8, at = {0.9}, wide = 0.2, long = 1, apart = 8},
   {name = FLOWERS, count = 9, from = 9, to = 20, near = 2.8, far = 4.4, at = {0, 1.8, -1.8}, wide = 1, clear = {LOG, MUSHROOMS}},
   {name = MUSHROOMS, count = 6, from = 9, to = 18, near = 3, far = 4.6, at = {0.9, -0.9}, wide = 0.7, clear = {FERN, FLOWERS, MUSHROOMS}},
 }
@@ -41,15 +42,19 @@ local lib = {floor = FLOOR}
 
 local function box(x, y, reach) return {{x - reach, y - reach}, {x + reach, y + reach}} end
 
--- Ground that the map itself lays: no floor, no garden, no landfill and no water.
+-- Ground that the map itself lays: no floor, no garden, no landfill and no water. The number is how many pieces of floor must lie by a plant:
+-- on a lawn a stray one looks right, on sand it looks dropped there.
 local natural = {}
 for name, tile in pairs(prototypes.tile) do
-  if tile.autoplace_specification and not tile.collision_mask.layers["water_tile"] then natural[name] = true end
+  if tile.autoplace_specification and not tile.collision_mask.layers["water_tile"] then
+    natural[name] = name:find("^grass") and 1 or 2
+  end
 end
 
--- Whether a piece of these names stands on this tile or within so many of it.
-local function near(surface, x, y, reach, names)
-  return surface.find_decoratives_filtered{area = box(x + 0.5, y + 0.5, reach + 0.25), name = names, limit = 1}[1]
+-- Whether a piece of these names, or `count` of them, stand on this tile or within so many of it.
+local function near(surface, x, y, reach, names, count)
+  count = count or 1
+  return #surface.find_decoratives_filtered{area = box(x + 0.5, y + 0.5, reach + 0.25), name = names, limit = count} >= count
 end
 
 -- One more piece somewhere in reach, unless the spot it falls on isn't free. grown: how much of its reach the wood has, up to 1.
@@ -80,7 +85,8 @@ local function sow(surface, record, kind, grown)
   if kind.name == FLOOR then there.type, there.invert = TYPES, true end -- it lies under the trees too
   if surface.count_entities_filtered(there) > 0 then return end
   if kind.at then -- never two of a kind on a tile, and none on a bare lawn
-    if near(surface, x, y, 0, kind.name) or not near(surface, x, y, 1, FLOOR) then return end
+    if near(surface, x, y, 0, kind.name) or not near(surface, x, y, 1, FLOOR, natural[tile.name]) then return end
+    if kind.apart and near(surface, x, y, kind.apart, kind.name) then return end
     if kind.clear and near(surface, x, y, 1, kind.clear) then return end
   end
   surface.create_decoratives{check_collision = true, decoratives = {{name = kind.name, position = {x, y}, amount = 1}}}
