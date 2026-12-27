@@ -9,6 +9,8 @@ Date: 2026-12-27
     - An electric furnace becomes a solar furnace too, for 10 copper plates and 5 gears. This opens once you have made an electric furnace.
     - A medium electric pole becomes a lamp-post pole, for a lamp and 4 wood.
     - In a running game, whatever you have already earned of these opens as soon as you load it.
+  Graphics:
+    - Floors laid on a slant have straight edges now, not stairs: their corners are cut at 45 degrees, as those of the game's own concrete and brick are. This goes for the gravel path, the flagstone lawn, the stone brick path, the grass pavers, the hexagon pavers, the timber boardwalk and the timber pier, and for their frozen looks on Aquilo. Floors you have already laid change with them.
   Locale:
     - The new texts come in all fourteen translations.
 ---------------------------------------------------------------------------------------------------

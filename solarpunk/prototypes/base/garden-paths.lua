@@ -239,7 +239,7 @@ paved({
 paved({
   name = "solarpunk-stone-brick-path",
   art = "stone-brick-path",
-  mask = "garden-floor-mask",
+  mask = "garden-floor-edge-mask",
   layer = 22,
   map_color = {90, 83, 72},
   order = "c[stone-brick-path]",
@@ -253,7 +253,7 @@ paved({
 paved({
   name = "solarpunk-grass-pavers",
   art = "grass-pavers",
-  mask = "garden-floor-mask",
+  mask = "garden-floor-edge-mask",
   layer = 21,
   map_color = {74, 78, 56},
   order = "d[grass-pavers]",
@@ -270,7 +270,7 @@ paved({
 paved({
   name = "solarpunk-hexagon-pavers",
   art = "hexagon-pavers",
-  mask = "garden-floor-mask",
+  mask = "garden-floor-edge-mask",
   layer = 32,
   map_color = {92, 91, 75},
   order = "d[hexagon-pavers]",
