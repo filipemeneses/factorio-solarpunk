@@ -11,7 +11,7 @@ return function(say, expect, lab_surface)
   local NAMES =
   {
     "solarpunk-solar-kiln", "solarpunk-solar-furnace", "solarpunk-rainwater-collector", "solarpunk-sprinkler", PORT,
-    "solarpunk-daisugi-grove", "solarpunk-metal-garden", "solarpunk-warm-pool", "solarpunk-biogas-digester", "solarpunk-spring-tap",
+    "solarpunk-daisugi-grove", "solarpunk-warm-pool", "solarpunk-biogas-digester", "solarpunk-spring-tap",
   }
   if prototypes.entity["solarpunk-sun-boiler"] then NAMES[#NAMES + 1] = "solarpunk-sun-boiler" end
 

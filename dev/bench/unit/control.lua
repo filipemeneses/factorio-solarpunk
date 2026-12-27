@@ -100,7 +100,6 @@ SCENES["pipes-alone"] = {name = "stone-wall", pitch = 9, each = both(pipe(0, 3, 
 SCENES["sun-lilies"] = {name = S .. "sun-lily", pitch = 6, ground = "water"}
 SCENES["solar-panels"] = {name = "solar-panel", pitch = 6, power = true}
 SCENES["solar-canopies"] = {name = S .. "solar-canopy", pitch = 6, power = true} -- against solar-panels
-SCENES["metal-gardens-working"] = {name = S .. "metal-garden", power = true, each = water(1e5)} -- against assembling-machines-1-working
 SCENES["rovers"] = {name = S .. "solar-rover", pitch = 5}
 SCENES["cars"] = {name = "car", pitch = 5}
 SCENES["fence-gates"] = {name = S .. "timber-fence-gate", pitch = 3}
@@ -108,7 +107,7 @@ SCENES["gates"] = {name = "gate", pitch = 3}
 SCENES["lanterns"] = {name = S .. "beeswax-lantern", pitch = 3, daytime = 0.5}
 SCENES["lamps"] = {name = "small-lamp", pitch = 3, daytime = 0.5, power = true}
 SCENES["ember-lanterns"] = {name = S .. "ember-lantern", pitch = 3, daytime = 0.5} -- only with --space-age, against lanterns
--- Half-moons, each with a desert of its own to green: at work up to tick 54000, and finished after that (--first 55000).
+-- Half-moons, each with a desert of its own to green: at work up to tick 108000, and finished after that (--first 109000).
 SCENES["half-moons"] = {name = S .. "half-moon", pitch = 12, ground = "sand-1"}
 -- Living walls in rows, as a wall stands: whole, against stone-walls; every one damaged and healing for ten minutes; and hit again and again.
 local function hurt(wall) wall.damage(wall.max_health * 0.95, "enemy", "poison") end
@@ -157,17 +156,17 @@ SCENES["spore-garden-plots"] = {build = function(count)
 end}
 -- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
 -- with a recipe but no parts. The parts last for 2,400 ticks.
-local function kilns(recipe, brick)
+local function kilns(recipe, stones)
   return function(machine)
     machine.set_recipe(recipe)
-    for name, count in pairs{[brick.name] = brick.count, ["iron-plate"] = 5, ["copper-plate"] = 5, ["iron-gear-wheel"] = 2} do
-      machine.insert{name = name, count = count * 20}
+    for _, parts in ipairs{stones, {["iron-plate"] = 5, ["copper-plate"] = 5, ["iron-gear-wheel"] = 2}} do
+      for name, count in pairs(parts) do machine.insert{name = name, count = count * 20} end
     end
   end
 end
 for scene, row in pairs{
-  workbenches = {S .. "retrofit-workbench", S .. "retrofit-solar-kiln", {name = "stone-furnace", count = 1}},
-  ["assembling-machines-1"] = {"assembling-machine-1", S .. "solar-kiln", {name = "stone-brick", count = 10}},
+  workbenches = {S .. "retrofit-workbench", S .. "retrofit-solar-kiln", {["stone-furnace"] = 1, ["stone-brick"] = 5}},
+  ["assembling-machines-1"] = {"assembling-machine-1", S .. "solar-kiln", {["stone-brick"] = 10}},
 } do
   SCENES[scene .. "-working"] = {name = row[1], pitch = 4, power = true, each = kilns(row[2], row[3])}
   SCENES[scene .. "-empty"] = {name = row[1], pitch = 4, power = true}

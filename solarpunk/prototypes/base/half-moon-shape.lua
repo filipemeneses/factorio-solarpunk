@@ -5,7 +5,7 @@ for _, way in pairs({"north", "east", "south", "west"}) do WAYS[defines.directio
 return
 {
   REACH = 5.5, -- tiles from its middle: 88 of them
-  MINUTES = 15, -- until all of them are green
+  MINUTES = 30, -- until all of them are green
   GROWTH = 3, -- pictures of what grows on the bank
   WAYS = WAYS,
   -- Facing north, its back is to the north and it opens to the south.
