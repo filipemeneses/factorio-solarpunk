@@ -13,10 +13,10 @@ local icon = "__solarpunk__/graphics/icons/retrofit-workbench.png"
 local wood = data.raw["item"]["wood"]
 local graphics = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
 
--- Quieter than the assembling machine beside it, and in time with the pictures: an accent's `frame` counts the pictures of
--- the visualisation it names. Made with ElevenLabs, cut and levelled by factorio-art's tools/sound.py, which also says how
--- loud each is to play: examples/retrofit-workbench/sound/sounds.yaml. Most knock 0.08 s after they begin, so they start a
--- picture early.
+-- As loud as an assembling machine (recorded in the game), and in time with the pictures: an accent's `frame` counts the
+-- pictures of the visualisation it names. Most knock 0.08 s after they begin, so they start a picture early. Made with
+-- ElevenLabs, cut and levelled by factorio-art's tools/sound.py, which also says how loud each is to play:
+-- examples/retrofit-workbench/sound/sounds.yaml.
 local function sound(file, count, volume)
   local variations = {}
   for i = 1, count do
