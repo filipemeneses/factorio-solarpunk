@@ -110,17 +110,17 @@ SCENES["lamps"] = {name = "small-lamp", pitch = 3, daytime = 0.5, power = true}
 SCENES["half-moons"] = {name = S .. "half-moon", pitch = 12, ground = "sand-1"}
 -- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
 -- with a recipe but no parts. The parts last for 2,400 ticks.
-local function kilns(recipe, brick)
+local function kilns(recipe, stones)
   return function(machine)
     machine.set_recipe(recipe)
-    for name, count in pairs{[brick.name] = brick.count, ["iron-plate"] = 5, ["copper-plate"] = 5, ["iron-gear-wheel"] = 2} do
-      machine.insert{name = name, count = count * 20}
+    for _, parts in ipairs{stones, {["iron-plate"] = 5, ["copper-plate"] = 5, ["iron-gear-wheel"] = 2}} do
+      for name, count in pairs(parts) do machine.insert{name = name, count = count * 20} end
     end
   end
 end
 for scene, row in pairs{
-  workbenches = {S .. "retrofit-workbench", S .. "retrofit-solar-kiln", {name = "stone-furnace", count = 1}},
-  ["assembling-machines-1"] = {"assembling-machine-1", S .. "solar-kiln", {name = "stone-brick", count = 10}},
+  workbenches = {S .. "retrofit-workbench", S .. "retrofit-solar-kiln", {["stone-furnace"] = 1, ["stone-brick"] = 5}},
+  ["assembling-machines-1"] = {"assembling-machine-1", S .. "solar-kiln", {["stone-brick"] = 10}},
 } do
   SCENES[scene .. "-working"] = {name = row[1], pitch = 4, power = true, each = kilns(row[2], row[3])}
   SCENES[scene .. "-empty"] = {name = row[1], pitch = 4, power = true}
