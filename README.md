@@ -93,6 +93,8 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - A foundry on Vulcanus makes basalt paving and ember lanterns, for every planet. Ash hollows stay on Vulcanus.
 - Living walls, green bridges and pocket forests grow on Nauvis only.
 - Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms.
+- Lightning flowers and scrap figures stand on every planet and on platforms, and scrap mosaic lies on every planet. Flowers and figures draw no lightning.
+- The electric launcher stands on every planet and throws to space platforms only.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
@@ -273,6 +275,9 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 - **Solar locomotive**: The [500 Series Shinkansen](https://en.wikipedia.org/wiki/500_Series_Shinkansen)
 - **Charging post**: [Battery trains](https://en.wikipedia.org/wiki/Battery_electric_multiple_unit)
 - **Steam thruster and sun boiler**: [Solar thermal rockets](https://en.wikipedia.org/wiki/Solar_thermal_rocket)
+- **Electric launcher**: [SpinLaunch](https://en.wikipedia.org/wiki/SpinLaunch), which throws with a whirling arm, and the [mass drivers](https://en.wikipedia.org/wiki/Mass_driver) of Gerard O'Neill and Henry Kolm
+- **Lightning flowers**: [Fulgurites](https://en.wikipedia.org/wiki/Fulgurite), glass that lightning melts from sand, [Lichtenberg figures](https://en.wikipedia.org/wiki/Lichtenberg_figure) and the [glass flowers](https://en.wikipedia.org/wiki/Glass_Flowers) of Leopold and Rudolf Blaschka
+- **Scrap mosaic**: [Terrazzo](https://en.wikipedia.org/wiki/Terrazzo), chips cast into a floor and ground flat
 - **Solar furnace**: Jelle Seegers' [Solar Metal Smelter](https://www.thisiscolossal.com/2022/11/jelle-seegers-solar-metal-smelter/) and Markus Kayser's [Solar Sinter](https://www.dezeen.com/2011/06/28/the-solar-sinter-by-markus-kayser/)
 - **Daisugi grove**: [Daisugi](https://en.wikipedia.org/wiki/Daisugi), the Japanese way of growing straight poles on old cedars, and tree harvesters
 - **Beehive**: [Langstroth hives](https://en.wikipedia.org/wiki/Langstroth_hive)
@@ -502,6 +507,9 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `half-moon` | The half-moon: greens 88 tiles in 15 minutes from the inside out and nothing but bare ground, keeps its place when turned or cloned, and stops nobody | `-Ticks 90000`; `-Setup space-age` for where it can stand |
 | `vulcanus-decor` | Basalt paving, ember lantern and ash hollow: cast in the foundry, speed, freezing, light without power, and where each can stand | `-Setup space-age` |
 | `gleba-decor` | Spore garden, mycelium lamp and root arch: the ground the garden lies on, how fast it grows with few and many spores and that it takes in none, light without power, and how the arch closes, is copied, turned, hurt and taken away | `-Setup space-age -Ticks 260000` |
+| `fulgora-decor` | Lightning flowers and scrap mosaic: which flowers a bolt lights and in what order, that they take no bolts from chests, where they stand, and the floor's speed and freezing | `-Setup space-age` |
+| `scrap-figures` | Scrap figures: looks and sides, turned with the keys, cloned and destroyed. Their window is in `windows` | `-Setup space-age` |
+| `electric-launcher` | The electric launcher: small orders and mixed loads to a ship, what a parcel takes in items and power beside a rocket, no modules or beacons, freezing, and where it can stand | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |
