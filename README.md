@@ -89,6 +89,8 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - Sun lilies float on Nauvis and Gleba only.
 - Half-moons hold rain on Nauvis only.
 - A foundry on Vulcanus makes basalt paving and ember lanterns, for every planet. Ash hollows stay on Vulcanus.
+- Living walls, green bridges and pocket forests grow on Nauvis only.
+- Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
