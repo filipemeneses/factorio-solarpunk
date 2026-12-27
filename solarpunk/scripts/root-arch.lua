@@ -8,13 +8,13 @@ local upgrade = require("scripts.upgrade")
 
 local NAMES = STAGES.names
 local REACH = 1.5 -- tiles from the middle of the arch to that of each leg
-local STAGE_OF, LEG, SOUTH = {}, NAMES[1] .. "-leg", "-leg-south"
+local STAGE_OF, LEG, NORTH, SOUTH = {}, NAMES[1] .. "-leg", "-leg-north", "-leg-south"
 local LEGS = {LEG}
-for stage, name in ipairs(NAMES) do STAGE_OF[name], LEGS[stage + 1] = stage, name .. SOUTH end
+for stage, name in ipairs(NAMES) do STAGE_OF[name], LEGS[2 * stage], LEGS[2 * stage + 1] = stage, name .. NORTH, name .. SOUTH end
 
 local parts = hidden_parts("root_arches", NAMES, LEGS, function(arch)
   local x, y, way = arch.position.x, arch.position.y, arch.direction
-  if way == defines.direction.east or way == defines.direction.west then return {{LEG, x, y - REACH}, {arch.name .. SOUTH, x, y + REACH}} end
+  if way == defines.direction.east or way == defines.direction.west then return {{arch.name .. NORTH, x, y - REACH}, {arch.name .. SOUTH, x, y + REACH}} end
   return {{LEG, x - REACH, y}, {LEG, x + REACH, y}}
 end)
 
