@@ -29,39 +29,36 @@ local TIERS =
   {name = "solarpunk-moss-garden", art = "moss-garden", layer = 97, map_color = {66, 84, 42}},
   {name = "solarpunk-mushroom-garden", art = "mushroom-garden", layer = 98, map_color = {84, 108, 66}, light = true},
 }
-local even = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
-local function sheet(file, light)
-  local rows =
-  {
-    {picture = file, count = 16, size = 1, y = 0, line_length = 16, scale = 0.5},
-    {picture = file, count = 16, size = 2, y = 128, line_length = 16, scale = 0.5},
-    {picture = file, count = 16, size = 4, y = 320, line_length = 16, scale = 0.5},
-  }
-  if not light then
-    for i, row in pairs(rows) do row.weights, row.probability = even, ({nil, 1, 0.85})[i] end
-  end
-  return rows
+-- One picture of 24 by 24 tiles, laid by the map's own coordinates: no tile has a rim, and a hill of threads, moss or mushrooms stays on its spot as its tile grows.
+local PATCH = 24
+local function patch(file) return {picture = graphics .. "terrain/" .. file .. ".png", count = 1, line_length = 1, scale = 0.5} end
+
+local function layout(file)
+  local function at(y, count) return {spritesheet = graphics .. "terrain/" .. file .. ".png", count = count, x = 0, y = y, scale = 0.5} end
+  return {inner_corner = at(0, 8), outer_corner = at(256, 8), side = at(512, 16), u_transition = at(768, 4), o_transition = at(1024, 4)}
 end
 
--- The garden's own edge: its ground runs a little into the tile beside it, and goes straight at 45 degrees along a slanted side. Toward other ground lie
--- crumbs of its compost there, and threads that feel their way out. An older tier goes on into a younger one a hill at a time, as both have their hills on the same spots.
-local function edge(younger)
-  local function layout(file)
-    local function at(y, count) return {spritesheet = graphics .. "terrain/" .. file, count = count, x = 0, y = y, scale = 0.5} end
-    return {inner_corner = at(0, 8), outer_corner = at(256, 8), side = at(512, 16), u_transition = at(768, 4), o_transition = at(1024, 4)}
-  end
-  return {mask_layout = layout(younger and "spore-garden-growth-mask.png" or "spore-garden-edge-mask.png"), overlay_layout = not younger and layout("spore-garden-edge.png") or nil}
-end
+-- Toward other ground the garden runs a little into the tile beside it, and goes straight at 45 degrees along a slanted side; there lie crumbs of its compost, and threads that feel their way out.
+local function edge() return {mask_layout = layout("spore-garden-edge-mask"), overlay_layout = layout("spore-garden-edge")} end
+
+-- Toward threads the moss thins out over half a tile. The tier with mushrooms has the same moss as the one before it, so nothing lies between those two (an empty mask).
+local function onward(to, mask) return {to_tiles = {to}, transition_group = 0, mask_layout = layout(mask), overlay_enabled = false, background_enabled = false} end
+local ONWARD =
+{
+  {},
+  {onward("solarpunk-spore-garden", "spore-garden-moss-mask")},
+  {onward("solarpunk-spore-garden", "spore-garden-moss-mask"), onward("solarpunk-moss-garden", "garden-floor-mask")},
+}
 
 for i, tier in ipairs(TIERS) do
   local transitions = copy(peer.transitions) or {}
-  if i > 1 then
-    local younger = edge(true)
-    younger.transition_group, younger.to_tiles = 0, {}
-    for k = 1, i - 1 do younger.to_tiles[k] = TIERS[k].name end
-    transitions[#transitions + 1] = younger
+  for _, one in pairs(transitions) do
+    if one.effect_map_layout then -- toward water: the garden's own bank of damp compost instead of the peer's bark, under the same waves
+      one.spritesheet, one.layout, one.mask_layout, one.overlay_layout = nil, nil, layout("spore-garden-edge-mask"), layout("spore-garden-shore")
+    end
   end
-  local name, file, icon = tier.name, graphics .. "terrain/" .. tier.art, graphics .. "icons/" .. tier.art .. ".png"
+  for _, one in ipairs(ONWARD[i]) do transitions[#transitions + 1] = one end
+  local name, icon = tier.name, graphics .. "icons/" .. tier.art .. ".png"
   data:extend({
     {
       type = "tile",
@@ -71,7 +68,14 @@ for i, tier in ipairs(TIERS) do
       collision_mask = copy(peer.collision_mask),
       layer = tier.layer,
       sprite_usage_surface = "gleba",
-      variants = {main = sheet(file .. ".png"), light = tier.light and sheet(file .. "-light.png", true) or nil, transition = edge()},
+      variants =
+      {
+        material_background = patch(tier.art),
+        material_light = tier.light and patch(tier.art .. "-light") or nil,
+        material_texture_width_in_tiles = PATCH,
+        material_texture_height_in_tiles = PATCH,
+        transition = edge(),
+      },
       transitions = transitions,
       transitions_between_transitions = copy(peer.transitions_between_transitions),
       walking_sound = copy((i == 1 and peer or data.raw.tile["grass-1"]).walking_sound), -- moss is as soft underfoot as a lawn
