@@ -46,7 +46,7 @@ lantern.energy_source = {type = "void"}
 lantern.heating_energy = nil -- it is warm enough
 lantern.always_on = true
 lantern.circuit_connector, lantern.circuit_wire_max_distance = nil, 0 -- nothing to wire
-lantern.light = {intensity = 0.7, size = 26, color = {1, 0.56, 0.24}}
+lantern.light = {intensity = 0.7, size = 26, color = {1, 0.68, 0.38}} -- amber like its heart
 lantern.light_when_colored = lantern.light
 lantern.water_reflection = nil
 for key, value in pairs(gfx(path)) do lantern[key] = value end

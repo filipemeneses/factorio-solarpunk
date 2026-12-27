@@ -17,9 +17,9 @@ return function(path)
   {
     picture_off = {layers =
     {
-      picture("lantern", 48, 66, 0.5, -7.5),
-      picture("shadow", 128, 86, 0, -0.5, {draw_as_shadow = true}),
-      picture("light", 36, 62, -1, -6.5, {draw_as_light = true}),
+      picture("lantern", 56, 66, 1, -7.5),
+      picture("shadow", 76, 32, 6.5, 0.5, {draw_as_shadow = true}),
+      picture("light", 46, 62, 1.5, -6.5, {draw_as_light = true}),
     }},
     picture_on = picture("ground", 60, 86, -1, 0.5, {draw_as_glow = true, blend_mode = "additive"}),
     stateless_visualisation =
