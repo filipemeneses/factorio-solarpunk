@@ -22,7 +22,7 @@ local HALF = shape.LONG / 2 + RUN_OUT
 local lib = {}
 local random = math.random
 
--- storage.ambient_life.deer: a list of {object, surface, bridge, x, y = the middle of its path, way = 1 to 4 (north, east, south, west), along = how far it is, from -HALF to
+-- storage.ambient_life.deer: a list of {object, surface, bridge, x, y = the middle of the bridge, lane = how far beside the trail it walks, way = 1 to 4 (north, east, south, west), along = how far it is, from -HALF to
 -- HALF, stop = where it stops, wait = until when, gone = tiles walked, at = its place on the ground, clip, hurry}; crossed[a bridge's unit number] = when the next one may come
 
 local function anyone(surface, position, reach) return surface.count_entities_filtered{position = position, radius = reach, type = SHY, limit = 1} > 0 end
@@ -32,7 +32,8 @@ local function show(deer)
   local across = deer.way == 2 or deer.way == 4
   local height, slope = shape.ground(along)
   local u = along * forward
-  local x, y = across and deer.x + u or deer.x, across and deer.y or deer.y + u
+  local side = shape.trail(u) + deer.lane
+  local x, y = across and deer.x + u or deer.x - side, across and deer.y + side or deer.y + u
   deer.at = {x = x, y = y} -- on the ground, under it
   deer.object.target = {x, y - height}
   local alpha = math.max(0, math.min(1, (HALF - math.abs(along)) / FADE))
@@ -56,12 +57,10 @@ end
 
 function lib.start(life, bridge, way)
   local surface, at = bridge.surface, bridge.position
-  local across = way == 2 or way == 4
-  local lane = random() * 2 - 1
   local deer =
   {
     surface = surface, bridge = bridge, way = way, along = -HALF, gone = 0, stop = random() * 5 - 2.5,
-    x = at.x + (across and 0 or lane), y = at.y + (across and lane or 0),
+    x = at.x, y = at.y, lane = random() * 0.6 - 0.3, -- the bare trail on the bridge is its kind's
   }
   deer.object = rendering.draw_animation{
     animation = CLIP .. "ground-" .. way, animation_speed = 0, surface = surface, target = at, render_layer = "higher-object-under", tint = {0, 0, 0, 0},
