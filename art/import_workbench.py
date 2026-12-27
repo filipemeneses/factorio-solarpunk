@@ -20,7 +20,7 @@ TO = Path(__file__).resolve().parent.parent / "solarpunk/graphics/entity" / NAME
 
 
 def matt(a, knee=160, slope=.42):
-    """A new panel that lies flat in the fork catches the whole sky and turned white: above the knee, brightness rises more slowly."""
+    """A new panel that lies flat in the fork, or looks west, catches so much light that it turned white: above the knee, brightness rises more slowly."""
     v = a[..., :3].max(axis=2).astype(float)
     k = np.where(v > knee, (knee + (v - knee) * slope) / np.maximum(v, 1), 1)
     return np.dstack([(a[..., :3] * k[..., None] + .5).astype(np.uint8), a[..., 3]])
@@ -35,8 +35,10 @@ def take(part, layer, new, count=1, first=0, still=9):
     for i in range(first, first + count):
         a = np.array(old.crop((i % line * w, i // line * h, i % line * w + w, i // line * h + h)))
         a[a[..., 3] == 0] = 0                                              # colours nobody sees
-        if part in ("-load", "-work"):
+        if part in ("-load", "-work", "-home"):
             a = matt(a)
+        elif part == "-done":                                              # bit by bit: its first picture follows one of `turn`, which has none of this
+            a = matt(a, slope=1 - .58 * min(1, (i - first) / 9))
         for k, b in enumerate(kept):
             if abs(a.astype(int) - b).max() <= still:
                 sequence.append(k + 1)
@@ -61,7 +63,8 @@ if __name__ == "__main__":
     take("-frame", "shadow", "shadow")
     take("-pile", "anim", "old", first=1)                                  # with the panel that still sits in the machine
     take("-pile", "anim", "pile", first=2)
-    for part, count in (("wait", 1), ("turn", 18), ("load", 14), ("work", 48)):
+    for part, count in (("wait", 1), ("turn", 18), ("load", 14), ("work", 48), ("home", 11)):
         take(f"-{part}", "anim", part, count)
-        take(f"-{part}", "shadow", f"{part}-shadow", count if part in ("load", "work") else 1)
+        take(f"-{part}", "shadow", f"{part}-shadow", count if part in ("load", "work", "home") else 1)
+    take("-done", "anim", "done", 22, first=1)                             # its first picture is the second one of `turn`, and so is its shadow
     take("", "remnants", "remnants")

@@ -35,7 +35,7 @@ local working_sound =
   {
     {
       sound = {filename = ours .. "motor.ogg", volume = 0.45, audible_distance_modifier = 0.5},
-      play_for_working_visualisations = {"fetches", "works", "puts-back"},
+      play_for_working_visualisations = {"fetches", "works", "pushes", "turns-back"},
       fade_in_ticks = 15,
       fade_out_ticks = 30,
     },
@@ -50,7 +50,11 @@ local working_sound =
     accent("works", 16, table.unpack(arm)), -- while the arm goes to fetch the next one
     accent("works", 23, "__base__/sound/manual-repair-simple", 5, 0.1), -- the old one lands on the pile
     accent("works", 28, table.unpack(arm)),
-    accent("puts-back", 1, table.unpack(arm)),
+    accent("pushes", 2, table.unpack(arm)), -- the end of the work: the last panel goes in and the wheel turns back
+    accent("pushes", 12, "__base__/sound/wooden-chest-close", 1, 0.12),
+    accent("turns-back", 1, ours .. "wheel", 3, 0.5),
+    accent("turns-back", 2, table.unpack(arm)),
+    accent("turns-back", 9, "__base__/sound/manual-repair-simple", 5, 0.1),
   },
   max_sounds_per_prototype = 4,
 }
