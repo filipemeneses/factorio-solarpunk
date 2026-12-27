@@ -8,6 +8,7 @@ Date: 2026-12-27
     - A steel furnace becomes a solar furnace, for 4 steel plates, 10 copper plates and 5 gears. This opens once you have made a steel furnace.
     - An electric furnace becomes a solar furnace too, for 10 copper plates and 5 gears. This opens once you have made an electric furnace.
     - A medium electric pole becomes a lamp-post pole, for a lamp and 4 wood.
+    - In a running game, whatever you have already earned of these opens as soon as you load it.
   Locale:
     - The new texts come in all fourteen translations.
 ---------------------------------------------------------------------------------------------------
