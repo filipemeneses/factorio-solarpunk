@@ -18,8 +18,9 @@ local path = "__solarpunk__/graphics/entity/solarpunk-metal-garden/solarpunk-met
 -- The pictures in the sheets, counted from 1. `step`: 20, the last looks as the first. `lift`: 9, from the roller on the bed
 -- to the roller at rest. `wheel`: 26 pictures of the same step; it turns until 11, a pin throws the lump out, which lands at 20 and
 -- sinks behind another, and juice runs into the next mould; the last looks as the first. `water`: it fills the trough (1 to 6), the light goes down it (7 to 36; none
--- at 7), it sinks away (37 to 40), the earth dries (41 to 43), dry (44). `shadow`: the roller down, halfway and up.
-local STEP, WHEEL, UP, FULL, LIGHT, ENDS = 20, 26, 9, 7, 30, 37
+-- at 7), it sinks away (37 to 40), the earth dries (41 to 43), dry (44). `shadow`: the roller down, halfway and up. `splash`: 30
+-- where the water comes out of the pipe, and an empty one.
+local STEP, WHEEL, UP, FULL, LIGHT, ENDS, SPLASH = 20, 26, 9, 7, 30, 37, 30
 local MOVES, HOLDS, WAITS = 20, 60, 2 -- pictures of the start and of the end, and of a step; states in which it waits for work
 
 local function sheet(file, extra)
@@ -35,6 +36,7 @@ local function played(file, length, picture)
   return sheet(file, {frame_count = require(path .. file).line_length, frame_sequence = sequence, draw_as_shadow = file == "shadow" or nil})
 end
 local function light(f) return FULL + (f - 1) % LIGHT end -- a step and each state of the wait hold it a whole number of times
+local function splash(f) return (f - 1) % SPLASH + 1 end -- as long as the light
 
 -- A state lasts 2 * duration + 1 ticks (measured), and in it every picture plays its loop once: four ticks a picture.
 local states = {{name = "rest", duration = 1, next_active = "starts", next_inactive = "rest"}}
@@ -51,7 +53,7 @@ for i = 1, WAITS do waits[i] = "waits-" .. i end
 -- name: for the sounds, whose accents count the pictures of the visualisation they name
 local function show(name, length, pictures, when)
   local layers = {}
-  for _, file in ipairs{"shadow", "step", "lift", "heap", "wheel", "water"} do
+  for _, file in ipairs{"shadow", "step", "lift", "heap", "wheel", "water", "splash"} do
     local picture = pictures[file]
     if file == "heap" and name ~= "rest" then picture = 1 end
     if picture then table.insert(layers, played(file, length, type(picture) == "function" and picture or function() return picture end)) end
@@ -67,6 +69,7 @@ show("starts", MOVES,
   lift = function(f) return math.max(1, UP + 1 - f) end, -- on the bed at 9
   shadow = function(f) return f < 4 and 3 or f < 7 and 2 or 1 end,
   water = function(f) return math.min(FULL, 1 + math.floor(f / 2)) end, -- full at 12
+  splash = function(f) return f < 4 and SPLASH + 1 or splash(f + SPLASH - MOVES) end,
 })
 show("step", HOLDS,
 {
@@ -74,8 +77,9 @@ show("step", HOLDS,
   shadow = 1,
   wheel = function(f) return f <= WHEEL and f or 1 end, -- the lump lands in the tray at 20
   water = light,
+  splash = splash,
 })
-show("waits", LIGHT, {lift = 1, shadow = 1, water = light}, waits)
+show("waits", LIGHT, {lift = 1, shadow = 1, water = light, splash = splash}, waits)
 show("lifts", MOVES,
 {
   lift = function(f) return math.min(UP, math.max(1, f - 4)) end, -- leaves the bed at 6, up at 13

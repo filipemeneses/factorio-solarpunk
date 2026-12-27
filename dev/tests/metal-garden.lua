@@ -1,4 +1,5 @@
--- The metal garden: when it opens, its pace, its water and power, no modules, and that one of them feeds one solar kiln by day and night.
+-- The metal garden: when it opens, its pace in every quality, its water and power, no modules, and that one of them feeds one solar kiln
+-- by day and night.
 return function(say, expect, lab_surface)
   local NAME, KILN, DAY = "solarpunk-metal-garden", "solarpunk-solar-kiln", 25000
   local s, C, force
@@ -9,8 +10,8 @@ return function(say, expect, lab_surface)
     return assert(s.create_entity(spec), name)
   end
 
-  local function garden(x, y)
-    local at = put(NAME, x, y)
+  local function garden(x, y, more)
+    local at = put(NAME, x, y, more)
     put("infinity-pipe", x - 2, y - 3).set_infinity_pipe_filter{name = "water", percentage = 1, mode = "at-least"}
     return at
   end
@@ -24,12 +25,13 @@ return function(say, expect, lab_surface)
     return at, put("steel-chest", x + 0.5, y + 2.5)
   end
 
+  local function kind() return prototypes.entity[NAME] end
   local function plates(one) return one.chest.get_item_count("iron-plate") end
 
   return {["metal-garden"] = {
     function()
       s, C, force = lab_surface("metal-garden"), {}, game.create_force("metal-garden")
-      local machine = prototypes.entity[NAME]
+      local machine = kind()
       local receives = machine.effect_receiver
       expect((machine.module_inventory_size or 0) == 0 and not receives.uses_module_effects and not receives.uses_beacon_effects, "no modules and no beacons",
         serpent.line(receives))
@@ -52,6 +54,13 @@ return function(say, expect, lab_surface)
       C.garden = garden(0.5, 0.5)
       put("substation", 5, 0)
       put("electric-energy-interface", 9, 0)
+      -- One of each quality, side by side.
+      C.ranks = {}
+      if script.active_mods["quality"] then
+        for i, quality in pairs{"normal", "uncommon", "rare", "epic", "legendary"} do C.ranks[quality] = garden(6 * i - 17.5, -20.5, {quality = quality}) end
+        put("substation", -9, -16)
+        put("substation", 9, -16)
+      end
       -- And one beside a kiln, against a kiln that never lacks ore.
       C.fed, C.free = {}, {}
       C.fed.garden = garden(20.5, 0.5)
@@ -66,12 +75,22 @@ return function(say, expect, lab_surface)
     function()
       C.from = C.garden.products_finished
       expect(C.from == 1 and C.garden.get_output_inventory().get_item_count("iron-ore") == 1, "one ore in the first 4 s", C.from)
+      C.ranked = {}
+      for quality, one in pairs(C.ranks) do C.ranked[quality] = one.products_finished end
       return 60 * 40
     end,
     function()
       local made = C.garden.products_finished - C.from
       say("ore a minute:", made / 40 * 60)
       expect(made == 10, "15 ore a minute", made)
+      for quality, ore in pairs{normal = 10, uncommon = 13, rare = 16, epic = 19, legendary = 25} do -- 15, 19.5, 24, 28.5 and 37.5 a minute
+        if C.ranks[quality] then
+          local grown = C.ranks[quality].products_finished - C.ranked[quality]
+          expect(math.abs(grown - ore) <= (quality == "normal" and 0 or 1), quality, "ore in 40 s", grown)
+          local watts = kind().get_max_energy_usage(quality) * 60
+          expect(math.abs(watts - 60000) < 1, quality, "still 60 kW", watts)
+        end
+      end
       local recipe = C.garden.get_recipe()
       expect(recipe.ingredients[1].amount / recipe.energy == 5 and C.garden.crafting_speed == 1, "5 water a second", serpent.line(recipe.ingredients))
       return 60 * 400
