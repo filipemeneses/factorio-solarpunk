@@ -178,7 +178,8 @@ data:extend({
 
 -- Living roots led over a path, after the root bridges of Meghalaya, 4 x 1 tiles with a way 2 tiles wide through it. It begins as two bent canes with a few
 -- threads and closes over an hour (scripts/root-arch.lua), a prototype for each stage. As the hedge arch, it stops nobody itself: hidden legs do. Over a path from
--- west to east, the southern leg also draws the crown again, so that the game draws it over whoever is under the arch.
+-- west to east, the southern leg also draws the crown again, so that the game draws it over whoever is under the arch, and the northern one draws its own foot, which
+-- people pass in front of.
 local STAGES = require("prototypes.base.root-arch-stages")
 name = STAGES.names[1]
 path = graphics .. "entity/" .. name .. "/"
@@ -195,7 +196,7 @@ end
 
 for stage, arch in ipairs(STAGES.names) do
   local function look(way) return {layers = {picture(stage .. "-" .. way .. "-shadow"), picture(stage .. "-" .. way)}} end
-  local across, along = look("ew"), look("ns")
+  local across, along, again = look("ew"), look("ns"), look("south") -- again: another plant for whoever turns the arch twice, so that a row need not repeat
   data:extend({{
     type = "simple-entity-with-owner",
     name = arch,
@@ -220,15 +221,15 @@ for stage, arch in ipairs(STAGES.names) do
     selection_box = {{-2, -0.5}, {2, 0.5}},
     drawing_box_vertical_extension = 2,
     render_layer = "object",
-    picture = {north = across, east = along, south = across, west = along},
+    picture = {north = across, east = along, south = again, west = along},
     surface_conditions = {{property = "pressure", min = 2000, max = 2000}},
     custom_tooltip_fields = stage == 1 and {{name = {"solarpunk.takes"}, value = {"solarpunk.minutes", tostring(STAGES.seconds[#STAGES.seconds] / 60)}}} or nil,
   }})
-  for _, side in pairs({"leg", "south"}) do
-    if side == "south" or stage == 1 then
+  for _, side in pairs({"leg", "south", "north"}) do
+    if side ~= "leg" or stage == 1 then
       data:extend({{
         type = "simple-entity-with-owner",
-        name = side == "leg" and name .. "-leg" or arch .. "-leg-south",
+        name = side == "leg" and name .. "-leg" or arch .. "-leg-" .. side,
         localised_name = {"entity-name." .. name},
         icon = icon,
         icon_size = 64,
@@ -246,17 +247,15 @@ for stage, arch in ipairs(STAGES.names) do
         selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
         impact_category = "tree",
         render_layer = "object",
-        picture = side == "south" and picture(stage .. "-ns-crown", 1.5) or {filename = "__core__/graphics/empty.png", size = 1},
+        picture = side == "south" and picture(stage .. "-ns-crown", 1.5) or side == "north" and picture(stage .. "-ns-foot", -1.5)
+          or {filename = "__core__/graphics/empty.png", size = 1},
       }})
     end
   end
 end
 
-local wreck = {layers = {}}
-for i, key in ipairs({"wreck-shadow", "wreck"}) do
-  wreck.layers[i] = picture(key)
-  wreck.layers[i].direction_count, wreck.layers[i].line_length = 4, 4
-end
+local wreck = picture("wreck") -- with its own shadow in it: the game would draw a shadow of its own over the wreck
+wreck.direction_count, wreck.line_length = 4, 4
 data:extend({
   {
     type = "corpse",

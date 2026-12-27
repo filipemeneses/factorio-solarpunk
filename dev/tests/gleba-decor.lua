@@ -41,7 +41,7 @@ return function(say, expect, lab_surface)
       s, C = planet("gleba"), {names = {}, legs = {ARCH .. "-leg"}}
       for i = 1, 4 do
         C.names[i] = ARCH .. (i > 1 and "-" .. i or "")
-        C.legs[i + 1] = C.names[i] .. "-leg-south"
+        C.legs[2 * i], C.legs[2 * i + 1] = C.names[i] .. "-leg-north", C.names[i] .. "-leg-south"
       end
       fill(s, "midland-turquoise-bark", -130, -130, 130, 130)
       -- Where the garden can lie.
