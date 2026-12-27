@@ -38,9 +38,8 @@ local working_sound =
   {
     accent("starts", 1, wheel, 3, 0.4), -- the roller comes down
     accent("step", 1, wheel, 3, 0.4), -- the bed goes on by a row
-    accent("step", 8, falls, 1, 0.2), -- a lump lands in the tray
+    accent("step", 20, falls, 1, 0.2), -- a lump lands in the tray
     accent("lifts", 6, wheel, 3, 0.4), -- the roller goes up
-    accent("lifts", 8, falls, 1, 0.2),
   },
   max_sounds_per_prototype = 3,
 }
@@ -110,7 +109,7 @@ data:extend({
         priority = "extra-high",
         width = 40,
         height = 40,
-        shift = {0.000, 2.656},
+        shift = {0.000, 2.500},
         variation_count = 1,
         scale = 5,
       },
@@ -119,7 +118,7 @@ data:extend({
     },
     working_sound = working_sound,
     impact_category = "wood",
-    circuit_connector = wires{26, 68, 49, 8},
+    circuit_connector = wires{26, -4.5, 63.5, 3}, -- on the basin, clear of the wheel
     circuit_wire_max_distance = default_circuit_wire_max_distance,
   },
   remnants,
