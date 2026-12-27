@@ -64,6 +64,8 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 - **Sapling:** a stem and few big leaves over a tied sack of roots. The stem must show between them, or it is a potted
   herb. Vanilla's tree icons are dark and have many small leaves; the seeds are acorns.
 - **Solar kiln and furnace:** stone with an arched mouth, against a steel tank with rusty hoops and a grate. Both under the same pale, ringed lens.
+- **Retrofit workbench:** the machine on its wheel and the orange arm that holds the new half, without the timber frame. The wheel has 12 thick teeth where
+  the building's has 24. Icon and technology picture come from factorio-art's `retrofit-workbench/pictures.py MOD`, not from `building_icons.py`.
 - **Wind turbines:** slim blades on steel legs, against broad blades on a stout concrete tower.
 - **Biogas:** a big round body in straw yellow-green, where petroleum gas is a black cross. No red atoms: those are sulfuric acid.
 - **Fertilizer:** an open sack with a blue patch. The sprout stays small and to one side, as the seed bomb has the big one.
