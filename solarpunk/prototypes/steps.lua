@@ -57,7 +57,7 @@ local TECHNOLOGIES =
 }
 -- A free step: {the recipe it opens, after = what has to be made, count = how many of it (1), needs = technologies that come first,
 --   since = the version that brought it: a save from before gets it if it has made enough already, shown = true if it is on the research screen,
---   was = the machine a retired one is made of: until 0.16.0 whoever could make it had the retired one too}.
+--   was = the machine a retired one is made of, if it isn't newer: until 0.16.0 whoever could make it had the retired one too}.
 local STEPS = {}
 if mods["space-age"] then
   for _, technology in ipairs({
@@ -90,7 +90,7 @@ end
 for _, row in ipairs(require("prototypes.base.retired-list")) do
   for _, machine in ipairs(row) do
     local name = "solarpunk-retired-" .. machine
-    if data.raw["recipe"][name] then STEPS[#STEPS + 1] = {name, after = machine, was = machine, since = row.since} end
+    if data.raw["recipe"][name] then STEPS[#STEPS + 1] = {name, after = machine, was = not row.since and machine or nil, since = row.since} end
   end
 end
 
