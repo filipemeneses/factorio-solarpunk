@@ -540,6 +540,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `figure-growth` | Figures that live: buds after 15 minutes and mushrooms after an hour, in any air, kept with a new look, turned or cloned, and new again from a blueprint | `-Setup space-age -Ticks 20000` |
 | `fulgora-decor` | Lightning flowers and scrap mosaic: which flowers a bolt lights and in what order, that they stay calm beside a collector and take no bolts from chests, where they stand, and the floor's speed and freezing | `-Setup space-age` |
 | `electric-launcher` | The electric launcher: small orders and mixed loads to a ship, what a parcel takes in items and power beside a rocket, a player as passenger, no modules or beacons, freezing, and where it can stand | `-Setup space-age` |
+| `launcher-orders` | Who sends what when a rocket and a parcel both stand ready: light things go with the electric launcher, heavy ones and large orders with the rocket | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |

@@ -105,7 +105,7 @@ local once = {max_count = 3, remove = true, count_already_playing = true}
 local prototypes, throw = {explosion("full", shows.full)}, {}
 for i, stretch in ipairs(shows.throw) do
   local kind, at = "throw-" .. i, stretch[1]
-  prototypes[#prototypes + 1] = explosion(kind, stretch[2], i == #shows.throw and {variations = sound_variations(ours .. "throw", 2, 0.84), aggregation = once} or nil)
+  prototypes[#prototypes + 1] = explosion(kind, stretch[2], i == #shows.throw and {variations = sound_variations(ours .. "throw", 2, 1), aggregation = once} or nil)
   if at == 0 then throw[#throw + 1] = make(kind) else
     prototypes[#prototypes + 1] = {
       type = "delayed-active-trigger",
@@ -122,7 +122,8 @@ launcher.alarm_trigger = {make("full")} -- the parcel is done
 launcher.clamps_off_trigger = throw -- a ship has called
 
 -- What one hears (factorio-art examples/electric-launcher/sound): a very soft hum while the store fills, a little higher with each cell; the parcel that rises into the claw; and at the throw one long piece, cut in two:
--- the whooshes of the arm, slow at first, then faster and faster until they melt into one tone, with the crackle of the store, and then, with the last explosion, the discharge and the arm that comes to rest.
+-- the whooshes of the arm, slow at first, then faster and faster until they melt into one tone, and over them the sparks of a tesla coil, one for each coil that the arm passes, with a zap as each cell begins to empty; then, with
+-- the last explosion, a breath of silence as the store is empty, the blow with which the parcel goes, and the arm that comes to rest.
 local hum = {}
 for cell = 1, 5 do
   local names = {}
@@ -136,7 +137,7 @@ launcher.working_sound = {
 }
 launcher.doors_sound = {filename = ours .. "shutter.ogg", volume = 0.35, audible_distance_modifier = 0.5, aggregation = once}
 launcher.clamps_on_sound = {variations = sound_variations(ours .. "lift", 2, 0.32), audible_distance_modifier = 0.4, aggregation = once} -- the parcel rises, and the claw has it
-launcher.clamps_off_sound = {filename = ours .. "run-up.ogg", volume = 0.6, audible_distance_modifier = 0.8, aggregation = once}
+launcher.clamps_off_sound = {filename = ours .. "run-up.ogg", volume = 0.83, aggregation = once} -- in step with the volume of the throw, as the two are cut from one piece
 
 local part = copy(data.raw["item"]["rocket-part"])
 part.name = parcel

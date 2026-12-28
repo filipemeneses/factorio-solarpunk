@@ -99,6 +99,21 @@ do
   end
 end
 
+-- The lines are pulled tight as the parcel goes: all at once, a shiver while the blow lasts, then they swing out. Each sheet has a picture for each of these tensions, and an empty one: as it lies at rest.
+local TENSE = {-0.35, 0.3, 0.6, 0.8, 1}
+local SHIVER, SWINGS = 12, 26 -- for how many ticks it stays tight, and how long one swing takes after that
+local function line(file, late) -- `late`: ticks after the first one, so that they don't all move in step
+  return function(t)
+    local x, k = t - RUN - late, 0
+    if x < 0 then return end
+    if x < SHIVER then k = x == 0 and 0.6 or 1 - 0.2 * (math.floor(x / 2) % 2)
+    else k = math.exp((SHIVER - x) / 16) * math.cos((x - SHIVER) / SWINGS * 2 * math.pi) end
+    local best, picture = math.abs(k), last(file)
+    for i, tension in ipairs(TENSE) do if math.abs(k - tension) < best then best, picture = math.abs(k - tension), i end end
+    return picture
+  end
+end
+
 -- One stretch of the throw, from one tick up to another.
 local function throw(from, till)
   local layers, ticks = {}, till - from
@@ -115,6 +130,7 @@ local function throw(from, till)
     for k = 1, math.floor(1 / step) do play(light, file, function(t) return strength(t) >= (k - 0.5) * step and 1 end, {tint = {step, step, step, step}}) end
   end
   steady(sheet("floor", {frame = 1}))
+  for file, late in pairs({["hose-strands"] = 0, ["hose-store"] = 1, ["hose-bottle"] = 2, ["hose-desk"] = 1, ["hose-plug"] = 2}) do play(pictures, file, line(file, late)) end
   grow("glow-ring", function(t) return coils(t) * shape(pace(t)) end, 0.05)
   if from < SHARP then play(pictures, "run-1", function(t) return math.floor(t / 2) + 1 end)
   elseif from < MELTED then play(pictures, "run-2", function(t) return t - SHARP + 1 end)
