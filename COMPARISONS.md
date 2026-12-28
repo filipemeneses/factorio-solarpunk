@@ -131,12 +131,12 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 
 | Foundries | Solar foundry | Foundry |
 |---|---|---|
-| Energy | **Sunlight** | 2,500 kW |
+| Energy | **Sunlight**, and 2,500 kW without it | 2,500 kW |
 | Pollution | **None** | 6/min |
 | Crafting speed | 4 | 4 |
 | More metal from the same ore | 50% | 50% |
-| Works at night | No | **Yes** |
-| Under a weak sun | Less, as solar panels | **As usual** |
+| Works at night | With power | **Yes** |
+| Under a weak sun | With power. Without it less, as solar panels | **As usual** |
 | Module slots | 2, no beacons | **4** |
 | On space platforms | No | **Yes** |
 | Made of | A foundry's parts, 50 tungsten plates and 50 steel plates | **A foundry's parts** |

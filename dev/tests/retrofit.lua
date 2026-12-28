@@ -24,7 +24,7 @@ return function(say, expect, lab_surface)
     [FURNACE] = {["steel-plate"] = 10, ["stone-brick"] = 10, [LENS] = 10, ["iron-gear-wheel"] = 5},
     [POLE] = {["wood"] = 4, ["steel-plate"] = 2, ["small-lamp"] = 1, ["copper-cable"] = 2},
   }
-  -- The solar foundry (compat/solar-foundry.lua): a foundry, and the metal of the mirrors.
+  -- The solar foundry (compat/solar-foundry.lua): a foundry, and the metal of the lenses and the coils.
   if script.active_mods["space-age"] then
     local FOUNDRY = "solarpunk-solar-foundry"
     WANT["solarpunk-retrofit-solar-foundry"] = {makes = FOUNDRY, seconds = 10, takes = {["foundry"] = 1, ["tungsten-plate"] = 50, ["steel-plate"] = 50}}
