@@ -27,8 +27,8 @@ POLES, REACH = 5, 26   # as in prototypes/base/daisugi-layout.lua: poles on a tr
 UNFOLD, SAW = 8, (12, 20)
 REACHES = [[pole * REACH + i for pole in range(POLES)] for i in range(UNFOLD)] \
     + [[pole * REACH + i for i in range(*SAW)] for pole in range(POLES)]
-GROUPS = {**{f"reach-{tree}": REACHES for tree in range(1, 7)}, "strip": [[20, 21, 22], list(range(33, 53))], "mast": [list(range(32))]}
-SHADOWS = [f"reach-{tree}-shadow" for tree in range(1, 7)]
+GROUPS = {**{f"reach-{tree}": REACHES for tree in range(1, 8)}, "strip": [[20, 21, 22], list(range(33, 53))], "mast": [list(range(32))]}
+SHADOWS = [f"reach-{tree}-shadow" for tree in range(1, 8)] # the seventh is the tree in the south of a turned grove
 WIDEST = 8000
 
 LINE = r'\["%s"\] = \{width = (\d+), height = (\d+), line_length = (\d+), frame_count = (\d+), scale = ([\d.]+), shift = \{([-\d.]+), ([-\d.]+)\}'

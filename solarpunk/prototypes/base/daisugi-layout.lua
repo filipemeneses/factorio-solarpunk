@@ -36,10 +36,17 @@ return
     {2.843, 0.145, 2},
     {3.041, -0.485, 4},
   },
+  -- In a grove that is turned the water comes in where a tree stands. That tree then has this place in the south, where the inlet of the others is.
+  moved =
+  {
+    from = {east = 2, south = 4, west = 6}, -- which tree it is, by where the grove faces
+    tree = {-0.6, 2.12},
+    poles = {{-0.211, 2.313, 2}, {-0.132, 1.954, 4}, {-0.786, 1.911, 1}, {-1.152, 2.007, 3}, {-0.890, 2.469, 5}},
+  },
   on_tree = 5, -- poles on each tree
   kinds = 5, -- different poles
   stages = 60, -- pictures of a pole's growth, after an empty first one
-  turns = {15, 38, 53, 63, 74, 89}, -- the picture of the turning arm at each tree
+  turns = {15, 38, 53, 63, 74, 89, 6}, -- the picture of the turning arm at each tree, the last at the moved one
   turn = 90, -- pictures of the arm turning, clockwise from the shed
   reach = 26, -- pictures of it unfolding to a pole, cutting it and lifting it off
   sawn = 20, -- the picture of those from which the pole is off the tree
