@@ -1,8 +1,9 @@
 -- The daisugi grove: thirty poles on six trees that each keep their own height, cut in turn by the harvester arm, and
 -- wait without loss. The pictures are read through the game's rendering list, so nothing of the script's own is trusted.
--- daisugi-grove runs one whole round and two cuts; -Ticks 130000.
+-- daisugi-grove runs one whole round and two cuts; -Ticks 130000. daisugi-grove-turned: groves that face all four ways, and turning one at work.
 
 return function(say, expect, lab_surface)
+  local util = require("util")
   local layout = require("__solarpunk__/prototypes/base/daisugi-layout")
   local G = {}
   local NAME, CUT, POLES, WOOD = "solarpunk-daisugi-grove", 60 * 60, #layout.poles, require("numbers").cut
@@ -21,24 +22,46 @@ return function(say, expect, lab_surface)
     place("medium-electric-pole", x + 1.5, y - 1.5)
   end
 
+  -- Where a grove's trees and poles belong. Turned, one tree makes room for the inlet and has the seventh place.
+  local WAYS = {[defines.direction.north] = "north", [defines.direction.east] = "east", [defines.direction.south] = "south", [defines.direction.west] = "west"}
+  local MOVED = {east = 2, south = 4, west = 6}
+  local function belongs(machine)
+    local trees, poles = util.copy(layout.trees), util.copy(layout.poles)
+    local moved = MOVED[WAYS[machine.direction]]
+    for tree, at in ipairs(trees) do at.place = tree end
+    if moved then
+      trees[moved] = {layout.moved.tree[1], layout.moved.tree[2], place = 7}
+      for k, at in ipairs(layout.moved.poles) do poles[(moved - 1) * layout.on_tree + k] = at end
+    end
+    return trees, poles
+  end
   -- What is drawn for a grove: the poles' pictures in cutting order, the arm, and how many pictures there are in all.
   local function drawn(machine)
     local poles, arm, count = {}, nil, 0
+    local trees_at, poles_at = belongs(machine)
+    local trunks = 0
     for _, object in pairs(rendering.get_all_objects("solarpunk")) do
       local target = object.type == "animation" and object.target
       if target and target.entity == machine then
         count = count + 1
         if object.animation:find(NAME .. "-pole-", 1, true) then
-          for i, at in pairs(layout.poles) do
+          for i, at in pairs(poles_at) do
             local offset = target.offset
             if math.abs((offset.x or offset[1]) - at[1]) < 0.002 and math.abs((offset.y or offset[2]) - at[2]) < 0.002 then
               expect(not poles[i] and object.animation == NAME .. "-pole-" .. at[3], "the right pole", i, object.animation)
               poles[i] = object.animation_offset
             end
           end
-        elseif not object.animation:find(NAME .. "-stool-", 1, true) then arm = object end
+        elseif object.animation:find(NAME .. "-stool-", 1, true) then
+          for _, at in pairs(trees_at) do
+            local offset = target.offset
+            if object.animation == NAME .. "-stool-" .. at.place and math.abs((offset.x or offset[1]) - at[1]) < 0.002
+              and math.abs((offset.y or offset[2]) - at[2] + layout.behind) < 0.002 then trunks = trunks + 1 end
+          end
+        else arm = object end
       end
     end
+    expect(trunks == #layout.trees, "trunks in their places", trunks)
     return poles, arm, count
   end
   -- Pole i was cut last when the count of cuts was i, i + POLES and so on. From then on it grows evenly until its next cut.
@@ -185,5 +208,164 @@ return function(say, expect, lab_surface)
     stages("copy", G.copy, G.copy.products_finished, G.copy.crafting_progress)
     return 1
   end
-  return {["daisugi-grove"] = steps}
+
+  -- Turned -----------------------------------------------------------------------------------------
+  local T = {}
+  local INLET = {north = {0, 4}, east = {-4, 0}, south = {0, -4}, west = {4, 0}} -- the tile outside where the water comes from
+  local ORDER = {"turn", "reach", "back", "turn-loaded", "strip", "rest"}
+  -- The arm's clip, and for the pictures of a tree which one: "reach", 7.
+  local function clip(machine)
+    local _, arm = drawn(machine)
+    local key = arm.animation:sub(#NAME + 2)
+    local tree = tonumber(key:match("%d$"))
+    return tree and key:sub(1, -3) or key, tree, arm
+  end
+  local function grove(x, y, way, mirrored)
+    G.surface = T.surface
+    local machine = place(NAME, x, y, {direction = defines.direction[way]})
+    machine.mirroring = mirrored or false
+    return machine
+  end
+  local function all_drawn(label, machine)
+    local poles, _, count = drawn(machine)
+    expect(count == #layout.trees + POLES + 1, label, "pictures", count)
+    for i = 1, POLES do expect(poles[i], label, "pole", i, "is missing") end
+    return poles
+  end
+  -- Lets a grove cut pole i now: the script goes by the count of finished cuts.
+  local function cut_now(machine, i) machine.products_finished = i end
+
+  local turned =
+  {
+    function() -- built facing each way, and mirrored: water comes from the one side where the inlet is
+      T.surface = lab_surface("daisugi-turned")
+      T.cases = {}
+      for i, way in ipairs({"north", "east", "south", "west"}) do
+        for _, mirrored in ipairs({false, true}) do
+          local x, y = i * 20 - 49.5, mirrored and 20.5 or 0.5
+          local machine = grove(x, y, way, mirrored)
+          expect(machine.direction == defines.direction[way] and machine.mirroring == mirrored, "a grove faces", way)
+          for _, at in pairs(INLET) do water(x + at[1], y + at[2]) end
+          power(x + 4.5, y + 3.5)
+          local joined = {}
+          for _, pipe in pairs(machine.get_fluid_box_pipe_connections(1)) do
+            if pipe.target then joined[#joined + 1] = pipe.target.position.x - x .. " " .. pipe.target.position.y - y end
+          end
+          expect(#joined == 1 and joined[1] == INLET[way][1] .. " " .. INLET[way][2], way, mirrored and "mirrored" or "", "joins a pipe at", table.concat(joined, ", "))
+          all_drawn("built " .. way, machine)
+          T.cases[#T.cases + 1] = {way = way, machine = machine, tree = MOVED[way] or 2, seen = {}}
+        end
+      end
+      return 120
+    end,
+    function() -- each cuts a pole of the tree that moves
+      for _, case in ipairs(T.cases) do
+        local machine = case.machine
+        expect(machine.status == defines.entity_status.working and machine.get_fluid_count("water") > 0, case.way, "works", machine.status)
+        case.pole = (case.tree - 1) * layout.on_tree + 1
+        case.place = case.way == "north" and 2 or 7
+        machine.products_finished = case.pole - 1
+      end
+      return 90 -- the arm goes to the pole before, which the jump in the count has "cut"
+    end,
+    function()
+      local busy = false
+      for _, case in ipairs(T.cases) do busy = busy or clip(case.machine) ~= "rest" end
+      if busy then return 60, true end
+      for _, case in ipairs(T.cases) do
+        case.wood = wood(case.machine)
+        case.machine.crafting_progress = 0.99
+      end
+      T.looks = 0
+      return 10
+    end,
+    function() -- one real cut, from start to end
+      T.looks = T.looks + 1
+      for _, case in ipairs(T.cases) do
+        local key, tree, arm = clip(case.machine)
+        local seen, trees = case.seen, drawn(case.machine)
+        if (key ~= "rest" or #seen > 0) and seen[#seen] ~= key then seen[#seen + 1] = key end
+        if tree then expect(tree == case.place, case.way, "the arm works at place", tree, "want", case.place) end
+        if key == "reach" then
+          local first, at = (case.pole - 1) % layout.on_tree * layout.reach, (arm.animation_offset + game.tick * arm.animation_speed) % (layout.on_tree * layout.reach)
+          expect(at >= first - 0.01 and at < first + layout.reach, case.way, "pictures of pole", case.pole, at, first)
+          expect((trees[case.pole] <= 1) == (at >= first + layout.sawn - 0.01), case.way, "the pole goes as it is sawn", at)
+        end
+      end
+      if T.looks < 150 then return 10, true end
+      for _, case in ipairs(T.cases) do
+        expect(table.concat(case.seen, " ") == table.concat(ORDER, " "), case.way, "the arm's work:", table.concat(case.seen, " "))
+        expect(case.machine.products_finished == case.pole and wood(case.machine) == case.wood + WOOD, case.way, "gives its wood")
+        stages("turned " .. case.way, case.machine, case.pole, case.machine.crafting_progress)
+        case.machine.destroy()
+      end
+      -- Now three that are turned while the arm is at work on a tree. They have no water, so nothing but the arm moves.
+      T.moved, T.stays, T.sawn, T.script = grove(-29.5, 40.5, "north"), grove(-9.5, 40.5, "north"), grove(10.5, 40.5, "north"), grove(30.5, 40.5, "north")
+      cut_now(T.moved, 6) cut_now(T.stays, 1) cut_now(T.sawn, 6)
+      return 130
+    end,
+    function()
+      if clip(T.moved) ~= "reach" or clip(T.stays) ~= "reach" then return 1, true end
+      local player = game.players[1]
+      local before = all_drawn("before", T.moved)
+      expect(before[6] > 1, "the pole stands", before[6])
+      expect(T.moved.rotate{by_player = player} and T.moved.direction == defines.direction.east, "the R key turns a grove")
+      local after = all_drawn("turned at work", T.moved)
+      for i = 1, POLES do expect(after[i] == before[i], "pole", i, "keeps its height", before[i], after[i]) end
+      expect(clip(T.moved) == "turn", "the arm sets out anew, as its tree went elsewhere", clip(T.moved))
+
+      local _, _, arm = clip(T.stays)
+      local was = {arm.animation, arm.animation_speed, arm.animation_offset}
+      T.stays.rotate{by_player = player}
+      all_drawn("turned beside its tree", T.stays)
+      _, _, arm = clip(T.stays)
+      expect(arm.animation == was[1] and arm.animation_speed == was[2] and arm.animation_offset == was[3], "the arm works on, as its tree stands where it stood", arm.animation)
+
+      T.script.direction = defines.direction.south -- no event tells of this
+      T.at = game.tick
+      return 1
+    end,
+    function()
+      local key, tree = clip(T.sawn)
+      if key ~= "back" and key ~= "turn-loaded" then return 1, true end
+      expect(key ~= "back" or tree == 2, "it carries the pole of tree 2", tree)
+      T.sawn.rotate{by_player = game.players[1]}
+      all_drawn("turned with the pole in the claw", T.sawn)
+      local _, arm = drawn(T.sawn)
+      expect(resting(arm), "the pole is cut, so the arm rests", arm.animation)
+      return math.max(1, T.at + 62 - game.tick)
+    end,
+    function()
+      all_drawn("turned by a script", T.script)
+      T.seen = {}
+      return 1
+    end,
+    function()
+      local key, tree = clip(T.moved)
+      T.seen[key .. (tree or "")] = true
+      if key ~= "rest" then return 5, true end
+      expect(T.seen.reach7 and T.seen.back7 and T.seen.strip and not T.seen.reach2, "it cut the pole at its new place")
+      local trees = drawn(T.moved)
+      expect(trees[6] <= 1, "and the pole is gone", trees[6])
+      -- All the way round, and it stands as it was built.
+      for _, way in ipairs({"south", "west", "north"}) do
+        T.moved.rotate{by_player = game.players[1]}
+        expect(T.moved.direction == defines.direction[way], "it faces", way)
+        all_drawn("round to " .. way, T.moved)
+      end
+      -- A copy keeps the way it faces, and so does the next quality's.
+      T.copy = T.script.clone{position = {30.5, 60.5}}
+      expect(T.copy.direction == defines.direction.south, "a copy faces the same way")
+      all_drawn("copy", T.copy)
+      -- Another mod clears every drawing of one that is turned.
+      rendering.clear("solarpunk")
+      return 62
+    end,
+    function()
+      all_drawn("drawn again", T.script)
+      all_drawn("drawn again", T.moved)
+      return 1
+    end,
+  }
+  return {["daisugi-grove"] = steps, ["daisugi-grove-turned"] = turned}
 end
