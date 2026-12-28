@@ -66,6 +66,7 @@ for _, part in ipairs({"glow_light", "rocket_glare_overlay_sprite", "rocket_flam
                        "rocket_smoke_bottom1_animation", "rocket_smoke_bottom2_animation"}) do
   flight[part] = nil
 end
+flight.flying_sound = nil -- no engine: the throw has a sound of its own
 
 local remnants = copy(data.raw["corpse"]["rocket-silo-remnants"])
 remnants.name = launcher.corpse
@@ -81,11 +82,19 @@ assert(launcher.circuit_connector, "the launcher takes circuit wires, as the sil
 -- What one hears (factorio-art examples/electric-launcher/sound): the air round the arm, a loop for each of its speeds, tied to the pictures of the graphics file. While a parcel waits the
 -- game plays none of them, only the idle sound, and that as well when the launcher stands empty: the hum of its power store.
 local ours = "__solarpunk__/sound/electric-launcher-"
+local layers = {} -- the names of the pictures with the arm, by its speed: "air-3-12" is one of the third. Each layer needs a name of its own, or its loop falls silent
+for _, view in pairs(launcher.graphics_set.working_visualisations) do
+  local speed = view.name and tonumber(view.name:match("^air%-(%d+)%-"))
+  if speed then
+    layers[speed] = layers[speed] or {}
+    table.insert(layers[speed], view.name)
+  end
+end
 local air = {}
 for i, volume in ipairs({0.18, 0.19, 0.2, 0.21, 0.22, 0.25, 0.27, 0.28}) do
   air[i] = {
     sound = {filename = ours .. "air-" .. i .. ".ogg", volume = volume, audible_distance_modifier = 0.5},
-    play_for_working_visualisations = {"air-" .. i},
+    play_for_working_visualisations = assert(layers[i], "no pictures of this speed"),
     fade_in_ticks = i == 1 and 60 or 20,
     fade_out_ticks = 40,
   }
@@ -98,7 +107,7 @@ launcher.working_sound = {
 }
 local once = {max_count = 3, remove = true, count_already_playing = true}
 launcher.doors_sound = {filename = ours .. "shutter.ogg", volume = 0.25, audible_distance_modifier = 0.5, aggregation = once}
-launcher.clamps_off_sound = {variations = sound_variations(ours .. "throw", 2, 0.5), aggregation = once} -- as the parcel sets out
+launcher.clamps_off_sound = {variations = sound_variations(ours .. "throw", 2, 0.4), aggregation = once} -- as the parcel sets out
 
 local part = copy(data.raw["item"]["rocket-part"])
 part.name = parcel

@@ -2,7 +2,7 @@
 Version: 0.24.0
 Date: 2026-12-27
   Major Features:
-    - Electric launcher: throws small parcels of up to 200 kg to space platforms, with electricity in place of most of the rocket fuel. A ship that asks for 2 inserters gets 10 and not 50, and different small things share a parcel. A parcel takes 10 processing units, 10 low density structures, 2 rocket fuel and 10 GJ: kilogram for kilogram as much as a rocket, so rockets stay the way to send a lot. It takes no modules, and a better one works faster. It opens after 100 space science packs. Space Age only.
+    - Electric launcher: throws small parcels of up to 200 kg to space platforms, with electricity in place of most of the rocket fuel. A long arm whirls the parcel round, faster and faster, and lets it fly up a chute when a ship calls. A ship that asks for 2 inserters gets 10 and not 50, and different small things share a parcel. A parcel takes 10 processing units, 10 low density structures, 2 rocket fuel and 10 GJ: kilogram for kilogram as much as a rocket, so rockets stay the way to send a lot. It takes no modules, and a better one works faster. It opens after 100 space science packs. Space Age only.
     - Lightning flowers: flowers of melted glass that light up when lightning strikes close by, the nearest first, and glow softly at night. They stand on every planet and on space platforms, and neither draw lightning nor protect from it. 10 stone, 1 holmium plate and 4 copper cables make 4. They open after 10 holmium plates. Space Age only.
   Features:
     - Scrap mosaic: a floor of scrap cast into concrete and ground flat, as good underfoot as concrete. 10 concrete and 5 scrap make 10. It opens after your first recycler. Space Age only.
