@@ -20,6 +20,7 @@ local function turbine(spec)
   entity.subgroup = "energy"
   entity.order = spec.order
   entity.minable = {mining_time = 0.5, result = name}
+  entity.next_upgrade = nil
   entity.max_health = spec.health
   entity.corpse = name .. "-remnants"
   entity.impact_category = spec.impact or entity.impact_category
