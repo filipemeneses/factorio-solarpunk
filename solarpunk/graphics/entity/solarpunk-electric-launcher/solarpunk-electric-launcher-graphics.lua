@@ -10,7 +10,7 @@
 -- The silo's arms go back from there to their first picture while the parcel flies: these pictures are the disc that falls apart into the empty arm, which stops. The first one is the arm at rest.
 -- The silo's doors are the shutter. They open by themselves when the parcel is done and shut after the throw.
 --
--- The light says how much strength has been gathered. The five cells of the store light up one after the other, the coils round the hub shine brighter with each speed, and small arcs jump from the rim,
+-- The light says how much strength has been gathered. Four cells of the store light up one after the other, the fifth when the parcel is ready, the coils round the hub shine brighter with each speed, and small arcs jump from the rim,
 -- more and more often. At the throw all of it goes off in one discharge up the chute.
 
 local path = "__solarpunk__/graphics/entity/solarpunk-electric-launcher/solarpunk-electric-launcher-"
@@ -35,8 +35,11 @@ local DISC = 4 -- ticks for each picture of the disc
 local HOLD = 270 -- ticks of disc that cover the silo's arms on their way up
 local START = 30 -- the first pictures, in which the arm gets going
 local COILS = 0.65 -- how bright the coils shine at full speed, of what lit-ring has
-local CELLS = {5, 9, 13, 17, 21} -- the speed at which each cell of the store lights up
+local CELLS = {6, 11, 16, 21} -- the speed at which each cell of the store lights up. The last one stays dark until the parcel is ready, or a full store would promise it for six minutes
+local READY = #CELLS + 1
 local ARCS = {[9] = 1, [13] = 2, [17] = 3, [21] = 4, [25] = 5} -- from which speed on arcs jump how often
+-- At full speed, for minutes, they are fewer, and two states take turns, or one sees the same ones again and again: {when, in ticks, which}. When the parcel is ready they jump as often as they can once more
+local CALM = {full = {{27, 2}}, ["full-2"] = {{9, 7}, {63, 11}}}
 
 -- One sheet, or one picture of it (`frame`, from 1), with what its numbers say.
 local function sheet(file, extra)
@@ -83,6 +86,13 @@ local function arcs(ticks, often, seed)
   return light("arcs", {frame_sequence = played})
 end
 
+local function struck(ticks, strikes)
+  local played = {}
+  for k = 1, ticks / 3 do played[k] = 49 end
+  for _, strike in pairs(strikes) do for i = 1, 4 do played[strike[1] / 3 + i] = strike[2] * 4 + i end end
+  return light("arcs", {frame_sequence = played})
+end
+
 local FULL = #SPEEDS + 1
 -- How much of the arm's shape is left at this speed, as in tools/melt.py: 1 up to 24 degrees a tick, 0 from 62. By as much the coils' light lies under the arm; the rest is seen through the whirl.
 local function shape(speed) local x = math.max(0, math.min(1, math.log(speed[2] * 360 / speed[3] / 24) / math.log(62 / 24))) return 1 - x * x * (3 - 2 * x) end
@@ -104,26 +114,28 @@ for i, speed in ipairs(SPEEDS) do
   covered[#covered + 1] = "air-" .. i
 end
 assert(angle == 0, "the arm has to end over the loader")
-state("full", DISC_ROUND, "full", "hold", FULL)
+state("full", DISC_ROUND, "full-2", "hold", FULL)
+state("full-2", DISC_ROUND, "full", "hold", FULL)
 state("hold", HOLD, "full", "still", FULL) -- to `full`: after a short power cut
-covered[#covered + 1], covered[#covered + 2] = "full", "hold"
+for _, name in pairs{"full", "full-2", "hold"} do covered[#covered + 1] = name end
 
 return function(launcher, parcel, remnants)
   local views = {
     -- always there, under the silo's arms: what one sees while a parcel waits. Without names: a sound tied to them would play for as long as the launcher gathers
     {animation = pictures("disc", {animation_speed = 1 / DISC}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
     {animation = light("glow-through", {frame = 1, tint = {COILS, COILS, COILS, COILS}}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
-    {animation = (function() local t = arcs(765, 5, 3) t.animation_speed = 1 / 3 return t end)(), always_draw = true, constant_speed = true, secondary_draw_order = 1},
+    {animation = sheet("hub", {frame = 1}), always_draw = true, secondary_draw_order = 1},
+    {animation = (function() local t = arcs(765, 1, 3) t.animation_speed = 1 / 3 return t end)(), always_draw = true, constant_speed = true, secondary_draw_order = 1},
 
     {animation = sheet("floor", {frame = 1}), draw_in_states = covered, always_draw = true, secondary_draw_order = 100},
     {animation = sheet("stop", {frame = SHOWN - require(path .. "blur").frame_count + 1}), draw_in_states = {"load", "unload"}, always_draw = true, secondary_draw_order = 102},
     {name = "load", animation = pictures("load"), draw_in_states = {"load"}, always_draw = true, secondary_draw_order = 103},
     {animation = pictures("load", {run_mode = "backward"}), draw_in_states = {"unload"}, always_draw = true, secondary_draw_order = 103},
-    {name = "air-full", animation = pictures("disc"), draw_in_states = {"full"}, always_draw = true, secondary_draw_order = 102},
+    {name = "air-full", animation = pictures("disc"), draw_in_states = {"full", "full-2"}, always_draw = true, secondary_draw_order = 102},
     {name = "air-hold", animation = loop("disc", HOLD, DISC), draw_in_states = {"hold"}, always_draw = true, secondary_draw_order = 102},
   }
   local function add(view) view.always_draw = true views[#views + 1] = view end
-  local function on(first) local t = {"full", "hold"} for i = #SPEEDS, first, -1 do t[#t + 1] = "air-" .. i end return t end
+  local function on(first) local t = {"full", "full-2", "hold"} for i = #SPEEDS, first, -1 do t[#t + 1] = "air-" .. i end return t end
   for i, speed in ipairs(SPEEDS) do add{name = "air-" .. i, animation = whirl(speed, from[i], i == 1), draw_in_states = {"air-" .. i}, secondary_draw_order = 102} end
   local whole = {} -- the states in which the arm still has its shape: the coils shine under it
   for i = 2, #SPEEDS do
@@ -135,21 +147,23 @@ return function(launcher, parcel, remnants)
     end
   end
   add{animation = light("glow-ring", {frame = 1}), draw_in_states = whole, apply_tint = "visual-state-color", secondary_draw_order = 101}
-  add{animation = light("glow-through", {frame = 1}), draw_in_states = {"full", "hold"}, apply_tint = "visual-state-color", secondary_draw_order = 103}
+  add{animation = light("glow-through", {frame = 1}), draw_in_states = {"full", "full-2", "hold"}, apply_tint = "visual-state-color", secondary_draw_order = 103}
   add{animation = light("glow-lamp", {frame = 1}), draw_in_states = covered, secondary_draw_order = 104} -- the green lamp: at work
   for i, first in ipairs(CELLS) do -- picture i has the first i of them
     local alight = {}
     for speed = first, (CELLS[i + 1] or #SPEEDS + 1) - 1 do alight[#alight + 1] = "air-" .. speed end
-    if i == #CELLS then alight[#alight + 1], alight[#alight + 2] = "full", "hold" end
+    if i == #CELLS then alight[#alight + 1], alight[#alight + 2] = "full", "full-2" end
     add{animation = light("glow-cells", {frame = i}), draw_in_states = alight, secondary_draw_order = 104}
   end
+  add{animation = light("glow-cells", {frame = READY}), draw_in_states = {"hold"}, secondary_draw_order = 104}
+  add{animation = sheet("hub", {frame = 1}), draw_in_states = on(11), secondary_draw_order = 103}
   add{animation = sheet("shine", {frame = 1, draw_as_light = true, blend_mode = "additive"}), draw_in_states = on(2), apply_tint = "visual-state-color", secondary_draw_order = 105}
   local often = 0
   for i, speed in ipairs(SPEEDS) do
     often = ARCS[i] or often
     if often > 0 then add{animation = arcs(speed[3], often, i), draw_in_states = {"air-" .. i}, secondary_draw_order = 105} end
   end
-  add{animation = arcs(DISC_ROUND, 5, 1), draw_in_states = {"full"}, secondary_draw_order = 105}
+  for name, strikes in pairs(CALM) do add{animation = struck(DISC_ROUND, strikes), draw_in_states = {name}, secondary_draw_order = 105} end
   add{animation = arcs(HOLD, 5, 2), draw_in_states = {"hold"}, secondary_draw_order = 105}
   launcher.graphics_set = {
     animation_progress = PACE,
@@ -181,13 +195,13 @@ return function(launcher, parcel, remnants)
   -- full store while it waits, the discharge, then nothing.
   local blurred, last = require(path .. "blur").frame_count - 1, SHOWN
   local DARK = require(path .. "burst").frame_count -- its last picture is empty
-  local floor, fast, slow, lit, lamp, burst = {2}, {blurred + 1}, {last - blurred + 1}, {#CELLS}, {1}, {DARK}
+  local floor, fast, slow, cap, lit, lamp, burst = {2}, {blurred + 1}, {last - blurred + 1}, {2}, {READY}, {1}, {DARK}
   local picture = 0
   for _, part in ipairs(STOP) do
     for _ = 1, part[1] do
       picture = picture + 1
       for _ = 1, part[2] do
-        floor[#floor + 1], lit[#lit + 1], lamp[#lamp + 1] = 1, #CELLS + 1, 2
+        floor[#floor + 1], lit[#lit + 1], lamp[#lamp + 1], cap[#cap + 1] = 1, READY + 1, 2, picture > blurred and 2 or 1
         fast[#fast + 1] = math.min(picture, blurred + 1)
         slow[#slow + 1] = picture > blurred and picture - blurred or last - blurred + 1
         burst[#burst + 1] = math.min(#burst, DARK)
@@ -197,7 +211,7 @@ return function(launcher, parcel, remnants)
   local function backward(t) local b = {} for k = #t, 1, -1 do b[#b + 1] = t[k] end return b end
   local function way(file, t, how) return (how or pictures)(file, {frame_sequence = backward(t), animation_speed = ARMS}) end
   launcher.arm_01_back_animation = way("floor", floor)
-  launcher.arm_02_right_animation = {layers = {way("stop", slow), way("blur", fast)}}
+  launcher.arm_02_right_animation = {layers = {way("stop", slow), way("blur", fast), way("hub", cap)}}
   launcher.arm_03_front_animation = {layers = {way("glow-cells", lit, light), way("glow-lamp", lamp, light), way("burst", burst, light)}}
 
   -- The parcel. It is drawn only once it has left the disc: the slots that the silo's light and smoke use fade in with the way they have gone. It sets out AHEAD tiles below.

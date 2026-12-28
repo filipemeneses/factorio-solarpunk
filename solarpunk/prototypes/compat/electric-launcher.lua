@@ -87,7 +87,7 @@ assert(launcher.circuit_connector, "the launcher takes circuit wires, as the sil
 local ours = "__solarpunk__/sound/electric-launcher-"
 local DISC = {filename = ours .. "disc.ogg", volume = 1.00, audible_distance_modifier = 0.7}
 local run_up = {{sound = DISC, play_for_working_visualisations = {"air-full"}, fade_in_ticks = 20, fade_out_ticks = 40}}
-for i, volume in ipairs({0.68, 0.69, 0.72, 0.68, 0.77, 0.73, 0.79, 0.79, 0.83, 0.83, 0.89, 0.91, 0.92, 0.93, 0.97, 0.95, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 0.99, 1.00, 1.00}) do
+for i, volume in ipairs({0.68, 0.70, 0.72, 0.68, 0.77, 0.74, 0.79, 0.79, 0.84, 0.84, 0.89, 0.91, 0.92, 0.93, 0.97, 0.95, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00}) do
   run_up[#run_up + 1] = {
     sound = {filename = ours .. "air-" .. i .. ".ogg", volume = volume, audible_distance_modifier = 0.7},
     play_for_working_visualisations = {"air-" .. i},
