@@ -4,13 +4,15 @@
 -- take over when the sun is away.
 --
 -- The game's visual states play it. As it wakes, the crust breaks where the light lands, a load of ore slides in, the pot leans over and a tongue of metal runs over
--- the lip until it is a broad sheet. Then two loops take turns, which differ only in the way the ore swims, for as long as there is work. As it goes to rest the
--- sheet thins and tears off, the pot stands up and the crust closes.
+-- the lip until it is a broad sheet. Then two loops take turns for as long as there is work: in one the lenses swing to the west and back, in the other to the east,
+-- and the ore swims another way. The box of ore jolts before it lets a load go. As it goes to rest the sheet thins and tears off, the pot stands up and the crust
+-- closes.
 --
 -- Day and night are one set of pictures. Sunlight is an ordinary picture, so it goes out with the day. What shines by itself, the metal and the coils, has a layer of
 -- light besides, `night-...`: what the picture by day has to be multiplied with to become the picture by night. By day it doesn't show.
 --
--- That the coils draw power the game's states can't tell. `coils` are two animations for a script to lay over the machine: they turn red hot, and they cool down.
+-- That the coils draw power the game's states can't tell. `coils` are animations for a script to lay over the machine: the coils turn red hot and cool down, and
+-- meanwhile the lenses come to rest without light and stir again.
 
 local path = "__solarpunk__/graphics/entity/solarpunk-solar-foundry/solarpunk-solar-foundry-"
 
@@ -27,7 +29,7 @@ local states =
 }
 
 -- The pictures of a sheet, counted from 1. The last cell of `tilt` and of `sun` is empty: there the pot stands as in the base, or there is no sun.
-local CELLS = {tilt = 14, rest = 1, wakes = 15, sleeps = 15, lit = 1, melt = 30, ladle = 30, pour = 20, slide = 35, sun = 7}
+local CELLS = {tilt = 14, rest = 1, wakes = 15, sleeps = 15, lit = 1, melt = 30, ladle = 30, pour = 20, slide = 39, sun = 7, edge = 1, swing = 15, jolt = 5, still = 4}
 CELLS["ore-west"], CELLS["ore-east"], CELLS["shine-wakes"], CELLS["shine-sleeps"] = 30, 30, 15, 15
 CELLS["night-wakes"], CELLS["night-works"], CELLS["night-sleeps"], CELLS.hot = 15, 1, 15, 8
 
@@ -65,17 +67,43 @@ local function show(name, file, when, pictures, how)
   })
 end
 
+-- The box of ore jolts before it lets a load go: picture, one every second tick, and which of the four pictures of the jolt it shows. The last cells of `slide` are
+-- the ore on the chute in those four. The fifth picture of `jolt` is the edge of the box at rest: the base goes without it, for a jolt lets the ground be seen there.
+local JOLT_WAKES = {[1] = 1, [2] = 1, [3] = 2, [4] = 3, [5] = 4}
+local JOLT_WORKS = {[2] = 1, [3] = 1, [4] = 2, [5] = 3, [6] = 3, [7] = 4}
+local function jolts(jolt, ticks)
+  return numbers(ticks / 2, function(f) return jolt[f] or CELLS.jolt end)
+end
+
 -- The ore on the chute lies still at 1; the gate lets a load go after so many ticks, and it has a picture every second tick, 26 of them. In the last eight, lumps that
 -- have landed stay in view until the next picture of `ore-...` takes them over. `wakes` shows them itself, so for it those eight come once more without them.
 local SLIDES, LANDED = 26, 19
-local function slides(gate, ticks, bare)
+local function slides(gate, jolt, ticks, bare)
   return numbers(ticks / 2, function(f)
     local k = f - gate
+    if k < 1 and jolt[f] then return CELLS.slide - 4 + jolt[f] end
     if k < 1 or k > SLIDES then return 1 end
     return k + 1 + (bare and k >= LANDED and SLIDES + 1 - LANDED or 0)
   end)
 end
-local GATE_WAKES, GATE_WORKS = 2, 6 -- in pictures of `slide`
+local GATE_WAKES, GATE_WORKS = 3, 6 -- in pictures of `slide`
+
+-- The lenses swing out, stay for a moment, swing back and rest, a picture every second tick. Cell 8 of `swing` is the middle, 1 the far west, 15 the far east. The
+-- light between them is in the same pictures.
+local MIDDLE, OUT, BACK = 8, {6, 50}, {72, 116} -- ticks
+local function eased(span, tick)
+  local x = math.max(0, math.min(1, (tick - span[1]) / (span[2] - span[1])))
+  return x * x * (3 - 2 * x)
+end
+local function swings(side)
+  return numbers(WORKS / 2, function(f)
+    local tick = 2 * f - 1
+    return MIDDLE + side * math.floor((MIDDLE - 1) * (eased(OUT, tick) - eased(BACK, tick)) + 0.5)
+  end)
+end
+
+-- The edge of the lenses at rest: the base goes without that as well.
+show("lenses", "edge", {"rests", "wakes", "sleeps"})
 
 show("rests", "rest", {"rests"})
 
@@ -94,12 +122,16 @@ show("ore-east", "ore-east", {"east"})
 show("ladle", "ladle", works)
 show("pour", "pour", works, numbers(60, function(f) return (f - 1) % CELLS.pour + 1 end)) -- three times a loop, two ticks a picture
 
+show("box", "jolt", {"rests", "sleeps"}, {CELLS.jolt})
+show("jolts-wakes", "jolt", {"wakes"}, jolts(JOLT_WAKES, WAKES))
+show("jolts", "jolt", works, jolts(JOLT_WORKS, WORKS))
 show("chute", "slide", {"rests", "sleeps"}, {1})
-show("slides-wakes", "slide", {"wakes"}, slides(GATE_WAKES, WAKES, true))
-show("slides", "slide", works, slides(GATE_WORKS, WORKS))
+show("slides-wakes", "slide", {"wakes"}, slides(GATE_WAKES, JOLT_WAKES, WAKES, true))
+show("slides", "slide", works, slides(GATE_WORKS, JOLT_WORKS, WORKS))
 
 show("sun-wakes", "sun", {"wakes"}, {1, 2, 3, 4, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6})
-show("sun", "sun", works, {6})
+show("swings-west", "swing", {"west"}, swings(-1))
+show("swings-east", "swing", {"east"}, swings(1))
 show("sun-sleeps", "sun", {"sleeps"}, {3, 2, 1, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7})
 
 show("night-wakes", "night-wakes", {"wakes"}, nil, "light")
@@ -120,6 +152,9 @@ table.insert(visuals,
 })
 -- The game draws a frozen one from the place of the pipe's connection.
 local function frozen(side, shift) return sheet("pipe-" .. side .. "-frozen", {shift = shift}) end
+
+local function fades(pictures) return sheet("still", {frame_count = CELLS.still, frame_sequence = pictures}) end
+local HEATS = CELLS.hot
 
 return
 {
@@ -145,8 +180,11 @@ return
   },
   coils =
   {
-    heats = sheet("hot", {frame_count = CELLS.hot, frame_sequence = numbers(100, function(f) return math.min(f, CELLS.hot) end)}), -- hot at the eighth, and stays so
-    cools = sheet("hot", {frame_count = CELLS.hot, frame_sequence = numbers(CELLS.hot - 1, function(f) return CELLS.hot - f end)}),
+    heats = sheet("hot", {frame_count = HEATS, frame_sequence = numbers(100, function(f) return math.min(f, HEATS) end)}), -- hot at the eighth, and stays so
+    cools = sheet("hot", {frame_count = HEATS, frame_sequence = numbers(HEATS - 1, function(f) return HEATS - f end)}),
+    -- The lenses at rest and dark, in four steps of opacity: they cover the lenses that swing and the light, picture for picture with the two above.
+    rests = fades(numbers(100, function(f) return math.min(math.ceil(f / 2), CELLS.still) end)),
+    stirs = fades(numbers(HEATS - 1, function(f) return math.ceil((HEATS - f) / 2) end)),
   },
   remnants = sheet("remnants", {direction_count = 1}),
   pipes_frozen = {north = frozen("north", {-1, 3}), east = frozen("east", {-3, -1}), south = frozen("south", {1, -3}), west = frozen("west", {3, 1})},

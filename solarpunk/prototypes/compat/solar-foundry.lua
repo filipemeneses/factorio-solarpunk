@@ -25,8 +25,9 @@ local function ours(prototype)
   return prototype
 end
 
--- In time with the pictures: an accent's `frame` counts the pictures of the visualisation it names. The ore thuds 8 to 11 ticks after its sound
--- begins, the pot 26 to 28, so each begins that much before something lands. Made with ElevenLabs, cut and levelled by factorio-art's
+-- In time with the pictures: an accent's `frame` counts the pictures of the visualisation it names. The ore's sound swells 7 to 16 ticks after
+-- it begins, the pot thuds after 21 to 43, so each begins that much before something lands. A load of ore is heard every two seconds for as long as a foundry works: it is one
+-- low swell without an edge, quieter than the metal's own sound. Knocking stones rattled there. Made with ElevenLabs, cut and levelled by factorio-art's
 -- tools/sound.py, which also says how loud each is to play: examples/solar-foundry/sound/sounds.yaml.
 local function sound(file, volume, count)
   local variations = {}
@@ -38,7 +39,7 @@ end
 local function accent(during, frame, ...)
   return {sound = sound(...), play_for_working_visualisation = during, frame = frame}
 end
-local ore, pot = {"ore", 0.33, 3}, {"tilt", 0.37, 3}
+local ore, pot = {"sinks", 0.15, 3}, {"tilt", 0.37, 3}
 local working_sound =
 {
   main_sounds =
@@ -48,10 +49,8 @@ local working_sound =
   sound_accents =
   {
     accent("wakes", 3, table.unpack(pot)), -- the pot leans over
-    accent("slides-wakes", 18, table.unpack(ore)), -- the first lumps of ore land in the metal
-    accent("slides-wakes", 23, table.unpack(ore)), -- and the last
-    accent("slides", 22, table.unpack(ore)),
-    accent("slides", 27, table.unpack(ore)),
+    accent("slides-wakes", 21, table.unpack(ore)), -- a load of ore lands in the metal
+    accent("slides", 24, table.unpack(ore)),
     accent("sleeps", 2, table.unpack(pot)), -- the pot stands up
   },
   max_sounds_per_prototype = 2, -- as the foundry
