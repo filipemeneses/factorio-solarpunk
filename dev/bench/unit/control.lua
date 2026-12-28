@@ -229,6 +229,27 @@ for scene, name in pairs{["walkers-ice"] = S .. "ice-path", ["walkers-concrete"]
     for i = 0, count - 1 do make("character", 2, i * 2 + 1, {raise_built = false}).walking_state = {walking = true, direction = defines.direction.east} end
   end}
 end
+
+-- 500 turbines on land, and beside them this many at sea, ten to a substation, or as many more on land.
+local function turbines(count)
+  for i = 0, count - 1 do
+    local x, y = i % 50 * 5, -80 + math.floor(i / 50) * 5
+    make(S .. "wind-turbine-2", x, y)
+    if i % 2 == 0 then make("medium-electric-pole", x + 2.5, y + 2.5, {raise_built = false}) end
+  end
+end
+SCENES["wind-on-land"] = {build = function(count) turbines(500 + count) return count end}
+SCENES["wind-at-sea"] = {build = function(count)
+  local across, most = 5, math.ceil(config.most / 10)
+  turbines(500)
+  fill("deepwater", -10, 0, across * 44 + 10, math.ceil(most / across) * 28 + 10)
+  for i = 0, count / 10 - 1 do
+    local x, y = i % across * 44, 4 + math.floor(i / across) * 28
+    make(S .. "offshore-substation", x + 20, y + 21)
+    for n = 0, 9 do make(S .. "offshore-wind-turbine", x + 4 + n % 5 * 8, y + 4 + math.floor(n / 5) * 8) end
+  end
+  return count
+end}
 -- With --space-age. Single tiles of the lit ice path beside as many of concrete, and the ice lantern beside the one of beeswax, by night.
 for scene, name in pairs{["ice-path"] = S .. "ice-path", ["concrete-path"] = "concrete"} do
   SCENES[scene] = {daytime = 0.45, build = function(count)

@@ -12,20 +12,26 @@ How the mod's items compare with the ones you already know. Back to the [mod's p
 
 The tracker needs 3 free tiles to its east and west, or its neighbours shade it.
 
-| Wind | Wind turbine, steel or timber | Whale-fin wind turbine | Solar panel |
-|---|---|---|---|
-| Average power | **165 kW** | **550 kW** | 42 kW |
-| Range | 30–300 kW | 100 kW–1 MW | 0–60 kW |
-| Footprint | 3×3 | 4×4 | 3×3 |
+| Wind | Wind turbine, steel or timber | Whale-fin wind turbine | Offshore wind turbine | Solar panel |
+|---|---|---|---|---|
+| Average power | **165 kW** | **550 kW** | **5.6 MW** | 42 kW |
+| Range | 30–300 kW | 100 kW–1 MW | 3.2–8 MW | 0–60 kW |
+| Footprint | 3×3 | 4×4 | 8×8, on water | 3×3 |
 
 With Space Age, by planet:
 
-| Average power | Wind turbine, steel or timber | Whale-fin wind turbine | Solar panel |
-|---|---|---|---|
-| Nauvis | **165 kW** | **550 kW** | 42 kW |
-| Vulcanus | 165 kW | **550 kW** | **168 kW** |
-| Gleba | **99 kW** | **330 kW** | 21 kW |
-| Fulgora | **66 kW** | **220 kW** | 8.4 kW |
+| Average power | Wind turbine, steel or timber | Whale-fin wind turbine | Offshore wind turbine | Solar panel |
+|---|---|---|---|---|
+| Nauvis | **165 kW** | **550 kW** | **5.6 MW** | 42 kW |
+| Vulcanus | 165 kW | **550 kW** | – | **168 kW** |
+| Gleba | **99 kW** | **330 kW** | **3.4 MW** | 21 kW |
+| Fulgora | **66 kW** | **220 kW** | – | 8.4 kW |
+
+| Collecting power | Offshore substation | Substation |
+|---|---|---|
+| Reach | **40 tiles around, turbines at sea only** | 9 tiles around, every machine |
+| Wire reach | **50 tiles**, 32 to a big electric pole | 18 tiles |
+| Footprint | 6×6, on water | 2×2 |
 
 | Big poles | Wind pole | Big electric pole |
 |---|---|---|

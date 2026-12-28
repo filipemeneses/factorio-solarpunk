@@ -35,6 +35,7 @@ require("prototypes.base.wind-pole")
 require("prototypes.base.wind-turbine")
 require("prototypes.base.weather-vane")
 require("prototypes.base.sun-lily")
+require("prototypes.base.offshore-wind") -- after the turbines and the lily, whose rules it shares
 require("prototypes.base.solar-furnace")
 require("prototypes.base.retrofit-workbench")
 require("prototypes.base.retrofits") -- after what it makes

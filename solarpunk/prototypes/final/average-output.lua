@@ -39,12 +39,12 @@ end
 
 -- `rating` is what the building, or the hidden part that works for it, makes at the most. The lines for the wind name it, as
 -- the game puts a "Max. output" of its own under a turbine, which knows no quality.
-local function tell(building, rating, share, calm)
+local function tell(building, rating, share, calm, here) -- here: it stands on none of the windier planets
   local watts = util.parse_energy(rating) * 60
   local fields = building.custom_tooltip_fields or {}
   building.custom_tooltip_fields = fields
   fields[#fields + 1] = line(calm and "solarpunk.output-in-strong-wind" or "description.maximum-power-output", watts)
-  if calm and windiest then fields[#fields + 1] = line("solarpunk.output-in-strong-wind", watts * gale, windiest) end
+  if calm and windiest and not here then fields[#fields + 1] = line("solarpunk.output-in-strong-wind", watts * gale, windiest) end
   fields[#fields + 1] = line(average, watts * share)
   if calm then fields[#fields + 1] = line("solarpunk.output-in-calm", watts * calm) end
 end
@@ -54,6 +54,20 @@ local windy = wind.average()
 for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2"}) do
   tell(interfaces[name], interfaces[name].energy_production, windy, wind.CALM)
 end
+local offshore = interfaces["solarpunk-offshore-wind-turbine"]
+tell(offshore, offshore.energy_production, wind.at_sea(windy), wind.CALM_AT_SEA, true) -- a straight line of the wind on land, and so is its average
+
+-- How far the substation at sea gathers its turbines, for every quality.
+local substation = data.raw["electric-pole"]["solarpunk-offshore-substation"]
+local function reach(spec)
+  local further = spec and (spec.electric_pole_supply_area_distance_bonus or spec.level) or 0
+  return {"solarpunk.tiles", string.format("%.4g", require("prototypes.base.offshore-reach") * math.min(64, substation.supply_area_distance + further))}
+end
+local reaches = {}
+for quality, spec in pairs(data.raw["quality"]) do reaches[quality] = reach(spec) end
+substation.custom_tooltip_fields =
+  {{name = {"solarpunk.gathers-turbines"}, value = reach(), quality_header = "quality-tooltip.increases", quality_values = reaches}}
+
 tell(data.raw["electric-pole"]["solarpunk-wind-pole"], interfaces["solarpunk-wind-pole-rotor"].energy_production, windy, wind.CALM)
 tell(simple["solarpunk-sun-lily"], data.raw["solar-panel"]["solarpunk-sun-lily-power"].production, sunlight.average())
 tell(simple["solarpunk-solar-canopy"], data.raw["solar-panel"]["solarpunk-solar-canopy-power"].production, sunlight.average())

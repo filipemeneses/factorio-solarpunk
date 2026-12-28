@@ -38,6 +38,7 @@ end
 for _, name in pairs({"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2"}) do
   tell_wind("electric-energy-interface", name, "wind-by-planet-turbine", "gleba", "fulgora")
 end
+tell_wind("electric-energy-interface", "solarpunk-offshore-wind-turbine", "wind-by-planet-sea", "gleba")
 tell_wind("electric-pole", "solarpunk-wind-pole", "wind-by-planet-pole", "gleba", "fulgora", "aquilo")
 tell_wind("constant-combinator", "solarpunk-weather-vane", "wind-by-planet-vane", "gleba", "fulgora")
 
@@ -137,6 +138,11 @@ data.raw["simple-entity-with-owner"]["solarpunk-sun-lily"].surface_conditions =
 {
   {property = "pressure", min = 1000, max = 2000},
 }
+
+-- The turbines at sea and their substation stand in the same water.
+for kind, name in pairs({["electric-energy-interface"] = "solarpunk-offshore-wind-turbine", ["electric-pole"] = "solarpunk-offshore-substation"}) do
+  data.raw[kind][name].surface_conditions = {{property = "pressure", min = 1000, max = 2000}}
+end
 
 -- The restoration port restores Nauvis's own ground, with trees that grow only there.
 data.raw["assembling-machine"]["solarpunk-restoration-port"].surface_conditions =

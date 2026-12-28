@@ -2,6 +2,7 @@
 -- sets from the shared wind every second, between a tenth of its rating and the full rating.
 -- Tier 1 stands on 3x3, the solar panel's grid; tier 2 on 4x4, so the two don't fast-replace.
 -- The timber turbine has tier 1's size, power and technology: only its look and its recipe differ.
+-- The turbine at sea is one of them too (prototypes/base/offshore-wind.lua), so this hands on what makes one.
 -- Art: factorio-art examples/wind-turbine, examples/wind-turbine-2 and examples/timber-wind-turbine.
 
 local function turbine(spec)
@@ -36,6 +37,8 @@ local function turbine(spec)
   -- Packed as 4x4 pieces: the empty space between the blades stays out of video memory.
   for _, layer in pairs(entity.animation.layers) do layer.dice = 4 end
   entity.continuous_animation = true
+  entity.stateless_visualisation = graphics.stateless_visualisation -- the foam round the one at sea
+  entity.rotated_sound = require("prototypes.quiet-turn") -- all of them face the wind
   entity.energy_source =
   {
     type = "electric",
@@ -81,6 +84,7 @@ local function turbine(spec)
   }
 
   data:extend({entity, wreck, item, recipe})
+  if spec.technology == false then return end -- prototypes/steps.lua opens it
   local unlock = {type = "unlock-recipe", recipe = name}
   if spec.technology then -- another turbine's
     table.insert(data.raw["technology"][spec.technology].effects, unlock)
@@ -151,3 +155,5 @@ turbine{
   research = 200,
   science = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}, {"chemical-science-pack", 1}},
 }
+
+return turbine
