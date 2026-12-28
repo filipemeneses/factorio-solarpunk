@@ -1,0 +1,68 @@
+-- Solar foundry (5x5): the game's foundry on sunlight, the third after the solar kiln and the solar furnace (loaded only with Space Age).
+-- Mirrors melt the ore, so it takes no power and pollutes nothing. It rests at night, and under a sun weaker than Nauvis's it works in turns:
+-- scripts/solar-furnace.lua runs it with the other two.
+--
+-- Like them it works as fast as the machine it follows, has half its module slots and no beacons, and needs air, so it stays off space platforms:
+-- there is no night up there, and it would melt for less than half of what the game's foundry costs.
+--
+-- Recipes, pipes and size are the foundry's own, and both are in one group for fast replacement. So one laid over the other keeps the recipe, the
+-- fluids and the work under way. prototypes/final/solar-foundry.lua looks again after all mods have changed the foundry.
+--
+-- Art: factorio-art examples/solar-foundry.
+
+local wires = require("prototypes.circuit-wires")
+local retrofit = require("prototypes.base.retrofits")
+
+local name = "solarpunk-solar-foundry"
+local icon = "__solarpunk__/graphics/icons/solar-foundry.png"
+local graphics = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
+local vanilla = data.raw["assembling-machine"]["foundry"]
+
+local foundry = table.deepcopy(vanilla)
+foundry.name = name
+foundry.icon, foundry.icon_size, foundry.icons = icon, 64, nil
+foundry.minable = {mining_time = 0.3, result = name}
+foundry.next_upgrade = nil
+foundry.corpse = name .. "-remnants"
+foundry.energy_source = {type = "void"}
+foundry.module_slots = 2
+foundry.effect_receiver = {base_effect = {productivity = 0.5}, uses_module_effects = true, uses_beacon_effects = false, uses_surface_effects = true}
+-- Sun and air: the rule for all that works by sunlight (compat/space-age.lua).
+foundry.surface_conditions = {{property = "solar-power", min = 1}, {property = "pressure", min = 10}}
+foundry.circuit_connector = wires{26, 18, 16.5, 8}
+
+local remnants = table.deepcopy(data.raw["corpse"][vanilla.corpse])
+remnants.name = foundry.corpse
+remnants.localised_name = {"remnant-name", {"entity-name." .. name}}
+remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
+remnants.animation = graphics.remnants
+graphics.remnants = nil
+
+for _, box in pairs(foundry.fluid_boxes) do
+  if type(box) == "table" and box.pipe_picture_frozen then box.pipe_picture_frozen = graphics.pipes_frozen end
+end
+graphics.pipes_frozen = nil
+foundry.graphics_set, foundry.graphics_set_flipped = graphics, nil
+
+local item = table.deepcopy(data.raw["item"]["foundry"])
+item.name = name
+item.icon, item.icon_size, item.icons = icon, 64, nil
+item.place_result = name
+item.order = item.order .. "-s[" .. name .. "]"
+
+-- What a foundry is made of, and for the mirrors 50 tungsten plates and 50 steel plates more. Steel costs next to nothing once there are foundries,
+-- the tungsten is what makes the price. Made where a foundry can be made: on Vulcanus.
+local recipe = table.deepcopy(data.raw["recipe"]["foundry"])
+recipe.name = name
+recipe.results = {{type = "item", name = name, amount = 1}}
+local mirrors = {{"tungsten-plate", 50}, {"steel-plate", 50}}
+for _, part in ipairs(mirrors) do
+  local there
+  for _, ingredient in pairs(recipe.ingredients) do
+    if ingredient.name == part[1] then ingredient.amount, there = ingredient.amount + part[2], true end
+  end
+  if not there then table.insert(recipe.ingredients, 2, {type = "item", name = part[1], amount = part[2]}) end
+end
+
+data:extend({foundry, remnants, item, recipe})
+retrofit(name, "foundry", mirrors)
