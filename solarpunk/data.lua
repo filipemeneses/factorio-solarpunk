@@ -49,7 +49,10 @@ require("prototypes.base.beehive")
 require("prototypes.base.beeswax-lantern")
 require("prototypes.base.tips")
 require("prototypes.base.achievements")
-if mods["space-age"] then require("prototypes.compat.vulcanus") end
+if mods["space-age"] then
+  require("prototypes.compat.vulcanus")
+  require("prototypes.compat.figures")
+end
 require("prototypes.steps") -- after all that it opens
 
 if mods["recycler"] then

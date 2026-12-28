@@ -61,5 +61,8 @@ local libraries =
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards
   require("scripts.built").library, -- tells all of the above what was built
 }
+if script.active_mods["space-age"] then
+  for _, library in ipairs(require("scripts.figures")) do table.insert(libraries, 1, library) end
+end
 libraries[#libraries + 1] = require("scripts.event-filters")(libraries)
 handler.add_libraries(libraries)

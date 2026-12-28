@@ -68,6 +68,11 @@ if mods["space-age"] then
     {"solarpunk-ember-lantern", after = "solarpunk-basalt-paving", count = 20, needs = {"foundry"}, since = "0.22.0", shown = true},
     {"solarpunk-ash-hollow", after = "solarpunk-basalt-paving", count = 50, needs = {"calcite-processing", "solarpunk-gardening"}, since = "0.22.0"},
   }) do STEPS[#STEPS + 1] = step end
+  -- 20 of a planet's own ground open its figures.
+  for _, set in ipairs(require("prototypes.compat.figure-sets")) do
+    local opens = set.opens
+    STEPS[#STEPS + 1] = {set.name, after = opens.after, count = opens.count, needs = opens.needs, since = opens.since}
+  end
 end
 -- A retired machine, after the machine it is made of. `was` is that machine: whoever could make it had the retired one too.
 for _, row in ipairs(require("prototypes.base.retired-list")) do

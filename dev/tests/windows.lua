@@ -99,6 +99,10 @@ return function(say, expect, lab_surface)
     },
   }
 
+  if script.active_mods["space-age"] then
+    for _, set in ipairs(require("__solarpunk__/prototypes/compat/figure-sets")) do OPENERS[set.name .. "-open"] = building(set.name) end
+  end
+
   -- The window that is open, and the parts of it that the mouse can hit: {path of places in it, element}.
   local function shown()
     for _, place in ipairs(WINDOWS) do
