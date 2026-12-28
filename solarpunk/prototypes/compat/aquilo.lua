@@ -28,6 +28,7 @@ paved({
 })
 local path = data.raw.tile["solarpunk-ice-path"]
 path.collision_mask = table.deepcopy(ice.collision_mask)
+path.decorative_removal_probability = 1 -- the planet's stones may lie on ice, so they would stay on this one too: it is laid clean, as the ice platform is
 for _, sound in ipairs{"walking_sound", "landing_steps_sound", "driving_sound"} do path[sound] = table.deepcopy(ice[sound]) end
 
 -- Its answer to a footstep: a curtain of green light that opens from under the foot, and behind it a wider veil, turquoise into violet, that lives longer. So a trail

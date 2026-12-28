@@ -90,6 +90,17 @@ return function(say, expect, lab_surface)
       expect(lays(s, "concrete", -20, 1), "concrete goes over the path")
       fill(s, "concrete", -30, 5, 10, 8)
       expect(lays(s, PATH, -20, 6), "the path goes over concrete")
+      -- It is laid clean: no loose stone stays on it. Concrete leaves a few.
+      local stones, spread = {}, {}
+      for name in pairs(prototypes.decorative) do if name:find("^lithium") then stones[#stones + 1] = name end end
+      table.sort(stones)
+      fill(s, "ice-rough", -20, -26, 20, -23)
+      for x = -19, 18 do spread[#spread + 1] = {name = stones[(x + 19) % #stones + 1], position = {x, -25}, amount = 4} end
+      s.create_decoratives{check_collision = false, decoratives = spread}
+      local function lying() return #s.find_decoratives_filtered{area = {{-20, -26}, {20, -23}}, name = stones} end
+      local before = lying()
+      fill(s, PATH, -20, -26, 20, -23)
+      expect(before >= 30 and lying() == 0, "no stone stays on it: of", before, "left", lying())
       -- The lantern: at noon, without wire or heat.
       C.lantern = put(s, LANTERN, 0.5, 15.5)
       expect(not C.lantern.get_wire_connectors(false)[defines.wire_connector_id.circuit_red], "nothing to wire")
