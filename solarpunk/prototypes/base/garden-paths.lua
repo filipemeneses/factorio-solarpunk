@@ -187,9 +187,9 @@ path_tile({
 
 -- The four paved paths. Each is four 8 x 8-tile textures, so nothing repeats from tile to tile, worn in patches:
 -- stones sunk, cracked or gone, dirt over the lowest, moss and grass in the joints. They lie over stone path (11),
--- concrete (13) and refined concrete (17) at layers 21-23, and frozen at 24-26; scrap mosaic at 27 and 30, hexagon pavers at 32 and 35, basalt paving at 38 and 41.
--- Those three share a layer with one coloured concrete each (28-38), and all lie under the boardwalk's trim (39-44). On Aquilo they freeze away from heat, as concrete does,
--- unless they are of ice themselves (freezes = false).
+-- concrete (13) and refined concrete (17) at layers 21-23, and frozen at 24-26; scrap mosaic at 27 and 30, the lit ice path at 29, hexagon pavers at 32
+-- and 35, basalt paving at 38 and 41. Those four share a layer with one coloured concrete each (28-38), and all lie under the boardwalk's trim (39-44).
+-- On Aquilo they freeze away from heat, as concrete does, unless they are of ice themselves (freezes = false).
 local function paved(def)
   def.peer, def.edge, def.material = "stone-path", true, true
   path_tile(def)
