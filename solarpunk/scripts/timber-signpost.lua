@@ -460,4 +460,19 @@ local function watch()
   end
 end
 
-return {events = events, on_nth_tick = {[7] = watch}}
+-- Turns a post with nothing but one blank square board to a direction, with an item's picture and a text. Leaves any other
+-- post alone, as somebody has made it their own.
+local function point(surface, position, aim, item, text)
+  local boards = {}
+  for _, board in pairs(surface.find_entities_filtered{type = "display-panel", position = position}) do
+    if BOARDS[board.name] then boards[#boards + 1] = board end
+  end
+  local board = boards[1]
+  if #boards ~= 1 or BOARDS[board.name].aim ~= "s" or board.display_panel_icon or board.display_panel_text ~= "" then return end
+  if item then board.display_panel_icon = {type = "item", name = item} end
+  board.display_panel_text = text
+  surface.play_sound{path = "entity-build/" .. NAME, position = position}
+  return become(board, BOARDS[board.name].paint, BOARDS[board.name].place, aim)
+end
+
+return {events = events, on_nth_tick = {[7] = watch}, point = point}

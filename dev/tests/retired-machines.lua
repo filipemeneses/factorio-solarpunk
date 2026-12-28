@@ -77,7 +77,7 @@ return function(say, expect, lab_surface)
           end
         end
       end
-      expect(count == (script.active_mods["space-age"] and 34 or 30), "machines:", count)
+      expect(count == (script.active_mods["space-age"] and 36 or 32), "machines:", count)
       say(count, "retired machines")
     end,
   }}

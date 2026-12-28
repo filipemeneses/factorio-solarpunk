@@ -53,6 +53,7 @@ handler.add_libraries({
   require("scripts.tree-health"),
   require("scripts.daisugi-grove"),
   require("scripts.tree-blueprints"),
+  require("scripts.abandoned-workshops"),
   require("scripts.achievements"), -- after the features it looks back at
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards
 })

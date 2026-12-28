@@ -125,8 +125,9 @@ return function(t, look)
     end
     for _, animal in pairs{"cat", "dog"} do remote.call("solarpunk-pets", "remove", "old " .. animal) end
     for _, vehicle in pairs{e.rover, e.bicycle} do local driver = vehicle.valid and vehicle.get_driver() if driver then driver.destroy() end end
-    for _, s in pairs(game.surfaces) do for _, x in pairs(s.find_entities_filtered{force = "player"}) do
-      if x.valid and x.name:find("^solarpunk") and prototypes.entity[x.name].mineable_properties.minable and (not x.prototype.hidden or x.type == "car") then x.destroy{raise_destroy = true}
+    -- the neutral ones are an abandoned workshop's, on land that was explored since; its solar panel and its dead are only hidden from lists
+    for _, s in pairs(game.surfaces) do for _, x in pairs(s.find_entities_filtered{force = {"player", "neutral"}}) do
+      if x.valid and x.name:find("^solarpunk") and prototypes.entity[x.name].mineable_properties.minable and (not x.prototype.hidden or x.type == "car" or x.type == "character-corpse" or x.name == P .. "old-solar-panel") then x.destroy{raise_destroy = true}
       elseif x.valid and x.name == "character" then x.destroy() end
     end end
   elseif t == 13400 then

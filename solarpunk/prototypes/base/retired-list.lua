@@ -7,4 +7,5 @@ return
   {row = "power", "boiler", "steam-engine", "solar-panel", "accumulator", "big-electric-pole", "substation", "heat-exchanger", "steam-turbine", "nuclear-reactor", "heating-tower"},
   {row = "production", "assembling-machine-1", "assembling-machine-2", "assembling-machine-3", "lab", "chemical-plant", "oil-refinery", "centrifuge", "storage-tank", "electromagnetic-plant"},
   {row = "defence", "radar", "gun-turret", "laser-turret", "artillery-turret", "car", "tank", "roboport"},
+  {row = "space", "rocket-silo", "cargo-landing-pad"},
 }
