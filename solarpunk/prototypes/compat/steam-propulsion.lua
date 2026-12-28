@@ -259,6 +259,8 @@ local function item(name, picture, like, order, weight)
   }
 end
 
+-- Both take lithium, so they are built once Aquilo is reached: liquid lithium carries heat in real solar and reactor boilers,
+-- and an alloy of it with aluminium makes light rocket stages.
 local function recipe(name, copper, last)
   return
   {
@@ -269,6 +271,7 @@ local function recipe(name, copper, last)
       {type = "item", name = "copper-plate", amount = copper},
       {type = "item", name = "pipe", amount = 10},
       last,
+      {type = "item", name = "lithium-plate", amount = 10},
     },
     results = {{type = "item", name = name, amount = 1}},
   }
@@ -297,8 +300,8 @@ data:extend({
     type = "technology", name = technology,
     icon = "__solarpunk__/graphics/technology/steam-propulsion.png", icon_size = 256,
     effects = {{type = "unlock-recipe", recipe = boiler}, {type = "unlock-recipe", recipe = thruster}},
-    -- A prerequisite another mod removed is left out rather than breaking the load.
-    prerequisites = data.raw["technology"]["space-platform-thruster"] and {"space-platform-thruster"} or nil,
+    -- After Aquilo (the user, 2026-12-28). A prerequisite another mod removed is left out rather than breaking the load.
+    prerequisites = data.raw["technology"]["cryogenic-science-pack"] and {"cryogenic-science-pack"} or nil,
     unit =
     {
       count = 200,
@@ -308,6 +311,7 @@ data:extend({
         {"logistic-science-pack", 1},
         {"chemical-science-pack", 1},
         {"space-science-pack", 1},
+        {"cryogenic-science-pack", 1},
       },
       time = 60,
     },
