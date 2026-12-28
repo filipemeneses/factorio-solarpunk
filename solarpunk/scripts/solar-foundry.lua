@@ -16,8 +16,10 @@ local FOUNDRY = "solarpunk-solar-foundry"
 local COILS = FOUNDRY .. "-coils"
 local FULL = 0.99 -- of the power: enough to work all the time
 
--- The coils are red hot for as long as they draw power, by day too. It takes them a second, in HEATS pictures of PACE ticks each.
+-- The coils are red hot for as long as they draw power, by day too, and the lenses above them stand still without light. Both take a second, in
+-- HEATS pictures of PACE ticks each. PICTURES: which animation begins it, which ends it, and how the game lights it.
 local HEATS, PACE = 8, 8
+local PICTURES = {{on = FOUNDRY .. "-rests", off = FOUNDRY .. "-stirs", light = "occluder"}, {on = FOUNDRY .. "-heats", off = FOUNDRY .. "-cools", light = "glow"}}
 local LONG = 100 -- pictures of the animation that heats up: it stays hot until the foundry is looked at again
 
 local coils = {}
@@ -46,39 +48,47 @@ local function part_of(foundry)
 end
 
 -- What scripts/solar-furnace.lua keeps of a foundry: {entity, part, draws = whether it draws power, rate = how much then, in joules a tick,
--- share = the share of that the network gave when it last drew any, shows = what its status says, or "" while it works, hot = the picture of its red-hot coils, warms = whether that still
--- heats up}
+-- share = the share of that the network gave when it last drew any, shows = what its status says, or "" while it works, pictures = what lies over it while
+-- its coils are red hot, warms = whether they still heat up}
 function coils.record(foundry)
   return {entity = foundry, part = part_of(foundry), draws = false}
 end
 
 -- Before all records are made anew
 function coils.forget(record)
-  if record.hot and record.hot.valid then record.hot.destroy() end
+  for _, picture in pairs(record.pictures or {}) do picture.destroy() end
+  record.pictures = nil
 end
 
 local function glow(record, on)
   local start = 0.5 - game.tick / PACE -- the first picture now
   record.warms = on or nil
   if on then
-    record.hot = rendering.draw_animation
-    {
-      animation = FOUNDRY .. "-heats", animation_speed = 1 / PACE, animation_offset = start % LONG, light_mode = "glow",
-      surface = record.entity.surface, target = record.entity, render_layer = "object",
-    }
-  elseif record.hot and record.hot.valid then
-    local hot = record.hot
-    hot.animation = FOUNDRY .. "-cools"
-    hot.animation_speed, hot.animation_offset = 1 / PACE, start % (HEATS - 1)
-    hot.time_to_live = (HEATS - 1) * PACE - PACE / 2
-    record.hot = nil
+    record.pictures = {}
+    for i, picture in ipairs(PICTURES) do
+      record.pictures[i] = rendering.draw_animation
+      {
+        animation = picture.on, animation_speed = 1 / PACE, animation_offset = start % LONG, light_mode = picture.light,
+        surface = record.entity.surface, target = record.entity, render_layer = "object",
+      }
+    end
+    return
   end
+  for i, hot in pairs(record.pictures or {}) do
+    if hot.valid then
+      hot.animation = PICTURES[i].off
+      hot.animation_speed, hot.animation_offset = 1 / PACE, start % (HEATS - 1)
+      hot.time_to_live = (HEATS - 1) * PACE - PACE / 2
+    end
+  end
+  record.pictures = nil
 end
 
 local function stay_hot(record)
   record.warms = nil
-  local hot = record.hot
-  if hot and hot.valid then hot.animation_speed, hot.animation_offset = 0, HEATS - 1 end
+  for _, hot in pairs(record.pictures or {}) do
+    if hot.valid then hot.animation_speed, hot.animation_offset = 0, HEATS - 1 end
+  end
 end
 
 -- While it is off, the game leaves the part alone, and the network still fills its buffer. That tells that there is power.
