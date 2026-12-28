@@ -4,7 +4,7 @@
 -- whirls on until a ship calls; the claw lets go, the parcel flies up the chute, and the empty arm slows down to its rest. No script: all of it hangs on what a silo shows and when.
 --
 -- While a parcel is made, the visual states play over everything else: `load`, then some states in each of the speeds, then `full` round and round until it is done, and `hold`,
--- which covers the silo's arms on their way. Without power they go back one by one, so the arm coasts down; `unload` lays the parcel back.
+-- which covers the silo's arms on their way. Without power they go back speed by speed, so the arm coasts down; `unload` lays the parcel back.
 -- While a parcel waits, the silo's arms stand at their last picture, which is empty: through it one sees the whirling arm that is always drawn under them.
 -- The silo's arms go back from there to their first picture while the parcel flies: these pictures are the last third of a turn, up to the chute, and then the empty arm that stops. The first one is the arm at rest.
 -- For that third the parcel is on its way already, but out of sight.
@@ -61,22 +61,24 @@ local function state(name, duration, active, inactive) states[#states + 1] = {na
 state("load", 8, "air-1-1", "unload")
 state("unload", 8, "still", "still")
 local covered, whirls = {"load", "unload"}, {} -- covered: states with the floor drawn anew, so that nothing below shows
-local angle, back = 0, {[0] = "unload"} -- where the arm stands, and the state to go back to from there
+local angle, slower = 0, {[0] = "unload", [0.5] = "air-1-2"} -- where the arm stands, and the states of the speed before, by where they begin
 for i, speed in ipairs(SPEEDS) do
   whirls[i] = {}
+  local these = {}
   for k = 1, speed.states do
     local name, start = speed.air .. "-" .. k, i == 1 and k == 1
     local next = k < speed.states and speed.air .. "-" .. k + 1 or SPEEDS[i + 1] and SPEEDS[i + 1].air .. "-1" or "full"
     local stop = (angle + speed.turns) % 1
-    -- Without power the arm goes back state by state, each time into the last one that begins where it stands. Not into the first, where it gets going: from the second it lays the parcel down
-    state(name, speed.ticks * PACE + (start and 5 or 0), next, start and next or back[stop])
-    if not start then back[angle] = name end
+    -- Without power the arm slows down by a speed with each state, which takes a minute, and lays the parcel down at the end
+    state(name, speed.ticks * PACE + (start and 5 or 0), next, slower[stop])
+    these[angle] = name
     local view = start and "start" or angle
     whirls[i][view] = whirls[i][view] or {from = angle, start = start, states = {}}
     table.insert(whirls[i][view].states, name)
     covered[#covered + 1] = name
     angle = stop
   end
+  slower = these
 end
 assert(angle == 0, "the arm has to end over the loader")
 state("full", FULL.ticks * PACE, "full", "hold") -- one turn
