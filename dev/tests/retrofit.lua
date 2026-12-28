@@ -24,6 +24,13 @@ return function(say, expect, lab_surface)
     [FURNACE] = {["steel-plate"] = 10, ["stone-brick"] = 10, [LENS] = 10, ["iron-gear-wheel"] = 5},
     [POLE] = {["wood"] = 4, ["steel-plate"] = 2, ["small-lamp"] = 1, ["copper-cable"] = 2},
   }
+  -- The solar foundry (compat/solar-foundry.lua): a foundry, and the metal of the mirrors.
+  if script.active_mods["space-age"] then
+    local FOUNDRY = "solarpunk-solar-foundry"
+    WANT["solarpunk-retrofit-solar-foundry"] = {makes = FOUNDRY, seconds = 10, takes = {["foundry"] = 1, ["tungsten-plate"] = 50, ["steel-plate"] = 50}}
+    PARTS[FOUNDRY] = {["tungsten-carbide"] = 50, ["tungsten-plate"] = 50, ["steel-plate"] = 100, ["electronic-circuit"] = 30, ["refined-concrete"] = 20, ["lubricant"] = 20}
+  end
+  local LEAVES_OUT = {["iron-gear-wheel"] = true, ["wood"] = true, ["tungsten-plate"] = true} -- one of these, for the bench that gets too little
   local R = {}
 
   local function same(a, b)
@@ -40,7 +47,8 @@ return function(say, expect, lab_surface)
     return all
   end
   -- What a list is made of, down to plates and stone.
-  local BASIC = {["iron-plate"] = true, ["copper-plate"] = true, ["steel-plate"] = true, ["stone"] = true, ["wood"] = true, ["plastic-bar"] = true}
+  local BASIC = {["iron-plate"] = true, ["copper-plate"] = true, ["steel-plate"] = true, ["stone"] = true, ["wood"] = true, ["plastic-bar"] = true,
+    ["tungsten-carbide"] = true, ["tungsten-plate"] = true, ["refined-concrete"] = true, ["lubricant"] = true}
   local function raw(list, into)
     into = into or {}
     for name, count in pairs(list) do
@@ -145,7 +153,7 @@ return function(say, expect, lab_surface)
         for _, machine in pairs{whole, short} do machine.set_recipe(name) end
         fill(whole, want.takes)
         local less = {}
-        for part, count in pairs(want.takes) do less[part] = (part == "iron-gear-wheel" or part == "wood") and count - 1 or count end
+        for part, count in pairs(want.takes) do less[part] = LEAVES_OUT[part] and count - 1 or count end
         fill(short, less)
         R.benches[name] = {whole = whole, short = short, less = less}
         x = x + 5
@@ -174,7 +182,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect(R.benches["solarpunk-retrofit-solar-kiln"].whole.products_finished == 0, "a kiln takes 2 seconds, not less")
-      return 60 * 5 + 30 - 90
+      return 60 * 10 + 30 - 90
     end,
     function()
       expect(R.witness.speed_bonus > 0, "the beacon doesn't work, so this shows nothing")
@@ -193,7 +201,7 @@ return function(say, expect, lab_surface)
       local least = 1
       for product, parts in pairs(PARTS) do
         local quarter = {}
-        for part, count in pairs(parts) do quarter[part] = count / 4 end
+        for part, count in pairs(parts) do if prototypes.item[part] then quarter[part] = count / 4 end end -- a fluid is gone
         local back = amounts(prototypes.recipe[product .. "-recycling"].products)
         expect(same(quarter, back), product, "gives back", serpent.line(back))
         for name, want in pairs(WANT) do
