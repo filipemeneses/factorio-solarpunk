@@ -61,7 +61,7 @@ LOW = subprocess.BELOW_NORMAL_PRIORITY_CLASS
 HARMLESS = {
     r"sprite\.solarpunk-pet-.*\.flags\[0\]": "the layers have the flag too",
     r".*\.frozen_patch\.(\w+\.)?(animation_speed|repeat_count)": "a frozen picture stands still; shared with the moving one",
-    r"assembling-machine\.solarpunk-daisugi-grove\.integration_patch\.frame_count": "a still picture",
+    r"assembling-machine\.solarpunk-daisugi-grove\.integration_patch\.\w+\.frame_count": "a still picture",
     r"locomotive\.solarpunk-solar-locomotive\.quality_affects_max_speed": "only read with the quality mod",
 }
 
