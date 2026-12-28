@@ -87,7 +87,7 @@ return
   ["yard-south"] = {width = 454, height = 460, line_length = 1, frame_count = 1, scale = 0.5, shift = {-0.046875, -0.1875}},
   ["water-south-1"] = {width = 10, height = 10, line_length = 8, frame_count = 32, scale = 0.5, shift = {0.390625, -2.921875}},
   ["yard-west"] = {width = 470, height = 440, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.078125, -0.03125}},
-  ["water-west-1"] = {width = 10, height = 10, line_length = 8, frame_count = 32, scale = 0.5, shift = {2.234375, -0.390625}},
+  ["water-west-1"] = {width = 10, height = 10, line_length = 8, frame_count = 32, scale = 0.5, shift = {2.609375, -0.390625}},
   ["mast-east"] = {width = 152, height = 158, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.125, -0.359375}},
   ["mast-east-shadow"] = {width = 192, height = 118, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.46875, -0.015625}},
   ["mast-south"] = {width = 166, height = 158, line_length = 1, frame_count = 1, scale = 0.5, shift = {0.015625, -0.359375}},
