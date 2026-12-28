@@ -1,12 +1,12 @@
 -- The electric launcher: a parcel costs what a rocket's weight costs, a ship's small order goes up in one, different things share it, what is too heavy waits, and nothing
--- makes it cheaper. A player can go up in one. The orders are the game's own, so this watches a real one from the request to the hub.
+-- makes it cheaper. A player can go up in one. The arm turns at the throw only. The orders are the game's own, so this watches a real one from the request to the hub.
 return function(say, expect, lab_surface)
   if not script.active_mods["space-age"] then return {} end
   local LAUNCHER, PARCEL = "solarpunk-electric-launcher", "solarpunk-launcher-parcel"
   local MANUAL = defines.build_check_type.manual
   local READY = defines.rocket_silo_status.rocket_ready
   local LIFT = prototypes.entity[LAUNCHER].lift_weight
-  local s, ship, launcher, cold, warm, waited, before, parcels
+  local s, ship, launcher, quick, grid, cold, waited, before, parcels
 
   local function put(on, name, x, y, more)
     local spec = {name = name, position = {x, y}, force = "player", raise_built = true}
@@ -37,6 +37,7 @@ return function(say, expect, lab_surface)
     for _, item in pairs(ship.hub.get_inventory(defines.inventory.hub_main).get_contents()) do sum = sum + item.count * prototypes.item[item.name].weight end
     return sum
   end
+  local function throws(piece) return s.count_entities_filtered{name = LAUNCHER .. "-throw-" .. piece} end -- the pieces of the throw that are to be seen now
   local function hurry() -- a parcel takes over eight minutes
     if launcher.is_crafting() and launcher.crafting_progress < 0.99 then launcher.crafting_progress = 0.99 end
   end
@@ -79,7 +80,8 @@ return function(say, expect, lab_surface)
       expect(fits("assembling-machine-3"), "there is room on the ship")
       expect(not fits(LAUNCHER), "but it doesn't stand on a ship")
 
-      put(s, "electric-energy-interface", 0, 0, nil).power_production = 1e9
+      grid = put(s, "electric-energy-interface", 0, 0)
+      grid.power_production = 1e9
       put(s, "substation", 4, 0) put(s, "substation", -14, 0) put(s, "substation", 14, 4) put(s, "roboport", -4, 6).insert{name = "logistic-robot", count = 50}
       for i, name in ipairs{"fast-inserter", "pipe", "small-lamp", "nuclear-reactor", "transport-belt"} do
         put(s, "passive-provider-chest", -12.5 + i, -5.5).insert{name = name, count = name == "nuclear-reactor" and 1 or 400}
@@ -159,8 +161,57 @@ return function(say, expect, lab_surface)
       local player = game.players[1]
       if not player.hub and waited < 60 then return 60, true end
       expect(player.hub == ship.hub, "and arrives in the ship")
+
+      -- The throw, at every quality at the same pace, and a power cut while it charges.
+      quick = put(s, LAUNCHER, 22.5, 10.5, {quality = "legendary"})
+      for _, one in ipairs{launcher, quick} do
+        for _, part in pairs(prototypes.recipe[PARCEL].ingredients) do one.insert{name = part.name, count = part.amount} end
+      end
+      return 60
+    end,
+    function()
+      expect(launcher.is_crafting() and quick.is_crafting(), "both pack")
+      grid.power_production, grid.energy, grid.electric_buffer_size = 0, 0, 0
+      return 30
+    end,
+    function()
+      before = launcher.crafting_progress
+      return 120
+    end,
+    function()
+      expect(launcher.crafting_progress == before and before > 0, "without power it stops packing", before)
+      grid.electric_buffer_size, grid.power_production = 1e9, 1e9
+      waited = 0
+      return 60
+    end,
+    function()
+      expect(waited > 0 or launcher.crafting_progress > before, "and goes on with it when the power is back", launcher.crafting_progress)
+      for _, one in ipairs{launcher, quick} do if one.is_crafting() and one.crafting_progress < 0.99 then one.crafting_progress = 0.99 end end
+      waited = waited + 1
+      if (launcher.rocket_silo_status ~= READY or quick.rocket_silo_status ~= READY) and waited < 60 then return 60, true end
+      expect(throws(1) + throws(2) + throws(3) == 0, "nothing moves while the parcels wait")
+      expect(launcher.launch_rocket{type = defines.cargo_destination.orbit} and quick.launch_rocket{type = defines.cargo_destination.orbit}, "two throws at once")
+      return 40
+    end,
+    function()
+      expect(throws(1) == 2 and throws(2) + throws(3) == 0, "both arms set off", throws(1), throws(2), throws(3))
+      return 30
+    end,
+    function()
       launcher.die()
       expect(s.count_entities_filtered{name = LAUNCHER .. "-remnants"} == 1, "remnants")
+      return 100
+    end,
+    function()
+      expect(throws(1) == 0 and throws(2) == 1 and throws(3) == 0, "one goes on, the one that was destroyed doesn't", throws(1), throws(2), throws(3))
+      return 160
+    end,
+    function()
+      expect(throws(2) == 0 and throws(3) == 1, "until it lets go", throws(2), throws(3))
+      return 400
+    end,
+    function()
+      expect(throws(1) + throws(2) + throws(3) == 0 and quick.rocket_silo_status == defines.rocket_silo_status.building_rocket, "and comes to rest")
 
       -- Aquilo: it stands still without heat.
       local a = game.planets.aquilo.create_surface()

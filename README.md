@@ -104,7 +104,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms. Fungus figures stand anywhere, on platforms too.
 - A feeding mycelium hands nutrients on to the biochambers within 7 tiles, through threads that creep over the ground, so they need no belt or inserter for them. It keeps a tenth for itself. Without nutrients it lives on spoilage and keeps the nearest four going. It works on every planet, but not on platforms, and is researched with Gleba's science pack.
 - Lightning flowers and scrap figures stand on every planet and on platforms, and scrap mosaic lies on every planet. Flowers and figures draw no lightning.
-- The electric launcher stands on every planet and throws to space platforms only.
+- The electric launcher stands on every planet and throws to space platforms only. The five cells at its back show how far the next parcel is.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the solar kiln, furnace and foundry and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
