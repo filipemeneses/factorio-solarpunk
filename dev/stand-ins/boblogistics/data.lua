@@ -6,6 +6,7 @@ interface.minable = {mining_time = interface.minable.mining_time} -- what gives 
 for kind, names in pairs({
   ["locomotive"] = {"locomotive"}, ["car"] = {"car"}, ["electric-energy-interface"] = {"electric-energy-interface"},
   ["lamp"] = {"small-lamp"}, ["electric-pole"] = {"medium-electric-pole", "big-electric-pole"},
+  ["assembling-machine"] = mods["space-age"] and {"foundry"} or {},
 }) do
   for _, name in pairs(names) do
     local entity = data.raw[kind][name]
