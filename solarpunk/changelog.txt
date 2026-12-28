@@ -6,6 +6,7 @@ Date: 2026-12-28
     - Lit ice path: blocks sawn from ice, with light frozen into them. The floor glows by itself in the dark, without power, and is as good underfoot as concrete. Aquilo never covers it with snow. Machines, belts and pipes can't stand on it, as on the planet's own ice. 10 ice and 1 lamp make 10, by hand. It lies on every planet and opens after 10 ice, once you know Lithium processing. Space Age only.
     - Ice lantern: a candle in a shell of ice, warm at its heart, with a wide, cold blue glow around it. It burns day and night without power or heat, on every planet. 8 ice and 1 beeswax make 8, by hand. It opens after 20 lit ice path, once you keep bees. Space Age only.
   Features:
+    - Ice figures: a small figure carved from clear ice, in six looks from a palm tree to a penguin. Click it to choose one, and turn it with R. It is made of 10 ice by hand, stands on every planet and on space platforms, and opens after 20 lit ice path. Space Age only.
     - Two more retired machines: the rocket silo and the cargo landing pad. Each is made of the machine itself and 5 wood, and opens after your first such machine.
     - In a running game the ruins stand only on land you have yet to explore, and whatever you have already earned of all this opens as soon as you load it.
   Changes:

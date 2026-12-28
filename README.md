@@ -103,7 +103,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms. Fungus figures stand anywhere, on platforms too.
 - Lightning flowers and scrap figures stand on every planet and on platforms, and scrap mosaic lies on every planet. Flowers and figures draw no lightning.
 - The electric launcher stands on every planet and throws to space platforms only.
-- The lit ice path lies on every planet, and snow never covers it on Aquilo. Machines, belts and pipes can't stand on it, as on Aquilo's own ice. The ice lantern burns on every planet, but not on platforms.
+- The lit ice path lies on every planet, and snow never covers it on Aquilo. Machines, belts and pipes can't stand on it, as on Aquilo's own ice. The ice lantern burns on every planet, but not on platforms. Ice figures stand anywhere, on platforms too.
 - The steam thruster and the sun boiler work only on space platforms. They come after Aquilo: both are made with lithium.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
