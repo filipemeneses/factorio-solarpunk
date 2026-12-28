@@ -133,6 +133,11 @@ SCENES["root-arches-grown"] = {name = S .. "root-arch-4", build = function(count
   for i = 0, count - 1 do first.clone{position = {i % across * 5 + 2, math.floor(i / across) * 3 + 0.5}, create_build_effect_smoke = false} end
   first.destroy()
 end}
+SCENES["figures-growing"] = {name = S .. "grown-figures", pitch = 2} -- with --space-age, as the next
+SCENES["figures-grown"] = {name = S .. "grown-figures", build = function(count)
+  local across = math.ceil(math.sqrt(config.most))
+  for i = 0, count - 1 do make(S .. "grown-figures", i % across * 2 + 0.5, math.floor(i / across) * 2 + 0.5, {raise_built = false}).graphics_variation = 49 + i % 24 end
+end}
 -- Plots of 16 by 16 tiles of garden in air that lets them grow at full speed: ours, and with --space-age Gleba's.
 SCENES["garden-plots"] = {build = function(count)
   local across = math.ceil(math.sqrt(config.most)) * 16
