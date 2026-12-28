@@ -4,7 +4,7 @@
 -- whirls on until a ship calls; the claw lets go, the parcel flies up the chute, and the empty arm slows down to its rest. No script: all of it hangs on what a silo shows and when.
 --
 -- While a parcel is made, the visual states play over everything else: `load`, then some states in each of the speeds, then `full` round and round until it is done, and `hold`,
--- which covers the silo's arms on their way. Without power they go back one by one, so the arm coasts down; `unload` lays the parcel back.
+-- which covers the silo's arms on their way. Without power they go back speed by speed, so the arm coasts down; `unload` lays the parcel back.
 -- While a parcel waits, the silo's arms stand at their last picture, which is empty: through it one sees the whirling arm that is always drawn under them.
 -- The silo's arms go back from there to their first picture while the parcel flies: these pictures are the last third of a turn, up to the chute, and then the empty arm that stops. The first one is the arm at rest.
 -- For that third the parcel is on its way already, but out of sight.
@@ -20,7 +20,7 @@ local STOP, LAST, ARMS = {11, 24, 8}, 10, 0.78
 -- How the arm gathers speed. A layer that belongs to a state shows its pictures evenly over that state, once, and its animation_speed counts for nothing: so what a state plays is
 -- written out picture by picture. An animation has room for 255 of them and a machine for 32 states, which makes 5 minutes; after that the arm goes on at full speed until the parcel is done.
 -- Vanilla's electromagnetic plant shows a new picture every 4 ticks. Here it is every 2 to 3.
--- `air`: the name its sounds hang on. `turns` in a state of `ticks`; a half turn is allowed, as long as the arm is back at the loader when the last state ends. `skip`: every second picture.
+-- `air`: what the names of its layers begin with, for the sounds; each layer needs a name of its own, or a loop is silent while the other one is drawn. `turns` in a state of `ticks`; a half turn is allowed, as long as the arm is back at the loader when the last state ends. `skip`: every second picture.
 local PACE = 0.1 -- a state of duration 1 lasts 10 ticks
 local SPEEDS = {
   {air = "air-1", sheet = "turn-a", turns = 2.5, ticks = 750, states = 6},          -- 5.0 s a turn
@@ -61,22 +61,24 @@ local function state(name, duration, active, inactive) states[#states + 1] = {na
 state("load", 8, "air-1-1", "unload")
 state("unload", 8, "still", "still")
 local covered, whirls = {"load", "unload"}, {} -- covered: states with the floor drawn anew, so that nothing below shows
-local angle, back = 0, {[0] = "unload"} -- where the arm stands, and the state to go back to from there
+local angle, slower = 0, {[0] = "unload", [0.5] = "air-1-2"} -- where the arm stands, and the states of the speed before, by where they begin
 for i, speed in ipairs(SPEEDS) do
   whirls[i] = {}
+  local these = {}
   for k = 1, speed.states do
     local name, start = speed.air .. "-" .. k, i == 1 and k == 1
     local next = k < speed.states and speed.air .. "-" .. k + 1 or SPEEDS[i + 1] and SPEEDS[i + 1].air .. "-1" or "full"
     local stop = (angle + speed.turns) % 1
-    -- Without power the arm goes back state by state, each time into the last one that begins where it stands. Not into the first, where it gets going: from the second it lays the parcel down
-    state(name, speed.ticks * PACE + (start and 5 or 0), next, start and next or back[stop])
-    if not start then back[angle] = name end
+    -- Without power the arm slows down by a speed with each state, which takes a minute, and lays the parcel down at the end
+    state(name, speed.ticks * PACE + (start and 5 or 0), next, slower[stop])
+    these[angle] = name
     local view = start and "start" or angle
     whirls[i][view] = whirls[i][view] or {from = angle, start = start, states = {}}
     table.insert(whirls[i][view].states, name)
     covered[#covered + 1] = name
     angle = stop
   end
+  slower = these
 end
 assert(angle == 0, "the arm has to end over the loader")
 state("full", FULL.ticks * PACE, "full", "hold") -- one turn
@@ -91,11 +93,11 @@ return function(launcher, parcel, remnants)
     {animation = sheet("stop", {frame = STOP[1] + STOP[2] + STOP[3]}), draw_in_states = {"load", "unload"}, always_draw = true, secondary_draw_order = 101},
     {name = "load", animation = pictures("load"), draw_in_states = {"load"}, always_draw = true, secondary_draw_order = 102},
     {animation = pictures("load", {run_mode = "backward"}), draw_in_states = {"unload"}, always_draw = true, secondary_draw_order = 102},
-    {name = FULL.air, animation = whirl(FULL, 1, 0), draw_in_states = {"full"}, always_draw = true, secondary_draw_order = 101},
-    {name = FULL.air, animation = whirl({sheet = FULL.sheet, skip = 2}, HOLD, 0), draw_in_states = {"hold"}, always_draw = true, secondary_draw_order = 101},
+    {name = FULL.air .. "-full", animation = whirl(FULL, 1, 0), draw_in_states = {"full"}, always_draw = true, secondary_draw_order = 101},
+    {name = FULL.air .. "-hold", animation = whirl({sheet = FULL.sheet, skip = 2}, HOLD, 0), draw_in_states = {"hold"}, always_draw = true, secondary_draw_order = 101},
   }
   for i, speed in ipairs(SPEEDS) do
-    for _, w in pairs(whirls[i]) do views[#views + 1] = {name = speed.air, animation = whirl(speed, speed.turns, w.from, w.start), draw_in_states = w.states, always_draw = true, secondary_draw_order = 101} end
+    for _, w in pairs(whirls[i]) do views[#views + 1] = {name = speed.air .. "-" .. #views, animation = whirl(speed, speed.turns, w.from, w.start), draw_in_states = w.states, always_draw = true, secondary_draw_order = 101} end
   end
   launcher.graphics_set = {
     animation_progress = PACE,
