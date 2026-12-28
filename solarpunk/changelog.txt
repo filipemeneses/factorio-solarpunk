@@ -33,14 +33,14 @@ Date: 2026-12-27
     - Lava figures: a small figure cast from lava, whose cracks still glow at night, in six looks: rooster, camel, tortoise, elephant, dragon and smith. Click it to choose one, and turn it with R. A foundry makes one of 100 lava and 5 stone. It stands on every planet and on space platforms, and opens with Lava casting. Space Age only.
     - Dry start: a map to choose for a new game. Nauvis is a desert, and the small wood at the first lake is the only green for a long way around. Coal and water are scarcer, and all land takes up only half the pollution, so it drifts far, but nests are further away at first. You find it in the list of the map generator. It isn't offered with Alien Biomes.
     - With Space Age, saplings can be made of 4 wood and 1 garden grass from Gardening on, as without it. The recipe with tree seeds stays with Tree seeding. Trees in blueprints and the two tree shortcuts come with Gardening too.
-    - The rainwater collector turns with R and flips with H and V, and its pipes turn with it. Planter boxes right beside it drink whichever way it faces.
+    - The rainwater collector and the daisugi grove turn with R and flip with H and V, and their pipes turn with them. Planter boxes right beside a rainwater collector drink whichever way it faces.
   Changes:
     - What helps your factory is researched with science packs now, about as many as the nearest thing in the game itself, instead of opening after you make something else: the rainwater collector, half-moon, beehive, beeswax lantern, daisugi grove, garden pond, seed bomb, soil sprayer, solar kiln, retrofit workbench, solar furnace, sunflower tracker, sun lily, wind pole, lamp-post pole, timber canopy and solar canopy. All of them are on the research screen.
     - What is only nice to look at costs a few science packs and opens in small groups: Timberwork, Garden furniture, Garden paths, Hedges, Overgrown paving and Lava casting.
     - Gardening still costs nothing but a garden, and a retired machine still opens once you have made the real one.
     - In a running game, everything you have opened stays open. If you have a part of a group, you get all of it.
   Bugfixes:
-    - Blueprints with a rainwater collector, planter box, sprinkler, timber canopy, solar canopy, topiary, garden clutter or most retired machines can be turned and flipped now. A single one of them used to stop the whole blueprint. The restoration port, daisugi grove, garden pond, sun lily, sun boiler and the few retired machines that are longer than wide still do.
+    - Blueprints with a rainwater collector, daisugi grove, planter box, sprinkler, timber canopy, solar canopy, topiary, garden clutter or most retired machines can be turned and flipped now. A single one of them used to stop the whole blueprint. The restoration port, garden pond, sun lily, sun boiler and the few retired machines that are longer than wide still do.
   Locale:
     - The new texts come in all fourteen translations.
 ---------------------------------------------------------------------------------------------------
