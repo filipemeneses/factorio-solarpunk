@@ -68,7 +68,37 @@ for _, part in ipairs(mirrors) do
   if not there then table.insert(recipe.ingredients, 2, {type = "item", name = part[1], amount = part[2]}) end
 end
 
-data:extend({foundry, remnants, item, recipe})
+-- What draws the power while the sun is away: hidden under the foundry, as large as it is, so it joins a network wherever the foundry stands in a
+-- pole's reach. scripts/solar-foundry.lua places it and tells it how much to draw. A foundry that no pole reaches only rests, so nothing blinks.
+local coils =
+{
+  type = "electric-energy-interface",
+  name = name .. "-coils",
+  localised_name = {"entity-name." .. name}, -- the electric statistics list it as the foundry
+  icon = icon,
+  icon_size = 64,
+  hidden = true,
+  flags =
+  {
+    "not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game", "not-upgradable", "placeable-off-grid",
+    "not-flammable", "hide-alt-info",
+  },
+  max_health = 100,
+  collision_box = vanilla.collision_box,
+  collision_mask = {layers = {}},
+  gui_mode = "none",
+  allow_copy_paste = false,
+  energy_source =
+  {
+    type = "electric", usage_priority = "secondary-input", -- as every machine
+    buffer_capacity = "100kJ", -- the script sets it
+    render_no_power_icon = false, render_no_network_icon = false,
+  },
+  energy_production = "0kW",
+  energy_usage = vanilla.energy_usage, -- the most it draws without modules
+}
+
+data:extend({foundry, remnants, item, recipe, coils})
 retrofit(name, "foundry", mirrors) -- wherever the workbench stands: the foundry was made on Vulcanus
 data.raw["assembling-machine"]["solarpunk-retrofit-workbench"].localised_description =
   {"", {"entity-description.solarpunk-retrofit-workbench"}, " ", {"solarpunk.retrofit-foundry-too"}}

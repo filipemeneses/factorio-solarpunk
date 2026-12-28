@@ -1,8 +1,13 @@
--- The solar foundry is as fast as the foundry, makes what it makes and joins the same pipes, also after another mod has changed the foundry. Without
+-- The solar foundry is as fast as the foundry, takes as much power when it has no sun, makes what it makes and joins the same pipes, also after another mod has changed the foundry. Without
 -- that a player who lays one over the other would lose the recipe.
 local ours, foundry = data.raw["assembling-machine"]["solarpunk-solar-foundry"], data.raw["assembling-machine"]["foundry"]
 
 ours.crafting_speed = foundry.crafting_speed
+data.raw["electric-energy-interface"]["solarpunk-solar-foundry-coils"].energy_usage = foundry.energy_usage
+ours.custom_tooltip_fields = {{
+  name = {"solarpunk.power-without-sun"},
+  value = {"", string.format("%.4g ", util.parse_energy(foundry.energy_usage) * 60 / 1e6), {"si-prefix-symbol-mega"}, {"si-unit-symbol-watt"}},
+}}
 ours.crafting_categories = table.deepcopy(foundry.crafting_categories)
 ours.fast_replaceable_group = foundry.fast_replaceable_group
 local base = (foundry.effect_receiver or {}).base_effect

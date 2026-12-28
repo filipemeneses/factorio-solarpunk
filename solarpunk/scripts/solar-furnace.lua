@@ -1,4 +1,5 @@
--- Solar furnaces (the 2x2 solar kiln, the 3x3 solar furnace and, with Space Age, the 5x5 solar foundry) work only while the sun is up.
+-- Solar furnaces (the 2x2 solar kiln, the 3x3 solar furnace and, with Space Age, the 5x5 solar foundry) work while the sun is up. The foundry can
+-- also go on without it, on electricity: scripts/solar-foundry.lua.
 -- Once a second this checks each surface that has solar furnaces; when it turns dark or light,
 -- every furnace there is paused or resumed. A paused furnace shows "Waiting for sunlight" instead
 -- of "Disabled by script". The furnaces are kept in SLICES groups, and each group has its own moment in the
@@ -8,13 +9,15 @@
 -- second turn on Gleba, one in five on Fulgora, one in a hundred on Aquilo. So their output follows the sunlight
 -- exactly, whatever their quality and modules, for one look at each furnace every TURN seconds. Turns follow from
 -- the time and the furnace's number, so furnaces side by side don't rest together. Under Nauvis's sun or a
--- stronger one nothing is looked at while the light stays the same.
+-- stronger one nothing is looked at while the light stays the same. Only the foundries are looked at by night too, once every TURN seconds.
 
 local built = require("scripts.built")
 local sunlight = require("scripts.sunlight")
+local coils = require("scripts.solar-foundry")
 
 local FURNACES = {"solarpunk-solar-kiln", "solarpunk-solar-furnace"}
-if prototypes.entity["solarpunk-solar-foundry"] then FURNACES[3] = "solarpunk-solar-foundry" end
+local FOUNDRY = "solarpunk-solar-foundry"
+if prototypes.entity[FOUNDRY] then FURNACES[3] = FOUNDRY end
 local FURNACE = "solarpunk-solar-furnace"
 local OLD = "solarpunk-solar-furnace-two-modules" -- up to 0.12.0: see prototypes/base/solar-furnace.lua
 local IS_FURNACE = {}
@@ -33,13 +36,17 @@ local waiting =
 -- The share of the day's turns the sun over a surface pays for, up to 1.
 local function share_of(surface) return math.max(0, math.min(1, sunlight.strength(surface))) end
 
-local function apply(furnace, sunny, share, works)
-  furnace.disabled_by_script = not (sunny and works)
-  furnace.custom_status = not sunny and waiting or not works and
+local function resting(sunny, share)
+  return not sunny and waiting or
   {
     diode = defines.entity_status_diode.yellow,
     label = {"solarpunk.weak-sunlight", tostring(math.max(1, math.floor(share * 100 + 0.5)))},
-  } or nil
+  }
+end
+
+local function apply(furnace, sunny, share, works)
+  furnace.disabled_by_script = not (sunny and works)
+  furnace.custom_status = not (sunny and works) and resting(sunny, share) or nil
 end
 
 -- Whether it is a furnace's turn: over n turns floor(n * share) are, evenly spread.
@@ -49,21 +56,30 @@ local function its_turn(unit, second, share)
   return math.floor((turn + 1) * share) > math.floor(turn * share)
 end
 
+local function look(record, unit, second, sunny, share)
+  coils.look(record, sunny and its_turn(unit, second, share), function(spare) return its_turn(unit, second, spare) end,
+    sunny and resting(sunny, share) or nil)
+end
+
 -- storage.furnaces[surface_index][slice][unit_number] = furnace; storage.sunny[surface_index] = boolean
+-- storage.foundries[surface_index][slice][unit_number] = the solar foundry's record (scripts/solar-foundry.lua)
 -- storage.furnace_share[surface_index] = the share its furnaces follow now
 -- storage.furnace_changed[surface_index] = true for the second in which one of these two changed
 local function add(furnace)
   local index, unit = furnace.surface.index, furnace.unit_number
-  local slices = storage.furnaces[index] or {}
-  storage.furnaces[index] = slices
+  local foundry = furnace.name == FOUNDRY
+  local kept = foundry and storage.foundries or storage.furnaces
+  local slices = kept[index] or {}
+  kept[index] = slices
   -- Those with the same turn, every TURNth number, are spread over all slices.
   local slice = math.floor(unit / TURN) % SLICES
   slices[slice] = slices[slice] or {}
-  slices[slice][unit] = furnace
+  slices[slice][unit] = foundry and coils.record(furnace) or furnace
   if storage.sunny[index] == nil then storage.sunny[index] = sunlight.is_sunny(furnace.surface) end
   local share = storage.furnace_share[index] or share_of(furnace.surface)
   storage.furnace_share[index] = share
-  apply(furnace, storage.sunny[index], share, its_turn(unit, math.floor(game.tick / UPDATE_TICKS), share))
+  local sunny, second = storage.sunny[index], math.floor(game.tick / UPDATE_TICKS)
+  if foundry then look(slices[slice][unit], unit, second, sunny, share) else apply(furnace, sunny, share, its_turn(unit, second, share)) end
 end
 
 -- What is asked for a module slot that is gone is left out.
@@ -131,6 +147,7 @@ end
 
 local function rebuild()
   storage.furnaces = {}
+  storage.foundries = {}
   storage.sunny = {}
   storage.furnace_share = {}
   storage.furnace_changed = {}
@@ -140,7 +157,7 @@ local function rebuild()
 end
 
 local function none_left(slices)
-  for slice, furnaces in pairs(slices) do
+  for slice, furnaces in pairs(slices or {}) do
     if next(furnaces) then return false end
     slices[slice] = nil
   end
@@ -148,10 +165,10 @@ local function none_left(slices)
 end
 
 local function look_at_the_suns()
-  for index, slices in pairs(storage.furnaces) do
+  for index in pairs(storage.sunny) do
     local surface = game.surfaces[index]
-    if not surface or none_left(slices) then
-      storage.furnaces[index], storage.sunny[index] = nil, nil
+    if not surface or (none_left(storage.furnaces[index]) and none_left(storage.foundries[index])) then
+      storage.furnaces[index], storage.foundries[index], storage.sunny[index] = nil, nil, nil
       storage.furnace_share[index], storage.furnace_changed[index] = nil, nil
     else
       local sunny, share = sunlight.is_sunny(surface), share_of(surface)
@@ -170,14 +187,14 @@ function lib.on_configuration_changed()
 end
 
 lib.events = built.events({OLD, table.unpack(FURNACES)}, function(entity)
-  if not storage.furnace_changed then rebuild() end
+  if not storage.foundries then rebuild() end
   if IS_FURNACE[entity.name] then add(entity) elseif entity.name == OLD then replace_old(entity) end
 end)
 
 lib.on_nth_tick =
 {
   [SLICE_TICKS] = function(event)
-    if not storage.furnace_changed then return rebuild() end
+    if not storage.foundries then return rebuild() end
     local slice, second = event.tick % UPDATE_TICKS / SLICE_TICKS, math.floor(event.tick / UPDATE_TICKS)
     if slice == 0 then look_at_the_suns() end
     for index, slices in pairs(storage.furnaces) do
@@ -187,6 +204,17 @@ lib.on_nth_tick =
         for unit, furnace in pairs(furnaces) do
           if changed or (second + unit) % TURN == 0 then -- a fifth of them start a turn each second
             if furnace.valid then apply(furnace, sunny, share, its_turn(unit, second, share)) else furnaces[unit] = nil end
+          end
+        end
+      end
+    end
+    for index, slices in pairs(storage.foundries) do
+      local sunny, share, changed = storage.sunny[index], storage.furnace_share[index], storage.furnace_changed[index]
+      if changed or not sunny or share < 1 then
+        local foundries = slices[slice] or {}
+        for unit, record in pairs(foundries) do
+          if changed or (second + unit) % TURN == 0 then
+            if record.entity.valid then look(record, unit, second, sunny, share) else foundries[unit] = nil end
           end
         end
       end

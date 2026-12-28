@@ -1,8 +1,8 @@
--- The solar foundry: the game's foundry on sunlight. It works in step with the sun, keeps what is half done over the night, joins the same pipes, and
--- one laid over the other, by hand or by robots, loses nothing.
+-- The solar foundry: the game's foundry on sunlight. It works in step with the sun, goes on at night where there is power and else keeps what is half
+-- done, joins the same pipes, and one laid over the other, by hand or by robots, loses nothing.
 return function(say, expect, lab_surface)
   if not script.active_mods["space-age"] then return {} end
-  local OURS, THEIRS = "solarpunk-solar-foundry", "foundry"
+  local OURS, THEIRS, COILS = "solarpunk-solar-foundry", "foundry", "solarpunk-solar-foundry-coils"
   local MELT, CRAFT = "iron-ore-melting", 480 -- ticks: 32 seconds at crafting speed 4
   local WINDOW, SWITCHED = 30000, 130 -- as in solar-furnace.lua
   local C = {}
@@ -149,6 +149,125 @@ return function(say, expect, lab_surface)
       end,
     },
 
+    -- Where a pole reaches it, it goes on without the sun, for as much power as the game's foundry takes and not a watt more than it needs.
+    ["solar-foundry-coils"] =
+    {
+      function()
+        for _, technology in pairs(game.forces.player.technologies) do technology.researched = true end
+        local U = prototypes.entity[COILS].get_max_energy_usage()
+        expect(math.abs(U - prototypes.entity[THEIRS].get_max_energy_usage()) < 1, "as much power as a foundry", U)
+        -- One network for each: how much there is, for its two foundries, and what they are.
+        local function net(name, supply, modules, surface, at)
+          surface, at = surface or lab_surface("coils-" .. name), at or 0
+          local case = {name = name, surface = surface, U = U, at = at}
+          if supply then
+            case.source = put(surface, "electric-energy-interface", at + 10, -10)
+            case.source.electric_buffer_size = supply * U
+            case.source.power_production, case.source.power_usage = supply * U, 0
+            case.pole = put(surface, "substation", at + 4, -4)
+          end
+          case.foundry = melting(surface, OURS, at + 0.5, 0.5)
+          if modules then case.foundry.insert{name = modules, count = 2} end
+          C.nets[name] = case
+          return case
+        end
+        C.nets = {}
+        net("plenty", 10)
+        net("half", 0.5)
+        net("tenth", 0.1)
+        net("thrifty", 10, "efficiency-module")
+        net("fast", 10, "speed-module-3")
+        net("none")
+        net("idle", 10).idle = true
+        net("day", 10)
+        net("gleba", 10, nil, planet("gleba"))
+        net("late")
+        for name, case in pairs(C.nets) do if name ~= "day" and name ~= "gleba" then case.surface.daytime = 0.5 end end
+        return SWITCHED
+      end,
+      function()
+        for _, case in pairs(C.nets) do
+          if not case.idle then feed(case.foundry) end
+          case.foundry.products_finished = 0
+        end
+        return 600
+      end,
+      function()
+        C.begun, C.till = game.tick, game.tick + 6000
+        for _, case in pairs(C.nets) do case.before, case.drawn, case.looks = done(case.foundry), 0, 0 end
+        return 1
+      end,
+      function()
+        for _, case in pairs(C.nets) do
+          if not case.idle then feed(case.foundry) end
+          local part = case.surface.find_entities_filtered{name = COILS}[1]
+          case.drawn, case.looks = case.drawn + math.min(part.power_usage, part.energy) / case.U, case.looks + 1
+        end
+        if game.tick < C.till then return 10, true end
+        return 1
+      end,
+      function()
+        -- worked: the share of the time it melted. drew: the power it took, against a foundry at work.
+        local WANT =
+        {
+          plenty = {1, 1}, half = {0.5, 0.5}, tenth = {0.1, 0.1}, thrifty = {1, 0.4}, fast = {2, 2.4}, none = {0, 0}, idle = {0, 0}, day = {1, 0},
+          gleba = {1, 0.5}, late = {0, 0},
+        }
+        for name, want in pairs(WANT) do
+          local case = C.nets[name]
+          local worked, drew = (done(case.foundry) - case.before) / 1.5 * CRAFT / (game.tick - C.begun), case.drawn / case.looks
+          say(name, "worked", worked, "drew", drew)
+          expect(math.abs(worked - want[1]) < 0.05 * math.max(1, want[1]), name, "worked", worked, "for", want[1])
+          expect(math.abs(drew - want[2]) < 0.05 * math.max(1, want[2]), name, "drew", drew, "for", want[2])
+        end
+        local function says(name) local s = C.nets[name].foundry.custom_status return s and s.label[1] or "" end
+        expect(says("none") == "solarpunk.waiting-for-sunlight-or-power", "without power it waits", says("none"))
+        expect(says("plenty") == "" and C.nets.plenty.foundry.status == defines.entity_status.working, "with power it works", says("plenty"))
+        expect(says("idle") == "" and C.nets.idle.foundry.status == defines.entity_status.item_ingredient_shortage, "without ore it says so", C.nets.idle.foundry.status)
+        local used = C.nets.plenty.pole.electric_network_statistics.get_input_count(COILS)
+        expect(used > 0, "the network's statistics know of it", used)
+        for _, case in pairs(C.nets) do
+          expect(case.surface.get_total_pollution() == 0, case.name, "is clean at night too")
+        end
+
+        -- A pole comes to one at night, another loses its.
+        local late, plenty = C.nets.late, C.nets.plenty
+        put(late.surface, "electric-energy-interface", 10, -10)
+        put(late.surface, "substation", 4, -4)
+        plenty.pole.destroy()
+        return 660
+      end,
+      function()
+        local late, plenty = C.nets.late.foundry, C.nets.plenty.foundry
+        expect(late.status == defines.entity_status.working and not late.custom_status, "wakes once a pole is there")
+        expect(plenty.disabled_by_script and plenty.custom_status.label[1] == "solarpunk.waiting-for-sunlight-or-power", "rests once its pole is gone")
+        C.rested = done(plenty)
+        return 600
+      end,
+      function()
+        local late, plenty, none = C.nets.late, C.nets.plenty, C.nets.none
+        expect(done(plenty.foundry) == C.rested, "and keeps what is half done")
+
+        -- One hidden part to each foundry, always under it.
+        local function parts(surface) return surface.find_entities_filtered{name = COILS} end
+        expect(late.foundry.teleport({-20.5, 10.5}, nil, true), "moved")
+        local at = parts(late.surface)
+        expect(#at == 1 and at[1].position.x == -20.5 and at[1].position.y == 10.5, "its part comes along", #at)
+        none.surface.clone_area{source_area = {{-5, -5}, {5, 5}}, destination_area = {{15, -5}, {25, 5}}}
+        expect(#none.surface.find_entities_filtered{name = OURS} == 2, "cloned")
+        plenty.foundry.destroy()
+        return 60
+      end,
+      function()
+        local none, plenty = C.nets.none.surface, C.nets.plenty.surface
+        local x = {}
+        for _, part in pairs(none.find_entities_filtered{name = COILS}) do x[#x + 1] = part.position.x end
+        table.sort(x)
+        expect(#x == 2 and x[1] == 0.5 and x[2] == 20.5, "one part for each after cloning", serpent.line(x))
+        expect(#plenty.find_entities_filtered{name = COILS} == 0, "the part goes with its foundry")
+      end,
+    },
+
     -- What is half done at nightfall waits for the morning, with its fluids.
     ["solar-foundry-night"] =
     {
@@ -168,16 +287,15 @@ return function(say, expect, lab_surface)
       end,
       function()
         for _, foundry in pairs{C.foundry, C.cast} do
-          expect(foundry.disabled_by_script and foundry.custom_status.label[1] == "solarpunk.waiting-for-sunlight", "waits for the sun")
+          expect(foundry.disabled_by_script and foundry.custom_status.label[1] == "solarpunk.waiting-for-sunlight-or-power", "waits for the sun")
         end
-        -- By night too, one can be laid over the other: the foundry goes to work, the solar one waits for the morning.
+        -- By night too, one can be laid over the other. Where there is power, both go to work.
         local surface = C.surface
-        put(surface, "electric-energy-interface", 0, -10)
-        put(surface, "substation", 24, -6)
-        put(surface, "substation", 8, -6)
+        put(surface, "electric-energy-interface", 30, -10)
+        put(surface, "substation", 26, -6) -- out of reach of the two that rest
         C.awake, C.asleep = melting(surface, OURS, 20.5, 0.5), melting(surface, THEIRS, 28.5, 0.5)
         for _, foundry in pairs{C.awake, C.asleep} do foundry.insert{name = "iron-ore", count = 100} foundry.insert{name = "calcite", count = 2} end
-        expect(C.awake.disabled_by_script, "a new one rests at night")
+        expect(C.awake.disabled_by_script, "a new one rests at night, until its coils have power")
         local function lay(name, over)
           return assert(surface.create_entity{name = name, position = over.position, force = "player", fast_replace = true, spill = false, raise_built = true}, name)
         end
@@ -191,7 +309,7 @@ return function(say, expect, lab_surface)
         expect(C.foundry.crafting_progress == C.half and C.foundry.products_finished == 0, "it rests", C.foundry.crafting_progress, C.half)
         expect(C.cast.get_item_count("steel-plate") == C.plates and C.cast.get_fluid_count("molten-iron") == C.iron, "nothing is cast at night")
         expect(not C.awake.disabled_by_script and not C.awake.custom_status and done(C.awake) >= 1, "a foundry over a resting one works", done(C.awake))
-        expect(C.asleep.disabled_by_script and C.asleep.custom_status and done(C.asleep) == 0, "a solar one over a foundry rests", done(C.asleep))
+        expect(not C.asleep.disabled_by_script and not C.asleep.custom_status and done(C.asleep) >= 1, "a solar one over a foundry goes on", done(C.asleep))
         C.surface.daytime = 0
         return SWITCHED + math.ceil((1 - C.half) * CRAFT)
       end,
