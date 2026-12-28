@@ -19,23 +19,24 @@
 Each run is a process of its own. Close other games first: another Factorio slows this one 2 to 3 times. A run that other
 programs disturbed, such as a render in Blender, is thrown away and repeated; it waits while they are busy.
 """
-import argparse, ctypes, json, msvcrt, os, re, shutil, statistics as st, subprocess, sys, time
+import argparse, json, os, re, shutil, statistics as st, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
-from ctypes import wintypes
 from pathlib import Path
+
+import system
+from system import FACTORIO
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-FACTORIO = os.environ.get("FACTORIO_EXE", r"D:\SteamLibrary\steamapps\common\Factorio\bin\x64\factorio.exe")
 PROFILES = REPO / "dev" / "profiles"
 BUSY = 3.0  # processor threads that other programs may use during a run, before it counts as disturbed
 
 
 def junction(link, target):
     if link.exists() and link.resolve() != Path(target).resolve():  # left by a run of another folder
-        os.rmdir(link)  # takes only the link: a real folder with anything in it stays, with an error
+        system.drop_link(link)
     if not link.exists():
-        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+        system.make_link(link, target)
 
 
 def profile(name, mods, space_age=False):
@@ -51,7 +52,7 @@ def profile(name, mods, space_age=False):
     listed += [{"name": m, "enabled": True} for m in mods]
     (root / "mods" / "mod-list.json").write_text(json.dumps({"mods": listed}))
     data = str(root).replace("\\", "/")
-    (root / "config.ini").write_text(f"[path]\nread-data=__PATH__executable__/../../data\nwrite-data={data}\n")
+    (root / "config.ini").write_text(f"[path]\nread-data={system.READ_DATA}\nwrite-data={data}\n")
     return root
 
 
@@ -64,17 +65,6 @@ def factorio(root, *args):
     return run.stdout
 
 
-def processor_time(process=None):
-    """Seconds of processor time used so far, by all programs together or by one."""
-    times = [wintypes.FILETIME() for _ in range(4)]
-    at = [ctypes.byref(t) for t in times]
-    kernel = ctypes.windll.kernel32
-    if process: kernel.GetProcessTimes(wintypes.HANDLE(int(process._handle)), *at)
-    else: kernel.GetSystemTimes(*at[:3])
-    first, second, third, fourth = ((t.dwHighDateTime << 32 | t.dwLowDateTime) / 1e7 for t in times)
-    return third + fourth if process else second + third - first  # the kernel's time holds the idle time
-
-
 def full_check_lock():
     """The lock of dev/check.py, which keeps twelve threads busy: held for one run at a time, so that a check never waits long."""
     shared = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=REPO, stdout=subprocess.PIPE,
@@ -82,7 +72,7 @@ def full_check_lock():
     lock = open(Path(shared) / "solarpunk-full-check.lock", "a+", encoding="utf8")
     while True:
         lock.seek(1 << 20)
-        try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        try: system.try_lock(lock)
         except OSError: time.sleep(2)
         else: return lock
 
@@ -91,9 +81,9 @@ def wait_for_quiet():
     """Waits until other programs leave the processor alone, for ten minutes at most."""
     told, until = False, time.monotonic() + 600
     while time.monotonic() < until:
-        used, since = processor_time(), time.monotonic()
+        used, since = system.all_time(), time.monotonic()
         time.sleep(1)
-        used = (processor_time() - used) / (time.monotonic() - since)
+        used = (system.all_time() - used) / (time.monotonic() - since)
         if used <= BUSY: return
         if not told: print(f"  waiting: other programs use {used:.1f} threads", flush=True)
         told = True
@@ -104,11 +94,11 @@ def measured(root, *args):
     for attempt in range(6):
         with full_check_lock():
             wait_for_quiet()
-            used, since = processor_time(), time.monotonic()
+            used, before, since = system.all_time(), system.ended_time(), time.monotonic()
             run = subprocess.Popen([FACTORIO, "-c", str(root / "config.ini"), "--disable-audio", *map(str, args)],
                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
             output = run.communicate()[0]
-            others = (processor_time() - used - processor_time(run)) / (time.monotonic() - since)
+            others = (system.all_time() - used - system.own_time(run, before)) / (time.monotonic() - since)
         if run.returncode:
             log = root / "factorio-current.log"
             sys.exit(f"Factorio failed ({run.returncode}):\n" + "\n".join(log.read_text(errors="replace").splitlines()[-15:]))
@@ -459,7 +449,7 @@ def compare(args):
     for root, folder in zip(roots, folders):
         link = root / "mods" / "solarpunk"
         if link.exists():
-            os.rmdir(link)  # the link only: rmdir refuses a real folder with files in it
+            system.drop_link(link)
         profile(root.name, {"solarpunk": folder, scene: None})
         copied(root, scene, config)
     save = roots[0] / "saves" / "base.zip"

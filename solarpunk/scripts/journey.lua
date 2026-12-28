@@ -1,5 +1,5 @@
 -- Remembers what a force built and where it went: its first garden, its first wind turbine, its first steps on every planet,
--- its first ship, and the first of them past the edge of the solar system.
+-- its first ship, and the first of them past the edge of the solar system. scripts/look-back.lua shows it.
 --
 -- All of it comes from events, and nothing here ever searches on a tick. Places can be gone later on: paved over, scrapped,
 -- deleted. So the next few of each kind are kept too, and the oldest that still stands takes its place. Those lie apart, or all
@@ -9,7 +9,7 @@
 
 local built = require("scripts.built")
 
-local BOX, SILO = "solarpunk-planter-box", "rocket-silo"
+local BOX, DOME, SILO = "solarpunk-planter-box", "solarpunk-garden-dome", "rocket-silo"
 local TURBINES = {"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2"}
 local GARDEN = {
   "solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden", "solarpunk-flower-carpet",
@@ -70,7 +70,7 @@ local function first_of(surface, x, y, names)
   return surface.get_closest({x, y}, found)
 end
 
--- Each gives the middle of what stands there, or nothing if it is gone.
+-- Each gives the middle of what stands there, or nothing if it is gone. The edge also tells whether that is a garden dome.
 local STANDS = {}
 
 function STANDS.garden(place)
@@ -102,7 +102,14 @@ function STANDS.ship(place)
   return hub and hub.valid and hub.position
 end
 
-STANDS.edge = STANDS.ship
+function STANDS.edge(place)
+  local at = STANDS.ship(place)
+  if at and prototypes.entity[DOME] then -- where the tree grew
+    local dome = place.platform.surface.find_entities_filtered{name = DOME, limit = 1}[1]
+    if dome then return dome.position, true end
+  end
+  return at
+end
 
 local function is_there(place)
   if place.platform then return place.platform.valid and place.platform.surface ~= nil and place.platform.scheduled_for_deletion == 0 end
@@ -112,18 +119,19 @@ end
 local ORDER = {garden = 1, turbine = 2, ship = 3, landing = 3, edge = 4} -- of those whose hour nobody knows
 
 -- The places that still stand, in the order in which they came:
---   {kind, surface, x, y, first, tick, name = the ship's}
+--   {kind, surface, x, y, first, tick, name = the ship's, dome = this is where the garden dome stands}
 function lib.of(force)
   local journey, found = storage.journeys and storage.journeys[force.index], {}
   for kind, places in pairs(journey or {}) do
     for i = 1, #places do
       local place = table.remove(places, 1)
-      local at = is_there(place) and STANDS[kind](place)
+      local at, dome
+      if is_there(place) then at, dome = STANDS[kind](place) end
       if at then
         local platform = place.platform
         found[#found + 1] = {
           kind = kind, surface = platform and platform.surface or place.surface, x = at.x, y = at.y, first = place.first, tick = place.tick,
-          name = platform and platform.name, rocket = kind == "ship" and not platform or nil,
+          name = platform and platform.name, rocket = kind == "ship" and not platform or nil, dome = dome,
         }
         if kind ~= "landing" then
           table.insert(places, 1, place)

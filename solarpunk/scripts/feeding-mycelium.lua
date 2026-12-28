@@ -33,6 +33,7 @@ end
 local BLOCKED = {"water_tile", "lava_tile", "empty_space"}
 -- They rather go round what is large than under it, where nobody sees them.
 local LARGE = {"assembling-machine", "furnace", "storage-tank", "container", "logistic-container", "roboport", "beacon", "agricultural-tower", "generator", "lab", "rocket-silo"}
+local TREE = "solarpunk-journey-tree" -- large too, but its kind is that of many small things
 
 -- The web ----------------------------------------------------------------------------------------
 
@@ -119,8 +120,10 @@ function way_to(surface, at, web, entity, wide)
   end
   for y = y1 - 1, y2 + 1 do done[key(x1 - 1, y)], done[key(x2 + 1, y)] = true, true end
   for x = x1 - 1, x2 + 1 do done[key(x, y1 - 1)], done[key(x, y2 + 1)] = true, true end
-  for _, large in ipairs(surface.find_entities_filtered{type = LARGE, area = area}) do
-    if large ~= entity then for _, k in ipairs(under(at, large)) do price[k] = 2 end end
+  for _, filter in ipairs({{type = LARGE, area = area}, {name = TREE, area = area}}) do
+    for _, large in ipairs(surface.find_entities_filtered(filter)) do
+      if large ~= entity then for _, k in ipairs(under(at, large)) do price[k] = 2 end end
+    end
   end
   open[0] = {}
   for _, k in ipairs(under(at, entity)) do

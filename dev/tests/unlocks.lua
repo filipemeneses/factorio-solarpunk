@@ -6,7 +6,8 @@ return function(say, expect)
   local FOUND = {"iron-ore", "copper-ore", "stone", "coal", "wood", "water", "crude-oil", "raw-fish", "steam", "spoilage",
     "solarpunk-garden-grass", "solarpunk-honey", "solarpunk-beeswax",
     "scrap", "yumako", "jellynut", "carbonic-asteroid-chunk", "tungsten-ore", "calcite", "lava", -- from Fulgora, Gleba, space and Vulcanus
-    "ammoniacal-solution", "lithium-brine", "fluorine"} -- and Aquilo
+    "ammoniacal-solution", "lithium-brine", "fluorine", -- from Aquilo
+    "promethium-asteroid-chunk", "biter-egg", "space-science-pack"} -- from past the edge, a captive nest and, without Space Age, a satellite
 
   local function missing(force, recipe, made)
     local have, more = {[made or ""] = true}, true

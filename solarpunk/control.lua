@@ -51,6 +51,7 @@ local libraries =
   require("scripts.living-wall"),
   require("scripts.timber-signpost"),
   require("scripts.journey"),
+  require("scripts.look-back"), -- before the bench: an attack ends the film first, then everyone gets up
   require("scripts.timber-bench"),
   require("scripts.timber-canopy"),
   require("scripts.growing").lib,
@@ -60,6 +61,8 @@ local libraries =
   require("scripts.clutter-window"),
   require("scripts.sun-boiler"),
   require("scripts.early-thrusters"),
+  require("scripts.garden-dome"),
+  require("scripts.journey-tree"),
   require("scripts.land-health"),
   require("scripts.tree-health"),
   require("scripts.pocket-forest"),

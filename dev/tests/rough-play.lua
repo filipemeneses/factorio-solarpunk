@@ -29,6 +29,7 @@ return function(say, expect, lab_surface)
     ["solarpunk-planter-box-water"] = "solarpunk-planter-box",
     ["solarpunk-sun-lily-power"] = "solarpunk-sun-lily",
     ["solarpunk-sun-lily-pole"] = "solarpunk-sun-lily",
+    ["solarpunk-journey-tree-gift"] = "solarpunk-journey-tree",
   }
   local random, pick = math.random, function(list) return list[math.random(#list)] end
   local ROUNDS, SIZE = 2500, 40

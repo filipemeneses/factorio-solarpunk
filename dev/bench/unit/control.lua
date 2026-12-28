@@ -6,10 +6,10 @@ local config = require("config")
 local S = "solarpunk-"
 
 local surface
-local function make(name, x, y, options)
+local function make(name, x, y, options, where)
   local new = {name = name, position = {x, y}, force = "player", raise_built = true}
   for key, value in pairs(options or {}) do new[key] = value end
-  return surface.create_entity(new)
+  return (where or surface).create_entity(new)
 end
 
 local function fill(name, left, top, right, bottom)
@@ -347,6 +347,8 @@ SCENES["ports-replanting"] = {name = S .. "restoration-port", pitch = 110, feed 
     end
   end end
 end}
+
+require("journey")(SCENES, config, make)
 
 SCENES["ports-at-rest"] = {name = S .. "restoration-port", pitch = 110, each = SCENES["ports-at-work"].each}
 

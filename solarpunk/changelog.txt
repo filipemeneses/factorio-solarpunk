@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.26.0
+Date: 2026-12-28
+  Major Features:
+    - Garden dome: a glasshouse for space platforms that grows one thing, the journey tree, from a light of every planet and promethium from past the edge of the solar system.
+    - Journey tree: plant it on Nauvis, and machines and labs within 8 tiles get 10% more out of what they use, as long as the air is clean. Five limbs for five worlds: while it gives, light rises in its wood, and when its flowers open, a wave of light rolls out.
+    - Without Space Age, a rocket takes the garden dome to orbit in place of a satellite, and the tree comes back.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.25.0
 Date: 2026-12-28
   Major Features:

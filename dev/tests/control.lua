@@ -1361,6 +1361,8 @@ for name, steps in pairs(require("bicycle")(say, expect, lab_surface)) do tests[
 for name, steps in pairs(require("solar-rover")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-canopy")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-bench")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("look-back")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("whole-journey")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("garden-clutter")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-signpost")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("pets")(say, expect, lab_surface)) do tests[name] = steps end
@@ -1369,6 +1371,8 @@ for name, steps in pairs(require("timber-boardwalk")(say, expect)) do tests[name
 for name, steps in pairs(require("garden-floors")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("garden-pond")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("topiary")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("journey-tree")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("garden-dome")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("retired-machines")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("retrofit")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("sun-lily")(say, expect, lab_surface)) do tests[name] = steps end
@@ -1379,6 +1383,7 @@ for name, steps in pairs(require("living-wall")(say, expect, lab_surface)) do te
 for name, steps in pairs(require("vulcanus-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("gleba-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("feeding-mycelium")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("journey-mycelium")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("aquilo-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("fulgora-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("electric-launcher")(say, expect, lab_surface)) do tests[name] = steps end

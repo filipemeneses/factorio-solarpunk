@@ -16,6 +16,7 @@ require("prototypes.base.solar-canopy") -- after the timber one, which it copies
 require("prototypes.base.roe-deer")
 require("prototypes.base.green-bridge") -- after the canopies, whose collision layer it shares
 require("prototypes.base.timber-bench")
+require("prototypes.base.look-back")
 require("prototypes.base.garden-clutter")
 require("prototypes.base.rainwater-collector")
 require("prototypes.base.garden-paths")
@@ -55,6 +56,8 @@ require("prototypes.base.pets")
 require("prototypes.base.beehive")
 require("prototypes.base.beeswax-lantern")
 require("prototypes.base.dry-start")
+require("prototypes.base.journey-tree")
+require("prototypes.base.garden-dome")
 require("prototypes.base.tips")
 require("prototypes.base.achievements")
 if mods["space-age"] then
@@ -77,6 +80,7 @@ if mods["space-age"] then
   require("prototypes.compat.space-age")
   require("prototypes.compat.steam-propulsion")
   require("prototypes.compat.beetle-suit")
+  require("prototypes.compat.garden-dome")
 end
 
 if mods["BottleneckLite"] then

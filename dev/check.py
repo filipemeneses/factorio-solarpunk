@@ -20,13 +20,14 @@ Every map has the same seed, so a failure comes back. Now and then run `tests --
 the map. The seed is printed. Exits with 1 if anything failed; the logs of failures stay in dev/profiles/check-failed.
 To run one test and read its log, dev/run.ps1 -Mode test is still the quicker way.
 """
-import argparse, contextlib, functools, hashlib, io, itertools, json, msvcrt, os, queue, random, re, shutil, socket, subprocess, sys, tarfile, threading, time, zipfile
+import argparse, contextlib, functools, hashlib, io, itertools, json, os, queue, random, re, shutil, socket, subprocess, sys, tarfile, threading, time, zipfile
 from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "bench"))
 import krastorio_texts
+import system
 from bench import FACTORIO, PROFILES, REPO, junction
 
 # All checks run on a copy made at the start, so work that goes on in the folder can't change them half way.
@@ -47,7 +48,7 @@ STAND_INS = {"recycler": ("boblogistics",), "k2": ("Krastorio2",), "k2so": ("Kra
 # These setups only get the tests named here, unless --setup asks for one. Krastorio 2 is no priority: does the mod load with it, are our
 # numbers set against its own, can everything be made?
 FEW = {"recycler": ("unlocks",), "k2": ("krastorio-numbers",), "k2so": ("krastorio-numbers", "unlocks")}
-RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0", "0.17.1": "0.17.1", "0.17.2": "0.17.2", "0.18.0": "0.18.0", "0.19.0": "0.19.0", "0.20.0": "0.20.0", "0.21.0": "0.21.0", "0.21.1": "0.21.1", "0.21.2": "b7694a33", "0.22.0": "0.22.0", "0.23.0": "0.23.0", "0.24.0": "0.24.0"}  # whose saves must open: version, tag or commit
+RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0", "0.17.1": "0.17.1", "0.17.2": "0.17.2", "0.18.0": "0.18.0", "0.19.0": "0.19.0", "0.20.0": "0.20.0", "0.21.0": "0.21.0", "0.21.1": "0.21.1", "0.21.2": "b7694a33", "0.22.0": "0.22.0", "0.23.0": "0.23.0", "0.24.0": "0.24.0", "0.25.0": "0.25.0"}  # whose saves must open: version, tag or commit
 # Opened unless others are named: the oldest, the last before recipes were unlocked step by step, with the most checks, and the newest.
 OPENED = ("0.0.25", "0.16.0", list(RELEASES)[-1])
 SCENARIOS = ("planter", "gardens", "restoration", "restoration-fade", "seed-bomb")
@@ -55,8 +56,7 @@ SLOW = ("restoration-fade", "planet-wind", "balance-power", "dead-trees-port", "
         "gardens", "land-health", "rough-play", "nest-slime", "restoration", "planter-garden", "hot-springs-map", "fertilizer")  # these start first, so none is left running alone at the end
 MEASURES = ("balance-cloud", "balance-port", "balance-land", "balance-drive", "balance-garden")  # long measurements that check nothing: only run when named
 TICKS = 3_000_000  # far more than any test needs: --timeout is what stops one that hangs
-LOW = subprocess.BELOW_NORMAL_PRIORITY_CLASS
-GAMES = 3  # at a time on this computer, whichever worktrees run them: each fills a core and more, and beyond that all of them only get slower
+GAMES = system.JOBS  # at a time on this computer, whichever worktrees run them: each fills a core and more, and beyond that all of them only get slower
 
 # Values the game never reads that do no harm, and why. Anything else fails the check.
 HARMLESS = {
@@ -76,14 +76,14 @@ def shared():
 
 @contextlib.contextmanager
 def place():
-    """One of the places for a game on this computer (GAMES), held while the block runs. Windows frees it when the process ends."""
+    """One of the places for a game on this computer (GAMES), held while the block runs. The system frees it when the process ends."""
     folder = shared() / "solarpunk-games"
     folder.mkdir(exist_ok=True)
     while True:
         for i in range(GAMES):
             with open(folder / f"{i}.lock", "a+") as lock:
                 lock.seek(0)
-                try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                try: system.try_lock(lock)
                 except OSError: continue
                 yield
                 return
@@ -92,11 +92,11 @@ def place():
 
 def take_turn():
     """Waits until no other worktree of this repository does a long run, and gives the open lock file. Two at once take about
-    three times as long. Windows frees the lock when the process ends, however it ends."""
+    three times as long. The system frees the lock when the process ends, however it ends."""
     lock, told = open(shared() / "solarpunk-full-check.lock", "a+", encoding="utf8"), False
     while True:
         lock.seek(1 << 20)  # far past the text, which others can then still read
-        try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        try: system.try_lock(lock)
         except OSError:
             if not told:
                 lock.seek(0)
@@ -112,7 +112,7 @@ def take_turn():
 
 def link(at, folder):
     """Links a folder into a profile, instead of whatever that link led to before."""
-    if os.path.lexists(at) and at.resolve() != folder.resolve(): os.rmdir(at)  # removes only a link: it refuses a folder with files
+    if os.path.lexists(at) and at.resolve() != folder.resolve(): system.drop_link(at)
     junction(at, folder)
 
 
@@ -147,7 +147,7 @@ def profile(name, setup, mods, cache=False):
     listed += [{"name": m, "enabled": True} for m in mods]
     (root / "mods" / "mod-list.json").write_text(json.dumps({"mods": listed}))
     data = str(root).replace("\\", "/")
-    (root / "config.ini").write_text(f"[path]\nread-data=__PATH__executable__/../../data\nwrite-data={data}\n"
+    (root / "config.ini").write_text(f"[path]\nread-data={system.READ_DATA}\nwrite-data={data}\n"
         # One thread for each game: with six side by side, the twelve that each would start only get in each other's way.
         f"[other]\nupdate-runner-threads-count=1\ncache-prototype-data={str(cache).lower()}\n")
     return root
@@ -168,7 +168,7 @@ def factorio(root, *args, timeout=300):
     try:
         with place():
             run = subprocess.run([FACTORIO, "-c", str(root / "config.ini"), "--disable-audio", *map(str, args)], timeout=timeout,
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=LOW)
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **system.LOW)
         return run.returncode, run.stdout.decode("utf8", "replace")
     except subprocess.TimeoutExpired as late:
         return None, (late.stdout or b"").decode("utf8", "replace")
@@ -186,7 +186,7 @@ def serve(root, save, until, timeout):
     with place(), open(log, "wb") as out:
         game = subprocess.Popen([FACTORIO, "-c", str(root / "config.ini"), "--start-server", str(save), "--server-settings",
                                  str(root / "server-settings.json"), "--bind", "127.0.0.1", "--port", str(port)],
-                                stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=LOW)
+                                stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **system.LOW)
         end = time.time() + timeout
         try:
             while time.time() < end and game.poll() is None:
@@ -533,7 +533,7 @@ def main():
     if args.names and args.what not in ("tests", "old-saves"): parser.error("only tests and old-saves take names")
     PROFILES.mkdir(exist_ok=True)
     with open(PROFILES / "check.lock", "w") as lock:
-        try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        try: system.try_lock(lock)
         except OSError: sys.exit("Another dev/check.py is running in this folder. Wait for it, or use a worktree.")
         turn = take_turn() if args.what in ("all", "tests") and not args.names else None  # held until the process ends
         start, results = time.time(), Results()

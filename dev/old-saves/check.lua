@@ -9,6 +9,59 @@ local LOSES_FLUID = -- the engine empties machines with a fixed recipe on any ch
 }
 -- Until 0.0.25 everyone could make these from the start. Now they wait for Gardening, unless the force has made garden grass.
 local WAITS_FOR_GARDENING = {[P .. "garden-grass"] = true, [P .. "seed-bomb"] = true}
+-- The end of the journey, in a save from before 0.26.0: the first ship is the oldest that still flies, a dome aboard it grows a tree with
+-- whatever engines it has, and whoever sits under a tree gets a film of what the mod found.
+local TREE, DOME, BENCH = "solarpunk-journey-tree", "solarpunk-garden-dome", "solarpunk-timber-bench"
+local ending = {}
+function ending.begin(expect, e)
+  -- These saves were made without a player, and the mod only looks for the ships of forces that have any.
+  if helpers.compare_versions(storage.saved_by, "0.22.0") < 0 then remote.call("solarpunk-journey", "look_anew") end
+  local first
+  for _, place in pairs(remote.call("solarpunk-journey", "of", "player")) do if place.kind == "ship" then first = place end end
+  if e.ship then
+    expect(first and first.surface == e.ship and first.first, "the first ship is", first and first.name)
+    local tiles = {}
+    for x = 16, 40 do for y = -14, 14 do tiles[#tiles + 1] = {name = "space-platform-foundation", position = {x, y}} end end
+    e.ship.set_tiles(tiles)
+    local dome = e.ship.create_entity{name = DOME, position = {24.5, 0.5}, force = "player", raise_built = true}
+    e.ship.create_entity{name = "electric-energy-interface", position = {34, 0}, force = "player"}
+    e.ship.create_entity{name = "substation", position = {31, 0}, force = "player"}
+    game.forces.player.recipes[TREE].enabled = true
+    for _, part in pairs(prototypes.recipe[TREE].ingredients) do
+      if part.type == "fluid" then dome.set_fluid(1, {name = part.name, amount = part.amount}) else dome.insert{name = part.name, count = part.amount} end
+    end
+    storage.dome = dome
+  end
+  local evening, player = game.create_surface("evening", {width = 64, height = 64}), game.connected_players[1]
+  evening.generate_with_lab_tiles = true
+  evening.request_to_generate_chunks({0, 0}, 1)
+  evening.force_generate_chunk_requests()
+  evening.freeze_daytime = true
+  evening.create_entity{name = TREE, position = {0.5, 0.5}, force = "player", raise_built = true}
+  storage.bench = evening.create_entity{name = BENCH, position = {0, 6.5}, direction = defines.direction.south, force = "player", raise_built = true}
+  if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end
+  player.teleport({0, 9}, evening)
+  if not player.character then player.create_character() end
+end
+function ending.sit(expect) remote.call("solarpunk-timber-bench", "sit", game.connected_players[1], storage.bench) end
+function ending.press(expect)
+  local player = game.connected_players[1]
+  expect(remote.call("solarpunk-look-back", "state", player.index).asked, "an old save has nothing to look back at")
+  remote.call("solarpunk-look-back", "press", player.index)
+  local film = remote.call("solarpunk-look-back", "state", player.index).film
+  expect(film and #film.scenes >= 2, "no film of an old save")
+  for _, scene in pairs(film and film.scenes or {}) do
+    expect(not scene.tick or helpers.compare_versions(storage.saved_by, "0.22.0") >= 0, "the film knows an hour that nobody wrote down:", scene.kind)
+  end
+  storage.film_ends = film and film.ends
+end
+function ending.over(expect)
+  local player = game.connected_players[1]
+  expect(storage.film_ends and game.tick > storage.film_ends and not remote.call("solarpunk-look-back", "state", player.index).film, "the film of an old save hasn't ended")
+  expect(player.controller_type == defines.controllers.character and player.vehicle, "after the film nobody sits on the bench")
+  if storage.dome then expect(storage.dome.is_crafting() and storage.dome.crafting_progress > 0.05, "no tree grows aboard an old ship:", storage.dome.crafting_progress, storage.dome.status) end
+end
+
 -- Until 0.7.0 a canopy's variation was its vine, 1 to 4. Now each vine has four stages, and old ones keep their look, the third.
 local function old_canopy(variation) return (variation - 1) * 4 + 3 end
 -- Until 0.19.0 the wave that rocks the sun lilies ran wrong from north to south. Each lily gets its place in the new one. Releases
@@ -203,6 +256,10 @@ return function(t, look)
     expect(look.work().fireflies > 0, "at night: no fireflies")
     for _, surface in pairs(game.surfaces) do surface.daytime = 0 end
     remote.call("solarpunk-ambient-life", "watch", nil)
+    ending.begin(expect, e)
+  elseif t == 7260 then ending.sit(expect)
+  elseif t == 7360 then ending.press(expect)
+  elseif t == 10900 then ending.over(expect)
   elseif t == 11000 then
     expect(storage.west < -30 and storage.east > 30, "the train no longer goes to and fro:", storage.west, storage.east)
     none_fewer("after 3 minutes", before.counts, look.counts())

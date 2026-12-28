@@ -192,6 +192,8 @@ if seeding and seeding.hidden then
   bomb.prerequisites = {"solarpunk-gardening", "logistic-science-pack"}
   bomb.unit = {count = 50, time = 30, ingredients = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}}}
   raw["mod-data"]["solarpunk-steps"].data["solarpunk-seed-bomb"].was = {"solarpunk-gardening"}
+  local tree = technologies["solarpunk-journey-tree"].prerequisites -- Gardening comes before it anyway, with its dome
+  for i = #tree, 1, -1 do if tree[i] == "tree-seeding" then table.remove(tree, i) end end
 end
 
 -- Wind, with K2SO ---------------------------------------------------------------------------------

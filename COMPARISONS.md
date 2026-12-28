@@ -174,6 +174,17 @@ The workbench is no recycler: it takes nothing apart, and an old machine only co
 
 Measured in the game with fresh nutrients. Food keeps its age on the way through the threads.
 
+## More out of the same
+
+| For the machines it reaches | Journey tree | Productivity module 3 |
+|---|---|---|
+| Productivity | +10%, only in clean air | +10%, by quality up to +25% |
+| Speed | **stays as it is** | −15% |
+| Energy use | **stays as it is** | +80% |
+| Module slot | **none** | one in every machine |
+| Reaches | all machines and labs within 8 tiles | the machine it sits in |
+| A second one | adds nothing | adds as much again |
+
 ## To space
 
 | Loads for ships | Electric launcher | Rocket silo |

@@ -101,6 +101,15 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 [![Ice lantern. A candle in a shell of ice, warm at its heart, with a wide, cold blue glow. Needs: no power, no heat; burns: day and night; stands on: every planet; unlock: Ice carving, after Lit ice path. Recipe: 8 ice + 1 beeswax → 8 ice lantern (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ice-lantern.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ice-lantern.gif)
 [![Ice figures. A small figure carved from clear ice, for company. Click it to choose. Looks: 6, turned with R; at night: light runs in their edges; stand on: every planet and space platforms; unlock: Ice carving, after Lit ice path. Recipe: 10 ice → 1 ice figures (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ice-figures.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ice-figures.gif)
 
+## The journey tree
+
+[![Garden dome. A glasshouse for your ship that grows one thing: the journey tree. Grows: one tree, in 10 minutes; power draw: 1 MW, only while it grows; footprint: 9×9; works on: space platforms; unlock: Garden dome, after space science. Recipe: 50 low density structure + 100 steel plate + 8 planter box + 20 small lamp + 20 pipe → 1 garden dome (30 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-garden-dome.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-dome.gif)
+[![Journey tree. Grown past the edge of the solar system, planted at home. Gives: 10% more in machines and labs; reach: 8 tiles, in clean air; in flower: after 30 min, full-grown after 3 h; footprint: 9×9, on Nauvis; grown in: a garden dome, 10 min; unlock: Journey tree, after Solar system edge. Recipe: 1000 water + 1 sapling + 20 overgrowth yumako soil + 250 promethium asteroid chunk + 10 beeswax lantern + 10 ember lantern + 10 mycelium lamp + 10 lightning flowers + 10 ice lantern → 1 journey tree (600 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-journey-tree.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-journey-tree.gif)
+
+- **Build the dome early** and fill it on your way: ten lights of every planet, a sapling, overgrowth soil, water, and promethium from past the edge of the solar system.
+- **Plant the tree on Nauvis.** In polluted air it closes its flowers and rests.
+- **Without Space Age,** a rocket takes the dome to orbit in place of a satellite, and the tree comes back. [The tree in numbers](https://github.com/filipemeneses/factorio-solarpunk#the-journey-tree-in-numbers)
+
 ## With Space Age
 
 - The sunflower tracker, solar kiln, furnace and foundry, biogas digester and generator work on every planet, but not on space platforms.
@@ -245,6 +254,23 @@ A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 
   thruster's push. Build a new one over an early one, or use the upgrade planner. The ship hits asteroids
   harder then, so give it six turrets or more first.
 
+### The journey tree in numbers
+
+| | With Space Age | Without |
+|---|---|---|
+| The dome's research | 200 red, green, blue and white | the same as the tree's |
+| The tree's research | 1,000 of every pack but military and promethium | 1,000 of every pack but military |
+| The dome | 50 low density structures, 100 steel plates, 8 planter boxes, 20 lamps, 20 pipes | the same, and all that the tree takes |
+| The tree takes | 1 sapling, 10 of each planet's light, 20 overgrowth yumako soil, 250 promethium asteroid chunks, 1,000 water | 1 sapling, 10 beeswax lanterns, 4,000 space science packs |
+| It grows | 10 minutes in the dome, at 1 MW | on its flight |
+
+- **The lights** are the beeswax lantern, ember lantern, mycelium lamp, lightning flowers and ice lantern.
+- **It gives from its first flowers,** after half an hour in clean air, and is full-grown after three hours.
+- **Clean air** is up to 60 pollution where it stands. It always takes up 40 a minute itself.
+- **It helps what takes both productivity modules and beacons,** and asks for no power. So it doesn't help the solar furnace and the solar foundry.
+  Two trees don't add up on one machine.
+- **You can move it.** It keeps its growth.
+
 ### Buildings on Aquilo
 
 These freeze unless heated: the solar foundry needs 300 kW of heat, the digester and the furnace 100 kW, the generator and the kiln 50 kW.
@@ -315,6 +341,8 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 - **Electric launcher**: [SpinLaunch](https://en.wikipedia.org/wiki/SpinLaunch), which throws with a whirling arm, and the [mass drivers](https://en.wikipedia.org/wiki/Mass_driver) of Gerard O'Neill and Henry Kolm
 - **Lightning flowers**: [Fulgurites](https://en.wikipedia.org/wiki/Fulgurite), glass that lightning melts from sand, [Lichtenberg figures](https://en.wikipedia.org/wiki/Lichtenberg_figure) and the [glass flowers](https://en.wikipedia.org/wiki/Glass_Flowers) of Leopold and Rudolf Blaschka
 - **Scrap mosaic**: [Terrazzo](https://en.wikipedia.org/wiki/Terrazzo), chips cast into a floor and ground flat
+- **Journey tree**: The [Moon trees](https://en.wikipedia.org/wiki/Moon_tree), grown from seeds that flew round the Moon with Apollo 14, and Sam Van Aken's [Tree of 40 Fruit](https://en.wikipedia.org/wiki/Tree_of_40_Fruit)
+- **Garden dome**: [EDEN ISS](https://en.wikipedia.org/wiki/EDEN_ISS), a greenhouse in Antarctica that lives on lamplight
 - **Solar furnace**: Jelle Seegers' [Solar Metal Smelter](https://www.thisiscolossal.com/2022/11/jelle-seegers-solar-metal-smelter/) and Markus Kayser's [Solar Sinter](https://www.dezeen.com/2011/06/28/the-solar-sinter-by-markus-kayser/)
 - **Daisugi grove**: [Daisugi](https://en.wikipedia.org/wiki/Daisugi), the Japanese way of growing straight poles on old cedars, and tree harvesters
 - **Beehive**: [Langstroth hives](https://en.wikipedia.org/wiki/Langstroth_hive)
@@ -432,7 +460,7 @@ Only one full check runs at a time, whichever worktree starts it: a second one s
 when that ends. `tests` without names counts as a full check too. Branches from before this change don't wait yet.
 At most three games run at once on the whole computer, whichever worktrees start them (`GAMES` in `dev/check.py`).
 
-This needs Windows, Python and the game, and shows no window. It works on a copy of the mod made at the start.
+This needs Python and the game, on Windows or a Mac (`dev/bench/system.py` holds what differs), and shows no window. It works on a copy of the mod made at the start.
 
 | Part | Checks |
 |---|---|
@@ -495,6 +523,8 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `locomotive-swap`, `locomotive-swap-bumpers`, `locomotive-swap-at-work`, `locomotive-swap-bend`, `locomotive-swap-climb`, `locomotive-swap-robots` | A solar locomotive placed over a locomotive, by hand and by robots: the train keeps its schedule, group, wagons and place, nothing is lost, and undo swaps it back. On bends and ramps the click is told to the script; a real mouse needs the game | `-Ticks 5000`; `-Setup space-age` for quality and `-climb` |
 | `rail-ramp` | The locomotive on a ramp | `-Setup space-age` |
 | `garden-pond` | Its shapes, growth in clean and dirty air, clones, blueprints, frogs. Its window is in `windows` | `-Ticks 40000`; `-Setup space-age` for where it can stand |
+| `journey-tree` | How it takes root and flowers, what it gives and to whom, two trees with one at rest, cleaning the air, clones, blueprints, moving it by hand and by robot, a better quality, and where it may stand | `-Ticks 60000`; `-Setup space-age` for the planets and the quality |
+| `garden-dome` | With Space Age the dome on a ship: what hangs in it, waiting for the research, ten minutes, one normal tree, nothing on a planet. Without it, the rocket that brings the tree back | `-Ticks 60000`; `-Setup space-age` |
 | `topiary` | Its unlock, shapes, withering in polluted air and recovery, clones, blueprints. Its window is in `windows` | `-Ticks 20000`; `-Setup space-age` for where it can stand |
 | `pond-water` | Ponds water the planter boxes in reach: built before or after, clones, ponds that go | `-Ticks 20000` |
 | `pond-growth` | Gardens grow faster round a pond with lilies, not beyond its reach or round a bare one | `-Ticks 40000` |
@@ -517,6 +547,8 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `cloned-post`, `cloned-garden` | Land that another mod copies: a charging post at work, and gardens | |
 | `moved`, `moved-water`, `moved-pond` | Buildings that another mod moves take their hidden parts along, and work in their new place. Sprinklers and ponds water the boxes there, and lilies hurry the garden | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
+| `look-back`, `look-back-planets` | Looking back under the journey tree: what is remembered, who is asked and when, every scene of the film, skipping it, a bench or planet that goes meanwhile, dying in it, its daylight for one player only, and that all is as before, every surface's hour too. How it looks: try it in the game | `-Setup space-age` for the planets |
+| `whole-journey`, `whole-journey-neighbours`, `whole-journey-ruins` | The end of the journey beside what came since 0.19.0: what the electric launcher throws, the first ship among older ones, an abandoned place that is nobody's first garden, and living walls, pocket forests and figures round the tree | `-Setup space-age` for the ships |
 | `tall-entities` | "Toggle visibility of tall entities": canopies and turbines can't be pointed at while it is on, planners pass over them, and with it off nothing changes. How it looks: try it in the game, as `take_screenshot` ignores the mode | `-Setup space-age` for the upgrade planner |
 | `abandoned-workshops` and all that begin with `workshop-` | Each abandoned place stands whole, waits, keeps its garden asleep when mods change, and works and is the player's once repaired by hand. Where they stand on new maps, on old ones and on a dry start, that land players have seen stays as it was, that there is none with the setting off, and how a signpost shows the next | `-Ticks 40000` |
 | `retired-machines` | Every retired machine: as big as the real one, made of it and 5 wood, built by hand, turned, mined back and kept by blueprints, with room for birds | |
@@ -551,6 +583,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `vulcanus-decor` | Basalt paving, ember lantern and ash hollow: cast in the foundry, speed, freezing, light without power, and where each can stand | `-Setup space-age` |
 | `gleba-decor` | Spore garden, mycelium lamp and root arch: the ground the garden lies on, how fast it grows with few and many spores and that it takes in none, light without power, and how the arch closes, is copied, turned, hurt and taken away | `-Setup space-age -Ticks 260000` |
 | `feeding-mycelium` | The feeding mycelium: what its threads reach and go round, how much it feeds, how old the food is, its own share, what it makes of spoilage, two mounds at one machine, and that machines and mounds can be mined, moved, copied, built over and made better | `-Setup space-age` |
+| `journey-mycelium` | A feeding mycelium beside a journey tree: its threads go round the tree, with or without flowers, and what it feeds gets the tree's gift | `-Setup space-age` |
 | `figures` | The figures of every planet, each set in `prototypes/compat/figure-sets.lua`: where they stand, looks and sides, R, ghosts, blueprints, clones, remnants, and that they draw no lightning. Their window is in `windows` | `-Setup space-age` |
 | `figure-growth` | Figures that live: buds after 15 minutes and mushrooms after an hour, in any air, kept with a new look, turned or cloned, and new again from a blueprint | `-Setup space-age -Ticks 20000` |
 | `fulgora-decor` | Lightning flowers and scrap mosaic: which flowers a bolt lights and in what order, that they stay calm beside a collector and take no bolts from chests, where they stand, and the floor's speed and freezing | `-Setup space-age` |

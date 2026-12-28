@@ -44,7 +44,7 @@ assert(#canopy.stateless_visualisation_variations == #canopy.pictures and #canop
 local TALL =
 {
   ["solarpunk-timber-canopy"] = true, ["solarpunk-solar-canopy"] = true, ["solarpunk-wind-turbine"] = true,
-  ["solarpunk-timber-wind-turbine"] = true, ["solarpunk-wind-turbine-2"] = true,
+  ["solarpunk-timber-wind-turbine"] = true, ["solarpunk-wind-turbine-2"] = true, ["solarpunk-journey-tree"] = true,
   ["solarpunk-offshore-wind-turbine"] = true, ["solarpunk-offshore-substation"] = true,
   ["solarpunk-green-bridge"] = true, ["solarpunk-green-bridge-end-west"] = true, ["solarpunk-green-bridge-end-east"] = true,
   ["solarpunk-green-bridge-end-north"] = true, ["solarpunk-green-bridge-end-south"] = true, -- the ends draw its span
@@ -68,6 +68,26 @@ for name, character in pairs(data.raw["character"]) do
         assert(not (layer.draw_as_shadow and (layer.dice or layer.dice_x or layer.dice_y)), name .. ": the shadow of " .. key .. " is cut into pieces")
       end
     end
+  end
+end
+
+-- The journey tree: a string of every light there is, on every look with flowers, and what each lights at night. While it gives, its five crowns shine too.
+do
+  local tree, lights = data.raw["simple-entity-with-owner"]["solarpunk-journey-tree"], 0
+  for _, light in ipairs(require("__solarpunk__/prototypes/base/journey-lights")) do
+    if data.raw["item"][light.item] then lights = lights + 1 end
+  end
+  assert(#tree.stateless_visualisation_variations == #tree.pictures, "every look of the journey tree needs its own night")
+  for i = 2, #tree.pictures do
+    assert(#tree.pictures[i].layers == 2 + lights, "look " .. i .. " of the journey tree lacks a string of lights")
+    local lit, sap, crowns = 0, 0, 0
+    for _, shown in ipairs(tree.stateless_visualisation_variations[i]) do
+      local file = shown.animation.filename
+      if file:find("/glow%-") then lit = lit + 1 elseif file:find("/sap%-") then sap = sap + 1 elseif shown.light then crowns = crowns + 1 end
+    end
+    assert(lit == lights, "look " .. i .. " of the journey tree lacks the light of a string")
+    assert(sap == (i % 2 == 0 and 1 or 0), "light rises in the wood of the journey tree when it gives, and only then: look " .. i)
+    assert(crowns == (i % 2 == 0 and 5 or 0), "the crowns of the journey tree shine when it gives, and only then: look " .. i)
   end
 end
 

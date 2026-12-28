@@ -11,6 +11,7 @@ return function(say, expect, lab_surface)
   {
     ["solarpunk-garden-pond"] = true, ["solarpunk-restoration-port"] = true, ["solarpunk-sun-boiler"] = true,
     ["solarpunk-sun-lily"] = true, ["solarpunk-steam-thruster"] = true, -- as the game's own thruster
+    ["solarpunk-garden-dome"] = true, -- its water pipes are painted on, north and south
   }
 
   -- Where a collector's pipes stand, as in its picture: which half of each side.
@@ -51,7 +52,7 @@ return function(say, expect, lab_surface)
         end
       end
       for _, name in ipairs({"sprinkler", "garden-clutter", "solar-canopy", "timber-canopy", "planter-box", "topiary", "rainwater-collector", "daisugi-grove",
-        "retired-stone-furnace", "lava-figures"}) do
+        "retired-stone-furnace", "lava-figures", "journey-tree"}) do
         name = "solarpunk-" .. name
         if prototypes.entity[name] then
           local built = S.create_entity{name = name, position = {0, 0}, force = "player", raise_built = true}
