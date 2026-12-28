@@ -67,3 +67,13 @@ for name, character in pairs(data.raw["character"]) do
     end
   end
 end
+
+-- What we copy from the game must not keep the upgrade that another mod gave it. Bob's Logistics gives the locomotive one, and the game stopped
+-- when a third mod then moved only Bob's into another group. Without the crash a solar locomotive would become a coal one.
+for kind in pairs(defines.prototypes.entity) do
+  for name, entity in pairs(data.raw[kind] or {}) do
+    if name:find("^solarpunk%-") and not name:find("^solarpunk%-tests%-") and entity.next_upgrade then
+      assert(entity.next_upgrade:find("^solarpunk%-"), name .. " has another mod's " .. entity.next_upgrade .. " as its next upgrade")
+    end
+  end
+end

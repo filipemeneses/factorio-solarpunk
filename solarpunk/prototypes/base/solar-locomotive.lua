@@ -60,6 +60,7 @@ train.icon = icon
 train.icon_size = 64
 train.icons = nil
 train.minable = {mining_time = 0.5, result = name}
+train.next_upgrade = nil -- Bob's Logistics gives the locomotive one
 train.max_power = "400kW" -- the locomotive has 600kW
 -- The game only counts the front carriage's drag. The rounded nose makes up for the smaller motor: it
 -- pulls away more slowly than a locomotive and cruises about as fast (measured: dev/tests).

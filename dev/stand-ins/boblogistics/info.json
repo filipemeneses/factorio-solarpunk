@@ -1,0 +1,9 @@
+{
+  "name": "boblogistics",
+  "version": "3.0.3",
+  "title": "Stand-in for Bob's Logistics",
+  "author": "Pseudonimo",
+  "factorio_version": "2.1",
+  "description": "Not Bob's Logistics. It makes the same change to the game where it touches Solarpunk, for Solarpunk's own tests. Not for players.",
+  "dependencies": ["base", "(?) quality", "(?) recycler", "(?) space-age"]
+}
