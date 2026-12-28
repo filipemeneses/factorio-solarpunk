@@ -6,12 +6,16 @@
 -- While a parcel is made, the visual states play over everything else: `load`, then some states in each of the speeds, then `full` round and round until it is done, and `hold`,
 -- which covers the silo's arms on their way. Without power they go back one by one, so the arm coasts down; `unload` lays the parcel back.
 -- While a parcel waits, the silo's arms stand at their last picture, which is empty: through it one sees the whirling arm that is always drawn under them.
--- The silo's arms go back from there to their first picture while the parcel flies: these pictures are the empty arm that stops. The first one is the arm at rest.
+-- The silo's arms go back from there to their first picture while the parcel flies: these pictures are the last third of a turn, up to the chute, and then the empty arm that stops. The first one is the arm at rest.
+-- For that third the parcel is on its way already, but out of sight.
 -- The silo's doors are the shutter. They open by themselves when the parcel is done and shut after the throw.
 
 local path = "__solarpunk__/graphics/entity/solarpunk-electric-launcher/solarpunk-electric-launcher-"
-local STOPS = 30 -- pictures of `stop`
-local HOLD = 6 -- turns that cover the silo's arms on their way up
+local TURN = 48 -- pictures of a turn in `turn-d`; an empty one follows them
+local HOLD = 5 -- turns that cover the silo's arms on their way up
+
+-- The silo's arms: how many pictures of `stop` they show for one, two and three steps, as in pack_sheets.py, and before them how many steps with the parcel. A step is 1 / ARMS ticks.
+local STOP, LAST, ARMS = {11, 24, 8}, 10, 0.78
 
 -- How the arm gathers speed. A layer that belongs to a state shows its pictures evenly over that state, once, and its animation_speed counts for nothing: so what a state plays is
 -- written out picture by picture. An animation has room for 255 of them and a machine for 32 states, which makes 5 minutes; after that the arm goes on at full speed until the parcel is done.
@@ -40,12 +44,12 @@ local function sheet(file, extra)
 end
 local function pictures(file, extra)
   local t = sheet(file, extra)
-  t.frame_count = require(path .. file).frame_count
+  t.frame_count = t.frame_count or require(path .. file).frame_count
   t.allow_forced_downscale = true -- as vanilla's big animations: weak GPUs may halve them
   return t
 end
 local function whirl(speed, turns, from, start) -- `from`: where the arm stands at first, in turns. `start`: it stands still at first
-  local count, skip, played = require(path .. speed.sheet).frame_count, speed.skip or 1, {}
+  local count, skip, played = speed.sheet == "turn-d" and TURN or require(path .. speed.sheet).frame_count, speed.skip or 1, {}
   if start then for k = 0, START - 1 do played[k + 1] = math.floor(k * k / START / 2 + from * count + 0.5) % count + 1 end end
   local gone = start and START / 2 or 0
   for k = gone, turns * count / skip - 1 do played[#played + 1] = (k * skip + from * count) % count + 1 end
@@ -81,10 +85,10 @@ state("hold", HOLD * FULL.ticks * PACE, "full", "still") -- to `full`: after a s
 return function(launcher, parcel, remnants)
   local views = {
     -- always there, under the silo's arms: what one sees while a parcel waits
-    {name = FULL.air, animation = pictures(FULL.sheet, {animation_speed = require(path .. FULL.sheet).frame_count / FULL.ticks}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
+    {name = FULL.air, animation = pictures(FULL.sheet, {frame_count = TURN, animation_speed = TURN / FULL.ticks}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
     {animation = sheet("floor", {frame = 1}), draw_in_states = covered, always_draw = true, secondary_draw_order = 100},
     {animation = sheet("floor", {frame = 1}), draw_in_states = {"full", "hold"}, always_draw = true, secondary_draw_order = 100},
-    {animation = sheet("stop", {frame = STOPS}), draw_in_states = {"load", "unload"}, always_draw = true, secondary_draw_order = 101},
+    {animation = sheet("stop", {frame = STOP[1] + STOP[2] + STOP[3]}), draw_in_states = {"load", "unload"}, always_draw = true, secondary_draw_order = 101},
     {name = "load", animation = pictures("load"), draw_in_states = {"load"}, always_draw = true, secondary_draw_order = 102},
     {animation = pictures("load", {run_mode = "backward"}), draw_in_states = {"unload"}, always_draw = true, secondary_draw_order = 102},
     {name = FULL.air, animation = whirl(FULL, 1, 0), draw_in_states = {"full"}, always_draw = true, secondary_draw_order = 101},
@@ -98,7 +102,7 @@ return function(launcher, parcel, remnants)
     states = states,
     working_visualisations = views,
   }
-  launcher.perceived_performance = {minimum = 0.25, maximum = 2.5} -- a legendary one is 2.5 times as fast; without power the arm coasts on at a quarter
+  launcher.perceived_performance = {minimum = 0.25, maximum = 1.7} -- the best ones craft 2.5 times as fast; at 1.7 the arm still gets to full speed before the parcel is done, and whirls no faster than it has to
 
   for _, slot in ipairs({"base_night_sprite", "hole_light_sprite", "rocket_shadow_overlay_sprite", "rocket_glow_overlay_sprite", "door_front_sprite", "base_front_sprite", "red_lights_back_sprites", "red_lights_front_sprites",
                          "satellite_animation", "satellite_shadow_animation", "arm_03_front_animation", "robot_door", "working_sound", "base_light", "base_engine_light"}) do launcher[slot] = nil end
@@ -116,21 +120,26 @@ return function(launcher, parcel, remnants)
     rotate = false,
     orientation_to_variation = false,
   }
-  launcher.circuit_connector = require("__solarpunk__/prototypes/circuit-wires"){26, 92, 78, 6} -- on the box in front, at the right
+  launcher.circuit_connector = require("__solarpunk__/prototypes/circuit-wires"){26, -86, 78, 6} -- on the box in front, at the left
   launcher.hole_clipping_box = {{-3.5, -8}, {3.5, 3.5}}
 
-  -- the silo's arms, 32 pictures: at rest, then the stop backwards, then nothing
-  local still, back = {}, {}
-  for f = 1, 32 do still[f], back[f] = f < 32 and 1 or 2, f == 1 and STOPS or 32 - f end
-  launcher.arm_01_back_animation = pictures("floor", {frame_sequence = still, animation_speed = 0.3})
-  back[32] = STOPS + 1
-  launcher.arm_02_right_animation = pictures("stop", {frame_sequence = back, animation_speed = 0.3})
+  -- the silo's arms, from their last picture to their first: nothing, the loaded arm up to the chute, the stop
+  local floor, loaded, empty = {2}, {TURN + 1}, {STOP[1] + STOP[2] + STOP[3] + 1}
+  local function show(l, e) floor[#floor + 1], loaded[#loaded + 1], empty[#empty + 1] = 1, l, e end
+  local release = 160 / 360 * TURN -- the chute stands 160 degrees after the loader
+  for k = LAST, 1, -1 do show(math.floor(release - (k - 1) / ARMS * TURN / FULL.ticks + 0.5) + 1, empty[1]) end
+  local picture = 0
+  for steps, count in ipairs(STOP) do for _ = 1, count do picture = picture + 1 for _ = 1, steps do show(loaded[1], picture) end end end
+  local function backward(t) local b = {} for k = #t, 1, -1 do b[#b + 1] = t[k] end return b end
+  launcher.arm_01_back_animation = pictures("floor", {frame_sequence = backward(floor), animation_speed = ARMS})
+  launcher.arm_02_right_animation = {layers = {pictures("stop", {frame_sequence = backward(empty), animation_speed = ARMS}), pictures("turn-d", {frame_sequence = backward(loaded), animation_speed = ARMS})}}
 
-  -- The parcel. It is drawn only once it moves: as long as it waits, the arm has it. The slots that the silo's light and smoke use fade in with the way they have gone.
+  -- The parcel. It is drawn only once the arm lets go: the slots that the silo's light and smoke use fade in with the way they have gone. It sets out AHEAD tiles below, so that it comes by as the arm does.
+  local AHEAD = 4.5
   parcel.rocket_sprite, parcel.rocket_shadow_sprite = nil, nil
-  parcel.rocket_glare_overlay_sprite = sheet("parcel", {shift = util.add_shift(require(path .. "parcel").shift, {2.8, 0.566})}) -- from where the claw lets go
+  parcel.rocket_glare_overlay_sprite = sheet("parcel", {shift = util.add_shift(require(path .. "parcel").shift, {2.8, 0.566 + AHEAD})})
   parcel.rocket_initial_offset, parcel.rocket_rise_offset, parcel.rocket_launch_offset = {0, 0}, {0, 0}, {0, -256}
-  parcel.effects_fade_in_start_distance, parcel.effects_fade_in_end_distance = 0.7, 1.1 -- only when the arm lets go: the silo's arms keep their last picture for two ticks more
+  parcel.effects_fade_in_start_distance, parcel.effects_fade_in_end_distance = AHEAD, AHEAD + 0.3
 
   remnants.animation = sheet("remnants", {direction_count = 1})
 end

@@ -59,8 +59,8 @@ local flight = copy(data.raw["rocket-silo-rocket"]["rocket-silo-rocket"])
 flight.name = launcher.rocket_entity
 flight.rising_speed = 1
 flight.engine_starting_speed = 1
-flight.flying_speed = 1 / 700 -- thrown, so it is fast from the start
-flight.flying_acceleration = 0.001
+flight.flying_speed = 0.325 / 256 -- of its way of 256 tiles, a tick. For the first ticks it is out of sight: the arm still carries it to the chute (see the graphics file)
+flight.flying_acceleration = 0.02 -- 2% faster each tick
 for _, part in ipairs({"glow_light", "rocket_glare_overlay_sprite", "rocket_flame_animation", "rocket_flame_left_animation", "rocket_flame_right_animation",
                        "rocket_smoke_top1_animation", "rocket_smoke_top2_animation", "rocket_smoke_top3_animation",
                        "rocket_smoke_bottom1_animation", "rocket_smoke_bottom2_animation"}) do
