@@ -28,9 +28,16 @@ return function(say, expect, lab_surface)
     local n = 0
     for _, one in pairs(rendering.get_all_objects("solarpunk")) do
       if one.type == "sprite" and one.surface == s and one.sprite:find("solarpunk-mycelium-" .. (kind or ""), 1, true) then
-        local at = one.target.position
-        if math.abs(at.x - x) <= reach and math.abs(at.y - y) <= reach then n = n + 1 end
+        local at = one.target.position -- none if it lies on the mound itself: the root of a thread
+        if at and math.abs(at.x - x) <= reach and math.abs(at.y - y) <= reach then n = n + 1 end
       end
+    end
+    return n
+  end
+  local function roots(mound) -- the thick beginnings of its threads, which lie on the mound
+    local n = 0
+    for _, one in pairs(rendering.get_all_objects("solarpunk")) do
+      if one.type == "sprite" and one.sprite:find("solarpunk-mycelium-root-", 1, true) and one.target.entity == mound then n = n + 1 end
     end
     return n
   end
@@ -209,6 +216,7 @@ return function(say, expect, lab_surface)
       C.copy = copy
       expect(copy and of(copy).fed == 1 and of(copy).threads == of(C.lake).threads, "a copy has its web", copy and serpent.line(of(copy)))
       expect(pieces(-44, 40, 9) == pieces(-44, 0, 9), "on the ground too", pieces(-44, 40, 9))
+      expect(roots(C.lake) == 1 and roots(copy) == 1, "and one sees both come out of their mound", roots(C.lake), roots(copy))
       C.cut.teleport({78, 30}, nil, true)
       chamber(82.5, 30.5)
       return 240 * 6
@@ -220,6 +228,7 @@ return function(say, expect, lab_surface)
     function()
       expect(food(s.find_entity("biochamber", {-49.5, 45.5})) > 0, "a copied machine is fed by the copied mound")
       expect(of(C.cut).fed == 1 and pieces(80, 0, 9) == 0 and pieces(80, 30, 9) == of(C.cut).threads, "a mound that is moved leaves its web and grows a new one", serpent.line(of(C.cut)), pieces(80, 0, 9))
+      expect(roots(C.cut) == 1, "with one root, the old one is gone", roots(C.cut))
       -- Its filters can't be lost, inserters fill it, and quality.
       local player = game.players[1]
       C.cut.get_inventory(defines.inventory.chest).set_filter(1, "iron-plate")
@@ -250,10 +259,15 @@ return function(say, expect, lab_surface)
       expect(holds(C.slow, ROT) == 20 and holds(C.slow, "iron-plate") == 0 and C.slow.get_inventory(defines.inventory.chest).get_item_count{name = FOOD, quality = "rare"} >= 5,
         "inserters bring it nutrients of every quality, and spoilage", serpent.line(C.slow.get_inventory(defines.inventory.chest).get_contents()))
       C.stock = holds(C.slow, FOOD)
+      local green, lamp = defines.wire_connector_id.circuit_green, put("small-lamp", 32.5, 33.5)
+      expect(C.slow.get_wire_connector(green, true).connect_to(lamp.get_wire_connector(green, true)), "takes a wire")
+      C.slow.get_or_create_control_behavior().read_contents = true
+      C.lamp = lamp
       hurry(200)
       return 1200
     end,
     function()
+      expect(C.lamp.get_signal({type = "item", name = ROT}, defines.wire_connector_id.circuit_green) == holds(C.slow, ROT), "a wire tells what is in it")
       expect(holds(C.slow, FOOD) <= C.stock, "it keeps few, so that they stay fresh", C.stock, holds(C.slow, FOOD))
       expect(s.find_entity("biochamber", {36.5, 30.5}).get_fuel_inventory().get_item_count{name = FOOD, quality = "rare"} > 0, "rare nutrients stay rare")
       -- Robots bring a better mound.
@@ -270,6 +284,7 @@ return function(say, expect, lab_surface)
       expect(new, "robots bring it")
       if not new then return end
       expect(of(new).fed == 1 and of(new).threads == C.web and pieces(-44, 0, 9) == C.web, "it takes over the web", serpent.line(of(new)), C.web, pieces(-44, 0, 9))
+      expect(roots(new) == 1, "with its root", roots(new))
       expect(holds(new, ROT) == C.had, "and what is in it", holds(new, ROT), C.had)
       -- Not on platforms, which have no ground, but on every planet.
       local platform = game.forces.player.create_space_platform{name = "mycelium", planet = "nauvis", starter_pack = "space-platform-starter-pack"}

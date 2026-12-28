@@ -4,6 +4,7 @@
 --
 -- Art: factorio-art, examples/feeding-mycelium.
 local shape = require("prototypes.compat.feeding-mycelium-shape")
+local wires = require("prototypes.circuit-wires")
 
 local name = shape.NAME
 local graphics = "__solarpunk__/graphics/"
@@ -21,7 +22,7 @@ local function sheet(part, more)
   return t
 end
 
-local chest, chamber = data.raw["container"]["wooden-chest"], data.raw["assembling-machine"]["biochamber"]
+local chamber = data.raw["assembling-machine"]["biochamber"]
 
 local remnants = copy(data.raw["corpse"]["steel-chest-remnants"])
 remnants.name = name .. "-remnants"
@@ -64,6 +65,7 @@ data:extend({
     -- Empty. The script lays over it what lies in the bowl, and the veins while they feed.
     picture = {layers = {sheet("mound"), sheet("shadow", {draw_as_shadow = true}), sheet("light", {draw_as_light = true})}},
     surface_conditions = {{property = "pressure", min = 10}}, -- its threads need ground
+    circuit_connector = {wires{26, 23, 17, 3}[1]}, -- on the compost
     circuit_wire_max_distance = default_circuit_wire_max_distance,
     open_sound = copy(chamber.open_sound),
     close_sound = copy(chamber.close_sound),
@@ -119,6 +121,27 @@ for _, kind in ipairs{"tip", "thread", "cord"} do
         name = "solarpunk-mycelium-" .. kind .. "-" .. way[1] .. "-" .. i,
         layers = {{filename = file .. ".png", size = 192, x = x * 192, scale = 0.5}, {filename = file .. "-light.png", size = 96, x = x * 96, draw_as_light = true}},
       }})
+    end
+  end
+end
+-- And its thick beginning on the mound itself, for each of the places where a thread can leave the four tiles under it.
+for _, way in ipairs(shape.WAYS) do
+  for x = -1, 0 do
+    for y = -1, 0 do
+      local x1, y1 = x + way[2], y + way[3]
+      if x1 < -1 or x1 > 0 or y1 < -1 or y1 > 0 then
+        local k = shape.key(x1, y1)
+        local file, i, shift = graphics .. "decorative/feeding-mycelium/root-" .. way[1], shape.picture(k) - 1, {(x + x1 + 1) / 2, (y + y1 + 1) / 2}
+        data:extend({{
+          type = "sprite",
+          name = "solarpunk-mycelium-root-" .. way[1] .. "-" .. k,
+          layers =
+          {
+            {filename = file .. ".png", size = 192, x = i * 192, scale = 0.5, shift = shift},
+            {filename = file .. "-light.png", size = 96, x = i * 96, shift = shift, draw_as_light = true},
+          },
+        }})
+      end
     end
   end
 end

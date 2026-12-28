@@ -38,7 +38,7 @@ local LARGE = {"assembling-machine", "furnace", "storage-tank", "container", "lo
 
 -- A tile, counted from the mound's middle, as one number.
 local WIDTH = 64
-local function key(x, y) return (y + 32) * WIDTH + x + 32 end
+local key = shape.key
 local function place(k) return k % WIDTH - 32, math.floor(k / WIDTH) - 32 end
 
 local WAY = {} -- [step from a tile to the next] = the way's name
@@ -47,10 +47,16 @@ local NEXT = {} -- the eight tiles round a tile
 for step in pairs(WAY) do NEXT[#NEXT + 1] = {step = step, far = (step % WIDTH == 0 or math.abs(step) == 1) and 8 or 11} end
 table.sort(NEXT, function(a, b) return a.step < b.step end)
 
--- The picture of the piece of thread between a tile and the one it comes from. It is a cord if it feeds many, and splays out where it is growing.
+local function root(k) -- under the mound itself
+  local x, y = place(k)
+  return x >= -1 and x <= 0 and y >= -1 and y <= 0
+end
+
+-- The picture of the piece of thread between a tile and the one it comes from. It is a cord if it feeds many or comes out of the mound, and splays out where it
+-- is growing.
 local function picture(web, k)
-  local kind = web.load[k] >= shape.CORD and "cord-" or k == web.tip and "tip-" or "thread-"
-  return "solarpunk-mycelium-" .. kind .. WAY[k - web.from[k]] .. "-" .. k * 5 % shape.PICTURES + 1
+  local kind = k == web.tip and "tip-" or (web.load[k] >= shape.CORD or root(web.from[k])) and "cord-" or "thread-"
+  return "solarpunk-mycelium-" .. kind .. WAY[k - web.from[k]] .. "-" .. shape.picture(k)
 end
 
 -- They are drawn sprites, under all that is built: decoratives lie up to half a tile beside their place, by chance, so that threads made of them never met.
@@ -69,11 +75,6 @@ local function copy_of(web) -- not yet drawn
   copy.tip = web.tip
   for part, list in pairs{from = copy.from, load = copy.load, laid = copy.laid} do for k, v in pairs(web[part]) do list[k] = v end end
   return copy
-end
-
-local function root(k) -- under the mound itself
-  local x, y = place(k)
-  return x >= -1 and x <= 0 and y >= -1 and y <= 0
 end
 
 -- The tiles under a machine, as seen from the mound.
@@ -177,7 +178,7 @@ end
 -- storage.mycelium = {mounds = a queue (scripts/queue.lua) by unit number, gone = webs that wither}. A mound:
 --   {entity, food = its inventory, at = its middle, web, fed = its machines, the nearest first, waiting = those it has yet to get to, in the same order,
 --    goal = the one its threads are on the way to, way = the tiles still to lay, start = the tile to go on from, grown = how much of the next tile,
---    owed = food it has yet to eat, flow = food handed on in a look, of late, shut = true if it has enough, told = its status, count = the number in it, look = what is seen of it, art = what is drawn for that, surface, multiplier = that of its quality, handed = true if another mound has its web now}
+--    owed = food it has yet to eat, flow = food handed on in a look, of late, shut = true if it has enough, told = its status, count = the number in it, look = what is seen of it, art = what is drawn for that, roots = {[a tile] = the thick beginning of its thread, drawn over the compost}, surface, multiplier = that of its quality, handed = true if another mound has its web now}
 --   A machine: {entity, fuel = its inventory, far, full = how much food it is given, use = how much it eats from one look to the next, fills = how often it was given some,
 --   wait = looks until it can run low, again = when to look once more for a way}
 local function all()
@@ -221,14 +222,25 @@ local function set_filters(food)
   food.set_filter(IN_FOOD, {name = FOOD})
 end
 
+-- Where a thread leaves the mound, it lies on the compost too, or one wouldn't see that it comes from there. Its place is in the picture: with an offset the
+-- game would sort those in the north behind the mound.
+local function take_root(mound, k)
+  local web = mound.web
+  if k == web.tip or not root(web.from[k]) then return end
+  mound.roots[k] = rendering.draw_sprite{sprite = "solarpunk-mycelium-root-" .. WAY[k - web.from[k]] .. "-" .. k, surface = mound.surface, target = mound.entity, render_layer = "object"}
+end
+
 -- web: what an older mound in its place had, or the one it is a copy of.
 local function plant(entity, web)
   local position = entity.position
   local mound = {
     entity = entity, surface = entity.surface, food = entity.get_inventory(defines.inventory.chest), at = {x = math.floor(position.x + 0.5), y = math.floor(position.y + 0.5)},
-    web = web or new_web(), fed = {}, waiting = {}, grown = 0, owed = 0, flow = 0, multiplier = entity.quality.default_multiplier,
+    web = web or new_web(), fed = {}, waiting = {}, grown = 0, owed = 0, flow = 0, roots = {}, multiplier = entity.quality.default_multiplier,
   }
-  for _, k in ipairs(mound.web.laid) do if not mound.web.drawn[k] then lay(mound.surface, mound.at, mound.web, k) end end
+  for _, k in ipairs(mound.web.laid) do
+    if not mound.web.drawn[k] then lay(mound.surface, mound.at, mound.web, k) end
+    take_root(mound, k)
+  end
   set_filters(mound.food)
   queue.add(all().mounds, entity.unit_number, mound)
   script.register_on_object_destroyed(entity)
@@ -256,7 +268,7 @@ end
 
 -- What changes the look of a piece.
 local function change(web, k, part, value)
-  if part == "tip" then web.tip = value else web.load[k] = value end
+  if part == "tip" then web.tip = nil else web.load[k] = value end
   local piece = web.drawn[k]
   if piece and piece.valid then piece.sprite = picture(web, k) end
 end
@@ -265,7 +277,10 @@ end
 -- becomes a cord.
 local function reach(mound, k)
   local web = mound.web
-  if k == web.tip then change(web, k, "tip") end
+  if k == web.tip then
+    change(web, k, "tip")
+    take_root(mound, k)
+  end
   while web.from[k] do
     local load = web.load[k] + 1
     if load == shape.CORD then change(web, k, "load", load) else web.load[k] = load end
@@ -280,7 +295,11 @@ end
 local function grow(mound, surface)
   local web, way = mound.web, mound.way
   local k = table.remove(way, 1)
-  if web.tip then change(web, web.tip, "tip") end
+  local last = web.tip
+  if last then
+    change(web, last, "tip")
+    take_root(mound, last)
+  end
   web.from[k], web.load[k] = mound.start, 0
   web.laid[#web.laid + 1] = k
   web.tip, mound.start = k, k
@@ -341,6 +360,7 @@ local function show(mound, look)
       animation_offset = entity.unit_number * 7 % 24} -- not all of them at the same time
   end
   if part.lies then mound.art[#mound.art + 1] = rendering.draw_sprite{sprite = NAME .. "-" .. part.lies, surface = mound.surface, target = entity, render_layer = "object"} end
+  for _, thread in pairs(mound.roots) do thread.bring_to_front() end -- the veins have a little of the mound round them
 end
 
 local function tell(mound, light, text, count)
@@ -528,7 +548,7 @@ lib.events[defines.events.script_raised_teleported] = function(event)
     if not mound then return end
     queue.drop(mounds, entity.unit_number)
     wither(mound)
-    for _, object in ipairs(mound.art or {}) do object.destroy() end
+    for _, list in pairs{mound.art or {}, mound.roots} do for _, object in pairs(list) do object.destroy() end end
     plant(entity)
     return
   end
