@@ -61,7 +61,7 @@ local flight = copy(data.raw["rocket-silo-rocket"]["rocket-silo-rocket"])
 flight.name = launcher.rocket_entity
 flight.rising_speed = 1
 flight.engine_starting_speed = 1
-flight.flying_speed = 0.325 / 256 -- of its way of 256 tiles, a tick. For the first ticks it is out of sight: the arm still carries it to the chute (see the graphics file)
+flight.flying_speed = 0.325 / 256 -- of its way of 256 tiles, a tick. It sets out a little below the chute and shows as it leaves the disc (see the graphics file)
 flight.flying_acceleration = 0.02 -- 2% faster each tick
 for _, part in ipairs({"glow_light", "rocket_glare_overlay_sprite", "rocket_flame_animation", "rocket_flame_left_animation", "rocket_flame_right_animation",
                        "rocket_smoke_top1_animation", "rocket_smoke_top2_animation", "rocket_smoke_top3_animation",
@@ -81,35 +81,31 @@ remnants.tile_width, remnants.tile_height = 2 * HALF, 2 * HALF
 require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")(launcher, flight, remnants)
 assert(launcher.circuit_connector, "the launcher takes circuit wires, as the silo does")
 
--- What one hears (factorio-art examples/electric-launcher/sound): the air round the arm, a loop for each of its speeds, tied to the pictures of the graphics file. While a parcel waits the
--- game plays none of them, only the idle sound, and that as well when the launcher stands empty: the hum of its power store.
+-- What one hears (factorio-art examples/electric-launcher/sound): one long run-up, cut into a file for each speed of the graphics file: slow whooshes that one can count, faster and faster, until they melt
+-- into the one tone of the disc. Each file goes on for half a second and is cut from the same piece as the next one, so nothing is heard of the joins. While a parcel waits the game plays no working sound,
+-- only the idle one, and that as well when the launcher stands empty: so the parcel itself has the tone of the disc, from when it is made until it is thrown.
 local ours = "__solarpunk__/sound/electric-launcher-"
-local layers = {} -- the names of the pictures with the arm, by its speed: "air-3-12" is one of the third. Each layer needs a name of its own, or its loop falls silent
-for _, view in pairs(launcher.graphics_set.working_visualisations) do
-  local speed = view.name and tonumber(view.name:match("^air%-(%d+)%-"))
-  if speed then
-    layers[speed] = layers[speed] or {}
-    table.insert(layers[speed], view.name)
-  end
-end
-local air = {}
-for i, volume in ipairs({0.21, 0.21, 0.21, 0.21, 0.22, 0.25, 0.27, 0.28}) do
-  air[i] = {
-    sound = {filename = ours .. "air-" .. i .. ".ogg", volume = volume, audible_distance_modifier = 0.5},
-    play_for_working_visualisations = assert(layers[i], "no pictures of this speed"),
+local DISC = {filename = ours .. "disc.ogg", volume = 1.00, audible_distance_modifier = 0.7}
+local run_up = {{sound = DISC, play_for_working_visualisations = {"air-full"}, fade_in_ticks = 20, fade_out_ticks = 40}}
+for i, volume in ipairs({0.68, 0.69, 0.72, 0.68, 0.77, 0.73, 0.79, 0.79, 0.83, 0.83, 0.89, 0.91, 0.92, 0.93, 0.97, 0.95, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 0.99, 1.00, 1.00}) do
+  run_up[#run_up + 1] = {
+    sound = {filename = ours .. "air-" .. i .. ".ogg", volume = volume, audible_distance_modifier = 0.7},
+    play_for_working_visualisations = {"air-" .. i},
     fade_in_ticks = i == 1 and 60 or 20,
-    fade_out_ticks = 40,
+    fade_out_ticks = 20,
   }
 end
 launcher.working_sound = {
-  main_sounds = air,
-  sound_accents = {{sound = {variations = sound_variations(ours .. "lift", 2, 0.22), audible_distance_modifier = 0.4}, play_for_working_visualisation = "load", frame = 6}}, -- the parcel rises, and the claw has it
+  main_sounds = run_up,
+  sound_accents = {{sound = {variations = sound_variations(ours .. "lift", 2, 0.32), audible_distance_modifier = 0.4}, play_for_working_visualisation = "load", frame = 6}}, -- the parcel rises, and the claw has it
   idle_sound = {filename = ours .. "idle.ogg", volume = 0.14, audible_distance_modifier = 0.3},
   max_sounds_per_prototype = 3,
 }
+local settled = copy(DISC) settled.volume = 0.75 -- softer than the last of the run-up: a parcel may wait for hours
+flight.working_sound = {sound = settled, fade_in_ticks = 40, fade_out_ticks = 6, max_sounds_per_prototype = 3}
 local once = {max_count = 3, remove = true, count_already_playing = true}
-launcher.doors_sound = {filename = ours .. "shutter.ogg", volume = 0.25, audible_distance_modifier = 0.5, aggregation = once}
-launcher.clamps_off_sound = {variations = sound_variations(ours .. "throw", 2, 0.4), aggregation = once} -- as the parcel sets out
+launcher.doors_sound = {filename = ours .. "shutter.ogg", volume = 0.35, audible_distance_modifier = 0.5, aggregation = once}
+launcher.clamps_off_sound = {variations = sound_variations(ours .. "throw", 2, 0.84), aggregation = once} -- as the parcel sets out
 
 local part = copy(data.raw["item"]["rocket-part"])
 part.name = parcel

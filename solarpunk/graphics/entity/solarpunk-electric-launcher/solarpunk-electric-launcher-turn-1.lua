@@ -1,6 +1,6 @@
 return
 {
-  width = 412,
+  width = 414,
   height = 352,
   shift = util.by_pixel(0, 4.5),
   frame_count = 96,

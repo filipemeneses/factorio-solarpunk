@@ -150,8 +150,11 @@ The workbench is no recycler: it takes nothing apart, and an old machine only co
 | Power while it builds | 20 MW | **0.25 MW** |
 | Modules and beacons | None | **4, productivity too** |
 | Footprint | **7×7** | 9×9 |
+| Opens | On Fulgora, after 10 supercapacitors | With Rocket silo |
 
 For ten inserters the launcher takes a fifth of what a rocket does. For a whole ship's foundation a silo is five times as fast and never dearer.
+
+On Fulgora a parcel is what 1,000 scrap give (10 low density structures in them, 20 processing units and 70 solid fuel), so one recycler can feed a launcher, and 25 bolts into a lightning collector throw it.
 
 ## Clean air
 
