@@ -81,15 +81,16 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 
 ## With Space Age
 
-- The sunflower tracker, solar kiln and furnace, biogas digester and generator work on every planet, but not on space platforms.
-- Under a weaker sun the solar kiln and furnace work less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo.
+- The sunflower tracker, solar kiln, furnace and foundry, biogas digester and generator work on every planet, but not on space platforms.
+- Under a weaker sun the solar kiln, furnace and foundry work less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo.
 - Wind turbines, planter boxes, sprinklers, garden ponds, topiaries, daisugi groves, timber canopies, timber benches, garden clutter, timber signposts, hedges and hedge arches don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
 - Sun lilies float on Nauvis and Gleba only.
 - Half-moons hold rain on Nauvis only.
+- The solar foundry melts ore with mirrors. It works as fast as a foundry and gives as much metal, without power or pollution. It rests at night, takes two modules, and beacons don't reach it. You make it on Vulcanus, and it opens after your first foundry, once you know tungsten plates.
 - A foundry on Vulcanus makes basalt paving, ember lanterns and lava figures, for every planet. Lava figures are small, only to look at, and still glow at night. Click one to choose its look. Ash hollows stay on Vulcanus.
 - The steam thruster and the sun boiler work only on space platforms.
-- On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
+- On Aquilo the solar kiln, furnace and foundry and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
 ## With Alien Biomes
 
@@ -493,6 +494,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `retrofit` | The retrofit workbench: exact parts in and one machine out, there and nowhere else, no modules or beacons, quality in gives quality out, and a recycler gives back the normal recipe's parts, never an old machine | `-Setup space-age` for quality and the recycler |
 | `solar-canopy` | The solar canopy: three panels' power, a pole anywhere under the roof, no two roofs over each other, what fits under it, and swapping it with the timber canopy, by hand and by robots | `-Setup space-age` for quality and where it can stand |
 | `half-moon` | The half-moon: greens 88 tiles in 30 minutes from the inside out and nothing but bare ground, keeps its place when turned or cloned, and stops nobody | `-Ticks 165000`; `-Setup space-age` for where it can stand |
+| `solar-foundry`, `solar-foundry-night`, `solar-foundry-swap` | The solar foundry: in step with the sun of every planet, the foundry's pipes on every side, no beacons and no pollution, half-done work and fluids kept over the night, and swapping it with a foundry, by hand and by robots | `-Ticks 40000 -Setup space-age` |
 | `vulcanus-decor` | Basalt paving, ember lantern and ash hollow: cast in the foundry, speed, freezing, light without power, and where each can stand | `-Setup space-age` |
 | `figures` | The figures of every planet, each set in `prototypes/compat/figure-sets.lua`: where they stand, looks and sides, R, ghosts, blueprints, clones, remnants, and that they draw no lightning. Their window is in `windows` | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
