@@ -24,6 +24,7 @@ return
   },
   ["burner-mining-drill"] = {{x = -0.56, y = -1.19, height = 0.8}, {x = 0.53, y = -0.88, height = 0.6}, {x = 0.03, y = -1.11, height = 0.7}},
   ["car"] = {{x = -0.70, y = -0.92, height = 0.6}, {x = 0.83, y = -0.92, height = 0.6}, {x = -0.12, y = -1.33, height = 0.9}},
+  ["cargo-landing-pad"] = {{x = 2.88, y = -4.52, height = 3.5}, {x = 1.16, y = -4.20, height = 3.5}, {x = 1.72, y = -4.16, height = 3.5}},
   ["centrifuge"] = {{x = 0.14, y = -1.86, height = 1.5}, {x = 1.00, y = -1.53, height = 1.1}, {x = -0.69, y = -2.45, height = 2.1}},
   ["chemical-plant"] = {{x = -0.48, y = -2.53, height = 2.1}, {x = 0.02, y = -2.36, height = 2.0}, {x = -1.05, y = -1.83, height = 1.4}},
   ["electric-furnace"] = {{x = 0.52, y = -1.48, height = 1.1}, {x = -0.41, y = -1.47, height = 1.1}, {x = 1.22, y = -1.42, height = 1.0}},
@@ -46,6 +47,7 @@ return
   ["pumpjack"] = {{x = 0.95, y = -1.83, height = 1.4}, {x = 0.09, y = -1.75, height = 1.4}, {x = -1.34, y = -1.72, height = 1.3}},
   ["radar"] = {{x = -0.16, y = -1.61, height = 1.2}, {x = 1.02, y = -1.61, height = 1.2}, {x = -1.00, y = -1.59, height = 1.2}},
   ["roboport"] = {{x = 0.06, y = -1.92, height = 1.5}, {x = 0.81, y = -1.69, height = 1.3}, {x = -1.33, y = -1.84, height = 1.4}},
+  ["rocket-silo"] = {{x = -0.05, y = -9.61, height = 3.5}, {x = -0.56, y = -8.94, height = 3.5}, {x = -1.80, y = -4.78, height = 3.5}},
   ["solar-panel"] = {{x = -0.09, y = -1.48, height = 1.1}, {x = 1.38, y = -1.48, height = 1.1}, {x = -0.86, y = -1.48, height = 1.1}},
   ["steam-engine"] =
   {

@@ -275,6 +275,7 @@ end
 
 return {
   feed = feed,
+  find_on = find_on,
   pollinate = pollinate,
   add_pond = add_pond,
   move_pond = move_pond,

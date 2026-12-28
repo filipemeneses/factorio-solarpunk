@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.25.0
+Date: 2026-12-28
+  Major Features:
+    - Abandoned places: seven overgrown ruins on Nauvis, from a small workshop to a whole city. In a new game the first stands just past the edge of the map you are shown at the start, and each next one farther out. Repair one, and it runs again and is yours with all that stands in it, or take it apart. You never need them, and a map setting turns them off.
+  Features:
+    - Two more retired machines: the rocket silo and the cargo landing pad. Each is made of the machine itself and 5 wood, and opens after your first such machine.
+    - In a running game the ruins stand only on land you have yet to explore, and whatever you have already earned of the new recipes opens as soon as you load it.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.24.0
 Date: 2026-12-27
   Major Features:

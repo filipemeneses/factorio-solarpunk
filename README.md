@@ -184,6 +184,7 @@ A chemical plant melts beeswax into lubricant, once Lubricant is researched.
 - *Ambient life* switches the butterflies, bees, fireflies and songbirds on or off.
 - *Land wears out in dirty air* lets grass dry to soil under heavy pollution. It comes back by itself, and it is only a look: vanilla's soil slows nobody and absorbs as much pollution as its grass.
 - *Dry start* is a map to choose for a new game. Nauvis begins as a desert with one small wood at the first lake, and you turn it green. Wood, coal and water are scarce, and pollution drifts far. It isn't offered with Alien Biomes.
+- *Abandoned places* leaves seven ruins on the land of Nauvis that nobody has explored yet. Repair one and it is yours, or take it apart. You never need them.
 
 ### Electric traction levels
 
@@ -488,6 +489,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `moved`, `moved-water`, `moved-pond` | Buildings that another mod moves take their hidden parts along, and work in their new place. Sprinklers and ponds water the boxes there, and lilies hurry the garden | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
 | `tall-entities` | "Toggle visibility of tall entities": canopies and turbines can't be pointed at while it is on, planners pass over them, and with it off nothing changes. How it looks: try it in the game, as `take_screenshot` ignores the mode | `-Setup space-age` for the upgrade planner |
+| `abandoned-workshops` and all that begin with `workshop-` | Each abandoned place stands whole, waits, and works and is the player's once repaired by hand. Where they stand on new maps and old ones, and how a signpost shows the next | `-Ticks 40000` |
 | `retired-machines` | Every retired machine: as big as the real one, made of it and 5 wood, built by hand, turned, mined back and kept by blueprints, with room for birds | |
 | `achievements` | Every achievement is gained once, by the deed itself, and not by laid flowers or a port with little to do | |
 | `canopy-vines` | How the vines climb the canopy in clean and dirty air, clones, blueprints. Canopies from old saves are in `old-saves` | `-Ticks 40000` |

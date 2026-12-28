@@ -136,7 +136,7 @@ local WAYS = {[defines.direction.north] = "north", [defines.direction.east] = "e
 -- Things in one layer are drawn in the order of the ground they stand on, and the game takes a drawing's target for that
 -- ground. So a bird on furniture aims at the ground just before it, with a picture that sits this many tiles higher.
 -- prototypes/base/ambient-life.lua makes one for each of these.
-local LIFTS = {0, 0.6, 1.4, 5.6, 2.6, 3.9} -- (new ones go last: saves keep their numbers)
+local LIFTS = {0, 0.6, 1.4, 5.6, 2.6, 3.9, 9.7} -- (new ones go last: saves keep their numbers)
 
 local kinds =
 {
