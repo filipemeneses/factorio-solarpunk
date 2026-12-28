@@ -2,6 +2,9 @@
 return
 {
   connection = "solarpunk-planter-box", -- the kind of water connection boxes and collectors share, and pipes lack
+  -- And those by which only collectors join, at the other half of a box's side. Two, so that boxes side by side, one's east on the other's
+  -- west, never face the same kind: they are joined once already.
+  turned = {north = "solarpunk-planter-box-turned-1", west = "solarpunk-planter-box-turned-1", south = "solarpunk-planter-box-turned-2", east = "solarpunk-planter-box-turned-2"},
   drinks = 1,       -- water a second
   absorbs = 0.5,    -- pollution a minute, by a green box
   chunk_absorbs = 8, -- pollution a minute, by all the boxes in one chunk together
