@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.23.0
-Date: 2026-12-27
+Date: 2026-12-28
   Major Features:
     - Living wall: a stone wall that mends itself. Its plants close the cracks within 10 minutes of clean air, slower in dirty air, and not while it is under attack. In all else it is a stone wall: as strong, joined to stone walls and gates, and placed over one to swap the two. A better quality mends as large a share in the same time. It is made of 1 stone wall and 1 garden grass by hand, stands only on Nauvis, and is researched after Stone wall and Gardening.
     - Pocket forests: saplings planted close together become a small wood of their own. Where nine trees stand within 5 by 5 tiles, leaf litter, moss, ferns, wood flowers and mushrooms come up among them within 10 minutes of clean air, and birds come and go. It needs nothing else, and is only there for its look. Wild woods stay as they are.
@@ -21,7 +21,7 @@ Date: 2026-12-27
     - The new texts come in all fourteen translations, and the tips on trees tell of the pocket forest.
 ---------------------------------------------------------------------------------------------------
 Version: 0.22.0
-Date: 2026-12-27
+Date: 2026-12-28
   Major Features:
     - Solar foundry: a foundry that melts ore with sunlight. It works as fast as the normal foundry, gives as much metal and causes no pollution. When the sun is weak or gone, electric coils glow red hot and keep it melting if it is connected to power, for the 2.5 MW a foundry takes. Without power it rests until the sun is back. It takes two modules, and beacons don't reach it. It is made on Vulcanus of a foundry's parts, 50 tungsten plates and 50 steel plates, is researched with Vulcanus's science pack, and works on every planet, but not on space platforms. The retrofit workbench makes one of a foundry on any planet but Aquilo. Space Age only.
     - Ember lantern: a stone cast from lava that split as it cooled, with a heart that glows and never goes out. It shines day and night without power, air or heat, so it also lights space platforms and Aquilo. A foundry makes 8 of 100 lava, 1 calcite and 4 copper plates. It opens with Lava casting. Space Age only.
