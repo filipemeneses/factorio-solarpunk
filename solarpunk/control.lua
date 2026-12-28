@@ -47,6 +47,7 @@ local libraries =
   require("scripts.hedge-arch").lib,
   require("scripts.hedge"),
   require("scripts.timber-signpost"),
+  require("scripts.journey"),
   require("scripts.timber-bench"),
   require("scripts.timber-canopy"),
   require("scripts.bench-window"),

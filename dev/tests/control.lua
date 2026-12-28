@@ -1418,6 +1418,7 @@ for name, steps in pairs(require("achievements")(say, expect, lab_surface)) do t
 for name, steps in pairs(require("windows")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("rough-play")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("tall-entities")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("journey")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 

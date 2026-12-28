@@ -50,6 +50,13 @@ return function(t, look)
       local from_wood = game.forces[name].recipes[P .. "sapling-from-wood"]
       expect(not from_wood or from_wood.enabled == game.forces[name].technologies[P .. "gardening"].researched, when .. ":", name, "and saplings from wood")
     end
+    -- Since 0.22.0 the mod remembers a force's first places. In an older save it looks once, and doesn't know the hours.
+    local places = {}
+    for _, place in pairs(remote.call("solarpunk-journey", "of", "player")) do places[place.kind] = place end
+    for _, kind in pairs{"garden", "turbine"} do
+      expect(places[kind], when .. ": doesn't know the first", kind)
+      expect(places[kind] and (not places[kind].tick or helpers.compare_versions(storage.saved_by, "0.22.0") >= 0), when .. ": knows the hour of the first", kind)
+    end
   end
 
   -- A step that is newer than the save is open for whoever has made what it waits for, however long ago, and for nobody else. In saves
