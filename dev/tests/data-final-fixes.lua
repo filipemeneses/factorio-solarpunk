@@ -45,6 +45,7 @@ local TALL =
 {
   ["solarpunk-timber-canopy"] = true, ["solarpunk-solar-canopy"] = true, ["solarpunk-wind-turbine"] = true,
   ["solarpunk-timber-wind-turbine"] = true, ["solarpunk-wind-turbine-2"] = true,
+  ["solarpunk-offshore-wind-turbine"] = true, ["solarpunk-offshore-substation"] = true,
   ["solarpunk-green-bridge"] = true, ["solarpunk-green-bridge-end-west"] = true, ["solarpunk-green-bridge-end-east"] = true,
   ["solarpunk-green-bridge-end-north"] = true, ["solarpunk-green-bridge-end-south"] = true, -- the ends draw its span
 }

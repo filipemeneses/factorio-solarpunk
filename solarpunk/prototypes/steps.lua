@@ -10,7 +10,7 @@
 --   was = the technologies that opened all of this until 0.16.0, none for what was there from the start,
 --   kept = what opened some of it from 0.17.0 to 0.21.2, where the game itself can't tell (migrations/solarpunk-0.22.0.json): `needs`, and `count` of `after` made}.
 --   A save that had any of it by then keeps it, and gets the rest of the technology with it: scripts/steps.lua. A technology without `was` is newer.
-local PACKS = {r = "automation", g = "logistic", b = "chemical", w = "space", V = "metallurgic", G = "agricultural", F = "electromagnetic", A = "cryogenic"}
+local PACKS = {r = "automation", g = "logistic", b = "chemical", p = "production", y = "utility", w = "space", V = "metallurgic", G = "agricultural", F = "electromagnetic", A = "cryogenic"}
 local TECHNOLOGIES =
 {
   -- Of wood: red science.
@@ -46,6 +46,9 @@ local TECHNOLOGIES =
    opens = {"solarpunk-solar-furnace", "solarpunk-retrofit-solar-furnace-from-steel-furnace", "solarpunk-retrofit-solar-furnace-from-electric-furnace"}},
   {"solarpunk-sunflower-tracker", needs = {"solar-energy"}, cost = {50, 30, "rg"}, was = {"solar-energy"}}, -- half of its neighbours: it saves little (the user)
   {"solarpunk-sun-lily", needs = {"solar-energy"}, cost = {100, 30, "rg"}, was = {"solar-energy"}},
+  -- The turbine and the substation together, as neither is any use alone. In ore it asks for twice what nuclear power does.
+  {"solarpunk-offshore-wind", words = true, needs = {"solarpunk-wind-turbine-2", "production-science-pack", "utility-science-pack"}, cost = {300, 60, "rgbpy"},
+   opens = {"solarpunk-offshore-wind-turbine", "solarpunk-offshore-substation"}},
 
   -- Posts and what they carry.
   {"solarpunk-wind-pole", needs = {"electric-energy-distribution-1"}, cost = {75, 30, "rg"}, was = {"electric-energy-distribution-1"}},

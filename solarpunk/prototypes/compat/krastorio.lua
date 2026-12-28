@@ -208,7 +208,7 @@ end
 raw["mod-data"]["solarpunk-winds"].data = winds
 
 -- Room for more than full wind, or what is above it would be lost without a word. The wind pole has it already.
-local TURBINES = {"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2"}
+local TURBINES = {"solarpunk-wind-turbine", "solarpunk-timber-wind-turbine", "solarpunk-wind-turbine-2", "solarpunk-offshore-wind-turbine"}
 for _, name in pairs(TURBINES) do
   local source = raw["electric-energy-interface"][name].energy_source
   source.output_flow_limit = string.format("%.0fW", watts(source.output_flow_limit) * wind.MOST)
@@ -225,5 +225,8 @@ local function follow(kind, name, text, ...)
   piece.localised_description = {"", {"entity-description." .. name}, " ", said}
 end
 for _, name in pairs(TURBINES) do follow("electric-energy-interface", name, "wind-by-planet-turbine", "gleba", "fulgora", "vulcanus") end
+-- The one at sea stands on Nauvis and Gleba only.
+raw["electric-energy-interface"]["solarpunk-offshore-wind-turbine"].localised_description =
+  {"", {"entity-description.solarpunk-offshore-wind-turbine"}, " ", {"solarpunk.wind-by-planet-sea", string.format("%.0f", (winds.gleba or 1) * 100)}}
 follow("electric-pole", "solarpunk-wind-pole", "wind-by-planet-pole", "gleba", "fulgora", "aquilo", "vulcanus")
 follow("constant-combinator", "solarpunk-weather-vane", "wind-by-planet-vane", "gleba", "fulgora", "vulcanus")

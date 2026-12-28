@@ -13,17 +13,20 @@ local TURBINES =
   ["solarpunk-wind-turbine"] = true,
   ["solarpunk-timber-wind-turbine"] = true,
   ["solarpunk-wind-turbine-2"] = true,
+  ["solarpunk-offshore-wind-turbine"] = "sea", -- where the wind is steadier (scripts/wind.lua)
 }
 local UPDATE_TICKS = 10
 local ROUND = 12 -- updates for every turbine to have its turn: two seconds, as for wind poles
 
--- storage.wind_turbines: a queue of {turbine, peak}, by unit number. The peak is what it
+-- storage.wind_turbines: a queue of {turbine, peak, sea = true for those at sea}, by unit number. The peak is what it
 -- makes in full wind at its quality and on its planet, in joules per tick, kept because looking it up costs more than setting the output.
 local function add(turbine)
   local peak = prototypes.entity[turbine.name].get_max_energy_production() * turbine.quality.default_multiplier
     * wind.share(turbine.surface)
-  queue.add(storage.wind_turbines, turbine.unit_number, {turbine = turbine, peak = peak})
-  turbine.power_production = peak * wind.strength(game.tick)
+  local sea = TURBINES[turbine.name] == "sea" or nil
+  queue.add(storage.wind_turbines, turbine.unit_number, {turbine = turbine, peak = peak, sea = sea})
+  local now = wind.strength(game.tick)
+  turbine.power_production = peak * (sea and wind.at_sea(now) or now)
 end
 
 -- Finds every turbine: after a mod update, or when the mod is added to a save.
@@ -37,10 +40,10 @@ local function rebuild()
   end
 end
 
-local strength -- the wind now, worked out at each update
+local strength, at_sea -- the wind now, worked out at each update
 local function visit(record)
   if not record.turbine.valid then return false end
-  record.turbine.power_production = record.peak * strength
+  record.turbine.power_production = record.peak * (record.sea and at_sea or strength)
 end
 
 local lib = {}
@@ -58,6 +61,7 @@ lib.on_nth_tick = own_turn(UPDATE_TICKS, 2, function(event)
   if not turbines then return rebuild() end
   if not turbines.list[1] then return end
   strength = wind.strength(event.tick)
+  at_sea = wind.at_sea(strength)
   queue.step(turbines, queue.share(turbines, ROUND), visit)
 end)
 
