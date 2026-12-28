@@ -133,6 +133,7 @@ SCENES["root-arches-grown"] = {name = S .. "root-arch-4", build = function(count
   for i = 0, count - 1 do first.clone{position = {i % across * 5 + 2, math.floor(i / across) * 3 + 0.5}, create_build_effect_smoke = false} end
   first.destroy()
 end}
+SCENES["ice-figures"] = {name = S .. "ice-figures", pitch = 2} -- with --space-age, as the next
 SCENES["figures-growing"] = {name = S .. "grown-figures", pitch = 2} -- with --space-age, as the next
 SCENES["figures-grown"] = {name = S .. "grown-figures", build = function(count)
   local across = math.ceil(math.sqrt(config.most))

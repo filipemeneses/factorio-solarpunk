@@ -84,9 +84,10 @@ end
 -- that way the other lies.
 local HALF = math.sqrt(0.5)
 local WAYS = {[1] = {HALF, -HALF}, [2] = {1, 0}, [3] = {HALF, HALF}, [5] = {-HALF, HALF}, [6] = {-1, 0}, [7] = {-HALF, -HALF}}
+local AIMS = {1, 2, 3, 5, 6, 7}
 local function way(from, x, y)
   local right, down, best, most = x - from.x, y - from.y, nil, 0
-  for _, aim in ipairs{1, 2, 3, 5, 6, 7} do
+  for _, aim in ipairs(AIMS) do
     local ahead = right * WAYS[aim][1] + down * WAYS[aim][2]
     if ahead > most then best, most = aim, ahead end
   end
@@ -115,8 +116,9 @@ local function draw(surface, at)
   local beyond = (at > 1 or wider > 0) and math.ceil((far - SHOWN) / 32) or BEYOND
   for x = left - beyond, right + beyond do
     for y = top - beyond, bottom + beyond do
-      local shown, away = x >= left and x <= right and y >= top and y <= bottom, how_far(start, x, y)
-      if not shown and away >= near and away <= far and on_map(start, x, y) and fits(surface, at, x * 32 + 16, y * 32 + 16) then
+      local shown = x >= left and x <= right and y >= top and y <= bottom
+      local away = (x * 32 + 16 - start.x) ^ 2 + (y * 32 + 16 - start.y) ^ 2 -- squared, as a ring has thousands of them
+      if not shown and away >= near ^ 2 and away <= far ^ 2 and on_map(start, x, y) and fits(surface, at, x * 32 + 16, y * 32 + 16) then
         chunks[#chunks + 1] = {x = x, y = y}
       end
     end
