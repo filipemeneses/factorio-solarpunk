@@ -16,6 +16,8 @@ local function old_canopy(variation) return (variation - 1) * 4 + 3 end
 local _, swell = pcall(require, "__solarpunk__.prototypes.base.swell")
 -- Until 0.12.0 solar furnaces had two module slots. Each is swapped for one with a single slot, so it gets a new number.
 local SWAPPED = P .. "solar-furnace"
+-- Until 0.25.0 steam thrusters had a fifth of the push they have now. Those that stand keep it, under another name.
+local ENGINE = "steam-thruster"
 local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true, veteran = true}
 
 local function made(force, item)
@@ -92,6 +94,12 @@ return function(t, look)
 
   if t == 0 then
     look.say("saved by", storage.saved_by, "opened by", script.active_mods.solarpunk)
+    if helpers.compare_versions(storage.saved_by, "0.25.0") < 0 then
+      for _, was in pairs(before.buildings) do if was.name:match("/(.*)") == P .. ENGINE then was.name = was.name .. "-early" end end
+      local counts = {}
+      for name, count in pairs(before.counts) do counts[name:match("/(.*)") == P .. ENGINE and name .. "-early" or name] = count end
+      before.counts = counts
+    end
     none_fewer("on opening", before.counts, look.counts())
     none_fewer("on opening", before.tiles, look.tiles())
     local now = look.buildings()
@@ -133,6 +141,17 @@ return function(t, look)
     if storage.washes then expect(before.slime.desert > 0 and before.slime.rest > 0 and before.slime.rest < 169, "on opening: a port half way through the slime", serpent.line(before.slime))
     else expect(e.resting.disabled_by_script and before.slime.desert == 25 and before.slime.rest == 169, "on opening: a port at rest among slime", serpent.line(before.slime)) end
     for name, m in pairs(storage.workshop) do expect(m.valid and m.get_recipe() and m.get_recipe().name == name, "on opening: a machine forgot its recipe", name) end
+    if e.planned and helpers.compare_versions(storage.saved_by, "0.25.0") < 0 then
+      local early = ENGINE .. "-early"
+      local function ghosts(s, name) return s.count_entities_filtered{ghost_name = P .. name} end
+      expect(ghosts(e.ship, early) == 1 and ghosts(e.ship, ENGINE) == 0, "on opening: the engine a ship lacks is another than the one it has")
+      expect(ghosts(e.planned, early) == 0 and ghosts(e.planned, ENGINE) == 1, "on opening: a ship that is only planned gets an early engine")
+      local engines, inside = 0, e.stock[1].get_blueprint_entities() or {}
+      for _, one in pairs(inside) do if one.name == P .. early then engines = engines + 1 end end
+      expect(engines == 1, "on opening: the blueprint of an old ship holds", serpent.line(inside))
+      e.stock[1].build_blueprint{surface = e.planned, force = "player", position = {-4, 12.5}, raise_built = true}
+      expect(ghosts(e.planned, early) == 0 and ghosts(e.planned, ENGINE) == 2, "on opening: a ship built from an old blueprint gets early engines")
+    end
   elseif t == 60 then steps("after 1 s")
   elseif t == AGAIN then
     expect(e.rover.get_inventory(defines.inventory.car_ammo).get_item_count() == 0 or e.rover.get_inventory(defines.inventory.car_ammo)[1].ammo < 300, "after 10 s: the old rover sprays no tonic")

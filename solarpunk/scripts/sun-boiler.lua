@@ -7,7 +7,7 @@
 local built = require("scripts.built")
 local queue = require("scripts.queue")
 
-local NAME, ENGINE = "solarpunk-sun-boiler", "solarpunk-steam-thruster"
+local NAME = "solarpunk-sun-boiler"
 local FULL = 600 -- the sunlight, in percent, that the recipe's full speed stands for: Vulcanus's
 local LEAST = 0.001 -- the progress always left: at 0 the game drops the craft, and its water with it
 local UPDATE_TICKS, ROUND = 5, 3 -- every boiler is looked at once in ROUND updates
@@ -151,28 +151,10 @@ local function rebuild()
   end
 end
 
--- In 0.25.0 a steam thruster began to push two and a half times as hard. Ships with two or four turrets that had come through before
--- were often lost at the new speed (tried with a save of 0.21.0), so whoever has such engines is told once.
-local function tell(old)
-  if not old or helpers.compare_versions(old, "0.25.0") >= 0 or not prototypes.entity[ENGINE] then return end
-  local fly = {}
-  for _, surface in pairs(game.surfaces) do
-    if surface.platform then
-      for _, engine in pairs(surface.find_entities_filtered{name = ENGINE}) do fly[engine.force_index] = engine.force end
-    end
-  end
-  for _, force in pairs(fly) do force.print({"solarpunk.steam-thrusters-stronger"}) end
-end
-
 local lib = {}
 
 lib.on_init = rebuild
-
-function lib.on_configuration_changed(event)
-  rebuild()
-  local ours = event.mod_changes[script.mod_name]
-  tell(ours and ours.old_version)
-end
+lib.on_configuration_changed = rebuild
 
 lib.events = built.events(NAME, function(entity)
   if entity.name ~= NAME then return end

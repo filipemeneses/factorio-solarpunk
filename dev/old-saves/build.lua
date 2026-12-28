@@ -223,6 +223,14 @@ local function planets(f, e)
   platform.apply_starter_pack() fill(platform.surface, -14, -14, 15, 15, "space-platform-foundation")
   e.boiler = put(platform.surface, P .. "sun-boiler", -8.5, 8.5) e.boiler.insert_fluid{name = "water", amount = 200}
   if not put(platform.surface, P .. "steam-thruster", -6, 12.5) then put(platform.surface, P .. "steam-thruster", 0, 12.5) end
+  if prototypes.entity[P .. "steam-thruster"] then -- the ship above lacks an engine, another is only planned, and there is a blueprint of the first
+    local planned = f.create_space_platform{name = "planned", planet = "nauvis", starter_pack = "space-platform-starter-pack"}
+    planned.apply_starter_pack() fill(planned.surface, -14, -14, 15, 15, "space-platform-foundation")
+    for _, s in pairs{platform.surface, planned.surface} do s.create_entity{name = "entity-ghost", inner_name = P .. "steam-thruster", position = {10, 12.5}, force = f} end
+    e.ship, e.planned, e.stock = platform.surface, planned.surface, game.create_inventory(1)
+    e.stock[1].set_stack("blueprint")
+    e.stock[1].create_blueprint{surface = platform.surface, force = f, area = {{-7, 12}, {1, 15}}}
+  end
 end
 
 local function setup()

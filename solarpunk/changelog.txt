@@ -12,7 +12,8 @@ Date: 2026-12-28
   Changes:
     - Steam propulsion now comes after Aquilo. Its technology follows the cryogenic science pack and takes 200 of those packs too, and a sun boiler and a steam thruster are made with 10 lithium plates each.
     - A steam thruster pushes two and a half times as hard: 51 MN, half of a thruster, from the same 20 steam/s. The sun boiler stays as it is. A nuclear reactor with four heat exchangers can drive 20 of them, and they push like ten thrusters.
-    - Ships with steam thrusters that fly already get faster, need about half the water a trip, and hit asteroids harder. One with few turrets may be lost where it came through before. Give it more turrets, or take out half of its steam thrusters to fly about as fast as before. A message in the chat tells you of this once.
+    - Steam thrusters that stand already keep the push they had, and their ships fly on as before. They are called early steam thrusters now. Build a new one over an early one, or use the upgrade planner, and it is swapped. Taken down, an early one gives an ordinary steam thruster. Blueprints and copies of older ships give new ones.
+    - Give a ship six turrets or more before you swap its steam thrusters. It flies nearly twice as fast then and hits asteroids harder: in trials most ships with four turrets were lost, and none of them had been before.
     - If you know Steam propulsion already, you keep it. New boilers and thrusters need lithium. If you are researching it at the moment you update, what you had of it is lost.
   Locale:
     - The new texts come in all fourteen translations.

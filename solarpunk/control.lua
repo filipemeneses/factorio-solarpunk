@@ -57,6 +57,7 @@ local libraries =
   require("scripts.garden-clutter"),
   require("scripts.clutter-window"),
   require("scripts.sun-boiler"),
+  require("scripts.early-thrusters"),
   require("scripts.land-health"),
   require("scripts.tree-health"),
   require("scripts.pocket-forest"),

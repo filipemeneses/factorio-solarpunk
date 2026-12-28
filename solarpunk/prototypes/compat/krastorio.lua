@@ -95,7 +95,8 @@ raw["technology"][grove].research_trigger = {type = "craft-item", item = collect
 local boiling, thruster = raw["recipe"]["solarpunk-sun-boiling"], (raw["thruster"] or {})["solarpunk-steam-thruster"]
 if boiling and thruster then
   boiling.energy_required = boiling.energy_required * 3 / 2 -- scripts/sun-boiler.lua reads it back
-  for _, performance in pairs({thruster.min_performance, thruster.max_performance}) do
+  local early = raw["thruster"]["solarpunk-steam-thruster-early"]
+  for _, performance in pairs({thruster.min_performance, thruster.max_performance, early.min_performance, early.max_performance}) do
     performance.fluid_usage = performance.fluid_usage * 2 / 3
     performance.effectivity = performance.effectivity * 3 / 2
   end
