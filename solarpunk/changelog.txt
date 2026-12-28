@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.21.1
+Date: 2026-12-28
+  Bugfixes:
+    - The game starts again with Space Age and Renai Transportation together. That mod makes a flying copy of every character, and the shadows of the beetle suit stopped the game while it loaded.
+---------------------------------------------------------------------------------------------------
 Version: 0.21.0
 Date: 2026-12-27
   Major Features:
