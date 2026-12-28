@@ -2,9 +2,57 @@
 local wires = require("prototypes.circuit-wires")
 local name = "solarpunk-rainwater-collector"
 local collection = "solarpunk-rainwater-collection"
-local joins = {"default", require("prototypes.base.planter-garden").connection} -- pipes, and planter boxes right beside it
+local garden = require("prototypes.base.planter-garden")
+local joins = {"default", garden.connection, garden.turned.north, garden.turned.south} -- pipes, and planter boxes right beside it, whichever way it is turned
 local icon = "__solarpunk__/graphics/icons/rainwater-collector.png"
 local path = "__solarpunk__/graphics/entity/" .. name .. "/"
+
+-- Turned, only its pipes move: the front one to the other half of its side, those at the sides to the lower half. The light, the gauge and the
+-- copper stay. Sizes and shifts from factorio-art's examples/rainwater-collector/export.py.
+local SHEETS = -- width, height and shift of the body, and of its shadow
+{
+  north = {{164, 198, {0, -0.171875}}, {210, 126, {0.703125, 0.3125}}},
+  east = {{164, 198, {0, -0.171875}}, {210, 126, {0.703125, 0.3125}}},
+  south = {{162, 198, {0, -0.171875}}, {214, 126, {0.671875, 0.3125}}},
+  west = {{162, 198, {0, -0.171875}}, {214, 126, {0.671875, 0.3125}}},
+}
+local function facing(way)
+  local body, shadow = SHEETS[way][1], SHEETS[way][2]
+  local file = way == "north" and "" or "-" .. way
+  return {layers =
+  {
+    {filename = path .. "shadow" .. file .. ".png", width = shadow[1], height = shadow[2], scale = 0.5, shift = shadow[3], draw_as_shadow = true},
+    -- The gauge's window is see-through: the empty glass (integration_patch) and the water
+    -- (scripts/rainwater-collector.lua) are drawn behind it.
+    {filename = path .. "collector" .. file .. ".png", width = body[1], height = body[2], scale = 0.5, shift = body[3]},
+  }}
+end
+-- Mirrored, its pipes stand as they do a quarter further round.
+local turned = {north = facing("north"), east = facing("east"), south = facing("south"), west = facing("west")}
+local mirrored = {north = turned.east, east = turned.south, south = turned.west, west = turned.north}
+local right, left = {27, 17, -2, 3}, {27, -11, -2, 3} -- where the circuit box sits
+
+-- Rain runs down the copper into the strainer while there is room for it in the tank.
+local rain =
+{
+  {
+    constant_speed = true,
+    fadeout = true,
+    animation =
+    {
+      filename = path .. "trickle.png",
+      flags = {"not-compressed"}, -- compressed in blocks of 4 px, the small drops crumble and twinkle as they slide
+      priority = "high",
+      width = 124,
+      height = 92,
+      frame_count = 144,
+      line_length = 12,
+      scale = 0.5,
+      shift = {0, -0.84375},
+      animation_speed = 1 / 3,
+    },
+  },
+}
 
 data:extend({
   {type = "recipe-category", name = collection},
@@ -29,7 +77,7 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    flags = {"placeable-neutral", "player-creation", "not-rotatable"},
+    flags = {"placeable-neutral", "player-creation"},
     minable = {mining_time = 0.3, result = name},
     max_health = 200,
     corpse = name .. "-remnants",
@@ -70,39 +118,11 @@ data:extend({
       shift = {0, 0.25},
     },
     integration_patch_render_layer = "lower-object-above-shadow",
-    circuit_connector = wires{27, 17, -2, 3},
+    circuit_connector = wires(right, left, left, right), -- on the valve
+    circuit_connector_flipped = wires(left, left, right, right),
     circuit_wire_max_distance = default_circuit_wire_max_distance,
-    graphics_set =
-    {
-      animation = {layers =
-      {
-        {filename = path .. "shadow.png", width = 210, height = 126, scale = 0.5, shift = {0.703125, 0.3125}, draw_as_shadow = true},
-        -- The gauge's window is see-through: the empty glass (integration_patch) and the water
-        -- (scripts/rainwater-collector.lua) are drawn behind it.
-        {filename = path .. "collector.png", width = 164, height = 198, scale = 0.5, shift = {0, -0.171875}},
-      }},
-      -- Rain runs down the copper into the strainer while there is room for it in the tank.
-      working_visualisations =
-      {
-        {
-          constant_speed = true,
-          fadeout = true,
-          animation =
-          {
-            filename = path .. "trickle.png",
-            flags = {"not-compressed"}, -- compressed in blocks of 4 px, the small drops crumble and twinkle as they slide
-            priority = "high",
-            width = 124,
-            height = 92,
-            frame_count = 144,
-            line_length = 12,
-            scale = 0.5,
-            shift = {0, -0.84375},
-            animation_speed = 1 / 3,
-          },
-        },
-      },
-    },
+    graphics_set = {animation = turned, working_visualisations = rain},
+    graphics_set_flipped = {animation = mirrored, working_visualisations = rain},
   },
   {
     type = "corpse",

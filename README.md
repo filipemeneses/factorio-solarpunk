@@ -513,6 +513,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `pets`, `pet-rides`, `pet-machines`, `pet-losses` | A pet that follows, wanders, naps and rides along, a stray's visit, and what happens when its bench, vehicle, surface or player goes | `-Ticks 45000` |
 | `pet-waits`, `pet-waits-owner` | A pet that waits by its owner's body: the way there, where it sits, when it gets up and gives up; a player who dies on foot, driving, twice and looking at the map | |
 | `garden-clutter` | Its nineteen looks from four sides, clones, ghosts, blueprints, turning it. R is told to its script; real keys need the game. Its window is in `windows` | `-Setup space-age` for where it can stand |
+| `turning` | What looks the same from every side doesn't stop a blueprint from being turned; the rainwater collector's pipes in all eight positions, and the planter boxes beside it | `-Setup space-age` for the figures |
 | `timber-signpost` | Boards on a post, their order, blueprints that turn, wrecks. Its window is in `windows`; try R in the game | |
 | `windows` | Opens every window and presses everything in it, also with its building gone: no crash, choices take, X and Esc close. A window with no entry in `OPENERS` fails | |
 | `port-upgrade` | Robots upgrade a restoration port that holds seeds and fertilizer and has drones out: nothing is lost or made | `-Setup space-age` |
