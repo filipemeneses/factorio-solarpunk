@@ -1,6 +1,6 @@
 -- What the player grows on Gleba of what its farms leave over (loaded only with Space Age): a garden that lives on spores, a small lamp of
--- glowing mushrooms, and an arch of living roots. They are there for the look of the place. Nothing here touches spoilage, spores, nutrients or
--- the pentapods.
+-- glowing mushrooms, and an arch of living roots. They are there for the look of the place. They touch no spoilage, spores, nutrients or
+-- pentapods. The one thing of ours that handles nutrients and spoilage is the feeding mycelium (feeding-mycelium.lua), and it changes no rule of theirs either.
 --
 -- Art: factorio-art, examples/spore-garden, examples/mycelium-lamp and examples/root-arch.
 local graphics = "__solarpunk__/graphics/"

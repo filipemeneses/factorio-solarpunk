@@ -10,7 +10,8 @@ return
   ROT_FOR_FOOD = 10, -- as in the game's own recipe
   ROT_SPOILT = 0.5, -- and that food is as old as there
   FEW = 4, -- so many machines live on spoilage: mash, jelly, bioflux and nutrients are the smallest farm that feeds itself
-  CORD = 3, -- threads that feed so many machines are cords
-  -- The ways a piece of thread runs from its tile: {name, x, y}. The other four are the same pieces, seen from their other end.
-  WAYS = {{"e", 1, 0}, {"se", 1, 1}, {"s", 0, 1}, {"sw", -1, 1}},
+  PICTURES = 6, -- of each piece of thread
+  CORD = 2, -- threads that feed so many machines are cords
+  -- The ways a piece of thread runs from its tile, away from the mound: {name, x, y}. Threads fork forward, so all eight are pictures of their own.
+  WAYS = {{"e", 1, 0}, {"se", 1, 1}, {"s", 0, 1}, {"sw", -1, 1}, {"w", -1, 0}, {"nw", -1, -1}, {"n", 0, -1}, {"ne", 1, -1}},
 }

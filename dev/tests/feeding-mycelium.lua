@@ -24,10 +24,13 @@ return function(say, expect, lab_surface)
   local function hurry(tiles) remote.call("solarpunk-mycelium", "hurry", tiles) end
   local function food(machine) return machine.get_fuel_inventory().get_item_count(FOOD) end
   local function holds(mound, name) return mound.get_inventory(defines.inventory.chest).get_item_count(name) end
-  local function pieces(x, y, reach)
+  local function pieces(x, y, reach, kind)
     local n = 0
-    for _, one in pairs(s.find_decoratives_filtered{area = {{x - reach, y - reach}, {x + reach, y + reach}}}) do
-      if one.decorative.name:find("solarpunk-mycelium-", 1, true) then n = n + 1 end
+    for _, one in pairs(rendering.get_all_objects("solarpunk")) do
+      if one.type == "sprite" and one.surface == s and one.sprite:find("solarpunk-mycelium-" .. (kind or ""), 1, true) then
+        local at = one.target.position
+        if math.abs(at.x - x) <= reach and math.abs(at.y - y) <= reach then n = n + 1 end
+      end
     end
     return n
   end
@@ -176,7 +179,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect(pieces(44, 0, 14) == 0 and remote.call("solarpunk-mycelium", "counts").gone == 0, "until nothing is left", pieces(44, 0, 14))
-      -- Ground: round water, not over it, and through what is built on a thread.
+      -- Ground: round water, not over it.
       fill("water", -52, -10, -48, 3)
       C.lake, C.beyond = put(MOUND, -44, 0), chamber(-49.5, 5.5)
       C.lake.insert{name = FOOD, count = 100}
@@ -190,17 +193,7 @@ return function(say, expect, lab_surface)
       expect(of(C.lake).fed == 1, "round the water", serpent.line(of(C.lake)))
       expect(of(C.cut).fed == 0 and of(C.cut).waiting == 1 and pieces(80, 0, 10) == 0, "but not over it", serpent.line(of(C.cut)))
       fill("landfill", 80, -20, 83, 20)
-      -- A piece is built over.
-      local one
-      for _, found in pairs(s.find_decoratives_filtered{area = {{-52, -9}, {-36, 9}}}) do if found.decorative.name:find("solarpunk-mycelium-", 1, true) then one = found end end
-      C.piece = {one.position.x, one.position.y}
-      C.count = pieces(-44, 0, 9)
-      s.destroy_decoratives{position = C.piece}
-      expect(pieces(-44, 0, 9) == C.count - 1, "a piece is gone")
-      return 240 * 3 * (of(C.lake).threads + 1)
-    end,
-    function()
-      expect(pieces(-44, 0, 9) == C.count, "and grows back", pieces(-44, 0, 9), C.count)
+      expect(pieces(-44, 0, 9) == of(C.lake).threads and pieces(-44, 0, 9, "tip") == 0, "and where nothing grows, no thread has a tip", pieces(-44, 0, 9), pieces(-44, 0, 9, "tip"))
       hurry(200)
       return 3600
     end,

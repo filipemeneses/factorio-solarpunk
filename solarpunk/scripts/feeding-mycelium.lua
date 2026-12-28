@@ -4,7 +4,7 @@
 -- It feeds whatever burns nutrients. Food keeps its age on the way, and only machines that run low get some, so that little lies about to rot. The nearest
 -- come first. A tenth of what it hands on it eats itself.
 --
--- Each mound is looked at every four seconds and then sees to all of its machines. The threads are decoratives, which cost nothing once they lie there.
+-- Each mound is looked at every four seconds and then sees to all of its machines. The threads are drawn sprites, which cost nothing once they lie there.
 local built = require("scripts.built")
 local queue = require("scripts.queue")
 local shape = require("prototypes.compat.feeding-mycelium-shape")
@@ -20,7 +20,6 @@ local STOCK = 6 -- how many looks its own store lasts. A full slot would be old 
 local LEAST = 4 -- but it keeps so much, and TASTE more for each machine
 local TASTE = 1
 local BITE = 5 -- it eats its own share so much at a time
-local MEND = 3 -- in every how many looks it looks at a piece of its threads
 local AGAIN = 3600 -- ticks until it looks once more for a way to a machine that it can't get to
 
 -- All that burns nutrients and stays where it is.
@@ -42,40 +41,33 @@ local WIDTH = 64
 local function key(x, y) return (y + 32) * WIDTH + x + 32 end
 local function place(k) return k % WIDTH - 32, math.floor(k / WIDTH) - 32 end
 
-local WAY = {} -- [step from a tile to the next] = {the way's name, whether the piece lies on the other tile}
-for _, way in ipairs(shape.WAYS) do
-  local step = way[3] * WIDTH + way[2]
-  WAY[step], WAY[-step] = {way[1], false}, {way[1], true}
-end
+local WAY = {} -- [step from a tile to the next] = the way's name
+for _, way in ipairs(shape.WAYS) do WAY[way[3] * WIDTH + way[2]] = way[1] end
 local NEXT = {} -- the eight tiles round a tile
 for step in pairs(WAY) do NEXT[#NEXT + 1] = {step = step, far = (step % WIDTH == 0 or math.abs(step) == 1) and 8 or 11} end
 table.sort(NEXT, function(a, b) return a.step < b.step end)
 
--- The piece of thread between a tile and the one it comes from: its name, thin or a cord, and the tile it lies on.
-local function piece(web, k)
-  local from = web.from[k]
-  local way = WAY[k - from]
-  local x, y = place(way[2] and k or from)
-  return (web.load[k] >= shape.CORD and "solarpunk-mycelium-cord-" or "solarpunk-mycelium-thread-") .. way[1], x, y
+-- The picture of the piece of thread between a tile and the one it comes from. It is a cord if it feeds many, and splays out where it is growing.
+local function picture(web, k)
+  local kind = web.load[k] >= shape.CORD and "cord-" or k == web.tip and "tip-" or "thread-"
+  return "solarpunk-mycelium-" .. kind .. WAY[k - web.from[k]] .. "-" .. k * 5 % shape.PICTURES + 1
 end
 
+-- They are drawn sprites, under all that is built: decoratives lie up to half a tile beside their place, by chance, so that threads made of them never met.
 local function lay(surface, at, web, k)
-  local name, x, y = piece(web, k)
-  surface.create_decoratives{decoratives = {{name = name, position = {at.x + x, at.y + y}, amount = 1}}}
-end
-
-local function lift(surface, at, web, k)
-  local name, x, y = piece(web, k)
-  surface.destroy_decoratives{name = name, position = {at.x + x, at.y + y}}
+  local x1, y1 = place(k)
+  local x2, y2 = place(web.from[k])
+  web.drawn[k] = rendering.draw_sprite{sprite = picture(web, k), surface = surface, target = {at.x + (x1 + x2 + 1) / 2, at.y + (y1 + y2 + 1) / 2}, render_layer = "ground-patch-higher2"}
 end
 
 -- web = {from = {[a tile] = the one before it, seen from the mound}, load = {[a tile] = machines fed through it}, laid = the tiles in the order in which
--- they were laid}
-local function new_web() return {from = {}, load = {}, laid = {}} end
+-- they were laid, tip = the one where it is growing, drawn = {[a tile] = its sprite}}
+local function new_web() return {from = {}, load = {}, laid = {}, drawn = {}} end
 
-local function copy_of(web)
+local function copy_of(web) -- not yet drawn
   local copy = new_web()
-  for part, list in pairs(copy) do for k, v in pairs(web[part]) do list[k] = v end end
+  copy.tip = web.tip
+  for part, list in pairs{from = copy.from, load = copy.load, laid = copy.laid} do for k, v in pairs(web[part]) do list[k] = v end end
   return copy
 end
 
@@ -100,12 +92,19 @@ local function touched(web, tiles)
   for _, k in ipairs(tiles) do if web.from[k] then return k end end
 end
 
+local FAR_OUT = 3 -- what it costs to join a thread, for each tile that lies between there and the mound. A tile of new thread costs 8 and more
+local function depth_of(from, k)
+  local depth = 0
+  while from[k] do k, depth = from[k], depth + 1 end
+  return depth
+end
+
 -- The way from the web to a machine: the tile where it leaves the web, and the tiles from there on. Threads wander a little: some tiles are dearer than others, by
 -- chance. The search goes out from the machine and stays between it and the mound, or goes everywhere if `wide`. Costs are whole numbers, and `open` has a list of
 -- tiles for each.
 local way_to
 function way_to(surface, at, web, entity, wide)
-  local from, price, cost, before, done, open = web.from, {}, {}, {}, {}, {}
+  local from, price, cost, before, done, open, joined = web.from, {}, {}, {}, {}, {}, {}
   local x1, y1, x2, y2 = -REACH - 1, -REACH - 1, REACH, REACH -- the first and last tiles
   if not wide then
     local box = entity.bounding_box
@@ -131,6 +130,13 @@ function way_to(surface, at, web, entity, wide)
   while now <= last do
     for _, k in ipairs(open[now] or {}) do
       if not done[k] then
+        if from[k] and not joined[k] then -- it may join a thread, but the farther out the dearer: else all of them would hang on the first one
+          local c, list = now + FAR_OUT * depth_of(from, k), nil
+          joined[k], list = true, open[c]
+          if list then list[#list + 1] = k else open[c] = {k} end
+          if c > last then last = c end
+          goto next
+        end
         if from[k] or root(k) then
           local way, n = {}, before[k]
           while n do
@@ -159,6 +165,7 @@ function way_to(surface, at, web, entity, wide)
           end
         end
       end
+      ::next::
     end
     now = now + 1
   end
@@ -169,8 +176,8 @@ end
 
 -- storage.mycelium = {mounds = a queue (scripts/queue.lua) by unit number, gone = webs that wither}. A mound:
 --   {entity, food = its inventory, at = its middle, web, fed = its machines, the nearest first, waiting = those it has yet to get to, in the same order,
---    goal = the one its threads are on the way to, way = the tiles still to lay, tip = the last one laid, grown = how much of the next tile,
---    owed = food it has yet to eat, flow = food handed on in a look, of late, shut = true if it has enough, told = its status, and count = the number in it, surface, multiplier = that of its quality, looks = how many, handed = true if another mound has its web now}
+--    goal = the one its threads are on the way to, way = the tiles still to lay, start = the tile to go on from, grown = how much of the next tile,
+--    owed = food it has yet to eat, flow = food handed on in a look, of late, shut = true if it has enough, told = its status, count = the number in it, look = what is seen of it, art = what is drawn for that, surface, multiplier = that of its quality, handed = true if another mound has its web now}
 --   A machine: {entity, fuel = its inventory, far, full = how much food it is given, use = how much it eats from one look to the next, fills = how often it was given some,
 --   wait = looks until it can run low, again = when to look once more for a way}
 local function all()
@@ -219,8 +226,9 @@ local function plant(entity, web)
   local position = entity.position
   local mound = {
     entity = entity, surface = entity.surface, food = entity.get_inventory(defines.inventory.chest), at = {x = math.floor(position.x + 0.5), y = math.floor(position.y + 0.5)},
-    web = web or new_web(), fed = {}, waiting = {}, grown = 0, owed = 0, flow = 0, multiplier = entity.quality.default_multiplier, looks = 0,
+    web = web or new_web(), fed = {}, waiting = {}, grown = 0, owed = 0, flow = 0, multiplier = entity.quality.default_multiplier,
   }
+  for _, k in ipairs(mound.web.laid) do if not mound.web.drawn[k] then lay(mound.surface, mound.at, mound.web, k) end end
   set_filters(mound.food)
   queue.add(all().mounds, entity.unit_number, mound)
   script.register_on_object_destroyed(entity)
@@ -236,28 +244,31 @@ end
 local function wither(mound)
   if mound.web.laid[1] then
     local gone = all().gone
-    gone[#gone + 1] = {surface = mound.surface, at = mound.at, web = mound.web}
+    gone[#gone + 1] = mound.web
   end
 end
 
-local function forget_goal(mound) mound.goal, mound.way, mound.tip = nil, nil, nil end
+local function forget_goal(mound) mound.goal, mound.way, mound.start = nil, nil, nil end
 
 local function take_from(list, one)
   for i = #list, 1, -1 do if list[i] == one then table.remove(list, i) end end
 end
 
+-- What changes the look of a piece.
+local function change(web, k, part, value)
+  if part == "tip" then web.tip = value else web.load[k] = value end
+  local piece = web.drawn[k]
+  if piece and piece.valid then piece.sprite = picture(web, k) end
+end
+
 -- Its threads have reached the machine they were on the way to, at this tile. Its load goes up all the way back to the mound, and what now feeds many
 -- becomes a cord.
-local function reach(mound, surface, k)
+local function reach(mound, k)
   local web = mound.web
+  if k == web.tip then change(web, k, "tip") end
   while web.from[k] do
-    if web.load[k] == shape.CORD - 1 then
-      lift(surface, mound.at, web, k)
-      web.load[k] = shape.CORD
-      lay(surface, mound.at, web, k)
-    else
-      web.load[k] = web.load[k] + 1
-    end
+    local load = web.load[k] + 1
+    if load == shape.CORD then change(web, k, "load", load) else web.load[k] = load end
     k = web.from[k]
   end
   take_from(mound.waiting, mound.goal)
@@ -269,11 +280,12 @@ end
 local function grow(mound, surface)
   local web, way = mound.web, mound.way
   local k = table.remove(way, 1)
-  web.from[k], web.load[k] = mound.tip, 0
+  if web.tip then change(web, web.tip, "tip") end
+  web.from[k], web.load[k] = mound.start, 0
   web.laid[#web.laid + 1] = k
-  mound.tip = k
+  web.tip, mound.start = k, k
   lay(surface, mound.at, web, k)
-  if not way[1] then reach(mound, surface, k) end
+  if not way[1] then reach(mound, k) end
 end
 
 local searched -- in this turn: one search for a way is enough
@@ -294,13 +306,13 @@ local function creep(mound, surface, multiplier)
     end
     if not goal then return end
     searched = true
-    local tip, way = way_to(surface, mound.at, mound.web, goal.entity)
-    if not tip then -- behind water: the others first
+    local start, way = way_to(surface, mound.at, mound.web, goal.entity)
+    if not start then -- behind water: the others first
       goal.again = tick + AGAIN
       return
     end
-    mound.goal, mound.tip, mound.way = goal, tip, way
-    if not way[1] then return reach(mound, surface, tip) end -- threads on their way to another lie under it already
+    mound.goal, mound.start, mound.way = goal, start, way
+    if not way[1] then return reach(mound, start) end -- threads on their way to another lie under it already
   end
   mound.grown = mound.grown + CYCLE / 60 / shape.PACE * multiplier
   while mound.grown >= 1 and mound.goal do
@@ -309,17 +321,26 @@ local function creep(mound, surface, multiplier)
   end
 end
 
--- A piece that was built over or shot away grows back: a look at one of them each time.
-local function mend(mound, surface)
-  local web = mound.web
-  local count = #web.laid
-  if count == 0 then return end
-  mound.mend = (mound.mend or 0) % count + 1
-  local name, x, y = piece(web, web.laid[mound.mend])
-  local at = {mound.at.x + x, mound.at.y + y}
-  if not surface.find_decoratives_filtered{name = name, position = at, limit = 1}[1] then
-    surface.create_decoratives{decoratives = {{name = name, position = at, amount = 1}}}
+-- What is seen of it: what lies in the bowl, and the veins that swell while it feeds, slowly if it lives on spoilage. The empty mound is the entity's own picture.
+local LOOKS =
+{
+  feeding = {lies = "food", pace = 1},
+  full = {lies = "food"},
+  spoilage = {lies = "rot", pace = 0.5},
+  hungry = {},
+}
+
+local function show(mound, look)
+  if mound.look == look then return end
+  mound.look = look
+  for _, object in ipairs(mound.art or {}) do object.destroy() end
+  local part, entity = LOOKS[look], mound.entity
+  mound.art = {}
+  if part.pace then
+    mound.art[1] = rendering.draw_animation{animation = NAME .. "-pulse", surface = mound.surface, target = entity, render_layer = "object", animation_speed = part.pace,
+      animation_offset = entity.unit_number * 7 % 24} -- not all of them at the same time
   end
+  if part.lies then mound.art[#mound.art + 1] = rendering.draw_sprite{sprite = NAME .. "-" .. part.lies, surface = mound.surface, target = entity, render_layer = "object"} end
 end
 
 local function tell(mound, light, text, count)
@@ -375,6 +396,9 @@ local function feed(mound, has, most, quality, spoilt, share)
   return given
 end
 
+-- One hears it when it hands food on.
+local function swallow(mound) mound.surface.play_sound{path = NAME .. "-swallow", position = mound.at} end
+
 local PRICE = math.floor(shape.ROT_FOR_FOOD * (1 + shape.SHARE) + 0.5) -- spoilage for a piece of food, its own share included
 
 local function visit(mound)
@@ -392,6 +416,7 @@ local function visit(mound)
     local given = feed(mound, has, #mound.fed, quality, stack.spoil_percent, 1)
     mound.flow = mound.flow * 0.8 + given * 0.2
     if given > 0 then
+      swallow(mound)
       mound.owed = mound.owed + given * shape.SHARE
       local own = mound.owed >= BITE and math.min(math.floor(mound.owed), has - given) or 0
       if own > 0 then
@@ -400,6 +425,7 @@ local function visit(mound)
       end
       if given + own < has then stack.count = has - given - own else stack.clear() end
     end
+    show(mound, mound.fed[1] and "feeding" or "full")
     if mound.fed[1] then tell(mound, "green", mound.waiting[1] and "feeding-growing" or "feeding", #mound.fed)
     else tell(mound, "green", mound.waiting[1] and "growing" or "alone") end
   else
@@ -409,20 +435,21 @@ local function visit(mound)
       local quality = reserve.quality.name
       local given = feed(mound, can, few, quality, shape.ROT_SPOILT, 0.5) -- there is little, so that all of them get some
       if given > 0 then
+        swallow(mound)
         local used = given * PRICE
         if used < rot then reserve.count = rot - used else reserve.clear() end
         count_flow(entity, ROT, quality, -used)
         count_flow(entity, FOOD, quality, given)
       end
+      show(mound, "spoilage")
       if mound.fed[1] then tell(mound, "yellow", "spoilage", math.min(few, #mound.fed))
       else tell(mound, "yellow", mound.waiting[1] and "growing" or "alone") end
     else
+      show(mound, "hungry")
       return tell(mound, "red", "hungry")
     end
   end
   creep(mound, surface, multiplier)
-  mound.looks = mound.looks + 1
-  if mound.looks % MEND == 0 then mend(mound, surface) end
 end
 
 local function look(mound)
@@ -437,17 +464,13 @@ end
 
 -- A web without its mound goes from the tips inwards.
 local function fade(gone)
-  local one = gone[1]
-  local laid = one.web.laid
-  if one.surface.valid then
-    for _ = 1, 2 do
-      local k = table.remove(laid)
-      if not k then break end
-      lift(one.surface, one.at, one.web, k)
-    end
-    if laid[1] then return end
+  local web = gone[1]
+  for _ = 1, 2 do
+    local k = table.remove(web.laid)
+    local piece = k and web.drawn[k]
+    if piece and piece.valid then piece.destroy() end
   end
-  table.remove(gone, 1)
+  if not web.laid[1] then table.remove(gone, 1) end
 end
 
 -- Events -----------------------------------------------------------------------------------------
@@ -505,6 +528,7 @@ lib.events[defines.events.script_raised_teleported] = function(event)
     if not mound then return end
     queue.drop(mounds, entity.unit_number)
     wither(mound)
+    for _, object in ipairs(mound.art or {}) do object.destroy() end
     plant(entity)
     return
   end

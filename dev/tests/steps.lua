@@ -52,7 +52,10 @@ return function(say, expect, lab_surface)
         end
       elseif m.done < m.crafts then
         busy = true
-        if recipe.enabled then
+        if recipe.enabled and recipe.prototype.surface_conditions then -- made on its planet only: counted as if it were
+          force.get_item_production_statistics(surface).on_flow(item, 1)
+          m.done = m.done + 1
+        elseif recipe.enabled then
           if not m.machine then
             local i = m.place
             for _, name in ipairs{"assembling-machine-3", "foundry"} do -- the big mining drill is cast

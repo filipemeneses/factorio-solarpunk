@@ -1,6 +1,6 @@
 -- The feeding mycelium, loaded only with Space Age: a mound of fungus that hands nutrients on to the biochambers near it, through threads that creep over the
 -- ground. All of that is done by scripts/feeding-mycelium.lua. Here are the mound, which is a chest with a place for nutrients and one for spoilage, and
--- the threads, which are decoratives: nothing collides with them, whatever is built there takes them away, and they cost nothing.
+-- the threads, which the script draws on the ground.
 --
 -- Art: factorio-art, examples/feeding-mycelium.
 local shape = require("prototypes.compat.feeding-mycelium-shape")
@@ -11,9 +11,39 @@ local path = graphics .. "entity/" .. name .. "/"
 local icon = graphics .. "icons/feeding-mycelium.png"
 local function copy(v) return v and table.deepcopy(v) end
 
+local sizes = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
+
+-- A sheet of the mound, all of them cut to what shows.
+local function sheet(part, more)
+  local z = sizes[part]
+  local t = {filename = path .. part .. ".png", width = z.width, height = z.height, shift = z.shift, scale = z.scale, frame_count = z.frame_count, line_length = z.line_length, priority = "high"}
+  for k, v in pairs(more or {}) do t[k] = v end
+  return t
+end
+
 local chest, chamber = data.raw["container"]["wooden-chest"], data.raw["assembling-machine"]["biochamber"]
 
+local remnants = copy(data.raw["corpse"]["steel-chest-remnants"])
+remnants.name = name .. "-remnants"
+remnants.localised_name = {"remnant-name", {"entity-name." .. name}} -- the game's own words
+remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
+remnants.order = remnants.order .. "-m[" .. name .. "]"
+remnants.selection_box = {{-1, -1}, {1, 1}}
+remnants.tile_width, remnants.tile_height = 2, 2
+remnants.animation = sheet("wreck", {direction_count = 1})
+
+local swallows = {}
+for i = 1, 5 do swallows[i] = {filename = "__solarpunk__/sound/feeding-mycelium-swallow-" .. i .. ".ogg", volume = 0.22} end
+
 data:extend({
+  remnants,
+  {
+    type = "sound", name = name .. "-swallow", category = "game-effect", variations = swallows, audible_distance_modifier = 0.6,
+    aggregation = {max_count = 3, remove = true, count_already_playing = true}, -- forty mounds must not be forty times as loud
+  },
+  {type = "sprite", name = name .. "-food", layers = {sheet("food")}},
+  {type = "sprite", name = name .. "-rot", layers = {sheet("rot")}},
+  {type = "animation", name = name .. "-pulse", layers = {sheet("pulse", {animation_speed = 0.2}), sheet("pulse-light", {animation_speed = 0.2, draw_as_light = true})}},
   {
     type = "container",
     name = name,
@@ -22,6 +52,8 @@ data:extend({
     flags = {"placeable-neutral", "player-creation"},
     minable = {mining_time = 0.3, result = name},
     max_health = 200,
+    corpse = remnants.name,
+    dying_explosion = "biochamber-explosion",
     impact_category = "organic",
     collision_box = {{-0.8, -0.8}, {0.8, 0.8}},
     selection_box = {{-1, -1}, {1, 1}},
@@ -29,14 +61,8 @@ data:extend({
     inventory_size = 2,
     inventory_type = "with_filters_and_bar", -- the script sets the filters: nutrients, and spoilage
     quality_affects_inventory_size = false,
-    picture =
-    {
-      layers =
-      {
-        {filename = path .. "mound.png", size = 192, scale = 0.5},
-        {filename = path .. "shadow.png", size = 192, scale = 0.5, draw_as_shadow = true},
-      },
-    },
+    -- Empty. The script lays over it what lies in the bowl, and the veins while they feed.
+    picture = {layers = {sheet("mound"), sheet("shadow", {draw_as_shadow = true}), sheet("light", {draw_as_light = true})}},
     surface_conditions = {{property = "pressure", min = 10}}, -- its threads need ground
     circuit_wire_max_distance = default_circuit_wire_max_distance,
     open_sound = copy(chamber.open_sound),
@@ -70,7 +96,8 @@ data:extend({
     type = "recipe",
     name = name,
     enabled = false, -- opened by a step: prototypes/steps.lua
-    energy_required = 10,
+    categories = {"organic", "crafting"}, -- grown in a biochamber or by hand, as the biochamber itself
+    energy_required = 20,
     ingredients =
     {
       {type = "item", name = "solarpunk-spore-garden", amount = 10},
@@ -81,21 +108,17 @@ data:extend({
   },
 })
 
-for kind, box in pairs({thread = 0.3, cord = 0.4}) do
+-- Each piece reaches from the middle of a tile to the middle of the next. Real mycelium shines a little by night, and so does this.
+for _, kind in ipairs{"tip", "thread", "cord"} do
   for _, way in ipairs(shape.WAYS) do
-    local pictures = {}
-    for i = 1, 6 do
-      pictures[i] = {filename = graphics .. "decorative/feeding-mycelium/" .. kind .. "-" .. way[1] .. ".png", size = 192, x = (i - 1) * 192, scale = 0.5,
-        shift = {way[2] / 2, way[3] / 2}, priority = "extra-high"}
+    local file = graphics .. "decorative/feeding-mycelium/" .. kind .. "-" .. way[1]
+    for i = 1, shape.PICTURES do
+      local x = i - 1
+      data:extend({{
+        type = "sprite",
+        name = "solarpunk-mycelium-" .. kind .. "-" .. way[1] .. "-" .. i,
+        layers = {{filename = file .. ".png", size = 192, x = x * 192, scale = 0.5}, {filename = file .. "-light.png", size = 96, x = x * 96, draw_as_light = true}},
+      }})
     end
-    data:extend({{
-      type = "optimized-decorative",
-      name = "solarpunk-mycelium-" .. kind .. "-" .. way[1],
-      order = "s[solarpunk]-mycelium-" .. kind .. "-" .. way[1],
-      render_layer = "ground-patch-higher2",
-      collision_box = {{-box, -box}, {box, box}},
-      grows_through_rail_path = true,
-      pictures = pictures,
-    }})
   end
 end

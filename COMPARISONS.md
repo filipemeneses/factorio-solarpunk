@@ -138,6 +138,19 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 
 The workbench is no recycler: it takes nothing apart, and an old machine only counts for the parts it is made of.
 
+| Feeding ten biochambers for 20 minutes | Feeding mycelium | Belt and inserters |
+|---|---|---|
+| Made | 36,000 | 36,000 |
+| Nutrients used | 3,312, a tenth of what it hands on is its own | **3,084** |
+| Spoiled on the way | **None** | 88 on the belt |
+| Spoiled while all ten stood idle | **490** | 675 |
+| Inserters for nutrients | **1** | 10 and a belt past each |
+| Reach | 7 tiles | **Any** |
+| Ready | When its threads arrive: 10 s a tile | **At once** |
+| Without nutrients | **Four go on, on spoilage** | Everything stops |
+
+Measured in the game with fresh nutrients. Food keeps its age on the way through the threads.
+
 ## Clean air
 
 | A full chunk of | Pollution absorbed |

@@ -74,7 +74,7 @@ if mods["space-age"] then
     {"solarpunk-spore-garden", after = "jelly", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
     {"solarpunk-mycelium-lamp", after = "solarpunk-spore-garden", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
     {"solarpunk-root-arch", after = "jellynut-seed", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
-    {"solarpunk-feeding-mycelium", after = "agricultural-science-pack", count = 50, needs = {"agricultural-science-pack"}, since = "0.23.0", shown = true},
+    {"solarpunk-feeding-mycelium", after = "agricultural-science-pack", count = 50, needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, since = "0.23.0", shown = true},
   }) do STEPS[#STEPS + 1] = step end
   -- 20 of a planet's own ground open its figures.
   for _, set in ipairs(require("prototypes.compat.figure-sets")) do
