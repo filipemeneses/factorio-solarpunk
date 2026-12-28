@@ -142,7 +142,7 @@ data:extend({
   {
     type = "recipe",
     name = HEDGE,
-    enabled = false, -- opened by a step: prototypes/steps.lua
+    enabled = false, -- prototypes/steps.lua opens it
     energy_required = 0.5,
     ingredients = {{type = "item", name = "wood", amount = 2}},
     results = {{type = "item", name = HEDGE, amount = 1}},

@@ -3,7 +3,7 @@
 
 return function(say, expect, lab_surface)
   local START = {["solarpunk-gravel-path"] = true, ["solarpunk-timber-fence"] = true, ["solarpunk-planter-box"] = true}
-  local BENCH = {["solarpunk-boardwalk"] = true, ["solarpunk-pier"] = true, ["solarpunk-timber-fence-gate"] = true, ["solarpunk-timber-wall"] = true,
+  local TIMBERWORK = {["solarpunk-boardwalk"] = true, ["solarpunk-pier"] = true, ["solarpunk-timber-fence-gate"] = true, ["solarpunk-timber-wall"] = true,
     ["solarpunk-timber-wall-gate"] = true} -- all that Timberwork opens
   local force, player, surface, steps, machines, lab
   local late = {} -- steps that were wrong at the last look: the count and the technology may be a tick apart
@@ -180,15 +180,15 @@ return function(say, expect, lab_surface)
     end,
     work("twenty fences"),
     function()
-      for name in pairs(BENCH) do expect(not force.recipes[name].enabled, name, "waits for science") end
-      lab = surface.create_entity{name = "lab", position = {-59, 36}, force = force}
+      for name in pairs(TIMBERWORK) do expect(not force.recipes[name].enabled, name, "waits for science") end
+      lab = surface.create_entity{name = "lab", position = {-55, 26}, force = force} -- in reach of the last row of substations
       lab.insert{name = "automation-science-pack", count = 10}
       expect(force.add_research("solarpunk-timberwork"), "Timberwork can be researched")
       return 6500
     end,
     function()
       expect(force.technologies["solarpunk-timberwork"].researched and lab.get_item_count("automation-science-pack") == 0, "ten packs do for Timberwork")
-      for name in pairs(BENCH) do expect(force.recipes[name].enabled, name, "comes with Timberwork") end
+      for name in pairs(TIMBERWORK) do expect(force.recipes[name].enabled, name, "comes with Timberwork") end
       expect(not force.recipes["solarpunk-timber-bench"].enabled, "and the bench waits for its own")
       -- Everything else: the game's own technologies, and ours that cost science, or a deed tested elsewhere.
       for name, technology in pairs(force.technologies) do

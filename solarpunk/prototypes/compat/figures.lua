@@ -75,7 +75,7 @@ for i, set in ipairs(require("prototypes.compat.figure-sets")) do
   }
   for key, value in pairs(set.entity or {}) do figure[key] = value end
 
-  local recipe = {type = "recipe", name = name, enabled = false, results = {{type = "item", name = name, amount = 1}}} -- opened by a step: prototypes/steps.lua
+  local recipe = {type = "recipe", name = name, enabled = false, results = {{type = "item", name = name, amount = 1}}} -- prototypes/steps.lua opens it
   for key, value in pairs(set.recipe) do recipe[key] = value end
 
   data:extend({
