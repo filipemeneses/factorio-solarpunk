@@ -57,10 +57,10 @@ data:extend({
   VEIL,
   {type = "collision-layer", name = "solarpunk_step_light"},
   {
-    type = "explosion", name = "solarpunk-ice-path-lit", localised_name = {"tile-name.solarpunk-ice-path"}, icon = graphics .. "icons/ice-path.png", hidden = true,
+    type = "corpse", name = "solarpunk-ice-path-lit", localised_name = {"tile-name.solarpunk-ice-path"}, icon = graphics .. "icons/ice-path.png", hidden = true,
     flags = {"not-on-map", "placeable-off-grid"},
     collision_box = {{-0.29, -0.29}, {0.29, 0.29}}, collision_mask = {layers = {solarpunk_step_light = true}},
-    animations = {{filename = "__core__/graphics/empty.png", size = 1, animation_speed = 1 / 240}},
+    time_before_removed = 240, -- a corpse only waits for its end: an explosion, updated every tick, cost 4 us for each person who walks
     created_effect = {type = "direct", action_delivery = {type = "instant", source_effects = {
       {type = "create-trivial-smoke", smoke_name = CURTAIN.name, starting_frame_deviation = 64},
       {type = "create-trivial-smoke", smoke_name = VEIL.name, starting_frame_deviation = 64},
