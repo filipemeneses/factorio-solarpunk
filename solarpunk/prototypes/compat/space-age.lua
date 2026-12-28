@@ -228,8 +228,10 @@ if seeding then -- another mod may have removed it: then both ways to a sapling 
   end
   seeding.effects = seeding.effects or {}
   table.insert(seeding.effects, {type = "unlock-recipe", recipe = "solarpunk-sapling"})
-  data.raw["technology"]["solarpunk-seed-bomb"].prerequisites = {"tree-seeding"}
-  data.raw["mod-data"]["solarpunk-steps"].data["solarpunk-seed-bomb"] = {"tree-seeding"} -- what opened it until 0.16.0
+  local bomb = data.raw["technology"]["solarpunk-seed-bomb"] -- made of its seeds, so it comes after it and costs as much
+  bomb.prerequisites = {"tree-seeding"}
+  bomb.unit = table.deepcopy(seeding.unit) or bomb.unit
+  data.raw["mod-data"]["solarpunk-steps"].data["solarpunk-seed-bomb"].was = {"tree-seeding"}
 end
 data.raw.capsule["solarpunk-seed-bomb"].localised_description = {"item-description.solarpunk-seed-bomb-seedlings"}
 

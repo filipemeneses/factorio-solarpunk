@@ -1,7 +1,7 @@
 -- Figures: for every planet a set of small statues, one tile each, made of what there is too much of there. A set is one item. The player picks one of its looks
 -- in a window and turns it with R, as with garden clutter. All sets stand on every planet and on ships, and are only there to look at.
 --
--- A new set is a row here, its pictures and its words. Nothing else: prototypes/compat/figures.lua builds the prototypes, prototypes/steps.lua the unlock,
+-- A new set is a row here, its pictures and its words, and its place in the technology of its planet (prototypes/steps.lua). Nothing else: prototypes/compat/figures.lua builds the prototypes,
 -- scripts/figures.lua the window and the turning, and dev/tests/figures.lua, windows.lua and upgrades.lua try every row there is.
 --   Pictures: graphics/entity/NAME/ with LOOK.png and LOOK-shadow.png for each look, all its sides side by side, LOOK-light.png if the set glows, wreck.png, and
 --     NAME-graphics.lua, which tells the size of one side and its shift. A wreck's shadow is part of its picture: the game would lay one of its own over the wreck.
@@ -13,7 +13,6 @@
 -- sides: from how many each is drawn, a quarter turn clockwise from the last
 -- glows: whether it has pictures of light, which show in the dark
 -- planet: where it comes from
--- opens: what has to be made first, and what has to be known, as in prototypes/steps.lua. The rule for all sets: 20 of the planet's own ground
 -- recipe: what is special about it. It makes one
 -- like: a building of the game that sounds and bursts as it does: its type and its name
 -- item_like: an item of the game that sounds as it does in the hand
@@ -26,7 +25,6 @@ return
     sides = 4,
     glows = true, -- what only Vulcanus can: the lava in their cracks
     planet = "vulcanus",
-    opens = {after = "solarpunk-basalt-paving", count = 20, needs = {"foundry"}, since = "0.22.0"},
     recipe =
     {
       categories = {"metallurgy"},
