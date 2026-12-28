@@ -187,15 +187,15 @@ On Fulgora a parcel is what 1,000 scrap give (10 low density structures in them,
 
 ## Lights
 
-| | Ember lantern | Beeswax lantern | Mycelium lamp | *Lamp* |
-|---|---|---|---|---|
-| Needs | **Nothing** | Air | Air | 5 kW and a wire |
-| Shines | Day and night | At night | Day and night | At night |
-| Reach of its light | 26 | 22 | 14 | **40** |
-| On space platforms | **Yes** | No | No | **Yes** |
-| On Aquilo without heat | **Yes** | **Yes** | **Yes** | No |
-| Colours and circuits | No | No | No | **Yes** |
-| Made in | A foundry | By hand | By hand | By hand |
+| | Ember lantern | Beeswax lantern | Mycelium lamp | Ice lantern | *Lamp* |
+|---|---|---|---|---|---|
+| Needs | **Nothing** | Air | Air | Air | 5 kW and a wire |
+| Shines | Day and night | At night | Day and night | Day and night | At night |
+| Reach of its light | 26 | 22 | 14 | 34 | **40** |
+| On space platforms | **Yes** | No | No | No | **Yes** |
+| On Aquilo without heat | **Yes** | **Yes** | **Yes** | **Yes** | No |
+| Colours and circuits | No | No | No | No | **Yes** |
+| Made in | A foundry | By hand | By hand | By hand | By hand |
 
 ## Paths
 
@@ -210,4 +210,5 @@ On Fulgora a parcel is what 1,000 scrap give (10 low density structures in them,
 | Hexagon pavers | +40% | 0.9 |
 | Basalt paving | +40% | 0.8 |
 | Scrap mosaic | +40% | 0.8 |
+| Lit ice path, which glows by itself in the dark | +40% | 0.8 |
 | *Concrete*, plain or overgrown | +40% | 0.8 |

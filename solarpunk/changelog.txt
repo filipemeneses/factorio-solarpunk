@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.25.0
+Date: 2026-12-28
+  Major Features:
+    - Lit ice path: blocks sawn from ice, with light frozen into them. The floor glows by itself in the dark, without power, and is as good underfoot as concrete. It is the one floor that Aquilo never covers with snow. Machines, belts and pipes can't stand on it, as on the planet's own ice. 10 ice and 1 lamp make 10, by hand. It lies on every planet and opens after 10 ice, once you know Lithium processing. Space Age only.
+    - Ice lantern: a candle in a shell of ice, warm at its heart, with a wide, cold blue glow around it. It burns day and night without power or heat, on every planet. 8 ice and 1 beeswax make 8, by hand. It opens after 20 lit ice path, once you keep bees. Space Age only.
+  Features:
+    - In a running game, whatever you have already earned of these opens as soon as you load it.
+  Changes:
+    - Steam propulsion now comes after Aquilo. Its technology follows the cryogenic science pack and takes 200 of those packs too, and a sun boiler and a steam thruster are made with 10 lithium plates each.
+    - If you know Steam propulsion already, you keep it, and your ships fly on as before. New boilers and thrusters need lithium. If you are researching it at the moment you update, what you had of it is lost.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.24.0
 Date: 2026-12-27
   Major Features:
