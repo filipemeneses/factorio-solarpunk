@@ -44,16 +44,34 @@ lantern.icon, lantern.icon_size, lantern.icons = icon, 64, nil
 lantern.minable = {mining_time = 0.1, result = name}
 lantern.next_upgrade = nil
 lantern.max_health = 60
-lantern.corpse = "small-remnants"
+lantern.corpse = name .. "-remnants"
 lantern.energy_source = {type = "void"}
 lantern.heating_energy = nil
 lantern.always_on = true
 lantern.circuit_connector, lantern.circuit_wire_max_distance = nil, 0 -- nothing to wire
-lantern.light = {{intensity = 0.6, size = 16, color = {1, 0.66, 0.34}}, {intensity = 0.5, size = 34, color = {0.62, 0.8, 1}}}
+-- Clear ice lets its light run far: wider than the other two lanterns', weaker than a small lamp's. Amber close by, cold farther out. The game gives every light of
+-- one lamp the colour of the first, so the amber one goes with the flame below. The wide one is nearly white, or Aquilo's night colours make a rainbow of it.
+lantern.light = {intensity = 0.6, size = 34, color = {0.78, 0.9, 1}}
 lantern.light_when_colored = lantern.light
 lantern.water_reflection = nil
 lantern.surface_conditions = {{property = "pressure", min = 10}}
-for key, value in pairs(require(folder .. name .. "-graphics")(folder)) do lantern[key] = value end
+local look, broken = require(folder .. name .. "-graphics")(folder)
+for key, value in pairs(look) do lantern[key] = value end
+table.insert(lantern.stateless_visualisation, {count = 1, light = {intensity = 0.5, size = 14, color = {1, 0.6, 0.28}}})
+
+local remains = table.deepcopy(data.raw["corpse"]["small-remnants"])
+remains.name = name .. "-remnants"
+remains.localised_name = {"remnant-name", {"entity-name." .. name}} -- the game's own words
+remains.icon, remains.icon_size, remains.icons = icon, 64, nil
+remains.order = remains.order .. "-i[" .. name .. "]"
+remains.animation = broken
+
+local burst = table.deepcopy(data.raw["explosion"]["lamp-explosion"]) -- a lamp's, without the metal: what flies is clear
+burst.name = name .. "-explosion"
+burst.localised_name = {"dying-explosion-name", {"entity-name." .. name}}
+burst.icon, burst.icon_size, burst.icons = icon, 64, nil
+table.remove(burst.created_effect.action_delivery.target_effects, 1)
+lantern.dying_explosion = burst.name
 
 local held = table.deepcopy(data.raw["item"]["small-lamp"])
 held.name = name
@@ -63,6 +81,8 @@ held.place_result = name
 
 data:extend({
   lantern,
+  remains,
+  burst,
   held,
   {
     type = "recipe",
