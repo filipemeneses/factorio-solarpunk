@@ -6,7 +6,7 @@
 -- one shape only.
 --
 -- A hedge placed by hand keeps the look of the hedge or the ghost it is built over, or else takes that of one it touches. An arch
--- takes the foot of a hedge it touches, and the other way round.
+-- keeps the foot of the arch it is built over, or else takes that of a hedge it touches, and the other way round.
 -- What a blueprint or a robot builds stays as it was drawn.
 --
 -- Undo does not know of any of this, and passes over the building of a piece whose look was changed since: the game forgets
@@ -128,7 +128,8 @@ local function press(event, part, whole)
   player.play_sound{path = "entity-build/wooden-chest", volume_modifier = 0.5}
 end
 
--- What a player is about to place by hand: {tick, x, y, look}, or {tick, arch = true}. The building follows at once.
+-- What a player is about to place by hand: {tick, x, y, look}, or {tick, arch = true, x, y, foot} with the place and the foot of the arch
+-- that is there already. The building follows at once.
 local placed
 
 -- The foot of a hedge or an arch that this new arch touches.
@@ -153,7 +154,8 @@ local events = built.events(names, function(entity, event)
   if not (placed and event.player_index) then return end
   if arches.foot_of(entity) then
     if placed.arch and placed.tick == event.tick then
-      local foot = foot_beside(entity)
+      local at = entity.position
+      local foot = placed.x == at.x and placed.y == at.y and placed.foot or foot_beside(entity)
       if foot then arches.set_foot(entity, foot) end
     end
     placed = nil
@@ -171,7 +173,8 @@ events[defines.events.on_pre_build] = function(event)
   placed = nil
   local player = game.get_player(event.player_index)
   if holds(player, arches.ITEM) then
-    placed = {tick = event.tick, arch = true}
+    local old = player.surface.find_entities_filtered{name = arches.NAMES, force = player.force, position = event.position, limit = 1}[1]
+    placed = {tick = event.tick, arch = true, x = old and old.position.x, y = old and old.position.y, foot = old and arches.foot_of(old)}
     return
   end
   if not holds(player, HEDGE) then return end

@@ -216,7 +216,40 @@ return function(say, expect, lab_surface)
       return 2
     end,
     function()
-      if C.player then no_legs(59, 86.5, "placed by hand, then destroyed") end
+      if not C.player then return end
+      no_legs(59, 86.5, "placed by hand, then destroyed")
+      -- A better one built over the old by hand. It keeps the foot, also with a hedge beside it that has another.
+      if not prototypes.quality["legendary"] then return end
+      C.better = {{60, 100.5, "", D.north}, {70.5, 100, "", D.east}, {80, 100.5, "-stone", D.north}, {90, 100.5, "-stone", D.north}}
+      build(HEDGE, 87.5, 100.5)
+      for _, b in ipairs(C.better) do build(ARCH .. b[3], b[1], b[2], b[4]).damage(25, "enemy", "physical") end
+      return 2
+    end,
+    function()
+      if not C.better then return end
+      for _, b in ipairs(C.better) do
+        C.player.teleport({b[1], b[2] + 4}, s)
+        C.player.cursor_stack.set_stack{name = ARCH, count = 1, quality = "legendary"}
+        expect(C.player.can_build_from_cursor{position = {b[1], b[2]}, direction = b[4]}, "a better arch can be built over", b[3], "at", b[1])
+        C.player.build_from_cursor{position = {b[1], b[2]}, direction = b[4]}
+        C.player.clear_cursor()
+      end
+      return 2
+    end,
+    function()
+      for _, b in ipairs(C.better or {}) do
+        local arch = is(b[1], b[2], b[3], "a better arch")
+        expect(arch.quality.name == "legendary" and arch.direction == b[4], "is in its place", arch.quality.name, arch.direction)
+        legs(b[1], b[2], b[4] == D.east, b[3], "a better arch")
+        for _, leg in pairs(s.find_entities_filtered{name = LEGS, position = {b[1], b[2]}, radius = 3}) do
+          expect(leg.quality.name == "legendary", "with better legs", leg.quality.name)
+        end
+        expect(not s.can_place_entity{name = "character", position = b[4] == D.east and {b[1], b[2] + 1.5} or {b[1] + 1.5, b[2]}}, "that stop people")
+        for _, name in ipairs{"transport-belt", "wooden-chest", "stone-wall", "straight-rail", HEDGE} do
+          expect(not s.can_place_entity{name = name, position = b[4] == D.east and {b[1], b[2] + 1.5} or {b[1] + 1.5, b[2]}, force = "player",
+            build_check_type = defines.build_check_type.manual}, "and nothing is built on a leg", name)
+        end
+      end
       return 1
     end,
   }}

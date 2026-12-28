@@ -481,7 +481,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
 | `beehive-quality` | Honey by quality, and an upgraded hive that keeps its bees. Needs Space Age | `-Ticks 200000` |
 | `batches` | Scripts that work in batches | |
-| `garden-plots` | Gardens at the edge of the map and on cleared ground | |
+| `garden-plots` | Gardens at the edge of the map and on cleared ground, and that the game's tile correction changes none of their tiles | |
 | `cloned-post`, `cloned-garden` | Land that another mod copies: a charging post at work, and gardens | |
 | `moved`, `moved-water`, `moved-pond` | Buildings that another mod moves take their hidden parts along, and work in their new place. Sprinklers and ponds water the boxes there, and lilies hurry the garden | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
