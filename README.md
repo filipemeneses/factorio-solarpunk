@@ -1,6 +1,6 @@
 ![SOLARPUNK in reclaimed steel, standing in a garden among solar furnaces, wind turbines, beehives and planter boxes. Hedges and topiaries, clipped into a locomotive, a spidertron and a gear, stand behind it. In front of it a solar locomotive charges at a timber station, and a solar rover and a cyclist pass each other on a mossy road. Below it a sprinkler rains over planter boxes, behind a painted fence, between a flagstone court and a pond with a pier. At the bottom, a line by Ruskin: “There is no wealth but life.”](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk-world.gif)
 
-Click an item for its numbers and recipe, or see how it [compares with Factorio's own items](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md).
+Click an item for its numbers and recipe, or see how it [compares with Factorio's own items](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md). Some pictures still show how an item was unlocked before 0.22.0: most cost science packs now, and [this is how it works](https://github.com/filipemeneses/factorio-solarpunk#research).
 
 ## Terraform
 
