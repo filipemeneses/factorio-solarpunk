@@ -48,6 +48,7 @@ local libraries =
   require("scripts.hedge"),
   require("scripts.living-wall"),
   require("scripts.timber-signpost"),
+  require("scripts.journey"),
   require("scripts.timber-bench"),
   require("scripts.timber-canopy"),
   require("scripts.growing").lib,
