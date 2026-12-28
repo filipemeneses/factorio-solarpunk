@@ -24,8 +24,8 @@ return function(path)
     picture_on = util.empty_sprite(),
     stateless_visualisation =
     {
-      behind({count = 1}, "flame", 24, 46, 0, -7.5),
-      behind({count = 2, period = 170, particle_tick_offset = 85, probability = 0.55, fade_in_progress_duration = 0.5, fade_out_progress_duration = 0.5}, "reach", 22, 44, 0, -7.5),
+      behind({count = 1}, "flame", 28, 48, 1.5, -7),
+      behind({count = 2, period = 170, particle_tick_offset = 85, probability = 0.55, fade_in_progress_duration = 0.5, fade_out_progress_duration = 0.5}, "reach", 26, 44, 1.5, -6.5),
     },
   }, picture("wreck", 110, 60, 3.5, 2)
 end
