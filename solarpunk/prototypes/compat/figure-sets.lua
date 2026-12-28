@@ -67,4 +67,16 @@ return
     like = {"container", "steel-chest"},
     item_like = "scrap",
   },
+  {
+    name = "solarpunk-ice-figures",
+    looks = {"palm", "snowman", "boat", "seal", "reindeer", "penguin"},
+    sides = 4,
+    glows = true, -- what only Aquilo can: ice so clear that light runs in its edges
+    planet = "aquilo",
+    opens = {after = "solarpunk-ice-path", count = 20, needs = {"lithium-processing"}, since = "0.25.0"},
+    recipe = {energy_required = 1, ingredients = {{type = "item", name = "ice", amount = 10}}},
+    like = {"lamp", "small-lamp"},
+    item_like = "ice",
+    entity = {dying_explosion = "solarpunk-ice-lantern-explosion"}, -- clear splinters without a lamp's metal
+  },
 }
