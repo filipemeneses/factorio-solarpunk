@@ -4,7 +4,7 @@
 
 SCENE.lua is the control.lua of a scenario. It sets its scene up in on_player_created, calls game.take_screenshot, and logs
 "Capture complete" once they are written; dev/photo-scene.lua is one to copy. The pictures land in
-dev/profiles/refine-art/photos/NAME. One game runs at a time (factorio-art's tools/slots.py); it is ended from outside and
+dev/profiles/photos/NAME of this worktree. One game runs at a time (factorio-art's tools/slots.py); it is ended from outside and
 never quits by itself, because quitting would write to the player's Steam record. Every save writes there too, so a scene must not
 save, and the save on a platform's first trip is switched off. One that hangs is ended after four minutes.
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "bench")]
 from bench import FACTORIO
-from refine import ART, HOME
+from refine import ART
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("name")
@@ -28,7 +28,7 @@ for tools in (ART / ".claude/worktrees").glob("*/tools/slots.py"):      # any ch
     sys.path.insert(0, str(tools.parent))
 import slots
 
-prof = HOME / "photos" / a.name
+prof = HERE / "profiles/photos" / a.name
 (prof / "scenarios/photo").mkdir(parents=True, exist_ok=True)
 (prof / "mods").mkdir(exist_ok=True)
 shutil.copyfile(a.scene, prof / "scenarios/photo/control.lua")

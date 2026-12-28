@@ -66,7 +66,8 @@ local STEPS =
 }
 -- On Vulcanus: from the foundry the floor, and what stands along it (compat/vulcanus.lua). On Gleba: from the first jelly the garden, and the arch once a
 -- farm has seeds to spare (compat/gleba.lua). On Fulgora: from the first holmium the flowers, and from the first recycler the floor of scrap
--- (compat/fulgora.lua), and from the first supercapacitors the launcher, whose store is made of them (compat/electric-launcher.lua).
+-- (compat/fulgora.lua), and from the first supercapacitors the launcher, whose store is made of them (compat/electric-launcher.lua). On
+-- Aquilo: with lithium processing the path of its ice, and the lantern once there is wax for a candle (compat/aquilo.lua).
 if mods["space-age"] then
   for _, step in ipairs({
     {"solarpunk-basalt-paving", after = "foundry", needs = {"foundry"}, since = "0.22.0"},
@@ -79,6 +80,8 @@ if mods["space-age"] then
     {"solarpunk-scrap-mosaic", after = "recycler", needs = {"recycling", "concrete"}, since = "0.24.0"},
     {"solarpunk-electric-launcher", "solarpunk-launcher-parcel", after = "supercapacitor", count = 10, needs = {"electromagnetic-plant", "rocket-silo"},
      since = "0.24.0", shown = true},
+    {"solarpunk-ice-path", after = "ice", count = 10, needs = {"lithium-processing", "lamp"}, since = "0.25.0"},
+    {"solarpunk-ice-lantern", after = "solarpunk-ice-path", count = 20, needs = {"lithium-processing", "solarpunk-beehive"}, since = "0.25.0", shown = true},
   }) do STEPS[#STEPS + 1] = step end
   -- 20 of a planet's own ground open its figures.
   for _, set in ipairs(require("prototypes.compat.figure-sets")) do
