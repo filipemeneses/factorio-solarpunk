@@ -64,7 +64,8 @@ local STEPS =
 -- On Vulcanus: from the foundry the one that runs on sunlight (compat/solar-foundry.lua), the floor, and what stands along it (compat/vulcanus.lua).
 if mods["space-age"] then
   for _, step in ipairs({
-    {"solarpunk-solar-foundry", "solarpunk-retrofit-solar-foundry", after = "foundry", needs = {"tungsten-steel"}, since = "0.22.0", shown = true},
+    {"solarpunk-solar-foundry", after = "foundry", needs = {"tungsten-steel"}, since = "0.22.0", shown = true},
+    {"solarpunk-retrofit-solar-foundry", after = "foundry", needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-foundry"}, since = "0.22.0"},
     {"solarpunk-basalt-paving", after = "foundry", needs = {"foundry"}, since = "0.22.0"},
     {"solarpunk-ember-lantern", after = "solarpunk-basalt-paving", count = 20, needs = {"foundry"}, since = "0.22.0", shown = true},
     {"solarpunk-ash-hollow", after = "solarpunk-basalt-paving", count = 50, needs = {"calcite-processing", "solarpunk-gardening"}, since = "0.22.0"},

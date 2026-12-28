@@ -87,7 +87,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
 - Sun lilies float on Nauvis and Gleba only.
 - Half-moons hold rain on Nauvis only.
-- The solar foundry melts ore with mirrors. It works as fast as a foundry and gives as much metal, without power or pollution. It rests at night, takes two modules, and beacons don't reach it. You make it on Vulcanus, and it opens after your first foundry, once you know tungsten plates.
+- The solar foundry melts ore with mirrors. It works as fast as a foundry and gives as much metal, without power or pollution. It rests at night, takes two modules, and beacons don't reach it. You make it on Vulcanus, or anywhere from a foundry at the retrofit workbench, and it opens after your first foundry, once you know tungsten plates.
 - A foundry on Vulcanus makes basalt paving, ember lanterns and lava figures, for every planet. Lava figures are small, only to look at, and still glow at night. Click one to choose its look. Ash hollows stay on Vulcanus.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the solar kiln, furnace and foundry and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
@@ -206,7 +206,7 @@ A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 
 
 ### Buildings on Aquilo
 
-These freeze unless heated: the digester and the furnace need 100 kW of heat, the generator and the kiln 50 kW.
+These freeze unless heated: the solar foundry needs 300 kW of heat, the digester and the furnace 100 kW, the generator and the kiln 50 kW.
 
 ![Unheated on Aquilo, in game: vanilla's steam engine, then two biogas digesters and a biogas generator, frozen](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/biogas-aquilo.png)
 

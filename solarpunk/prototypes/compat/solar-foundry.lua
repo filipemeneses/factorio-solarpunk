@@ -6,7 +6,7 @@
 -- there is no night up there, and it would melt for less than half of what the game's foundry costs.
 --
 -- Recipes, pipes and size are the foundry's own, and both are in one group for fast replacement. So one laid over the other keeps the recipe, the
--- fluids and the work under way. prototypes/final/solar-foundry.lua looks again after all mods have changed the foundry.
+-- fluids and the work under way. prototypes/final/solar-foundry.lua looks again after other mods have changed the foundry.
 --
 -- Art: factorio-art examples/solar-foundry.
 
@@ -18,11 +18,16 @@ local icon = "__solarpunk__/graphics/icons/solar-foundry.png"
 local graphics = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
 local vanilla = data.raw["assembling-machine"]["foundry"]
 
-local foundry = table.deepcopy(vanilla)
-foundry.name = name
-foundry.icon, foundry.icon_size, foundry.icons = icon, 64, nil
+-- What another mod may have written on the game's own, and what doesn't hold for ours.
+local function ours(prototype)
+  for _, field in pairs({"localised_name", "localised_description", "placeable_by", "next_upgrade", "main_product", "icons", "hidden"}) do prototype[field] = nil end
+  prototype.name = name
+  return prototype
+end
+
+local foundry = ours(table.deepcopy(vanilla))
+foundry.icon, foundry.icon_size = icon, 64
 foundry.minable = {mining_time = 0.3, result = name}
-foundry.next_upgrade = nil
 foundry.corpse = name .. "-remnants"
 foundry.energy_source = {type = "void"}
 foundry.module_slots = 2
@@ -44,16 +49,15 @@ end
 graphics.pipes_frozen = nil
 foundry.graphics_set, foundry.graphics_set_flipped = graphics, nil
 
-local item = table.deepcopy(data.raw["item"]["foundry"])
-item.name = name
-item.icon, item.icon_size, item.icons = icon, 64, nil
+local item = ours(table.deepcopy(data.raw["item"]["foundry"]))
+item.icon, item.icon_size = icon, 64
 item.place_result = name
 item.order = item.order .. "-s[" .. name .. "]"
 
 -- What a foundry is made of, and for the mirrors 50 tungsten plates and 50 steel plates more. Steel costs next to nothing once there are foundries,
 -- the tungsten is what makes the price. Made where a foundry can be made: on Vulcanus.
-local recipe = table.deepcopy(data.raw["recipe"]["foundry"])
-recipe.name = name
+local recipe = ours(table.deepcopy(data.raw["recipe"]["foundry"]))
+recipe.icon, recipe.icon_size = nil, nil
 recipe.results = {{type = "item", name = name, amount = 1}}
 local mirrors = {{"tungsten-plate", 50}, {"steel-plate", 50}}
 for _, part in ipairs(mirrors) do
@@ -65,4 +69,6 @@ for _, part in ipairs(mirrors) do
 end
 
 data:extend({foundry, remnants, item, recipe})
-retrofit(name, "foundry", mirrors)
+retrofit(name, "foundry", mirrors) -- wherever the workbench stands: the foundry was made on Vulcanus
+data.raw["assembling-machine"]["solarpunk-retrofit-workbench"].localised_description =
+  {"", {"entity-description.solarpunk-retrofit-workbench"}, " ", {"solarpunk.retrofit-foundry-too"}}

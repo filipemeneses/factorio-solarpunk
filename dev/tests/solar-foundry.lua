@@ -170,6 +170,18 @@ return function(say, expect, lab_surface)
         for _, foundry in pairs{C.foundry, C.cast} do
           expect(foundry.disabled_by_script and foundry.custom_status.label[1] == "solarpunk.waiting-for-sunlight", "waits for the sun")
         end
+        -- By night too, one can be laid over the other: the foundry goes to work, the solar one waits for the morning.
+        local surface = C.surface
+        put(surface, "electric-energy-interface", 0, -10)
+        put(surface, "substation", 24, -6)
+        put(surface, "substation", 8, -6)
+        C.awake, C.asleep = melting(surface, OURS, 20.5, 0.5), melting(surface, THEIRS, 28.5, 0.5)
+        for _, foundry in pairs{C.awake, C.asleep} do foundry.insert{name = "iron-ore", count = 100} foundry.insert{name = "calcite", count = 2} end
+        expect(C.awake.disabled_by_script, "a new one rests at night")
+        local function lay(name, over)
+          return assert(surface.create_entity{name = name, position = over.position, force = "player", fast_replace = true, spill = false, raise_built = true}, name)
+        end
+        C.awake, C.asleep = lay(THEIRS, C.awake), lay(OURS, C.asleep)
         C.half, C.plates, C.iron = C.foundry.crafting_progress, C.cast.get_item_count("steel-plate"), C.cast.get_fluid_count("molten-iron")
         expect(C.half > 0.4 and C.half < 0.9, "half done", C.half)
         expect(C.plates > 0 and C.iron > 0, "some steel is cast, some iron is left", C.plates, C.iron)
@@ -178,6 +190,8 @@ return function(say, expect, lab_surface)
       function()
         expect(C.foundry.crafting_progress == C.half and C.foundry.products_finished == 0, "it rests", C.foundry.crafting_progress, C.half)
         expect(C.cast.get_item_count("steel-plate") == C.plates and C.cast.get_fluid_count("molten-iron") == C.iron, "nothing is cast at night")
+        expect(not C.awake.disabled_by_script and not C.awake.custom_status and done(C.awake) >= 1, "a foundry over a resting one works", done(C.awake))
+        expect(C.asleep.disabled_by_script and C.asleep.custom_status and done(C.asleep) == 0, "a solar one over a foundry rests", done(C.asleep))
         C.surface.daytime = 0
         return SWITCHED + math.ceil((1 - C.half) * CRAFT)
       end,
