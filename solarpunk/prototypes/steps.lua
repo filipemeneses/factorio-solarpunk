@@ -43,7 +43,7 @@ local TECHNOLOGIES =
    cost = {25, 10, "r"}},
   {"solarpunk-solar-furnace", needs = {"solar-energy", "solarpunk-solar-kiln"}, cost = {100, 30, "rg"}, was = {"solar-energy"},
    opens = {"solarpunk-solar-furnace", "solarpunk-retrofit-solar-furnace-from-steel-furnace", "solarpunk-retrofit-solar-furnace-from-electric-furnace"}},
-  {"solarpunk-sunflower-tracker", needs = {"solar-energy"}, cost = {100, 30, "rg"}, was = {"solar-energy"}},
+  {"solarpunk-sunflower-tracker", needs = {"solar-energy"}, cost = {50, 30, "rg"}, was = {"solar-energy"}}, -- half of its neighbours: it saves little (the user)
   {"solarpunk-sun-lily", needs = {"solar-energy"}, cost = {100, 30, "rg"}, was = {"solar-energy"}},
 
   -- Posts and what they carry.
