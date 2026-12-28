@@ -11,7 +11,7 @@ for _, character in pairs(data.raw["character"]) do
   if not known(triggers) then -- characters may share one list
     triggers[#triggers + 1] = {
       type = "create-particle", tiles = {TILE}, particle_name = "solarpunk-ice-path-step",
-      initial_height = 0.02, only_when_visible = true, -- from where it falls: one that starts on the ground never lands
+      initial_height = 0.02, -- from where it falls: one that starts on the ground never lands
     }
     character.synced_footstep_particle_triggers = triggers
   end

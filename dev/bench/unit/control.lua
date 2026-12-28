@@ -219,7 +219,7 @@ SCENES["feeding-mycelium"] = {build = function(count)
   return count
 end}
 -- With --space-age. People who run east side by side, each on a row of their own, over the lit ice path or over concrete: what the light of their steps costs. Nobody watches
--- them here, so drawing it isn't measured. With and without only_when_visible in prototypes/final/ice-path-steps.lua it came to the same.
+-- them here, so drawing it isn't measured.
 for scene, name in pairs{["walkers-ice"] = S .. "ice-path", ["walkers-concrete"] = "concrete"} do
   SCENES[scene] = {build = function(count)
     surface.request_to_generate_chunks({200, config.most}, math.ceil(config.most / 32) + 8)

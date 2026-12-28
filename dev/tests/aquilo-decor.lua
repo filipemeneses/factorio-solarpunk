@@ -53,7 +53,7 @@ return function(say, expect, lab_surface)
         C[key] = put(on, "character", -28, 1.5)
         C[key].walking_state = {walking = true, direction = defines.direction.east}
       end
-      -- It answers the steps of everybody, other mods' characters included, each of them once. The light itself is only for the eye: a script can't see it.
+      -- It answers the steps of everybody, other mods' characters included, each of them once. The light itself is only for the eye, but the unseen thing that wakes it can be counted.
       local people = 0
       for name, person in pairs(prototypes.get_entity_filtered{{filter = "type", type = "character"}}) do
         local answers = 0
@@ -65,6 +65,14 @@ return function(say, expect, lab_surface)
       end
       expect(people >= 5, "with other mods' characters among them", people)
       put(s, "solarpunk-tests-character-printless", -28, 2.5).walking_state = {walking = true, direction = defines.direction.east}
+      -- One alone, eight behind one another in the same lane, and four who stand.
+      for y, count in pairs{[-36.5] = 1, [-32.5] = 8, [-40.5] = 4} do
+        fill(s, PATH, -44, y - 1.5, 20, y + 1.5)
+        for i = 1, count do
+          local one = put(s, "character", -44 + i, y)
+          if y ~= -40.5 then one.walking_state = {walking = true, direction = defines.direction.east} end
+        end
+      end
       expect(prototypes.tile[PATH].vehicle_friction_modifier == prototypes.tile["concrete"].vehicle_friction_modifier, "wheels roll as on concrete")
       expect(not lays(s, PATH, 35, 35), "not on the ocean")
       expect(lays(s, PATH, -10, 20), "on ice")
@@ -88,6 +96,11 @@ return function(say, expect, lab_surface)
       return 120
     end,
     function()
+      local function lit(y) return s.count_entities_filtered{name = "solarpunk-ice-path-lit", area = {{-45, y - 2}, {25, y + 2}}} end
+      local one, eight, standing = lit(-36.5), lit(-32.5), lit(-40.5)
+      expect(one >= 8, "steps wake lights", one)
+      expect(eight > one and eight < one * 4, "eight in one lane wake far fewer than eight times as many", one, eight)
+      expect(standing == 0, "who stands wakes none", standing)
       local a, b = C.path.position.x + 28, C.concrete.position.x + 28
       expect(a > 5 and math.abs(a / b - 1) < 0.01, "walked on it as fast as on concrete", a, b)
       C.path.walking_state = {walking = false}

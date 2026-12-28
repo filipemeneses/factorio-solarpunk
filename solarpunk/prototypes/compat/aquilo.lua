@@ -16,7 +16,7 @@ local concrete, ice = data.raw.tile["concrete"], data.raw.tile["ice-rough"]
 paved({
   name = "solarpunk-ice-path",
   art = "ice-path",
-  mask = "garden-floor-edge-mask",
+  pieces = 8, -- a crack one knows again must not come back within sight
   layer = 29,
   map_color = {128, 160, 190},
   order = "i[ice-path]",
@@ -33,15 +33,18 @@ for _, sound in ipairs{"walking_sound", "landing_steps_sound", "driving_sound"} 
 -- Its answer to a footstep: a curtain of green light that opens from under the foot, and behind it a wider veil, turquoise into violet, that lives longer. So a trail
 -- turns from green to violet as it fades, and is gone seven seconds later. The game drops a particle where a foot comes down (prototypes/final/ice-path-steps.lua tells
 -- every character so), and where that lands the lights begin, each somewhere in its loop. By day they add to the floor; in the dark they light it too.
+-- A step wakes none within half a tile of a young one: what lies there unseen for four seconds is in its way. Otherwise a crowd in one lane, or somebody who
+-- walks to and fro, would add up to a white bar with the ice gone under it.
 local function aurora(name, width, height, how)
-  local function lay(much, light)
+  -- Drawn softly, or a crowd's steps add up to white. But a light must be plain "additive": with any other blend mode the game paints it by day as well.
+  local function lay(light)
     return {
       filename = graphics .. "entity/solarpunk-ice-path-aurora/" .. name .. ".png", width = width, height = height, frame_count = 64, line_length = 8,
-      animation_speed = 0.25, blend_mode = "additive-soft", tint = {much, much, much, much}, draw_as_light = light, -- soft, or a crowd's steps add up to white
+      animation_speed = 0.25, blend_mode = light and "additive" or "additive-soft", draw_as_light = light,
     }
   end
   local smoke = {
-    type = "trivial-smoke", name = "solarpunk-ice-path-" .. name, animation = {layers = {lay(0.8), lay(1, true)}}, color = {1, 1, 1, 1},
+    type = "trivial-smoke", name = "solarpunk-ice-path-" .. name, animation = {layers = {lay(), lay(), lay(true), lay(true)}}, color = {1, 1, 1, 1},
     render_layer = "ground-layer-1", cyclic = true, affected_by_wind = false, movement_slow_down_factor = 0, show_when_smoke_off = true,
   }
   for key, value in pairs(how) do smoke[key] = value end
@@ -52,13 +55,21 @@ local VEIL = aurora("veil", 176, 160, {duration = 420, fade_in_duration = 40, fa
 data:extend({
   CURTAIN,
   VEIL,
+  {type = "collision-layer", name = "solarpunk_step_light"},
+  {
+    type = "explosion", name = "solarpunk-ice-path-lit", localised_name = {"tile-name.solarpunk-ice-path"}, icon = graphics .. "icons/ice-path.png", hidden = true,
+    flags = {"not-on-map", "placeable-off-grid"},
+    collision_box = {{-0.29, -0.29}, {0.29, 0.29}}, collision_mask = {layers = {solarpunk_step_light = true}},
+    animations = {{filename = "__core__/graphics/empty.png", size = 1, animation_speed = 1 / 240}},
+    created_effect = {type = "direct", action_delivery = {type = "instant", source_effects = {
+      {type = "create-trivial-smoke", smoke_name = CURTAIN.name, starting_frame_deviation = 64},
+      {type = "create-trivial-smoke", smoke_name = VEIL.name, starting_frame_deviation = 64},
+    }}},
+  },
   {
     type = "optimized-particle", name = "solarpunk-ice-path-step", life_time = 30, vertical_acceleration = -0.01,
     pictures = {{filename = "__core__/graphics/empty.png", size = 1}}, -- without one the game crashes at the first step
-    ended_on_ground_trigger_effect = {
-      {type = "create-trivial-smoke", smoke_name = CURTAIN.name, starting_frame_deviation = 64},
-      {type = "create-trivial-smoke", smoke_name = VEIL.name, starting_frame_deviation = 64},
-    },
+    ended_on_ground_trigger_effect = {type = "create-entity", entity_name = "solarpunk-ice-path-lit", check_buildability = true},
   },
 })
 

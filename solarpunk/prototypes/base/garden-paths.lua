@@ -76,7 +76,7 @@ end
 -- with the art's decals scattered over it, and merges with it as hazard concrete does, so it is that
 -- floor wherever the two meet and keeps its kerb toward other ground), decals (per chunk, for over),
 -- material (true: the art is four 8 x 8-tile textures laid on the world's grid, as vanilla concrete's, instead of
--- a sheet of small variants; probability is not used), mask (the edge's mask sheet, if not its own),
+-- a sheet of small variants; probability is not used), pieces (of the material, if not four), mask (the edge's mask sheet, if not its own),
 -- glows (true, for a material: ART-light.png is what shines of it in the dark, laid out as the material; ART-edge-light.png of its edge),
 -- recipe = {energy, count, ingredients, enabled, categories}.
 local function path_tile(def)
@@ -107,9 +107,9 @@ local function path_tile(def)
         main = not over and not def.material and variants("__solarpunk__/graphics/terrain/" .. def.art .. ".png",
                                      def.probability[1], def.probability[2]) or nil,
         material_background = over and copy(over.variants.material_background)
-          or def.material and {picture = "__solarpunk__/graphics/terrain/" .. def.art .. ".png", count = 4, scale = 0.5}
+          or def.material and {picture = "__solarpunk__/graphics/terrain/" .. def.art .. ".png", count = def.pieces or 4, scale = 0.5}
           or nil,
-        material_light = def.glows and {picture = "__solarpunk__/graphics/terrain/" .. def.art .. "-light.png", count = 4, scale = 0.5} or nil,
+        material_light = def.glows and {picture = "__solarpunk__/graphics/terrain/" .. def.art .. "-light.png", count = def.pieces or 4, scale = 0.5} or nil,
         transition = transition,
       },
       transition_merges_with_tile = def.over,
