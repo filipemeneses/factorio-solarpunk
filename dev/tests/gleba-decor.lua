@@ -19,9 +19,9 @@ return function(say, expect, lab_surface)
   end
   local function planet(name)
     local on = game.planets[name].create_surface()
-    on.request_to_generate_chunks({0, 0}, 4)
+    on.request_to_generate_chunks({0, 0}, 6)
     on.force_generate_chunk_requests()
-    for _, e in pairs(on.find_entities{{-130, -130}, {130, 130}}) do if e.type ~= "character" then e.destroy() end end
+    for _, e in pairs(on.find_entities{{-194, -130}, {130, 130}}) do if e.type ~= "character" then e.destroy() end end
     on.freeze_daytime, on.daytime = true, 0
     return on
   end
@@ -29,7 +29,8 @@ return function(say, expect, lab_surface)
     return on.can_place_entity{name = "tile-ghost", inner_name = GARDEN, position = {x, y}, force = "player", build_check_type = MANUAL}
   end
   -- Gardens of a whole chunk, each in air with this many spores. Where moss starts is chance: beds of 16 by 16 were too small, and failed on three maps of twelve.
-  local AIR = {[-128] = 0, [-64] = 30, [0] = 60, [64] = 600}
+  -- The one without spores stands well apart, as they drift.
+  local AIR = {[-192] = 0, [-64] = 30, [0] = 60, [64] = 600}
   local function air(x, much) s.pollute({x + 16, 80}, much - s.get_pollution({x + 16, 80})) end
   local function count(x, name) return s.count_tiles_filtered{area = {{x, 64}, {x + 32, 96}}, name = name} end
   local function stage(arch) return arch.valid and (tonumber(arch.name:match("%-(%d)$")) or 1) end
@@ -43,7 +44,7 @@ return function(say, expect, lab_surface)
         C.names[i] = ARCH .. (i > 1 and "-" .. i or "")
         C.legs[2 * i], C.legs[2 * i + 1] = C.names[i] .. "-leg-north", C.names[i] .. "-leg-south"
       end
-      fill(s, "midland-turquoise-bark", -130, -130, 130, 130)
+      fill(s, "midland-turquoise-bark", -194, -130, 130, 130)
       -- Where the garden can lie.
       for i, ground in ipairs{"midland-turquoise-bark", "highland-dark-rock", "lowland-olive-blubber", "landfill"} do
         fill(s, ground, i * 4, -20, i * 4 + 2, -18)
@@ -171,13 +172,13 @@ return function(say, expect, lab_surface)
       -- On a map without pollution there are no spores to live on, and the garden grows as in a full cloud.
       s.clear_pollution()
       game.map_settings.pollution.enabled = false
-      C.bare = count(-128, {MOSS, GLOW})
+      C.bare = count(-192, {MOSS, GLOW})
       remote.call("solarpunk-gardens", "set_growth_speed", 20)
       return 3600
     end,
     function()
-      say("without pollution: moss", C.bare, "then", count(-128, {MOSS, GLOW}))
-      expect(count(-128, {MOSS, GLOW}) > C.bare + 40, "it grows on a map without pollution", C.bare, count(-128, {MOSS, GLOW}))
+      say("without pollution: moss", C.bare, "then", count(-192, {MOSS, GLOW}))
+      expect(count(-192, {MOSS, GLOW}) > C.bare + 40, "it grows on a map without pollution", C.bare, count(-192, {MOSS, GLOW}))
     end,
   }}
 end
