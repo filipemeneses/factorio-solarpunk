@@ -1,5 +1,5 @@
 -- The figures of every planet, each set there is (prototypes/compat/figure-sets.lua): where they stand, a picture for each side of each look, R and Shift+R, ghosts, blueprints
--- and clones, what is left of one, and that they take no lightning. Their windows are in windows.lua, their upgrade to another quality in upgrades.lua, their unlocks in
+-- and clones, what is left of one, that they take no lightning, and how a set that lives grows. Their windows are in windows.lua, their upgrade to another quality in upgrades.lua, their unlocks in
 -- steps.lua. (There are no keys here: the scripts are loaded a second time and told of them.)
 return function(say, expect, lab_surface)
   if not script.active_mods["space-age"] then return {} end
@@ -11,7 +11,7 @@ return function(say, expect, lab_surface)
   end
   local look_of = {}
   for _, set in ipairs(sets) do look_of[set.name] = require("__solarpunk__/scripts/choice")(set.looks, set.sides) end
-  local s, player, chests
+  local s, player, chests, grown
 
   local function fill(on, name, x0, y0, x1, y1)
     local tiles = {}
@@ -44,7 +44,7 @@ return function(say, expect, lab_surface)
 
   -- One set, in a row of its own.
   local function try(set, y)
-    local name, look, last = set.name, look_of[set.name], #set.looks * set.sides
+    local name, look, last = set.name, look_of[set.name], #set.looks * set.sides * (set.stages and #set.stages or 1)
     player.teleport({0.5, y + 3.5}, s)
     expect(#prototypes.entity[name].items_to_place_this == 1, name, "is placed by its item")
     expect(not game.forces.player.recipes[name].enabled, name, "waits for its step")
@@ -148,6 +148,67 @@ return function(say, expect, lab_surface)
       say(#sets, "sets,", burnt, "of", #chests, "chests struck")
       expect(burnt >= 58, "figures take no bolts from chests: struck", burnt)
       expect(left == 10 * #chests, "no figure is lost", left)
+    end,
+  },
+  -- A set that grows: in any air, whatever look it has and way it faces, and only once. What is built from a blueprint is new.
+  ["figure-growth"] = {
+    function()
+      s, player = lab_surface("figure-growth"), game.players[1]
+      remote.call("solarpunk-gardens", "set_growth_speed", 20)
+      game.map_settings.pollution.enabled = true
+      for i, set in ipairs(sets) do
+        if set.stages then
+          local look, y = look_of[set.name], i * 10 + 0.5
+          expect(set.stages[2] == 900 and set.stages[3] == 3600 and #set.stages == 3, set.name, "grows in 15 minutes and an hour", serpent.line(set.stages))
+          grown = {set = set, look = look, y = y, new = put(set.name, 0.5, y), turned = put(set.name, 2.5, y)}
+          look.set(grown.turned, 5)
+          look.set_look(grown.turned, 3)
+          s.pollute({0.5, y}, 10000)
+        end
+      end
+      return 2700 - 60
+    end,
+    function()
+      local set, look = grown.set, grown.look
+      expect(look.get_stage(grown.new) == 1, "nothing shows before its time")
+      expect(grown.new.custom_status.label[1] == "solarpunk." .. set.status, "its window says that it grows", serpent.line(grown.new.custom_status.label))
+      return 420
+    end,
+    function()
+      local set, look, y = grown.set, grown.look, grown.y
+      expect(look.get_stage(grown.new) == 2 and look.get_stage(grown.turned) == 2, "buds after 15 minutes", grown.new.graphics_variation, grown.turned.graphics_variation)
+      shows(grown.new, set, 1, 1, "with buds a new one")
+      shows(grown.turned, set, 5, 3, "with buds one that was changed")
+      look.set(grown.turned, 6)
+      look.set_look(grown.turned, 4)
+      shows(grown.turned, set, 6, 4, "changed once more, it")
+      expect(look.get_stage(grown.turned) == 2, "another look keeps the buds", look.get_stage(grown.turned))
+      grown.clone = grown.turned.clone{position = {4.5, y}}
+      expect(look.get_stage(grown.clone) == 2, "a clone keeps them too", look.get_stage(grown.clone))
+      local inventory = game.create_inventory(1)
+      inventory.insert("blueprint")
+      inventory[1].create_blueprint{surface = s, force = "player", area = {{2, y - 0.5}, {3, y + 0.5}}}
+      local ghost = inventory[1].build_blueprint{surface = s, force = "player", position = {-3.5, y}}[1]
+      inventory.destroy()
+      local _, built = ghost.revive{raise_revive = true}
+      grown.built = built
+      shows(built, set, 6, 4, "one built from a blueprint")
+      expect(look.get_stage(built) == 1, "which begins anew", look.get_stage(built))
+      return 10800 - 3060 + 420
+    end,
+    function()
+      local set, look = grown.set, grown.look
+      for _, one in pairs{"new", "turned", "clone"} do expect(look.get_stage(grown[one]) == 3, one, "has mushrooms after an hour", look.get_stage(grown[one])) end
+      expect(look.get_stage(grown.built) == 2, "the one built later has buds", look.get_stage(grown.built))
+      shows(grown.turned, set, 6, 4, "with mushrooms it")
+      expect(grown.new.custom_status.label[1] == "solarpunk.pond-grown", "its window says that it is grown", serpent.line(grown.new.custom_status.label))
+      grown.new.die()
+      grown.built.destroy()
+      return 3000
+    end,
+    function()
+      expect(grown.look.get_stage(grown.turned) == 3, "nothing comes after the mushrooms")
+      remote.call("solarpunk-gardens", "set_growth_speed", 1)
     end,
   }}
 end

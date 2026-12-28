@@ -12,6 +12,8 @@
 -- looks: in the order of the window; a new one is the first. Saves and blueprints hold their numbers: add more at the end
 -- sides: from how many each is drawn, a quarter turn clockwise from the last
 -- glows: whether it has pictures of light, which show in the dark
+-- stages: for a set that grows: the seconds until each stage. LOOK.png then has a row for each, and LOOK-light.png from the stage that NAME-graphics.lua calls `from`.
+--   status is what its window says meanwhile. Optional
 -- planet: where it comes from
 -- opens: what has to be made first, and what has to be known, as in prototypes/steps.lua. The rule for all sets: 20 of the planet's own ground
 -- recipe: what is special about it. It makes one
@@ -36,5 +38,23 @@ return
     like = {"wall", "stone-wall"},
     item_like = "stone",
     entity = {resistances = {{type = "fire", percent = 100}}},
+  },
+  {
+    name = "solarpunk-grown-figures",
+    looks = {"gnome", "hedgehog", "frog", "squirrel", "hare", "pig"},
+    sides = 4,
+    glows = true,
+    stages = {0, 900, 3600}, -- what only Gleba can: they are alive. Buds after 15 minutes, and after an hour the mushrooms that glow
+    status = "figure-sprouting",
+    planet = "gleba",
+    opens = {after = "solarpunk-spore-garden", count = 20, needs = {"jellynut"}, since = "0.23.0"},
+    recipe =
+    {
+      energy_required = 2,
+      ingredients = {{type = "item", name = "spoilage", amount = 10}, {type = "item", name = "jelly", amount = 1}},
+    },
+    like = {"container", "wooden-chest"},
+    item_like = "spoilage",
+    entity = {impact_category = "tree"},
   },
 }

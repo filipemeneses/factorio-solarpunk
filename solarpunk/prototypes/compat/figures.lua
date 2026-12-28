@@ -13,24 +13,30 @@ for i, set in ipairs(require("prototypes.compat.figure-sets")) do
   local icon = graphics .. "icons/" .. name:sub(#"solarpunk-" + 1) .. ".png"
   local building, held = data.raw[set.like[1]][set.like[2]], data.raw["item"][set.item_like]
 
-  -- One side of a figure. All sides of one are on a single sheet, side by side.
-  local function side_of(file, side, extra)
+  -- One side of a figure. All sides of one are on a single sheet, side by side, with a row for each stage if it grows.
+  local function side_of(file, side, extra, row)
     local size = sizes[file]
     local sprite =
     {
-      filename = path .. file .. ".png", width = size.width, height = size.height, x = (side - 1) * size.width, shift = size.shift, scale = 0.5,
+      filename = path .. file .. ".png", width = size.width, height = size.height, x = (side - 1) * size.width, y = ((row or 1) - 1) * size.height,
+      shift = size.shift, scale = 0.5,
     }
     for key, value in pairs(extra or {}) do sprite[key] = value end
     return sprite
   end
 
   local pictures = {}
-  for _, look in ipairs(set.looks) do
-    for side = 1, set.sides do
-      local layers = {side_of(look .. "-shadow", side, {draw_as_shadow = true}), side_of(look, side)}
-      if set.glows then layers[3] = side_of(look .. "-light", side, {draw_as_light = true, blend_mode = "additive"}) end
-      pictures[#pictures + 1] = {layers = layers}
+  for stage = 1, set.stages and #set.stages or 1 do
+    for _, look in ipairs(set.looks) do
+      for side = 1, set.sides do
+        local layers = {side_of(look .. "-shadow", side, {draw_as_shadow = true}), side_of(look, side, nil, stage)}
+        local row = set.glows and stage + 1 - (sizes[look .. "-light"].from or 1)
+        if row and row > 0 then layers[3] = side_of(look .. "-light", side, {draw_as_light = true, blend_mode = "additive"}, row) end
+        pictures[#pictures + 1] = {layers = layers}
+      end
     end
+  end
+  for _, look in ipairs(set.looks) do
     data:extend({{
       type = "sprite", name = "solarpunk-figure-" .. look, filename = graphics .. "gui/figure-" .. look .. ".png", size = 64, flags = {"gui-icon"},
     }})
