@@ -20,7 +20,7 @@ local STOP, LAST, ARMS = {11, 24, 8}, 10, 0.78
 -- How the arm gathers speed. A layer that belongs to a state shows its pictures evenly over that state, once, and its animation_speed counts for nothing: so what a state plays is
 -- written out picture by picture. An animation has room for 255 of them and a machine for 32 states, which makes 5 minutes; after that the arm goes on at full speed until the parcel is done.
 -- Vanilla's electromagnetic plant shows a new picture every 4 ticks. Here it is every 2 to 3.
--- `air`: the name its sounds hang on. `turns` in a state of `ticks`; a half turn is allowed, as long as the arm is back at the loader when the last state ends. `skip`: every second picture.
+-- `air`: what the names of its layers begin with, for the sounds; each layer needs a name of its own, or a loop is silent while the other one is drawn. `turns` in a state of `ticks`; a half turn is allowed, as long as the arm is back at the loader when the last state ends. `skip`: every second picture.
 local PACE = 0.1 -- a state of duration 1 lasts 10 ticks
 local SPEEDS = {
   {air = "air-1", sheet = "turn-a", turns = 2.5, ticks = 750, states = 6},          -- 5.0 s a turn
@@ -93,11 +93,11 @@ return function(launcher, parcel, remnants)
     {animation = sheet("stop", {frame = STOP[1] + STOP[2] + STOP[3]}), draw_in_states = {"load", "unload"}, always_draw = true, secondary_draw_order = 101},
     {name = "load", animation = pictures("load"), draw_in_states = {"load"}, always_draw = true, secondary_draw_order = 102},
     {animation = pictures("load", {run_mode = "backward"}), draw_in_states = {"unload"}, always_draw = true, secondary_draw_order = 102},
-    {name = FULL.air, animation = whirl(FULL, 1, 0), draw_in_states = {"full"}, always_draw = true, secondary_draw_order = 101},
-    {name = FULL.air, animation = whirl({sheet = FULL.sheet, skip = 2}, HOLD, 0), draw_in_states = {"hold"}, always_draw = true, secondary_draw_order = 101},
+    {name = FULL.air .. "-full", animation = whirl(FULL, 1, 0), draw_in_states = {"full"}, always_draw = true, secondary_draw_order = 101},
+    {name = FULL.air .. "-hold", animation = whirl({sheet = FULL.sheet, skip = 2}, HOLD, 0), draw_in_states = {"hold"}, always_draw = true, secondary_draw_order = 101},
   }
   for i, speed in ipairs(SPEEDS) do
-    for _, w in pairs(whirls[i]) do views[#views + 1] = {name = speed.air, animation = whirl(speed, speed.turns, w.from, w.start), draw_in_states = w.states, always_draw = true, secondary_draw_order = 101} end
+    for _, w in pairs(whirls[i]) do views[#views + 1] = {name = speed.air .. "-" .. #views, animation = whirl(speed, speed.turns, w.from, w.start), draw_in_states = w.states, always_draw = true, secondary_draw_order = 101} end
   end
   launcher.graphics_set = {
     animation_progress = PACE,
