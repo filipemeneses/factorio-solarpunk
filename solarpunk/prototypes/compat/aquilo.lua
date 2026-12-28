@@ -51,13 +51,13 @@ lantern.always_on = true
 lantern.circuit_connector, lantern.circuit_wire_max_distance = nil, 0 -- nothing to wire
 -- Clear ice lets its light run far: wider than the other two lanterns', weaker than a small lamp's. Amber close by, cold farther out. The game gives every light of
 -- one lamp the colour of the first, so the amber one goes with the flame below. The wide one is nearly white, or Aquilo's night colours make a rainbow of it.
-lantern.light = {intensity = 0.7, size = 34, color = {0.75, 0.88, 1}}
+lantern.light = {intensity = 0.6, size = 34, color = {0.78, 0.9, 1}}
 lantern.light_when_colored = lantern.light
 lantern.water_reflection = nil
 lantern.surface_conditions = {{property = "pressure", min = 10}}
 local look, broken = require(folder .. name .. "-graphics")(folder)
 for key, value in pairs(look) do lantern[key] = value end
-table.insert(lantern.stateless_visualisation, {count = 1, light = {intensity = 0.45, size = 9, color = {1, 0.5, 0.15}}})
+table.insert(lantern.stateless_visualisation, {count = 1, light = {intensity = 0.5, size = 14, color = {1, 0.6, 0.28}}})
 
 local remains = table.deepcopy(data.raw["corpse"]["small-remnants"])
 remains.name = name .. "-remnants"
