@@ -12,8 +12,11 @@ local CUT = "cut-paste-tool"
 local TYPES = {"tree", "plant"}
 
 local function has_saplings(force)
-  local recipe = force.recipes[NAME] -- another mod may have removed it
-  return recipe and recipe.enabled
+  for _, name in pairs({NAME, NAME .. "-from-wood"}) do -- the second only with Space Age; another mod may have removed either
+    local recipe = force.recipes[name]
+    if recipe and recipe.enabled then return true end
+  end
+  return false
 end
 
 -- A sapling for each of these trees, where the tree stands on the map.
