@@ -6,16 +6,19 @@
 -- and each next one in a ring farther out, never close to another. The map's seed draws the chunks: the same seed gives the
 -- same places, whichever way a player goes. The first three get their places at once, and each later one when players have
 -- found the one two before it: land that nobody goes to would only make the save larger. On a map that is already under way
--- they stand on new land beyond the first ring, as that gets explored.
+-- they stand on new land beyond the first ring, a little aside of where players go. Whatever anybody has seen stays as it is.
+--
+-- A city is thousands of tiles and hundreds of things, 60 ms of work in one tick. So a place is built bit by bit, within a few seconds.
 --
 -- A workshop may have a signpost with a blank board. Once the workshop runs and the next one has its place, the board points
 -- there, with a picture of what to bring and the distance in tiles. A board has only six directions, so the next workshop
 -- always stands along one of them.
 --
 -- Until then all of it is neutral, and its garden sleeps too: a garden that grew unseen would bring players the achievement
--- for one in full bloom. Once a second a workshop looks whether goods come out at its end, whether its last lamp has power, or
--- whether the missing part is in its place, for parts that only work with others of the same force. How a player got it to run
--- doesn't matter: it is theirs then, to copy, change or clear, and its garden wakes with bags of fertilizer.
+-- for one in full bloom. While somebody is there or has built something there, it looks once a second whether goods come out at
+-- its end, whether its last lamp has power, or whether the missing part is in its place, for parts that only work with others of
+-- the same force. How a player got it to run doesn't matter: it is theirs then, to copy, change or clear, and its garden wakes
+-- with bags of fertilizer. Whether somebody is there is asked for one workshop at a time, so all of them together cost next to nothing.
 --
 -- A plan (scripts/workshop-*.lua) has: name; ground, rows of letters, and tiles, what each letter lays; left and top, where
 -- the first letter lies, from its middle; parts; and how to tell that it runs: proof (areas whose belts all carry something),
@@ -47,21 +50,26 @@ local NESTS = 42           -- tiles from its corners without a nest or a worm
 local WET = 0.05           -- the share of a large one's ground that may be water
 local TUFTS = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-hairy-grass", "green-bush-mini", "green-carpet-grass"}
 local LOOK_TICKS = 67      -- no other feature's
+local BUILD_TICKS = 3      -- between two bits of a place that is being built
+local TILES, PARTS = 200, 40 -- in one bit, at most: about a millisecond
 
 -- storage.workshops = {next = the first of WORKSHOPS without a place, tries = chunks to try, the first one first,
--- drawing = whether the seed gives those, wider = how many rings past its own they come from, placed = {{at, surface, x, y, runs, pointed}}, asleep = {{at, surface, x, y}}}
+-- drawing = whether the seed gives those, wider = how many rings past its own they come from, placed = {{at, surface, x, y, runs, pointed}},
+-- asleep = {{at, surface, x, y, busy = somebody is there}}, turn = whose turn it is to be asked that,
+-- building = {at, surface, x, y, wet, rows and parts done, made = the parts with an id}, land = land_of(nauvis)}
 
-local function start_of(surface)
-  local points = surface.map_gen_settings.starting_points
-  return points and points[1] or {x = 0, y = 0}
+-- What matters here of a surface's settings. The game hands them out as a table of hundreds of values, so not once for every chunk.
+local function land_of(surface)
+  local settings = surface.map_gen_settings
+  local start = settings.starting_points and settings.starting_points[1] or {x = 0, y = 0}
+  return {seed = settings.seed, x = start.x, y = start.y, across = settings.width / 2, down = settings.height / 2}
 end
 
 local function how_far(start, x, y) return math.sqrt((x * 32 + 16 - start.x) ^ 2 + (y * 32 + 16 - start.y) ^ 2) end
 
 -- Whether any of a chunk is on the map, which may be a narrow one.
-local function on_map(surface, x, y)
-  local settings = surface.map_gen_settings
-  return math.max(x * 32, -(x + 1) * 32) < settings.width / 2 and math.max(y * 32, -(y + 1) * 32) < settings.height / 2
+local function on_map(land, x, y)
+  return math.max(x * 32, -(x + 1) * 32) < land.across and math.max(y * 32, -(y + 1) * 32) < land.down
 end
 
 local function standing(surface_index, at)
@@ -96,7 +104,7 @@ end
 
 -- The chunks where a workshop may stand on a new map, in the order its seed gives.
 local function draw(surface, at)
-  local start, chunks = start_of(surface), {}
+  local start, chunks = land_of(surface), {}
   local left, right = math.floor((start.x - SHOWN) / 32), math.floor((start.x + SHOWN) / 32)
   local top, bottom = math.floor((start.y - SHOWN) / 32), math.floor((start.y + SHOWN) / 32)
   local wider = (storage.workshops.wider or 0) * WIDTH
@@ -106,12 +114,12 @@ local function draw(surface, at)
   for x = left - beyond, right + beyond do
     for y = top - beyond, bottom + beyond do
       local shown, away = x >= left and x <= right and y >= top and y <= bottom, how_far(start, x, y)
-      if not shown and away >= near and away <= far and on_map(surface, x, y) and fits(surface, at, x * 32 + 16, y * 32 + 16) then
+      if not shown and away >= near and away <= far and on_map(start, x, y) and fits(surface, at, x * 32 + 16, y * 32 + 16) then
         chunks[#chunks + 1] = {x = x, y = y}
       end
     end
   end
-  local random = game.create_random_generator((surface.map_gen_settings.seed + (at - 1) * 7919) % 2 ^ 32)
+  local random = game.create_random_generator((start.seed + (at - 1) * 7919) % 2 ^ 32)
   for last = #chunks, 2, -1 do
     local pick = random(last)
     chunks[pick], chunks[last] = chunks[last], chunks[pick]
@@ -139,13 +147,13 @@ local function area_of(plan, x, y)
   return {{x + plan.left, y + plan.top}, {x + plan.left + #plan.ground[1], y + plan.top + #plan.ground}}
 end
 
--- Whether players have seen any of an area, or see it right now.
-local function seen(surface, area, now)
+-- Whether players have seen any of an area: the chunks in it are on their map.
+local function seen(surface, area)
   for _, force in pairs(game.forces) do
     if force.players[1] then
       for x = math.floor(area[1][1] / 32), math.floor((area[2][1] - 1) / 32) do
         for y = math.floor(area[1][2] / 32), math.floor((area[2][2] - 1) / 32) do
-          if force.is_chunk_charted(surface, {x, y}) and (not now or force.is_chunk_visible(surface, {x, y})) then return true end
+          if force.is_chunk_charted(surface, {x, y}) then return true end
         end
       end
     end
@@ -153,20 +161,35 @@ local function seen(surface, area, now)
   return false
 end
 
--- Whether a workshop can stand there: dry, flat, without ore, nests or anything that is somebody's. A large one levels its ground.
+-- Whether a workshop can stand there: dry, flat, without ore, nests or anything that is somebody's. A large one levels its ground,
+-- and nests around it die with it, but nothing of that on land that players have seen. What the game counts by itself comes first.
 local function suits(surface, plan, x, y)
   local area = area_of(plan, x, y)
   local size = #plan.ground[1] * #plan.ground
+  local trees = math.floor(TREES * math.max(1, size / 1024))
   if surface.count_tiles_filtered{area = area, collision_mask = "water_tile"} > (plan.rough and WET * size or 0) then return false end
+  if surface.count_entities_filtered{area = area, type = plan.rough and "resource" or {"resource", "cliff"}, limit = 1} > 0 then return false end
+  if surface.count_entities_filtered{area = area, type = "tree", limit = trees + 1} > trees then return false end
   if not plan.rough and surface.count_entities_filtered{position = {x, y}, radius = clear_of(plan), force = "enemy", limit = 1} > 0 then return false end
-  local trees = 0
-  for _, entity in pairs(surface.find_entities_filtered{area = area}) do
+  for _, entity in pairs(surface.find_entities_filtered{area = area, type = "tree", invert = true}) do
     local force = entity.force.name
-    if force ~= "neutral" and not (plan.rough and force == "enemy") or entity.type == "resource" or entity.type == "cliff" and not plan.rough then return false end
+    if force ~= "neutral" and not (plan.rough and force == "enemy") then return false end
     if entity.prototype.has_flag("player-creation") then return false end -- a ruin from another mod
-    if entity.type == "tree" then trees = trees + 1 end
   end
-  return trees <= TREES * math.max(1, size / 1024)
+  if plan.rough then
+    local changed = surface.find_entities_filtered{position = {x, y}, radius = clear_of(plan), force = "enemy"}
+    local round = {{area[1][1] - 4, area[1][2] - 4}, {area[2][1] + 4, area[2][2] + 4}} -- the cliffs next to those that go change too
+    for _, cliff in pairs(surface.find_entities_filtered{area = round, type = "cliff"}) do changed[#changed + 1] = cliff end
+    local known = {}
+    for _, entity in pairs(changed) do
+      local at = entity.position
+      local left, top = math.floor(at.x / 32), math.floor(at.y / 32)
+      local key = left .. ":" .. top
+      if known[key] == nil then known[key] = seen(surface, {{left * 32, top * 32}, {left * 32 + 32, top * 32 + 32}}) end
+      if known[key] then return false end
+    end
+  end
+  return true
 end
 
 -- Spreads goods over both halves of a belt.
@@ -184,9 +207,11 @@ local function fill(entity, part)
   end
 end
 
-local function build(surface, plan, x, y)
+-- Clears the ground for a place.
+local function clear(job, surface, plan)
+  local x, y = job.x, job.y
   local area = area_of(plan, x, y)
-  local wet = plan.rough and surface.count_tiles_filtered{area = area, collision_mask = "water_tile", limit = 1} > 0
+  job.wet = plan.rough and surface.count_tiles_filtered{area = area, collision_mask = "water_tile", limit = 1} > 0
   if plan.rough then
     for _, cliff in pairs(surface.find_entities_filtered{area = area, type = "cliff"}) do
       if cliff.valid then cliff.destroy{do_cliff_correction = true} end
@@ -203,75 +228,99 @@ local function build(surface, plan, x, y)
     local at = entity.position
     if entity.type == "simple-entity" or letter(plan, at.x - x, at.y - y) ~= "." then entity.destroy() end
   end
-  local tiles, tufts = {}, {}
-  for row, letters in ipairs(plan.ground) do
-    for place = 1, #letters do
-      local mark = letters:sub(place, place)
-      local name = plan.tiles[mark]
-      if wet and mark == "," and surface.get_tile(x + plan.left + place - 1, y + plan.top + row - 1).collides_with("water_tile") then name = "grass-1" end
-      if name and prototypes.tile[name] then
-        tiles[#tiles + 1] = {name = name, position = {x + plan.left + place - 1, y + plan.top + row - 1}}
-        surface.destroy_decoratives{position = tiles[#tiles].position} -- sand would lie on the floor
-        if name == "grass-1" then -- where the map drew it, tufts would stand on it too
-          local kind = TUFTS[(row * 7 + place * 3) % 8 + 1]
-          if kind and prototypes.decorative[kind] then
-            tufts[#tufts + 1] = {name = kind, position = tiles[#tiles].position, amount = 1 + (row + place) % 3}
-          end
+end
+
+-- Lays a row of its ground: adds to the tiles, and to the tufts that grow on them.
+local function lay_row(job, surface, plan, row, tiles, tufts)
+  local letters, left, y = plan.ground[row], job.x + plan.left - 1, job.y + plan.top + row - 1
+  for place = 1, #letters do
+    local mark = letters:sub(place, place)
+    local name = plan.tiles[mark]
+    if job.wet and mark == "," and surface.get_tile(left + place, y).collides_with("water_tile") then name = "grass-1" end
+    if name and prototypes.tile[name] then
+      local at = {left + place, y}
+      tiles[#tiles + 1] = {name = name, position = at}
+      surface.destroy_decoratives{position = at} -- sand would lie on the floor
+      if name == "grass-1" then -- where the map drew it, tufts would stand on it too
+        local kind = TUFTS[(row * 7 + place * 3) % 8 + 1]
+        if kind and prototypes.decorative[kind] then
+          tufts[#tufts + 1] = {name = kind, position = at, amount = 1 + (row + place) % 3}
         end
       end
     end
   end
-  surface.set_tiles(tiles, true, false, true, false) -- without tile correction the grass would end in squares
-  surface.create_decoratives{decoratives = tufts}
-  local made = {}
-  for _, part in ipairs(plan.parts) do
-    if prototypes.entity[part.name] then -- another mod may have taken it out
-      local entity = surface.create_entity
-      {
-        name = part.name, position = {x + part.position[1], y + part.position[2]}, direction = part.direction, type = part.type, inventory_size = part.slots,
-        force = "neutral", raise_built = true, create_build_effect_smoke = false, preserve_ghosts_and_corpses = true,
-      }
-      if entity and entity.valid then
-        if part.variation then entity.graphics_variation = part.variation end
-        if part.goods then fill(entity, part) end
-        if part.fuel then entity.get_fuel_inventory().insert{name = "coal", count = part.fuel} end
-        if part.stays then entity.corpse_expires = false end
-        if part.id then made[part.id] = entity end
-      end
-    end
-  end
-  if plan.finish then plan.finish(made) end
 end
 
--- Puts a workshop there and keeps an eye on it.
-local function place(surface, at, x, y)
+local function put_part(job, surface, part)
+  if not prototypes.entity[part.name] then return end -- another mod may have taken it out
+  local entity = surface.create_entity
+  {
+    name = part.name, position = {job.x + part.position[1], job.y + part.position[2]}, direction = part.direction, type = part.type, inventory_size = part.slots,
+    force = "neutral", raise_built = true, create_build_effect_smoke = false, preserve_ghosts_and_corpses = true,
+  }
+  if not (entity and entity.valid) then return end
+  if part.variation then entity.graphics_variation = part.variation end
+  if part.goods then fill(entity, part) end
+  if part.fuel then entity.get_fuel_inventory().insert{name = "coal", count = part.fuel} end
+  if part.stays then entity.corpse_expires = false end
+  if part.id then job.made[part.id] = entity end
+end
+
+-- Builds one more bit of the place that is being built. Once it stands, somebody keeps an eye on it.
+local function build()
   local state = storage.workshops
-  local area = area_of(WORKSHOPS[at], x, y)
-  build(surface, WORKSHOPS[at], x, y)
-  for _, force in pairs(game.forces) do -- maps that show this land already show it as it was
-    if force.players[1] and seen(surface, area) then force.chart(surface, area) end
+  local job = state and state.building
+  if not job then return end
+  local surface, plan = game.get_surface(job.surface), WORKSHOPS[job.at]
+  if not surface then state.building = nil
+  elseif not job.rows then
+    clear(job, surface, plan)
+    job.rows, job.parts, job.made = 0, 0, {}
+  elseif job.rows < #plan.ground then
+    local tiles, tufts = {}, {}
+    repeat
+      job.rows = job.rows + 1
+      lay_row(job, surface, plan, job.rows, tiles, tufts)
+    until job.rows == #plan.ground or #tiles + #plan.ground[1] > TILES
+    surface.set_tiles(tiles, true, false, true, false) -- without tile correction the grass would end in squares
+    surface.create_decoratives{decoratives = tufts}
+  elseif job.parts < #plan.parts then
+    local last = math.min(#plan.parts, job.parts + PARTS)
+    for i = job.parts + 1, last do put_part(job, surface, plan.parts[i]) end
+    job.parts = last
+  else
+    if plan.finish then plan.finish(job.made) end
+    state.building = nil
+    local area = area_of(plan, job.x, job.y)
+    for _, force in pairs(game.forces) do -- somebody came near meanwhile, and their map shows it half done
+      if force.players[1] and seen(surface, area) then force.chart(surface, area) end
+    end
+    state.placed[#state.placed + 1] = {at = job.at, surface = job.surface, x = job.x, y = job.y, runs = false, pointed = false}
+    state.asleep[#state.asleep + 1] = {at = job.at, surface = job.surface, x = job.x, y = job.y}
   end
-  state.placed[#state.placed + 1] = {at = at, surface = surface.index, x = x, y = y, runs = false, pointed = false}
-  state.asleep[#state.asleep + 1] = {at = at, surface = surface.index, x = x, y = y}
 end
 
 local function try(surface, chunk)
   local state = storage.workshops
   local x, y = chunk.x * 32 + 16, chunk.y * 32 + 16
   local plan = WORKSHOPS[state.next]
-  if not fits(surface, state.next, x, y) or seen(surface, area_of(plan, x, y), not state.drawing) or not suits(surface, plan, x, y) then return false end
-  place(surface, state.next, x, y)
+  if not fits(surface, state.next, x, y) or seen(surface, area_of(plan, x, y)) or not suits(surface, plan, x, y) then return false end
+  state.building = {at = state.next, surface = surface.index, x = x, y = y}
   state.next = state.next + 1
   return true
 end
 
 -- Whether a chunk and the land around it are made. Asks for what is missing.
 local function land_is_there(surface, chunk, round)
+  local land
   for x = chunk.x - round, chunk.x + round do
     for y = chunk.y - round, chunk.y + round do
-      if on_map(surface, x, y) and not surface.is_chunk_generated({x, y}) then
-        surface.request_to_generate_chunks({chunk.x * 32 + 16, chunk.y * 32 + 16}, round)
-        return false
+      if not surface.is_chunk_generated({x, y}) then
+        land = land or land_of(surface)
+        if on_map(land, x, y) then
+          surface.request_to_generate_chunks({chunk.x * 32 + 16, chunk.y * 32 + 16}, round)
+          return false
+        end
       end
     end
   end
@@ -311,8 +360,12 @@ end
 local function chunk_generated(event)
   local surface, state, chunk = event.surface, storage.workshops, event.position
   if not state or state.drawing or not WORKSHOPS[state.next] or surface.name ~= "nauvis" then return end
-  if not settings.global[SETTING].value or how_far(start_of(surface), chunk.x, chunk.y) <= FAR then return end
-  if (chunk.x * 3 + chunk.y * 5 + surface.map_gen_settings.seed) % ONE_IN ~= 0 then return end
+  local land = state.land
+  if not land then
+    land = land_of(surface)
+    state.land = land
+  end
+  if (chunk.x * 3 + chunk.y * 5 + land.seed) % ONE_IN ~= 0 or how_far(land, chunk.x, chunk.y) <= FAR or not settings.global[SETTING].value then return end
   local now = state.tries[1] -- what the search asks for is not explored, or it would go on and on by itself
   if now and math.max(math.abs(chunk.x - now.x), math.abs(chunk.y - now.y)) <= round_of(WORKSHOPS[state.next]) then return end
   state.tries[#state.tries + 1] = {x = chunk.x, y = chunk.y}
@@ -393,41 +446,52 @@ local function point()
   end
 end
 
+-- Looks for a place for the next one.
+local function seek(state)
+  local surface = game.get_surface("nauvis")
+  if not surface or not settings.global[SETTING].value then state.tries, state.drawing = {}, false
+  elseif state.tries[1] then search(surface)
+  elseif due(surface, state.next) then
+    state.tries = draw(surface, state.next)
+    if not state.tries[1] then -- its whole ring is taken or off the map
+      state.wider = (state.wider or 0) + 1
+      if state.wider > WIDER then state.drawing, state.wider = false, nil end
+    end
+  end
+end
+
+-- Whether a workshop runs or its missing part is back. It is handed over then. False once nobody has to look at it any more.
+local function check(shop)
+  local surface, plan = game.get_surface(shop.surface), WORKSHOPS[shop.at]
+  if not surface then return false end
+  local area = area_of(plan, shop.x, shop.y)
+  local force = mender(surface, area)
+  shop.busy = force ~= nil or nil
+  if not force then return end
+  local running = runs(surface, plan, shop.x, shop.y)
+  local part = running == false and put_back(surface, plan, shop.x, shop.y)
+  if running == nil then return false end -- somebody took it apart
+  if not running and not part then return end
+  hand_over(surface, plan, area, part and part.force or force)
+  for _, other in pairs(storage.workshops.placed) do
+    if other.surface == shop.surface and other.at == shop.at and other.x == shop.x and other.y == shop.y then other.runs = true end
+  end
+  return false
+end
+
 local function look()
   local state = storage.workshops
   if not state then return end
-  if state.tries[1] or state.drawing then
-    local surface = game.get_surface("nauvis")
-    if not surface or not settings.global[SETTING].value then state.tries, state.drawing = {}, false
-    elseif state.tries[1] then search(surface)
-    elseif due(surface, state.next) then
-      state.tries = draw(surface, state.next)
-      if not state.tries[1] then -- its whole ring is taken or off the map
-        state.wider = (state.wider or 0) + 1
-        if state.wider > WIDER then state.drawing, state.wider = false, nil end
-      end
-    end
-  end
+  if (state.tries[1] or state.drawing) and not state.building then seek(state) end
   local asleep = state.asleep
-  for i = #asleep, 1, -1 do
-    local shop = asleep[i]
-    local surface, plan = game.get_surface(shop.surface), WORKSHOPS[shop.at]
-    local running = surface and runs(surface, plan, shop.x, shop.y)
-    local part = running == false and put_back(surface, plan, shop.x, shop.y)
-    if running == nil then table.remove(asleep, i) -- somebody took it apart
-    elseif running or part then
-      local area = area_of(plan, shop.x, shop.y)
-      local force = part and part.force or mender(surface, area)
-      if force then
-        hand_over(surface, plan, area, force)
-        table.remove(asleep, i)
-        for _, other in pairs(state.placed) do
-          if other.surface == shop.surface and other.at == shop.at and other.x == shop.x and other.y == shop.y then other.runs = true end
-        end
-      end
+  if asleep[1] then
+    local turn = (state.turn or 0) % #asleep + 1
+    state.turn = turn
+    for i = #asleep, 1, -1 do
+      if (i == turn or asleep[i].busy) and check(asleep[i]) == false then table.remove(asleep, i) end
     end
   end
-  point()
+  if state.placed[1] then point() end
 end
 
 local function fresh() return {next = 1, tries = {}, drawing = false, placed = {}, asleep = {}} end
@@ -440,9 +504,12 @@ return
     storage.workshops = fresh()
     if surface then storage.workshops.tries, storage.workshops.drawing = draw(surface, 1), true end
   end,
-  on_configuration_changed = function() storage.workshops = storage.workshops or fresh() end,
+  on_configuration_changed = function()
+    storage.workshops = storage.workshops or fresh()
+    storage.workshops.land = nil -- another mod may have changed the map's settings
+  end,
   events = {[defines.events.on_chunk_generated] = chunk_generated},
-  on_nth_tick = {[LOOK_TICKS] = look},
+  on_nth_tick = {[LOOK_TICKS] = look, [BUILD_TICKS] = build},
   -- For tests, which can't change our setting themselves, and for the pictures of the mod page.
   add_remote_interface = function()
     remote.add_interface("solarpunk-workshops", {
@@ -457,9 +524,15 @@ return
           surface.force_generate_chunk_requests()
           search(surface)
         end
+        while state.building do build() end
         return state.next > at
       end,
-      place = function(surface_index, at, x, y) place(game.get_surface(surface_index), at, x, y) end,
+      -- Builds one there, bit by bit as in a game, or at once.
+      place = function(surface_index, at, x, y, slowly)
+        while storage.workshops.building do build() end
+        storage.workshops.building = {at = at, surface = surface_index, x = x, y = y}
+        while storage.workshops.building and not slowly do build() end
+      end,
       state = function() return storage.workshops end,
       -- As on a map from before there were workshops.
       old_map = function() storage.workshops = fresh() end,

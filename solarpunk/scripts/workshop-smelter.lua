@@ -24,12 +24,12 @@ put("transport-belt-remnants", -12.2, 0.6, SOUTH)
 
 -- Six furnaces to a row, each with an arm that fills it and one that empties it.
 for x = -7, 3, 2 do
-  put("burner-inserter", x + 0.5, -4.5, NORTH)
+  put("burner-inserter", x + 0.5, -4.5, NORTH, {fuel = 1})
   put("stone-furnace", x + 1, -3)
   put("inserter", x + 0.5, -1.5, NORTH)
   put("inserter", x + 0.5, 0.5, SOUTH)
   put("stone-furnace", x + 1, 2)
-  put("burner-inserter", x + 0.5, 3.5, SOUTH)
+  put("burner-inserter", x + 0.5, 3.5, SOUTH, {fuel = 1})
 end
 -- Out.
 lay.belts({{-7, -1}, {8, -1}})

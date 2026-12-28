@@ -18,7 +18,7 @@ put("burner-inserter", 3.5, 19.5, EAST, {fuel = 2})
 put("transport-belt-remnants", 2.9, -0.4, EAST)
 put("transport-belt-remnants", 0.8, 1.4, SOUTH)
 for _, y in ipairs{-16, -11, -6, 6, 11, 16} do
-  put("burner-inserter", 3.5, y - 0.5, WEST)
+  put("burner-inserter", 3.5, y - 0.5, WEST, {fuel = 1}) -- one that starts empty can use up its last swing before coal comes by
   put("gun-turret", 5, y, EAST)
 end
 put("gun-turret-remnants", 5, -1.5)

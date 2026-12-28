@@ -230,7 +230,8 @@ return function(say, expect, lab_surface)
         C.s2 = lab_surface("workshop-2")
         remote.call(SHOP, "place", C.s2.index, 1, 0, 0)
         for _, belt in pairs(C.s2.find_entities_filtered{type = "transport-belt"}) do belt.destroy() end
-        return 140
+        C.s2.create_entity{name = "wooden-chest", position = {0.5, 9.5}, force = "player"} -- it only looks where somebody is or was
+        return 400
       end,
       function()
         expect(#state().asleep == C.before, "one taken apart is forgotten", #state().asleep)
@@ -356,7 +357,8 @@ return function(say, expect, lab_surface)
         C.s2 = lab_surface("braid-2")
         remote.call(SHOP, "place", C.s2.index, 2, 0, 0)
         for _, belt in pairs(C.s2.find_entities_filtered{type = "transport-belt"}) do belt.destroy() end
-        return 140
+        C.s2.create_entity{name = "wooden-chest", position = {0.5, 9.5}, force = "player"} -- it only looks where somebody is or was
+        return 400
       end,
       function()
         expect(#state().asleep == C.before, "one taken apart is forgotten", #state().asleep)
@@ -483,7 +485,7 @@ return function(say, expect, lab_surface)
           game.forces.player.chart(surface, {{before.x - 40, before.y - 40}, {before.x + 40, before.y + 40}})
           C.asked = game.tick
         end
-        if state().next == C.next and state().drawing and game.tick < C.asked + 5000 then return 30, true end
+        if #state().placed < C.next and (state().drawing or state().building) and game.tick < C.asked + 5000 then return 30, true end
         local plan, shop = remote.call(SHOP, "plan", C.next), state().placed[C.next]
         expect(shop, "the next one stands", C.next, "tries left", #state().tries, "drawing", state().drawing, "after", game.tick - C.asked)
         if not shop then return 1 end
@@ -509,6 +511,7 @@ return function(say, expect, lab_surface)
       end,
       function()
         expect(#state().asleep == 0, "none while the setting is off", #state().asleep)
+        expect(not state().building, "nor is one being built")
         remote.call(SHOP, "allow", true)
         nauvis("other", 5) -- not on any other surface
         game.surfaces.nauvis.request_to_generate_chunks({0, 900}, 6)
@@ -516,7 +519,7 @@ return function(say, expect, lab_surface)
         C.tries, C.asked = #state().tries, game.tick
         return 1
       end,
-      function() return 30, #state().tries > 0 and game.tick < C.asked + 6000 end,
+      function() return 30, (#state().tries > 0 or state().building) and game.tick < C.asked + 6000 end,
       function()
         say("on an old map: chunks to try", C.tries, "found one:", #state().asleep, "after", game.tick - C.asked, "ticks")
         return 1

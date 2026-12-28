@@ -47,11 +47,16 @@ return function(say, expect, lab_surface)
   -- Rails, and the wrecks of what ran on them.
   local function on_rails(entity) return entity.name:find("rail") or entity.name:find("wagon") or entity.name:find("locomotive") end
 
-  -- Stands a place up on a surface of its own.
-  local function stand(name)
-    remote.call(SHOP, "allow", false)
-    C.s, C.plan, C.before = lab_surface(name), plan_of(name), #state().asleep
-    remote.call(SHOP, "place", C.s.index, C.plan.at, 0, 0)
+  -- Has a place built on a surface of its own, bit by bit as in a game: its belts already run while the rest still comes.
+  local function build(name)
+    return function()
+      remote.call(SHOP, "allow", false)
+      C.s, C.plan, C.before = lab_surface(name), plan_of(name), #state().asleep
+      remote.call(SHOP, "place", C.s.index, C.plan.at, 0, 0, true)
+      return 300
+    end
+  end
+  local function stand()
     expect(missing_parts(C.s, C.plan, "neutral") == 0, "every part stands")
     expect(#state().asleep == C.before + 1, "is asleep")
     local counted = C.s.find_entities_filtered{name = {"solar-panel", "steam-engine", "steam-turbine", "laser-turret", "nuclear-reactor", "rocket-silo", "roboport"}}
@@ -163,8 +168,9 @@ return function(say, expect, lab_surface)
 
     ["workshop-town"] =
     {
+      build("town"),
       function()
-        stand("town")
+        stand()
         C.first = rings()
         say("goods on the rings at first", serpent.line(C.first))
         C.all = count_on(C.s, area_of(C.plan))
@@ -203,8 +209,9 @@ return function(say, expect, lab_surface)
 
     ["workshop-wall"] =
     {
+      build("wall"),
       function()
-        stand("wall")
+        stand()
         return 5400
       end,
       function()
@@ -242,8 +249,9 @@ return function(say, expect, lab_surface)
 
     ["workshop-smelter"] =
     {
+      build("smelter"),
       function()
-        stand("smelter")
+        stand()
         return 3600
       end,
       function()
@@ -278,8 +286,9 @@ return function(say, expect, lab_surface)
 
     ["workshop-space-base"] =
     {
+      build("space-base"),
       function()
-        stand("space-base")
+        stand()
         return 3600
       end,
       function()
@@ -332,8 +341,9 @@ return function(say, expect, lab_surface)
 
     ["workshop-city"] =
     {
+      build("city"),
       function()
-        stand("city")
+        stand()
         C.lamps = {}
         for _, part in pairs(C.plan.parts) do
           if part.step then C.lamps[#C.lamps + 1] = {entity = C.s.find_entity("small-lamp", part.position), step = part.step, x = part.position[1], y = part.position[2]} end
