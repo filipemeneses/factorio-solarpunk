@@ -35,6 +35,12 @@ function wind.strength(tick)
   return math.min(1, math.max(wind.CALM, w))
 end
 
+-- At sea the same wind blows steadier: it rises and falls with the wind on land, but no hill or wood takes it away, so its calms are shallower.
+wind.CALM_AT_SEA = 0.4
+function wind.at_sea(strength)
+  return wind.CALM_AT_SEA + (strength - wind.CALM) * (1 - wind.CALM_AT_SEA) / (1 - wind.CALM)
+end
+
 -- What the strength comes to on average over a long time, for the tooltips (prototypes/final/average-output.lua). It looks every
 -- LOOK seconds, which is no simple share of any wave, so the looks fall evenly over all three.
 local LOOKS, LOOK = 10000, 1009

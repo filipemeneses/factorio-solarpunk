@@ -1372,6 +1372,7 @@ for name, steps in pairs(require("topiary")(say, expect, lab_surface)) do tests[
 for name, steps in pairs(require("retired-machines")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("retrofit")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("sun-lily")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("offshore-wind")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("solar-canopy")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("half-moon")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("living-wall")(say, expect, lab_surface)) do tests[name] = steps end

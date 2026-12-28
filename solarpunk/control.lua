@@ -18,6 +18,7 @@ local libraries =
   require("scripts.solar-locomotive"),
   require("scripts.locomotive-swap"),
   require("scripts.wind-turbine"),
+  require("scripts.offshore-substation"),
   require("scripts.weather-vane"),
   require("scripts.overgrown-concrete"),
   require("scripts.gardening"),

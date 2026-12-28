@@ -244,6 +244,26 @@ for scene, name in pairs{launchers = S .. "electric-launcher", silos = "rocket-s
   SCENES[scene .. "-working"] = {name = name, pitch = 10, power = true, each = stocked()}
   SCENES[scene .. "-waiting"] = {name = name, pitch = 10, power = true, each = stocked(scene == "silos" and 50 or 1)}
 end
+-- 500 turbines on land, and beside them this many at sea, ten to a substation, or as many more on land.
+local function turbines(count)
+  for i = 0, count - 1 do
+    local x, y = i % 50 * 5, -80 + math.floor(i / 50) * 5
+    make(S .. "wind-turbine-2", x, y)
+    if i % 2 == 0 then make("medium-electric-pole", x + 2.5, y + 2.5, {raise_built = false}) end
+  end
+end
+SCENES["wind-on-land"] = {build = function(count) turbines(500 + count) return count end}
+SCENES["wind-at-sea"] = {build = function(count)
+  local across, most = 5, math.ceil(config.most / 10)
+  turbines(500)
+  fill("deepwater", -10, 0, across * 44 + 10, math.ceil(most / across) * 28 + 10)
+  for i = 0, count / 10 - 1 do
+    local x, y = i % across * 44, 4 + math.floor(i / across) * 28
+    make(S .. "offshore-substation", x + 20, y + 21)
+    for n = 0, 9 do make(S .. "offshore-wind-turbine", x + 4 + n % 5 * 8, y + 4 + math.floor(n / 5) * 8) end
+  end
+  return count
+end}
 -- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
 -- with a recipe but no parts. The parts last for 2,400 ticks.
 local function kilns(recipe, stones)
