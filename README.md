@@ -87,7 +87,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
 - Sun lilies float on Nauvis and Gleba only.
 - Half-moons hold rain on Nauvis only.
-- The solar foundry melts ore with sunlight. It works as fast as a foundry, gives as much metal and causes no pollution. At night electric coils go on if it has power, and else it rests. It takes two modules, and beacons don't reach it. You make it on Vulcanus, or anywhere from a foundry at the retrofit workbench, and you research it with Vulcanus's science pack.
+- The solar foundry melts ore with sunlight. It works as fast as a foundry, gives as much metal and causes no pollution. At night electric coils glow red hot and keep it melting if it has power, and else it rests. It takes two modules, and beacons don't reach it. You make it on Vulcanus, or anywhere from a foundry at the retrofit workbench, and you research it with Vulcanus's science pack.
 - A foundry on Vulcanus makes basalt paving, ember lanterns and lava figures, for every planet. Lava figures are small, only to look at, and still glow at night. Click one to choose its look. Ash hollows stay on Vulcanus.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the solar kiln, furnace and foundry and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).

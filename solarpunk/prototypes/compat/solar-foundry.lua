@@ -25,6 +25,38 @@ local function ours(prototype)
   return prototype
 end
 
+-- In time with the pictures: an accent's `frame` counts the pictures of the visualisation it names. The ore thuds 8 to 11 ticks after its sound
+-- begins, the pot 26 to 28, so each begins that much before something lands. Made with ElevenLabs, cut and levelled by factorio-art's
+-- tools/sound.py, which also says how loud each is to play: examples/solar-foundry/sound/sounds.yaml.
+local function sound(file, volume, count)
+  local variations = {}
+  for i = 1, count or 1 do
+    variations[i] = {filename = "__solarpunk__/sound/solar-foundry-" .. file .. (count and "-" .. i or "") .. ".ogg", volume = volume}
+  end
+  return {variations = variations, audible_distance_modifier = 0.6}
+end
+local function accent(during, frame, ...)
+  return {sound = sound(...), play_for_working_visualisation = during, frame = frame}
+end
+local ore, pot = {"ore", 0.33, 3}, {"tilt", 0.37, 3}
+local working_sound =
+{
+  main_sounds =
+  {
+    {sound = sound("melt", 0.84), play_for_working_visualisations = {"wakes", "melt"}, fade_in_ticks = 40, fade_out_ticks = 30},
+  },
+  sound_accents =
+  {
+    accent("wakes", 3, table.unpack(pot)), -- the pot leans over
+    accent("slides-wakes", 18, table.unpack(ore)), -- the first lumps of ore land in the metal
+    accent("slides-wakes", 23, table.unpack(ore)), -- and the last
+    accent("slides", 22, table.unpack(ore)),
+    accent("slides", 27, table.unpack(ore)),
+    accent("sleeps", 2, table.unpack(pot)), -- the pot stands up
+  },
+  max_sounds_per_prototype = 2, -- as the foundry
+}
+
 local foundry = ours(table.deepcopy(vanilla))
 foundry.icon, foundry.icon_size = icon, 64
 foundry.minable = {mining_time = 0.3, result = name}
@@ -34,7 +66,9 @@ foundry.module_slots = 2
 foundry.effect_receiver = {base_effect = {productivity = 0.5}, uses_module_effects = true, uses_beacon_effects = false, uses_surface_effects = true}
 -- Sun and air: the rule for all that works by sunlight (compat/space-age.lua).
 foundry.surface_conditions = {{property = "solar-power", min = 1}, {property = "pressure", min = 10}}
-foundry.circuit_connector = wires{26, 18, 16.5, 8}
+foundry.circuit_connector = wires{26, 62.5, 59, 8} -- on the door of the coils' cabinet
+foundry.perceived_performance = {minimum = 0.25, maximum = 7}
+foundry.working_sound = working_sound
 
 local remnants = table.deepcopy(data.raw["corpse"][vanilla.corpse])
 remnants.name = foundry.corpse
@@ -47,6 +81,12 @@ for _, box in pairs(foundry.fluid_boxes) do
   if type(box) == "table" and box.pipe_picture_frozen then box.pipe_picture_frozen = graphics.pipes_frozen end
 end
 graphics.pipes_frozen = nil
+for part, animation in pairs(graphics.coils) do -- scripts/solar-foundry.lua lays them over the coils that draw power
+  animation.type, animation.name = "animation", name .. "-" .. part
+  data:extend({animation})
+end
+graphics.coils = nil
+foundry.water_reflection = nil -- its graphics have their own
 foundry.graphics_set, foundry.graphics_set_flipped = graphics, nil
 
 local item = ours(table.deepcopy(data.raw["item"]["foundry"]))

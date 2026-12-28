@@ -147,6 +147,11 @@ local function replace_all_old()
 end
 
 local function rebuild()
+  for _, slices in pairs(storage.foundries or {}) do
+    for _, foundries in pairs(slices) do
+      for _, record in pairs(foundries) do coils.forget(record) end
+    end
+  end
   storage.furnaces = {}
   storage.foundries = {}
   storage.sunny = {}

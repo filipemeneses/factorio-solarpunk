@@ -26,6 +26,13 @@ return function(say, expect, lab_surface)
     foundry.insert{name = "calcite", count = 2}
     foundry.clear_fluid_inside()
   end
+  local function hot(foundry) -- how many pictures of red-hot coils lie over it
+    local all = 0
+    for _, object in pairs(rendering.get_all_objects("solarpunk")) do
+      if object.type == "animation" and object.animation == OURS .. "-heats" and object.target.entity == foundry then all = all + 1 end
+    end
+    return all
+  end
   local function done(foundry) return foundry.products_finished + foundry.crafting_progress end
   local function planet(name)
     local on = game.planets[name].surface or game.planets[name].create_surface()
@@ -224,6 +231,9 @@ return function(say, expect, lab_surface)
         expect(says("none") == "solarpunk.waiting-for-sunlight-or-power", "without power it waits", says("none"))
         expect(says("plenty") == "" and C.nets.plenty.foundry.status == defines.entity_status.working, "with power it works", says("plenty"))
         expect(says("idle") == "" and C.nets.idle.foundry.status == defines.entity_status.item_ingredient_shortage, "without ore it says so", C.nets.idle.foundry.status)
+        for name, glows in pairs{plenty = 1, half = 1, tenth = 1, thrifty = 1, fast = 1, none = 0, idle = 0, day = 0} do
+          expect(hot(C.nets[name].foundry) == glows, name, "has red-hot coils while they draw power, and only then", hot(C.nets[name].foundry))
+        end
         local used = C.nets.plenty.pole.electric_network_statistics.get_input_count(COILS)
         expect(used > 0, "the network's statistics know of it", used)
         for _, case in pairs(C.nets) do
@@ -241,6 +251,7 @@ return function(say, expect, lab_surface)
         local late, plenty = C.nets.late.foundry, C.nets.plenty.foundry
         expect(late.status == defines.entity_status.working and not late.custom_status, "wakes once a pole is there")
         expect(plenty.disabled_by_script and plenty.custom_status.label[1] == "solarpunk.waiting-for-sunlight-or-power", "rests once its pole is gone")
+        expect(hot(late) == 1 and hot(plenty) == 0, "one's coils are red hot, the other's have cooled", hot(late), hot(plenty))
         C.rested = done(plenty)
         return 600
       end,
