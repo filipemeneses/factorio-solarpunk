@@ -31,6 +31,14 @@ local function icons_of(item)
   return icons
 end
 
+-- As deep as it is wide: such a machine may be turned with one picture, as nothing shows (prototypes/quiet-turn.lua).
+local function square(entity)
+  local box = entity.collision_box
+  local from, to = box.left_top or box[1], box.right_bottom or box[2]
+  local width, depth = (to.x or to[1]) - (from.x or from[1]), (to.y or to[2]) - (from.y or from[2])
+  return math.abs(width - depth) < 0.01
+end
+
 -- One picture, or one for each way the machine faces.
 local function picture_of(name)
   local some = layers[name]
@@ -77,7 +85,8 @@ for i, row in ipairs(rows) do
           icons = icons,
           subgroup = subgroup,
           order = order,
-          flags = turns and {"placeable-neutral", "player-creation"} or {"placeable-neutral", "player-creation", "not-rotatable"},
+          flags = (turns or square(entity)) and {"placeable-neutral", "player-creation"} or {"placeable-neutral", "player-creation", "not-rotatable"},
+          rotated_sound = not turns and require("prototypes.quiet-turn") or nil,
           minable = {mining_time = 0.3, result = name},
           max_health = entity.max_health,
           corpse = entity.corpse,
