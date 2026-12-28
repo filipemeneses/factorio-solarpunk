@@ -107,6 +107,27 @@ SCENES["gates"] = {name = "gate", pitch = 3}
 SCENES["lanterns"] = {name = S .. "beeswax-lantern", pitch = 3, daytime = 0.5}
 SCENES["lamps"] = {name = "small-lamp", pitch = 3, daytime = 0.5, power = true}
 SCENES["ember-lanterns"] = {name = S .. "ember-lantern", pitch = 3, daytime = 0.5} -- only with --space-age, against lanterns
+-- Solar foundries, only with --space-age: at noon, at nightfall, the game's own at the same work, and beside 3,000 solar furnaces that are there
+-- with none of them too, so that the difference is what the foundries add.
+local function melting(machine)
+  machine.set_recipe("iron-ore-melting")
+  machine.insert{name = "iron-ore", count = 100}
+  machine.insert{name = "calcite", count = 2}
+end
+SCENES["solar-foundries-noon"] = {name = S .. "solar-foundry", each = both(melting, pipe(-1, -3, "molten-iron", 0))}
+SCENES["solar-foundries-switch"] = {name = S .. "solar-foundry", each = melting, daytime = SWITCH}
+SCENES["foundries-noon"] = {name = "foundry", power = true, each = both(melting, pipe(-1, -3, "molten-iron", 0))}
+for scene, daytime in pairs{noon = 0, switch = SWITCH} do
+  SCENES["solar-foundries-and-furnaces-" .. scene] = {daytime = daytime > 0 and daytime or nil, build = function(count)
+    local made = 0
+    for i = 0, 2999 do ore(make(S .. "solar-furnace", i % 60 * 4 - 240, math.floor(i / 60) * 4)) end
+    for i = 0, count - 1 do
+      local one = make(S .. "solar-foundry", i % 25 * 7 + 10, math.floor(i / 25) * 7)
+      if one then melting(one); made = made + 1 end
+    end
+    return made
+  end}
+end
 -- Half-moons, each with a desert of its own to green: at work up to tick 108000, and finished after that (--first 109000).
 SCENES["half-moons"] = {name = S .. "half-moon", pitch = 12, ground = "sand-1"}
 -- Living walls in rows, as a wall stands: whole, against stone-walls; every one damaged and healing for ten minutes; and hit again and again.

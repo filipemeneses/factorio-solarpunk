@@ -1411,6 +1411,7 @@ for name, steps in pairs(require("hot-springs")(say, expect, lab_surface)) do te
 for name, steps in pairs(require("beetle-suit")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("weather-vane")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("solar-furnace")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("solar-foundry")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("planet-wind")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("dry-start")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("circuit-wires")(say, expect, lab_surface)) do tests[name] = steps end

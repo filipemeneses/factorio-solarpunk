@@ -2,11 +2,11 @@
 -- like vanilla's stone and steel furnaces:
 --
 -- * Solar kiln (2x2): a stone kiln under a sun-tracking Fresnel lens, at crafting speed 1. Cheap
---   and early: it unlocks with Lamp, the first red-science technology with a lens in it.
+--   and early: its technology comes after Lamp, the first red-science technology with a lens in it.
 -- * Solar furnace (3x3): a cut-down steel tank, patched with salvaged plate, under the same lens.
 --   Its working glow and the light on its body follow vanilla's electric furnace.
---   Crafting speed 2, like the electric furnace, but one module slot and no beacons. It opens
---   after the first kiln (prototypes/steps.lua). It kept its prototype name and size when it was rebuilt in steel, so
+--   Crafting speed 2, like the electric furnace, but one module slot and no beacons. It comes
+--   after the kiln (prototypes/steps.lua). It kept its prototype name and size when it was rebuilt in steel, so
 --   furnaces already placed in a save stay as they are.
 --
 -- Each is a copy of a vanilla furnace with a void energy source: no fuel slot and no pollution.
@@ -17,7 +17,6 @@
 -- Art: factorio-art examples/solar-kiln and examples/solar-furnace-steel (the packed sheets from
 -- mods/fa-solar-kiln and mods/fa-solar-furnace-steel, copied with their paths renamed).
 
-local unlock = require("prototypes.unlock")
 local wires = require("prototypes.circuit-wires")
 
 -- The focused sunlight lights the ground in front of the mouth while it works: the first working
@@ -85,7 +84,6 @@ local function solar_furnace(spec)
 
   data:extend({furnace, item, recipe})
   if remnants then data:extend({remnants}) end
-  if spec.technology then unlock(spec.technology, spec.name) end
 end
 
 -- Recipes confirmed by the user (DESIGN.md).
@@ -127,7 +125,6 @@ solar_furnace
     {type = "item", name = "copper-plate", amount = 5},
     {type = "item", name = "iron-gear-wheel", amount = 2},
   },
-  technology = "lamp",
 }
 
 solar_furnace

@@ -1,5 +1,5 @@
--- What opens step by step (prototypes/steps.lua). The game counts what is made and opens each step by itself. This only
--- tells the players of the steps that the research screen leaves out, and opens what an older save has already earned.
+-- How our things open (prototypes/steps.lua). The game does it all by itself. This only tells the players of the retired machines, which the
+-- research screen leaves out, and sees to it that an update takes nothing away: what an older save had open stays open, whatever it costs now.
 
 local lib = {}
 
@@ -17,50 +17,62 @@ lib.events =
   end,
 }
 
--- was: the technologies that opened a step's recipes until 0.16.0, none for what was there from the start, the machine a
--- retired one came with, or {since = version} for what came later.
-local function had(force, was)
-  if was.since then return false end
-  if type(was) == "string" then return force.recipes[was] and force.recipes[was].enabled end
-  for _, name in pairs(was) do
+local function known(force, technologies)
+  for _, name in pairs(technologies) do
     local technology = force.technologies[name]
     if technology and not technology.researched then return false end
   end
   return true
 end
 
--- Has all that the step waits for been researched and made? The game only looks when something is made, so whoever made an
--- assembling machine before the update that brought a step after it would have to make another one. Asked only of steps newer than
--- the save (since): in a game that had this mod added half way, older ones still wait for the next such thing, to open one by one,
--- and an update must not open them all at once.
+local function made(force, item, count)
+  if not prototypes.item[item] then return false end
+  for _, surface in pairs(game.surfaces) do
+    local statistics = force.get_item_production_statistics(surface)
+    for quality in pairs(prototypes.quality) do count = count - statistics.get_input_count{name = item, quality = quality} end
+  end
+  return count <= 0
+end
+
+-- until 0.16.0, before there were steps: the technologies that opened it, or the machine a retired one came with
+local function had(force, was)
+  if type(was) == "string" then return force.recipes[was] and force.recipes[was].enabled end
+  return known(force, was)
+end
+
+-- from 0.17.0 to 0.21.2, when most of what costs science now was a free step, or came with a technology of the game
+local function kept(force, by) return known(force, by.needs or {}) and (not by.after or made(force, by.after, by.count)) end
+
+-- Has all that a free step waits for been researched and made? The game only looks when something is made, so whoever made a foundry
+-- before the update that brought a step after it would have to make another one. Asked only of steps newer than the save (since): in a
+-- game that had this mod added half way, older ones still wait for the next such thing, to open one by one.
 local function earned(force, technology)
   local trigger = technology.prototype.research_trigger
-  if trigger.type ~= "craft-item" then return false end
   for _, first in pairs(technology.prerequisites) do if not first.researched then return false end end
-  local count = 0
-  for _, surface in pairs(game.surfaces) do
-    local made = force.get_item_production_statistics(surface)
-    for quality in pairs(prototypes.quality) do count = count + made.get_input_count{name = trigger.item.name, quality = quality} end
-  end
-  return count >= trigger.count
+  return made(force, trigger.item.name, trigger.count)
 end
 
 function lib.on_init() storage.steps = true end
 
 function lib.on_configuration_changed(change)
-  -- Added to a game that is under way, the mod opens step by step as in a new one, each when the next such thing is made.
+  -- Added to a game that is under way, the mod opens as in a new one.
   local ours = change.mod_changes["solarpunk"]
   if ours and not ours.old_version then return end
-  local old = not storage.steps -- a save from before the steps lacks it
+  local stepless = not storage.steps -- a save from before the steps lacks it
   storage.steps = true
-  local function newer(was) return ours and was.since and helpers.compare_versions(ours.old_version, was.since) < 0 end
+  local function older(version) return ours and helpers.compare_versions(ours.old_version, version) < 0 end
+  local function due(force, technology, before)
+    if stepless and before.was then return had(force, before.was) end
+    if not stepless and before.kept and older("0.22.0") then return kept(force, before.kept) end
+    return before.since and older(before.since) and earned(force, technology)
+  end
   local more = true
-  while more do -- one step may wait for another
+  while more do -- one may wait for another
     more = false
-    for name, was in pairs(prototypes.mod_data["solarpunk-steps"].data) do
+    for name, before in pairs(prototypes.mod_data["solarpunk-steps"].data) do
       for _, force in pairs(game.forces) do
         local technology = force.technologies[name]
-        if technology and not technology.researched and (old and had(force, was) or newer(was) and earned(force, technology)) then
+        if technology and not technology.researched and due(force, technology, before) then
           technology.researched = true
           more = more or technology.researched
         end

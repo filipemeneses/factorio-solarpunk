@@ -1,4 +1,4 @@
--- Solar furnaces (the 2x2 solar kiln and the 3x3 solar furnace) work only while the sun is up.
+-- Solar furnaces (the 2x2 solar kiln, the 3x3 solar furnace and, with Space Age, the 5x5 solar foundry) work only while the sun is up.
 -- Once a second this checks each surface that has solar furnaces; when it turns dark or light,
 -- every furnace there is paused or resumed. A paused furnace shows "Waiting for sunlight" instead
 -- of "Disabled by script". The furnaces are kept in SLICES groups, and each group has its own moment in the
@@ -14,6 +14,7 @@ local built = require("scripts.built")
 local sunlight = require("scripts.sunlight")
 
 local FURNACES = {"solarpunk-solar-kiln", "solarpunk-solar-furnace"}
+if prototypes.entity["solarpunk-solar-foundry"] then FURNACES[3] = "solarpunk-solar-foundry" end
 local FURNACE = "solarpunk-solar-furnace"
 local OLD = "solarpunk-solar-furnace-two-modules" -- up to 0.12.0: see prototypes/base/solar-furnace.lua
 local IS_FURNACE = {}
@@ -168,7 +169,7 @@ function lib.on_configuration_changed()
   rebuild()
 end
 
-lib.events = built.events({FURNACES[1], FURNACES[2], OLD}, function(entity)
+lib.events = built.events({OLD, table.unpack(FURNACES)}, function(entity)
   if not storage.furnace_changed then rebuild() end
   if IS_FURNACE[entity.name] then add(entity) elseif entity.name == OLD then replace_old(entity) end
 end)
