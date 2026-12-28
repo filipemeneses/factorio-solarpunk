@@ -107,9 +107,10 @@ SCENES["gates"] = {name = "gate", pitch = 3}
 SCENES["lanterns"] = {name = S .. "beeswax-lantern", pitch = 3, daytime = 0.5}
 SCENES["lamps"] = {name = "small-lamp", pitch = 3, daytime = 0.5, power = true}
 SCENES["ember-lanterns"] = {name = S .. "ember-lantern", pitch = 3, daytime = 0.5} -- only with --space-age, against lanterns
--- Solar foundries, only with --space-age: at noon, at nightfall, the game's own at the same work, and beside 3,000 solar furnaces that are there
+-- Solar foundries, only with --space-age: at noon, at nightfall, at night on electricity and without, the game's own at the same work, and beside 3,000 solar furnaces that are there
 -- with none of them too, so that the difference is what the foundries add.
 local function melting(machine)
+  machine.force.technologies["foundry"].researched = true -- enabled alone, the recipe is shut again before the first tick
   machine.set_recipe("iron-ore-melting")
   machine.insert{name = "iron-ore", count = 100}
   machine.insert{name = "calcite", count = 2}
@@ -117,6 +118,10 @@ end
 SCENES["solar-foundries-noon"] = {name = S .. "solar-foundry", each = both(melting, pipe(-1, -3, "molten-iron", 0))}
 SCENES["solar-foundries-switch"] = {name = S .. "solar-foundry", each = melting, daytime = SWITCH}
 SCENES["foundries-noon"] = {name = "foundry", power = true, each = both(melting, pipe(-1, -3, "molten-iron", 0))}
+for scene, name in pairs{["solar-foundries-night"] = S .. "solar-foundry", ["foundries-night"] = "foundry"} do
+  SCENES[scene] = {name = name, power = true, daytime = 0.5, each = both(melting, pipe(-1, -3, "molten-iron", 0))}
+end
+SCENES["solar-foundries-dark"] = {name = S .. "solar-foundry", daytime = 0.5, each = melting}
 for scene, daytime in pairs{noon = 0, switch = SWITCH} do
   SCENES["solar-foundries-and-furnaces-" .. scene] = {daytime = daytime > 0 and daytime or nil, build = function(count)
     local made = 0

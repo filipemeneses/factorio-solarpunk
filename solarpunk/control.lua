@@ -12,6 +12,7 @@ local libraries =
   require("scripts.sun-lily"),
   require("scripts.solar-canopy"),
   require("scripts.solar-furnace"),
+  require("scripts.solar-foundry"),
   require("scripts.bicycle"),
   require("scripts.solar-rover"),
   require("scripts.solar-locomotive"),
