@@ -72,7 +72,7 @@ local substation =
   impact_category = "metal",
   collision_box = {{-2.8, -2.8}, {2.8, 2.8}},
   selection_box = {{-3, -3}, {3, 3}},
-  drawing_box_vertical_extension = 5,
+  drawing_box_vertical_extension = 10, -- the radio mast
   tall = true,
   -- The game takes the shorter reach of the two ends: a big pole's 32 tiles to land, all of this to another one at sea. A better one
   -- reaches up to 10 tiles further, and 64 is the most the game knows.
