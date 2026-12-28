@@ -102,6 +102,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - A foundry on Vulcanus makes basalt paving, ember lanterns and lava figures, for every planet. Lava figures are small, only to look at, and still glow at night. Click one to choose its look. Ash hollows stay on Vulcanus.
 - Living walls, green bridges and pocket forests grow on Nauvis only.
 - Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms. Fungus figures stand anywhere, on platforms too.
+- A feeding mycelium hands nutrients on to the biochambers within 7 tiles, through threads that creep over the ground, so they need no belt or inserter for them. It keeps a tenth for itself. Without nutrients it lives on spoilage and keeps the nearest four going. It works on every planet, but not on platforms, and is researched with Gleba's science pack.
 - Lightning flowers and scrap figures stand on every planet and on platforms, and scrap mosaic lies on every planet. Flowers and figures draw no lightning.
 - The electric launcher stands on every planet and throws to space platforms only.
 - The steam thruster and the sun boiler work only on space platforms.
@@ -527,6 +528,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `solar-foundry`, `solar-foundry-night`, `solar-foundry-swap` | The solar foundry: in step with the sun of every planet, the foundry's pipes on every side, no beacons and no pollution, half-done work and fluids kept over the night, and swapping it with a foundry, by hand and by robots | `-Ticks 40000 -Setup space-age` |
 | `vulcanus-decor` | Basalt paving, ember lantern and ash hollow: cast in the foundry, speed, freezing, light without power, and where each can stand | `-Setup space-age` |
 | `gleba-decor` | Spore garden, mycelium lamp and root arch: the ground the garden lies on, how fast it grows with few and many spores and that it takes in none, light without power, and how the arch closes, is copied, turned, hurt and taken away | `-Setup space-age -Ticks 260000` |
+| `feeding-mycelium` | The feeding mycelium: what its threads reach and go round, how much it feeds, how old the food is, its own share, what it makes of spoilage, two mounds at one machine, and that machines and mounds can be mined, moved, copied, built over and made better | `-Setup space-age` |
 | `figures` | The figures of every planet, each set in `prototypes/compat/figure-sets.lua`: where they stand, looks and sides, R, ghosts, blueprints, clones, remnants, and that they draw no lightning. Their window is in `windows` | `-Setup space-age` |
 | `figure-growth` | Figures that live: buds after 15 minutes and mushrooms after an hour, in any air, kept with a new look, turned or cloned, and new again from a blueprint | `-Setup space-age -Ticks 20000` |
 | `fulgora-decor` | Lightning flowers and scrap mosaic: which flowers a bolt lights and in what order, that they stay calm beside a collector and take no bolts from chests, where they stand, and the floor's speed and freezing | `-Setup space-age` |

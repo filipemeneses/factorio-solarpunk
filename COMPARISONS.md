@@ -153,6 +153,19 @@ Where nothing burns, as in a first factory on Vulcanus, a solar foundry is the c
 
 The workbench is no recycler: it takes nothing apart, and an old machine only counts for the parts it is made of.
 
+| Feeding ten biochambers for 20 minutes | Feeding mycelium | Belt and inserters |
+|---|---|---|
+| Made | 36,000 | 36,000 |
+| Nutrients used | 3,312, a tenth of what it hands on is its own | **3,084** |
+| Spoiled on the way | **None** | 88 on the belt |
+| Spoiled while all ten stood idle | **490** | 675 |
+| Inserters for nutrients | **1** | 10 and a belt past each |
+| Reach | 7 tiles | **Any** |
+| Ready | When its threads arrive: 10 s a tile | **At once** |
+| Without nutrients | **Four go on, on spoilage** | Everything stops |
+
+Measured in the game with fresh nutrients. Food keeps its age on the way through the threads.
+
 ## To space
 
 | Loads for ships | Electric launcher | Rocket silo |
