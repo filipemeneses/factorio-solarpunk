@@ -1,11 +1,13 @@
 -- The abandoned workshops. Each one stands whole, waits at its gap by day and by night, and belongs to nobody. Mended, it
 -- sorts without a mistake, belongs to the player and goes on. And where it stands on a map: the same seed gives the same
--- place, just past the map shown at the start, once, and nowhere when the setting is off.
+-- place, just past the map shown at the start, once, and nowhere when the setting is off. On a dry start they stand as well, and on
+-- a map that is under way whatever players have seen stays as it is.
 
 return function(say, expect, lab_surface)
   local NORTH, EAST, SOUTH, WEST = defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west
   local SHOP = "solarpunk-workshops"
   local NOBODYS = {["tree"] = true, ["corpse"] = true, ["rail-remnants"] = true, ["character-corpse"] = true}
+  local DRY = prototypes.map_gen_preset["solarpunk-dry-start"] ~= nil -- not offered with Alien Biomes
   local C = {}
 
   local function state() return remote.call(SHOP, "state") end
@@ -51,6 +53,17 @@ return function(say, expect, lab_surface)
   local function chests()
     local iron, copper = C.s.find_entity("wooden-chest", {-6.5, -1.5}), C.s.find_entity("wooden-chest", {-6.5, 2.5})
     return iron.get_item_count("iron-ore"), copper.get_item_count("copper-ore"), iron.get_item_count("copper-ore") + copper.get_item_count("iron-ore")
+  end
+
+  -- Small seeds give nearly the same land, so these lie far apart.
+  local function spread(seed) return seed * 2654435761 % 2 ^ 32 end
+  -- What of a place stands in water.
+  local function in_water(surface, plan, x, y)
+    local count = 0
+    for _, part in pairs(plan.parts) do
+      if surface.get_tile(math.floor(x + part.position[1]), math.floor(y + part.position[2])).collides_with("water_tile") then count = count + 1 end
+    end
+    return count
   end
 
   -- A Nauvis of its own.
@@ -113,7 +126,7 @@ return function(say, expect, lab_surface)
     {
       function()
         remote.call(SHOP, "old_map")
-        C.s, C.at, C.found = nauvis("rings", 4000 * seed + 9), 1, 0
+        C.s, C.at, C.found = nauvis("rings", spread(seed)), 1, 0
         return 1
       end,
       function()
@@ -128,6 +141,7 @@ return function(say, expect, lab_surface)
           expect(parts_there(C.s, plan, shop.x, shop.y, "neutral") == 0, plan.name, "stands whole")
           expect(C.s.count_entities_filtered{area = area, type = {"resource", "cliff"}} == 0, plan.name, "not on ore or a cliff")
           expect(C.s.count_entities_filtered{position = {shop.x, shop.y}, radius = 50, force = "enemy"} == 0, plan.name, "no nest near")
+          expect(in_water(C.s, plan, shop.x, shop.y) == 0, plan.name, "nothing of it stands in water", in_water(C.s, plan, shop.x, shop.y))
           local wet = C.s.count_tiles_filtered{area = area, collision_mask = "water_tile"}
           expect(wet <= 0.05 * plan.width * plan.height, plan.name, "hardly any water", wet)
         else say("no place for", plan.name) end
@@ -141,8 +155,158 @@ return function(say, expect, lab_surface)
     }
   end
 
+  -- A map of the dry start: every place, whether the green round each stays, and whether the small wood at the first lake does.
+  local GREEN = {"grass-1", "grass-2", "grass-3", "grass-4", "solarpunk-garden-grass", "solarpunk-flower-meadow", "solarpunk-cottage-garden", "solarpunk-flower-garden"}
+  local function dry(seed)
+    local function oasis()
+      return C.s.count_tiles_filtered{position = {0, 0}, radius = 180, name = GREEN}, C.s.count_entities_filtered{position = {0, 0}, radius = 180, type = "tree"}
+    end
+    local function green(shop) return C.s.count_tiles_filtered{area = area_of(remote.call(SHOP, "plan", shop.at), shop.x, shop.y), name = GREEN} end
+    return
+    {
+      function()
+        remote.call(SHOP, "old_map")
+        C.s = nauvis("dry-" .. seed, spread(seed), function(settings) -- as the new game window makes it
+          local basic = prototypes.map_gen_preset["solarpunk-dry-start"].basic_settings
+          settings.starting_area = basic.starting_area
+          for name, control in pairs(basic.autoplace_controls) do for key, value in pairs(control) do settings.autoplace_controls[name][key] = value end end
+          for name, expression in pairs(basic.property_expression_names) do settings.property_expression_names[name] = expression end
+        end)
+        C.s.request_to_generate_chunks({0, 0}, 6)
+        C.s.force_generate_chunk_requests()
+        C.at, C.shops, C.lawn, C.wood = 1, {}, oasis()
+        return 1
+      end,
+      function()
+        local plan = remote.call(SHOP, "plan", C.at)
+        if not plan then return 7200 end
+        local shop = found_on(C.s, C.at)
+        expect(shop, plan.name, "has a place on a dry start")
+        if shop then
+          local area = area_of(plan, shop.x, shop.y)
+          C.shops[#C.shops + 1] = {at = C.at, x = shop.x, y = shop.y}
+          C.shops[#C.shops].green = green(C.shops[#C.shops])
+          expect(parts_there(C.s, plan, shop.x, shop.y, "neutral") == 0, plan.name, "stands whole")
+          expect(in_water(C.s, plan, shop.x, shop.y) == 0, plan.name, "nothing of it stands in water", in_water(C.s, plan, shop.x, shop.y))
+          expect(C.s.count_entities_filtered{area = area, type = {"resource", "cliff"}} == 0, plan.name, "not on ore or a cliff")
+          expect(far(shop) - math.max(plan.width, plan.height) / 2 > 180, plan.name, "well away from the first lake", far(shop))
+        end
+        C.at = C.at + 1
+        return 1, true
+      end,
+      function()
+        for _, shop in pairs(C.shops) do expect(shop.green > 100 and green(shop) == shop.green, "its green stays", shop.at, shop.green, green(shop)) end
+        local lawn, wood = oasis()
+        say("green at the first lake", C.lawn, lawn, "trees", C.wood, wood)
+        expect(lawn == C.lawn and wood == C.wood, "the wood at the first lake stays as it is", C.lawn, lawn, C.wood, wood)
+        return 1
+      end,
+    }
+  end
+
+  -- What lies in a chunk and doesn't move by itself, as one number.
+  local MOVES = {["fish"] = true, ["unit"] = true, ["character"] = true, ["smoke-with-trigger"] = true}
+  local function print_of(surface, x, y)
+    local sum = 0
+    for _, entity in pairs(surface.find_entities_filtered{area = {{x * 32, y * 32}, {x * 32 + 32, y * 32 + 32}}}) do
+      local at = entity.position
+      if not MOVES[entity.type] and math.floor(at.x / 32) == x and math.floor(at.y / 32) == y then sum = sum + #entity.name + at.x * 3 + at.y * 7 end
+    end
+    for name in pairs(prototypes.get_tile_filtered{{filter = "autoplace"}}) do
+      sum = sum + #name * surface.count_tiles_filtered{area = {{x * 32, y * 32}, {x * 32 + 32, y * 32 + 32}}, name = name}
+    end
+    return sum
+  end
+  local function look_at_all()
+    local surface, force = game.surfaces.nauvis, game.forces.player
+    for chunk in surface.get_chunks() do
+      local key = chunk.x .. ":" .. chunk.y
+      local wreck = math.abs(chunk.x) <= 2 and math.abs(chunk.y) <= 2 -- the ship that crashed there still burns
+      if not C.prints[key] and not wreck and force.is_chunk_charted(surface, chunk) then
+        C.prints[key], C.charted = {x = chunk.x, y = chunk.y, is = print_of(surface, chunk.x, chunk.y)}, C.charted + 1
+      end
+    end
+  end
+
   return
   {
+    -- On a map that is under way, with somebody who drives round it: the places stand aside of the way, and all land that was
+    -- seen, before or since, stays as it was the first time.
+    ["workshop-explored"] =
+    {
+      function()
+        remote.call(SHOP, "old_map")
+        local player = game.players[1]
+        if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end
+        player.set_controller{type = defines.controllers.god}
+        C.prints, C.charted, C.begun = {}, 0, game.tick
+        return 300
+      end,
+      function()
+        local gone = (game.tick - C.begun - 300) * 0.3 -- tiles, as fast as a car
+        local x, y = math.min(gone, 420), 0
+        local round = math.max(0, gone - 420) -- and then in a square round the start
+        local leg = {{0, 1, 420}, {-1, 0, 840}, {0, -1, 840}, {1, 0, 840}, {0, 1, 420}}
+        for _, way in ipairs(leg) do
+          local part = math.min(round, way[3])
+          x, y, round = x + way[1] * part, y + way[2] * part, round - part
+        end
+        game.players[1].teleport({x, y}, game.surfaces.nauvis)
+        if game.tick % 30 == 0 then look_at_all() end
+        return 1, gone < 420 + 3360
+      end,
+      function()
+        local surface = game.surfaces.nauvis
+        look_at_all()
+        local changed = 0
+        for _, was in pairs(C.prints) do
+          local is = print_of(surface, was.x, was.y)
+          if is ~= was.is then changed = changed + 1 say("chunk", was.x, was.y, "was", was.is, "is", is) end
+        end
+        expect(changed == 0, "land that was seen stays as it was", changed, "of", C.charted)
+        for _, shop in pairs(state().placed) do
+          local plan = remote.call(SHOP, "plan", shop.at)
+          say(plan.name, shop.x, shop.y, "tiles from the start", math.floor(far(shop)))
+          expect(far(shop) > 280 and parts_there(surface, plan, shop.x, shop.y, "neutral") == 0, plan.name, "stands whole")
+        end
+        say("seen", C.charted, "chunks, places", #state().placed)
+        expect(#state().placed >= 1, "a ruin found its place on the way", #state().placed)
+        return 1
+      end,
+    },
+
+    -- With the setting off from the start there is never one, nor any land made for them.
+    ["workshop-off"] =
+    {
+      function()
+        remote.call(SHOP, "allow", false)
+        return 3000
+      end,
+      function()
+        local surface = game.surfaces.nauvis
+        surface.request_to_generate_chunks({600, 0}, 5)
+        surface.force_generate_chunk_requests()
+        return 1000
+      end,
+      function()
+        local surface, ours = game.surfaces.nauvis, 0
+        expect(#state().placed == 0 and not state().building and #state().tries == 0, "none stands", #state().placed, #state().tries)
+        for _, entity in pairs(surface.find_entities()) do if entity.name:find("^solarpunk") and not entity.name:find("spring") then ours = ours + 1 say(entity.name) end end
+        expect(ours == 0, "nothing of ours lies about", ours)
+        remote.call(SHOP, "allow", true) -- and turned on later, on the land explored from then on
+        surface.request_to_generate_chunks({-800, 0}, 6)
+        surface.force_generate_chunk_requests()
+        C.asked = game.tick
+        return 60
+      end,
+      function() return 30, #state().placed < 1 and game.tick < C.asked + 6000 end,
+      function()
+        local shop = state().placed[1]
+        expect(shop and shop.x < -500, "one stands on land explored after it was turned on", shop and shop.x, shop and shop.y)
+        return 1
+      end,
+    },
+
     ["abandoned-workshops"] =
     {
       function()
@@ -536,6 +700,7 @@ return function(say, expect, lab_surface)
     },
 
     ["workshop-rings-1"] = rings(1), ["workshop-rings-2"] = rings(2), ["workshop-rings-3"] = rings(3),
+    ["workshop-dry-1"] = DRY and dry(4) or nil, ["workshop-dry-2"] = DRY and dry(5) or nil, ["workshop-dry-3"] = DRY and dry(6) or nil,
 
     ["workshop-seeds"] =
     {
@@ -552,7 +717,7 @@ return function(say, expect, lab_surface)
                        {"wooded", function(s) s.autoplace_controls["trees"] = {frequency = 2, size = 3} end},
                        {"narrow", function(s) s.height = 200 end}}
         for _, kind in pairs(kinds) do
-          local surface = nauvis(kind[1] .. C.seed, 1000 * C.seed + 77, kind[2])
+          local surface = nauvis(kind[1] .. C.seed, spread(C.seed + 100), kind[2])
           local shop = found_on(surface)
           C.places[kind[1]] = (C.places[kind[1]] or 0) + (shop and 1 or 0)
           if shop then
