@@ -469,7 +469,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `planter-garden` | Planter boxes drinking, growing a garden, earning Gardening and the Daisugi grove | `-Ticks 100000` |
 | `planter-chunk` | What planter boxes in one chunk absorb together | `-Ticks 60000` |
 | `planter-tooltip` | What a planter box says it absorbs, against what really leaves the air: wilting, dry, in dirty and in clean air, in a full chunk, copied and moved | `-Ticks 60000` |
-| `daisugi-grove` | A whole round of thirty poles and two more: water, power, wood, each pole's height, the arm, clones | `-Ticks 135000` |
+| `daisugi-grove` | A whole round of thirty poles and two more: water, power, wood, each pole's height, the arm, clones. `daisugi-grove-turned`: groves that face all four ways, and turning one while its arm is at work | `-Ticks 135000` |
 | `sprinkler` | Rain on planter boxes, running dry, clones | `-Ticks 60000` |
 | `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy`, `ambient-signpost`, `ambient-retired` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |

@@ -24,6 +24,11 @@ local function sheet(key, more)
   return made
 end
 
+-- The grove upside down in the water at its foot, for the game to break up.
+local function reflection(which)
+  return {filename = path .. name .. "-reflection" .. which .. ".png", priority = "extra-high", width = 44, height = 32, shift = {0.094, 4.562}, scale = 5}
+end
+
 -- A picture with its shadow, and what moves over it if that has a sheet of its own (art/share_frames.py).
 local function both(key, more)
   local shadow = sheet(key .. "-shadow", more)
@@ -37,7 +42,8 @@ local function part(key, up)
   for _, layer in pairs(layers) do layer.shift[2] = layer.shift[2] + up end
   data:extend({{type = "animation", name = name .. "-" .. key, layers = layers}})
 end
-for i = 1, #layout.trees do part("stool-" .. i, layout.behind) end
+local PLACES = #layout.trees + 1 -- for a tree, with the one that a tree has in a turned grove
+for i = 1, PLACES do part("stool-" .. i, layout.behind) end
 for i = 1, layout.kinds do part("pole-" .. i, -layout.height) end
 
 -- The arm's clips. It carries a pole back the way it came, so that turn plays backward. The light of its work lamp is a
@@ -59,30 +65,29 @@ do -- the arm at rest over the shed, its lamp off
 end
 clip("turn-loaded", {run_mode = "backward"})
 clip("strip")
-for i = 1, #layout.trees do
+for i = 1, PLACES do
   clip("reach-" .. i)
   clip("back-" .. i)
 end
 
 -- The water in the basin circles while the grove works and stands still while it does not: the engine plays it. The
 -- basin at the foot of the arm is one animation, with the shed beside it. In the yard only the gauge's needle moves.
+--
+-- Turned, the grove has another yard: the inlet comes in from where one tree stood, and that tree stands in the south. The
+-- basin's valves go with them, so the mast has a picture for each direction too. Its water is the same for all.
 local LOOP, FLOW = sheets["mast-moving"].frame_count, 1 -- pictures, and their speed: measured, a new one every second tick
-local grounds = {}
-for _, key in pairs({"mast", "shed"}) do
-  for _, layer in pairs({both(key)}) do
+local WAYS = {north = "", east = "-east", south = "-south", west = "-west"} -- how a sheet's name ends, by where the grove faces
+local yards, grounds, running = {}, {}, {always_draw = true, render_layer = "ground-patch-higher"}
+for way, file in pairs(WAYS) do
+  yards[way] = sheet("yard" .. file)
+  running[way .. "_animation"] = sheet("water" .. file .. "-1", {animation_speed = FLOW})
+  local shed_shadow, shed = both("shed")
+  local mast_shadow, mast = both("mast" .. file)
+  grounds[way] = {layers = {mast_shadow, mast, sheet("mast-moving"), shed_shadow, shed}}
+  for _, layer in pairs(grounds[way].layers) do
     layer.repeat_count = LOOP / layer.frame_count
     layer.animation_speed = FLOW
-    grounds[#grounds + 1] = layer
   end
-end
-local running = {}
-while sheets["water-" .. #running + 1] do
-  running[#running + 1] =
-  {
-    always_draw = true,
-    render_layer = "ground-patch-higher",
-    animation = sheet("water-" .. #running + 1, {animation_speed = FLOW}),
-  }
 end
 
 local wreck = require(path .. "remnants")
@@ -133,7 +138,7 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    flags = {"placeable-neutral", "player-creation", "not-rotatable"},
+    flags = {"placeable-neutral", "player-creation"},
     minable = {mining_time = 1, result = name},
     max_health = 400,
     corpse = name .. "-remnants",
@@ -156,26 +161,20 @@ data:extend({
         pipe_connections = {{flow_direction = "input", direction = defines.direction.south, position = {0, 3}}},
       },
     },
-    integration_patch = sheet("yard"),
+    integration_patch = yards,
     integration_patch_render_layer = "ground-patch",
-    graphics_set = {animation = {layers = grounds}, working_visualisations = running},
-    water_reflection = -- from factorio-art examples/daisugi-grove/pack_reflection.py
+    graphics_set = {animation = grounds, working_visualisations = {running}},
+    water_reflection = -- from factorio-art examples/daisugi-grove/pack_reflection.py. Turned, one tree more stands in front, the same for all three.
     {
       pictures =
       {
-        filename = path .. name .. "-reflection.png",
-        priority = "extra-high",
-        width = 44,
-        height = 32,
-        shift = {0.094, 4.562},
-        variation_count = 1,
-        scale = 5,
+        reflection(""), reflection("-turned"), reflection("-turned"), reflection("-turned"),
       },
       rotate = false,
-      orientation_to_variation = false,
+      orientation_to_variation = true,
     },
     impact_category = "wood",
-    circuit_connector = wires{4, -4.5, 63, 6},
+    circuit_connector = wires({4, -4.5, 63, 6}, {4, 37, 90, 4}, {4, 37, 90, 4}, {4, 37, 90, 4}), -- on the inlet; turned, at the foot of the shed's front post, where no pole passes
     circuit_wire_max_distance = default_circuit_wire_max_distance,
     working_sound = -- the water; the arm's own sounds are played by the script, clip by clip
     {
@@ -209,7 +208,7 @@ data:extend({
   },
 })
 
--- The arm's sounds. Each is as long as the clip it goes with, so a turn to each tree has one of its own.
+-- The arm's sounds. Each is as long as the clip it goes with, so a turn to each place of a tree has one of its own.
 local function heard(key, volume, variations)
   local files = {}
   for i = 1, variations or 1 do files[i] = {filename = sound .. key .. (variations and "-" .. i or "") .. ".ogg", volume = volume} end
@@ -220,4 +219,4 @@ local function heard(key, volume, variations)
   }
 end
 data:extend({heard("cut", 0.5, 2), heard("strip", 0.5, 2)})
-for i = 1, #layout.trees do data:extend({heard("turn-" .. i, 0.4)}) end
+for i = 1, PLACES do data:extend({heard("turn-" .. i, 0.4)}) end
