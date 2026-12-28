@@ -110,6 +110,7 @@ SCENES["ember-lanterns"] = {name = S .. "ember-lantern", pitch = 3, daytime = 0.
 -- Solar foundries, only with --space-age: at noon, at nightfall, the game's own at the same work, and beside 3,000 solar furnaces that are there
 -- with none of them too, so that the difference is what the foundries add.
 local function melting(machine)
+  machine.force.technologies["foundry"].researched = true -- enabled alone, the recipe is shut again before the first tick
   machine.set_recipe("iron-ore-melting")
   machine.insert{name = "iron-ore", count = 100}
   machine.insert{name = "calcite", count = 2}
