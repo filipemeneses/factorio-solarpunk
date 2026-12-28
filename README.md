@@ -221,6 +221,9 @@ A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 
   to get moving.
 - **Every ship needs some push just to leave,** so give a heavy one more engines.
 - **A steam thruster takes 4×5 tiles,** with open space to the south, as a thruster does.
+- **Ships from before 0.25.0 fly on as before.** Their engines are early steam thrusters, with a fifth of a
+  thruster's push. Build a new one over an early one, or use the upgrade planner. The ship hits asteroids
+  harder then, so give it six turrets or more first.
 
 ### Buildings on Aquilo
 
@@ -527,6 +530,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `fulgora-decor` | Lightning flowers and scrap mosaic: which flowers a bolt lights and in what order, that they stay calm beside a collector and take no bolts from chests, where they stand, and the floor's speed and freezing | `-Setup space-age` |
 | `electric-launcher` | The electric launcher: small orders and mixed loads to a ship, what a parcel takes in items and power beside a rocket, a player as passenger, no modules or beacons, freezing, and where it can stand | `-Setup space-age` |
 | `aquilo-decor` | Lit ice path and ice lantern: speed, what stands on the path and what doesn't, that neither freezes, light without power, and where each can lie or stand | `-Setup space-age` |
+| `early-thrusters` | Steam thrusters from before 0.25.0: swapped by the upgrade planner, by a platform and by building over them, with quality, pipes and steam kept; blueprints give new ones, and one that an asteroid tears off comes back early | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |
