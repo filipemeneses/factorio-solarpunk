@@ -218,6 +218,17 @@ SCENES["feeding-mycelium"] = {build = function(count)
   remote.call("solarpunk-mycelium", "hurry", 1000)
   return count
 end}
+-- With --space-age. People who run east side by side, each on a row of their own, over the lit ice path or over concrete: what the light of their steps costs. Nobody watches
+-- them here, so drawing it isn't measured. With and without only_when_visible in prototypes/final/ice-path-steps.lua it came to the same.
+for scene, name in pairs{["walkers-ice"] = S .. "ice-path", ["walkers-concrete"] = "concrete"} do
+  SCENES[scene] = {build = function(count)
+    surface.request_to_generate_chunks({200, config.most}, math.ceil(config.most / 32) + 8)
+    surface.force_generate_chunk_requests()
+    for _, one in pairs(surface.find_entities{{-10, -10}, {470, config.most * 2 + 10}}) do if one.type ~= "character" then one.destroy() end end
+    fill(name, 0, 0, 460, config.most * 2)
+    for i = 0, count - 1 do make("character", 2, i * 2 + 1, {raise_built = false}).walking_state = {walking = true, direction = defines.direction.east} end
+  end}
+end
 -- With --space-age. Single tiles of the lit ice path beside as many of concrete, and the ice lantern beside the one of beeswax, by night.
 for scene, name in pairs{["ice-path"] = S .. "ice-path", ["concrete-path"] = "concrete"} do
   SCENES[scene] = {daytime = 0.45, build = function(count)

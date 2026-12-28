@@ -24,3 +24,13 @@ data:extend({
 local stranger = table.deepcopy(data.raw["locomotive"]["locomotive"])
 stranger.name, stranger.hidden = "solarpunk-tests-locomotive", true
 data:extend({stranger})
+
+-- Characters of other mods: a full copy, one that shares its list of footsteps with the game's, one without such a list, and one that leaves no prints at all.
+for _, kind in ipairs({"copied", "shared", "bare", "printless"}) do
+  local person = table.deepcopy(data.raw["character"]["character"])
+  person.name, person.hidden = "solarpunk-tests-character-" .. kind, true
+  if kind == "shared" then person.synced_footstep_particle_triggers = data.raw["character"]["character"].synced_footstep_particle_triggers
+  elseif kind ~= "copied" then person.synced_footstep_particle_triggers = nil end
+  if kind == "printless" then person.footprint_particles, person.right_footprint_frames, person.left_footprint_frames = nil, nil, nil end
+  data:extend({person})
+end

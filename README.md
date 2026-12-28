@@ -106,7 +106,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - Lightning flowers and scrap figures stand on every planet and on platforms, and scrap mosaic lies on every planet. Flowers and figures draw no lightning.
 - The electric launcher stands on every planet and throws to space platforms only.
 - On Aquilo the solar kiln, furnace and foundry and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
-- The lit ice path lies on every planet, and snow never covers it on Aquilo. Machines, belts and pipes can't stand on it, as on Aquilo's own ice. The ice lantern burns on every planet, but not on platforms. Ice figures stand anywhere, on platforms too.
+- The lit ice path lies on every planet, and snow never covers it on Aquilo. Whoever walks on it leaves a trail of northern lights; wheels, pets and anyone who flies leave none. Machines, belts and pipes can't stand on it, as on Aquilo's own ice. The ice lantern burns on every planet, but not on platforms. Ice figures stand anywhere, on platforms too.
 - The steam thruster and the sun boiler work only on space platforms. They come after Aquilo: both are made with lithium.
 
 ## With Alien Biomes
@@ -543,7 +543,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `figure-growth` | Figures that live: buds after 15 minutes and mushrooms after an hour, in any air, kept with a new look, turned or cloned, and new again from a blueprint | `-Setup space-age -Ticks 20000` |
 | `fulgora-decor` | Lightning flowers and scrap mosaic: which flowers a bolt lights and in what order, that they stay calm beside a collector and take no bolts from chests, where they stand, and the floor's speed and freezing | `-Setup space-age` |
 | `electric-launcher` | The electric launcher: small orders and mixed loads to a ship, what a parcel takes in items and power beside a rocket, a player as passenger, no modules or beacons, freezing, and where it can stand | `-Setup space-age` |
-| `aquilo-decor` | Lit ice path and ice lantern: speed, what stands on the path and what doesn't, that neither freezes, light without power, and where each can lie or stand | `-Setup space-age` |
+| `aquilo-decor` | Lit ice path and ice lantern: speed, what stands on the path and what doesn't, that it answers the steps of every character, other mods' too, that neither freezes, light without power, and where each can lie or stand | `-Setup space-age` |
 | `early-thrusters` | Steam thrusters from before 0.25.0: swapped by the upgrade planner, by a platform and by building over them, with quality, pipes and steam kept; blueprints give new ones, and one that an asteroid tears off comes back early | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |

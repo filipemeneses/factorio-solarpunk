@@ -1,4 +1,5 @@
--- What the player makes on Aquilo of its ice (loaded only with Space Age): a floor and a lantern that shine without power, wires or heat. Neither needs a script.
+-- What the player makes on Aquilo of its ice (loaded only with Space Age): a floor and a lantern that shine without power, wires or heat, and the northern lights
+-- that wake in the floor under every step. None of it needs a script.
 --
 -- Art: factorio-art, examples/ice-lantern and examples/ice-path.
 local paved = require("prototypes.base.garden-paths")
@@ -8,7 +9,7 @@ local function item(name, amount) return {type = "item", name = name, amount = a
 
 -- Lit ice path ------------------------------------------------------------------------------------
 
--- Blocks sawn from ice with a light frozen in. As good underfoot as concrete, and lit by the game's own light layer for tiles, so there is no lamp in it.
+-- One solid sheet, as if water had frozen there, with lights frozen in. As good underfoot as concrete, and lit by the game's own light layer for tiles, so there is no lamp in it.
 -- It is ice: what melts the planet's ice melts it too, so machines, belts and pipes need concrete here as well. And it is cold already, so it has no
 -- frozen twin: Aquilo never covers it with snow.
 local concrete, ice = data.raw.tile["concrete"], data.raw.tile["ice-rough"]
@@ -28,6 +29,38 @@ paved({
 local path = data.raw.tile["solarpunk-ice-path"]
 path.collision_mask = table.deepcopy(ice.collision_mask)
 for _, sound in ipairs{"walking_sound", "landing_steps_sound", "driving_sound"} do path[sound] = table.deepcopy(ice[sound]) end
+
+-- Its answer to a footstep: a curtain of green light that opens from under the foot, and behind it a wider veil, turquoise into violet, that lives longer. So a trail
+-- turns from green to violet as it fades, and is gone seven seconds later. The game drops a particle where a foot comes down (prototypes/final/ice-path-steps.lua tells
+-- every character so), and where that lands the lights begin, each somewhere in its loop. By day they add to the floor; in the dark they light it too.
+local function aurora(name, width, height, how)
+  local function lay(much, light)
+    return {
+      filename = graphics .. "entity/solarpunk-ice-path-aurora/" .. name .. ".png", width = width, height = height, frame_count = 64, line_length = 8,
+      animation_speed = 0.25, blend_mode = "additive-soft", tint = {much, much, much, much}, draw_as_light = light, -- soft, or a crowd's steps add up to white
+    }
+  end
+  local smoke = {
+    type = "trivial-smoke", name = "solarpunk-ice-path-" .. name, animation = {layers = {lay(0.8), lay(1, true)}}, color = {1, 1, 1, 1},
+    render_layer = "ground-layer-1", cyclic = true, affected_by_wind = false, movement_slow_down_factor = 0, show_when_smoke_off = true,
+  }
+  for key, value in pairs(how) do smoke[key] = value end
+  return smoke
+end
+local CURTAIN = aurora("curtain", 144, 128, {duration = 270, fade_in_duration = 4, fade_away_duration = 245, start_scale = 0.75, end_scale = 1.05, spread_duration = 40})
+local VEIL = aurora("veil", 176, 160, {duration = 420, fade_in_duration = 40, fade_away_duration = 350, start_scale = 0.7, end_scale = 1.15, spread_duration = 120})
+data:extend({
+  CURTAIN,
+  VEIL,
+  {
+    type = "optimized-particle", name = "solarpunk-ice-path-step", life_time = 30, vertical_acceleration = -0.01,
+    pictures = {{filename = "__core__/graphics/empty.png", size = 1}}, -- without one the game crashes at the first step
+    ended_on_ground_trigger_effect = {
+      {type = "create-trivial-smoke", smoke_name = CURTAIN.name, starting_frame_deviation = 64},
+      {type = "create-trivial-smoke", smoke_name = VEIL.name, starting_frame_deviation = 64},
+    },
+  },
+})
 
 -- Ice lantern -------------------------------------------------------------------------------------
 

@@ -53,6 +53,18 @@ return function(say, expect, lab_surface)
         C[key] = put(on, "character", -28, 1.5)
         C[key].walking_state = {walking = true, direction = defines.direction.east}
       end
+      -- It answers the steps of everybody, other mods' characters included, each of them once. The light itself is only for the eye: a script can't see it.
+      local people = 0
+      for name, person in pairs(prototypes.get_entity_filtered{{filter = "type", type = "character"}}) do
+        local answers = 0
+        for tile, effects in pairs(person.synced_footstep_particle_triggers or {}) do
+          if tile == PATH then answers = answers + #effects end -- the key is the tile's name, whatever the documentation says
+        end
+        expect(answers == 1, "the path answers a step of", name, answers)
+        people = people + 1
+      end
+      expect(people >= 5, "with other mods' characters among them", people)
+      put(s, "solarpunk-tests-character-printless", -28, 2.5).walking_state = {walking = true, direction = defines.direction.east}
       expect(prototypes.tile[PATH].vehicle_friction_modifier == prototypes.tile["concrete"].vehicle_friction_modifier, "wheels roll as on concrete")
       expect(not lays(s, PATH, 35, 35), "not on the ocean")
       expect(lays(s, PATH, -10, 20), "on ice")
