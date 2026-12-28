@@ -22,7 +22,7 @@ local function retrofit(made, old, parts, suffix)
     subgroup = product.subgroup,
     order = product.order .. "-r[retrofit]" .. (suffix or ""),
     categories = {"solarpunk-retrofitting"},
-    enabled = false, -- opened by a step: prototypes/steps.lua
+    enabled = false, -- prototypes/steps.lua opens it
     energy_required = plain.energy_required,
     ingredients = ingredients,
     results = {{type = "item", name = made, amount = 1}},
@@ -41,3 +41,5 @@ retrofit("solarpunk-solar-furnace", "electric-furnace", -- all of the steel, and
   {{"copper-plate", 10}, {"iron-gear-wheel", 5}}, "-from-electric-furnace")
 retrofit("solarpunk-lamp-post-pole", "medium-electric-pole", -- the steel and the cable
   {{"wood", 4}, {"small-lamp", 1}})
+
+return retrofit -- for compat/solar-foundry.lua

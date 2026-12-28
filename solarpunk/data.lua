@@ -56,6 +56,7 @@ require("prototypes.base.tips")
 require("prototypes.base.achievements")
 if mods["space-age"] then
   require("prototypes.compat.vulcanus")
+  require("prototypes.compat.solar-foundry")
   require("prototypes.compat.gleba")
   require("prototypes.compat.feeding-mycelium")
   require("prototypes.compat.figures")

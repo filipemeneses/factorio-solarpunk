@@ -1,88 +1,81 @@
--- What opens step by step. Each step is a free technology: nothing is researched, something has to be made. The game counts
--- what a force makes, by hand and in machines, also from before the step's prerequisites were there.
+-- How our things open: as the game's own do (the user, 2026-12-28; DESIGN.md).
 --
--- Buildings that do something are shown on the research screen (shown = true), with the game's own message. Paths, fences,
--- hedges, furniture and retired machines are too many for it and only appear in the crafting menu: scripts/steps.lua tells
--- the players, and Factoriopedia says what each waits for.
+-- What helps the factory costs science, about as much as the game's nearest neighbour. What is only nice to look at costs a little, and what belongs
+-- together opens together. Free is what comes with a new place: the first garden (prototypes/base/gardening.lua), the first hot spring
+-- (prototypes/base/hot-springs.lua), the first thing made of a planet's own ground. All of that is on the research screen. Only the
+-- retired machines aren't, as they are too many: each opens once its machine has been made, and scripts/steps.lua tells the players.
 --
--- A step: {the recipes it opens; the first one names it, after = what has to be made, count = how many of it (1),
---   needs = technologies that come first, was = those that opened all of this until 0.16.0, if other than `needs`: a save
---   from then that has them keeps what it had, since = the version that brought it, if later than 0.17.0: older saves have to
---   earn it, or have already}.
---   A step that waits for what another step opens comes after it by itself. Only one that is shown can't come after one that is
---   not: the research screen would have a hole there. It names what it needs itself.
-local STEPS =
+-- A technology: {name, opens = its recipes, if not only the one it is named after, needs = technologies that come first, cost = {rounds, seconds, packs},
+--   words = true if it has a name and a text of its own, instead of those of its first item,
+--   was = the technologies that opened all of this until 0.16.0, none for what was there from the start,
+--   kept = what opened some of it from 0.17.0 to 0.21.2, where the game itself can't tell (migrations/solarpunk-0.22.0.json): `needs`, and `count` of `after` made}.
+--   A save that had any of it by then keeps it, and gets the rest of the technology with it: scripts/steps.lua. A technology without `was` is newer.
+local PACKS = {r = "automation", g = "logistic", b = "chemical", w = "space", V = "metallurgic", G = "agricultural", F = "electromagnetic", A = "cryogenic"}
+local TECHNOLOGIES =
 {
-  -- From the gravel path: what lies and stands along it.
-  {"solarpunk-boardwalk", after = "solarpunk-gravel-path", count = 20},
-  {"solarpunk-pier", after = "solarpunk-boardwalk", count = 20},
-  {"solarpunk-timber-bench", after = "solarpunk-boardwalk", count = 10},
-  {"solarpunk-timber-signpost", after = "solarpunk-timber-bench"},
-  {"solarpunk-garden-clutter", after = "solarpunk-timber-signpost"},
+  -- Of wood: red science.
+  {"solarpunk-timberwork", words = true, needs = {"automation-science-pack"}, cost = {10, 10, "r"},
+   opens = {"solarpunk-boardwalk", "solarpunk-pier", "solarpunk-timber-fence-gate", "solarpunk-timber-wall", "solarpunk-timber-wall-gate"},
+   was = {}, kept = {after = "solarpunk-timber-fence", count = 10}},
+  {"solarpunk-garden-furniture", words = true, needs = {"solarpunk-timberwork"}, cost = {10, 10, "r"},
+   opens = {"solarpunk-timber-bench", "solarpunk-timber-signpost", "solarpunk-garden-clutter"}, was = {}},
 
-  -- From the timber fence.
-  {"solarpunk-timber-fence-gate", after = "solarpunk-timber-fence", count = 10},
-  {"solarpunk-timber-wall", "solarpunk-timber-wall-gate", after = "solarpunk-timber-fence-gate"},
+  -- The planter box's first water, then its garden, then all that grows from there.
+  {"solarpunk-rainwater-collector", needs = {"automation-science-pack"}, cost = {10, 10, "r"}, was = {"steam-power"}},
+  {"solarpunk-hedges", words = true, needs = {"solarpunk-gardening"}, cost = {20, 10, "r"},
+   opens = {"solarpunk-hedge", "solarpunk-hedge-arch", "solarpunk-topiary"}, was = {}},
+  {"solarpunk-garden-paths", words = true, needs = {"solarpunk-gardening"}, cost = {20, 10, "r"},
+   opens = {"solarpunk-flagstone-lawn", "solarpunk-stone-brick-path"}, was = {"solarpunk-gardening"}},
+  {"solarpunk-half-moon", needs = {"solarpunk-gardening"}, cost = {25, 10, "r"}},
+  {"solarpunk-living-wall", needs = {"stone-wall", "solarpunk-gardening"}, cost = {25, 10, "r"}},
+  {"solarpunk-beehive", needs = {"solarpunk-gardening"}, cost = {20, 10, "r"}, was = {}},
+  {"solarpunk-beeswax-lantern", needs = {"solarpunk-beehive"}, cost = {10, 15, "r"}, was = {}},
+  {"solarpunk-daisugi-grove", words = true, needs = {"solarpunk-gardening", "steel-processing"}, cost = {50, 10, "r"}}, -- it is built of steel
+  {"solarpunk-overgrown-paving", words = true, needs = {"concrete", "solarpunk-gardening"}, cost = {50, 30, "rg"},
+   opens = {"solarpunk-grass-pavers", "solarpunk-hexagon-pavers", "solarpunk-overgrown-concrete", "solarpunk-overgrown-refined-concrete"},
+   was = {"concrete"}, kept = {needs = {"concrete", "solarpunk-gardening"}, after = "refined-concrete", count = 10}},
+  {"solarpunk-garden-pond", needs = {"concrete", "solarpunk-gardening"}, cost = {50, 30, "rg"}, was = {"concrete", "solarpunk-gardening"}},
+  {"solarpunk-seed-bomb", needs = {"solarpunk-gardening", "logistic-science-pack"}, cost = {50, 30, "rg"}, was = {"solarpunk-gardening"}}, -- with Space Age another: compat/space-age.lua
+  {"solarpunk-soil-sprayer", opens = {"solarpunk-soil-sprayer", "solarpunk-soil-tonic"}, needs = {"landfill"}, cost = {50, 30, "rg"}, was = {"landfill"}},
 
-  -- From the planter box: its first water, then its garden (prototypes/base/gardening.lua), then all that grows from there.
-  {"solarpunk-rainwater-collector", after = "solarpunk-planter-box", needs = {"steam-power"}, shown = true},
-  {"solarpunk-hedge", after = "solarpunk-planter-box"},
-  {"solarpunk-hedge-arch", after = "solarpunk-hedge", count = 10},
-  {"solarpunk-topiary", after = "solarpunk-hedge", count = 20, needs = {"solarpunk-gardening"}},
-  {"solarpunk-beeswax-lantern", after = "solarpunk-beehive", needs = {"solarpunk-beehive"}, was = {}, shown = true},
-  {"solarpunk-seed-bomb", after = "solarpunk-sapling", count = 5, needs = {"solarpunk-gardening"}, shown = true},
-  {"solarpunk-half-moon", after = "solarpunk-garden-grass", count = 5, needs = {"solarpunk-gardening"}, since = "0.21.0", shown = true},
-  {"solarpunk-garden-pond", after = "solarpunk-sprinkler", needs = {"concrete", "solarpunk-gardening"}, shown = true},
+  -- Sunlight. The retrofits (base/retrofits.lua) come with what they make: they need the workbench and the old machine anyway.
+  {"solarpunk-solar-kiln", needs = {"lamp"}, cost = {25, 10, "r"}, was = {"lamp"}, kept = {needs = {"lamp"}}},
+  {"solarpunk-retrofit-workbench", opens = {"solarpunk-retrofit-workbench", "solarpunk-retrofit-solar-kiln"}, needs = {"automation", "solarpunk-solar-kiln"},
+   cost = {25, 10, "r"}},
+  {"solarpunk-solar-furnace", needs = {"solar-energy", "solarpunk-solar-kiln"}, cost = {100, 30, "rg"}, was = {"solar-energy"},
+   opens = {"solarpunk-solar-furnace", "solarpunk-retrofit-solar-furnace-from-steel-furnace", "solarpunk-retrofit-solar-furnace-from-electric-furnace"}},
+  {"solarpunk-sunflower-tracker", needs = {"solar-energy"}, cost = {100, 30, "rg"}, was = {"solar-energy"}},
+  {"solarpunk-sun-lily", needs = {"solar-energy"}, cost = {100, 30, "rg"}, was = {"solar-energy"}},
 
-  {"solarpunk-living-wall", after = "stone-wall", count = 10, needs = {"stone-wall", "solarpunk-gardening"}, since = "0.23.0", shown = true},
-
-  -- Garden floors.
-  {"solarpunk-flagstone-lawn", after = "solarpunk-garden-grass", count = 20, needs = {"solarpunk-gardening"}},
-  {"solarpunk-stone-brick-path", after = "solarpunk-flagstone-lawn", count = 20, needs = {"solarpunk-gardening"}},
-  {"solarpunk-grass-pavers", after = "concrete", count = 50, needs = {"concrete", "solarpunk-gardening"}, was = {"concrete"}},
-  {"solarpunk-hexagon-pavers", after = "solarpunk-grass-pavers", count = 20, needs = {"concrete"}},
-  {"solarpunk-overgrown-concrete", after = "concrete", count = 100, needs = {"concrete", "solarpunk-gardening"}, was = {"concrete"}},
-  {"solarpunk-overgrown-refined-concrete", after = "refined-concrete", count = 10, needs = {"concrete", "solarpunk-gardening"},
-   was = {"concrete"}},
-
-  -- Each after the game's own thing that it is made of, or stands by. The retrofit workbench waits for Lamp too: until the solar
-  -- kiln is there it would have nothing to make. The other retrofits (base/retrofits.lua) wait for the old machine and for what they make.
-  {"solarpunk-retrofit-workbench", "solarpunk-retrofit-solar-kiln", after = "assembling-machine-1", needs = {"automation", "lamp"},
-   since = "0.20.0", shown = true},
-  {"solarpunk-wind-pole", after = "big-electric-pole", needs = {"electric-energy-distribution-1"}, shown = true},
-  {"solarpunk-lamp-post-pole", "solarpunk-retrofit-lamp-post-pole", after = "medium-electric-pole", needs = {"electric-energy-distribution-1", "lamp"},
-   was = {"electric-energy-distribution-1"}, shown = true},
-  {"solarpunk-timber-canopy", after = "train-stop", needs = {"railway", "lamp"}, was = {"railway"}, shown = true},
-  {"solarpunk-solar-furnace", after = "solarpunk-solar-kiln", needs = {"solar-energy", "lamp"}, was = {"solar-energy"}, shown = true},
-  {"solarpunk-retrofit-solar-furnace-from-steel-furnace", after = "steel-furnace",
-   needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}, since = "0.20.0"},
-  {"solarpunk-retrofit-solar-furnace-from-electric-furnace", after = "electric-furnace",
-   needs = {"solarpunk-retrofit-workbench", "solarpunk-solar-furnace"}, since = "0.20.0"},
-  {"solarpunk-solar-canopy", after = "solarpunk-timber-canopy", needs = {"solar-energy"}, since = "0.21.0", shown = true},
-  {"solarpunk-green-bridge", after = "solarpunk-timber-canopy", count = 2, needs = {"solarpunk-gardening"}, since = "0.23.0", shown = true},
-  {"solarpunk-sunflower-tracker", after = "solar-panel", needs = {"solar-energy"}, shown = true},
-  {"solarpunk-sun-lily", after = "solar-panel", count = 10, needs = {"solar-energy"}, shown = true},
-  {"solarpunk-soil-sprayer", "solarpunk-soil-tonic", after = "landfill", needs = {"landfill"}, shown = true},
+  -- Posts and what they carry.
+  {"solarpunk-wind-pole", needs = {"electric-energy-distribution-1"}, cost = {75, 30, "rg"}, was = {"electric-energy-distribution-1"}},
+  {"solarpunk-lamp-post-pole", opens = {"solarpunk-lamp-post-pole", "solarpunk-retrofit-lamp-post-pole"}, needs = {"electric-energy-distribution-1", "lamp"},
+   cost = {50, 30, "rg"}, was = {"electric-energy-distribution-1"}},
+  {"solarpunk-timber-canopy", needs = {"railway", "lamp"}, cost = {50, 30, "rg"}, was = {"railway"}},
+  {"solarpunk-solar-canopy", needs = {"solarpunk-timber-canopy", "solar-energy"}, cost = {100, 30, "rg"}},
+  {"solarpunk-green-bridge", needs = {"solarpunk-timber-canopy", "solarpunk-gardening"}, cost = {50, 30, "rg"}},
 }
--- On Vulcanus: from the foundry the floor, and what stands along it (compat/vulcanus.lua). On Gleba: from the first jelly the garden, and the arch once a
--- farm has seeds to spare (compat/gleba.lua); the feeding mycelium only once a farm works as the game means it to (compat/feeding-mycelium.lua).
+-- A free step: {the recipe it opens, after = what has to be made, count = how many of it (1), needs = technologies that come first,
+--   since = the version that brought it: a save from before gets it if it has made enough already, shown = true if it is on the research screen,
+--   was = the machine a retired one is made of: until 0.16.0 whoever could make it had the retired one too}.
+local STEPS = {}
 if mods["space-age"] then
+  for _, technology in ipairs({
+    -- Vulcanus: from the first foundry the floor of its lava. With its science pack the foundry that runs on sunlight
+    -- (compat/solar-foundry.lua), and what is cast to stand along the floor (compat/vulcanus.lua, compat/figures.lua).
+    {"solarpunk-solar-foundry", opens = {"solarpunk-solar-foundry", "solarpunk-retrofit-solar-foundry"}, needs = {"metallurgic-science-pack"}, cost = {200, 60, "rgbwV"}},
+    {"solarpunk-lava-casting", words = true, needs = {"metallurgic-science-pack", "solarpunk-basalt-paving", "solarpunk-gardening"}, cost = {50, 60, "rgbwV"},
+     opens = {"solarpunk-ember-lantern", "solarpunk-ash-hollow", "solarpunk-lava-figures"}},
+    -- Gleba: from the first jelly its garden, and with its science pack what is grown to stand in it (compat/gleba.lua, compat/figures.lua).
+    {"solarpunk-fungus-growing", words = true, needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {50, 60, "rgbwG"},
+     opens = {"solarpunk-mycelium-lamp", "solarpunk-root-arch", "solarpunk-grown-figures"}},
+    {"solarpunk-feeding-mycelium", needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {200, 60, "rgbwG"}}, -- compat/feeding-mycelium.lua
+  }) do TECHNOLOGIES[#TECHNOLOGIES + 1] = technology end
   for _, step in ipairs({
-    {"solarpunk-basalt-paving", after = "foundry", needs = {"foundry"}, since = "0.22.0"},
-    {"solarpunk-ember-lantern", after = "solarpunk-basalt-paving", count = 20, needs = {"foundry"}, since = "0.22.0", shown = true},
-    {"solarpunk-ash-hollow", after = "solarpunk-basalt-paving", count = 50, needs = {"calcite-processing", "solarpunk-gardening"}, since = "0.22.0"},
+    {"solarpunk-basalt-paving", after = "foundry", needs = {"foundry"}, since = "0.22.0", shown = true},
     {"solarpunk-spore-garden", after = "jelly", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
-    {"solarpunk-mycelium-lamp", after = "solarpunk-spore-garden", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
-    {"solarpunk-root-arch", after = "jellynut-seed", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
-    {"solarpunk-feeding-mycelium", after = "agricultural-science-pack", count = 50, needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, since = "0.23.0", shown = true},
   }) do STEPS[#STEPS + 1] = step end
-  -- 20 of a planet's own ground open its figures.
-  for _, set in ipairs(require("prototypes.compat.figure-sets")) do
-    local opens = set.opens
-    STEPS[#STEPS + 1] = {set.name, after = opens.after, count = opens.count, needs = opens.needs, since = opens.since}
-  end
 end
--- A retired machine, after the machine it is made of. `was` is that machine: whoever could make it had the retired one too.
 for _, row in ipairs(require("prototypes.base.retired-list")) do
   for _, machine in ipairs(row) do
     local name = "solarpunk-retired-" .. machine
@@ -104,50 +97,64 @@ local function text_of(what, item)
     {"?", {"item-" .. what .. "." .. item.name}, {"entity-" .. what .. "." .. name}, {"tile-" .. what .. "." .. name}, ""}
 end
 
-local step_of, shown, before = {}, {}, {["solarpunk-beehive"] = {}} -- the beehive has its technology in prototypes/base/gardening.lua
-for _, step in ipairs(STEPS) do
-  for _, recipe in ipairs(step) do step_of[recipe] = step[1] end
-  shown[step[1]] = step.shown
+local function there(technologies) -- another mod may have removed some of the game's
+  local names = {}
+  for _, name in ipairs(technologies or {}) do
+    if name:find("^solarpunk%-") or data.raw["technology"][name] then names[#names + 1] = name end
+  end
+  return names
 end
+
+local function picture(name) return "__solarpunk__/graphics/technology/" .. name:sub(#"solarpunk-" + 1) .. ".png" end
+
+local before = {} -- what an older save has a right to, for scripts/steps.lua
 
 for _, step in ipairs(STEPS) do
   local name, count = step[1], step.count or 1
-  local recipe = data.raw["recipe"][name]
-  local item, made = find(name) or find(recipe.results[1].name), find(step.after) -- a retrofit is a second way to an item
-  local title = find(name) and text_of("name", item) or {"recipe-name." .. name}
-  local prerequisites = {}
-  for _, technology in ipairs(step.needs or {}) do
-    if data.raw["technology"][technology] then prerequisites[#prerequisites + 1] = technology end -- another mod may have removed it
+  local recipe, item, made = data.raw["recipe"][name], find(name), find(step.after)
+  recipe.enabled = false
+  if not step.shown then
+    recipe.custom_tooltip_fields = recipe.custom_tooltip_fields or {}
+    table.insert(recipe.custom_tooltip_fields,
+      {name = {"solarpunk.opens-after"}, value = {"", count .. " × ", text_of("name", made)}, show_in_tooltip = false})
   end
-  local first = step_of[step.after]
-  if first and (shown[first] or not step.shown) then prerequisites[#prerequisites + 1] = first end
-
-  local effects = {}
-  for i, recipe in ipairs(step) do
-    effects[i] = {type = "unlock-recipe", recipe = recipe}
-    recipe = data.raw["recipe"][recipe]
-    recipe.enabled = false
-    if not step.shown then
-      recipe.custom_tooltip_fields = recipe.custom_tooltip_fields or {}
-      table.insert(recipe.custom_tooltip_fields,
-        {name = {"solarpunk.opens-after"}, value = {"", count .. " × ", text_of("name", made)}, show_in_tooltip = false})
-    end
-  end
-
   data:extend({{
     type = "technology",
     name = name,
-    localised_name = title,
+    localised_name = text_of("name", item),
     localised_description = text_of("description", item),
-    icon = step.shown and "__solarpunk__/graphics/technology/" .. name:sub(#"solarpunk-" + 1) .. ".png" or "__core__/graphics/empty.png",
+    icon = step.shown and picture(name) or "__core__/graphics/empty.png",
     icon_size = step.shown and 256 or 1,
     hidden = not step.shown,
     hidden_in_factoriopedia = not step.shown,
-    prerequisites = prerequisites,
-    effects = effects,
+    prerequisites = there(step.needs),
+    effects = {{type = "unlock-recipe", recipe = name}},
     research_trigger = {type = "craft-item", item = step.after, count = count},
   }})
-  before[name] = step.since and {since = step.since} or step.was or step.needs or {}
+  before[name] = {was = step.was, since = step.since}
+end
+
+for _, technology in ipairs(TECHNOLOGIES) do
+  local name = technology[1]
+  local item = not technology.words and find(name)
+  local effects, ingredients = {}, {}
+  for i, recipe in ipairs(technology.opens or {name}) do
+    effects[i] = {type = "unlock-recipe", recipe = recipe}
+    data.raw["recipe"][recipe].enabled = false
+  end
+  for letter in technology.cost[3]:gmatch(".") do ingredients[#ingredients + 1] = {PACKS[letter] .. "-science-pack", 1} end
+  data:extend({{
+    type = "technology",
+    name = name,
+    localised_name = item and text_of("name", item) or nil,
+    localised_description = item and text_of("description", item) or nil,
+    icon = picture(name),
+    icon_size = 256,
+    prerequisites = there(technology.needs),
+    effects = effects,
+    unit = {count = technology.cost[1], time = technology.cost[2], ingredients = ingredients},
+  }})
+  if technology.was or technology.kept then before[name] = {was = technology.was, kept = technology.kept} end
 end
 
 data:extend({{type = "mod-data", name = "solarpunk-steps", data = before}}) -- for scripts/steps.lua

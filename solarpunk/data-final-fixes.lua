@@ -52,7 +52,10 @@ if mods["Krastorio2"] then require("prototypes.compat.krastorio") end
 
 -- The tooltips' figures, for every quality there is by now.
 require("prototypes.final.average-output")
-if mods["space-age"] then require("prototypes.final.figures") end -- after every mod has made its planets
+if mods["space-age"] then
+  require("prototypes.final.figures") -- after every mod has made its planets
+  require("prototypes.final.solar-foundry")
+end
 
 -- Last: it reads the ground of Space Age's trees, gardens included.
 require("prototypes.final.sapling")

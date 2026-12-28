@@ -16,7 +16,9 @@ local function old_canopy(variation) return (variation - 1) * 4 + 3 end
 local _, swell = pcall(require, "__solarpunk__.prototypes.base.swell")
 -- Until 0.12.0 solar furnaces had two module slots. Each is swapped for one with a single slot, so it gets a new number.
 local SWAPPED = P .. "solar-furnace"
-local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true, veteran = true}
+local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true, veteran = true, ["made fences"] = true, ["made refined concrete"] = true}
+
+local function waits(force, recipe) return NEVER_MADE_GRASS[force] and storage.saved_by == "0.0.25" and WAITS_FOR_GARDENING[recipe] end
 
 local function made(force, item)
   local count = 0
@@ -42,9 +44,11 @@ return function(t, look)
     local now = look.forces()
     for name, force in pairs(before.forces) do
       for kind, list in pairs(force) do for k in pairs(list) do
-        local waits = NEVER_MADE_GRASS[name] and storage.saved_by == "0.0.25" and WAITS_FOR_GARDENING[k]
-        if (prototypes.recipe[k] or prototypes.technology[k]) and not waits then expect(now[name][kind][k], when .. ":", name, "lost", kind, k) end
+        -- Since 0.22.0 five technologies open several things that had a step each. What counts is that all of those stay open.
+        if kind == "techs" and not prototypes.technology[k] and prototypes.recipe[k] then goto continue end
+        if (prototypes.recipe[k] or prototypes.technology[k]) and not waits(name, k) then expect(now[name][kind][k], when .. ":", name, "lost", kind, k) end
         if k:find("^solarpunk") then expect(prototypes.recipe[k] or prototypes.technology[k], when .. ": no longer exists:", k) end
+        ::continue::
       end end
       -- Since 0.22.0 Gardening gives saplings with Space Age too: whoever has it gets them, without researching it again.
       local from_wood = game.forces[name].recipes[P .. "sapling-from-wood"]
@@ -59,14 +63,15 @@ return function(t, look)
     end
   end
 
-  -- A step that is newer than the save is open for whoever has made what it waits for, however long ago, and for nobody else. In saves
-  -- from before 0.17.0, which had no steps, the technologies of that time open those that have any (prototypes/steps.lua).
+  -- A free step that is newer than the save is open for whoever has made what it waits for, however long ago, and for nobody else. In saves
+  -- from before 0.17.0, which had no steps, the technologies of that time open those that have any (prototypes/steps.lua). What costs science
+  -- is open for whoever had some of what it opens, and for nobody else.
   local function steps(when)
     local open, stepless = {}, helpers.compare_versions(storage.saved_by, "0.17.0") < 0
     for name, was in pairs(prototypes.mod_data["solarpunk-steps"].data) do
       local technology = prototypes.technology[name]
       local trigger = technology.research_trigger
-      if not storage.technologies[name] and trigger.type == "craft-item" then
+      if not storage.technologies[name] and trigger and trigger.type == "craft-item" then
         for _, force in pairs(game.forces) do
           local due = made(force, trigger.item.name) >= trigger.count
           for _, first in pairs(force.technologies[name].prerequisites) do due = due and first.researched end
@@ -78,9 +83,23 @@ return function(t, look)
       end
     end
     look.say(when .. ":", "new steps that are open", serpent.line(open))
+    local given = {}
+    for name, technology in pairs(prototypes.technology) do
+      if name:find("^solarpunk") and #technology.research_unit_ingredients > 0 then
+        for _, force in pairs(game.forces) do
+          local had, was = false, before.forces[force.name]
+          for _, effect in pairs(technology.effects) do had = had or effect.type == "unlock-recipe" and effect.recipe:find("^solarpunk") and was.recipes[effect.recipe] and not waits(force.name, effect.recipe) end
+          local is = force.technologies[name].researched
+          expect(is or not had, when .. ":", name, "was lost by", force.name)
+          expect(had or stepless or not is or was.techs[name], when .. ":", name, "was given to", force.name, "for nothing")
+          if is and not was.techs[name] then given[force.name] = (given[force.name] or 0) + 1 end
+        end
+      end
+    end
+    look.say(when .. ":", "technologies kept under another name", serpent.line(given))
     -- One that the save already had waits for the next thing made, as it did: no update opens a heap of them at once.
     expect(stepless or #storage.waiting > 0, when .. ": no older step waits")
-    for _, name in pairs(storage.waiting) do expect(not game.forces.veteran.technologies[name].researched, when .. ":", name, "waited, and the update opened it") end
+    for _, name in pairs(storage.waiting) do expect(not (prototypes.technology[name] and game.forces.veteran.technologies[name].researched), when .. ":", name, "waited, and the update opened it") end
     for _, force in pairs(game.forces) do -- what an update adds to a step that was open already
       for name, technology in pairs(force.technologies) do
         for _, effect in pairs(technology.researched and name:find("^solarpunk") and technology.prototype.effects or {}) do

@@ -78,6 +78,7 @@ parked.icon = icon
 parked.icon_size = 64
 parked.icons = nil
 parked.minable = {mining_time = 0.15, result = name}
+parked.next_upgrade = nil
 parked.max_health = 100
 parked.collision_box = {{-0.3, -0.75}, {0.3, 0.75}}
 parked.selection_box = {{-0.45, -0.85}, {0.45, 0.85}}

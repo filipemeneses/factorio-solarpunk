@@ -1,0 +1,9 @@
+{
+  "technology": [
+    ["solarpunk-boardwalk", "solarpunk-timberwork"],
+    ["solarpunk-timber-bench", "solarpunk-garden-furniture"],
+    ["solarpunk-hedge", "solarpunk-hedges"],
+    ["solarpunk-flagstone-lawn", "solarpunk-garden-paths"],
+    ["solarpunk-grass-pavers", "solarpunk-overgrown-paving"]
+  ]
+}

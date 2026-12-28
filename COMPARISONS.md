@@ -127,6 +127,21 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 | Module slots | 1, no beacons | **2** |
 | Footprint | 3×3 | 3×3 |
 
+| Foundries | Solar foundry | Foundry |
+|---|---|---|
+| Energy | **Sunlight** | 2,500 kW |
+| Pollution | **None** | 6/min |
+| Crafting speed | 4 | 4 |
+| More metal from the same ore | 50% | 50% |
+| Works at night | No | **Yes** |
+| Under a weak sun | Less, as solar panels | **As usual** |
+| Module slots | 2, no beacons | **4** |
+| On space platforms | No | **Yes** |
+| Made of | A foundry's parts, 50 tungsten plates and 50 steel plates | **A foundry's parts** |
+| Footprint | 5×5 | 5×5 |
+
+Where nothing burns, as in a first factory on Vulcanus, a solar foundry is the cheaper one. Beside nuclear power a foundry with beacons is as cheap, on half the room.
+
 | Workshops | Retrofit workbench | Assembling machine 1 |
 |---|---|---|
 | Makes | Our machines, out of ones you have outgrown | **Almost everything** |
