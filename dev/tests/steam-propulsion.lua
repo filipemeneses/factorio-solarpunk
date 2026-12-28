@@ -36,6 +36,17 @@ return function(say, expect)
   {
     function()
       for place in pairs(SUNS) do game.forces.player.unlock_space_location(place) end
+      -- it comes after Aquilo
+      local technology = prototypes.technology["solarpunk-steam-propulsion"]
+      expect(technology.prerequisites["cryogenic-science-pack"], "waits for cryogenic science")
+      local packs = 0
+      for _, pack in pairs(technology.research_unit_ingredients) do packs = packs + (pack.name == "cryogenic-science-pack" and pack.amount or 0) end
+      expect(packs == 1, "takes cryogenic packs", packs)
+      for _, name in pairs({BOILER, THRUSTER}) do
+        local lithium = 0
+        for _, i in pairs(prototypes.recipe[name].ingredients) do lithium = lithium + (i.name == "lithium-plate" and i.amount or 0) end
+        expect(lithium == 10, name, "takes lithium", lithium)
+      end
       for place, rate in pairs(SUNS) do
         local p = platform(place, place)
         W.sites[place] = {platform = p, boiler = build(p, BOILER, -8.5, 8.5), rate = rate, made = 0}
