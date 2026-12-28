@@ -148,8 +148,8 @@ return function(say, expect)
       expect(math.abs(W.used / 60 - 20 * LESS) < 1, "engine used", W.used / 60, "steam/s, want", 20 * LESS)
       expect(cool > 1999, "165 °C steam was burned:", 2000 - cool)
       expect(W.top > 0, "the platform never moved")
-      -- top speed from thrust, as measured in 2.1.25: 20.4 MN, 10 MN always lost leaving a planet
-      local want = math.sqrt((3.56 * 20.4 - 36) * 1e6 / (90 * (W.p.weight / 200) ^ 0.8))
+      -- top speed from thrust, as measured in 2.1.25: 51 MN, 10 MN always lost leaving a planet
+      local want = math.sqrt((3.56 * 51 - 36) * 1e6 / (90 * (W.p.weight / 200) ^ 0.8))
       say("top speed wanted about", want, "to", want - 10, "km/s")
     end,
     function() -- a destroyed one leaves its own wreck, and so does a boiler

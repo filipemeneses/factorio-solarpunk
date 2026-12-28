@@ -152,6 +152,7 @@ return function(say, expect)
         {"3 vanilla", 3, 0}, {"3 vanilla + 2 steam", 3, 2}, {"3 vanilla + 2 empty steam", 3, 2, 0},
         {"1 steam", 0, 1}, {"2 steam", 0, 2}, {"5 steam", 0, 5},
         {"1 steam, half its steam", 0, 1, 0.5}, {"1 steam, 60%", 0, 1, 0.6}, {"2 steam, a fifth of their steam", 0, 2, 0.2},
+        {"1 vanilla", 1, 0},
       }
       for i, plan in ipairs(plans) do
         local p = platform(plan[1], "nauvis", -12, 3, 11, 19)
@@ -188,6 +189,7 @@ return function(say, expect)
         say(s.name, "| t", math.floor(s.p.weight / 1000), "| top km/s", string.format("%.0f", s.top), "| after 2 min", string.format("%.0f", s.last), "| way", s.far and string.format("%.2f", s.far) or "never left")
       end
       expect(S[2].top > S[3].top + 5, "steam engines add nothing to a mixed ship")
+      expect(math.abs(S[5].top / S[10].top - 1) < 0.02, "two steam engines don't push like one vanilla engine:", S[5].top, "against", S[10].top)
     end,
   }
 

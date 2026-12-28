@@ -86,10 +86,12 @@ With Space Age, by planet:
 
 | Moving a platform | Steam thruster | Thruster |
 |---|---|---|
-| Push | 20.4 MN | **102 MN** |
+| Push | 51 MN | **102 MN** |
 | Runs on | 20 steam/s, at least 300 °C | 120 fuel/s + 120 oxidizer/s |
-| Nauvis to Vulcanus, 137 t | 5.8 min with one, 3.2 with two | **1.8 min** |
-| Used on that trip | **690 water** | 3,535 water, 353 carbon, 353 iron ore |
+| Nauvis to Vulcanus, 137 t | 2.8 min with one, 1.8 with two | **1.8 min** with one |
+| Nauvis to Vulcanus, 500 t, four engines | 2.2 min | **1.5 min** |
+| Gleba to Aquilo, the same ship | 4.3 min | **3.0 min** |
+| Used by one on the first trip | **335 water** | 3,535 water, 353 carbon, 353 iron ore |
 
 The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both engines take 4×5 tiles, and work together on one ship.
 

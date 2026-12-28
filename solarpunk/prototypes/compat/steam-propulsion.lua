@@ -158,9 +158,9 @@ engine.fast_replaceable_group, engine.next_upgrade = nil, nil
 engine.factoriopedia_simulation = nil
 engine.corpse = thruster .. "-remnants"
 engine.localised_name, engine.localised_description = nil, nil
--- A fifth of vanilla's push, from 20 steam a second: 1/6 a tick is 10 a second at each of the two
+-- Half of vanilla's push, from 20 steam a second: 1/6 a tick is 10 a second at each of the two
 -- inlets. A real steam jet leaves as fast at a trickle as at full flow, so running it lower saves nothing.
-local effectivity = 6.12
+local effectivity = 15.3
 engine.min_performance = {fluid_volume = 0.1, fluid_usage = 1 / 60, effectivity = effectivity}
 engine.max_performance = {fluid_volume = 0.5, fluid_usage = 1 / 6, effectivity = effectivity}
 engine.minimum_fuel_temperature, engine.minimum_oxidizer_temperature = 300, 300 -- a coal boiler's 165 °C is too cool

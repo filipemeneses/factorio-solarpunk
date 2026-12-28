@@ -11,7 +11,9 @@ Date: 2026-12-28
     - In a running game the ruins stand only on land you have yet to explore, and whatever you have already earned of all this opens as soon as you load it.
   Changes:
     - Steam propulsion now comes after Aquilo. Its technology follows the cryogenic science pack and takes 200 of those packs too, and a sun boiler and a steam thruster are made with 10 lithium plates each.
-    - If you know Steam propulsion already, you keep it, and your ships fly on as before. New boilers and thrusters need lithium. If you are researching it at the moment you update, what you had of it is lost.
+    - A steam thruster pushes two and a half times as hard: 51 MN, half of a thruster, from the same 20 steam/s. The sun boiler stays as it is. A nuclear reactor with four heat exchangers can drive 20 of them, and they push like ten thrusters.
+    - Ships with steam thrusters that fly already get faster, need about half the water a trip, and hit asteroids harder. One with few turrets may be lost where it came through before. Give it more turrets, or take out half of its steam thrusters to fly about as fast as before. A message in the chat tells you of this once.
+    - If you know Steam propulsion already, you keep it. New boilers and thrusters need lithium. If you are researching it at the moment you update, what you had of it is lost.
   Locale:
     - The new texts come in all fourteen translations.
 ---------------------------------------------------------------------------------------------------
