@@ -26,12 +26,14 @@ return function(say, expect, lab_surface)
     foundry.insert{name = "calcite", count = 2}
     foundry.clear_fluid_inside()
   end
-  local function hot(foundry) -- how many pictures of red-hot coils lie over it
-    local all = 0
+  local function hot(foundry) -- how many pictures of red-hot coils lie over it, each with one of its lenses at rest
+    local coils, lenses = 0, 0
     for _, object in pairs(rendering.get_all_objects("solarpunk")) do
-      if object.type == "animation" and object.animation == OURS .. "-heats" and object.target.entity == foundry then all = all + 1 end
+      if object.type == "animation" and object.target.entity == foundry then
+        if object.animation == OURS .. "-heats" then coils = coils + 1 elseif object.animation == OURS .. "-rests" then lenses = lenses + 1 end
+      end
     end
-    return all
+    return coils == lenses and coils or coils .. " and " .. lenses
   end
   local function done(foundry) return foundry.products_finished + foundry.crafting_progress end
   local function planet(name)
