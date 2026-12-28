@@ -91,7 +91,7 @@ for _, view in pairs(launcher.graphics_set.working_visualisations) do
   end
 end
 local air = {}
-for i, volume in ipairs({0.18, 0.19, 0.2, 0.21, 0.22, 0.25, 0.27, 0.28}) do
+for i, volume in ipairs({0.21, 0.21, 0.21, 0.21, 0.22, 0.25, 0.27, 0.28}) do
   air[i] = {
     sound = {filename = ours .. "air-" .. i .. ".ogg", volume = volume, audible_distance_modifier = 0.5},
     play_for_working_visualisations = assert(layers[i], "no pictures of this speed"),
