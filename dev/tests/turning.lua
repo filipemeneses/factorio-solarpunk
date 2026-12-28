@@ -9,7 +9,7 @@ return function(say, expect, lab_surface)
   -- They have one picture and a front, or pipes that are painted on.
   local FIXED =
   {
-    ["solarpunk-daisugi-grove"] = true, ["solarpunk-garden-pond"] = true, ["solarpunk-restoration-port"] = true, ["solarpunk-sun-boiler"] = true,
+    ["solarpunk-garden-pond"] = true, ["solarpunk-restoration-port"] = true, ["solarpunk-sun-boiler"] = true,
     ["solarpunk-sun-lily"] = true, ["solarpunk-steam-thruster"] = true, -- as the game's own thruster
   }
 
@@ -50,7 +50,7 @@ return function(say, expect, lab_surface)
           expect(FIXED[name] or not square, name, "stops every blueprint it is in from being turned")
         end
       end
-      for _, name in ipairs({"sprinkler", "garden-clutter", "solar-canopy", "timber-canopy", "planter-box", "topiary", "rainwater-collector",
+      for _, name in ipairs({"sprinkler", "garden-clutter", "solar-canopy", "timber-canopy", "planter-box", "topiary", "rainwater-collector", "daisugi-grove",
         "retired-stone-furnace", "lava-figures"}) do
         name = "solarpunk-" .. name
         if prototypes.entity[name] then
