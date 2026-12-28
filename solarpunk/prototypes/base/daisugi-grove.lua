@@ -3,7 +3,6 @@
 -- It is a crafting machine with one fixed recipe, a cut, so the engine does the water, the power, the wood and the
 -- waiting. scripts/daisugi-grove.lua only draws the trees and the arm.
 local layout = require("prototypes.base.daisugi-layout")
-local garden = require("prototypes.base.planter-garden")
 local wires = require("prototypes.circuit-wires")
 
 local name = "solarpunk-daisugi-grove"
@@ -222,22 +221,3 @@ local function heard(key, volume, variations)
 end
 data:extend({heard("cut", 0.5, 2), heard("strip", 0.5, 2)})
 for i = 1, #layout.trees do data:extend({heard("turn-" .. i, 0.4)}) end
-
--- Earned with planter boxes' gardens, after Gardening (scripts/gardening.lua).
-data:extend({
-  {
-    type = "technology",
-    name = name,
-    icon = "__solarpunk__/graphics/technology/daisugi-grove.png",
-    icon_size = 256,
-    prerequisites = {"solarpunk-gardening", "steel-processing"}, -- it is built of steel
-    effects = {{type = "unlock-recipe", recipe = name}},
-    research_trigger =
-    {
-      type = "scripted",
-      icon = "__solarpunk__/graphics/icons/planter-box.png",
-      icon_size = 64,
-      trigger_description = {"solarpunk.gardening-trigger", tostring(garden.grove_tiles)},
-    },
-  },
-})

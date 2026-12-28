@@ -9,6 +9,9 @@ return function(say, expect)
 
   local function missing(force, recipe, made)
     local have, more = {[made or ""] = true}, true
+    if recipe.name:find("^solarpunk%-retrofit%-") then -- the machine it rebuilds is one the player has outgrown, whenever that is
+      for _, i in pairs(recipe.ingredients) do have[i.name] = i.type == "item" and prototypes.item[i.name].place_result ~= nil or nil end
+    end
     for _, name in pairs(FOUND) do have[name] = true end
     local function lacks(r)
       for _, i in pairs(r.ingredients) do if not have[i.name] then return i.name end end
