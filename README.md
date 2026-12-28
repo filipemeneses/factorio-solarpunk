@@ -84,6 +84,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 [![Spore garden. A garden that lives on Gleba's spores, and glows at night. Grows: by itself, in three steps; spores: it takes none away; lies on: Gleba's dry ground; unlock: make 20 jelly. Recipe: 10 spoilage + 2 jelly → 10 spore garden (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-spore-garden.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-spore-garden.gif)
 [![Mycelium lamp. A small, cold glow that never goes out, to mark a way. Needs: no power; stands on: every planet; unlock: make 20 spore garden. Recipe: 10 spoilage + 4 jelly + 4 iron stick → 8 mycelium lamp (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-mycelium-lamp.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-mycelium-lamp.gif)
 [![Root arch. Living roots led over a path. They close by themselves. Closed: after an hour; way through: 2 tiles wide; stands on: Gleba; unlock: make 20 jellynut seeds. Recipe: 4 jellynut seed + 20 spoilage → 1 root arch (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-root-arch.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-root-arch.gif)
+[![Fungus figures. A small figure of living fungus, for company. Click it to choose. Looks: 6, turned with R; mushrooms: after an hour; stand on: every planet and space platforms; unlock: make 20 spore garden. Recipe: 10 spoilage + 1 jelly → 1 fungus figures (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-grown-figures.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-grown-figures.gif)
 
 ## With Space Age
 
@@ -95,7 +96,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - Half-moons hold rain on Nauvis only.
 - A foundry on Vulcanus makes basalt paving and ember lanterns, for every planet. Ash hollows stay on Vulcanus.
 - Living walls, green bridges and pocket forests grow on Nauvis only.
-- Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms.
+- Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms. Fungus figures stand anywhere, on platforms too.
 - The steam thruster and the sun boiler work only on space platforms.
 - On Aquilo the kiln, the furnace and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
 
