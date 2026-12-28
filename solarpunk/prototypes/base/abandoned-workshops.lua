@@ -5,6 +5,7 @@
 -- Mined, it is a solar panel like any other, and a blueprint of it asks for one.
 local panel = table.deepcopy(data.raw["solar-panel"]["solar-panel"])
 panel.name = "solarpunk-old-solar-panel"
+panel.next_upgrade = nil
 panel.localised_name = {"entity-name.solar-panel"}
 panel.placeable_by = {item = "solar-panel", count = 1}
 panel.hidden = true
