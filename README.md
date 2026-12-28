@@ -504,6 +504,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `half-moon` | The half-moon: greens 88 tiles in 30 minutes from the inside out and nothing but bare ground, keeps its place when turned or cloned, and stops nobody | `-Ticks 165000`; `-Setup space-age` for where it can stand |
 | `vulcanus-decor` | Basalt paving, ember lantern and ash hollow: cast in the foundry, speed, freezing, light without power, and where each can stand | `-Setup space-age` |
 | `gleba-decor` | Spore garden, mycelium lamp and root arch: the ground the garden lies on, how fast it grows with few and many spores and that it takes in none, light without power, and how the arch closes, is copied, turned, hurt and taken away | `-Setup space-age -Ticks 260000` |
+| `figures` | The figures of every planet, each set in `prototypes/compat/figure-sets.lua`: where they stand, looks and sides, R, ghosts, blueprints, clones, remnants, and that they draw no lightning. Their window is in `windows` | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |
