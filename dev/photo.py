@@ -47,7 +47,8 @@ stamps = lambda: [p.stat().st_mtime_ns for p in RECORD]
 with slots.hold("game"):
     untouched = stamps()
     log.unlink(missing_ok=True)
-    game = subprocess.Popen([str(FACTORIO), "--config", str(prof / "config.ini"), "--disable-audio", "--window-size", "800x600", "--load-scenario", "photo"], cwd=prof)
+    game = subprocess.Popen([str(FACTORIO), "--config", str(prof / "config.ini"), "--disable-audio", "--window-size", "800x600", "--load-scenario", "photo"], cwd=prof,
+                            creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)  # it loads its pictures on every core for half a minute
     start, text, failed = time.time(), "", "it hung for four minutes"
     try:
         while time.time() - start < 240:
