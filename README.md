@@ -419,7 +419,7 @@ same seed. The long measurements `balance-cloud-*`, `balance-land-*`, `balance-d
 one that needs Space Age is left out of the list its file returns when the mod is not on.
 
 Krastorio 2 is no priority, so little of it is checked by itself. After a change to `prototypes/compat/krastorio.lua`, run
-`python dev\check.py tests krastorio`, and before a release that changes much there, every test with it: `python dev\check.py tests --setup k2so`.
+`python dev\check.py tests krastorio`, after one to an abandoned place `python dev\check.py tests workshop --setup k2so`, and before a release that changes much there, every test with it: `python dev\check.py tests --setup k2so`.
 
 After a change to migrations or to what the mod stores, open the saves of every release: `python dev\check.py old-saves all`, about three
 minutes. `old-saves 0.4.0` opens those of one.

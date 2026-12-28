@@ -25,7 +25,7 @@
 -- lit (where a lamp has power) or missing. It may have: signpost, where its board stands; rough, for a large one, which
 -- levels cliffs and small water and lies among nests that died with it; finish(made), which gets the parts that have an id, to wire them.
 -- A part has: name, position, direction, type; variation; goods, {name, count} or a list of those; slots, how many a body
--- holds; stays, for what the game would take away in time; fuel, coal for an arm that has none on its belt; id.
+-- holds; stays, for what the game would take away in time; fuel, coal for an arm that has none on its belt; recipe; id.
 
 local gardens = require("scripts.garden-growth")
 local own_turn = require("scripts.own-turn")
@@ -264,6 +264,7 @@ local function put_part(job, surface, part)
   if part.goods then fill(entity, part) end
   if part.fuel then entity.get_fuel_inventory().insert{name = "coal", count = part.fuel} end
   if part.stays then entity.corpse_expires = false end
+  if part.recipe and entity.type == "assembling-machine" and prototypes.recipe[part.recipe] then entity.set_recipe(part.recipe) end -- a furnace of Krastorio 2
   if part.id then job.made[part.id] = entity end
 end
 
