@@ -80,13 +80,12 @@ if petroleum then
 end
 
 -- Daisugi grove: 40% of what K2's greenhouse grows on the same 7x7, for a fifth of its power. That it needs no seeds is all it has
--- over the greenhouse, so it is there as early (the user, 2026-12-25): it comes with the first rainwater collector instead of
--- 200 tiles of garden, and is built of iron beams, as the greenhouse, instead of steel.
+-- over the greenhouse, so it is there as early (the user, 2026-12-25): it comes right after the rainwater collector instead of
+-- Gardening, and is built of iron beams, as the greenhouse, instead of steel.
 local grove, collector = "solarpunk-daisugi-grove", "solarpunk-rainwater-collector"
 raw["recipe"]["solarpunk-daisugi-cutting"].results[1].amount = 16
 swap(grove, "steel-plate", "kr-iron-beam")
 raw["technology"][grove].prerequisites = {collector}
-raw["technology"][grove].research_trigger = {type = "craft-item", item = collector}
 
 -- Steam -------------------------------------------------------------------------------------------
 
@@ -189,8 +188,10 @@ if seeding and seeding.hidden then
       effects[#effects + 1] = table.remove(seeding.effects, i)
     end
   end
-  technologies["solarpunk-seed-bomb"].prerequisites = {"solarpunk-gardening"}
-  raw["mod-data"]["solarpunk-steps"].data["solarpunk-seed-bomb"] = {"solarpunk-gardening"}
+  local bomb = technologies["solarpunk-seed-bomb"] -- as without Space Age: prototypes/steps.lua
+  bomb.prerequisites = {"solarpunk-gardening", "logistic-science-pack"}
+  bomb.unit = {count = 50, time = 30, ingredients = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}}}
+  raw["mod-data"]["solarpunk-steps"].data["solarpunk-seed-bomb"].was = {"solarpunk-gardening"}
 end
 
 -- Wind, with K2SO ---------------------------------------------------------------------------------

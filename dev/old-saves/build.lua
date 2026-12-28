@@ -113,6 +113,25 @@ local function veteran()
   end
 end
 
+-- Two forces that made one thing each, as nobody else here: from 0.17.0 to 0.21.2 the gate opened without the boardwalk, and overgrown refined
+-- concrete without the grass pavers. Each pair is one technology since 0.22.0, and whoever had one of a pair must keep it.
+local function makers()
+  local s = game.surfaces.workshop
+  for i, maker in ipairs{{"made fences", P .. "timber-fence", 5, {}}, {"made refined concrete", "refined-concrete", 1, {"concrete", P .. "gardening"}}} do
+    local force, x = game.create_force(maker[1]), 30 + i * 20
+    for _, name in pairs(maker[4]) do if force.technologies[name] then research(force, force.technologies[name]) end end
+    if force.recipes[maker[2]] then
+      force.recipes[maker[2]].enabled = true
+      put(s, "electric-energy-interface", x, -46, {force = force}) put(s, "substation", x, -40, {force = force})
+      local m = put(s, "assembling-machine-3", x - 4.5, -40.5, {force = force})
+      m.set_recipe(maker[2])
+      for _, part in pairs(prototypes.recipe[maker[2]].ingredients) do
+        if part.type == "item" then m.insert{name = part.name, count = part.amount * maker[3]} else m.insert_fluid{name = part.name, amount = part.amount * maker[3]} end
+      end
+    end
+  end
+end
+
 -- Shuts what the veteran's machines opened, all but what the new steps need. It has made what these steps wait for and researched
 -- what comes first, but the game only looks when the next one is made: so it is in a game that had this mod added half way.
 local function wait_again()
@@ -123,6 +142,16 @@ local function wait_again()
     if name ~= P .. "solar-kiln" and trigger.type == "craft-item" and made.get_input_count(trigger.item.name) >= trigger.count then
       force.technologies[name].researched = false
       waiting[#waiting + 1] = name
+    end
+  end
+  local more = true
+  while more do -- and what comes after those, as in play
+    more = false
+    for name in pairs(steps and steps.data or {}) do
+      local technology = force.technologies[name]
+      for before, first in pairs(technology.researched and technology.prerequisites or {}) do
+        if steps.data[before] and not first.researched then technology.researched, more = false, true end
+      end
     end
   end
   return waiting
@@ -239,7 +268,7 @@ local function setup()
   fill(s, -260, -220, 260, 220, "grass-1") s.destroy_decoratives{}
   s.freeze_daytime, s.daytime, s.peaceful_mode = true, 0, true
   game.map_settings.enemy_expansion.enabled = false
-  forces(s) one_of_each(s) workshop() veteran() railway(s, e) desert(s, e) slime(s, e) garden(s, e) machines(s, e)
+  forces(s) one_of_each(s) workshop() veteran() makers() railway(s, e) desert(s, e) slime(s, e) garden(s, e) machines(s, e)
   -- dirty air over grass and trees, and trees greyed by it in clean air
   for x = -255, -190, 5 do for y = 100, 215, 10 do
     local t = s.create_entity{name = "tree-01", position = {x, y}}

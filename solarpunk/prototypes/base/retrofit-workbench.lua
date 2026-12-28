@@ -124,7 +124,7 @@ data:extend({
   {
     type = "recipe",
     name = name,
-    enabled = false, -- opened by a step: prototypes/steps.lua
+    enabled = false, -- prototypes/steps.lua opens it
     energy_required = 0.5,
     ingredients =
     {

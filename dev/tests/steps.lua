@@ -1,9 +1,11 @@
--- What opens step by step (prototypes/steps.lua): a new game starts with three things of ours, and each step opens as soon as
--- enough of what it waits for has been made, and never before. Machines make all of it, and two things are made by hand.
+-- How our things open (prototypes/steps.lua): a new game starts with three of them. What costs science opens by research and by nothing else, all of it
+-- together. Each free step opens as soon as enough of what it waits for has been made, and never before: machines make all of it, two things by hand.
 
 return function(say, expect, lab_surface)
   local START = {["solarpunk-gravel-path"] = true, ["solarpunk-timber-fence"] = true, ["solarpunk-planter-box"] = true}
-  local force, player, surface, steps, machines
+  local TIMBERWORK = {["solarpunk-boardwalk"] = true, ["solarpunk-pier"] = true, ["solarpunk-timber-fence-gate"] = true, ["solarpunk-timber-wall"] = true,
+    ["solarpunk-timber-wall-gate"] = true} -- all that Timberwork opens
+  local force, player, surface, steps, machines, lab
   local late = {} -- steps that were wrong at the last look: the count and the technology may be a tick apart
 
   local function made(item)
@@ -129,19 +131,45 @@ return function(say, expect, lab_surface)
       end
       for name, seen in pairs(START) do expect(seen == "seen", name, "should be there from the start") end
 
+      -- Every recipe of ours is opened by one technology. All that opens something is on the research screen with a picture of its own, but for the
+      -- retired machines. What costs science comes after the packs that it costs.
+      local opener, science, free, retired = {}, 0, 0, 0
       steps = {}
-      local count, shown, retired = 0, 0, 0
-      for name in pairs(prototypes.mod_data["solarpunk-steps"].data) do
-        local prototype = prototypes.technology[name]
-        local trigger = prototype.research_trigger
-        if trigger.type == "craft-item" then
-          local item = type(trigger.item) == "table" and trigger.item.name or trigger.item
-          steps[name] = {item = item, count = trigger.count}
-          count, shown = count + 1, shown + (prototype.hidden and 0 or 1)
-          if name:find("^solarpunk%-retired%-") then retired = retired + 1 expect(name == "solarpunk-retired-" .. item and trigger.count == 1, name, "waits for its own machine", item) end
-        else expect(name == "solarpunk-beehive", name, "waits for a deed") end
+      for name, technology in pairs(prototypes.technology) do
+        local packs, trigger = technology.research_unit_ingredients, technology.research_trigger
+        for _, effect in pairs(technology.effects) do
+          local recipe = effect.type == "unlock-recipe" and effect.recipe
+          if recipe and recipe:find("^solarpunk%-") and not prototypes.recipe[recipe].hidden then
+            expect(not opener[recipe] or script.active_mods["space-age"] and recipe:find("^solarpunk%-sapling"), recipe, "is opened by", opener[recipe], "and by", name)
+            opener[recipe] = name
+          end
+        end
+        if name:find("^solarpunk%-retired%-") then
+          retired = retired + 1
+          expect(technology.hidden and trigger and trigger.count == 1 and name == "solarpunk-retired-" .. trigger.item.name, name, "waits for its own machine")
+        elseif name:find("^solarpunk%-") then
+          expect(not technology.hidden, name, "is on the research screen")
+          expect(helpers.is_valid_sprite_path("technology/" .. name), name, "has a picture")
+          if trigger then free = free + 1 else science = science + 1 end
+        end
+        if name:find("^solarpunk%-") and trigger and trigger.type == "craft-item" then steps[name] = {item = trigger.item.name, count = trigger.count} end
+        if name:find("^solarpunk%-") and #packs > 0 then
+          local before, more = {}, {technology}
+          while more[1] do
+            local one = table.remove(more)
+            for first, prototype in pairs(one.prerequisites) do if not before[first] then before[first] = true more[#more + 1] = prototype end end
+          end
+          for _, pack in pairs(packs) do expect(not prototypes.technology[pack.name] or before[pack.name], name, "costs", pack.name, "but doesn't come after it") end
+        end
       end
-      say(count, "steps,", shown, "on the research screen,", retired, "retired machines")
+      for name, recipe in pairs(prototypes.recipe) do
+        if name:find("^solarpunk%-") and not recipe.hidden and not recipe.enabled and not name:find("%-recycling$") then expect(opener[name], name, "is opened by nothing") end
+      end
+      for name, before in pairs(prototypes.mod_data["solarpunk-steps"].data) do -- for saves from before
+        expect(prototypes.technology[name], name, "is a technology")
+        expect(not before.kept or not before.kept.after or prototypes.item[before.kept.after], name, "was kept by whoever made", before.kept and before.kept.after)
+      end
+      say(science, "for science,", free, "free and on the research screen,", retired, "retired machines")
       look()
 
       -- Two old machines, by hand.
@@ -158,29 +186,35 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect(force.recipes["solarpunk-retired-burner-mining-drill"].enabled, "a drill opens the retired drill")
-      -- What a new game can reach without any research: paths, fences and hedges.
-      plan(function(item) return item:find("^solarpunk%-") and item ~= "solarpunk-garden-grass" and item ~= "solarpunk-sapling"
-        and item ~= "solarpunk-sprinkler" and item ~= "solarpunk-solar-kiln" and item ~= "solarpunk-beehive" and item ~= "solarpunk-flagstone-lawn"
-        and item ~= "solarpunk-grass-pavers" end)
+      -- Research: Timberwork, for its ten red packs. All it opens is shut until then, however many fences there are.
+      local function known(technology)
+        for _, first in pairs(technology.prerequisites) do known(first) end
+        technology.researched = true
+      end
+      known(force.technologies["automation-science-pack"])
+      plan(function(item) return false end)
+      machines["solarpunk-timber-fence"] = {place = 0, done = 0, crafts = 10}
       return 1
     end,
-    work("paths, fences and hedges"),
+    work("twenty fences"),
     function()
-      look()
-      for _, name in pairs{"boardwalk", "pier", "timber-bench", "timber-signpost", "garden-clutter", "timber-fence-gate", "timber-wall",
-        "timber-wall-gate", "hedge", "hedge-arch"} do expect(force.recipes["solarpunk-" .. name].enabled, name, "needs no research") end
-      expect(not force.recipes["solarpunk-topiary"].enabled, "topiary waits for Gardening")
-      expect(not force.recipes["solarpunk-rainwater-collector"].enabled, "the collector waits for Steam power")
-      force.technologies["steam-power"].researched = true
-      return 5
+      for name in pairs(TIMBERWORK) do expect(not force.recipes[name].enabled, name, "waits for science") end
+      lab = surface.create_entity{name = "lab", position = {-55, 26}, force = force} -- in reach of the last row of substations
+      lab.insert{name = "automation-science-pack", count = 10}
+      expect(force.add_research("solarpunk-timberwork"), "Timberwork can be researched")
+      return 6500
     end,
     function()
-      expect(force.recipes["solarpunk-rainwater-collector"].enabled, "a box made earlier counts once Steam power is there")
-      -- Everything else: the game's own technologies, and the garden's deeds, tested in planter-garden.
+      expect(force.technologies["solarpunk-timberwork"].researched and lab.get_item_count("automation-science-pack") == 0, "ten packs do for Timberwork")
+      for name in pairs(TIMBERWORK) do expect(force.recipes[name].enabled, name, "comes with Timberwork") end
+      expect(not force.recipes["solarpunk-timber-bench"].enabled, "and the bench waits for its own")
+      -- Everything else: the game's own technologies, and ours that cost science, or a deed tested elsewhere.
       for name, technology in pairs(force.technologies) do
         if not name:find("^solarpunk%-") and not technology.prototype.hidden then technology.researched = true end
       end
-      for _, name in pairs{"solarpunk-gardening", "solarpunk-beehive"} do force.technologies[name].researched = true end
+      for name, technology in pairs(force.technologies) do
+        if name:find("^solarpunk%-") and not steps[name] then technology.researched = true end
+      end
       return 5
     end,
     function()

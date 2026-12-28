@@ -183,26 +183,14 @@ return function(say, expect, lab_surface)
       end,
     },
 
-    -- The grove comes with the first rainwater collector, and needs no steel.
+    -- The grove comes right after the rainwater collector, and needs no steel.
     ["krastorio-grove"] =
     {
       function()
-        local force, surface = game.create_force("krastorio-grove"), lab_surface("krastorio-grove")
-        C = {force = force}
+        local technology = prototypes.technology["solarpunk-daisugi-grove"]
         expect(amount(recipe["solarpunk-daisugi-grove"].ingredients, "kr-iron-beam") == 10 and amount(recipe["solarpunk-daisugi-grove"].ingredients, "steel-plate") == 0, "built of iron beams")
-        force.technologies["automation"].researched = true
-        force.technologies["solarpunk-rainwater-collector"].researched = true
-        surface.create_entity{name = "electric-energy-interface", position = {0, -4}, force = force}
-        surface.create_entity{name = "substation", position = {4, -4}, force = force}
-        local maker = surface.create_entity{name = "assembling-machine-2", position = {0.5, 0.5}, force = force}
-        maker.set_recipe("solarpunk-rainwater-collector")
-        for _, part in pairs(recipe["solarpunk-rainwater-collector"].ingredients) do maker.insert{name = part.name, count = part.amount} end
-        expect(not force.technologies["solarpunk-daisugi-grove"].researched, "not before there is a collector")
-        return 1200
-      end,
-      function()
-        expect(C.force.technologies["solarpunk-daisugi-grove"].researched and C.force.recipes["solarpunk-daisugi-grove"].enabled, "the first collector brings the grove")
-        expect(not C.force.technologies["steel-processing"].researched, "before steel")
+        expect(table_size(technology.prerequisites) == 1 and technology.prerequisites["solarpunk-rainwater-collector"], "right after the collector")
+        expect(#technology.research_unit_ingredients == 1, "for red science alone")
       end,
     },
 

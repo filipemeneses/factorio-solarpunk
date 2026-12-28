@@ -64,7 +64,7 @@ data:extend({
     type = "recipe",
     name = name,
     categories = {"metallurgy"},
-    enabled = false, -- opened by a step: prototypes/steps.lua
+    enabled = false, -- prototypes/steps.lua opens it
     energy_required = 8,
     ingredients = {lava(100), item("calcite", 1), item("copper-plate", 4)}, -- calcite makes a melt run
     results = {item(name, 8)},
@@ -121,7 +121,7 @@ data:extend({
   {
     type = "recipe",
     name = name,
-    enabled = false, -- opened by a step: prototypes/steps.lua
+    enabled = false, -- prototypes/steps.lua opens it
     energy_required = 2,
     ingredients = {item("solarpunk-garden-grass", 1), item("stone", 10), item("calcite", 1)}, -- lime for the planet's sour ground
     results = {item(name, 1)},
