@@ -84,8 +84,8 @@ state("hold", HOLD * FULL.ticks * PACE, "full", "still") -- to `full`: after a s
 
 return function(launcher, parcel, remnants)
   local views = {
-    -- always there, under the silo's arms: what one sees while a parcel waits
-    {name = FULL.air, animation = pictures(FULL.sheet, {frame_count = TURN, animation_speed = TURN / FULL.ticks}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
+    -- always there, under the silo's arms: what one sees while a parcel waits. Without a name: a sound tied to it would play for as long as the launcher gathers
+    {animation = pictures(FULL.sheet, {frame_count = TURN, animation_speed = TURN / FULL.ticks}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
     {animation = sheet("floor", {frame = 1}), draw_in_states = covered, always_draw = true, secondary_draw_order = 100},
     {animation = sheet("floor", {frame = 1}), draw_in_states = {"full", "hold"}, always_draw = true, secondary_draw_order = 100},
     {animation = sheet("stop", {frame = STOP[1] + STOP[2] + STOP[3]}), draw_in_states = {"load", "unload"}, always_draw = true, secondary_draw_order = 101},
