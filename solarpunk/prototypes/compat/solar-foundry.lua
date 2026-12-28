@@ -1,6 +1,6 @@
 -- Solar foundry (5x5): the game's foundry on sunlight, the third after the solar kiln and the solar furnace (loaded only with Space Age).
--- Mirrors melt the ore, so it takes no power and pollutes nothing. It rests at night, and under a sun weaker than Nauvis's it works in turns:
--- scripts/solar-furnace.lua runs it with the other two.
+-- Three lenses melt the ore, without power and pollution. When the sun is weak or gone, electric coils take over if a pole reaches it, and without
+-- power it rests: scripts/solar-furnace.lua runs it with the other two, scripts/solar-foundry.lua its coils.
 --
 -- Like them it works as fast as the machine it follows, has half its module slots and no beacons, and needs air, so it stays off space platforms:
 -- there is no night up there, and it would melt for less than half of what the game's foundry costs.
@@ -54,13 +54,13 @@ item.icon, item.icon_size = icon, 64
 item.place_result = name
 item.order = item.order .. "-s[" .. name .. "]"
 
--- What a foundry is made of, and for the mirrors 50 tungsten plates and 50 steel plates more. Steel costs next to nothing once there are foundries,
+-- What a foundry is made of, and for the lenses and the coils 50 tungsten plates and 50 steel plates more. Steel costs next to nothing once there are foundries,
 -- the tungsten is what makes the price. Made where a foundry can be made: on Vulcanus.
 local recipe = ours(table.deepcopy(data.raw["recipe"]["foundry"]))
 recipe.icon, recipe.icon_size = nil, nil
 recipe.results = {{type = "item", name = name, amount = 1}}
-local mirrors = {{"tungsten-plate", 50}, {"steel-plate", 50}}
-for _, part in ipairs(mirrors) do
+local extra = {{"tungsten-plate", 50}, {"steel-plate", 50}}
+for _, part in ipairs(extra) do
   local there
   for _, ingredient in pairs(recipe.ingredients) do
     if ingredient.name == part[1] then ingredient.amount, there = ingredient.amount + part[2], true end
@@ -99,6 +99,6 @@ local coils =
 }
 
 data:extend({foundry, remnants, item, recipe, coils})
-retrofit(name, "foundry", mirrors) -- wherever the workbench stands: the foundry was made on Vulcanus
+retrofit(name, "foundry", extra) -- wherever the workbench stands: the foundry was made on Vulcanus
 data.raw["assembling-machine"]["solarpunk-retrofit-workbench"].localised_description =
   {"", {"entity-description.solarpunk-retrofit-workbench"}, " ", {"solarpunk.retrofit-foundry-too"}}
