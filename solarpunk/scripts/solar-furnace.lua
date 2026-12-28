@@ -57,12 +57,12 @@ local function its_turn(unit, second, share)
 end
 
 local function look(record, unit, second, sunny, share)
-  coils.look(record, sunny and its_turn(unit, second, share), function(spare) return its_turn(unit, second, spare) end,
-    sunny and resting(sunny, share) or nil)
+  coils.look(record, sunny and its_turn(unit, second, share), sunny and resting(sunny, share) or nil, its_turn, unit, second)
 end
 
 -- storage.furnaces[surface_index][slice][unit_number] = furnace; storage.sunny[surface_index] = boolean
--- storage.foundries[surface_index][slice][unit_number] = the solar foundry's record (scripts/solar-foundry.lua)
+-- storage.foundries[surface_index][slice][unit_number] = the solar foundry's record (scripts/solar-foundry.lua). They have TURN times as many
+-- slices: each holds those that start a turn in the same moment.
 -- storage.furnace_share[surface_index] = the share its furnaces follow now
 -- storage.furnace_changed[surface_index] = true for the second in which one of these two changed
 local function add(furnace)
@@ -73,6 +73,7 @@ local function add(furnace)
   kept[index] = slices
   -- Those with the same turn, every TURNth number, are spread over all slices.
   local slice = math.floor(unit / TURN) % SLICES
+  if foundry then slice = slice + -unit % TURN * SLICES end
   slices[slice] = slices[slice] or {}
   slices[slice][unit] = foundry and coils.record(furnace) or furnace
   if storage.sunny[index] == nil then storage.sunny[index] = sunlight.is_sunny(furnace.surface) end
@@ -211,9 +212,9 @@ lib.on_nth_tick =
     for index, slices in pairs(storage.foundries) do
       local sunny, share, changed = storage.sunny[index], storage.furnace_share[index], storage.furnace_changed[index]
       if changed or not sunny or share < 1 then
-        local foundries = slices[slice] or {}
-        for unit, record in pairs(foundries) do
-          if changed or (second + unit) % TURN == 0 then
+        for turn = changed and 0 or second % TURN, changed and TURN - 1 or second % TURN do
+          local foundries = slices[slice + turn * SLICES] or {}
+          for unit, record in pairs(foundries) do
             if record.entity.valid then look(record, unit, second, sunny, share) else foundries[unit] = nil end
           end
         end

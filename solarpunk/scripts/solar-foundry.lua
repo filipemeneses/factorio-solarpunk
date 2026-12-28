@@ -2,18 +2,19 @@
 -- away, its coils go on in its place wherever a pole reaches it. Without power it rests until the morning.
 --
 -- What draws the power is a hidden part under each foundry. While the foundry melts without the sun, it draws what the game's foundry would with
--- the same modules, and nothing at any other time. Its buffer holds one tick's worth, so its charge is the share of that power the network can
+-- the same modules, and nothing at any other time: then the game doesn't even update it. Its buffer holds one tick's worth, so its charge is the share of that power the network can
 -- spare. Measured in 2.1.28: 0.25 at a quarter of the power, 1 at all of it or more. The foundry works that share of the turns, so it
 -- slows down with its network as every machine does.
 --
 -- scripts/solar-furnace.lua keeps the foundries with the other solar furnaces' suns and turns, and has each looked at here once in every turn
--- without full sun: at night, or under a weak sun. In full sun nothing is looked at.
+-- without full sun: at night, or under a weak sun. One with work and all its power is only looked at every second time. In full sun nothing is
+-- looked at.
 
 local built = require("scripts.built")
 
 local FOUNDRY = "solarpunk-solar-foundry"
 local COILS = FOUNDRY .. "-coils"
-local SPARE = 0.01 -- a network that spares less gives nothing
+local FULL = 0.99 -- of the power: enough to work all the time
 
 local coils = {}
 
@@ -35,22 +36,30 @@ local function part_of(foundry)
     part = foundry.surface.create_entity{name = COILS, position = foundry.position, force = foundry.force, create_build_effect_smoke = false}
     part.destructible = false
   end
-  part.power_usage = 0
+  part.disabled_by_script = true
   storage.foundry_coils[id] = part
   return part
 end
 
--- What scripts/solar-furnace.lua keeps of a foundry: {entity, part, draws = joules a tick, share = the share of them the network gave when it
--- last drew any, shows = what its status says, or "" while it works}
+-- What scripts/solar-furnace.lua keeps of a foundry: {entity, part, draws = whether it draws power, rate = how much then, in joules a tick,
+-- share = the share of that the network gave when it last drew any, shows = what its status says, or "" while it works}
 function coils.record(foundry)
-  return {entity = foundry, part = part_of(foundry), draws = 0}
+  return {entity = foundry, part = part_of(foundry), draws = false}
 end
 
-local function draw(record, joules)
-  if record.draws == joules then return end
-  record.draws = joules
-  if joules > 0 then record.part.electric_buffer_size = joules end
-  record.part.power_usage = joules
+-- While it is off, the game leaves the part alone, and the network still fills its buffer. That tells that there is power.
+local function draw(record, on)
+  if on then
+    local rate = full_power() * math.max(0.2, 1 + record.entity.consumption_bonus)
+    if record.rate ~= rate then
+      record.rate = rate
+      record.part.electric_buffer_size, record.part.power_usage = rate, rate
+    end
+  end
+  if record.draws ~= on then
+    record.draws = on
+    record.part.disabled_by_script = not on
+  end
 end
 
 local function show(record, shows, status)
@@ -60,32 +69,37 @@ local function show(record, shows, status)
   record.entity.custom_status = status
 end
 
--- Sun for the coming turn, or if not, power. `works(share)` tells whether this turn is one of that share of all turns, and `resting` is what a
--- foundry says that has to wait for its turn in weak sunlight, nil at night.
-function coils.look(record, sun, works, resting)
+-- Sun for the coming turn, or if not, power. `its_turn(unit, second, share)` tells whether this turn is one of that share of all turns, and
+-- `resting` is what a foundry says that has to wait for its turn in weak sunlight, nil at night.
+function coils.look(record, sun, resting, its_turn, unit, second)
+  if record.steady and not sun then
+    record.steady = nil
+    return
+  end
   local foundry, part = record.entity, record.part
   if not part.valid then
     part = part_of(foundry)
-    record.part, record.draws, record.share = part, 0, nil
+    record.part, record.draws, record.rate, record.share = part, false, nil, nil
   end
-  if record.draws > 0 then record.share = part.energy / record.draws end
+  local energy = part.energy
+  if record.draws then record.share = energy / record.rate end
   if sun then
-    draw(record, 0)
+    record.steady = nil
+    draw(record, false)
     return show(record, "")
   end
-  local share = part.energy > 0 and (record.share or 1) or 0
+  if energy == 0 then
+    draw(record, false)
+    if resting then return show(record, "weak", resting) else return show(record, "night", NIGHT) end
+  end
+  local share = record.share or 1
   -- A foundry that is paused in the middle of its work wants power, so that its share can be seen.
   local busy
   if record.shows == "" then busy = foundry.status == defines.entity_status.working else busy = foundry.is_crafting() end
-  if busy then draw(record, full_power() * math.max(0.2, 1 + foundry.consumption_bonus))
-  else
-    draw(record, 0)
-    record.share = nil
-  end
-  if share < SPARE then
-    if resting then show(record, resting.label[2], resting) else show(record, "night", NIGHT) end
-  elseif share > 1 - SPARE or works(share) then show(record, "")
-  else show(record, "low", LOW) end
+  draw(record, busy)
+  if not busy then record.share = nil end
+  record.steady = busy and record.share and share > FULL or nil
+  if share > FULL or its_turn(unit, second, share) then show(record, "") else show(record, "low", LOW) end
 end
 
 if not prototypes.entity[FOUNDRY] then return coils end

@@ -201,7 +201,7 @@ return function(say, expect, lab_surface)
         for _, case in pairs(C.nets) do
           if not case.idle then feed(case.foundry) end
           local part = case.surface.find_entities_filtered{name = COILS}[1]
-          case.drawn, case.looks = case.drawn + math.min(part.power_usage, part.energy) / case.U, case.looks + 1
+          case.drawn, case.looks = case.drawn + (part.disabled_by_script and 0 or math.min(part.power_usage, part.energy) / case.U), case.looks + 1
         end
         if game.tick < C.till then return 10, true end
         return 1
