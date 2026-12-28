@@ -26,13 +26,12 @@ local STEPS =
 
   -- From the planter box: its first water, then its garden (prototypes/base/gardening.lua), then all that grows from there.
   {"solarpunk-rainwater-collector", after = "solarpunk-planter-box", needs = {"steam-power"}, shown = true},
-  {"solarpunk-metal-garden", after = "solarpunk-planter-box", needs = {"railway"}, since = "0.21.0", shown = true}, -- when ore begins to lie far off
   {"solarpunk-hedge", after = "solarpunk-planter-box"},
   {"solarpunk-hedge-arch", after = "solarpunk-hedge", count = 10},
   {"solarpunk-topiary", after = "solarpunk-hedge", count = 20, needs = {"solarpunk-gardening"}},
   {"solarpunk-beeswax-lantern", after = "solarpunk-beehive", needs = {"solarpunk-beehive"}, was = {}, shown = true},
   {"solarpunk-seed-bomb", after = "solarpunk-sapling", count = 5, needs = {"solarpunk-gardening"}, shown = true},
-  {"solarpunk-half-moon", after = "solarpunk-garden-grass", count = 5, needs = {"solarpunk-gardening"}, since = "0.22.0", shown = true},
+  {"solarpunk-half-moon", after = "solarpunk-garden-grass", count = 5, needs = {"solarpunk-gardening"}, since = "0.21.0", shown = true},
   {"solarpunk-garden-pond", after = "solarpunk-sprinkler", needs = {"concrete", "solarpunk-gardening"}, shown = true},
 
   {"solarpunk-living-wall", after = "stone-wall", count = 10, needs = {"stone-wall", "solarpunk-gardening"}, since = "0.23.0", shown = true},

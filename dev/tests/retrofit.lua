@@ -10,7 +10,7 @@ return function(say, expect, lab_surface)
   local WANT = -- written out here and not read from the prototypes, or a wrong number would pass
   {
     ["solarpunk-retrofit-solar-kiln"] =
-      {makes = KILN, seconds = 2, takes = {["stone-furnace"] = 1, ["iron-plate"] = 5, [LENS] = 5, ["iron-gear-wheel"] = 2}},
+      {makes = KILN, seconds = 2, takes = {["stone-furnace"] = 1, ["stone-brick"] = 5, ["iron-plate"] = 5, [LENS] = 5, ["iron-gear-wheel"] = 2}},
     ["solarpunk-retrofit-solar-furnace-from-steel-furnace"] =
       {makes = FURNACE, seconds = 5, takes = {["steel-furnace"] = 1, ["steel-plate"] = 4, [LENS] = 10, ["iron-gear-wheel"] = 5}},
     ["solarpunk-retrofit-solar-furnace-from-electric-furnace"] =

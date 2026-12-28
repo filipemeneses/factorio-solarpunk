@@ -1373,7 +1373,6 @@ for name, steps in pairs(require("retired-machines")(say, expect, lab_surface)) 
 for name, steps in pairs(require("retrofit")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("sun-lily")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("solar-canopy")(say, expect, lab_surface)) do tests[name] = steps end
-for name, steps in pairs(require("metal-garden")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("half-moon")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("living-wall")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("vulcanus-decor")(say, expect, lab_surface)) do tests[name] = steps end

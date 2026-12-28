@@ -2,8 +2,9 @@
 --
 -- One rule for all the numbers: the old machine takes the place of the parts it is made of, and the rest is paid as in the
 -- normal recipe. So an old machine is worth as much as its parts, and nobody saves metal by making a new one for the bench.
--- Only the stone furnace counts for more than it is made of: its 5 stone stand for 10 bricks, which take 20 stone and a
--- furnace's time. That closes no loop: a recycled kiln gives 2.5 bricks, just what a furnace makes of 5 stone.
+-- Only the stone furnace counts for a little more than it is made of: its 5 stone stand for 5 of the 10 bricks, which take 10 stone
+-- and a furnace's time. So a kiln made of a new furnace costs 0.86 of a normal one; without the other 5 bricks it was 0.56.
+-- That closes no loop: a recycled kiln gives 2.5 bricks.
 
 local function retrofit(made, old, parts, suffix)
   local plain = data.raw["recipe"][made]
@@ -32,8 +33,8 @@ local function retrofit(made, old, parts, suffix)
   }})
 end
 
-retrofit("solarpunk-solar-kiln", "stone-furnace", -- its stones, for the 10 bricks
-  {{"iron-plate", 5}, {"copper-plate", 5}, {"iron-gear-wheel", 2}})
+retrofit("solarpunk-solar-kiln", "stone-furnace", -- its stones, for 5 of the 10 bricks
+  {{"stone-brick", 5}, {"iron-plate", 5}, {"copper-plate", 5}, {"iron-gear-wheel", 2}})
 retrofit("solarpunk-solar-furnace", "steel-furnace", -- 6 of the 10 steel, and the lining
   {{"steel-plate", 4}, {"copper-plate", 10}, {"iron-gear-wheel", 5}}, "-from-steel-furnace")
 retrofit("solarpunk-solar-furnace", "electric-furnace", -- all of the steel, and the lining

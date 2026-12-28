@@ -2,6 +2,7 @@
 -- cloned or moved, leaves the green for good, and is no obstacle. Upgrades: see upgrades.
 return function(say, expect, lab_surface)
   local NAME, REACH = "solarpunk-half-moon", 5.5
+  local THIRD = 10 * 3600 -- of the 30 minutes that one takes
   local N, E, S = defines.direction.north, defines.direction.east, defines.direction.south
   local GRASS, SOIL = {"grass-1", "grass-2", "grass-3", "grass-4"}, {"dirt-4", "dirt-6"}
   local s, C
@@ -58,12 +59,12 @@ return function(say, expect, lab_surface)
       end
       local left = s.find_decoratives_filtered{area = area(AT.plain), name = "red-desert-bush"}
       expect(#left == 1 and left[1].position.x == 4, "it is dug free of shrubs, and only there", #left, left[1] and left[1].position.x)
-      return 5 * 3600
+      return THIRD
     end,
     function()
       for name, at in pairs(AT) do
         local green, soil = count(GRASS, at), count(SOIL, at)
-        say(name, "after 5 minutes: grass", green, "soil", soil, "mean distance", far(GRASS, at))
+        say(name, "after 10 minutes: grass", green, "soil", soil, "mean distance", far(GRASS, at))
         if name ~= "mixed" then
           expect(green >= 20 and green <= 32 and soil == 8, name, "is a third done", green, soil)
           expect(far(GRASS, at) < 3 and far(SOIL, at) > far(GRASS, at), name, "greens from the inside out", far(GRASS, at), far(SOIL, at))
@@ -77,20 +78,20 @@ return function(say, expect, lab_surface)
       script.raise_script_teleported{entity = C.moved, old_surface_index = s.index, old_position = {40, 20}}
       C.turned.rotate{by_player = game.players[1]} -- one that stands turns about, as everything does that is longer than wide
       expect(C.turned.direction == S, "it can be turned", C.turned.direction)
-      return 5 * 3600
+      return THIRD
     end,
     function()
       expect(growth(C.turned) == NAME .. "-growth-1-south", "what grows on it turns with it", growth(C.turned))
       expect(count(GRASS, AT.mined) == C.green and count(SOIL, AT.mined) == 8, "one that is gone greens nothing more, and leaves the green",
         count(GRASS, AT.mined), C.green)
-      return 5 * 3600 + 600
+      return THIRD + 600
     end,
     function()
       for name, at in pairs(AT) do
         if name ~= "mined" and name ~= "moved" then
           local green, soil = count(GRASS, at), count(SOIL, at)
           local _, most = far(GRASS, at)
-          say(name, "after 15 minutes: grass", green, "soil", soil, "farthest", most)
+          say(name, "after 30 minutes: grass", green, "soil", soil, "farthest", most)
           expect(soil == 0, name, "is done", soil)
           expect(most <= REACH, name, "keeps to its reach", most)
           if name ~= "mixed" then expect(green == 88, name, "greens 88 tiles", green) end
@@ -111,7 +112,7 @@ return function(say, expect, lab_surface)
       expect(s.count_tiles_filtered{name = GRASS, area = {{51, 51}, {69, 69}}} == 88, "the clone is done as well",
         s.count_tiles_filtered{name = GRASS, area = {{51, 51}, {69, 69}}})
       C.green = count(GRASS, AT.plain)
-      return 5 * 3600 + 600
+      return THIRD + 600
     end,
     function()
       expect(s.count_tiles_filtered{name = GRASS, position = {40, 24}, radius = REACH - 0.5} >= 75, "the moved one greens all of its new place",

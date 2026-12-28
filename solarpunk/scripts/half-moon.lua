@@ -1,5 +1,5 @@
 -- A half-moon holds the rain, and the bare ground round it turns green by itself: damp soil first, wild grass after it, from
--- the inside out, in 15 minutes. The green stays for good, also without the half-moon.
+-- the inside out, in 30 minutes. The green stays for good, also without the half-moon.
 --
 -- Each half-moon is looked at once in EVERY ticks, a few of them at a time (scripts/queue.lua), and each look does a few tiles.
 -- After the last one it is forgotten, so a finished half-moon costs nothing. Nothing is looked up when one is built, so a
