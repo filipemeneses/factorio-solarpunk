@@ -1382,6 +1382,7 @@ for name, steps in pairs(require("feeding-mycelium")(say, expect, lab_surface)) 
 for name, steps in pairs(require("aquilo-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("fulgora-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("electric-launcher")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("launcher-orders")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("green-bridge")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("figures")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-fence")(say, expect, lab_surface)) do tests[name] = steps end
