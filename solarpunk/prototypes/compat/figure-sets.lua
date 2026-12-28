@@ -22,7 +22,7 @@ return
 {
   {
     name = "solarpunk-lava-figures",
-    looks = {"first", "second", "third", "fourth", "fifth", "sixth"},
+    looks = {"rooster", "camel", "tortoise", "elephant", "dragon", "smith"},
     sides = 4,
     glows = true, -- what only Vulcanus can: the lava in their cracks
     planet = "vulcanus",
