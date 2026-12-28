@@ -81,6 +81,9 @@ local substation =
   pictures = graphics.pictures,
   connection_points = graphics.connection_points,
   water_reflection = graphics.water_reflection,
+  light = graphics.light, -- a work lamp, lit while it is connected
+  active_picture = graphics.active_picture,
+  stateless_visualisation = graphics.stateless_visualisation, -- foam at its feet
   radius_visualisation_picture =
   {
     layers =

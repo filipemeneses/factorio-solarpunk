@@ -37,6 +37,7 @@ local function turbine(spec)
   -- Packed as 4x4 pieces: the empty space between the blades stays out of video memory.
   for _, layer in pairs(entity.animation.layers) do layer.dice = 4 end
   entity.continuous_animation = true
+  entity.stateless_visualisation = graphics.stateless_visualisation -- the foam round the one at sea
   entity.rotated_sound = require("prototypes.quiet-turn") -- all of them face the wind
   entity.energy_source =
   {
