@@ -93,7 +93,7 @@ end
 for _, row in ipairs(require("prototypes.base.retired-list")) do
   for _, machine in ipairs(row) do
     local name = "solarpunk-retired-" .. machine
-    if data.raw["recipe"][name] then STEPS[#STEPS + 1] = {name, after = machine, was = machine} end
+    if data.raw["recipe"][name] then STEPS[#STEPS + 1] = {name, after = machine, was = machine, since = row.since} end
   end
 end
 
