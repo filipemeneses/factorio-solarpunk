@@ -45,22 +45,22 @@ launcher.lamp_energy_usage = "0kW"
 launcher.energy_source = {type = "electric", usage_priority = "secondary-input", drain = "100kW"}
 launcher.heating_energy = "200kW"
 
--- No doors, no countdown and no engine to warm up.
+-- No countdown and no engine to warm up. Its door is the shutter over the chute.
 launcher.alarm_sound, launcher.quick_alarm_sound, launcher.clamps_on_sound, launcher.clamps_off_sound = nil, nil, nil, nil
 launcher.doors_sound, launcher.raise_rocket_sound = nil, nil
 launcher.alarm_trigger, launcher.clamps_on_trigger, launcher.clamps_off_trigger, launcher.doors_trigger, launcher.raise_rocket_trigger = nil, nil, nil, nil, nil
 launcher.times_to_blink = 1
-launcher.light_blinking_speed = 1 / 30
+launcher.light_blinking_speed = 1
 launcher.door_opening_speed = 1 / 30
 launcher.rocket_rising_delay = 1
-launcher.launch_wait_time = 30
+launcher.launch_wait_time = 140 -- ticks from a ship's call to the throw. Not less: the pictures that cover the silo's arms while they get ready have to be over (see the graphics file)
 
 local flight = copy(data.raw["rocket-silo-rocket"]["rocket-silo-rocket"])
 flight.name = launcher.rocket_entity
-flight.rising_speed = 1 / 60
-flight.engine_starting_speed = 1 / 60
-flight.flying_speed = 1 / 600 -- thrown, so fastest at the start
-flight.flying_acceleration = 0.002
+flight.rising_speed = 1
+flight.engine_starting_speed = 1
+flight.flying_speed = 0.325 / 256 -- of its way of 256 tiles, a tick. For the first ticks it is out of sight: the arm still carries it to the chute (see the graphics file)
+flight.flying_acceleration = 0.02 -- 2% faster each tick
 for _, part in ipairs({"glow_light", "rocket_glare_overlay_sprite", "rocket_flame_animation", "rocket_flame_left_animation", "rocket_flame_right_animation",
                        "rocket_smoke_top1_animation", "rocket_smoke_top2_animation", "rocket_smoke_top3_animation",
                        "rocket_smoke_bottom1_animation", "rocket_smoke_bottom2_animation"}) do
