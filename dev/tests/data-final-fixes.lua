@@ -57,3 +57,15 @@ for kind in pairs(defines.prototypes.entity) do
   end
 end
 assert(not next(TALL), "no prototype " .. tostring(next(TALL)))
+
+-- Shadows of a character are never cut into pieces. Renai Transportation copies every character and puts one empty pixel in place of its
+-- shadows, and the game can't cut that: it stopped while it loaded the sprites.
+for name, character in pairs(data.raw["character"]) do
+  for _, animations in pairs(character.animations or {}) do
+    for key, animation in pairs(animations) do
+      for _, layer in pairs(type(animation) == "table" and animation.layers or {}) do
+        assert(not (layer.draw_as_shadow and (layer.dice or layer.dice_x or layer.dice_y)), name .. ": the shadow of " .. key .. " is cut into pieces")
+      end
+    end
+  end
+end

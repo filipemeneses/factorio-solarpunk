@@ -10,7 +10,9 @@ local function layer(name, directions, extra)
   {
     width = sheet.width, height = sheet.height, shift = {sheet.x, sheet.y}, scale = 0.5,
     frame_count = sheet.frame_count, line_length = sheet.line_length, direction_count = directions, usage = "player",
-    dice = 4, -- packed as 4x4 pieces: the empty space around him stays out of video memory
+    -- Packed as 4x4 pieces: the empty space around him stays out of video memory. Shadows stay whole. Renai Transportation copies every
+    -- character and puts one empty pixel in place of its shadows, and the game doesn't start if it has to cut that into pieces.
+    dice = not extra.draw_as_shadow and 4 or nil,
   }
   if sheet.files == 1 then
     out.filename = PATH .. name .. ".png"
