@@ -392,6 +392,7 @@ run only the tests it touches, such as `python dev\check.py tests beehive`. When
 
 Only one full check runs at a time, whichever worktree starts it: a second one says which it waits for and starts by itself
 when that ends. `tests` without names counts as a full check too. Branches from before this change don't wait yet.
+At most three games run at once on the whole computer, whichever worktrees start them (`GAMES` in `dev/check.py`).
 
 This needs Windows, Python and the game, and shows no window. It works on a copy of the mod made at the start.
 

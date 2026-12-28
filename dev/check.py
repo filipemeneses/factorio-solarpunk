@@ -20,7 +20,7 @@ Every map has the same seed, so a failure comes back. Now and then run `tests --
 the map. The seed is printed. Exits with 1 if anything failed; the logs of failures stay in dev/profiles/check-failed.
 To run one test and read its log, dev/run.ps1 -Mode test is still the quicker way.
 """
-import argparse, hashlib, io, itertools, json, msvcrt, os, queue, random, re, shutil, socket, subprocess, sys, tarfile, threading, time, zipfile
+import argparse, contextlib, functools, hashlib, io, itertools, json, msvcrt, os, queue, random, re, shutil, socket, subprocess, sys, tarfile, threading, time, zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -56,6 +56,7 @@ SLOW = ("restoration-fade", "planet-wind", "balance-power", "dead-trees-port", "
 MEASURES = ("balance-cloud", "balance-port", "balance-land", "balance-drive", "balance-garden")  # long measurements that check nothing: only run when named
 TICKS = 3_000_000  # far more than any test needs: --timeout is what stops one that hangs
 LOW = subprocess.BELOW_NORMAL_PRIORITY_CLASS
+GAMES = 3  # at a time on this computer, whichever worktrees run them: each fills a core and more, and beyond that all of them only get slower
 
 # Values the game never reads that do no harm, and why. Anything else fails the check.
 HARMLESS = {
@@ -66,12 +67,33 @@ HARMLESS = {
 }
 
 
+@functools.lru_cache
+def shared():
+    """The folder that all worktrees of this repository have in common."""
+    return Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=REPO, stdout=subprocess.PIPE,
+                               check=True, text=True).stdout.strip())
+
+
+@contextlib.contextmanager
+def place():
+    """One of the places for a game on this computer (GAMES), held while the block runs. Windows frees it when the process ends."""
+    folder = shared() / "solarpunk-games"
+    folder.mkdir(exist_ok=True)
+    while True:
+        for i in range(GAMES):
+            with open(folder / f"{i}.lock", "a+") as lock:
+                lock.seek(0)
+                try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                except OSError: continue
+                yield
+                return
+        time.sleep(0.5)
+
+
 def take_turn():
     """Waits until no other worktree of this repository does a long run, and gives the open lock file. Two at once take about
     three times as long. Windows frees the lock when the process ends, however it ends."""
-    shared = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=REPO, stdout=subprocess.PIPE,
-                            check=True, text=True).stdout.strip()
-    lock, told = open(Path(shared) / "solarpunk-full-check.lock", "a+", encoding="utf8"), False
+    lock, told = open(shared() / "solarpunk-full-check.lock", "a+", encoding="utf8"), False
     while True:
         lock.seek(1 << 20)  # far past the text, which others can then still read
         try: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
@@ -144,8 +166,9 @@ def own_copy(root):
 def factorio(root, *args, timeout=300):
     """(exit code, output). The code is None when time ran out; the game is stopped then."""
     try:
-        run = subprocess.run([FACTORIO, "-c", str(root / "config.ini"), "--disable-audio", *map(str, args)], timeout=timeout,
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=LOW)
+        with place():
+            run = subprocess.run([FACTORIO, "-c", str(root / "config.ini"), "--disable-audio", *map(str, args)], timeout=timeout,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=LOW)
         return run.returncode, run.stdout.decode("utf8", "replace")
     except subprocess.TimeoutExpired as late:
         return None, (late.stdout or b"").decode("utf8", "replace")
@@ -160,7 +183,7 @@ def serve(root, save, until, timeout):
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     log = root / "server.txt"
-    with open(log, "wb") as out:
+    with place(), open(log, "wb") as out:
         game = subprocess.Popen([FACTORIO, "-c", str(root / "config.ini"), "--start-server", str(save), "--server-settings",
                                  str(root / "server-settings.json"), "--bind", "127.0.0.1", "--port", str(port)],
                                 stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=LOW)
@@ -500,10 +523,10 @@ def main():
     parser.add_argument("what", nargs="?", choices=["all", "tests", "reload", "old-saves", "fields", "locale", "art"], default="all")
     parser.add_argument("names", nargs="*", help="tests: parts of the names to run; old-saves: releases, or all")
     parser.add_argument("--setup", choices=list(SETUPS), help="only this setup, with all its tests")
-    parser.add_argument("--jobs", type=int, default=6, help="games at a time")
+    parser.add_argument("--jobs", type=int, default=GAMES, help=f"games at a time, {GAMES} at most on the whole computer")
     parser.add_argument("--seed", default="1", help="tests: a map seed, or random")
     parser.add_argument("--timeout", type=int, default=900,
-                        help="seconds one game may take. The longest needs about 100 with six at a time")
+                        help="seconds one game may take. The longest needs about 100")
     parser.add_argument("--commit", help="check this commit instead of the files in the folder")
     parser.add_argument("--plant", action="store_true", help="reload: add a fault on purpose, to see that it is found")
     args = parser.parse_args()
