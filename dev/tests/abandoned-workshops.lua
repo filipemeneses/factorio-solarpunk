@@ -615,11 +615,11 @@ return function(say, expect, lab_surface)
     {
       function() -- the map of this run itself, by the game's own events
         C.plan, C.plan2 = remote.call(SHOP, "plan", 1), remote.call(SHOP, "plan", 2)
-        return 60, #state().placed < 3 and game.tick < 5900
+        return 60, #state().placed < 2 and game.tick < 5900
       end,
       function()
         local found, surface, force = state().asleep, game.surfaces.nauvis, game.forces.player
-        expect(state().next == 4 and #found == 3 and #state().tries == 0, "the first three stand on a new map", state().next, #found, #state().tries)
+        expect(state().next == 3 and #found == 2 and #state().tries == 0, "the first two stand on a new map", state().next, #found, #state().tries)
         if found[2] then
           say("the second at", found[2].x, found[2].y, "tiles from the start:", far(found[2]))
           expect(farther_out(found[1], found[2]), "the second stands farther out")
@@ -638,7 +638,7 @@ return function(say, expect, lab_surface)
         end
         surface.request_to_generate_chunks({900, 0}, 6)
         surface.force_generate_chunk_requests()
-        C.found, C.next, C.begun = {}, 4, game.tick
+        C.found, C.next, C.begun = {}, 3, game.tick
         return 200
       end,
       function() -- each later one only gets its place when players have found the one two before it
@@ -659,7 +659,7 @@ return function(say, expect, lab_surface)
         expect(parts_there(surface, plan, shop.x, shop.y, "neutral") == 0, plan.name, "stands whole")
         expect(surface.count_entities_filtered{position = {shop.x, shop.y}, radius = 60, force = "enemy"} == 0, plan.name, "no nest near")
         local last = state().placed[C.next - 1]
-        expect(beside(last, shop) <= 64, plan.name, "where a signpost can show it", beside(last, shop))
+        expect(not remote.call(SHOP, "plan", C.next - 1).signpost or beside(last, shop) <= 64, plan.name, "where a signpost can show it", beside(last, shop))
         C.next, C.asked = C.next + 1, nil
         return 140, remote.call(SHOP, "plan", C.next) ~= nil
       end,

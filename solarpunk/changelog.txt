@@ -3,7 +3,7 @@ Version: 0.25.0
 Date: 2026-12-28
   Major Features:
     - Abandoned places: seven overgrown ruins on Nauvis, from a small workshop to a whole city. In a new game the first stands just past the edge of the map you are shown at the start, and each next one farther out. Repair one, and it runs again and is yours with all that stands in it, or take it apart. You never need them, and a map setting turns them off.
-    - Lit ice path: blocks sawn from ice, with light frozen into them. The floor glows by itself in the dark, without power, and is as good underfoot as concrete. It is the one floor that Aquilo never covers with snow. Machines, belts and pipes can't stand on it, as on the planet's own ice. 10 ice and 1 lamp make 10, by hand. It lies on every planet and opens after 10 ice, once you know Lithium processing. Space Age only.
+    - Lit ice path: blocks sawn from ice, with light frozen into them. The floor glows by itself in the dark, without power, and is as good underfoot as concrete. Aquilo never covers it with snow. Machines, belts and pipes can't stand on it, as on the planet's own ice. 10 ice and 1 lamp make 10, by hand. It lies on every planet and opens after 10 ice, once you know Lithium processing. Space Age only.
     - Ice lantern: a candle in a shell of ice, warm at its heart, with a wide, cold blue glow around it. It burns day and night without power or heat, on every planet. 8 ice and 1 beeswax make 8, by hand. It opens after 20 lit ice path, once you keep bees. Space Age only.
   Features:
     - Two more retired machines: the rocket silo and the cargo landing pad. Each is made of the machine itself and 5 wood, and opens after your first such machine.

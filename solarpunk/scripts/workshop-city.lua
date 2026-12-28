@@ -218,5 +218,5 @@ return lay.done
   gap = {-7, 18, NORTH, "big-electric-pole"},
   rough = true,
   finish = wire,
-  lit = {39.5, 4.5}, -- the last lamp of the avenue
+  lit = {{33, -5}, {40, 5}}, -- the last lamps of the avenue, on both sides
 }

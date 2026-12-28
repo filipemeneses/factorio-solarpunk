@@ -394,5 +394,46 @@ return function(say, expect, lab_surface)
         return 1
       end,
     },
+
+    -- What a change of mods, players who take something away, and other mods do to a place that sleeps.
+    ["workshop-kept"] =
+    {
+      build("city"),
+      function()
+        C.tiles = function()
+          local tiles = {}
+          for _, tile in pairs{"garden-grass", "flower-meadow", "cottage-garden", "flower-garden", "flower-carpet"} do
+            tiles[#tiles + 1] = C.s.count_tiles_filtered{area = area_of(C.plan), name = "solarpunk-" .. tile}
+          end
+          return serpent.line(tiles)
+        end
+        C.before, C.asleep = C.tiles(), #state().asleep
+        remote.call("solarpunk-gardens", "find_again")
+        remote.call("solarpunk-gardens", "set_growth_speed", 100)
+        return 3600
+      end,
+      function()
+        expect(C.tiles() == C.before, "its garden sleeps on after a change of mods", C.before, C.tiles())
+        local lamps = {}
+        for _, part in pairs(C.plan.parts) do if part.step then lamps[#lamps + 1] = part.position end end
+        C.last = lamps[#lamps]
+        C.s.find_entity("small-lamp", C.last).destroy()
+        C.s.create_entity{name = "wooden-chest", position = {C.plan.left + 0.5, C.plan.top + 0.5}, force = "player"}
+        return 300
+      end,
+      function()
+        expect(#state().asleep == C.asleep, "waits on when one lamp is gone")
+        for _, lamp in pairs(C.s.find_entities_filtered{type = "lamp", area = {{33, -5}, {40, 5}}}) do lamp.destroy() end
+        return 300
+      end,
+      function()
+        expect(#state().asleep == C.asleep - 1, "is nobody's no longer once somebody takes it apart")
+        local left = 0
+        for _, entity in pairs(C.s.find_entities_filtered{area = area_of(C.plan), force = "neutral", type = {"lamp", "electric-pole", "solar-panel"}}) do left = left + 1 end
+        expect(left == 0, "the rest of it is theirs, for their robots too", left)
+        remote.call("solarpunk-gardens", "set_growth_speed", 1)
+        return 1
+      end,
+    },
   }
 end

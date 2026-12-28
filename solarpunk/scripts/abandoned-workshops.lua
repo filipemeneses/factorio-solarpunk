@@ -4,7 +4,7 @@
 --
 -- On a new map the first stands just past the edge of the map that players are shown at the start, so that they come upon it,
 -- and each next one in a ring farther out, never close to another. The map's seed draws the chunks: the same seed gives the
--- same places, whichever way a player goes. The first three get their places at once, and each later one when players have
+-- same places, whichever way a player goes. The first two get their places at once, and each later one when players have
 -- found the one two before it: land that nobody goes to would only make the save larger. On a map that is already under way
 -- they stand on new land beyond the first ring, a little aside of where players go. Whatever anybody has seen stays as it is.
 --
@@ -22,7 +22,7 @@
 --
 -- A plan (scripts/workshop-*.lua) has: name; ground, rows of letters, and tiles, what each letter lays; left and top, where
 -- the first letter lies, from its middle; parts; and how to tell that it runs: proof (areas whose belts all carry something),
--- lit (where a lamp has power) or missing. It may have: signpost, where its board stands; rough, for a large one, which
+-- lit (an area with a lamp that has power) or missing. It may have: gap, the tile where its part is missing; signpost, where its board stands; rough, for a large one, which
 -- levels cliffs and small water and lies among nests that died with it; finish(made), which gets the parts that have an id, to wire them.
 -- A part has: name, position, direction, type; variation; goods, {name, count} or a list of those; slots, how many a body
 -- holds; stays, for what the game would take away in time; fuel, coal for an arm that has none on its belt; recipe; id.
@@ -45,10 +45,11 @@ local APART = 250          -- tiles between two workshops, at least
 local ASIDE = 64           -- tiles beside the way a signpost shows, at most: whoever walks along it sees the workshop on the map
 local ONE_IN = 8           -- of the chunks farther out, so that it doesn't stand right behind the old edge of the map
 local WIDER = 3            -- rings farther out to look in when there is no place in its own
-local EARLY = 3            -- of them get their places at once on a new map
+local EARLY = 2            -- of them get their places at once on a new map
 local TREES = 40           -- a chunk with more is a forest
 local NESTS = 42           -- tiles from its corners without a nest or a worm
 local WET = 0.05           -- the share of a large one's ground that may be water
+local LEVEL = prototypes.tile["grass-1"] and "grass-1" or "landfill" -- what lies there then; another mod's land may leave out the game's grass
 local TUFTS = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-hairy-grass", "green-bush-mini", "green-carpet-grass"}
 local LOOK_TICKS = 67      -- no other feature's
 local BUILD_TICKS, BUILD_TURN = 3, 1 -- between two bits of a place that is being built; see scripts/own-turn.lua
@@ -56,8 +57,8 @@ local TILES, PARTS = 200, 40 -- in one bit, at most: about a millisecond
 
 -- storage.workshops = {next = the first of WORKSHOPS without a place, tries = chunks to try, the first one first,
 -- drawing = whether the seed gives those, wider = how many rings past its own they come from, placed = {{at, surface, x, y, runs, pointed}},
--- asleep = {{at, surface, x, y, busy = somebody is there}}, turn = whose turn it is to be asked that,
--- building = {at, surface, x, y, wet, rows and parts done, made = the parts with an id}, waking = {{surface, area}}, land = land_of(nauvis)}
+-- asleep = {{at, surface, x, y, area, busy = somebody is there}}, turn = whose turn it is to be asked that,
+-- building = {at, surface, x, y, area, wet, rows and parts done, made = the parts with an id}, waking = {{surface, area}}, land = land_of(nauvis)}
 
 -- What matters here of a surface's settings. The game hands them out as a table of hundreds of values, so not once for every chunk.
 local function land_of(surface)
@@ -195,6 +196,7 @@ end
 
 -- Spreads goods over both halves of a belt.
 local function lay(belt, goods)
+  if not prototypes.item[goods.name] then return end
   for i = 0, goods.count - 1 do
     belt.get_transport_line(i % 2 + 1).insert_at(0.1 + math.floor(i / 2) * 0.5, {name = goods.name, count = 1})
   end
@@ -237,7 +239,10 @@ local function lay_row(job, surface, plan, row, tiles, tufts)
   for place = 1, #letters do
     local mark = letters:sub(place, place)
     local name = plan.tiles[mark]
-    if job.wet and mark == "," and surface.get_tile(left + place, y).collides_with("water_tile") then name = "grass-1" end
+    if job.wet and surface.get_tile(left + place, y).collides_with("water_tile") then
+      job.drained[#job.drained + 1] = {left + place, y}
+      if mark == "," then name = LEVEL end
+    end
     if name and prototypes.tile[name] then
       local at = {left + place, y}
       tiles[#tiles + 1] = {name = name, position = at}
@@ -262,7 +267,8 @@ local function put_part(job, surface, part)
   if not (entity and entity.valid) then return end
   if part.variation then entity.graphics_variation = part.variation end
   if part.goods then fill(entity, part) end
-  if part.fuel then entity.get_fuel_inventory().insert{name = "coal", count = part.fuel} end
+  local fuel = part.fuel and entity.get_fuel_inventory() -- another mod may have given it power
+  if fuel then fuel.insert{name = "coal", count = part.fuel} end
   if part.stays then entity.corpse_expires = false end
   if part.recipe and entity.type == "assembling-machine" and prototypes.recipe[part.recipe] then entity.set_recipe(part.recipe) end -- a furnace of Krastorio 2
   if part.id then job.made[part.id] = entity end
@@ -280,34 +286,46 @@ local function build()
     job.rows, job.parts, job.made = 0, 0, {}
   elseif job.rows < #plan.ground then
     local tiles, tufts = {}, {}
+    job.drained = {}
     repeat
       job.rows = job.rows + 1
       lay_row(job, surface, plan, job.rows, tiles, tufts)
     until job.rows == #plan.ground or #tiles + #plan.ground[1] > TILES
     surface.set_tiles(tiles, true, false, true, false) -- without tile correction the grass would end in squares
     surface.create_decoratives{decoratives = tufts}
+    for _, at in pairs(job.drained) do -- the water would come back where somebody takes up the floor
+      if surface.get_hidden_tile(at) then surface.set_hidden_tile(at, LEVEL) end
+    end
   elseif job.parts < #plan.parts then
     local last = math.min(#plan.parts, job.parts + PARTS)
     for i = job.parts + 1, last do put_part(job, surface, plan.parts[i]) end
     job.parts = last
   else
+    for id, entity in pairs(job.made) do -- another mod may have put its own in the place of one
+      if not entity.valid then job.made[id] = nil end
+    end
     if plan.finish then plan.finish(job.made) end
     state.building = nil
-    local area = area_of(plan, job.x, job.y)
     for _, force in pairs(game.forces) do -- somebody came near meanwhile, and their map shows it half done
-      if force.players[1] and seen(surface, area) then force.chart(surface, area) end
+      if force.players[1] and seen(surface, job.area) then force.chart(surface, job.area) end
     end
     state.placed[#state.placed + 1] = {at = job.at, surface = job.surface, x = job.x, y = job.y, runs = false, pointed = false}
-    state.asleep[#state.asleep + 1] = {at = job.at, surface = job.surface, x = job.x, y = job.y}
+    state.asleep[#state.asleep + 1] = {at = job.at, surface = job.surface, x = job.x, y = job.y, area = job.area}
   end
+end
+
+-- Whether the next one may stand on a chunk, as far as that can be told without its land.
+local function free(surface, chunk)
+  local at, x, y = storage.workshops.next, chunk.x * 32 + 16, chunk.y * 32 + 16
+  return fits(surface, at, x, y) and not seen(surface, area_of(WORKSHOPS[at], x, y))
 end
 
 local function try(surface, chunk)
   local state = storage.workshops
   local x, y = chunk.x * 32 + 16, chunk.y * 32 + 16
   local plan = WORKSHOPS[state.next]
-  if not fits(surface, state.next, x, y) or seen(surface, area_of(plan, x, y)) or not suits(surface, plan, x, y) then return false end
-  state.building = {at = state.next, surface = surface.index, x = x, y = y}
+  if not suits(surface, plan, x, y) then return false end
+  state.building = {at = state.next, surface = surface.index, x = x, y = y, area = area_of(plan, x, y)}
   state.next = state.next + 1
   return true
 end
@@ -344,9 +362,11 @@ local function search(surface)
   local round = round_of(WORKSHOPS[state.next])
   for _ = 1, 5 do
     local chunk = state.tries[1]
-    if not chunk or not land_is_there(surface, chunk, round) then return end
+    if not chunk then return end
+    local hopeful = free(surface, chunk)
+    if hopeful and not land_is_there(surface, chunk, round) then return end
     table.remove(state.tries, 1)
-    if try(surface, chunk) then
+    if hopeful and try(surface, chunk) then
       state.tries, state.wider = {}, nil
       state.drawing = state.drawing and WORKSHOPS[state.next] ~= nil
       return
@@ -380,14 +400,15 @@ local function carry(belts)
   return false
 end
 
--- Whether goods are on every row of belts that they only reach when the workshop runs, and its last lamp has power. Nothing
--- when such a row or that lamp is gone.
+-- Whether goods are on every row of belts that they only reach when the workshop runs, and one of its last lamps has power.
+-- Nothing when such a row or all of those lamps are gone.
 local function runs(surface, plan, x, y)
   local all = true
   if plan.lit then
-    local lamp = surface.find_entities_filtered{type = "lamp", position = {x + plan.lit[1], y + plan.lit[2]}, radius = 0.4}[1]
-    if not lamp then return end
-    all = lamp.energy > 0
+    local lamps = surface.find_entities_filtered{type = "lamp", area = {{x + plan.lit[1][1], y + plan.lit[1][2]}, {x + plan.lit[2][1], y + plan.lit[2][2]}}}
+    if not lamps[1] then return end
+    all = false
+    for _, lamp in pairs(lamps) do all = all or lamp.energy > 0 end
   end
   for _, row in pairs(plan.proof or {}) do
     local belts = surface.find_entities_filtered{area = {{x + row[1][1], y + row[1][2]}, {x + row[2][1], y + row[2][2]}}, type = "transport-belt"}
@@ -405,8 +426,14 @@ local function put_back(surface, plan, x, y)
   if found and found.force.players[1] and (not part.type or found.belt_to_ground_type == part.type) then return found end
 end
 
--- The force of whoever built something there, or stands there.
-local function mender(surface, area)
+-- The force of whoever closed its gap, or else built something there, or stands there.
+local function mender(surface, plan, area, x, y)
+  if plan.gap then
+    local at = {x + plan.gap[1] + 0.5, y + plan.gap[2] + 0.5}
+    for _, entity in pairs(surface.find_entities_filtered{position = at, radius = 1, type = "character", invert = true}) do
+      if entity.force.players[1] then return entity.force end
+    end
+  end
   for _, force in pairs(game.forces) do
     if force.players[1] and surface.count_entities_filtered{area = area, force = force, limit = 1} > 0 then return force end
   end
@@ -484,14 +511,14 @@ local function check(shop)
   local surface, plan = game.get_surface(shop.surface), WORKSHOPS[shop.at]
   if not surface then return false end
   local area = area_of(plan, shop.x, shop.y)
-  local force = mender(surface, area)
+  local force = mender(surface, plan, area, shop.x, shop.y)
   shop.busy = force ~= nil or nil
   if not force then return end
   local running = runs(surface, plan, shop.x, shop.y)
   local part = running == false and put_back(surface, plan, shop.x, shop.y)
-  if running == nil then return false end -- somebody took it apart
-  if not running and not part then return end
+  if running == false and not part then return end
   hand_over(surface, plan, area, part and part.force or force)
+  if running == nil then return false end -- somebody takes it apart: the rest is theirs too, for their robots
   for _, other in pairs(storage.workshops.placed) do
     if other.surface == shop.surface and other.at == shop.at and other.x == shop.x and other.y == shop.y then other.runs = true end
   end
@@ -552,7 +579,7 @@ return
       -- Builds one there, bit by bit as in a game, or at once.
       place = function(surface_index, at, x, y, slowly)
         while storage.workshops.building do build() end
-        storage.workshops.building = {at = at, surface = surface_index, x = x, y = y}
+        storage.workshops.building = {at = at, surface = surface_index, x = x, y = y, area = area_of(WORKSHOPS[at], x, y)}
         while storage.workshops.building and not slowly do build() end
       end,
       state = function() return storage.workshops end,

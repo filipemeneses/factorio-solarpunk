@@ -10,7 +10,7 @@ local function item(name, amount) return {type = "item", name = name, amount = a
 
 -- Blocks sawn from ice with a light frozen in. As good underfoot as concrete, and lit by the game's own light layer for tiles, so there is no lamp in it.
 -- It is ice: what melts the planet's ice melts it too, so machines, belts and pipes need concrete here as well. And it is cold already, so it has no
--- frozen twin: the one floor that Aquilo doesn't cover with snow.
+-- frozen twin: Aquilo never covers it with snow.
 local concrete, ice = data.raw.tile["concrete"], data.raw.tile["ice-rough"]
 paved({
   name = "solarpunk-ice-path",
