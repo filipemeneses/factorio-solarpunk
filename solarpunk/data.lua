@@ -58,6 +58,7 @@ if mods["space-age"] then
   require("prototypes.compat.gleba")
   require("prototypes.compat.fulgora")
   require("prototypes.compat.electric-launcher")
+  require("prototypes.compat.figures")
 end
 require("prototypes.steps") -- after all that it opens
 

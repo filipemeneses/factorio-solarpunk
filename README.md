@@ -88,6 +88,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 [![Mycelium lamp. A small, cold glow that never goes out, to mark a way. Needs: no power; stands on: every planet; unlock: make 20 spore garden. Recipe: 10 spoilage + 4 jelly + 4 iron stick → 8 mycelium lamp (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-mycelium-lamp.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-mycelium-lamp.gif)
 [![Lightning flowers. Flowers of melted glass that light up when lightning strikes close by. Draw lightning: no, nor guard from it; stand on: every planet and space platforms; unlock: make 10 holmium plates. Recipe: 10 stone + 1 holmium plate + 4 copper cable → 4 lightning flowers (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-lightning-flowers.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-lightning-flowers.gif)
 [![Root arch. Living roots led over a path. They close by themselves. Closed: after an hour; way through: 2 tiles wide; stands on: Gleba; unlock: make 20 jellynut seeds. Recipe: 4 jellynut seed + 20 spoilage → 1 root arch (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-root-arch.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-root-arch.gif)
+[![Fungus figures. A small figure of living fungus, for company. Click it to choose. Looks: 6, turned with R; mushrooms: after an hour; stand on: every planet and space platforms; unlock: make 20 spore garden. Recipe: 10 spoilage + 1 jelly → 1 fungus figures (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-grown-figures.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-grown-figures.gif)
 
 ## With Space Age
 
@@ -99,7 +100,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - Half-moons hold rain on Nauvis only.
 - A foundry on Vulcanus makes basalt paving and ember lanterns, for every planet. Ash hollows stay on Vulcanus.
 - Living walls, green bridges and pocket forests grow on Nauvis only.
-- Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms.
+- Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms. Fungus figures stand anywhere, on platforms too.
 - Lightning flowers and scrap figures stand on every planet and on platforms, and scrap mosaic lies on every planet. Flowers and figures draw no lightning.
 - The electric launcher stands on every planet and throws to space platforms only.
 - The steam thruster and the sun boiler work only on space platforms.
@@ -513,8 +514,9 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `half-moon` | The half-moon: greens 88 tiles in 30 minutes from the inside out and nothing but bare ground, keeps its place when turned or cloned, and stops nobody | `-Ticks 165000`; `-Setup space-age` for where it can stand |
 | `vulcanus-decor` | Basalt paving, ember lantern and ash hollow: cast in the foundry, speed, freezing, light without power, and where each can stand | `-Setup space-age` |
 | `gleba-decor` | Spore garden, mycelium lamp and root arch: the ground the garden lies on, how fast it grows with few and many spores and that it takes in none, light without power, and how the arch closes, is copied, turned, hurt and taken away | `-Setup space-age -Ticks 260000` |
+| `figures` | The figures of every planet, each set in `prototypes/compat/figure-sets.lua`: where they stand, looks and sides, R, ghosts, blueprints, clones, remnants, and that they draw no lightning. Their window is in `windows` | `-Setup space-age` |
+| `figure-growth` | Figures that live: buds after 15 minutes and mushrooms after an hour, in any air, kept with a new look, turned or cloned, and new again from a blueprint | `-Setup space-age -Ticks 20000` |
 | `fulgora-decor` | Lightning flowers and scrap mosaic: which flowers a bolt lights and in what order, that they stay calm beside a collector and take no bolts from chests, where they stand, and the floor's speed and freezing | `-Setup space-age` |
-| `scrap-figures` | Scrap figures: looks and sides, turned with the keys, cloned and destroyed. Their window is in `windows` | `-Setup space-age` |
 | `electric-launcher` | The electric launcher: small orders and mixed loads to a ship, what a parcel takes in items and power beside a rocket, a player as passenger, no modules or beacons, freezing, and where it can stand | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |

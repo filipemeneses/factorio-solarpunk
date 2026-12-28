@@ -5,6 +5,8 @@
 -- look: from scripts/choice.lua
 -- sides: from how many each look is drawn
 -- sound: what turning it sounds like
+-- growth: for one that also grows. seconds(entity) = how long it has, kept in an upgrade; built(entity, event, old) = what to do with a new one, where `old`
+--   is what was kept of the one whose place it took: {variation, seconds}. Optional
 local built = require("scripts.built")
 local upgrade = require("scripts.upgrade")
 
@@ -13,7 +15,7 @@ local function name_of(held)
   return type(name) == "userdata" and name.name or name -- a ghost in the hand has a prototype for its name
 end
 
-return function(name, look, sides, sound)
+return function(name, look, sides, sound, growth)
   -- Whether the hand is empty or holds more of it. R turns anything else that is in it.
   local function hand_is_free(player)
     if player.is_cursor_empty() then return true end
@@ -32,11 +34,12 @@ return function(name, look, sides, sound)
     player.play_sound{path = sound, volume_modifier = 0.5}
   end
 
-  upgrade.remember(name, function(entity) return entity.graphics_variation end)
+  upgrade.remember(name, function(entity) return {variation = entity.graphics_variation, seconds = growth and growth.seconds(entity)} end)
 
-  local events = built.events(name, function(entity)
+  local events = built.events(name, function(entity, event)
     local old = upgrade.taken(entity)
-    if old then entity.graphics_variation = old end
+    if old then entity.graphics_variation = old.variation end
+    if growth then growth.built(entity, event, old) end
   end)
 
   events[name .. "-turn"] = function(event) turn(event, 1) end

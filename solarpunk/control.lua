@@ -67,7 +67,8 @@ local libraries =
   require("scripts.built").library, -- tells all of the above what was built
 }
 if script.active_mods["space-age"] then
-  for _, name in ipairs({"root-arch", "lightning-flowers", "scrap-figures", "figure-window"}) do table.insert(libraries, 1, require("scripts." .. name)) end
+  for _, name in ipairs({"root-arch", "lightning-flowers"}) do table.insert(libraries, 1, require("scripts." .. name)) end
+  for _, library in ipairs(require("scripts.figures")) do table.insert(libraries, 1, library) end
 end
 libraries[#libraries + 1] = require("scripts.event-filters")(libraries)
 handler.add_libraries(libraries)
