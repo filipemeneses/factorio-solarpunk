@@ -34,7 +34,7 @@ local SPEEDS = {
 local DISC = 4 -- ticks for each picture of the disc
 local HOLD = 270 -- ticks of disc that cover the silo's arms on their way up
 local START = 30 -- the first pictures, in which the arm gets going
-local COILS = 0.6 -- how bright the coils shine at full speed, of what lit-ring has
+local COILS = 0.65 -- how bright the coils shine at full speed, of what lit-ring has
 local CELLS = {5, 9, 13, 17, 21} -- the speed at which each cell of the store lights up
 local ARCS = {[9] = 1, [13] = 2, [17] = 3, [21] = 4, [25] = 5} -- from which speed on arcs jump how often
 
@@ -84,6 +84,8 @@ local function arcs(ticks, often, seed)
 end
 
 local FULL = #SPEEDS + 1
+-- How much of the arm's shape is left at this speed, as in tools/melt.py: 1 up to 24 degrees a tick, 0 from 62. By as much the coils' light lies under the arm; the rest is seen through the whirl.
+local function shape(speed) local x = math.max(0, math.min(1, math.log(speed[2] * 360 / speed[3] / 24) / math.log(62 / 24))) return 1 - x * x * (3 - 2 * x) end
 local states = {{name = "still", duration = 1, next_active = "load", next_inactive = "still"}}
 local function strength(speed) local s = COILS * math.min(1, speed / FULL) ^ 1.6 return {s, s, s, s} end -- how bright the coils shine
 local function state(name, ticks, active, inactive, speed) states[#states + 1] = {name = name, duration = math.floor(ticks * PACE + 0.5), next_active = active, next_inactive = inactive, color = strength(speed)} end
@@ -109,8 +111,8 @@ covered[#covered + 1], covered[#covered + 2] = "full", "hold"
 return function(launcher, parcel, remnants)
   local views = {
     -- always there, under the silo's arms: what one sees while a parcel waits. Without names: a sound tied to them would play for as long as the launcher gathers
-    {animation = light("glow-ring", {frame = 1, tint = {COILS, COILS, COILS, COILS}}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
     {animation = pictures("disc", {animation_speed = 1 / DISC}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
+    {animation = light("glow-through", {frame = 1, tint = {COILS, COILS, COILS, COILS}}), always_draw = true, constant_speed = true, secondary_draw_order = 1},
     {animation = (function() local t = arcs(765, 5, 3) t.animation_speed = 1 / 3 return t end)(), always_draw = true, constant_speed = true, secondary_draw_order = 1},
 
     {animation = sheet("floor", {frame = 1}), draw_in_states = covered, always_draw = true, secondary_draw_order = 100},
@@ -123,7 +125,17 @@ return function(launcher, parcel, remnants)
   local function add(view) view.always_draw = true views[#views + 1] = view end
   local function on(first) local t = {"full", "hold"} for i = #SPEEDS, first, -1 do t[#t + 1] = "air-" .. i end return t end
   for i, speed in ipairs(SPEEDS) do add{name = "air-" .. i, animation = whirl(speed, from[i], i == 1), draw_in_states = {"air-" .. i}, secondary_draw_order = 102} end
-  add{animation = light("glow-ring", {frame = 1}), draw_in_states = on(2), apply_tint = "visual-state-color", secondary_draw_order = 101} -- under the arm
+  local whole = {} -- the states in which the arm still has its shape: the coils shine under it
+  for i = 2, #SPEEDS do
+    local under, name = shape(SPEEDS[i]), "air-" .. i
+    if under == 1 then whole[#whole + 1] = name else
+      local a, b = strength(i)[1] * under, strength(i)[1] * (1 - under)
+      add{animation = light("glow-ring", {frame = 1, tint = {a, a, a, a}}), draw_in_states = {name}, secondary_draw_order = 101}
+      add{animation = light("glow-through", {frame = 1, tint = {b, b, b, b}}), draw_in_states = {name}, secondary_draw_order = 103}
+    end
+  end
+  add{animation = light("glow-ring", {frame = 1}), draw_in_states = whole, apply_tint = "visual-state-color", secondary_draw_order = 101}
+  add{animation = light("glow-through", {frame = 1}), draw_in_states = {"full", "hold"}, apply_tint = "visual-state-color", secondary_draw_order = 103}
   add{animation = light("glow-lamp", {frame = 1}), draw_in_states = covered, secondary_draw_order = 104} -- the green lamp: at work
   for i, first in ipairs(CELLS) do -- picture i has the first i of them
     local alight = {}
