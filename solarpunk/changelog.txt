@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.21.2
+Date: 2026-12-28
+  Bugfixes:
+    - The game starts again with Bob's Logistics and Space Age Railway Expansion together. The solar locomotive took over the upgrade that Bob's Logistics gives the locomotive, and the game stopped while it loaded.
+    - With Bob's Logistics, the upgrade planner no longer turns solar locomotives into Bob's second locomotive, which burns fuel.
+---------------------------------------------------------------------------------------------------
 Version: 0.21.1
 Date: 2026-12-28
   Bugfixes:

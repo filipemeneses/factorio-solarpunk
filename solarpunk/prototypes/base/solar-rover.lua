@@ -30,6 +30,7 @@ rover.icon = icon
 rover.icon_size = 64
 rover.icons = nil
 rover.minable = {mining_time = 0.4, result = name}
+rover.next_upgrade = nil
 rover.animation = graphics.animation
 rover.turret_animation = nil
 rover.light_animation = graphics.light_animation -- the lamps, lit only while its headlights are on

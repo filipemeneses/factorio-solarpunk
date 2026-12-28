@@ -42,11 +42,12 @@ SETUPS = {  # the built-in mods that are on
 }
 # Krastorio 2 and Krastorio 2 Spaced Out: small mods of our own in dev/stand-ins that change the game as those do where it touches us.
 # The real ones are other people's and stay out of the repository: dev/run.ps1 -ExtraMods, see README.md.
-STAND_INS = {"k2": ("Krastorio2",), "k2so": ("Krastorio2", "Krastorio2-spaced-out")}
+# Bob's Logistics, which gives upgrades to what we copy, comes along where only the recycler is on.
+STAND_INS = {"recycler": ("boblogistics",), "k2": ("Krastorio2",), "k2so": ("Krastorio2", "Krastorio2-spaced-out")}
 # These setups only get the tests named here, unless --setup asks for one. Krastorio 2 is no priority: does the mod load with it, are our
 # numbers set against its own, can everything be made?
 FEW = {"recycler": ("unlocks",), "k2": ("krastorio-numbers",), "k2so": ("krastorio-numbers", "unlocks")}
-RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0", "0.17.1": "0.17.1", "0.17.2": "0.17.2", "0.18.0": "0.18.0", "0.19.0": "0.19.0", "0.20.0": "0.20.0", "0.21.0": "0.21.0"}  # whose saves must open: version, tag or commit
+RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0", "0.17.1": "0.17.1", "0.17.2": "0.17.2", "0.18.0": "0.18.0", "0.19.0": "0.19.0", "0.20.0": "0.20.0", "0.21.0": "0.21.0", "0.21.1": "0.21.1"}  # whose saves must open: version, tag or commit
 # Opened unless others are named: the oldest, the last before recipes were unlocked step by step, with the most checks, and the newest.
 OPENED = ("0.0.25", "0.16.0", list(RELEASES)[-1])
 SCENARIOS = ("planter", "gardens", "restoration", "restoration-fade", "seed-bomb")
