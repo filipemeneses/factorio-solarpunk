@@ -46,7 +46,8 @@ local function part_of(foundry)
 end
 
 -- What scripts/solar-furnace.lua keeps of a foundry: {entity, part, draws = whether it draws power, rate = how much then, in joules a tick,
--- share = the share of that the network gave when it last drew any, shows = what its status says, or "" while it works, hot = the picture of its red-hot coils}
+-- share = the share of that the network gave when it last drew any, shows = what its status says, or "" while it works, hot = the picture of its red-hot coils, warms = whether that still
+-- heats up}
 function coils.record(foundry)
   return {entity = foundry, part = part_of(foundry), draws = false}
 end
@@ -58,6 +59,7 @@ end
 
 local function glow(record, on)
   local start = 0.5 - game.tick / PACE -- the first picture now
+  record.warms = on or nil
   if on then
     record.hot = rendering.draw_animation
     {
@@ -74,8 +76,9 @@ local function glow(record, on)
 end
 
 local function stay_hot(record)
+  record.warms = nil
   local hot = record.hot
-  if hot and hot.valid and hot.animation_speed ~= 0 then hot.animation_speed, hot.animation_offset = 0, HEATS - 1 end
+  if hot and hot.valid then hot.animation_speed, hot.animation_offset = 0, HEATS - 1 end
 end
 
 -- While it is off, the game leaves the part alone, and the network still fills its buffer. That tells that there is power.
@@ -91,7 +94,7 @@ local function draw(record, on)
     record.draws = on
     record.part.disabled_by_script = not on
     glow(record, on)
-  elseif on then
+  elseif record.warms then
     stay_hot(record)
   end
 end
