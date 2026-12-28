@@ -92,10 +92,12 @@ With Space Age, by planet:
 
 | Moving a platform | Steam thruster | Thruster |
 |---|---|---|
-| Push | 20.4 MN | **102 MN** |
+| Push | 51 MN | **102 MN** |
 | Runs on | 20 steam/s, at least 300 °C | 120 fuel/s + 120 oxidizer/s |
-| Nauvis to Vulcanus, 137 t | 5.8 min with one, 3.2 with two | **1.8 min** |
-| Used on that trip | **690 water** | 3,535 water, 353 carbon, 353 iron ore |
+| Nauvis to Vulcanus, 137 t | 2.8 min with one, 1.8 with two | **1.8 min** with one |
+| Nauvis to Vulcanus, 500 t, four engines | 2.2 min | **1.5 min** |
+| Gleba to Aquilo, the same ship | 4.3 min | **3.0 min** |
+| Used by one on the first trip | **335 water** | 3,535 water, 353 carbon, 353 iron ore |
 
 The steam comes from [sun boilers](README.md#steam-propulsion-in-numbers). Both engines take 4×5 tiles, and work together on one ship.
 
@@ -135,12 +137,12 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 
 | Foundries | Solar foundry | Foundry |
 |---|---|---|
-| Energy | **Sunlight** | 2,500 kW |
+| Energy | **Sunlight**, and 2,500 kW without it | 2,500 kW |
 | Pollution | **None** | 6/min |
 | Crafting speed | 4 | 4 |
 | More metal from the same ore | 50% | 50% |
-| Works at night | No | **Yes** |
-| Under a weak sun | Less, as solar panels | **As usual** |
+| Works at night | With power | **Yes** |
+| Under a weak sun | With power. Without it less, as solar panels | **As usual** |
 | Module slots | 2, no beacons | **4** |
 | On space platforms | No | **Yes** |
 | Made of | A foundry's parts, 50 tungsten plates and 50 steel plates | **A foundry's parts** |
@@ -171,6 +173,24 @@ The workbench is no recycler: it takes nothing apart, and an old machine only co
 | Without nutrients | **Four go on, on spoilage** | Everything stops |
 
 Measured in the game with fresh nutrients. Food keeps its age on the way through the threads.
+
+## To space
+
+| Loads for ships | Electric launcher | Rocket silo |
+|---|---|---|
+| Lifts | 200 kg | **1,000 kg** |
+| 2 inserters asked for: sent | **10** | 50 |
+| One load takes | 10 processing units, 10 low density structures, 2 rocket fuel, 10 GJ | 50 of each |
+| For 1,000 kg | 50, 50, 10 and 50 GJ | 50, 50 and 50 |
+| Time for one load, without modules | 500 s | **150 s and the launch** |
+| Power while it builds | 20 MW | **0.25 MW** |
+| Modules and beacons | None | **4, productivity too** |
+| Footprint | **7×7** | 9×9 |
+| Opens | On Fulgora, after 10 supercapacitors | With Rocket silo |
+
+For ten inserters the launcher takes a fifth of what a rocket does. For a whole ship's foundation a silo is five times as fast and never dearer.
+
+On Fulgora a parcel is what 1,000 scrap give (10 low density structures in them, 20 processing units and 70 solid fuel), so one recycler can feed a launcher, and 25 bolts into a lightning collector throw it.
 
 ## Clean air
 
@@ -203,15 +223,15 @@ Measured in the game with fresh nutrients. Food keeps its age on the way through
 
 ## Lights
 
-| | Ember lantern | Beeswax lantern | Mycelium lamp | *Lamp* |
-|---|---|---|---|---|
-| Needs | **Nothing** | Air | Air | 5 kW and a wire |
-| Shines | Day and night | At night | Day and night | At night |
-| Reach of its light | 26 | 22 | 14 | **40** |
-| On space platforms | **Yes** | No | No | **Yes** |
-| On Aquilo without heat | **Yes** | **Yes** | **Yes** | No |
-| Colours and circuits | No | No | No | **Yes** |
-| Made in | A foundry | By hand | By hand | By hand |
+| | Ember lantern | Beeswax lantern | Mycelium lamp | Ice lantern | *Lamp* |
+|---|---|---|---|---|---|
+| Needs | **Nothing** | Air | Air | Air | 5 kW and a wire |
+| Shines | Day and night | At night | Day and night | Day and night | At night |
+| Reach of its light | 26 | 22 | 14 | 34 | **40** |
+| On space platforms | **Yes** | No | No | No | **Yes** |
+| On Aquilo without heat | **Yes** | **Yes** | **Yes** | **Yes** | No |
+| Colours and circuits | No | No | No | No | **Yes** |
+| Made in | A foundry | By hand | By hand | By hand | By hand |
 
 ## Paths
 
@@ -225,4 +245,6 @@ Measured in the game with fresh nutrients. Food keeps its age on the way through
 | Grass pavers | +40% | 1.0 |
 | Hexagon pavers | +40% | 0.9 |
 | Basalt paving | +40% | 0.8 |
+| Scrap mosaic | +40% | 0.8 |
+| Lit ice path, which glows by itself in the dark | +40% | 0.8 |
 | *Concrete*, plain or overgrown | +40% | 0.8 |

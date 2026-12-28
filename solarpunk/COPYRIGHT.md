@@ -20,9 +20,10 @@ Releases up to 0.0.22 were published whole under the GPL, and those copies keep 
 - **The bicycle's rider, the people on the timber bench and the man in the beetle suit** are made from "Factorio Player
   Character" by Wube Software, under CC BY-NC 4.0. See `CREDITS.txt` in `graphics/entity/solarpunk-bicycle/`,
   `graphics/entity/solarpunk-timber-bench/` and `graphics/entity/solarpunk-beetle-suit/`.
-- **The sounds of the solar rover, solar locomotive, charging post, bicycle, beetle suit, retrofit workbench and feeding mycelium, and the footsteps on timber**
+- **The sounds of the solar rover, solar locomotive, solar foundry, charging post, bicycle, beetle suit, retrofit workbench, feeding mycelium and electric launcher, and the footsteps on timber**
   (`sound/solar-*.ogg`, `sound/charging-post-*.ogg`, `sound/walk-timber-*.ogg`, `sound/pet-*.ogg`, `sound/beetle-suit-*.ogg`,
-  `sound/retrofit-workbench-*.ogg`, `sound/feeding-mycelium-*.ogg`, and `sound/bicycle-*.ogg` but for the
+  `sound/retrofit-workbench-*.ogg`, `sound/feeding-mycelium-*.ogg`, `sound/electric-launcher-*.ogg` (its arcs, its throw, the claw and the
+  shutter; its whirl is calculated), and `sound/bicycle-*.ogg` but for the
   bell in `bicycle-getting-on.ogg`) were generated with ElevenLabs (https://elevenlabs.io), then edited. ElevenLabs'
   terms apply to them too.
 - **Factorio's own graphics and sounds**, which the mod shows and plays from the game, belong to Wube Software

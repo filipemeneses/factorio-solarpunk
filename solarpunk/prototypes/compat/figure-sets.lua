@@ -55,4 +55,24 @@ return
     item_like = "spoilage",
     entity = {impact_category = "tree"},
   },
+  {
+    name = "solarpunk-scrap-figures",
+    looks = {"heron", "owl", "snail", "cat", "whale", "robot"},
+    sides = 4,
+    planet = "fulgora",
+    recipe = {energy_required = 1, ingredients = {{type = "item", name = "scrap", amount = 10}}},
+    like = {"container", "steel-chest"},
+    item_like = "scrap",
+  },
+  {
+    name = "solarpunk-ice-figures",
+    looks = {"palm", "snowman", "boat", "seal", "reindeer", "penguin"},
+    sides = 4,
+    glows = true, -- what only Aquilo can: ice so clear that light runs in its edges
+    planet = "aquilo",
+    recipe = {energy_required = 1, ingredients = {{type = "item", name = "ice", amount = 10}}},
+    like = {"lamp", "small-lamp"},
+    item_like = "ice",
+    entity = {dying_explosion = "solarpunk-ice-lantern-explosion"}, -- clear splinters without a lamp's metal
+  },
 }

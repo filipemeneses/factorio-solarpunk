@@ -45,6 +45,23 @@ local function one_of_each(s)
   for x = -250, 250, 17 do put(s, "substation", x, -64) put(s, "substation", x, -80) end
 end
 
+-- A recipe that only one planet allows needs a surface like it. Anywhere else a script can still set it, as no player can, but the game takes it
+-- away when it opens the save with another version of the mod (seen in 2.1.28).
+local function hall(s, name, recipe)
+  local wants
+  for _, c in pairs(recipe.surface_conditions or {}) do
+    local has = s.get_property(c.property)
+    if has < c.min or has > c.max then wants = wants or {} wants[c.property] = c.min end
+  end
+  if not wants then return s end
+  local own = game.create_surface("workshop-" .. name)
+  own.generate_with_lab_tiles = true
+  for property, value in pairs(wants) do own.set_property(property, value) end
+  own.request_to_generate_chunks({0, 0}, 1) own.force_generate_chunk_requests()
+  put(own, "electric-energy-interface", 0, -10) put(own, "substation", 0, -6)
+  return own
+end
+
 -- Every recipe of ours that a vanilla machine or our own workbench can make, under way.
 local function workshop()
   local s = game.create_surface("workshop")
@@ -56,14 +73,17 @@ local function workshop()
   local i = 0
   for name, recipe in pairs(prototypes.recipe) do
     if name:find("^solarpunk") and not name:find("barrel") and not recipe.hidden then
+      local where = hall(s, name, recipe)
       for _, machine in ipairs{"assembling-machine-3", "chemical-plant", "oil-refinery", P .. "retrofit-workbench", "foundry"} do
-        local m = put(s, machine, -44 + i % 12 * 8 + 0.5, -8 + math.floor(i / 12) * 8 + 0.5)
+        local x, y = -44 + i % 12 * 8 + 0.5, -8 + math.floor(i / 12) * 8 + 0.5
+        if where ~= s then x, y = 0.5, 0.5 end
+        local m = put(where, machine, x, y)
         if m and pcall(m.set_recipe, name) and m.get_recipe() then
           for _, x in pairs(recipe.ingredients) do
             if x.type == "item" then m.insert{name = x.name, count = x.amount * 3} else m.insert_fluid{name = x.name, amount = x.amount * 3} end
           end
           storage.workshop[name] = m
-          i = i + 1
+          if where == s then i = i + 1 end
           break
         elseif m then m.destroy() end
       end
@@ -104,7 +124,7 @@ local function veteran()
   put(s, "electric-energy-interface", 0, -46, {force = force}) put(s, "substation", 0, -40, {force = force})
   local ROWS = {-36.5, -32.5, -44.5} -- in reach of the substation
   for i, name in ipairs{"assembling-machine-1", "stone-furnace", "steel-furnace", "electric-furnace", "medium-electric-pole", "big-electric-pole", "solar-panel",
-    P .. "planter-box", P .. "timber-canopy", P .. "garden-grass"} do
+    P .. "planter-box", P .. "timber-canopy", P .. "garden-grass", "rocket-silo", "cargo-landing-pad"} do
     if prototypes.recipe[name] then
       local m = put(s, "assembling-machine-3", -6.5 + (i - 1) % 4 * 4, ROWS[math.ceil(i / 4)], {force = force})
       m.set_recipe(name)
@@ -139,7 +159,7 @@ local function wait_again()
   local steps, made = prototypes.mod_data["solarpunk-steps"], force.get_item_production_statistics("workshop")
   for name in pairs(steps and steps.data or {}) do
     local trigger = prototypes.technology[name].research_trigger
-    if name ~= P .. "solar-kiln" and trigger.type == "craft-item" and made.get_input_count(trigger.item.name) >= trigger.count then
+    if name ~= P .. "solar-kiln" and trigger and trigger.type == "craft-item" and made.get_input_count(trigger.item.name) >= trigger.count then
       force.technologies[name].researched = false
       waiting[#waiting + 1] = name
     end
@@ -252,6 +272,14 @@ local function planets(f, e)
   platform.apply_starter_pack() fill(platform.surface, -14, -14, 15, 15, "space-platform-foundation")
   e.boiler = put(platform.surface, P .. "sun-boiler", -8.5, 8.5) e.boiler.insert_fluid{name = "water", amount = 200}
   if not put(platform.surface, P .. "steam-thruster", -6, 12.5) then put(platform.surface, P .. "steam-thruster", 0, 12.5) end
+  if prototypes.entity[P .. "steam-thruster"] then -- the ship above lacks an engine, another is only planned, and there is a blueprint of the first
+    local planned = f.create_space_platform{name = "planned", planet = "nauvis", starter_pack = "space-platform-starter-pack"}
+    planned.apply_starter_pack() fill(planned.surface, -14, -14, 15, 15, "space-platform-foundation")
+    for _, s in pairs{platform.surface, planned.surface} do s.create_entity{name = "entity-ghost", inner_name = P .. "steam-thruster", position = {10, 12.5}, force = f} end
+    e.ship, e.planned, e.stock = platform.surface, planned.surface, game.create_inventory(1)
+    e.stock[1].set_stack("blueprint")
+    e.stock[1].create_blueprint{surface = platform.surface, force = f, area = {{-7, 12}, {1, 15}}}
+  end
 end
 
 local function setup()

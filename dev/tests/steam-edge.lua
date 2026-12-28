@@ -152,12 +152,14 @@ return function(say, expect)
         {"3 vanilla", 3, 0}, {"3 vanilla + 2 steam", 3, 2}, {"3 vanilla + 2 empty steam", 3, 2, 0},
         {"1 steam", 0, 1}, {"2 steam", 0, 2}, {"5 steam", 0, 5},
         {"1 steam, half its steam", 0, 1, 0.5}, {"1 steam, 60%", 0, 1, 0.6}, {"2 steam, a fifth of their steam", 0, 2, 0.2},
+        {"1 vanilla", 1, 0},
+        {"1 early steam", 0, 1, early = true},
       }
       for i, plan in ipairs(plans) do
         local p = platform(plan[1], "nauvis", -12, 3, 11, 19)
         local s = {name = plan[1], p = p, vanilla = {}, steam = {}, feed = plan[4] or 1, top = 0}
         for k = 1, plan[2] do s.vanilla[k] = put(p.surface, "thruster", -14 + 4 * k, 17.5) end
-        for k = 1, plan[3] do s.steam[k] = put(p.surface, THRUSTER, -14 + 4 * (plan[2] + k), 17.5) end
+        for k = 1, plan[3] do s.steam[k] = put(p.surface, plan.early and THRUSTER .. "-early" or THRUSTER, -14 + 4 * (plan[2] + k), 17.5) end
         expect(#s.vanilla == plan[2] and #s.steam == plan[3], plan[1], "engines missing")
         go(p, "gleba")
         S[i] = s
@@ -188,6 +190,8 @@ return function(say, expect)
         say(s.name, "| t", math.floor(s.p.weight / 1000), "| top km/s", string.format("%.0f", s.top), "| after 2 min", string.format("%.0f", s.last), "| way", s.far and string.format("%.2f", s.far) or "never left")
       end
       expect(S[2].top > S[3].top + 5, "steam engines add nothing to a mixed ship")
+      expect(math.abs(S[5].top / S[10].top - 1) < 0.02, "two steam engines don't push like one vanilla engine:", S[5].top, "against", S[10].top)
+      expect(math.abs(S[11].top / 36.6 - 1) < 0.02, "an early engine does not push as it did in 0.24.0:", S[11].top, "km/s, was 36.6") -- in the first half of the way
     end,
   }
 

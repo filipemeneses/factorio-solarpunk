@@ -12,6 +12,7 @@ local libraries =
   require("scripts.sun-lily"),
   require("scripts.solar-canopy"),
   require("scripts.solar-furnace"),
+  require("scripts.solar-foundry"),
   require("scripts.bicycle"),
   require("scripts.solar-rover"),
   require("scripts.solar-locomotive"),
@@ -58,19 +59,20 @@ local libraries =
   require("scripts.garden-clutter"),
   require("scripts.clutter-window"),
   require("scripts.sun-boiler"),
+  require("scripts.early-thrusters"),
   require("scripts.land-health"),
   require("scripts.tree-health"),
   require("scripts.pocket-forest"),
   require("scripts.daisugi-grove"),
   require("scripts.tree-blueprints"),
+  require("scripts.abandoned-workshops"),
   require("scripts.achievements"), -- after the features it looks back at
   require("scripts.hurt").library, -- tells the above what was hit
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards
   require("scripts.built").library, -- tells all of the above what was built
 }
 if script.active_mods["space-age"] then
-  table.insert(libraries, 1, require("scripts.root-arch"))
-  table.insert(libraries, 1, require("scripts.feeding-mycelium"))
+  for _, name in ipairs({"root-arch", "feeding-mycelium", "lightning-flowers"}) do table.insert(libraries, 1, require("scripts." .. name)) end
   for _, library in ipairs(require("scripts.figures")) do table.insert(libraries, 1, library) end
 end
 libraries[#libraries + 1] = require("scripts.event-filters")(libraries)

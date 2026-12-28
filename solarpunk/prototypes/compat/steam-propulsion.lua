@@ -154,15 +154,17 @@ local engine = table.deepcopy(vanilla)
 engine.name = thruster
 engine.icon, engine.icon_size, engine.icons = icon("steam-thruster"), 64, nil
 engine.minable = {mining_time = 0.3, result = thruster}
-engine.fast_replaceable_group, engine.next_upgrade = nil, nil
+engine.fast_replaceable_group, engine.next_upgrade = thruster, nil -- a group of its own, for the early one below
 engine.factoriopedia_simulation = nil
 engine.corpse = thruster .. "-remnants"
 engine.localised_name, engine.localised_description = nil, nil
--- A fifth of vanilla's push, from 20 steam a second: 1/6 a tick is 10 a second at each of the two
+-- Half of vanilla's push, from 20 steam a second: 1/6 a tick is 10 a second at each of the two
 -- inlets. A real steam jet leaves as fast at a trickle as at full flow, so running it lower saves nothing.
-local effectivity = 6.12
-engine.min_performance = {fluid_volume = 0.1, fluid_usage = 1 / 60, effectivity = effectivity}
-engine.max_performance = {fluid_volume = 0.5, fluid_usage = 1 / 6, effectivity = effectivity}
+local function pushes(one, effectivity)
+  one.min_performance = {fluid_volume = 0.1, fluid_usage = 1 / 60, effectivity = effectivity}
+  one.max_performance = {fluid_volume = 0.5, fluid_usage = 1 / 6, effectivity = effectivity}
+end
+pushes(engine, 15.3)
 engine.minimum_fuel_temperature, engine.minimum_oxidizer_temperature = 300, 300 -- a coal boiler's 165 °C is too cool
 for _, key in pairs({"fuel_fluid_box", "oxidizer_fluid_box"}) do
   engine[key].filter = "steam"
@@ -246,6 +248,17 @@ engine.working_sound =
   deactivate_sound = {variations = takes("cutoff", 3, 0.3)},
 }
 
+-- The engine as it was before 0.25.0, with a fifth of vanilla's push. A migration gives this name to every one that stands in an older
+-- save, so that its ships fly as they did: at the new speed those with few turrets are lost among asteroids. Any new one can be built
+-- over it, and mined it gives the same item. scripts/early-thrusters.lua sees to its ghosts.
+local early = table.deepcopy(engine)
+early.name = thruster .. "-early"
+early.hidden_in_factoriopedia, early.factoriopedia_alternative = true, thruster -- not hidden: the upgrade planner would pass it over
+early.deconstruction_alternative = thruster
+early.placeable_by = {item = thruster, count = 1}
+early.next_upgrade = thruster
+pushes(early, 6.12)
+
 -- Items, recipes, research ---------------------------------------------------------------------------
 
 local function item(name, picture, like, order, weight)
@@ -259,6 +272,8 @@ local function item(name, picture, like, order, weight)
   }
 end
 
+-- Both take lithium, so they are built once Aquilo is reached: liquid lithium carries heat in real solar and reactor boilers,
+-- and an alloy of it with aluminium makes light rocket stages.
 local function recipe(name, copper, last)
   return
   {
@@ -269,6 +284,7 @@ local function recipe(name, copper, last)
       {type = "item", name = "copper-plate", amount = copper},
       {type = "item", name = "pipe", amount = 10},
       last,
+      {type = "item", name = "lithium-plate", amount = 10},
     },
     results = {{type = "item", name = name, amount = 1}},
   }
@@ -287,7 +303,7 @@ data:extend({
     results = {{type = "fluid", name = "steam", amount = 40, temperature = 315}},
   },
   boiler_entity, wreck(boiler, "sun-boiler", "d-t", {5, 5}, boiler_entity.selection_box, 528, 450, 0, 0, {direction_count = 1}),
-  engine, wreck(thruster, "steam-thruster", "d-s", {4, 5}, {{-2, -2.5}, {2, 5.5}}, 420, 418, 0, 20, {direction_count = 1}), -- the bell hangs over the edge, as it did
+  engine, early, wreck(thruster, "steam-thruster", "d-s", {4, 5}, {{-2, -2.5}, {2, 5.5}}, 420, 418, 0, 20, {direction_count = 1}), -- the bell hangs over the edge, as it did
   item(boiler, "sun-boiler", "thruster", "g[solarpunk-sun-boiler]", 100),
   item(thruster, "steam-thruster", "thruster", "f[thruster]-b[solarpunk-steam-thruster]", 200),
   -- A heat exchanger, and the circuits that aim the mirrors: with a turbine it costs about what solar panels do.
@@ -297,8 +313,8 @@ data:extend({
     type = "technology", name = technology,
     icon = "__solarpunk__/graphics/technology/steam-propulsion.png", icon_size = 256,
     effects = {{type = "unlock-recipe", recipe = boiler}, {type = "unlock-recipe", recipe = thruster}},
-    -- A prerequisite another mod removed is left out rather than breaking the load.
-    prerequisites = data.raw["technology"]["space-platform-thruster"] and {"space-platform-thruster"} or nil,
+    -- After Aquilo (the user, 2026-12-28). A prerequisite another mod removed is left out rather than breaking the load.
+    prerequisites = data.raw["technology"]["cryogenic-science-pack"] and {"cryogenic-science-pack"} or nil,
     unit =
     {
       count = 200,
@@ -308,6 +324,7 @@ data:extend({
         {"logistic-science-pack", 1},
         {"chemical-science-pack", 1},
         {"space-science-pack", 1},
+        {"cryogenic-science-pack", 1},
       },
       time = 60,
     },

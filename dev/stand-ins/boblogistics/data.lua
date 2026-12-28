@@ -5,7 +5,7 @@ local interface = data.raw["electric-energy-interface"]["electric-energy-interfa
 interface.minable = {mining_time = interface.minable.mining_time} -- what gives a hidden item can have no upgrade
 for kind, names in pairs({
   ["locomotive"] = {"locomotive"}, ["car"] = {"car"}, ["electric-energy-interface"] = {"electric-energy-interface"},
-  ["lamp"] = {"small-lamp"}, ["electric-pole"] = {"medium-electric-pole", "big-electric-pole"},
+  ["lamp"] = {"small-lamp"}, ["solar-panel"] = {"solar-panel"}, ["electric-pole"] = {"medium-electric-pole", "big-electric-pole"},
   ["assembling-machine"] = mods["space-age"] and {"foundry"} or {},
 }) do
   for _, name in pairs(names) do

@@ -1,10 +1,11 @@
 -- The steam thruster's push is steam's fuel value times its effectivity, and is meant for 10 kJ. By now every
 -- mod has had its say: a value another mod chose is kept and allowed for, and one it took away is put back.
-local steam, engine = data.raw["fluid"]["steam"], (data.raw["thruster"] or {})["solarpunk-steam-thruster"]
+local steam, engines = data.raw["fluid"]["steam"], data.raw["thruster"] or {}
+local engine, early = engines["solarpunk-steam-thruster"], engines["solarpunk-steam-thruster-early"]
 if steam and engine then
   if not steam.fuel_value or util.parse_energy(steam.fuel_value) <= 0 then steam.fuel_value = "10kJ" end
   local scale = 10000 / util.parse_energy(steam.fuel_value)
-  for _, performance in pairs({engine.min_performance, engine.max_performance}) do
+  for _, performance in pairs({engine.min_performance, engine.max_performance, early.min_performance, early.max_performance}) do
     performance.effectivity = performance.effectivity * scale
   end
 end
@@ -53,7 +54,9 @@ if mods["Krastorio2"] then require("prototypes.compat.krastorio") end
 -- The tooltips' figures, for every quality there is by now.
 require("prototypes.final.average-output")
 if mods["space-age"] then
-  require("prototypes.final.figures") -- after every mod has made its planets
+  require("prototypes.final.lightning") -- this and the figures: after every mod has made its planets
+  require("prototypes.final.launcher-parcel")
+  require("prototypes.final.figures")
   require("prototypes.final.solar-foundry")
 end
 

@@ -1,13 +1,46 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.25.0
+Date: 2026-12-28
+  Major Features:
+    - Abandoned places: seven overgrown ruins on Nauvis, from a small workshop to a whole city. In a new game the first stands just past the edge of the map you are shown at the start, and each next one farther out. Repair one, and it runs again and is yours with all that stands in it, or take it apart. You never need them, and a map setting turns them off.
+    - Lit ice path: blocks sawn from ice, with light frozen into them. The floor glows by itself in the dark, without power, and is as good underfoot as concrete. Aquilo never covers it with snow. Machines, belts and pipes can't stand on it, as on the planet's own ice. 10 ice and 1 lamp make 10, by hand. It lies on every planet and opens after 10 ice, once you know Lithium processing. Space Age only.
+    - Ice lantern: a candle in a shell of ice, warm at its heart, with a wide, cold blue glow around it. It burns day and night without power or heat, on every planet. 8 ice and 1 beeswax make 8, by hand. It opens with Ice carving. Space Age only.
+    - Offshore wind turbine: the largest wind turbine, 8 MW. It stands in the water on 8x8 tiles, where the wind is steadier, so it never makes less than 3.2 MW and makes 5.6 MW on average. 100 steel plates, 10 low density structures, 10 electric engine units and 5 processing units make one. It stands on Nauvis and, with a weaker wind, on Gleba.
+    - Offshore substation: collects the power of all offshore wind turbines within 40 tiles, by cables on the sea floor that lay themselves. Run one copper wire from it to a big electric pole on the shore. Point at it to see its cables. It is made of 4 substations, 100 steel plates and 5 processing units, and a better one reaches further. Both are researched together, with production and utility science packs, after the whale-fin wind turbine.
+  Features:
+    - Ice figures: a small figure carved from clear ice, in six looks from a palm tree to a penguin. Click it to choose one, and turn it with R. It is made of 10 ice by hand, stands on every planet and on space platforms, and opens with Ice carving. Space Age only.
+    - Ice carving: one technology for the ice lantern and the ice figures, once you keep bees. It costs 50 science packs of each kind up to space, and Aquilo's.
+    - Two more retired machines: the rocket silo and the cargo landing pad. Each is made of the machine itself and 5 wood, and opens after your first such machine.
+    - In a running game the ruins stand only on land you have yet to explore, and whatever you have already earned of all this opens as soon as you load it.
+  Changes:
+    - Steam propulsion now comes after Aquilo. Its technology follows the cryogenic science pack and takes 200 of those packs too, and a sun boiler and a steam thruster are made with 10 lithium plates each.
+    - A steam thruster pushes two and a half times as hard: 51 MN, half of a thruster, from the same 20 steam/s. The sun boiler stays as it is. A nuclear reactor with four heat exchangers can drive 20 of them, and they push like ten thrusters.
+    - Steam thrusters that stand already keep the push they had, and their ships fly on as before. They are called early steam thrusters now. Build a new one over an early one, or use the upgrade planner, and it is swapped. Taken down, an early one gives an ordinary steam thruster. Blueprints and copies of older ships give new ones.
+    - Give a ship six turrets or more before you swap its steam thrusters. It flies nearly twice as fast then and hits asteroids harder: in trials most ships with four turrets were lost, and none of them had been before.
+    - If you know Steam propulsion already, you keep it. New boilers and thrusters need lithium. If you are researching it at the moment you update, what you had of it is lost.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
+Version: 0.24.0
+Date: 2026-12-28
+  Major Features:
+    - Electric launcher: throws small parcels of up to 200 kg to space platforms, with electricity in place of most of the rocket fuel. A long arm whirls the parcel round, faster and faster, and lets it fly up a chute when a ship calls. A ship that asks for 2 inserters gets 10 and not 50, and different small things share a parcel. A parcel takes 10 processing units, 10 low density structures, 2 rocket fuel and 10 GJ: kilogram for kilogram as much as a rocket, so rockets stay the way to send a lot. It takes no modules, and a better one works faster. It comes from Fulgora: it is made of 100 steel plates, 200 concrete, 40 processing units, 40 superconductors and 10 supercapacitors, is researched with Fulgora's science pack, and can be built on every planet. Space Age only.
+    - Lightning flowers: flowers of melted glass that light up when lightning strikes close by, the nearest first, and glow softly at night. They stand on every planet and on space platforms, and neither draw lightning nor protect from it. 10 stone, 1 holmium plate and 4 copper cables make 4. They open after 10 holmium plates. Space Age only.
+  Features:
+    - Scrap mosaic: a floor of scrap cast into concrete and ground flat, as good underfoot as concrete. 10 concrete and 5 scrap make 10. It opens with Scrap art. Space Age only.
+    - Scrap figures: a small figure welded from scrap, in six looks from a heron to a robot with a flower. Click it to choose one, and turn it with R. It is made of 10 scrap by hand, stands on every planet and on space platforms, and opens with Scrap art. Space Age only.
+    - Scrap art: one technology for the scrap mosaic and the scrap figures. It costs 50 science packs of each kind up to space, and Fulgora's.
+    - In a running game, the lightning flowers open as soon as you load it if you have made enough holmium plates.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.23.0
-Date: 2026-12-27
+Date: 2026-12-28
   Major Features:
     - Living wall: a stone wall that mends itself. Its plants close the cracks within 10 minutes of clean air, slower in dirty air, and not while it is under attack. In all else it is a stone wall: as strong, joined to stone walls and gates, and placed over one to swap the two. A better quality mends as large a share in the same time. It is made of 1 stone wall and 1 garden grass by hand, stands only on Nauvis, and is researched after Stone wall and Gardening.
     - Pocket forests: saplings planted close together become a small wood of their own. Where nine trees stand within 5 by 5 tiles, leaf litter, moss, ferns, wood flowers and mushrooms come up among them within 10 minutes of clean air, and birds come and go. It needs nothing else, and is only there for its look. Wild woods stay as they are.
     - Green bridge: a planted hill over the rails, 14x6 tiles, with room for two tracks under it. Now and then a roe deer crosses it, by day, in clean air and where grass grows at both ends. It is only there to look at. It is made of 2 timber canopies, 20 stone bricks and 20 garden grass by hand, stands only on Nauvis, and is researched after the timber canopy and Gardening.
     - Feeding mycelium: a mound of fungus, 2x2 tiles, that feeds the biochambers near it without belts or inserters for nutrients. Put nutrients in, and its threads creep over the ground to every biochamber within 7 tiles, 10 seconds a tile. It keeps a tenth of the nutrients for itself, and takes in no more than its machines will eat before it spoils. When the nutrients run out, it makes some from spoilage, 10 for 1 as biochambers do, and keeps the nearest four going: enough to start a farm that has died. Better qualities grow faster and keep more machines on spoilage. Circuit wires tell what is in it. 10 spore garden, 10 bioflux and 50 spoilage make one, in a biochamber or by hand. It stands on every planet, and is researched with Gleba's science pack after the spore garden. Space Age only.
-    - Offshore wind turbine: the largest wind turbine, 8 MW. It stands in the water on 8x8 tiles, where the wind is steadier, so it never makes less than 3.2 MW and makes 5.6 MW on average. 100 steel plates, 10 low density structures, 10 electric engine units and 5 processing units make one. It stands on Nauvis and, with a weaker wind, on Gleba.
-    - Offshore substation: collects the power of all offshore wind turbines within 40 tiles, by cables on the sea floor that lay themselves. Run one copper wire from it to a big electric pole on the shore. Point at it to see its cables. It is made of 4 substations, 100 steel plates and 5 processing units, and a better one reaches further. Both are researched together, with production and utility science packs, after the whale-fin wind turbine.
   Features:
     - Spore garden: a garden for Gleba. It begins as threads of fungus on dark ground and grows by itself into moss, and the moss into mushrooms that glow at night, faster where there are more spores in the air. It takes no more spores away than the ground under it did. 10 spoilage and 2 jelly make 10. It opens after 20 jelly. Space Age only.
     - Mycelium lamp: a small, cold glow that never goes out and needs no power, to mark a way. 10 spoilage, 4 jelly and 4 iron sticks make 8. It opens with Fungus growing. Space Age only.
@@ -23,9 +56,9 @@ Date: 2026-12-27
     - The new texts come in all fourteen translations, and the tips on trees tell of the pocket forest.
 ---------------------------------------------------------------------------------------------------
 Version: 0.22.0
-Date: 2026-12-27
+Date: 2026-12-28
   Major Features:
-    - Solar foundry: a foundry whose mirrors melt the ore with sunlight. It works as fast as the normal foundry and gives as much metal, without power or pollution. It rests at night, takes two modules, and beacons don't reach it. Under a sun weaker than Nauvis's it works as much less. It is made on Vulcanus of a foundry's parts, 50 tungsten plates and 50 steel plates, is researched with Vulcanus's science pack, and works on every planet, but not on space platforms. The retrofit workbench makes one of a foundry on any planet but Aquilo. Space Age only.
+    - Solar foundry: a foundry that melts ore with sunlight. It works as fast as the normal foundry, gives as much metal and causes no pollution. When the sun is weak or gone, electric coils glow red hot and keep it melting if it is connected to power, for the 2.5 MW a foundry takes. Without power it rests until the sun is back. It takes two modules, and beacons don't reach it. It is made on Vulcanus of a foundry's parts, 50 tungsten plates and 50 steel plates, is researched with Vulcanus's science pack, and works on every planet, but not on space platforms. The retrofit workbench makes one of a foundry on any planet but Aquilo. Space Age only.
     - Ember lantern: a stone cast from lava that split as it cooled, with a heart that glows and never goes out. It shines day and night without power, air or heat, so it also lights space platforms and Aquilo. A foundry makes 8 of 100 lava, 1 calcite and 4 copper plates. It opens with Lava casting. Space Age only.
   Features:
     - Basalt paving: slabs cast from lava that keep the folds it set in, as good underfoot as concrete. A foundry makes 10 of 100 lava and 10 stone, without water. It opens after your first foundry. Space Age only.

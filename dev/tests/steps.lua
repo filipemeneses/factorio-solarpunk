@@ -35,7 +35,7 @@ return function(say, expect, lab_surface)
 
   -- One machine for each thing steps wait for. It gets the parts of one craft at a time, until enough is made. What comes out of a recipe with
   -- another name, seeds one time in fifty, is made in a fast machine for as long as it takes.
-  local FROM = {["jelly"] = "jellynut-processing", ["jellynut-seed"] = "jellynut-processing"}
+  local FROM = {["jelly"] = "jellynut-processing", ["jellynut-seed"] = "jellynut-processing", ["ice"] = "ammoniacal-solution-separation"}
   local function run()
     local busy = false
     for item, m in pairs(machines) do
@@ -44,20 +44,23 @@ return function(say, expect, lab_surface)
         if made(item) < m.count then
           busy = true
           if not m.machine then
-            m.machine = surface.create_entity{name = "assembling-machine-3", position = {-60 + m.place % 12 * 10, -30 + math.floor(m.place / 12) * 10}, force = force,
-              quality = "legendary"}
+            m.machine = surface.create_entity{name = item == "ice" and "chemical-plant" or "assembling-machine-3",
+              position = {-60 + m.place % 12 * 10, -30 + math.floor(m.place / 12) * 10}, force = force, quality = "legendary"}
             m.machine.set_recipe(recipe.name)
             m.machine.get_module_inventory().insert{name = "speed-module-3", count = 4, quality = "legendary"}
           end
           m.machine.get_output_inventory().clear()
-          m.machine.insert{name = "jellynut", count = 20}
+          m.machine.clear_fluid_inside()
+          for _, part in pairs(recipe.ingredients) do
+            if part.type == "fluid" then m.machine.insert_fluid{name = part.name, amount = 4 * part.amount} else m.machine.insert{name = part.name, count = 20} end
+          end
         end
       elseif m.done < m.crafts then
         busy = true
         if recipe.enabled then
           if not m.machine then
             local i = m.place
-            for _, name in ipairs{"assembling-machine-3", "foundry"} do -- the big mining drill is cast
+            for _, name in ipairs{"assembling-machine-3", "foundry", "electromagnetic-plant"} do -- the big mining drill is cast, supercapacitors come from Fulgora
               if prototypes.entity[name] and not (m.machine and m.machine.valid) then
                 m.machine = surface.create_entity{name = name, position = {-60 + i % 12 * 10, -30 + math.floor(i / 12) * 10}, force = force}
                 if not pcall(m.machine.set_recipe, item) or not m.machine.get_recipe() then m.machine.destroy() end

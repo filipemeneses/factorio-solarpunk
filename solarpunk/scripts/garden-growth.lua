@@ -247,24 +247,41 @@ local function pollinate(surface, area, till)
   end
 end
 
--- Finds the gardens on a surface, or in an area of it.
-local function find_on(surface, area)
+-- Finds the gardens on a surface, or in an area of it. asleep: areas whose gardens don't grow yet.
+local function find_on(surface, area, asleep)
   local seen = {}
   for _, tile in pairs(surface.find_tiles_filtered{area = area, name = GROWING}) do
     local p = tile.position
     local x, y = math.floor(p.x / PLOT), math.floor(p.y / PLOT)
     local family = FAMILY_OF[tile.name]
     local key = family .. x .. ":" .. y
-    if not seen[key] then
+    local sleeps = false
+    for _, place in pairs(asleep or {}) do
+      local from, to = place[1], place[2]
+      sleeps = sleeps or p.x >= from[1] and p.x < to[1] and p.y >= from[2] and p.y < to[2]
+    end
+    if not seen[key] and not sleeps then
       seen[key] = true
       add_plot(surface.index, x, y, family)
     end
   end
 end
 
--- Finds the gardens in the world: when the mod is added or changed.
+-- Finds the gardens in the world: when the mod is added or changed. Those of an abandoned place sleep until it runs
+-- (scripts/abandoned-workshops.lua).
 local function find_gardens()
-  for _, surface in pairs(game.surfaces) do find_on(surface) end
+  local places, asleep = storage.workshops, {}
+  if places then
+    for _, place in pairs(places.asleep) do asleep[#asleep + 1] = place end
+    asleep[#asleep + 1] = places.building
+  end
+  for _, surface in pairs(game.surfaces) do
+    local areas = {}
+    for _, place in pairs(asleep) do
+      if place.surface == surface.index then areas[#areas + 1] = place.area end
+    end
+    find_on(surface, nil, areas)
+  end
 end
 
 local function built_tiles(event)
@@ -275,6 +292,7 @@ end
 
 return {
   feed = feed,
+  find_on = find_on,
   pollinate = pollinate,
   add_pond = add_pond,
   move_pond = move_pond,
@@ -282,6 +300,7 @@ return {
   add_remote_interface = function()
     remote.add_interface("solarpunk-gardens", {
       set_growth_speed = function(speed) settings.global[SPEED] = {value = speed} end,
+      find_again = find_gardens, -- for tests: as after a change of mods
     })
   end,
   on_init = find_gardens,

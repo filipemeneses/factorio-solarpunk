@@ -28,6 +28,8 @@ require("prototypes.base.living-wall")
 require("prototypes.base.hedge-arch")
 require("prototypes.base.timber-signpost")
 require("prototypes.base.retired-machines")
+require("prototypes.base.abandoned-workshops")
+require("prototypes.base.lost-engineer")
 require("prototypes.base.lamp-post-pole")
 require("prototypes.base.wind-pole")
 require("prototypes.base.wind-turbine")
@@ -60,6 +62,9 @@ if mods["space-age"] then
   require("prototypes.compat.solar-foundry")
   require("prototypes.compat.gleba")
   require("prototypes.compat.feeding-mycelium")
+  require("prototypes.compat.fulgora")
+  require("prototypes.compat.electric-launcher")
+  require("prototypes.compat.aquilo")
   require("prototypes.compat.figures")
 end
 require("prototypes.steps") -- after all that it opens

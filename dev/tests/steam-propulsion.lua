@@ -36,6 +36,17 @@ return function(say, expect)
   {
     function()
       for place in pairs(SUNS) do game.forces.player.unlock_space_location(place) end
+      -- it comes after Aquilo
+      local technology = prototypes.technology["solarpunk-steam-propulsion"]
+      expect(technology.prerequisites["cryogenic-science-pack"], "waits for cryogenic science")
+      local packs = 0
+      for _, pack in pairs(technology.research_unit_ingredients) do packs = packs + (pack.name == "cryogenic-science-pack" and pack.amount or 0) end
+      expect(packs == 1, "takes cryogenic packs", packs)
+      for _, name in pairs({BOILER, THRUSTER}) do
+        local lithium = 0
+        for _, i in pairs(prototypes.recipe[name].ingredients) do lithium = lithium + (i.name == "lithium-plate" and i.amount or 0) end
+        expect(lithium == 10, name, "takes lithium", lithium)
+      end
       for place, rate in pairs(SUNS) do
         local p = platform(place, place)
         W.sites[place] = {platform = p, boiler = build(p, BOILER, -8.5, 8.5), rate = rate, made = 0}
@@ -137,8 +148,8 @@ return function(say, expect)
       expect(math.abs(W.used / 60 - 20 * LESS) < 1, "engine used", W.used / 60, "steam/s, want", 20 * LESS)
       expect(cool > 1999, "165 °C steam was burned:", 2000 - cool)
       expect(W.top > 0, "the platform never moved")
-      -- top speed from thrust, as measured in 2.1.25: 20.4 MN, 10 MN always lost leaving a planet
-      local want = math.sqrt((3.56 * 20.4 - 36) * 1e6 / (90 * (W.p.weight / 200) ^ 0.8))
+      -- top speed from thrust, as measured in 2.1.25: 51 MN, 10 MN always lost leaving a planet
+      local want = math.sqrt((3.56 * 51 - 36) * 1e6 / (90 * (W.p.weight / 200) ^ 0.8))
       say("top speed wanted about", want, "to", want - 10, "km/s")
     end,
     function() -- a destroyed one leaves its own wreck, and so does a boiler

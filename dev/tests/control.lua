@@ -1379,6 +1379,9 @@ for name, steps in pairs(require("living-wall")(say, expect, lab_surface)) do te
 for name, steps in pairs(require("vulcanus-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("gleba-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("feeding-mycelium")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("aquilo-decor")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("fulgora-decor")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("electric-launcher")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("green-bridge")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("figures")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("timber-fence")(say, expect, lab_surface)) do tests[name] = steps end
@@ -1389,6 +1392,7 @@ for name, steps in pairs(require("steam-propulsion")(say, expect)) do tests[name
 for name, steps in pairs(require("soil-sprayer")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("rover-sprayer")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("steam-edge")(say, expect)) do tests[name] = steps end
+for name, steps in pairs(require("early-thrusters")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("land-health")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("tree-health")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("garden-trees")(say, expect)) do tests[name] = steps end
@@ -1427,6 +1431,8 @@ for name, steps in pairs(require("windows")(say, expect, lab_surface)) do tests[
 for name, steps in pairs(require("rough-play")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("tall-entities")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("journey")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("abandoned-workshops")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("abandoned-cities")(say, expect, lab_surface)) do tests[name] = steps end
 
 -- Runner -----------------------------------------------------------------------------------------
 

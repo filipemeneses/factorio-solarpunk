@@ -23,8 +23,8 @@ end
 
 -- A path's own edge: graphics/terrain/ART-edge.png (overlay) and ART-edge-mask.png, each shape's four
 -- directions in rows a quarter turn clockwise apart (one row for o), as vanilla's stone path lays them.
--- mask: another mask sheet; frozen: Aquilo's overlay.
-local function edge_transition(art, mask, frozen)
+-- mask: another mask sheet; frozen: Aquilo's overlay; glows: ART-edge-light.png, in the overlay's layout, is what shines of it.
+local function edge_transition(art, mask, frozen, glows)
   local function layout(sheet)
     local function at(y, count)
       return {spritesheet = sheet, count = count, x = 0, y = y, scale = 0.5}
@@ -39,7 +39,8 @@ local function edge_transition(art, mask, frozen)
   end
   local stem = "__solarpunk__/graphics/terrain/" .. art
   return {overlay_layout = layout(stem .. "-edge" .. (frozen and "-frozen" or "") .. ".png"),
-          mask_layout = layout(mask and "__solarpunk__/graphics/terrain/" .. mask .. ".png" or stem .. "-edge-mask.png")}
+          mask_layout = layout(mask and "__solarpunk__/graphics/terrain/" .. mask .. ".png" or stem .. "-edge-mask.png"),
+          lightmap_layout = glows and layout(stem .. "-edge-light.png") or nil}
 end
 
 -- Decals for a tile over a vanilla floor: graphics/terrain/ART-decal.png, a row of 32 sprites a
@@ -76,13 +77,14 @@ end
 -- floor wherever the two meet and keeps its kerb toward other ground), decals (per chunk, for over),
 -- material (true: the art is four 8 x 8-tile textures laid on the world's grid, as vanilla concrete's, instead of
 -- a sheet of small variants; probability is not used), mask (the edge's mask sheet, if not its own),
+-- glows (true, for a material: ART-light.png is what shines of it in the dark, laid out as the material; ART-edge-light.png of its edge),
 -- recipe = {energy, count, ingredients, enabled, categories}.
 local function path_tile(def)
   local peer = data.raw.tile[def.peer]
   local over = def.over and data.raw.tile[def.over]
   local transition = copy(peer.variants.transition)
   if def.edge then
-    transition = edge_transition(def.art, def.mask)
+    transition = edge_transition(def.art, def.mask, false, def.glows)
   elseif over then                    -- hazard concrete's: masks only, between it and the floor
     transition = copy(data.raw.tile["hazard-concrete-left"].variants.transition)
   end
@@ -107,6 +109,7 @@ local function path_tile(def)
         material_background = over and copy(over.variants.material_background)
           or def.material and {picture = "__solarpunk__/graphics/terrain/" .. def.art .. ".png", count = 4, scale = 0.5}
           or nil,
+        material_light = def.glows and {picture = "__solarpunk__/graphics/terrain/" .. def.art .. "-light.png", count = 4, scale = 0.5} or nil,
         transition = transition,
       },
       transition_merges_with_tile = def.over,
@@ -184,12 +187,13 @@ path_tile({
 
 -- The four paved paths. Each is four 8 x 8-tile textures, so nothing repeats from tile to tile, worn in patches:
 -- stones sunk, cracked or gone, dirt over the lowest, moss and grass in the joints. They lie over stone path (11),
--- concrete (13) and refined concrete (17) at layers 21-23, and frozen at 24-26; hexagon pavers at 32 and 35, basalt paving at 38 and 41: used by no other tile, Space Age's
--- included. On Aquilo they freeze away from heat, as concrete does.
+-- concrete (13) and refined concrete (17) at layers 21-23, and frozen at 24-26; scrap mosaic at 27 and 30, the lit ice path at 29, hexagon pavers at 32
+-- and 35, basalt paving at 38 and 41. Those four share a layer with one coloured concrete each (28-38), and all lie under the boardwalk's trim (39-44).
+-- On Aquilo they freeze away from heat, as concrete does, unless they are of ice themselves (freezes = false).
 local function paved(def)
   def.peer, def.edge, def.material = "stone-path", true, true
   path_tile(def)
-  if not mods["space-age"] then return end
+  if not mods["space-age"] or def.freezes == false then return end
   local tile = data.raw.tile[def.name]
   local cold = copy(tile)
   cold.name = "solarpunk-frozen-" .. def.art

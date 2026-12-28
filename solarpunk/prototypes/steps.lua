@@ -60,7 +60,7 @@ local TECHNOLOGIES =
 }
 -- A free step: {the recipe it opens, after = what has to be made, count = how many of it (1), needs = technologies that come first,
 --   since = the version that brought it: a save from before gets it if it has made enough already, shown = true if it is on the research screen,
---   was = the machine a retired one is made of: until 0.16.0 whoever could make it had the retired one too}.
+--   was = the machine a retired one is made of, if it isn't newer: until 0.16.0 whoever could make it had the retired one too}.
 local STEPS = {}
 if mods["space-age"] then
   for _, technology in ipairs({
@@ -73,16 +73,28 @@ if mods["space-age"] then
     {"solarpunk-fungus-growing", words = true, needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {50, 60, "rgbwG"},
      opens = {"solarpunk-mycelium-lamp", "solarpunk-root-arch", "solarpunk-grown-figures"}},
     {"solarpunk-feeding-mycelium", needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {200, 60, "rgbwG"}}, -- compat/feeding-mycelium.lua
+    -- Fulgora: from the first holmium its flowers. With its science pack what is made of scrap (compat/fulgora.lua, compat/figures.lua), and the launcher
+    -- with the parcel it throws (compat/electric-launcher.lua).
+    {"solarpunk-scrap-art", words = true, needs = {"electromagnetic-science-pack", "concrete"}, cost = {50, 60, "rgbwF"},
+     opens = {"solarpunk-scrap-mosaic", "solarpunk-scrap-figures"}},
+    {"solarpunk-electric-launcher", opens = {"solarpunk-electric-launcher", "solarpunk-launcher-parcel"}, needs = {"electromagnetic-science-pack", "rocket-silo"},
+     cost = {500, 60, "rgbwF"}},
+    -- Aquilo: from the first ice the path that is sawn from it. With its science pack what is carved to stand along it (compat/aquilo.lua, compat/figures.lua),
+    -- once there is wax for a candle.
+    {"solarpunk-ice-carving", words = true, needs = {"cryogenic-science-pack", "solarpunk-ice-path", "solarpunk-beehive"}, cost = {50, 60, "rgbwA"},
+     opens = {"solarpunk-ice-lantern", "solarpunk-ice-figures"}},
   }) do TECHNOLOGIES[#TECHNOLOGIES + 1] = technology end
   for _, step in ipairs({
     {"solarpunk-basalt-paving", after = "foundry", needs = {"foundry"}, since = "0.22.0", shown = true},
     {"solarpunk-spore-garden", after = "jelly", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
+    {"solarpunk-lightning-flowers", after = "holmium-plate", count = 10, needs = {"holmium-processing"}, since = "0.24.0", shown = true},
+    {"solarpunk-ice-path", after = "ice", count = 10, needs = {"lithium-processing", "lamp"}, since = "0.25.0", shown = true},
   }) do STEPS[#STEPS + 1] = step end
 end
 for _, row in ipairs(require("prototypes.base.retired-list")) do
   for _, machine in ipairs(row) do
     local name = "solarpunk-retired-" .. machine
-    if data.raw["recipe"][name] then STEPS[#STEPS + 1] = {name, after = machine, was = machine} end
+    if data.raw["recipe"][name] then STEPS[#STEPS + 1] = {name, after = machine, was = not row.since and machine or nil, since = row.since} end
   end
 end
 

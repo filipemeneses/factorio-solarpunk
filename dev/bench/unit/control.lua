@@ -107,9 +107,10 @@ SCENES["gates"] = {name = "gate", pitch = 3}
 SCENES["lanterns"] = {name = S .. "beeswax-lantern", pitch = 3, daytime = 0.5}
 SCENES["lamps"] = {name = "small-lamp", pitch = 3, daytime = 0.5, power = true}
 SCENES["ember-lanterns"] = {name = S .. "ember-lantern", pitch = 3, daytime = 0.5} -- only with --space-age, against lanterns
--- Solar foundries, only with --space-age: at noon, at nightfall, the game's own at the same work, and beside 3,000 solar furnaces that are there
+-- Solar foundries, only with --space-age: at noon, at nightfall, at night on electricity and without, the game's own at the same work, and beside 3,000 solar furnaces that are there
 -- with none of them too, so that the difference is what the foundries add.
 local function melting(machine)
+  machine.force.technologies["foundry"].researched = true -- enabled alone, the recipe is shut again before the first tick
   machine.set_recipe("iron-ore-melting")
   machine.insert{name = "iron-ore", count = 100}
   machine.insert{name = "calcite", count = 2}
@@ -117,6 +118,10 @@ end
 SCENES["solar-foundries-noon"] = {name = S .. "solar-foundry", each = both(melting, pipe(-1, -3, "molten-iron", 0))}
 SCENES["solar-foundries-switch"] = {name = S .. "solar-foundry", each = melting, daytime = SWITCH}
 SCENES["foundries-noon"] = {name = "foundry", power = true, each = both(melting, pipe(-1, -3, "molten-iron", 0))}
+for scene, name in pairs{["solar-foundries-night"] = S .. "solar-foundry", ["foundries-night"] = "foundry"} do
+  SCENES[scene] = {name = name, power = true, daytime = 0.5, each = both(melting, pipe(-1, -3, "molten-iron", 0))}
+end
+SCENES["solar-foundries-dark"] = {name = S .. "solar-foundry", daytime = 0.5, each = melting}
 for scene, daytime in pairs{noon = 0, switch = SWITCH} do
   SCENES["solar-foundries-and-furnaces-" .. scene] = {daytime = daytime > 0 and daytime or nil, build = function(count)
     local made = 0
@@ -154,6 +159,7 @@ SCENES["root-arches-grown"] = {name = S .. "root-arch-4", build = function(count
   for i = 0, count - 1 do first.clone{position = {i % across * 5 + 2, math.floor(i / across) * 3 + 0.5}, create_build_effect_smoke = false} end
   first.destroy()
 end}
+SCENES["ice-figures"] = {name = S .. "ice-figures", pitch = 2} -- with --space-age, as the next
 SCENES["figures-growing"] = {name = S .. "grown-figures", pitch = 2} -- with --space-age, as the next
 SCENES["figures-grown"] = {name = S .. "grown-figures", build = function(count)
   local across = math.ceil(math.sqrt(config.most))
@@ -232,6 +238,43 @@ SCENES["wind-at-sea"] = {build = function(count)
   end
   return count
 end}
+-- With --space-age. Single tiles of the lit ice path beside as many of concrete, and the ice lantern beside the one of beeswax, by night.
+for scene, name in pairs{["ice-path"] = S .. "ice-path", ["concrete-path"] = "concrete"} do
+  SCENES[scene] = {daytime = 0.45, build = function(count)
+    local across = math.ceil(math.sqrt(config.most))
+    fill(name, 0, 0, across, math.floor(count / across))
+    return math.floor(count / across) * across
+  end}
+end
+SCENES["ice-lanterns-night"] = {name = S .. "ice-lantern", pitch = 2, daytime = 0.45}
+SCENES["beeswax-lanterns-night"] = {name = S .. "beeswax-lantern", pitch = 2, daytime = 0.45}
+-- With --space-age. Lightning flowers in a full storm on Fulgora: 2 tiles apart, side by side in one thick field, the storm without a flower near it, and
+-- packed round a legendary collector, which draws most of the bolts. Beside them the launcher and the game's silo, at work and with a parcel or a rocket that waits (from tick 1300 on).
+local function storm(step, off, collector)
+  return {build = function(count)
+    surface = game.planets["fulgora"].create_surface()
+    surface.request_to_generate_chunks({0, 0}, 3)
+    surface.force_generate_chunk_requests()
+    for _, one in pairs(surface.find_entities()) do if one.type ~= "character" then one.destroy() end end
+    fill("fulgoran-rock", -96, -96, 96, 96)
+    surface.freeze_daytime, surface.daytime = true, off or 0.5
+    if collector then make("lightning-collector", 0, 0, {quality = "legendary"}) end
+    local across = math.ceil(math.sqrt(config.most + (collector and 4 or 0)))
+    for i = 0, count - 1 do make(S .. "lightning-flowers", (i % across - across / 2) * step + 0.5, (math.floor(i / across) - across / 2) * step + 0.5) end
+  end}
+end
+SCENES["flowers-storm"], SCENES["flowers-field-storm"], SCENES["flowers-calm"] = storm(2), storm(1), storm(2, 0)
+SCENES["flowers-collector"] = storm(1, nil, true)
+for scene, name in pairs{launchers = S .. "electric-launcher", silos = "rocket-silo"} do
+  local function stocked(progress)
+    return function(silo)
+      for _, part in pairs{"processing-unit", "low-density-structure", "rocket-fuel"} do silo.insert{name = part, count = 100} end
+      if progress then silo.rocket_parts = progress end
+    end
+  end
+  SCENES[scene .. "-working"] = {name = name, pitch = 10, power = true, each = stocked()}
+  SCENES[scene .. "-waiting"] = {name = name, pitch = 10, power = true, each = stocked(scene == "silos" and 50 or 1)}
+end
 -- The retrofit workbench beside the assembling machine 1, both at the same kiln, each from its own recipe: at work, with nothing to do, and
 -- with a recipe but no parts. The parts last for 2,400 ticks.
 local function kilns(recipe, stones)
