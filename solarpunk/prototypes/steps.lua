@@ -44,7 +44,7 @@ local TECHNOLOGIES =
    cost = {25, 10, "r"}},
   {"solarpunk-solar-furnace", needs = {"solar-energy", "solarpunk-solar-kiln"}, cost = {100, 30, "rg"}, was = {"solar-energy"},
    opens = {"solarpunk-solar-furnace", "solarpunk-retrofit-solar-furnace-from-steel-furnace", "solarpunk-retrofit-solar-furnace-from-electric-furnace"}},
-  {"solarpunk-sunflower-tracker", needs = {"solar-energy"}, cost = {100, 30, "rg"}, was = {"solar-energy"}},
+  {"solarpunk-sunflower-tracker", needs = {"solar-energy"}, cost = {50, 30, "rg"}, was = {"solar-energy"}}, -- half of its neighbours: it saves little (the user)
   {"solarpunk-sun-lily", needs = {"solar-energy"}, cost = {100, 30, "rg"}, was = {"solar-energy"}},
 
   -- Posts and what they carry.
@@ -69,6 +69,7 @@ if mods["space-age"] then
     -- Gleba: from the first jelly its garden, and with its science pack what is grown to stand in it (compat/gleba.lua, compat/figures.lua).
     {"solarpunk-fungus-growing", words = true, needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {50, 60, "rgbwG"},
      opens = {"solarpunk-mycelium-lamp", "solarpunk-root-arch", "solarpunk-grown-figures"}},
+    {"solarpunk-feeding-mycelium", needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {200, 60, "rgbwG"}}, -- compat/feeding-mycelium.lua
     -- Fulgora: from the first holmium its flowers. With its science pack what is made of scrap (compat/fulgora.lua, compat/figures.lua), and the launcher
     -- with the parcel it throws (compat/electric-launcher.lua).
     {"solarpunk-scrap-art", words = true, needs = {"electromagnetic-science-pack", "concrete"}, cost = {50, 60, "rgbwF"},

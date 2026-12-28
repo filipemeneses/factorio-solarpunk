@@ -181,6 +181,38 @@ SCENES["spore-garden-plots"] = {build = function(count)
     fill(S .. "spore-garden", x, y, x + 16, y + 16)
   end
 end}
+-- Feeding mycelium, with --space-age: each mound with ten biochambers at work round it, all of them kept going by the game's own chests and inserters. The web needs
+-- a while, even in a hurry, so measure from 12000 on.
+SCENES["feeding-mycelium"] = {build = function(count)
+  surface = game.create_surface("bench-mycelium", {width = 1, height = 1})
+  local across = math.ceil(math.sqrt(config.most))
+  surface.request_to_generate_chunks({across * 16, across * 16}, across + 1)
+  surface.force_generate_chunk_requests()
+  fill("landfill", 0, 0, across * 32, across * 32)
+  local up, down, quiet = defines.direction.north, defines.direction.south, {raise_built = false}
+  local function chest(x, y, item)
+    local one = make("infinity-chest", x, y, quiet)
+    if item then one.set_infinity_container_filter(1, {name = item, count = 100, mode = "exactly"}) else one.remove_unfiltered_items = true end
+  end
+  for i = 0, config.most - 1 do
+    local x, y = i % across * 32 + 16, math.floor(i / across) * 32 + 16
+    make("electric-energy-interface", x - 13, y, quiet)
+    for _, dx in pairs{-10, 8} do make("substation", x + dx, y, quiet) end
+    for n = 0, 9 do
+      local top, cx = n < 5, x - 5.5 + n % 5 * 3
+      local cy, way = top and y - 2.5 or y + 2.5, top and -1 or 1
+      make("biochamber", cx, cy).set_recipe("yumako-processing")
+      make("fast-inserter", cx - 1, cy + 2 * way, {direction = top and up or down, raise_built = false}) chest(cx - 1, cy + 3 * way, "yumako")
+      make("fast-inserter", cx + 1, cy + 2 * way, {direction = top and down or up, raise_built = false}) chest(cx + 1, cy + 3 * way)
+    end
+    if i < count then
+      make(S .. "feeding-mycelium", x, y)
+      make("fast-inserter", x - 1.5, y + 0.5, {direction = defines.direction.west, raise_built = false}) chest(x - 2.5, y + 0.5, "nutrients")
+    end
+  end
+  remote.call("solarpunk-mycelium", "hurry", 1000)
+  return count
+end}
 -- With --space-age. Single tiles of the lit ice path beside as many of concrete, and the ice lantern beside the one of beeswax, by night.
 for scene, name in pairs{["ice-path"] = S .. "ice-path", ["concrete-path"] = "concrete"} do
   SCENES[scene] = {daytime = 0.45, build = function(count)
