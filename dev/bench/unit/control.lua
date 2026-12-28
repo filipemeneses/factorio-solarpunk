@@ -159,6 +159,16 @@ SCENES["spore-garden-plots"] = {build = function(count)
     fill(S .. "spore-garden", x, y, x + 16, y + 16)
   end
 end}
+-- With --space-age. Single tiles of the lit ice path beside as many of concrete, and the ice lantern beside the one of beeswax, by night.
+for scene, name in pairs{["ice-path"] = S .. "ice-path", ["concrete-path"] = "concrete"} do
+  SCENES[scene] = {daytime = 0.45, build = function(count)
+    local across = math.ceil(math.sqrt(config.most))
+    fill(name, 0, 0, across, math.floor(count / across))
+    return math.floor(count / across) * across
+  end}
+end
+SCENES["ice-lanterns-night"] = {name = S .. "ice-lantern", pitch = 2, daytime = 0.45}
+SCENES["beeswax-lanterns-night"] = {name = S .. "beeswax-lantern", pitch = 2, daytime = 0.45}
 -- With --space-age. Lightning flowers in a full storm on Fulgora: 2 tiles apart, side by side in one thick field, the storm without a flower near it, and
 -- packed round a legendary collector, which draws most of the bolts. Beside them the launcher and the game's silo, at work and with a parcel or a rocket that waits (from tick 1300 on).
 local function storm(step, off, collector)
