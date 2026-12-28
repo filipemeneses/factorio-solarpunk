@@ -4,7 +4,7 @@
 -- A new set is a row here, its pictures and its words. Nothing else: prototypes/compat/figures.lua builds the prototypes, prototypes/steps.lua the unlock,
 -- scripts/figures.lua the window and the turning, and dev/tests/figures.lua, windows.lua and upgrades.lua try every row there is.
 --   Pictures: graphics/entity/NAME/ with LOOK.png and LOOK-shadow.png for each look, all its sides side by side, LOOK-light.png if the set glows, wreck.png, and
---     NAME-graphics.lua, which tells the size of one side and its shift. A wreck needs no shadow: the game would lay it over the wreck.
+--     NAME-graphics.lua, which tells the size of one side and its shift. A wreck's shadow is part of its picture: the game would lay one of its own over the wreck.
 --     graphics/gui/figure-LOOK.png for the window, 64 pixels, and graphics/icons/NAME.png without "solarpunk-".
 --   Words: the item's name and description, and figure-LOOK for each look. No two sets may share a look's name.
 --
@@ -24,7 +24,7 @@ return
 {
   {
     name = "solarpunk-lava-figures",
-    looks = {"first", "second", "third", "fourth", "fifth", "sixth"},
+    looks = {"rooster", "camel", "tortoise", "elephant", "dragon", "smith"},
     sides = 4,
     glows = true, -- what only Vulcanus can: the lava in their cracks
     planet = "vulcanus",

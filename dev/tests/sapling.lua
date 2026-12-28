@@ -65,10 +65,9 @@ return function(say, expect)
       expect(not seedlings or kinds[SEEDLING] == 1, "the seedling comes first")
       say(count, "kinds of tree can be saplings")
 
-      -- Unlock, and a price of the 4 wood a tree gives: as much as two tree seeds.
-      local late = seedlings and not script.active_mods["Krastorio2-spaced-out"] -- that gives tree seeds early
+      -- Unlock with Gardening, for the 4 wood a tree gives. With Space Age, Tree seeding adds two tree seeds as another way.
       local force = game.forces.player
-      local recipe, tech = force.recipes[NAME], force.technologies[late and "tree-seeding" or "solarpunk-gardening"]
+      local recipe, tech = force.recipes[seedlings and NAME .. "-from-wood" or NAME], force.technologies["solarpunk-gardening"]
       expect(not recipe.enabled, "saplings wait for", tech.name)
       for _, shortcut in pairs{"solarpunk-tree-copier", "solarpunk-leave-trees-out"} do
         local lock = prototypes.shortcut[shortcut].technology_to_unlock
@@ -76,14 +75,22 @@ return function(say, expect)
       end
       tech.researched = true
       expect(recipe.enabled, tech.name, "unlocks saplings")
-      expect(recipe.ingredients[1].name == (seedlings and "tree-seed" or "wood")
-        and recipe.ingredients[1].amount == (seedlings and 2 or 4), "price", serpent.line(recipe.ingredients))
+      expect(recipe.ingredients[1].name == "wood" and recipe.ingredients[1].amount == 4, "price", serpent.line(recipe.ingredients))
+      expect(recipe.products[1].name == NAME and recipe.products[1].amount == 1, "makes", serpent.line(recipe.products))
       if seedlings then
+        local seeds, seeding = force.recipes[NAME], force.technologies["tree-seeding"]
+        local late = not script.active_mods["Krastorio2-spaced-out"] -- that gives tree seeds early
+        expect(seeds.enabled == not late, "saplings from seeds wait for Tree seeding")
+        seeding.researched = true
+        expect(seeds.enabled and seeds.ingredients[1].name == "tree-seed" and seeds.ingredients[1].amount == 2, "price in seeds", serpent.line(seeds.ingredients))
         local wood = force.recipes["tree-seed"].ingredients[1]
         expect(wood.name == "wood" and wood.amount * 2 == 4, "two seeds cost a tree's wood", serpent.line(wood))
         for _, effect in pairs(force.technologies["solarpunk-gardening"].prototype.effects) do
-          expect(not late or effect.recipe ~= NAME, "Gardening leaves saplings to Tree seeding")
+          expect(not late or effect.recipe ~= NAME, "Gardening leaves saplings from seeds to Tree seeding")
         end
+        local recycled = prototypes.recipe[NAME .. "-recycling"]
+        for _, product in pairs(recycled and recycled.products or {}) do expect(product.name ~= "wood", "recycling a sapling gives seeds, not", product.name) end
+        seeding.researched = false -- the wood alone has to do for the blueprints and the rest
       end
 
       -- Ground, the same as a tree seed's.

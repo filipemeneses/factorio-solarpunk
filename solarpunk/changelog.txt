@@ -37,7 +37,9 @@ Date: 2026-12-27
   Features:
     - Basalt paving: slabs cast from lava that keep the folds it set in, as good underfoot as concrete. A foundry makes 10 of 100 lava and 10 stone, without water. It opens after your first foundry. Space Age only.
     - Ash hollow: one green plant in a pit of black ash behind a ring of stones, on 3x3 tiles. It needs no water and is only there to look at. Which plant grows in it is a surprise, and blueprints and better qualities keep it. It is made of 1 garden grass, 10 stone and 1 calcite by hand, stands only on Vulcanus, and opens after 50 basalt paving, once you know Gardening and Calcite processing.
-    - Lava figures: a small figure cast from lava, whose cracks still glow at night, in six looks. Click it to choose one, and turn it with R. A foundry makes one of 100 lava and 5 stone. It stands on every planet and on space platforms, and opens after 20 basalt paving. Space Age only.
+    - Lava figures: a small figure cast from lava, whose cracks still glow at night, in six looks: rooster, camel, tortoise, elephant, dragon and smith. Click it to choose one, and turn it with R. A foundry makes one of 100 lava and 5 stone. It stands on every planet and on space platforms, and opens after 20 basalt paving. Space Age only.
+    - Dry start: a map to choose for a new game. Nauvis is a desert, and the small wood at the first lake is the only green for a long way around. Coal and water are scarcer, and all land takes up only half the pollution, so it drifts far, but nests are further away at first. You find it in the list of the map generator. It isn't offered with Alien Biomes.
+    - With Space Age, saplings can be made of 4 wood and 1 garden grass from Gardening on, as without it. The recipe with tree seeds stays with Tree seeding. Trees in blueprints and the two tree shortcuts come with Gardening too.
     - In a running game, whatever you have already earned of these opens as soon as you load it.
   Locale:
     - The new texts come in all fourteen translations.

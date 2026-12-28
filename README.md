@@ -6,7 +6,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 
 [![Restoration port. Its drones turn desert into grassland and replace dead trees. What you built stays. Area: 110×110 tiles; full desert: about 50 min; water: up to 8.3/s; power draw: 200 kW at work; footprint: 4×4; in Space Age: works on Nauvis; unlock: Land restoration. Recipe: 10 flying robot frame + 20 steel plate + 10 pipe + 20 garden grass → 1 restoration port (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-restoration-port.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-restoration-port.gif)
 [![Half-moon. Dug by hand, it holds the rain, and the desert around it turns green. Greens: 88 tiles, for good; takes: 30 min; water and power: none; footprint: 4×2, walk over it; in Space Age: Nauvis; unlock: Gardening, then make 5 garden grass. Recipe: 10 stone + 1 garden grass → 1 half-moon (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-half-moon.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-half-moon.gif)
-[![Sapling. Blueprints and copies take trees along. Each one is a sapling to plant. Planted by: you or construction robots; becomes: the same kind of tree; takes root: in natural ground and gardens; shortcuts: copy only trees, or leave them out; unlock: Gardening; in Space Age: needs Tree seeding and seeds. Recipe: 4 wood + 1 garden grass → 1 sapling (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-sapling.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sapling.gif)
+[![Sapling. Blueprints and copies take trees along. Each one is a sapling to plant. Planted by: you or construction robots; becomes: the same kind of tree; takes root: in natural ground and gardens; shortcuts: copy only trees, or leave them out; unlock: Gardening; in Space Age: also from 2 tree seeds, with Tree seeding. Recipe: 4 wood + 1 garden grass → 1 sapling (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-sapling.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sapling.gif)
 [![Pocket forest. Plant saplings close together, and they become a small wood of their own. Takes: 9 trees within 5×5 tiles; comes up: in 10 min of clean air; in it: moss, ferns, flowers, birds; it is there: to look at; unlock: saplings. Recipe: 4 wood + 1 garden grass → 1 sapling (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-pocket-forest.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-pocket-forest.gif)
 [![Soil sprayer. Sprays water that turns desert green and puts out fires. It harms nobody. Grass comes up: in 10 to 30 s; one canister: 5 s, up to 150 tiles; range: 15 tiles; in Space Age: greens Nauvis only; unlock: make a landfill. Recipe: 10 copper plate + 5 iron gear wheel + 5 pipe → 1 soil sprayer (10 s); 1 landfill + 4 iron plate + 400 water → 2 soil tonic (3 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-soil-sprayer.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-soil-sprayer.gif)
 [![Seed bomb. Throw it on Nauvis to revive dead trees or plant new ones. New trees: fully grown; unlock: Gardening, then make 5 saplings; in Space Age: needs Tree seeding and seeds; seedlings: grow in 10 min. Recipe: 10 wood + 5 garden grass → 1 seed bomb (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-seed-bomb.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-seed-bomb.gif)
@@ -98,7 +98,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
 - Sun lilies float on Nauvis and Gleba only.
 - Half-moons hold rain on Nauvis only.
-- A foundry on Vulcanus makes basalt paving and ember lanterns, for every planet. Ash hollows stay on Vulcanus.
+- A foundry on Vulcanus makes basalt paving, ember lanterns and lava figures, for every planet. Lava figures are small, only to look at, and still glow at night. Click one to choose its look. Ash hollows stay on Vulcanus.
 - Living walls, green bridges and pocket forests grow on Nauvis only.
 - Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms. Fungus figures stand anywhere, on platforms too.
 - Lightning flowers and scrap figures stand on every planet and on platforms, and scrap mosaic lies on every planet. Flowers and figures draw no lightning.
@@ -118,7 +118,7 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 - Solar kilns and furnaces smelt its recipes without pollution. You choose the recipe, as in its own furnaces.
 - Digesters make Krastorio's own fertilizer, and ports and gardens take it. The daisugi grove comes with your first rainwater collector.
 - Our wind turbine is called steel wind turbine there.
-- With Spaced Out, saplings come with Gardening, and our wind machines follow its planets.
+- With Spaced Out, tree seeds and seed bombs come with Gardening, and our wind machines follow its planets.
 
 **More** · [Recipes, research, options and inspirations](https://github.com/filipemeneses/factorio-solarpunk#more-detail)
 
@@ -183,6 +183,7 @@ A chemical plant melts beeswax into lubricant, once Lubricant is researched.
 - *Restored land needs its port* lets the desert slowly [come back](#when-the-desert-comes-back) without a port. It is off by default.
 - *Ambient life* switches the butterflies, bees, fireflies and songbirds on or off.
 - *Land wears out in dirty air* lets grass dry to soil under heavy pollution. It comes back by itself, and it is only a look: vanilla's soil slows nobody and absorbs as much pollution as its grass.
+- *Dry start* is a map to choose for a new game. Nauvis begins as a desert with one small wood at the first lake, and you turn it green. Wood, coal and water are scarce, and pollution drifts far. It isn't offered with Alien Biomes.
 
 ### Electric traction levels
 
@@ -500,9 +501,11 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `upgrades`, `hand-upgrades` | Robots, or a player by hand, upgrade buildings to another quality: they keep their look, growth, water and pool | `-Setup space-age` |
 | `waiting-upgrades`, `restyled-upgrades` | Wide gates, signposts and sun lilies upgraded piece by piece, and orders that stay when a piece is painted or gets a new look | `-Setup space-age` |
 | `locomotive-charge` | An upgraded or cloned solar locomotive keeps its battery's charge | `-Setup space-age` |
+| `journey-kept`, `journey-rocket`, `journey-planets` | What the mod remembers that a force built and where it went | `-Setup space-age` for the planets |
 | `rough-play` | Everything mods and players can do to our buildings, in random order: no crash, and no hidden part left behind. `--seed random` plays another game | |
 | `garden-floors` | Flagstone lawn, stone brick path, grass pavers and hexagon pavers: speed, pollution, freezing on Aquilo | `-Setup space-age` for the freezing |
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
+| `dry-start` | The dry start on four maps: desert all round, enough wood at the first lake, no nest near it, half the pollution taken up, and nothing of it on an ordinary map. With Alien Biomes it isn't offered | `-Ticks 60000` |
 | `unlocks` | Every recipe of the mod can be made once its technology is researched, and the bomb's wood | |
 | `steps` | A whole new game of what opens step by step (`prototypes/steps.lua`): three recipes at the start, and each step opens as soon as enough has been made, and never before | `-Setup space-age` for its retired machines |
 | `retrofit` | The retrofit workbench: exact parts in and one machine out, there and nowhere else, no modules or beacons, quality in gives quality out, and a recycler gives back the normal recipe's parts, never an old machine | `-Setup space-age` for quality and the recycler |

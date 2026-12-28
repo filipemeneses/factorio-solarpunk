@@ -100,9 +100,9 @@ data:extend({{type = "mod-data", name = "solarpunk-sapling-variations", data = v
 -- The tool that copies trees, and the switch that leaves them out of blueprints (scripts/tree-blueprints.lua).
 -- They come with the technology that unlocks saplings: before it nobody can plant what they copy.
 local unlock
-for _, name in pairs({"tree-seeding", "solarpunk-gardening"}) do
+for _, name in ipairs({"solarpunk-gardening", "tree-seeding"}) do
   for _, effect in pairs((data.raw["technology"][name] or {}).effects or {}) do
-    if effect.recipe == "solarpunk-sapling" then unlock = unlock or name end
+    if effect.recipe == "solarpunk-sapling" or effect.recipe == "solarpunk-sapling-from-wood" then unlock = unlock or name end
   end
 end
 local icons = "__solarpunk__/graphics/icons/shortcuts/"

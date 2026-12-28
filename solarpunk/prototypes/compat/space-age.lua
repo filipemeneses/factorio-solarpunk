@@ -197,8 +197,21 @@ for _, name in pairs({"solarpunk-solar-kiln", "solarpunk-solar-furnace"}) do
   data.raw["furnace"][name].localised_description = {"", {"entity-description." .. name}, " ", {"solarpunk.weak-sun-planets"}}
 end
 
--- Here seed bombs and saplings are made of tree seeds: saplings come with them, after Gleba, and seed bombs after saplings. A sapling takes two:
--- they cost the 4 wood its tree gives.
+-- Saplings can be made of wood from Gardening on, as without Space Age, so that a wood can be spread long before Gleba.
+-- Here that is a recipe of its own: machines set to the older one, with tree seeds, go on as they were.
+local from_wood = table.deepcopy(data.raw["recipe"]["solarpunk-sapling"])
+from_wood.name = "solarpunk-sapling-from-wood"
+from_wood.icons =
+{
+  {icon = "__solarpunk__/graphics/icons/sapling.png", icon_size = 64},
+  {icon = "__base__/graphics/icons/wood.png", icon_size = 64, scale = 0.25, shift = {-8, -8}},
+}
+from_wood.order = data.raw["item"]["solarpunk-sapling"].order .. "-w[wood]"
+from_wood.auto_recycle = false -- an item has one recycling recipe, and the sapling's gives seeds
+data:extend({from_wood})
+
+-- Seed bombs and that older recipe are made of tree seeds, and come with them: after Gleba. A sapling takes two: they
+-- cost the 4 wood its tree gives.
 local bomb = data.raw["recipe"]["solarpunk-seed-bomb"]
 bomb.ingredients =
 {
@@ -211,8 +224,9 @@ data.raw["recipe"]["solarpunk-sapling"].ingredients =
   {type = "item", name = "solarpunk-garden-grass", amount = 1},
 }
 local seeding = data.raw["technology"]["tree-seeding"]
-if seeding then -- another mod may have removed it: then saplings stay with Gardening
-  local effects = data.raw["technology"]["solarpunk-gardening"].effects
+local effects = data.raw["technology"]["solarpunk-gardening"].effects
+table.insert(effects, {type = "unlock-recipe", recipe = from_wood.name})
+if seeding then -- another mod may have removed it: then both ways to a sapling come with Gardening
   for i = #effects, 1, -1 do
     if effects[i].recipe == "solarpunk-sapling" then table.remove(effects, i) end
   end
