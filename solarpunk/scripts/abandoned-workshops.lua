@@ -25,9 +25,10 @@
 -- lit (where a lamp has power) or missing. It may have: signpost, where its board stands; rough, for a large one, which
 -- levels cliffs and small water and lies among nests that died with it; finish(made), which gets the parts that have an id, to wire them.
 -- A part has: name, position, direction, type; variation; goods, {name, count} or a list of those; slots, how many a body
--- holds; stays, for what the game would take away in time; fuel, coal for an arm that has none on its belt; id.
+-- holds; stays, for what the game would take away in time; fuel, coal for an arm that has none on its belt; recipe; id.
 
 local gardens = require("scripts.garden-growth")
+local own_turn = require("scripts.own-turn")
 local signposts = require("scripts.timber-signpost")
 
 local WORKSHOPS =
@@ -50,13 +51,13 @@ local NESTS = 42           -- tiles from its corners without a nest or a worm
 local WET = 0.05           -- the share of a large one's ground that may be water
 local TUFTS = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-hairy-grass", "green-bush-mini", "green-carpet-grass"}
 local LOOK_TICKS = 67      -- no other feature's
-local BUILD_TICKS = 3      -- between two bits of a place that is being built
+local BUILD_TICKS, BUILD_TURN = 3, 1 -- between two bits of a place that is being built; see scripts/own-turn.lua
 local TILES, PARTS = 200, 40 -- in one bit, at most: about a millisecond
 
 -- storage.workshops = {next = the first of WORKSHOPS without a place, tries = chunks to try, the first one first,
 -- drawing = whether the seed gives those, wider = how many rings past its own they come from, placed = {{at, surface, x, y, runs, pointed}},
 -- asleep = {{at, surface, x, y, busy = somebody is there}}, turn = whose turn it is to be asked that,
--- building = {at, surface, x, y, wet, rows and parts done, made = the parts with an id}, land = land_of(nauvis)}
+-- building = {at, surface, x, y, wet, rows and parts done, made = the parts with an id}, waking = {{surface, area}}, land = land_of(nauvis)}
 
 -- What matters here of a surface's settings. The game hands them out as a table of hundreds of values, so not once for every chunk.
 local function land_of(surface)
@@ -263,6 +264,7 @@ local function put_part(job, surface, part)
   if part.goods then fill(entity, part) end
   if part.fuel then entity.get_fuel_inventory().insert{name = "coal", count = part.fuel} end
   if part.stays then entity.corpse_expires = false end
+  if part.recipe and entity.type == "assembling-machine" and prototypes.recipe[part.recipe] then entity.set_recipe(part.recipe) end -- a furnace of Krastorio 2
   if part.id then job.made[part.id] = entity end
 end
 
@@ -424,10 +426,27 @@ local function hand_over(surface, plan, area, force)
   for _, wreck in pairs(wrecks) do wreck.corpse_immune_to_entity_placement = true end -- what gets a new force wipes them away
   for _, entity in pairs(surface.find_entities_filtered{area = area, name = names, force = "neutral"}) do entity.force = force end
   for _, wreck in pairs(wrecks) do if wreck.valid then wreck.corpse_immune_to_entity_placement = false end end
+  local waking = storage.workshops.waking or {}
+  storage.workshops.waking = waking
+  waking[#waking + 1] = {surface = surface.index, area = area}
+end
+
+-- Wakes the garden of a place that was handed over, a moment later: both in one tick would be too much for a large one.
+local function wake(waking)
+  local place = table.remove(waking)
+  local surface, area = game.get_surface(place.surface), place.area
+  if not surface then return end
   gardens.find_on(surface, area)
   for x = math.floor(area[1][1] / 16) * 16 + 8, area[2][1] + 8, 16 do -- every garden plot it has a part of
     for y = math.floor(area[1][2] / 16) * 16 + 8, area[2][2] + 8, 16 do gardens.feed(surface, {x = x, y = y}) end
   end
+end
+
+-- One bit of the heavy work, if there is any.
+local function work()
+  local state = storage.workshops
+  if not state then return end
+  if state.building then build() elseif state.waking and state.waking[1] then wake(state.waking) end
 end
 
 -- Turns the boards of workshops that run to the next one.
@@ -494,6 +513,9 @@ local function look()
   if state.placed[1] then point() end
 end
 
+local every_tick = own_turn(BUILD_TICKS, BUILD_TURN, work)
+every_tick[LOOK_TICKS] = look
+
 local function fresh() return {next = 1, tries = {}, drawing = false, placed = {}, asleep = {}} end
 
 return
@@ -509,7 +531,7 @@ return
     storage.workshops.land = nil -- another mod may have changed the map's settings
   end,
   events = {[defines.events.on_chunk_generated] = chunk_generated},
-  on_nth_tick = {[LOOK_TICKS] = look, [BUILD_TICKS] = build},
+  on_nth_tick = every_tick,
   -- For tests, which can't change our setting themselves, and for the pictures of the mod page.
   add_remote_interface = function()
     remote.add_interface("solarpunk-workshops", {

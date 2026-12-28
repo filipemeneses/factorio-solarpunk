@@ -420,7 +420,7 @@ same seed. The long measurements `balance-cloud-*`, `balance-land-*`, `balance-d
 one that needs Space Age is left out of the list its file returns when the mod is not on.
 
 Krastorio 2 is no priority, so little of it is checked by itself. After a change to `prototypes/compat/krastorio.lua`, run
-`python dev\check.py tests krastorio`, and before a release that changes much there, every test with it: `python dev\check.py tests --setup k2so`.
+`python dev\check.py tests krastorio`, after one to an abandoned place `python dev\check.py tests workshop --setup k2so`, and before a release that changes much there, every test with it: `python dev\check.py tests --setup k2so`.
 
 After a change to migrations or to what the mod stores, open the saves of every release: `python dev\check.py old-saves all`, about three
 minutes. `old-saves 0.4.0` opens those of one.
@@ -490,7 +490,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `moved`, `moved-water`, `moved-pond` | Buildings that another mod moves take their hidden parts along, and work in their new place. Sprinklers and ponds water the boxes there, and lilies hurry the garden | |
 | `timber-boardwalk`, `timber-canopy`, `timber-bench` | Where they can be placed, what fits on or under them, remnants, the bench's hidden seat. Sitting down needs a player: try it in the game | |
 | `tall-entities` | "Toggle visibility of tall entities": canopies and turbines can't be pointed at while it is on, planners pass over them, and with it off nothing changes. How it looks: try it in the game, as `take_screenshot` ignores the mode | `-Setup space-age` for the upgrade planner |
-| `abandoned-workshops` and all that begin with `workshop-` | Each abandoned place stands whole, waits, and works and is the player's once repaired by hand. Where they stand on new maps and old ones, and how a signpost shows the next | `-Ticks 40000` |
+| `abandoned-workshops` and all that begin with `workshop-` | Each abandoned place stands whole, waits, and works and is the player's once repaired by hand. Where they stand on new maps, on old ones and on a dry start, that land players have seen stays as it was, that there is none with the setting off, and how a signpost shows the next | `-Ticks 40000` |
 | `retired-machines` | Every retired machine: as big as the real one, made of it and 5 wood, built by hand, turned, mined back and kept by blueprints, with room for birds | |
 | `achievements` | Every achievement is gained once, by the deed itself, and not by laid flowers or a port with little to do | |
 | `canopy-vines` | How the vines climb the canopy in clean and dirty air, clones, blueprints. Canopies from old saves are in `old-saves` | `-Ticks 40000` |

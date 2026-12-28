@@ -104,7 +104,7 @@ local function veteran()
   put(s, "electric-energy-interface", 0, -46, {force = force}) put(s, "substation", 0, -40, {force = force})
   local ROWS = {-36.5, -32.5, -44.5} -- in reach of the substation
   for i, name in ipairs{"assembling-machine-1", "stone-furnace", "steel-furnace", "electric-furnace", "medium-electric-pole", "big-electric-pole", "solar-panel",
-    P .. "planter-box", P .. "timber-canopy", P .. "garden-grass"} do
+    P .. "planter-box", P .. "timber-canopy", P .. "garden-grass", "rocket-silo", "cargo-landing-pad"} do
     if prototypes.recipe[name] then
       local m = put(s, "assembling-machine-3", -6.5 + (i - 1) % 4 * 4, ROWS[math.ceil(i / 4)], {force = force})
       m.set_recipe(name)
