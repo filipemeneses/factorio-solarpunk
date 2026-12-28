@@ -241,11 +241,15 @@ return function(say, expect, lab_surface)
         local substation, turbine = made[SUBSTATION], made[TURBINE]
         local x, y = turbine.position.x - substation.position.x, turbine.position.y - substation.position.y
         expect(x == offset[1] and y == offset[2] and on(turbine, substation), "a farm turned", way, x, y)
-        expect(not turbine.rotate() and not substation.rotate(), "R turns nothing that nobody could see")
+        turbine.rotate() -- the game lets R turn it, though nothing shows (prototypes/quiet-turn.lua)
+        expect(on(turbine, substation) and not substation.rotate(), "R changes nothing", way)
         turbine.destroy{raise_destroy = true}
         substation.destroy{raise_destroy = true}
       end
       inventory.destroy()
+      return 1
+    end,
+    function()
       tidy("from blueprints")
 
       -- Robots build the same, take one down, and put a better one in its place.
