@@ -19,5 +19,5 @@ return
   ["pig"] = {width = 72, height = 96, shift = {0, -0.375}},
   ["pig-shadow"] = {width = 112, height = 64, shift = {0.4375, -0.015625}},
   ["pig-light"] = {width = 62, height = 66, shift = {0.015625, -0.578125}, from = 2},
-  ["wreck"] = {width = 64, height = 62, shift = {0, 0.03125}},
+  ["wreck"] = {width = 70, height = 62, shift = {0.046875, 0.03125}},
 }
