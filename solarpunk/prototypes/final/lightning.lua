@@ -21,16 +21,13 @@ for _, lightning in pairs(data.raw["lightning"] or {}) do
   end
 end
 
--- Bolts look for something to strike, and these are nothing to them. Otherwise a field of flowers would take the bolts meant for the buildings beside it, and a
--- row of steel figures would be a cheap lightning rod.
+-- Bolts look for something to strike, and flowers are nothing to them. Otherwise a field of them would take the bolts meant for the buildings beside it.
 for _, kind in ipairs({"planet", "surface"}) do
   for _, place in pairs(data.raw[kind] or {}) do
     local properties = place.lightning_properties
     if properties then
       properties.exemption_rules = properties.exemption_rules or {}
-      for _, name in ipairs({flowers, "solarpunk-scrap-figures"}) do
-        table.insert(properties.exemption_rules, {type = "id", string = name})
-      end
+      table.insert(properties.exemption_rules, {type = "id", string = flowers})
     end
   end
 end

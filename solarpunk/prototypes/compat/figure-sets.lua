@@ -57,4 +57,14 @@ return
     item_like = "spoilage",
     entity = {impact_category = "tree"},
   },
+  {
+    name = "solarpunk-scrap-figures",
+    looks = {"heron", "owl", "snail", "cat", "whale", "robot"},
+    sides = 4,
+    planet = "fulgora",
+    opens = {after = "solarpunk-scrap-mosaic", count = 20, needs = {"recycling"}, since = "0.24.0"},
+    recipe = {energy_required = 1, ingredients = {{type = "item", name = "scrap", amount = 10}}},
+    like = {"container", "steel-chest"},
+    item_like = "scrap",
+  },
 }

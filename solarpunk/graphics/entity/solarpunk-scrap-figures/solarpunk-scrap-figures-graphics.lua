@@ -14,5 +14,4 @@ return
   ["robot"] = {width = 90, height = 112, shift = {0, -0.578125}},
   ["robot-shadow"] = {width = 156, height = 130, shift = {0.515625, -0.4375}},
   ["wreck"] = {width = 72, height = 58, shift = {0.015625, 0}},
-  ["wreck-shadow"] = {width = 84, height = 60, shift = {0.109375, 0.015625}},
 }

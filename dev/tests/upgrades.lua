@@ -29,7 +29,7 @@ return function(say, expect, lab_surface)
   local function by_robots()
     put("electric-energy-interface", {10, 20})
     put("substation", {6, 20})
-    put("roboport", {2, 20}).insert{name = "construction-robot", count = 10}
+    put("roboport", {2, 20}).insert{name = "construction-robot", count = 20} -- one for each: a second way takes too long
     local chest = put("storage-chest", {6.5, 17.5})
     for name in pairs(AT) do
       chest.insert{name = name, count = 1, quality = "legendary"}

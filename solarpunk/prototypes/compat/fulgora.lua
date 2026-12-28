@@ -1,8 +1,8 @@
 -- What the player makes of what Fulgora has too much of (loaded only with Space Age): flowers of glass that light up when lightning falls close
--- by, a floor of ground scrap, and small figures welded from it. All three are only to look at, and stand on every planet and on ships: glass
--- and steel need neither air nor heat.
+-- by, and a floor of ground scrap. Both are only to look at. The flowers stand on every planet and on ships: glass needs neither air nor heat. (The figures of
+-- scrap are in prototypes/compat/figure-sets.lua, with those of the other planets.)
 --
--- Art: factorio-art, examples/lightning-flowers, examples/scrap-mosaic and examples/scrap-figures.
+-- Art: factorio-art, examples/lightning-flowers and examples/scrap-mosaic.
 local paved = require("prototypes.base.garden-paths")
 local graphics = "__solarpunk__/graphics/"
 
@@ -156,94 +156,3 @@ paved({
   recipe = {energy = 1, count = 10, enabled = false, ingredients = {item("concrete", 10), item("scrap", 5)}},
 })
 data.raw.item["solarpunk-scrap-mosaic"].default_import_location = "fulgora"
-
--- Scrap figures -----------------------------------------------------------------------------------
-
--- The player picks one of six in a window (scripts/figure-window.lua), and R turns it a quarter (scripts/scrap-figures.lua), as with garden clutter.
-local looks = require("prototypes.compat.figure-looks")
-name = "solarpunk-scrap-figures"
-path = graphics .. "entity/" .. name .. "/"
-gfx = require("__solarpunk__/graphics/entity/" .. name .. "/" .. name .. "-graphics")
-icon = graphics .. "icons/scrap-figures.png"
-local chest, scrap = data.raw["container"]["steel-chest"], data.raw["item"]["scrap"]
-
--- One side of a figure. All sides of one are on a single sheet, side by side.
-local function side_of(file, side, extra)
-  local size = gfx[file]
-  local sprite =
-  {
-    filename = path .. file .. ".png", width = size.width, height = size.height, x = (side - 1) * size.width, shift = size.shift, scale = 0.5,
-  }
-  for key, value in pairs(extra or {}) do sprite[key] = value end
-  return sprite
-end
-
-pictures = {}
-for _, look in ipairs(looks.names) do
-  for side = 1, looks.sides do
-    pictures[#pictures + 1] = {layers = {side_of(look .. "-shadow", side, {draw_as_shadow = true}), side_of(look, side)}}
-  end
-  data:extend({{
-    type = "sprite", name = "solarpunk-figure-" .. look, filename = graphics .. "gui/figure-" .. look .. ".png", size = 64, flags = {"gui-icon"},
-  }})
-end
-for action, control in pairs({
-  open = "open-gui", copy = "copy-entity-settings", paste = "paste-entity-settings",
-  turn = "rotate", ["turn-back"] = "reverse-rotate",
-}) do
-  data:extend({{type = "custom-input", name = name .. "-" .. action, key_sequence = "", linked_game_control = control}})
-end
-
-local remnants = copy(data.raw["corpse"]["steel-chest-remnants"])
-remnants.name = name .. "-remnants"
-remnants.localised_name = {"remnant-name", {"entity-name." .. name}} -- the game's own words
-remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
-remnants.order = remnants.order .. "-w[" .. name .. "]"
-remnants.selection_box = {{-0.5, -0.5}, {0.5, 0.5}}
-remnants.tile_width, remnants.tile_height = 1, 1
-remnants.animation = {layers = {side_of("wreck-shadow", 1, {draw_as_shadow = true, direction_count = 1}), side_of("wreck", 1, {direction_count = 1})}}
-
-data:extend({
-  {
-    type = "simple-entity-with-owner",
-    name = name,
-    icon = icon,
-    icon_size = 64,
-    flags = {"placeable-neutral", "player-creation", "not-rotatable"},
-    minable = {mining_time = 0.2, result = name},
-    max_health = 100,
-    corpse = remnants.name,
-    dying_explosion = chest.dying_explosion,
-    damaged_trigger_effect = copy(chest.damaged_trigger_effect),
-    impact_category = chest.impact_category,
-    collision_box = {{-0.35, -0.35}, {0.35, 0.35}},
-    selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
-    drawing_box_vertical_extension = 1, -- for the heron
-    render_layer = "object",
-    random_variation_on_create = false, -- a new one is the heron
-    pictures = pictures,
-  },
-  remnants,
-  {
-    type = "item",
-    name = name,
-    icon = icon,
-    icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-x[fulgora]-b[scrap-figures]",
-    inventory_move_sound = scrap.inventory_move_sound,
-    pick_sound = scrap.pick_sound,
-    drop_sound = scrap.drop_sound,
-    place_result = name,
-    stack_size = 50,
-    default_import_location = "fulgora",
-  },
-  {
-    type = "recipe",
-    name = name,
-    enabled = false,
-    energy_required = 1,
-    ingredients = {item("scrap", 10)},
-    results = {item(name, 1)},
-  },
-})

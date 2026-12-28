@@ -1,14 +1,10 @@
 -- What scrap and lightning give: lightning flowers light up round a bolt, each once, the nearest first, stay calm beside a collector that draws every bolt, and never take a bolt from a building. The scrap mosaic is a
--- floor as good as concrete, and the scrap figures are picked and turned as garden clutter is. (Their window is in windows.lua, their upgrade to another quality
--- in upgrades.lua.)
+-- floor as good as concrete. (The figures of scrap are in figures.lua.)
 return function(say, expect, lab_surface)
   if not script.active_mods["space-age"] then return {} end
-  local FLOWERS, FIGURES, MOSAIC = "solarpunk-lightning-flowers", "solarpunk-scrap-figures", "solarpunk-scrap-mosaic"
+  local FLOWERS, MOSAIC = "solarpunk-lightning-flowers", "solarpunk-scrap-mosaic"
   local MANUAL = defines.build_check_type.manual
   local rings = require("__solarpunk__/prototypes/compat/lightning-rings")
-  local looks = require("__solarpunk__/prototypes/compat/figure-looks")
-  local figures = require("__solarpunk__/scripts/scrap-figures")
-  local look = require("__solarpunk__/scripts/figure-look")
   local s, at, flowers, lit, seen, most, chests, times, dark
 
   local function fill(on, name, x0, y0, x1, y1)
@@ -153,12 +149,12 @@ return function(say, expect, lab_surface)
     function()
       expect(flowers[1].valid and flowers[1].health == flowers[1].max_health, "a worm's puddle does a flower no harm")
       s.find_entities_filtered{name = "lightning-collector"}[1].destroy()
-      -- A storm over wooden chests, each in the middle of flowers and figures. These take no bolt from the chests, so most chests burn. If they did, half of the chests would be left.
+      -- A storm over wooden chests, each in the middle of flowers. These take no bolt from the chests, so most chests burn. If they did, half of the chests would be left.
       for _, e in pairs(s.find_entities_filtered{name = {FLOWERS, "lightning-rod"}}) do e.destroy() end
       chests, most = {}, 0
       for x = -80, 80, 20 do for y = -80, 80, 20 do
         chests[#chests + 1] = put("wooden-chest", x + 0.5, y + 0.5)
-        for i = 1, 10 do put(i % 2 == 0 and FLOWERS or FIGURES, x - 5 + i + 0.5, y + 3.5) end
+        for i = 1, 10 do put(FLOWERS, x - 5 + i + 0.5, y + 3.5) end
       end end
       s.daytime = 0.5
       seen = game.tick
@@ -171,44 +167,9 @@ return function(say, expect, lab_surface)
       local burnt = 0
       for _, chest in pairs(chests) do if not chest.valid then burnt = burnt + 1 end end
       say(burnt, "of", #chests, "chests struck,", most, "flashes at a time")
-      expect(burnt >= 58, "flowers and figures take no bolts from chests: struck", burnt)
+      expect(burnt >= 58, "flowers take no bolts from chests: struck", burnt)
       expect(most >= 5, "a storm lights them", most)
-      expect(s.count_entities_filtered{name = FIGURES} == 5 * #chests, "no figure is lost")
-      expect(s.count_entities_filtered{name = FLOWERS} == 5 * #chests, "nor any flower")
-    end,
-  },
-
-  ["scrap-figures"] = {
-    function()
-      s = lab_surface("scrap-figures")
-      expect(#prototypes.entity[FIGURES].items_to_place_this == 1, "placed by its item")
-      local function shows(entity, name, side, what)
-        local got, turned = look.names[look.get(entity)], look.get_look(entity)
-        expect(got == name and turned == side, what, "should show", name, side, "but shows", got, turned)
-      end
-      local figure = put(FIGURES, 0.5, 0.5)
-      shows(figure, looks.names[1], 1, "a new one")
-      local last = #looks.names * looks.sides
-      figure.graphics_variation = last
-      shows(figure, looks.names[#looks.names], looks.sides, "the last picture")
-      figure.graphics_variation = last + 1
-      expect(figure.graphics_variation == 1, "no picture after the last: the game starts over", figure.graphics_variation)
-      look.set(figure, 3)
-      look.set_look(figure, 4)
-      shows(figure.clone{position = {4.5, 4.5}}, looks.names[3], 4, "a clone")
-
-      local player = game.players[1]
-      if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end -- the landing
-      player.teleport({0.5, 3.5}, s)
-      if not player.character then player.create_character() end
-      player.clear_cursor()
-      player.selected = figure
-      figures.events[FIGURES .. "-turn"]{player_index = player.index}
-      shows(figure, looks.names[3], 1, "after R it")
-      figures.events[FIGURES .. "-turn-back"]{player_index = player.index}
-      shows(figure, looks.names[3], 4, "after Shift+R it")
-      figure.die()
-      expect(s.count_entities_filtered{name = FIGURES .. "-remnants"} == 1, "remnants")
+      expect(s.count_entities_filtered{name = FLOWERS} == 10 * #chests, "no flower is lost")
     end,
   }}
 end
