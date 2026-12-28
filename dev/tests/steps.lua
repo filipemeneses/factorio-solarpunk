@@ -34,8 +34,6 @@ return function(say, expect, lab_surface)
   -- One machine for each thing steps wait for. It gets the parts of one craft at a time, until enough is made. What comes out of a recipe with
   -- another name, seeds one time in fifty, is made in a fast machine for as long as it takes.
   local FROM = {["jelly"] = "jellynut-processing", ["jellynut-seed"] = "jellynut-processing"}
-  local IN_SPACE = {["space-science-pack"] = true}
-  local orbit
   local function run()
     local busy = false
     for item, m in pairs(machines) do
@@ -57,11 +55,9 @@ return function(say, expect, lab_surface)
         if recipe.enabled then
           if not m.machine then
             local i = m.place
-            for _, name in ipairs{"assembling-machine-3", "foundry"} do -- the big mining drill is cast
+            for _, name in ipairs{"assembling-machine-3", "foundry", "electromagnetic-plant"} do -- the big mining drill is cast, supercapacitors come from Fulgora
               if prototypes.entity[name] and not (m.machine and m.machine.valid) then
-                local where = IN_SPACE[item] and orbit or surface
-                m.machine = where.create_entity{name = name, position = {-60 + i % 12 * 10, -30 + math.floor(i / 12) * 10}, force = force, quality = IN_SPACE[item] and "legendary"}
-                if IN_SPACE[item] and name == "assembling-machine-3" then m.machine.get_module_inventory().insert{name = "speed-module-3", count = 4, quality = "legendary"} end
+                m.machine = surface.create_entity{name = name, position = {-60 + i % 12 * 10, -30 + math.floor(i / 12) * 10}, force = force}
                 if not pcall(m.machine.set_recipe, item) or not m.machine.get_recipe() then m.machine.destroy() end
               end
             end
@@ -119,16 +115,8 @@ return function(say, expect, lab_surface)
       surface, force, player = lab_surface("steps"), game.forces.player, game.players[1]
       if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end
       if not player.character then player.create_character() end
-      local places = {surface}
-      if script.active_mods["space-age"] then
-        orbit = lab_surface("steps-orbit")
-        orbit.set_property("gravity", 0)
-        places[2] = orbit
-      end
-      for _, place in pairs(places) do
-        place.create_entity{name = "electric-energy-interface", position = {-60, -36}, force = force}
-        for i = 0, 71 do place.create_entity{name = "substation", position = {-55 + i % 12 * 10, -30 + math.floor(i / 12) * 10}, force = force} end
-      end
+      surface.create_entity{name = "electric-energy-interface", position = {-60, -36}, force = force}
+      for i = 0, 71 do surface.create_entity{name = "substation", position = {-55 + i % 12 * 10, -30 + math.floor(i / 12) * 10}, force = force} end
 
       for name, recipe in pairs(force.recipes) do
         if name:find("^solarpunk%-") and not recipe.hidden and recipe.enabled then

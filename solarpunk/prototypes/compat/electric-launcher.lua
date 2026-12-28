@@ -5,6 +5,8 @@
 -- and no beacons, as productivity would give every few parcels for nothing. Quality makes it faster and lifts no more. If another mod changes the rocket's price,
 -- prototypes/final/launcher-parcel.lua changes the parcel's with it.
 --
+-- It comes from Fulgora: the coils that turn its arm are superconductors, its store is five cells of two supercapacitors each. What a parcel takes lies in the scrap there.
+--
 -- Art: factorio-art, examples/electric-launcher.
 local graphics = "__solarpunk__/graphics/"
 local name = "solarpunk-electric-launcher"
@@ -153,7 +155,7 @@ data:extend({
     name = name,
     enabled = false, -- opened by a step: prototypes/steps.lua
     energy_required = 30,
-    ingredients = {item("steel-plate", 200), item("concrete", 200), item("processing-unit", 40), item("electric-engine-unit", 40)},
+    ingredients = {item("steel-plate", 100), item("concrete", 200), item("processing-unit", 40), item("superconductor", 40), item("supercapacitor", 10)},
     results = {item(name, 1)},
   },
 })
