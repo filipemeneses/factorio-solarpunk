@@ -65,7 +65,7 @@ local STEPS =
   {"solarpunk-soil-sprayer", "solarpunk-soil-tonic", after = "landfill", needs = {"landfill"}, shown = true},
 }
 -- On Vulcanus: from the foundry the floor, and what stands along it (compat/vulcanus.lua). On Gleba: from the first jelly the garden, and the arch once a
--- farm has seeds to spare (compat/gleba.lua).
+-- farm has seeds to spare (compat/gleba.lua); the feeding mycelium only once a farm works as the game means it to (compat/feeding-mycelium.lua).
 if mods["space-age"] then
   for _, step in ipairs({
     {"solarpunk-basalt-paving", after = "foundry", needs = {"foundry"}, since = "0.22.0"},
@@ -74,6 +74,7 @@ if mods["space-age"] then
     {"solarpunk-spore-garden", after = "jelly", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
     {"solarpunk-mycelium-lamp", after = "solarpunk-spore-garden", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
     {"solarpunk-root-arch", after = "jellynut-seed", count = 20, needs = {"jellynut"}, since = "0.23.0", shown = true},
+    {"solarpunk-feeding-mycelium", after = "agricultural-science-pack", count = 50, needs = {"agricultural-science-pack"}, since = "0.23.0", shown = true},
   }) do STEPS[#STEPS + 1] = step end
   -- 20 of a planet's own ground open its figures.
   for _, set in ipairs(require("prototypes.compat.figure-sets")) do

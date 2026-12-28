@@ -69,6 +69,7 @@ local libraries =
 }
 if script.active_mods["space-age"] then
   table.insert(libraries, 1, require("scripts.root-arch"))
+  table.insert(libraries, 1, require("scripts.feeding-mycelium"))
   for _, library in ipairs(require("scripts.figures")) do table.insert(libraries, 1, library) end
 end
 libraries[#libraries + 1] = require("scripts.event-filters")(libraries)
