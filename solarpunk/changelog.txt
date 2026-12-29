@@ -3,6 +3,7 @@ Version: 0.26.4
   Optimizations:
     - Much shorter stutters in the first minutes of a new game, and now and then later: the land where an abandoned place may stand is now asked for a chunk at a time, not a whole square at once.
   Bugfixes:
+    - The mod now asks for Factorio 2.1.26 or later, which it already needed. On 2.1.20 to 2.1.25 it could be installed, but the game stopped with the error: No loader found for "rotated-animation".
     - An abandoned place could appear on land that was already on your map, if your map reached it in the few seconds it took to be built. It now builds faster as your map comes near, and is finished within a fraction of a second once your map gets there.
 ---------------------------------------------------------------------------------------------------
 Version: 0.26.3
