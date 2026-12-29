@@ -172,7 +172,23 @@ return function(say, expect, lab_surface)
       local _, count = drawn(copy)
       expect(count == 1 + #lights, "a clone shows the same", count)
       T.dome.destroy()
-      copy.die()
+      copy.get_output_inventory().clear()
+      fill(copy)
+      return 130 -- its first stage comes into view, and then stands there
+    end,
+    function()
+      T.copy.crafting_progress = .9955 -- less than three seconds are left
+      return 86
+    end,
+    function()
+      local coming = T.s.find_entities_filtered{name = domes.appears(domes.stages)}
+      expect(T.copy.is_crafting() and #coming == 1, "it comes into flower while its lamps still burn", T.copy.status, #coming)
+      return 150
+    end,
+    function()
+      expect(not T.copy.is_crafting() and drawn(T.copy)[domes.growing(domes.stages)], "and stands there", T.copy.status)
+      expect(T.s.count_entities_filtered{name = domes.appears(domes.stages)} == 0, "nothing is left of the effect")
+      T.copy.die()
       return 70
     end,
     function()

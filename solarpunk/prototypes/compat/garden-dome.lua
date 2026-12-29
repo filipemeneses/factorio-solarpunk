@@ -36,9 +36,33 @@ local function picture(file, extra)
   return sprite
 end
 
+-- What moves while a tree grows, all in one beat: the fan, the drive of the lamps' jacks and the light on the water. As layers of the bed
+-- fan and drive stand still where they are while the dome waits, and cost nothing.
+local BEAT = {animation_speed = 0.5}
+local function still(file, extra) return picture(file, {repeat_count = sizes.fan.frame_count, animation_speed = BEAT.animation_speed, draw_as_shadow = extra}) end
+
 local function drawn(sprite, file) data:extend({picture(file, {type = "sprite", name = sprite})}) end
 drawn(domes.sapling, "sapling")
-for stage = 1, domes.stages do drawn(domes.growing(stage), "growing-" .. stage) end
+for stage = 1, domes.stages do
+  local file = "growing-" .. stage
+  drawn(domes.growing(stage), file)
+  -- A tree doesn't jump from one size to the next: the bigger one comes into view over it, and the game does that by itself. It
+  -- stays until the script has put the still picture in its place.
+  data:extend({{
+    type = "explosion",
+    name = domes.appears(stage),
+    localised_name = {"entity-name." .. name},
+    icon = item.icon,
+    icon_size = 64,
+    flags = {"not-on-map", "placeable-off-grid"},
+    hidden = true,
+    subgroup = "explosions",
+    animations = {picture(file, {animation_speed = 1 / 80})}, -- one picture, for as many ticks
+    fade_in_duration = 50,
+    height = 0,
+    render_layer = domes.light_layer, -- what the script draws lies over an effect in the same layer: over the old tree, under the lights
+  }})
+end
 for _, light in ipairs(lights) do drawn(domes.light(light.planet), "light-" .. light.planet) end -- on an arch over a planter box of its own
 
 -- The dome -----------------------------------------------------------------------------------------
@@ -106,21 +130,33 @@ data:extend({
     },
     graphics_set =
     {
-      animation = {layers = {picture("shadow", {draw_as_shadow = true}), picture("bed")}},
+      animation = {layers = {still("shadow", true), still("bed"), picture("fan", BEAT), picture("wheel", BEAT)}},
       working_visualisations =
       {
-        -- The fan of its air machine turns while the lamps burn, once in two and a half seconds: these are its blades, over those of the bed.
-        {fadeout = true, animation = picture("fan", {animation_speed = 0.5})},
+        -- The water goes round, and falls from its four spouts.
+        {fadeout = true, animation = picture("water", BEAT)},
+        -- Damp rises from it under the warm lamps and drifts, slower than all else.
+        {fadeout = true, animation = picture("mist", {animation_speed = 0.125})},
         -- The light of its lamps, while they burn.
-        {fadeout = true, render_layer = domes.glass_layer, animation = picture("lamps", {blend_mode = "additive"})},
+        {
+          fadeout = true, render_layer = domes.glass_layer, animation = picture("lamps", {blend_mode = "additive"}),
+          light = {intensity = 0.6, size = 16, shift = {0, 0.25}, color = {1, 0.86, 0.62}},
+        },
         -- The glass, over all that hangs and grows in it.
         {always_draw = true, render_layer = domes.glass_layer, animation = picture("glass")},
       },
     },
-    -- While a tree grows one already hears its breath (prototypes/base/journey-tree.lua).
+    -- While a tree grows one already hears its breath (prototypes/base/journey-tree.lua), and under it water and a slow wheel.
     working_sound =
     {
-      main_sounds = {{sound = {filename = "__solarpunk__/sound/journey-tree-giving.ogg", volume = 0.28, audible_distance_modifier = 0.7}, fade_in_ticks = 120, fade_out_ticks = 180}},
+      main_sounds =
+      {
+        {sound = {filename = "__solarpunk__/sound/journey-tree-giving.ogg", volume = 0.28, audible_distance_modifier = 0.7}, fade_in_ticks = 120, fade_out_ticks = 180},
+        {sound = {filename = "__solarpunk__/sound/garden-dome-water.ogg", volume = 0.22, audible_distance_modifier = 0.6}, fade_in_ticks = 30, fade_out_ticks = 60},
+        {sound = {filename = "__solarpunk__/sound/garden-dome-works.ogg", volume = 0.25, audible_distance_modifier = 0.6}, fade_in_ticks = 30, fade_out_ticks = 60},
+      },
+      -- Its lamps are lit.
+      activate_sound = {variations = sound_variations("__solarpunk__/sound/garden-dome-lamps", 2, 0.35)},
       max_sounds_per_prototype = 2,
     },
     open_sound = table.deepcopy(assembler.open_sound),
