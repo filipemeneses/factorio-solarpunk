@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.26.4
+Date: 2026-12-29
   Optimizations:
     - Much shorter stutters in the first minutes of a new game, and now and then later: the land where an abandoned place may stand is now asked for a chunk at a time, not a whole square at once.
   Bugfixes:
