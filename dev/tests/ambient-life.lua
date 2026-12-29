@@ -537,7 +537,8 @@ return function(say, expect, lab_surface)
       A.way = 1
       return 1
     end,
-    wait_for("a passing train startles them", 6000, 2, function()
+    -- Birds try random spots, so this takes 2,500 ticks on average and now and then 8,000 (twelve map seeds).
+    wait_for("a passing train startles them", 30000, 2, function()
       local x = A.train[1].position.x
       if x > 40 then A.way = -1 elseif x < -30 then A.way = 1 end
       A.train[1].train.speed = 0.4 * A.way
