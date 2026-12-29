@@ -152,7 +152,7 @@ data:extend({
       main_sounds =
       {
         {sound = {filename = "__solarpunk__/sound/journey-tree-giving.ogg", volume = 0.28, audible_distance_modifier = 0.7}, fade_in_ticks = 120, fade_out_ticks = 180},
-        {sound = {filename = "__solarpunk__/sound/garden-dome-water.ogg", volume = 0.22, audible_distance_modifier = 0.6}, fade_in_ticks = 30, fade_out_ticks = 60},
+        {sound = {filename = "__solarpunk__/sound/garden-dome-water.ogg", volume = 0.11, audible_distance_modifier = 0.6}, fade_in_ticks = 30, fade_out_ticks = 60},
         {sound = {filename = "__solarpunk__/sound/garden-dome-works.ogg", volume = 0.175, audible_distance_modifier = 0.6}, fade_in_ticks = 30, fade_out_ticks = 60},
       },
       -- Its lamps are lit.
