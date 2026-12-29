@@ -22,13 +22,8 @@ local queue = require("scripts.queue")
 local NAME, HONEY, BEESWAX = "solarpunk-beehive", "solarpunk-honey", "solarpunk-beeswax"
 local SETTING = "solarpunk-ambient-life"
 local UPDATE_TICKS, ROUND_TICKS = 1, 600
-local SIDE = 13             -- tiles from a hive's middle that its bees reach: 12 from its walls
-local NECTAR =              -- by tile
-{
-  ["solarpunk-flower-meadow"] = 1, ["solarpunk-cottage-garden"] = 2,
-  ["solarpunk-flower-garden"] = 3, ["solarpunk-flower-carpet"] = 4,
-}
-local SWARM_NECTAR = 25
+local forage = require("prototypes.base.forage")
+local SIDE, NECTAR, SWARM_NECTAR = forage.side, forage.nectar, forage.threshold
 local SWARM_SECONDS = {120, 240}
 local LURE_SECONDS = 30
 local FULL_NECTAR = 800     -- all that a hive can use: 200 tiles of flower carpet
@@ -85,15 +80,19 @@ local function erase_bees(record)
   record.bees = nil
 end
 
--- Two bees circle a working hive, if the map has ambient life switched on.
-local function show_bees(record, busy)
-  if not (busy and settings.global[SETTING].value) then return erase_bees(record) end
-  if record.bees and record.bees[1].valid then return end
+-- A single scout circles the entrance while the swarm is on its way. Use a fixed phase
+-- for her so scouting never draws from the random sequence that decides swarm times.
+local function show_bees(record, busy, scouting)
+  if not ((busy or scouting) and settings.global[SETTING].value) then return erase_bees(record) end
+  if record.bees and record.bees[1].valid and #record.bees == (scouting and 1 or 2) then return end
+  erase_bees(record)
   record.bees = {}
-  for i, offset in ipairs({{-0.55, 0.5}, {0.65, 0.15}}) do
+  local offsets = scouting and {{0, 0.55}} or {{-0.55, 0.5}, {0.65, 0.15}}
+  for i, offset in ipairs(offsets) do
     record.bees[i] = rendering.draw_animation{
       animation = "solarpunk-bee", surface = record.hive.surface, target = {entity = record.hive, offset = offset},
-      render_layer = "higher-object-above", animation_offset = math.random(0, 239),
+      render_layer = "higher-object-above", animation_offset = scouting and record.hive.unit_number % 240 or math.random(0, 239),
+      animation_speed = scouting and 0.75 or 1,
     }
   end
 end
@@ -149,7 +148,7 @@ local function make_honey(record, seconds, rate)
   return true
 end
 
--- Does the hive's work since its last visit. Returns whether bees are out.
+-- Does the hive's work since its last visit. Returns whether the colony is out, or a scout is visiting.
 local function work(record, seconds)
   local hive = record.hive
   local surface = hive.surface
@@ -173,7 +172,7 @@ local function work(record, seconds)
     end
     if record.swarm > 0 then
       tell(record, "yellow", record.lured and "swarm-lured" or "swarm-coming")
-      return false
+      return false, true
     end
     record.settled = true
     achievements.force("solarpunk-moving-in", hive.force)
@@ -205,8 +204,9 @@ local function visit(record)
   local seconds = math.min(tick - record.tick, 2 * ROUND_TICKS) / 60
   record.tick = tick
   locate(record)
-  record.busy = work(record, seconds)
-  show_bees(record, record.busy)
+  local busy, scouting = work(record, seconds)
+  record.busy = busy
+  show_bees(record, busy, scouting)
 end
 
 -- An upgrade to another quality takes the hive away and puts a new one in its place in the same tick. The bees stay, with
@@ -239,8 +239,9 @@ local function add(hive)
   paint_boxes(hive)
   lay_weight(hive)
   if take_over(record) then
-    record.busy = work(record, 0)
-    show_bees(record, record.busy)
+    local busy, scouting = work(record, 0)
+    record.busy = busy
+    show_bees(record, busy, scouting)
   end
 end
 
@@ -273,6 +274,7 @@ local function find_hives()
 end
 
 return {
+  area_round = area_round,
   on_init = find_hives,
   on_configuration_changed = find_hives,
   events = built.events(NAME, function(entity)

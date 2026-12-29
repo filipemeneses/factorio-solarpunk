@@ -251,6 +251,24 @@ have made the real one.
 
 What an older save has already opened stays open.
 
+### Where to put a planter box or beehive
+
+Hold the item to see its reach. Press Rotate (R by default) to color the ground at that spot for five seconds.
+Press it again over another spot to compare. Point at a placed box or hive for a live view. Only you see the grid.
+
+| Building | Green | Yellow | Orange |
+| --- | --- | --- | --- |
+| Planter box | Existing garden | Room to grow | Blocked ground, such as paving or ore |
+| Beehive | Flowers with nectar | Garden grass that can bloom | Ground without nectar |
+
+Each planter square covers one tile. The hive groups tiles into larger squares and colors each tile by its flowers.
+A planter's tooltip shows open tiles, nearby water sources
+and the whole team's progress towards Gardening. A hive's tooltip counts nectar. A meadow tile counts for one,
+a cottage garden for two, a flower garden for three and a flower carpet for four.
+
+At 25 nectar in clean air by day, a scout circles the entrance while the swarm is on its way. Turning off ambient
+life hides the bees. A full honey store stops wax production too, so leave room for honey or take it out with an inserter.
+
 ### Gardens in polluted air
 
 Gardens grow in a factory too, only slower. Planter boxes, garden tiles, ponds and vines grow at full speed up to 60
@@ -612,6 +630,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `ambient-woods`, `ambient-woods-train` | Birds that rise from healthy woods, and from no others; a passing train | `-Ticks 30000` |
+| `garden-overlay` | Private sector grids, placement previews, water connections, paving, pollution and nectar tooltips | `-Ticks 6000` |
 | `planter-garden` | Planter boxes drinking, growing a garden, earning Gardening and the Daisugi grove | `-Ticks 100000` |
 | `planter-chunk` | What planter boxes in one chunk absorb together | `-Ticks 60000` |
 | `planter-tooltip` | What a planter box says it absorbs, against what really leaves the air: wilting, dry, in dirty and in clean air, in a full chunk, copied and moved | `-Ticks 60000` |

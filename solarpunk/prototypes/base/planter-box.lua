@@ -66,8 +66,8 @@ data:extend({
     -- The circle its garden fills.
     radius_visualisation_specification =
     {
-      sprite = {filename = "__solarpunk__/graphics/entity/" .. name .. "/reach.png", size = 448, scale = 1},
-      distance = garden.reach + 1, -- the picture has a tile of margin
+      sprite = {filename = path .. "survey-grid.png", size = garden.reach * 96},
+      distance = garden.reach, draw_on_selection = false, -- the script colours the same cells on hover
     },
   },
   -- The game's fluids need a kind of entity that can't show plants or their choice, so each box has a

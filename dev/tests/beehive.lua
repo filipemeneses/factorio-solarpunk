@@ -88,7 +88,7 @@ return function(say, expect, lab_surface)
       expect(lids == 7 and kinds > 1, "a weight on every lid", lids, kinds)
       local cyan, yellow = pictures("cyan"), pictures("yellow")
       expect(cyan + yellow > 0 and cyan + yellow < 21, "some of the 21 boxes painted, others white", cyan, yellow)
-      expect(honey(H.full) == 0 and bees() == 0, "no bees yet", honey(H.full), bees())
+      expect(honey(H.full) == 0 and bees() == 4, "one scout per suitable hive, no honey yet", honey(H.full), bees())
       -- Only honey and beeswax fit.
       local inventory = H.bare.get_inventory(defines.inventory.chest)
       expect(not inventory.can_insert{name = "iron-plate", count = 1}, "iron fits in a hive")
@@ -190,6 +190,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect_status("lured", H.lured, "swarm-lured")
+      expect(bees() == 2, "a scout at both hives with flowers", bees())
       expect_status("without wax", H.plain, "swarm-coming")
       expect(H.lured.get_item_count(WAX) == 1, "one wax used", H.lured.get_item_count(WAX))
       expect(H.bare.get_item_count(WAX) == 2, "wax kept without flowers", H.bare.get_item_count(WAX))
@@ -201,6 +202,7 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect_status("lured at night", H.lured, "empty-night")
+      expect(bees() == 0, "scouts leave at night", bees())
       H.surface.daytime = 0
       return 2450
     end,
@@ -208,6 +210,14 @@ return function(say, expect, lab_surface)
       expect_status("the swarm is in", H.lured, "foraging")
       expect(H.lured.get_item_count(WAX) == 1, "no more wax used", H.lured.get_item_count(WAX))
       expect(status(H.plain) == "swarm-coming", "the other hive still waits", status(H.plain))
+      expect(bees() == 3, "two foragers and one scout", bees())
+      remote.call("solarpunk-ambient-life", "switch", false)
+      return 1250
+    end,
+    function()
+      expect(bees() == 0, "ambient life off hides the scout too", bees())
+      expect_status("scouting continues unseen", H.plain, "swarm-coming")
+      remote.call("solarpunk-ambient-life", "switch", true)
       return 1
     end,
   }

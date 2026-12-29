@@ -234,6 +234,11 @@ local function takes_grass(tile)
   return grows_on[name]
 end
 
+local function can_grow(surface, tile, x, y)
+  return tile.valid and takes_grass(tile)
+    and surface.count_entities_filtered{area = {{x, y}, {x + 1, y + 1}}, type = "resource", limit = 1} == 0
+end
+
 -- Grows the garden for some seconds. A pass goes once through the tiles in reach; after one that found
 -- nothing to grow the garden is complete, until a later pass finds something.
 local function grow(record, seconds)
@@ -249,9 +254,7 @@ local function grow(record, seconds)
     local offset = order[record.next]
     local x, y = left + offset.x, top + offset.y
     local tile = surface.get_tile(x, y)
-    if tile.valid and takes_grass(tile)
-      and surface.count_entities_filtered{area = {{x, y}, {x + 1, y + 1}}, type = "resource", limit = 1} == 0
-    then
+    if can_grow(surface, tile, x, y) then
       tiles[#tiles + 1] = {name = GRASS, position = {x, y}}
       record.growth = record.growth - TILE_SECONDS
       record.found, record.complete = true, nil
@@ -413,7 +416,7 @@ local function find_ponds()
   end
 end
 
-local lib = {}
+local lib = {can_grow = can_grow, offsets = ORDERS[1]}
 
 -- Water from the soil sprayer, as many drops as `drops`: wets every box it reaches a little more.
 function lib.soak(surface, center, radius, drops)

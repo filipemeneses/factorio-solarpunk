@@ -1352,6 +1352,7 @@ for name, steps in pairs(require("port-fertilizer")(say, expect)) do tests[name]
 for name, steps in pairs(require("port-upgrade")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("port-progress")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("beehive")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("garden-overlay")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("beehive-quality")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("planter-garden")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("sprinkler")(say, expect, lab_surface)) do tests[name] = steps end

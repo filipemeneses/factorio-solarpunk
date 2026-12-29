@@ -3,7 +3,7 @@
 -- update(event) runs on every tick whose remainder by `every` is `turn`.
 --
 -- Turns taken: of every 10 ticks, 1 wind poles, 2 wind turbines, 4 pocket forests, 7 solar rovers and 8 weather vanes; of every
--- 20, 3 gardens and 13 garden domes; of every 30, 5 timber canopies, 6 journey trees, 9 topiaries, and 15 and 25 feeding
+-- 20, 3 gardens and 13 garden domes; of every 30, 5 timber canopies, 6 journey trees, 8 garden overlays, 9 topiaries, and 15 and 25 feeding
 -- mycelium. A few at a time, so on many ticks: of every 2, 0 half-moons and 1 rainwater collectors; of every 3, 2 biogas
 -- digesters; of every 5, 4 living walls. On every tick: abandoned places, while one is looked for or built.
 --

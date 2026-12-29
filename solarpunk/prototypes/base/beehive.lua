@@ -5,6 +5,8 @@
 local unlock = require("prototypes.unlock")
 local wires = require("prototypes.circuit-wires")
 local hive = "solarpunk-beehive"
+local forage = require("prototypes.base.forage")
+data:extend({{type = "custom-input", name = "solarpunk-preview-garden", key_sequence = "", linked_game_control = "rotate"}})
 local honey = "solarpunk-honey"
 local wax = "solarpunk-beeswax"
 local icons = "__solarpunk__/graphics/icons/"
@@ -58,6 +60,11 @@ data:extend({
     collision_box = {{-0.85, -0.85}, {0.85, 0.85}},
     selection_box = {{-1, -1}, {1, 1}},
     drawing_box_vertical_extension = 0.3,
+    radius_visualisation_specification =
+    {
+      sprite = {filename = path .. "survey-grid.png", size = forage.side * 96},
+      distance = forage.side, draw_on_selection = false, -- the script colours the same cells on hover
+    },
     inventory_size = 2,
     inventory_type = "with_filters_and_bar", -- the script keeps a slot for honey and one for beeswax
     quality_affects_inventory_size = false,

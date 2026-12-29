@@ -40,6 +40,7 @@ local libraries =
   require("scripts.fertilizer"),
   require("scripts.hot-springs"),
   require("scripts.beehive"),
+  require("scripts.garden-overlay"),
   require("scripts.ambient-life"),
   require("scripts.frogs"),
   require("scripts.pets"),
