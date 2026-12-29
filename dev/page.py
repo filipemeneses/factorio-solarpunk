@@ -7,8 +7,8 @@
 Checking needs nothing but Python. The pictures need Pillow, which factorio-art's Python has, and ffmpeg.
 
 A tile is art/preview/tile-ITEM.gif as WebP, about a third of its size: art/preview/tiles/ITEM.webp. All 82 pictures of the page weighed
-44 MB before (2026-12-29). The pictures that README.md shows, the opening one too, are also there as MP4 for the portal: 3.9 MB
-together, against 9.2 as WebP. WebM is no lighter at the same quality. An icon is the item's own, 28 pixels wide: art/preview/icons/ITEM.webp.
+44 MB before (2026-12-29). The opening scene is also there as MP4 for the portal, half as large as WebP. The portal puts
+every film on a line of its own, so the tiles can't be films. An icon is the item's own, 28 pixels wide: art/preview/icons/ITEM.webp.
 """
 import argparse
 import html
@@ -38,10 +38,10 @@ def tile(item):
     return out.stat().st_size
 
 
-def film(source):
-    """A GIF of art/preview as MP4, for the portal. Its frames keep their own times: some GIFs hold one longer than another."""
-    out = PREVIEW / (f"tiles/{source.removeprefix('tile-')}.mp4" if source.startswith("tile-") else f"{source}.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-threads", "2", "-i", PREVIEW / f"{source}.gif", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
+def opening():
+    """The page's opening scene as MP4, for the portal."""
+    out = PREVIEW / "solarpunk-world.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", PREVIEW / "solarpunk-world.gif", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
                     "-fps_mode", "vfr", "-c:v", "libx264", "-preset", "veryslow", "-crf", "25", "-movflags", "+faststart", "-an", out], check=True)
     return out.stat().st_size
 
@@ -65,10 +65,7 @@ def pictures(items):
     filmed = [i for i in items if (PREVIEW / f"tile-{i}.gif").exists()]
     with ThreadPoolExecutor(6) as pool:
         size = sum(pool.map(tile, filmed))
-        shown = set(re.findall(r"art/preview/tiles/([\w-]+)\.webp", (REPO / "README.md").read_text(encoding="utf-8")))
-        films = [f"tile-{i}" for i in filmed if i in shown] + ["solarpunk-world"]
-        lighter = sum(pool.map(film, films))
-    print(f"{len(items)} icons, {len(filmed)} tiles of {size / 1e6:.1f} MB, {len(films)} films of {lighter / 1e6:.1f} MB for the portal")
+    print(f"{len(items)} icons, {len(filmed)} tiles of {size / 1e6:.1f} MB, the opening scene {opening() / 1e6:.1f} MB")
 
 
 def anchors(text):

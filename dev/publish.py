@@ -117,8 +117,9 @@ def page_text(readme):
     # The portal shows pictures without their descriptions (seen on the live page 2026-12-22 and 2026-12-27: 54 pictures, no alt text), yet
     # counts them against its 35,000 characters. So each keeps its first sentence, the item's name. GitHub shows the whole one.
     text = re.sub(r"!\[([^\].]*)[^\]]*\]\(", r"![\1](", text)
-    # The portal plays films and GitHub does not. The MP4 beside each moving WebP is less than half as large (dev/page.py makes both).
-    text = re.sub(r"(/art/preview/(?!icons/)[\w/-]+)\.webp\)", r"\1.mp4)", text)
+    # The portal plays films and GitHub does not, and the opening scene is half as large as MP4 (dev/page.py makes both). The tiles stay
+    # WebP: the portal gives every film a line of its own, so three can't stand side by side (seen on the live page 2026-12-29).
+    text = text.replace("/art/preview/solarpunk-world.webp)", "/art/preview/solarpunk-world.mp4)")
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 

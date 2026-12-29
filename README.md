@@ -428,8 +428,8 @@ The bicycle's rider and the people on the bench are made from Wube's [player mod
 
 Down to its `---` line, this file is the page on the mod portal. The portal takes 35,000 characters of Markdown, shows HTML as text and
 needs whole addresses, with pictures on `main`. A line with only `&nbsp;` makes the space between two chapters. The portal plays films
-and GitHub doesn't, so each moving picture of the page is there twice: as WebP, which the links name, and as MP4, less than half as large,
-which the portal gets in its place.
+and GitHub doesn't, so the opening scene is there twice: as WebP, and as MP4, half as large, which the portal gets in its place. The
+portal puts every film on a line of its own, so the tiles, three side by side, are WebP in both places.
 
 Each chapter has up to three moving tiles and a table of all its items: icon, name and one line. A name opens the item in
 [ITEMS.md](ITEMS.md), with its numbers and recipe. [SOURCES.md](SOURCES.md) has the real thing behind it. To add an item:
@@ -438,8 +438,8 @@ Each chapter has up to three moving tiles and a table of all its items: icon, na
    base profile's data dump.
 2. If something real stands behind it, add that to `SOURCES.md`.
 3. If it stands in for one of Factorio's own items, compare them in [COMPARISONS.md](COMPARISONS.md).
-4. Make its small icon, and the light pictures of its tile if it has one. This also checks the length of the page, and every link between these files. It needs Pillow, which
-   factorio-art's Python has, and ffmpeg:
+4. Make its small icon, and the light picture of its tile if it has one. This also checks the length of the page, and every link
+   between these files. It needs Pillow, which factorio-art's Python has, and ffmpeg:
 
 ```powershell
 python dev\page.py pictures ITEM
