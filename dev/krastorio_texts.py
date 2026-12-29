@@ -45,9 +45,9 @@ WORDS = {
                   "El viento varía según el planeta: llega como máximo a __1__ en Gleba, a __2__ en Fulgora y a __3__ en Vulcano."),
     },
     "fr": {
-        "names": ("Éolienne en acier", "Restes d'éolienne en acier"),
-        "winds": ("Le vent varie selon la planète : par rapport à Nauvis, elle produit __1__ % sur Gléba, __2__ % sur Fulgora et __3__ % sur Vulcanus.",
-                  "Le vent varie selon la planète : par rapport à Nauvis, il produit __1__ % sur Gléba, __2__ % sur Fulgora, __3__ % sur Aquilo et __4__ % sur Vulcanus.",
+        "names": ("Éolienne en acier", "Vestiges d'éolienne en acier"),
+        "winds": ("Le vent varie selon la planète : par rapport à Nauvis, l'éolienne produit __1__ % sur Gléba, __2__ % sur Fulgora et __3__ % sur Vulcanus.",
+                  "Le vent varie selon la planète : par rapport à Nauvis, le poteau produit __1__ % sur Gléba, __2__ % sur Fulgora, __3__ % sur Aquilo et __4__ % sur Vulcanus.",
                   "Le vent varie selon la planète : il atteint au plus __1__ sur Gléba, __2__ sur Fulgora et __3__ sur Vulcanus."),
     },
     "it": {
