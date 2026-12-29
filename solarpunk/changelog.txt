@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.27.0
+Date: 2026-12-29
   Features:
     - With a planter box or a beehive in your hand, every tile around you shows its colour. For a planter box, green is garden, yellow is room to grow and orange is blocked, such as paving or ore. For a beehive, green is flowers, yellow is garden grass that can still bloom and orange has no nectar. The lighter tiles inside the white edge are those it would reach from under the mouse. Only you see it.
     - Point at a planter box or a beehive that is built, and the ground in its reach shows the same colours.
