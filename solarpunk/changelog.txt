@@ -2,7 +2,7 @@
 Version: 0.26.1
 Date: 2026-12-29
   Graphics:
-    - The garden dome has a finer look: real panes of glass, crumbly soil, a tree that grows more like a tree, and machines worn by the journey. While the tree grows, water falls and goes round, damp drifts under the lamps, their light reaches into the dark, and one hears it all. The tree no longer jumps from one size to the next, and comes into flower while its lamps still burn.
+    - The garden dome has a finer look: real panes of glass, crumbly soil, a tree that grows more like a tree, and machines worn by the journey. While the tree grows, damp drifts under the lamps, their light reaches into the dark, and one hears them switch on and the drive turn. The tree no longer jumps from one size to the next, and comes into flower while its lamps still burn.
 ---------------------------------------------------------------------------------------------------
 Version: 0.26.0
 Date: 2026-12-28
