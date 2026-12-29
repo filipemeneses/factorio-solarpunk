@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.26.4
+  Optimizations:
+    - Much shorter stutters in the first minutes of a new game, and now and then later: the land where an abandoned place may stand is now asked for a chunk at a time, not a whole square at once.
+  Bugfixes:
+    - An abandoned place could appear on land that was already on your map, if your map reached it in the few seconds it took to be built. It now builds faster as your map comes near, and is finished within a fraction of a second once your map gets there.
+---------------------------------------------------------------------------------------------------
 Version: 0.26.3
 Date: 2026-12-29
   Optimizations:

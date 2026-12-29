@@ -9,6 +9,8 @@
 -- they stand on new land beyond the first ring, a little aside of where players go. Whatever anybody has seen stays as it is.
 --
 -- A city is thousands of tiles and hundreds of things, 60 ms of work in one tick. So a place is built bit by bit, within a few seconds.
+-- Somebody's map may get there in that time. So it builds faster while their map is near, and once their map reaches it, it stands
+-- a fifth of a second later at most: nobody sees it appear on land they know, and no tick is long.
 --
 -- A workshop may have a signpost with a blank board. Once the workshop runs and the next one has its place, the board points
 -- there, with a picture of what to bring and the distance in tiles. A board has only six directions, so the next workshop
@@ -52,13 +54,16 @@ local WET = 0.05           -- the share of a large one's ground that may be wate
 local LEVEL = prototypes.tile["grass-1"] and "grass-1" or "landfill" -- what lies there then; another mod's land may leave out the game's grass
 local TUFTS = {"green-hairy-grass", "green-carpet-grass", "green-small-grass", "green-hairy-grass", "green-bush-mini", "green-carpet-grass"}
 local LOOK_TICKS = 67      -- no other feature's
-local BUILD_TICKS, BUILD_TURN = 3, 1 -- between two bits of a place that is being built; see scripts/own-turn.lua
+local BUILD_TICKS, BUILD_TURN = 3, 1 -- between two bits of a place that is being built, and on which of those ticks
 local TILES, PARTS = 200, 40 -- in one bit, at most: about a millisecond
+local NEAR = 32            -- tiles from somebody's map to a place that is being built: it hurries then
+local HURRY, RUSH = 3, 6   -- bits in every tick then, and when their map has reached it
 
 -- storage.workshops = {next = the first of WORKSHOPS without a place, tries = chunks to try, the first one first,
 -- drawing = whether the seed gives those, wider = how many rings past its own they come from, placed = {{at, surface, x, y, runs, pointed}},
 -- asleep = {{at, surface, x, y, area, busy = somebody is there}}, turn = whose turn it is to be asked that,
--- building = {at, surface, x, y, area, wet, rows and parts done, made = the parts with an id}, waking = {{surface, area}}, land = land_of(nauvis)}
+-- building = {at, surface, x, y, area, wet, rows and parts done, made = the parts with an id}, waking = {{surface, area}}, land = land_of(nauvis),
+-- asking = {x, y, at}: the first try waits for its land, and this many chunks of the square round it have been asked for}
 
 -- What matters here of a surface's settings. The game hands them out as a table of hundreds of values, so not once for every chunk.
 local function land_of(surface)
@@ -308,7 +313,7 @@ local function build()
     end
     if plan.finish then plan.finish(job.made) end
     state.building = nil
-    for _, force in pairs(game.forces) do -- somebody came near meanwhile, and their map shows it half done
+    for _, force in pairs(game.forces) do -- somebody's map got here meanwhile, and shows the land as it was
       if force.players[1] and seen(surface, job.area) then force.chart(surface, job.area) end
     end
     state.placed[#state.placed + 1] = {at = job.at, surface = job.surface, x = job.x, y = job.y, runs = false, pointed = false}
@@ -332,21 +337,46 @@ local function try(surface, chunk)
   return true
 end
 
--- Whether a chunk and the land around it are made. Asks for what is missing.
+-- The settings of a surface's land. Nauvis's are kept, as reading them takes long.
+local function land_on(surface)
+  if surface.name ~= "nauvis" then return land_of(surface) end
+  local state = storage.workshops
+  state.land = state.land or land_of(surface)
+  return state.land
+end
+
+-- Whether a chunk and the land around it are made, as far as the map goes.
 local function land_is_there(surface, chunk, round)
   local land
   for x = chunk.x - round, chunk.x + round do
     for y = chunk.y - round, chunk.y + round do
       if not surface.is_chunk_generated({x, y}) then
-        land = land or land_of(surface)
-        if on_map(land, x, y) then
-          surface.request_to_generate_chunks({chunk.x * 32 + 16, chunk.y * 32 + 16}, round)
-          return false
-        end
+        land = land or land_on(surface)
+        if on_map(land, x, y) then return false end
       end
     end
   end
   return true
+end
+
+-- Asks for the next chunk of that land that is missing, from the side of the start on, where the land beside it is there
+-- already. The game makes all that is asked for at once, and a whole square of it took 28 ms in one tick. False if none is left
+-- to ask for.
+local function ask(surface, asking, round)
+  local side, land = 2 * round + 1, nil
+  local right, down = asking.x < 0 and -1 or 1, asking.y < 0 and -1 or 1
+  while asking.at < side * side do
+    local x, y = asking.x + right * (math.floor(asking.at / side) - round), asking.y + down * (asking.at % side - round)
+    asking.at = asking.at + 1
+    if not surface.is_chunk_generated({x, y}) then
+      land = land or land_on(surface)
+      if on_map(land, x, y) then
+        surface.request_to_generate_chunks({x * 32 + 16, y * 32 + 16}, 0)
+        return true
+      end
+    end
+  end
+  return false
 end
 
 -- Whether it is time to look for a place for a workshop on a new map: when players have found the one two before it, or a later one.
@@ -366,7 +396,14 @@ local function search(surface)
     local chunk = state.tries[1]
     if not chunk then return end
     local hopeful = free(surface, chunk)
-    if hopeful and not land_is_there(surface, chunk, round) then return end
+    if hopeful and not land_is_there(surface, chunk, round) then
+      local asking = state.asking
+      if not (asking and asking.x == chunk.x and asking.y == chunk.y) then
+        state.asking = {x = chunk.x, y = chunk.y, at = 0}
+        state.land = nil -- a script may have made the map smaller: what lies past its new edge never comes
+      end
+      return -- ask_on() asks for it, a chunk a tick, and a later look finds it there
+    end
     table.remove(state.tries, 1)
     if hopeful and try(surface, chunk) then
       state.tries, state.wider = {}, nil
@@ -384,11 +421,7 @@ end
 local function chunk_generated(event)
   local surface, state, chunk = event.surface, storage.workshops, event.position
   if not state or state.drawing or not WORKSHOPS[state.next] or surface.name ~= "nauvis" then return end
-  local land = state.land
-  if not land then
-    land = land_of(surface)
-    state.land = land
-  end
+  local land = land_on(surface)
   if (chunk.x * 3 + chunk.y * 5 + land.seed) % ONE_IN ~= 0 or how_far(land, chunk.x, chunk.y) <= FAR or not settings.global[SETTING].value then return end
   local now = state.tries[1] -- what the search asks for is not explored, or it would go on and on by itself
   if now and math.max(math.abs(chunk.x - now.x), math.abs(chunk.y - now.y)) <= round_of(WORKSHOPS[state.next]) then return end
@@ -471,13 +504,6 @@ local function wake(waking)
   end
 end
 
--- One bit of the heavy work, if there is any.
-local function work()
-  local state = storage.workshops
-  if not state then return end
-  if state.building then build() elseif state.waking and state.waking[1] then wake(state.waking) end
-end
-
 -- Turns the boards of workshops that run to the next one.
 local function point()
   for _, shop in pairs(storage.workshops.placed) do
@@ -542,7 +568,34 @@ local function look()
   if state.placed[1] then point() end
 end
 
-local every_tick = own_turn.add(BUILD_TICKS, BUILD_TURN, work)
+-- Asks for more of the land that the first try waits for.
+local function ask_on(state)
+  local surface, chunk, plan, asking = game.get_surface("nauvis"), state.tries[1], WORKSHOPS[state.next], state.asking
+  if not (surface and chunk and plan and settings.global[SETTING].value and asking.x == chunk.x and asking.y == chunk.y
+    and ask(surface, asking, round_of(plan))) then state.asking = nil end
+end
+
+-- How many bits of a place to build in this tick.
+local function pace(job, tick)
+  local surface, area = game.get_surface(job.surface), job.area
+  if surface and seen(surface, {{area[1][1] - NEAR, area[1][2] - NEAR}, {area[2][1] + NEAR, area[2][2] + NEAR}}) then
+    if not job.rows then return 1 end -- to clear the ground is enough for one tick
+    return seen(surface, area) and RUSH or HURRY
+  end
+  return tick % BUILD_TICKS == BUILD_TURN and 1 or 0
+end
+
+-- The heavy work, if there is any, bit by bit. Not on the ticks of look(), which has some of its own: it hands a place over.
+local function work(event)
+  local state = storage.workshops
+  if not state or event.tick % LOOK_TICKS == 0 then return end
+  if state.asking then ask_on(state) end
+  if state.building then
+    for _ = 1, pace(state.building, event.tick) do build() end
+  elseif state.waking and state.waking[1] then wake(state.waking) end
+end
+
+local every_tick = own_turn.add(1, 0, work)
 every_tick[LOOK_TICKS] = look
 
 local function fresh() return {next = 1, tries = {}, drawing = false, placed = {}, asleep = {}} end
@@ -571,7 +624,8 @@ return
         if at == 1 then state.placed = {} end -- those of a surface that is gone, whose number this one may have
         state.next, state.tries, state.drawing = at, draw(surface, at), false
         while state.tries[1] do
-          land_is_there(surface, state.tries[1], round_of(WORKSHOPS[at]))
+          local chunk = state.tries[1]
+          surface.request_to_generate_chunks({chunk.x * 32 + 16, chunk.y * 32 + 16}, round_of(WORKSHOPS[at]))
           surface.force_generate_chunk_requests()
           search(surface)
         end

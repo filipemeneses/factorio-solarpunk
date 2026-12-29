@@ -217,15 +217,21 @@ return function(say, expect, lab_surface)
     end
     return sum
   end
-  local function look_at_all()
+  -- Finds the chunks that came onto the map since, and looks at them a moment later: a place that was being built there stands by then.
+  local function find_new()
     local surface, force = game.surfaces.nauvis, game.forces.player
     for chunk in surface.get_chunks() do
       local key = chunk.x .. ":" .. chunk.y
       local wreck = math.abs(chunk.x) <= 2 and math.abs(chunk.y) <= 2 -- the ship that crashed there still burns
       if not C.prints[key] and not wreck and force.is_chunk_charted(surface, chunk) then
-        C.prints[key], C.charted = {x = chunk.x, y = chunk.y, is = print_of(surface, chunk.x, chunk.y)}, C.charted + 1
+        C.prints[key], C.charted = {x = chunk.x, y = chunk.y}, C.charted + 1
+        C.new[#C.new + 1] = C.prints[key]
       end
     end
+  end
+  local function look_at_new()
+    for _, chunk in pairs(C.new) do chunk.is = print_of(game.surfaces.nauvis, chunk.x, chunk.y) end
+    C.new = {}
   end
 
   return
@@ -239,7 +245,7 @@ return function(say, expect, lab_surface)
         local player = game.players[1]
         if player.controller_type == defines.controllers.cutscene then player.exit_cutscene() end
         player.set_controller{type = defines.controllers.god}
-        C.prints, C.charted, C.begun = {}, 0, game.tick
+        C.prints, C.new, C.charted, C.begun = {}, {}, 0, game.tick
         return 300
       end,
       function()
@@ -252,12 +258,12 @@ return function(say, expect, lab_surface)
           x, y, round = x + way[1] * part, y + way[2] * part, round - part
         end
         game.players[1].teleport({x, y}, game.surfaces.nauvis)
-        if game.tick % 30 == 0 then look_at_all() end
+        if game.tick % 30 == 0 then find_new() elseif game.tick % 30 == 15 then look_at_new() end
         return 1, gone < 420 + 3360
       end,
       function()
         local surface = game.surfaces.nauvis
-        look_at_all()
+        look_at_new()
         local changed = 0
         for _, was in pairs(C.prints) do
           local is = print_of(surface, was.x, was.y)
@@ -271,6 +277,68 @@ return function(say, expect, lab_surface)
         end
         say("seen", C.charted, "chunks, places", #state().placed)
         expect(#state().placed >= 1, "a ruin found its place on the way", #state().placed)
+        return 1
+      end,
+    },
+
+    -- Somebody's map gets to a city while it is built, which takes three seconds. With their map a chunk away it builds faster,
+    -- and when their map reaches it, it stands a moment later.
+    ["workshop-seen-while-built"] =
+    {
+      function()
+        remote.call(SHOP, "allow", false)
+        C.plan = remote.call(SHOP, "plan", 7)
+        C.begin = function(name, right) -- and has somebody's map show the chunk there, so many to the right of the first one of the place
+          C.s = lab_surface(name)
+          C.s.request_to_generate_chunks({0, 0}, 6)
+          C.s.force_generate_chunk_requests()
+          remote.call(SHOP, "place", C.s.index, 7, 0, 0, true)
+          local area = area_of(C.plan, 0, 0)
+          C.chunk, C.asked = {math.floor(area[1][1] / 32) + right, 0}, game.tick
+          game.forces.player.chart(C.s, {{C.chunk[1] * 32 + 16, 16}, {C.chunk[1] * 32 + 16, 16}})
+        end
+        C.begin("seen-beside", -1)
+        return 1
+      end,
+      function()
+        if not game.forces.player.is_chunk_charted(C.s, C.chunk) then return 1, game.tick < C.asked + 600 end
+        return 30
+      end,
+      function()
+        expect(not state().building, "with their map beside it, it is done within half a second")
+        expect(parts_there(C.s, C.plan, 0, 0, "neutral") == 0, "every part stands")
+        C.begin("seen-on-it", 1)
+        return 1
+      end,
+      function()
+        if not game.forces.player.is_chunk_charted(C.s, C.chunk) then return 1, game.tick < C.asked + 600 end
+        return 12
+      end,
+      function()
+        expect(not state().building, "with their map on it, it stands a moment later")
+        expect(parts_there(C.s, C.plan, 0, 0, "neutral") == 0, "every part stands")
+        return 1
+      end,
+    },
+
+    -- A script makes the map smaller during a game: the search doesn't wait for land past the new edge, which never comes.
+    ["workshop-smaller-map"] =
+    {
+      function()
+        local surface = game.surfaces.nauvis
+        remote.call(SHOP, "old_map")
+        surface.request_to_generate_chunks({600, 0}, 5)
+        surface.force_generate_chunk_requests()
+        local settings = surface.map_gen_settings
+        settings.height = 320
+        surface.map_gen_settings = settings
+        C.asked = game.tick
+        expect(#state().tries > 0, "there is land to try", #state().tries)
+        return 1
+      end,
+      function() return 30, #state().tries > 0 and game.tick < C.asked + 6000 end,
+      function()
+        expect(#state().tries == 0, "the search comes to an end", #state().tries, "left after", game.tick - C.asked)
         return 1
       end,
     },
@@ -296,6 +364,14 @@ return function(say, expect, lab_surface)
         remote.call(SHOP, "allow", true) -- and turned on later, on the land explored from then on
         surface.request_to_generate_chunks({-800, 0}, 6)
         surface.force_generate_chunk_requests()
+        -- a lake or a wood there would rule out every chunk of it, and the place would go to land made elsewhere later
+        local tiles = {}
+        for x = -992, -577 do
+          for y = -192, 223 do tiles[#tiles + 1] = {name = "grass-1", position = {x, y}} end
+        end
+        surface.set_tiles(tiles)
+        for _, tree in pairs(surface.find_entities_filtered{area = {{-992, -192}, {-576, 224}}, type = "tree"}) do tree.destroy() end
+        for _, enemy in pairs(surface.find_entities_filtered{position = {-800, 0}, radius = 350, force = "enemy"}) do enemy.destroy() end
         C.asked = game.tick
         return 60
       end,

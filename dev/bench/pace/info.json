@@ -1,0 +1,8 @@
+{
+  "name": "solarpunk-bench-pace",
+  "version": "0.0.1",
+  "title": "Solarpunk benchmark at a game's pace",
+  "author": "Solarpunk",
+  "factorio_version": "2.1",
+  "dependencies": ["base"]
+}

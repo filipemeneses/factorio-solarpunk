@@ -16,6 +16,7 @@
   python dev/bench/bench.py compare FOLDER...  this mod against other mod folders, on the same save
   python dev/bench/bench.py woods FOLDER...    the same where someone watches healthy woods with cars, trees are felled and many
                                                ponds are fully grown
+  python dev/bench/bench.py start FOLDER...    the worst ticks of the map generator in the first half minute of new games, at a game's pace
 
 Each run is a process of its own. Close other games first: another Factorio slows this one 2 to 3 times. A run that other
 programs disturbed, such as a render in Blender, is thrown away and repeated; it waits while they are busy.
@@ -441,6 +442,35 @@ def crowd(args):
         print(f"{name:44}" + "".join(f"{told[1]:10.2f}{quiet[1]:8.2f}" for told, quiet in row) + f"{row[0][0][0]:10}")
 
 
+def start(args):
+    """The first 2,000 ticks of new games, at the pace of a game: the main thread's time in the map generator. Our
+    scripts ask the game for land then (scripts/abandoned-workshops.lua), and it makes all that is asked for at once.
+    A benchmark has no players, so it leaves out that an abandoned place is built faster when somebody's map is near."""
+    folders = [Path(args.mod).resolve()] + [Path(folder).resolve() for folder in args.folders]
+    print("ms in the map generator, new game\n" f"{'seed':>8}{'worst':>7}{'ticks > 5':>10}{'sum':>7}{'tick pad':>10}   "
+          f"{'the largest ticks':44}   mod")
+    for seed in args.seeds.split(","):
+        for i, folder in enumerate(folders):
+            root = profile(f"bench-start-{i}", {"solarpunk": folder, "solarpunk-bench-pace": None}, args.space_age)
+            copied(root, "solarpunk-bench-pace", f"return {{pad = {args.pad}}}\n")
+            save = root / "saves" / "start.zip"
+            save.unlink(missing_ok=True)
+            factorio(root, "--create", save, "--map-gen-seed", seed)
+            seen = {}
+            for _ in range(args.runs):
+                table = table_of(measured(root, "--benchmark", save, "--benchmark-ticks", 2000, "--benchmark-verbose",
+                                          "scriptUpdate,mapGenerator"))
+                for column, ticks in table.items():
+                    if column == "timestamp": continue
+                    for tick, ms in ticks.items():
+                        if tick >= 2: seen.setdefault(column, {}).setdefault(tick, []).append(ms)
+            made = {tick: min(v) for tick, v in seen["mapGenerator"].items()}
+            pad = st.median(min(v) for v in seen["scriptUpdate"].values())
+            worst = sorted(made.items(), key=lambda t: -t[1])[:4]
+            print(f"{seed:>8}{max(made.values()):7.1f}{sum(v > 5 for v in made.values()):10}{sum(made.values()):7.0f}{pad:10.1f}   "
+                  f"{', '.join(f'{t}: {ms:.1f}' for t, ms in worst):44}   {folder}", flush=True)
+
+
 def compare(args):
     """Other mod folders against this one: the same save for all, taking turns so that a slow moment hits them alike."""
     scene = f"solarpunk-bench-{'woods' if args.what == 'woods' else 'base'}"
@@ -488,8 +518,10 @@ def compare(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["micro", "base", "unit", "moments", "crowd", "compare", "woods"])
-    parser.add_argument("folders", nargs="*", help="compare: the other mod folders; unit: the scenes")
+    parser.add_argument("what", choices=["micro", "base", "unit", "moments", "crowd", "compare", "woods", "start"])
+    parser.add_argument("folders", nargs="*", help="compare, start: the other mod folders; unit: the scenes")
+    parser.add_argument("--seeds", default="1,3,5", help="start: map seeds")
+    parser.add_argument("--pad", type=int, default=1_100_000, help="start: steps of the loop that fills each tick")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--only", help="micro, crowd: just what has this in its name")
     parser.add_argument("--with-mod", action="store_true", help="micro: load Solarpunk too, to see what it adds to building")
@@ -511,4 +543,5 @@ if __name__ == "__main__":
     parser.add_argument("--newer", action="store_true", help="base: what came after 0.17 as well")
     parser.add_argument("--fresh", action="store_true", help="base: build the base again")
     args = parser.parse_args()
-    {"micro": micro, "base": base, "unit": unit, "moments": moments, "crowd": crowd, "compare": compare, "woods": compare}[args.what](args)
+    {"micro": micro, "base": base, "unit": unit, "moments": moments, "crowd": crowd, "compare": compare, "woods": compare,
+     "start": start}[args.what](args)

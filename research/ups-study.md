@@ -1,6 +1,6 @@
 # Where the mod's UPS goes
 
-Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out, and its fixes 8, 9 and 10 are made too. Part 9 is a **third**, which watched the game from outside and took another 17% off the tick. Part 12 is a **sixth**, of 29 December, on what was added from 0.18 to 0.26.
+Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out, and its fixes 8, 9 and 10 are made too. Part 9 is a **third**, which watched the game from outside and took another 17% off the tick. Part 12 is a **sixth**, of 29 December, on what was added from 0.18 to 0.26. Part 13 is a **seventh**, of the same day, on the start of a new game.
 
 Every number is measured unless it says otherwise. *Estimated* means worked out from measured numbers.
 
@@ -497,7 +497,68 @@ Found by photographing 0.26.1 against a copy with whole pictures. `dev/tests/dat
 
 - New in `bench.py`: `base --newer`, `crowd --only NAME`, and two cases in `micro`. `crowd` builds one kind at a time, so it never saw what turbines and substations cost each other. That took a scene of its own.
 
-## 13. Limits
+## 13. Seventh round: the first minutes of a new game
+
+Measured on 29 December 2026 for 0.26.4. The average was looked at again, and there is still nothing in it worth changing: 0.43 ms of scripts a tick in the large base with `--newer --space-age --by-handler` (timers included), 0.85 ms for the whole tick. This round looked where no round had: a new map.
+
+**A new game hitched.** The mod's own handlers were cheap (worst 1.9 ms), but `abandoned-workshops.lua` asked for a whole square of chunks in one call, to have land to look at, and the engine made all of it at once. With the workshops turned off, the map generator did nothing in those ticks.
+
+### Made
+
+| | What | Why |
+|---|---|---|
+| 30 | The land for an abandoned place is asked for a chunk a tick (`abandoned-workshops.lua`). The search itself keeps its own rhythm | Asked for at once, it was made at once |
+| 31 | It is asked for from the side of the start on | Land beside land that is there takes the game less: this alone took the worst tick from 8.9, 8.9 and 9.9 ms to what is below |
+| 32 | `land_on` reads Nauvis's map settings once | Reading them is slow |
+
+| The first 2,000 ticks of a new game, in the map generator | Map seed 1 | 2 | 3 |
+|---|---|---|---|
+| Worst tick, ms, 0.26.3 | 27.6 | 23.7 | 27.7 |
+| Worst tick, ms, now | **6.6** | **4.4** | **7.6** |
+| Ticks over 5 ms, 0.26.3 | 3 | 4 | 6 |
+| Ticks over 5 ms, now | **2** | **0** | **1** |
+| All ticks together, ms, 0.26.3 and now | 78, 86 | 77, 85 | 112, 125 |
+
+- All of it together takes the game about a tenth more. It is only spread out.
+- What is left is the game's own: even one chunk asked for far out in untouched land takes it some milliseconds (a probe without the mod: 23 and 8 ms, at a benchmark's pace).
+- A later place is looked for in the same way, so the gain comes back with each.
+- The large base takes the same: 0.300 ms of scripts a tick before and 0.296 after (`compare`, three runs each), which is less than two runs differ.
+- The workshop tests pass on seven map seeds. 0.26.3 fails `workshop-explored` on seeds 4 and 5, for a reason of its own: see below.
+
+### A place that was seen while it was built
+
+A place is built over up to three seconds, and a player's map could reach it in that time (seen by logging it: a town chosen on unseen land, on the map 35 ticks later, standing 114 ticks later). Then part of it appeared on land the player already knew.
+
+Now it hurries: 3 bits in every tick while somebody's map is within 32 tiles, in place of one in every third tick, and 6 once their map has reached it. Building all that is left in one tick would be surer, but it took up to 61 ms.
+
+| | A town: stands after | Longest tick of scripts | A city: stands after | Longest tick of scripts |
+|---|---|---|---|---|
+| Nobody near | 112 ticks | 1.9 ms | 157 ticks | 1.3 ms |
+| Their map is near | 14 ticks | 3.9 ms | 18 ticks | 3.5 ms |
+| Their map is on it | 9 ticks | 8.3 ms | 10 ticks | 8.1 ms |
+| Their map is on it, all in one tick (tried) | 1 tick | 33 ms | 1 tick | 61 ms |
+
+- The first tick is left out: the probe itself starts the place in it. For a city that takes up to 15 ms, 9 of them the probe's.
+- **What is left:** where a map reaches a place in the middle of the work, the land can still change for up to a sixth of a second.
+- A benchmark has no players, so nobody's map is ever near in one. These numbers come from a copy of the mod that was told that a map was there. `bench.py start` can't show them.
+- 0.26.3's script fails `workshop-explored` on seeds 4 and 5. The new test `workshop-seen-while-built` covers both speeds.
+
+Nearly all of the building is laying tiles: 17 ms for a town, 20 for a city. Clearing small plants by area saved a quarter but changed the look. Larger batches, no tile correction, and finding plants before clearing them saved 12% at most. None was worth its code.
+
+### A lesson for measuring
+
+- **A benchmark overstates chunk generation, here 1.6 to 1.8 times.** It runs its ticks back to back, so the game's other threads get no time to make the asked chunks before the main thread needs them. `bench.py start` fills each tick to about 16 ms first, and then reads the `mapGenerator` column.
+
+```powershell
+python dev/bench/bench.py start FOLDER... --seeds 1,2,3
+```
+
+### What did not work
+
+- Two chunks every three ticks, asked again while they were still being made: the third place was never built within its time.
+- Searching as soon as the land was there: a place could be built while a player charted that very land. The search is back on its look every 67 ticks, and only the asking is spread.
+
+## 14. Limits
 
 - **A real megabase was not measured.** That needs a large save, either a download from [Factorio Bench](https://factoriobench.com) or one of your own.
 - Not measured: other planets' ground, other mods beside ours, and the time the graphics card takes. Our pictures were only counted.
