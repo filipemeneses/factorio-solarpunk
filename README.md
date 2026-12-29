@@ -253,15 +253,14 @@ What an older save has already opened stays open.
 
 ### Where to put a planter box or beehive
 
-Hold the item to see its reach. Press Rotate (R by default) to color the ground at that spot for five seconds.
-Press it again over another spot to compare. Point at a placed box or hive for a live view. Only you see the grid.
+Hold the item, and every tile around you gets its color. The lighter tiles inside the white edge are those that the box
+or hive under the mouse would reach. Point at a placed one to see its own ground. Only you see the colors.
 
 | Building | Green | Yellow | Orange |
 | --- | --- | --- | --- |
 | Planter box | Existing garden | Room to grow | Blocked ground, such as paving or ore |
 | Beehive | Flowers with nectar | Garden grass that can bloom | Ground without nectar |
 
-Each planter square covers one tile. The hive groups tiles into larger squares and colors each tile by its flowers.
 A planter's tooltip shows open tiles, nearby water sources
 and the whole team's progress towards Gardening. A hive's tooltip counts nectar. A meadow tile counts for one,
 a cottage garden for two, a flower garden for three and a flower carpet for four.

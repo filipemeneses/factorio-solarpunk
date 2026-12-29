@@ -584,8 +584,28 @@ Measured on 29 December 2026, on `0de4779`, which colours the ground in reach of
 
 - That is for each player who points at one. For everybody else it costs nothing.
 - The grid looks the same: photographed in the game before and after, no pixel out of 2.4 million has another colour.
-- A box still takes 112 rectangles, two thirds of its time, as each tile has its own gap. Dashed lines would take a ninth of that. Not made: half a millisecond, once, is nothing anybody feels, and the look would have to be judged again.
 - Not worth changing: a box's own visits. 300 boxes take 0.02 ms a tick.
+
+### The same day: every tile round a player, at once
+
+The colours now also show on all the ground round a player with a box or a hive in the hand, instead of at one spot after a key. They are there in the same tick. All of it is one bitmap with a pixel for each tile (`draw_bitmap`, new in 2.1.26, which the mod asks for already). The game stretches it over the ground without a blur, and a line as wide as the ground, dashed, is all the lines of the grid one way. So the rectangles of 35 and 36 are gone.
+
+| µs | Rectangles | Bitmap |
+|---|---|---|
+| Pointing at a box on bare ground, and away | 490 | **181** |
+| Pointing at a hive in a grown garden, and away | 1,444 | **586** |
+| Pointing at a hive in a whole meadow, and away | 384 | **229** |
+
+| µs, for a player with one in the hand, in a grown garden | Box | Hive |
+|---|---|---|
+| Taking it: 40 × 40 tiles for a box, 56 × 56 for a hive | 1,431 | 2,339 |
+| Each tick, standing still | 30 | 22 |
+| The tick one walks into the next block of 8 tiles | 295 | 436 |
+| Letting go | 10 | 11 |
+
+- Dashed lines, one for each run of a colour in a row, were tried before the bitmap: 1,102 of them for a hive in a grown garden, 3.2 ms to draw. With them the ground was painted over 9 to 17 ticks, and one saw it.
+- More pixels for each tile, with the grid in them, cost far more: 8 a side take 1.1 ms for the text alone, 16 take 7.3.
+- What is left of the time is to ask which tile is which. After that the ground goes by blocks, one a tick, to see whether it changed. An empty hand costs nothing.
 
 ## 15. Limits
 

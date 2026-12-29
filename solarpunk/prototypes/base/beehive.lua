@@ -6,7 +6,6 @@ local unlock = require("prototypes.unlock")
 local wires = require("prototypes.circuit-wires")
 local hive = "solarpunk-beehive"
 local forage = require("prototypes.base.forage")
-data:extend({{type = "custom-input", name = "solarpunk-preview-garden", key_sequence = "", linked_game_control = "rotate"}})
 local honey = "solarpunk-honey"
 local wax = "solarpunk-beeswax"
 local icons = "__solarpunk__/graphics/icons/"
