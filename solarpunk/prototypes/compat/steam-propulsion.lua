@@ -11,7 +11,8 @@ local steam = data.raw["fluid"]["steam"]
 -- steam engines and turbines don't look at it. data-final-fixes.lua sees to another mod's changes to it.
 steam.fuel_value = steam.fuel_value or "10kJ"
 
--- Sheets as factorio-art's kit packs them, at two pixels a screen pixel.
+-- Sheets as factorio-art's kit packs them, at two pixels a screen pixel. `dice = 4` packs one as 4x4 pieces, so that the empty space in it
+-- stays out of video memory. If one layer of an animation is, its first layer has to be as well, or the game crashes as one quits.
 local function sheet(name, file, width, height, x, y, extra)
   local layer =
   {
@@ -104,8 +105,8 @@ local boiler_entity =
   {
     animation = {layers =
     {
-      boiler_sheet("base", 356, 414, 0, -10, {repeat_count = 32}),
-      boiler_sheet("anim", 198, 216, -14.5, 5.5, {frame_count = 32}),
+      boiler_sheet("base", 356, 414, 0, -10, {repeat_count = 32, dice = 4}),
+      boiler_sheet("anim", 198, 216, -14.5, 5.5, {frame_count = 32, dice = 4}),
       boiler_sheet("shadow", 470, 322, 36.5, 4.5, {repeat_count = 32, draw_as_shadow = true}),
     }},
     working_visualisations =
@@ -174,8 +175,8 @@ engine.graphics_set =
 {
   animation = {layers =
   {
-    engine_sheet("base", 262, 406, 0, 13.5, {repeat_count = 32}),
-    engine_sheet("anim", 230, 488, 0, 39.5, {frame_count = 32, line_length = 32}),
+    engine_sheet("base", 262, 406, 0, 13.5, {repeat_count = 32, dice = 4}),
+    engine_sheet("anim", 230, 488, 0, 39.5, {frame_count = 32, line_length = 32, dice = 4}),
   }},
   working_visualisations =
   {
@@ -183,13 +184,13 @@ engine.graphics_set =
     -- from a simulated flow and reaches 27 tiles, at half the usual detail: steam is soft.
     {
       fadeout = true, render_layer = "higher-object-under",
-      animation = engine_sheet("plume", 384, 448, 0, 543.7, {scale = 2, frame_count = 32}),
+      animation = engine_sheet("plume", 384, 448, 0, 543.7, {scale = 2, frame_count = 32, dice = 4}),
     },
     { -- The west piston blows its steam out with the clunk of `sound_accents`. In vacuum it spreads freely and is gone at once.
       render_layer = "higher-object-above",
       animation = engine_sheet("puff", 128, 96, -61, 41, {frame_count = 11, line_length = 11, frame_sequence = puffing}),
     },
-    {always_draw = true, render_layer = "higher-object-above", animation = engine_sheet("hood", 262, 133, 0, 128.25, {frame_count = 32, line_length = 16})},
+    {always_draw = true, render_layer = "higher-object-above", animation = engine_sheet("hood", 262, 133, 0, 128.25, {frame_count = 32, line_length = 16, dice = 4})},
     {
       fadeout = true, render_layer = "higher-object-above",
       animation = engine_sheet("glow", 184, 300, 0, 85, {frame_count = 32, line_length = 32, draw_as_glow = true, blend_mode = "additive"}),

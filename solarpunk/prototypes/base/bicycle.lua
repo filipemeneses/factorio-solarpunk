@@ -140,8 +140,8 @@ ridden.animation =
 {
   layers =
   {
-    layer("ridden-main", {frame_count = 8}),
-    layer("ridden-mask", {frame_count = 8, apply_runtime_tint = true}),
+    layer("ridden-main", {frame_count = 8, dice = 4}), -- packed as 4x4 pieces: the empty space round rider and wheels stays out of video memory
+    layer("ridden-mask", {frame_count = 8, apply_runtime_tint = true, dice = 4}),
     layer("ridden-shadow", {frame_count = 1, repeat_count = 8, draw_as_shadow = true}),
   }
 }

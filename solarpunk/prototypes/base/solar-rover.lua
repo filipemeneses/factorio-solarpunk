@@ -32,6 +32,8 @@ rover.icons = nil
 rover.minable = {mining_time = 0.4, result = name}
 rover.next_upgrade = nil
 rover.animation = graphics.animation
+-- Packed as 4x4 pieces, as the locomotive: the empty space round it stays out of video memory.
+for _, layer in pairs({graphics.animation.layers[1], graphics.animation.layers[2], graphics.light_animation}) do layer.dice = 4 end
 rover.turret_animation = nil
 rover.light_animation = graphics.light_animation -- the lamps, lit only while its headlights are on
 for _, cone in pairs(rover.light) do cone.color, cone.intensity = {0.79, 0.86, 1}, 0.55 end -- cool white, where the car's are yellow: brown soil warms it

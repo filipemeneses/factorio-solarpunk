@@ -63,6 +63,7 @@ local function show(name, file, when, pictures, how)
       draw_as_light = how == "light" or nil,
       blend_mode = how == "add" and "additive" or nil,
       allow_forced_downscale = cells > 1 or nil, -- as vanilla's big animations: weak GPUs may halve them
+      dice = cells > 1 and 4 or nil, -- packed as 4x4 pieces: the empty space in it stays out of video memory
     }),
   })
 end

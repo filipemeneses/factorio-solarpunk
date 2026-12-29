@@ -77,7 +77,7 @@ lib.events[defines.events.script_raised_teleported] = function(event)
   if rotor and rotor.valid then rotor.teleport(pole.position) end
 end
 
-lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
+lib.on_nth_tick = own_turn.add(UPDATE_TICKS, 1, function(event)
   local poles = storage.wind_poles
   if not poles then return rebuild() end
   if not poles.list[1] then return end

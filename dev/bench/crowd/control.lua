@@ -13,7 +13,7 @@ local function kinds()
   local list, seen = {}, {}
   for name, item in pairs(prototypes.item) do
     local entity, tile = item.place_result, item.place_as_tile_result
-    if name:find("^solarpunk%-") then
+    if name:find("^solarpunk%-") and name:find(config.only, 1, true) then
       if entity and not seen[entity.name] then
         seen[entity.name] = true
         list[#list + 1] = {name = entity.name, wide = entity.tile_width, high = entity.tile_height, type = entity.type}

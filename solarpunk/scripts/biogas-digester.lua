@@ -164,7 +164,7 @@ end)
 lib.events[defines.events.on_player_rotated_entity] = turned
 lib.events[defines.events.on_player_flipped_entity] = turned
 
-lib.on_nth_tick = own_turn(UPDATE_TICKS, 2, function(event)
+lib.on_nth_tick = own_turn.add(UPDATE_TICKS, 2, function(event)
   if not storage.digesters then return rebuild() end
   local part = queue.part(storage.digesters, math.floor(event.tick / UPDATE_TICKS), ROUND)
   queue.step(storage.digesters, math.min(part, PER_UPDATE), visit, event.tick)

@@ -38,8 +38,11 @@ local function sheet(file, extra)
   if t.frame then t.x, t.y, t.frame, t.line_length = (t.frame - 1) % numbers.line_length * numbers.width, math.floor((t.frame - 1) / numbers.line_length) * numbers.height, nil, nil end
   return t
 end
+-- These have much empty space between what they show. Packed as 4x4 pieces it stays out of video memory.
+local DICED = {["run-1"] = true, ["run-2"] = true, blur = true, stop = true, load = true, burst = true, feed = true, ["glow-cells"] = true, ["glow-bar"] = true}
 local function pictures(file, extra)
   local t = sheet(file, extra)
+  if DICED[file] then t.dice = 4 end
   if not (extra and extra.frame) then t.frame_count = require(path .. file).frame_count end
   t.allow_forced_downscale = true -- as vanilla's big animations: weak GPUs may halve them
   return t

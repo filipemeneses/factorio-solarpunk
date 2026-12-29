@@ -169,6 +169,7 @@ for i, look in ipairs(looks) do
       for way in pairs(ways) do
         local sitter = "sitter-" .. half .. "-" .. way
         local paint = cut(look, sitter .. "-mask")
+        paint.dice = nil -- the script draws it: in pieces it would vanish at the edge of the screen before the rest of whoever sits there
         paint.type, paint.name = "sprite", bench.name .. "-" .. sitter .. "-mask"
         data:extend({
           {type = "sprite", name = bench.name .. "-" .. sitter, layers = {picture(sitter .. "-shadow", {draw_as_shadow = true}), cut(look, sitter)}},

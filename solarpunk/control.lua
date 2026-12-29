@@ -70,6 +70,7 @@ local libraries =
   require("scripts.tree-blueprints"),
   require("scripts.abandoned-workshops"),
   require("scripts.achievements"), -- after the features it looks back at
+  require("scripts.own-turn").library, -- gives those of the above that asked for one their turn
   require("scripts.hurt").library, -- tells the above what was hit
   require("scripts.sapling"), -- last: the building it is told of is gone afterwards
   require("scripts.built").library, -- tells all of the above what was built

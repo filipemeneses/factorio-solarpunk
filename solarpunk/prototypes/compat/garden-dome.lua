@@ -133,8 +133,8 @@ data:extend({
       animation = {layers = {still("shadow", true), still("bed"), picture("fan", BEAT), picture("wheel", BEAT)}},
       working_visualisations =
       {
-        -- The water goes round, and falls from its four spouts.
-        {fadeout = true, animation = picture("water", BEAT)},
+        -- The water goes round, and falls from its four spouts. Packed as 4x4 pieces: the empty middle stays out of video memory.
+        {fadeout = true, animation = picture("water", {animation_speed = BEAT.animation_speed, dice = 4})},
         -- Damp rises from it under the warm lamps and drifts, slower than all else.
         {fadeout = true, animation = picture("mist", {animation_speed = 0.125})},
         -- The light of its lamps, while they burn.

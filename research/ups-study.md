@@ -1,6 +1,6 @@
 # Where the mod's UPS goes
 
-Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out, and its fixes 8, 9 and 10 are made too. Part 9 is a **third**, which watched the game from outside and took another 17% off the tick.
+Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out, and its fixes 8, 9 and 10 are made too. Part 9 is a **third**, which watched the game from outside and took another 17% off the tick. Part 12 is a **sixth**, of 29 December, on what was added from 0.18 to 0.26.
 
 Every number is measured unless it says otherwise. *Estimated* means worked out from measured numbers.
 
@@ -443,7 +443,61 @@ Measured on the same day. A big game has things that no test base had: thousands
 - The large base takes the same as before: 0.298 ms of scripts a tick, and 0.301 with 0.17.2. Nothing of this round happens there.
 - New in `bench.py`: `crowd`, `base --players 16`, the scene `wild-large`, and pasted blueprints in `moments`.
 
-## 12. Limits
+## 12. Sixth round: what came after 0.17
+
+Measured on 29 December 2026 for 0.26.1. Nine versions had brought many new buildings since the last round, so the first question was whether the mod had become heavier.
+
+**It has not.** The same large base takes 0.313 ms of scripts a tick, against 0.300 in 0.18.0. With 0.26's own things added to it, and Space Age, it is 0.518 ms *with the timers of `--by-handler`*, which cost a good part of that. No new script is among the first ten, and the slowest ticks still come from solar trains, trackers and pets.
+
+### Made
+
+| | What | Why |
+|---|---|---|
+| 26 | A new offshore turbine compares distances first, and asks the game only about substations in reach (`offshore-substation.lua`) | It asked every substation in the world for its surface, force and position |
+| 27 | One schedule for all features with a turn of their own (`own-turn.lua`) | On every tick, 17 features were each asked whether it was their turn |
+| 28 | The moving pictures of 14 more buildings and vehicles are packed in pieces (`dice = 4`): warm engine, sun boiler, steam thruster, electric launcher, solar foundry, rover, bicycle and others | Their empty space lay in video memory |
+| 29 | The arm and trees of the daisugi grove are no longer packed so | **A bug since 0.1.0:** the arm vanished at the lower edge of the screen, see below |
+
+| One more turbine, µs, among | 0.26.1 | Now |
+|---|---|---|
+| 10 substations | 53 | **41** |
+| 50 | 122 | **47** |
+| 200 | 370 | **75** |
+| 400 | 806 | **132** |
+
+- 26 matters most when the mod is updated, as then every turbine looks for its substation in one tick. *Estimated* for 400 of each: 0.32 s before, 0.05 s now. In a park of ten nobody feels it.
+- 27 saves 1.4 µs a tick, measured by itself. That is under half a percent of our scripts and can't be seen in the large base. It stays because every game pays for it, and because it no longer grows with each new feature.
+
+| Estimated video memory, by the game, MB | 0.26.1 | Now |
+|---|---|---|
+| Base game | 2,050 | 2,054 |
+| Space Age | 4,556 | 4,542 |
+
+- 28 and 29 cancel out. The grove whole again costs about 20 MB, and the others save about as much, or a little more with Space Age. So there is **no gain in memory to speak of**, only a bug fixed for free.
+
+### What packing in pieces breaks
+
+Found by photographing 0.26.1 against a copy with whole pictures. `dev/tests/data-final-fixes.lua` now checks the first three.
+
+- **Pictures that a script draws** (`rendering.draw_animation`) are gone as soon as the point they hang on is a little out of view, if their *first* layer is in pieces, even where the picture itself is still in view. Buildings, their moving parts, explosions and foam are not affected. So the fireflies, pets, deer and the foundry's hot coils stay whole.
+- Several frames together with `repeat_count` are drawn only in the first round. A single frame that repeats is fine.
+- A sheet in pieces in one place and whole in another lies in memory twice.
+- **If a later layer of an animation is in pieces and the first is not, the game crashes when it closes** ("Attempting to sweep SubSpritePool"). The tests see that by themselves: their games crash too. An invisible whole layer in front of the grove's arm would have cured its fault, but ran into this one.
+
+### Measured, and left alone
+
+| What | Measured |
+|---|---|
+| Thousands of our floor tiles laid in one tick by a script | About 2 µs a tile. Players and robots never do that |
+| One charging post less among 400 | 0.74 ms, and as much without our scripts: the power network |
+| One daisugi grove, one solar canopy | 0.22 and 0.14 ms each, for all the pictures they draw. Once, when built |
+| A gate in a wall | 0.12 ms |
+| Changing the mod in a very large base | 0.3 s once, half of it for the planter boxes, while the game loads |
+| Loading our prototypes | 0.6 s |
+
+- New in `bench.py`: `base --newer`, `crowd --only NAME`, and two cases in `micro`. `crowd` builds one kind at a time, so it never saw what turbines and substations cost each other. That took a scene of its own.
+
+## 13. Limits
 
 - **A real megabase was not measured.** That needs a large save, either a download from [Factorio Bench](https://factoriobench.com) or one of your own.
 - Not measured: other planets' ground, other mods beside ours, and the time the graphics card takes. Our pictures were only counted.

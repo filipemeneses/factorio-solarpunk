@@ -6,13 +6,14 @@
 --
 -- Each mound is looked at every four seconds and then sees to all of its machines. The threads are drawn sprites, which cost nothing once they lie there.
 local built = require("scripts.built")
+local own_turn = require("scripts.own-turn")
 local queue = require("scripts.queue")
 local shape = require("prototypes.compat.feeding-mycelium-shape")
 local upgrade = require("scripts.upgrade")
 
 local NAME, FOOD, ROT, REACH = shape.NAME, shape.FOOD, shape.ROT, shape.REACH
 local CYCLE = 240 -- ticks from one look at a mound to the next
-local TURNS = {[15] = 0, [25] = 1} -- of every 30 ticks, see scripts/own-turn.lua
+local TURNS = {15, 25} -- of every 30 ticks, see scripts/own-turn.lua
 local STEPS = CYCLE / 15 -- turns in a cycle
 local FOOD_VALUE = prototypes.item[FOOD].fuel_value
 local MADE_FULL = 6 -- how many looks the food in a full machine lasts. It gets more when half of that is left
@@ -585,20 +586,17 @@ function lib.on_configuration_changed()
   end
 end
 
-lib.on_nth_tick =
-{
-  [1] = function(event)
-    local turn = TURNS[event.tick % 30]
-    if not turn then return end
+for i, turn in ipairs(TURNS) do
+  own_turn.add(30, turn, function(event)
     local mycelium = storage.mycelium
     if not mycelium then return end
     if mycelium.gone[1] then fade(mycelium.gone) end
     local mounds = mycelium.mounds
     if not mounds.list[1] then return end
     searched = false
-    queue.step(mounds, queue.part(mounds, math.floor(event.tick / 30) * 2 + turn, STEPS), look)
-  end,
-}
+    queue.step(mounds, queue.part(mounds, math.floor(event.tick / 30) * 2 + i - 1, STEPS), look)
+  end)
+end
 
 -- For tests: the numbers of a mound, and threads that grow faster.
 lib.add_remote_interface = function()

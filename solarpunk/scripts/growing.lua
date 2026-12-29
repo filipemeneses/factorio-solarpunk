@@ -77,7 +77,7 @@ end
 growing.lib =
 {
   on_init = function() storage.canopies = queue.new() end,
-  on_nth_tick = own_turn(UPDATE_TICKS, TURN, function()
+  on_nth_tick = own_turn.add(UPDATE_TICKS, TURN, function()
     if storage.canopies and storage.canopies.list[1] then queue.step(storage.canopies, 1, visit) end
   end),
 }

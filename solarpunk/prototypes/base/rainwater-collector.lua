@@ -47,6 +47,7 @@ local rain =
       height = 92,
       frame_count = 144,
       line_length = 12,
+      dice = 4, -- packed as 4x4 pieces: the drops are a few of them, and the rest stays out of video memory
       scale = 0.5,
       shift = {0, -0.84375},
       animation_speed = 1 / 3,

@@ -122,6 +122,6 @@ lib.events = built.events(ROVER, function(entity)
   if entity.name == ROVER then add(entity, true) end
 end)
 
-lib.on_nth_tick = own_turn(UPDATE_TICKS, 7, update)
+lib.on_nth_tick = own_turn.add(UPDATE_TICKS, 7, update)
 
 return lib

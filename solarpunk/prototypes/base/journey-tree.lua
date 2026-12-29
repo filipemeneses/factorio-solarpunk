@@ -186,6 +186,7 @@ for stage = look.first_flowers, #look.stages do
       {
         filename = path .. "sap-" .. stage .. ".png", width = sap.width, height = sap.height, scale = sap.scale, shift = sap.shift,
         frame_count = sap.frame_count, line_length = sap.line_length, animation_speed = sap.frame_count / PEAK, draw_as_glow = true, priority = "medium",
+        dice = 4, -- as in prototypes/final/journey-lights.lua, or the game keeps the sheet twice
       },
       render_layer = "higher-object-under",
       fade_in_duration = 30,

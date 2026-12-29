@@ -56,7 +56,7 @@ lib.events = built.events(TURBINES, function(entity)
   if storage.wind_turbines then add(entity) else rebuild() end
 end)
 
-lib.on_nth_tick = own_turn(UPDATE_TICKS, 2, function(event)
+lib.on_nth_tick = own_turn.add(UPDATE_TICKS, 2, function(event)
   local turbines = storage.wind_turbines
   if not turbines then return rebuild() end
   if not turbines.list[1] then return end

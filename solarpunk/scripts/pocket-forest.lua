@@ -196,7 +196,7 @@ function lib.planted(surface, position)
     turn = math.pi / 2 + (math.random() - 0.5) * 1.2, young = surface.count_entities_filtered{area = box(x, y, SIDE), type = "plant", limit = 1} > 0})
 end
 
-lib.on_nth_tick = own_turn(UPDATE, 4, function(event)
+lib.on_nth_tick = own_turn.add(UPDATE, 4, function(event)
   local all = storage.pocket_forests
   if not all or not all.list[1] then return end
   queue.step(all, queue.part(all, (event.tick - 4) / UPDATE, EVERY / UPDATE), look)

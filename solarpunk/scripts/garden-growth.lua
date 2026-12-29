@@ -327,7 +327,7 @@ return {
       end
     end,
   },
-  on_nth_tick = own_turn(UPDATE_TICKS, 3, function()
+  on_nth_tick = own_turn.add(UPDATE_TICKS, 3, function()
     if storage.gardens then queue.step(storage.gardens, 1, visit) end
   end),
 }

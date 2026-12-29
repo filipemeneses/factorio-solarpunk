@@ -60,7 +60,7 @@ hurt.tell({WALL}, function(entity, event)
   all.list[all.index[entity.unit_number]].hit = true
 end, true)
 
-lib.on_nth_tick = own_turn(UPDATE, 4, function(event)
+lib.on_nth_tick = own_turn.add(UPDATE, 4, function(event)
   local all = storage.damaged_walls
   if not all or not all.list[1] then return end
   queue.step(all, queue.part(all, (event.tick - 4) / UPDATE, EVERY / UPDATE), look, event.tick)

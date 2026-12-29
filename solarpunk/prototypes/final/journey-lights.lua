@@ -59,6 +59,7 @@ local function alive(stage)
   local file, size, show = "sap-" .. stage, look.sizes[stage], {}
   local sap = {filename = path .. file .. ".png", animation_speed = 0, draw_as_glow = true, priority = "medium"} -- over the wood, not added to it: blue light added to brown wood is white
   for key, value in pairs(sizes[file]) do sap[key] = value end
+  sap.dice = 4 -- packed as 4x4 pieces: the empty space between the branches stays out of video memory
   sap.animation_speed = sap.frame_count / SURGE
   sap.shift = {sap.shift[1], sap.shift[2] - 0.1} -- a little nearer to the viewer, or the tree would hide it
   show[1] = {count = 1, offset_y = {0.1, 0.1}, animation = sap}

@@ -17,6 +17,12 @@ local sounds = require("__base__/prototypes/entity/sounds")
 local hit_effects = require("__base__/prototypes/entity/hit-effects")
 local lily = data.raw["simple-entity-with-owner"]["solarpunk-sun-lily"]
 
+-- The foam is a ring: packed as 4x4 pieces, the empty middle stays out of video memory.
+local function ring(foam)
+  foam.animation.dice = 4
+  return foam
+end
+
 -- What a building needs to stand in water, as the sun lily does (prototypes/base/sun-lily.lua says why). half: half its size in tiles
 local function on_water(entity, half, wreck)
   local edge = half - 0.1
@@ -47,6 +53,7 @@ turbine{
   technology = false, -- prototypes/steps.lua
 }
 on_water(data.raw["electric-energy-interface"][TURBINE], 4, TURBINE .. "-remnants")
+ring(data.raw["electric-energy-interface"][TURBINE].stateless_visualisation)
 
 local path = "__solarpunk__/graphics/entity/" .. SUBSTATION .. "/"
 local icon = "__solarpunk__/graphics/icons/offshore-substation.png"
@@ -83,7 +90,7 @@ local substation =
   water_reflection = graphics.water_reflection,
   light = graphics.light, -- a work lamp, lit every night
   active_picture = graphics.active_picture,
-  stateless_visualisation = graphics.stateless_visualisation, -- foam at its feet
+  stateless_visualisation = ring(graphics.stateless_visualisation), -- foam at its feet
   radius_visualisation_picture =
   {
     layers =

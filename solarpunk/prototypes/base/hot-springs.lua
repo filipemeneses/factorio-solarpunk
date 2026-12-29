@@ -27,6 +27,8 @@ local function four_ways(name, frames, speed)
   local function layer(sheet, extra)
     extra.scale, extra.animation_speed = 0.5, speed
     if extra.frame_count then extra.allow_forced_downscale = true else extra.repeat_count = frames end
+    -- Packed as 4x4 pieces: the empty space between its moving parts stays out of video memory. The still part too, or the game crashes as one quits.
+    if name == engine and not extra.draw_as_shadow then extra.dice = 4 end
     return util.sprite_load(path .. sheet, extra)
   end
   local ways = {}
@@ -307,7 +309,7 @@ local function warm_water(when, strength)
   local tint = {strength, strength, strength, strength}
   show(when, picture("warm", {tint = tint}))
   show(when, picture("water", {width = 328, height = 348, frame_count = 32, line_length = 16, shift = {0, -0.09375},
-    animation_speed = 0.25, allow_forced_downscale = true, tint = tint}))
+    animation_speed = 0.25, allow_forced_downscale = true, tint = tint, dice = 4}))
   show(when, steam(pool, 240, 256, {0.75, -0.875}, 0.95 * strength), "smoke")
 end
 warm_water(looks_warm, 1)

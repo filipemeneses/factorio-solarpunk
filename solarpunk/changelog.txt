@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.26.3
+  Optimizations:
+    - Where many offshore substations stand, a new wind turbine finds the nearest much sooner: among 400 of them in a sixth of the time, among 50 in less than half. A large wind park also loads faster after an update of this mod.
+  Bugfixes:
+    - The arm of a daisugi grove no longer disappears at the lower edge of the screen while the grove is still in view.
+---------------------------------------------------------------------------------------------------
 Version: 0.26.2
 Date: 2026-12-29
   Locale:

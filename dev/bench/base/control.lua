@@ -1,10 +1,12 @@
 -- A large, busy base with every part of the mod that has a script, for dev/bench/bench.py base.
--- bench.py writes config.lua beside this file: {scale = how many times the counts below, players = how many characters}.
+-- bench.py writes config.lua beside this file: {scale = how many times the counts below, players = how many characters,
+-- newer = true for what came after 0.17 as well, south of the ponds (bench.py base --newer)}.
 --
 -- The surface "bench", from west to east: polluted grey woods, the town with its gardens, players and machines (the
 -- railway to the north, ponds of sun lilies to the south), and a desert that restoration ports are greening.
 
 local scale = require("config").scale
+local newer = require("config").newer
 local floor, random = math.floor, math.random
 local function count(n) return math.max(1, floor(n * scale + 0.5)) end
 
@@ -131,6 +133,62 @@ local function lilies(y)
   for i = 0, count(LILIES) - 1 do make("solarpunk-sun-lily", -190 + i % 40 * 9.5, y + 18 + floor(i / 40) * 9) end
 end
 
+-- What came after 0.17, each in rows of its own: {name, how many, tiles from one to the next, what each one gets}.
+local function hurt(wall) wall.damage(wall.max_health * 0.95, "enemy", "poison") end
+local function melting(foundry)
+  foundry.force.technologies["foundry"].researched = true
+  foundry.set_recipe("iron-ore-melting")
+  foundry.insert{name = "iron-ore", count = 100}
+  foundry.insert{name = "calcite", count = 2}
+end
+local function fed(mound) mound.insert{name = "nutrients", count = 50} end
+local NEWER =
+{
+  {"living-wall", 2000, 1}, {"living-wall", 300, 1, hurt}, {"solar-canopy", 200, 6}, {"timber-canopy", 100, 6}, {"topiary", 200, 3},
+  {"half-moon", 40, 12}, {"green-bridge", 10, 16}, {"journey-tree", 10, 32}, {"hedge-arch", 40, 5},
+  {"solar-foundry", 60, 6, melting}, {"electric-launcher", 10, 9}, {"feeding-mycelium", 40, 16, fed}, {"root-arch", 40, 6},
+  {"grown-figures", 200, 2}, {"lightning-flowers", 200, 2}, {"ember-lantern", 200, 3},
+}
+local function later_things(y)
+  for _, kind in ipairs(NEWER) do
+    local name, made, x, pitch = "solarpunk-" .. kind[1], 0, -200, kind[3]
+    local prototype = prototypes.entity[name]
+    if prototype then
+      local down = math.max(prototype.tile_height + 1, pitch > 1 and pitch or 3)
+      for _ = 1, count(kind[2]) do
+        local one = make(name, x + prototype.tile_width / 2, y + prototype.tile_height / 2)
+        if one and one.valid then
+          made = made + 1
+          if kind[4] then kind[4](one) end
+          if kind[1] == "feeding-mycelium" then
+            for i = 0, 3 do -- biochambers at work, for one load of fruit
+              local eater = make("biochamber", x - 4.5 + i % 2 * 11, y - 1.5 + floor(i / 2) * 4)
+              if eater then eater.set_recipe("yumako-processing") eater.insert{name = "yumako", count = 100} end
+            end
+          end
+        end
+        x = x + pitch
+        if x > 200 then x, y = -200, y + down end
+      end
+      y = y + down + 3
+      log("BENCHBASE " .. name .. " " .. made)
+    end
+  end
+  for i = 0, count(60) - 1 do -- pocket forests of nine saplings
+    local cx, cy = -190 + i % 28 * 14, y + 6 + floor(i / 28) * 14
+    for dx = -2, 2, 2 do for dy = -2, 2, 2 do make("solarpunk-sapling", cx + dx, cy + dy) end end
+  end
+  y = y + 14 * math.ceil(count(60) / 28) + 10
+  local farms = count(10) -- ten turbines at sea to a substation
+  fill("deepwater", -210, y, 210, y + 30 * math.ceil(farms / 9) + 10)
+  for i = 0, farms - 1 do
+    local x, top = -200 + i % 9 * 44, y + 6 + floor(i / 9) * 30
+    make("solarpunk-offshore-substation", x + 20, top + 21)
+    for n = 0, 9 do make("solarpunk-offshore-wind-turbine", x + 4 + n % 5 * 8, top + 4 + floor(n / 5) * 8) end
+  end
+  log("BENCHBASE solarpunk-offshore-wind-turbine " .. surface.count_entities_filtered{name = "solarpunk-offshore-wind-turbine"})
+end
+
 -- One of them drives in circles with a pet on the back of the car.
 local function driver()
   local car = make("car", -700, -700, {raise_built = false})
@@ -176,7 +234,9 @@ script.on_init(function()
   surface.force_generate_chunk_requests()
   surface.daytime = 0.2 -- dusk begins at 0.25, tick 1250: the trackers and furnaces change in the measured time
   gardens()
-  lilies(machines())
+  local south = machines()
+  lilies(south)
+  if newer then later_things(south + 70) end
   railway()
   desert()
   woods()

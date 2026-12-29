@@ -27,6 +27,16 @@ case("math.random()", K, function(n) local s, random = 0, math.random for i = 1,
 case("call an empty local function", K, function(n) local function f() end for i = 1, n do f(i) end end)
 case("make a closure", K, function(n) local f for i = 1, n do f = function() return i end end return f end)
 
+-- What a tick costs where 17 features wait for their turn: each asked, or looked up in one schedule.
+local asked, due = {}, {}
+for i = 1, 17 do
+  local every, turn = ({2, 3, 5, 10, 20, 30})[i % 6 + 1], 1
+  asked["lib" .. i] = function(event) if event.tick % every == turn + 60 then sin_up(1) end end
+end
+for i = 0, 59 do due[i] = {} end
+case("turns: 17 features asked", 3000, function(n) local event = {tick = 1} for i = 1, n do event.tick = i for _, f in pairs(asked) do f(event) end end end)
+case("turns: one schedule", 3000, function(n) local event = {tick = 1} for i = 1, n do event.tick = i local list = due[event.tick % 60] for j = 1, #list do list[j](event) end end end)
+
 case("storage.a.b.c read", K, function(n) local s for _ = 1, n do s = storage.a.b.c end return s end)
 case("the same, through a local", K, function(n) local s, b = nil, storage.a.b for _ = 1, n do s = b.c end return s end)
 case("storage.a.b.c write", K, function(n) for i = 1, n do storage.a.b.c = i end end)

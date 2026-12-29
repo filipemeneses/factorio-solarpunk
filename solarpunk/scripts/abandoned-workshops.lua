@@ -542,7 +542,7 @@ local function look()
   if state.placed[1] then point() end
 end
 
-local every_tick = own_turn(BUILD_TICKS, BUILD_TURN, work)
+local every_tick = own_turn.add(BUILD_TICKS, BUILD_TURN, work)
 every_tick[LOOK_TICKS] = look
 
 local function fresh() return {next = 1, tries = {}, drawing = false, placed = {}, asleep = {}} end

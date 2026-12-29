@@ -75,7 +75,7 @@ return
     end
     add(topiary, old and old.worn)
   end),
-  on_nth_tick = own_turn(UPDATE_TICKS, TURN, function()
+  on_nth_tick = own_turn.add(UPDATE_TICKS, TURN, function()
     if storage.topiaries and storage.topiaries.list[1] then queue.step(storage.topiaries, 1, visit) end
   end),
 }

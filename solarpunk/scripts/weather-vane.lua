@@ -138,7 +138,7 @@ lib.events = built.events(NAME, function(entity)
   if storage.vanes then add(entity) else rebuild() end
 end)
 
-lib.on_nth_tick = own_turn(UPDATE_TICKS, TURN, function(event)
+lib.on_nth_tick = own_turn.add(UPDATE_TICKS, TURN, function(event)
   local vanes = storage.vanes
   if not (vanes and vanes.list[1]) then return end
   local tick, strength = event.tick, wind.strength(event.tick)

@@ -107,8 +107,20 @@ local add_lib = library.add_lib
 local function file_of(f) return debug.getinfo(f, "S").source:match("([^/]+)%.lua$") or "?" end
 local reported = false
 function library.add_lib(lib)
-  -- own_turn gives features handlers that live in own-turn.lua, and in 0.17.0 and before built.events did so too: ask the
+  -- Until 0.26.1 own_turn gave features handlers that live in own-turn.lua, and in 0.17.0 and before built.events did so too: ask the
   -- feature's other functions for its name. What features do about new buildings counts as "built" since then.
+  -- Since then own-turn.lua runs them all, from one schedule: each update of it is timed by itself.
+  local around = {}
+  for _, updates in pairs(lib.due or {}) do
+    for i, update in ipairs(updates) do
+      if not around[update] then
+        local name = file_of(update)
+        if name == options.inside then wrap_locals(update, name) end
+        around[update] = timed(name, "its turn", update)
+      end
+      updates[i] = around[update]
+    end
+  end
   local file
   for _, group in pairs{lib.on_nth_tick or {}, lib.events or {}, {lib.on_init, lib.on_configuration_changed}} do
     for _, f in pairs(group) do if not file or file == "built" or file == "own-turn" then file = file_of(f) end end
@@ -129,7 +141,7 @@ function library.add_lib(lib)
     end
   end
   for id, f in pairs(lib.events or {}) do copy.events[id] = timed(file, EVENTS[id] or tostring(id), f) end
-  for ticks, f in pairs(lib.on_nth_tick or {}) do copy.on_nth_tick[ticks] = timed(file, "every " .. ticks, f) end
+  for ticks, f in pairs(lib.on_nth_tick or {}) do copy.on_nth_tick[ticks] = lib.due and f or timed(file, "every " .. ticks, f) end
   if not reported then
     reported = true
     copy.on_nth_tick[options.last + 5] = function(event)

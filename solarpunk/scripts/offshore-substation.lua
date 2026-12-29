@@ -18,22 +18,26 @@ local COPPER, OURS = defines.wire_connector_id.pole_copper, defines.wire_origin.
 
 -- storage.offshore =
 --   turbines: [unit number] = {entity, cable = its hidden pole, to = its substation's unit number}
---   substations: [unit number] = {entity, reach in tiles, turbines = {[unit number] = true}}
+--   substations: [unit number] = {entity, x and y where it stands, reach in tiles, turbines = {[unit number] = true}}
 --   shown: [player's index] = the lines that show the cables of what they point at
 local rebuild
 
+local function stand(record)
+  local at = record.entity.position
+  record.x, record.y = at.x, at.y
+end
+
 -- The nearest substation that reaches it. Of two at the same distance the one further west, then north, so that it never depends on their order.
+-- The distance comes first, as only what is near has to be asked for more: with many substations the questions take most of the time.
 local function nearest(turbine)
-  local at, best, least = turbine.position, nil, nil
+  local at, surface, force = turbine.position, turbine.surface_index, turbine.force_index
+  local best, near, least
   for unit, record in pairs(storage.offshore.substations) do
-    local entity = record.entity
-    if entity.valid and entity.surface_index == turbine.surface_index and entity.force_index == turbine.force_index then
-      local p = entity.position
-      local d = (p.x - at.x) ^ 2 + (p.y - at.y) ^ 2
-      if d <= record.reach ^ 2 then
-        local q = best and storage.offshore.substations[best].entity.position
-        if not best or d < least or d == least and (p.x < q.x or p.x == q.x and p.y < q.y) then best, least = unit, d end
-      end
+    local x, y = record.x, record.y
+    local d = (x - at.x) ^ 2 + (y - at.y) ^ 2
+    if d <= record.reach ^ 2 and (not best or d < least or d == least and (x < near.x or x == near.x and y < near.y)) then
+      local entity = record.entity
+      if entity.valid and entity.surface_index == surface and entity.force_index == force then best, near, least = unit, record, d end
     end
   end
   return best
@@ -94,6 +98,7 @@ local function add_substation(entity)
   local all, unit = storage.offshore, entity.unit_number
   if not all.substations[unit] then
     all.substations[unit] = {entity = entity, reach = REACH * entity.prototype.get_supply_area_distance(entity.quality), turbines = {}}
+    stand(all.substations[unit])
     script.register_on_object_destroyed(entity)
   end
   around(all.substations[unit])
@@ -148,6 +153,7 @@ lib.events[defines.events.script_raised_teleported] = function(event)
     if turbine.cable and turbine.cable.valid then turbine.cable.destroy() end -- it may even be on another surface now
     lay(unit)
   elseif substation then
+    stand(substation)
     around(substation)
   end
 end

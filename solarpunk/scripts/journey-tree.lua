@@ -221,7 +221,7 @@ return
   on_configuration_changed = start,
   events = events,
   wants = {[defines.events.on_player_mined_entity] = mined, [defines.events.on_robot_mined_entity] = mined},
-  on_nth_tick = own_turn(UPDATE_TICKS, TURN, function(event)
+  on_nth_tick = own_turn.add(UPDATE_TICKS, TURN, function(event)
     local trees = storage.journey_trees
     if not (trees and trees.list[1]) then return end
     queue.step(trees, queue.part(trees, math.floor(event.tick / UPDATE_TICKS), ROUND / UPDATE_TICKS), visit)

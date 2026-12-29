@@ -4,6 +4,7 @@
   python dev/bench/bench.py micro --with-mod   the same with Solarpunk loaded
   python dev/bench/bench.py base               a large, busy base: script time a tick, without players
   python dev/bench/bench.py base --by-handler  which script and handler it goes to, with four stand-in players
+  python dev/bench/bench.py base --newer --space-age  the same base with what came after 0.17 as well, and with --by-handler or --engine too
   python dev/bench/bench.py base --inside pets which functions of one script
   python dev/bench/bench.py base --engine      which part of the engine and which kind of entity it goes to
   python dev/bench/bench.py base --lines       which line of Lua and which function of the engine it goes to, without any timers:
@@ -178,9 +179,9 @@ def shown(seen):
 def base(args):
     """Runs the busy base. The same save plays out the same way every time, so the least of a tick's times in several
     runs is the one with the least noise."""
-    name = f"bench-base{'-sa' if args.space_age else ''}-{args.scale:g}" + (f"-p{args.players}" if args.players != 4 else "") + (f"-{args.tag}" if args.tag else "")
+    name = f"bench-base{'-sa' if args.space_age else ''}-{args.scale:g}" + (f"-p{args.players}" if args.players != 4 else "") + ("-newer" if args.newer else "") + (f"-{args.tag}" if args.tag else "")
     root = profile(name, {"solarpunk": Path(args.mod).resolve(), "solarpunk-bench-base": None}, args.space_age)
-    copied(root, "solarpunk-bench-base", f"return {{scale = {args.scale}, players = {args.players}}}\n")
+    copied(root, "solarpunk-bench-base", f"return {{scale = {args.scale}, players = {args.players}, newer = {str(args.newer).lower()}}}\n")
     save = root / "saves" / "base.zip"
     if args.fresh or not save.exists():
         factorio(root, "--create", save, "--map-gen-seed", 1)
@@ -420,7 +421,7 @@ def crowd(args):
     """One more and one less of everything we make, where many stand already: whole ticks beyond the quiet ones next to them."""
     count = int(args.counts.split(",")[0])
     root = profile("bench-crowd" + (f"-{args.tag}" if args.tag else ""), {"solarpunk": Path(args.mod).resolve(), "solarpunk-bench-crowd": None}, args.space_age)
-    copied(root, "solarpunk-bench-crowd", f"return {{count = {count}}}\n")
+    copied(root, "solarpunk-bench-crowd", f"return {{count = {count}, only = {json.dumps(args.only or '')}}}\n")
     save = root / "saves" / "crowd.zip"
     factorio(root, "--create", save, "--map-gen-seed", 1)
     kinds, each = map(int, re.search(r"CROWDKINDS\|(\d+)\|(\d+)", (root / "factorio-current.log").read_text(errors="replace")).groups())
@@ -490,7 +491,7 @@ if __name__ == "__main__":
     parser.add_argument("what", choices=["micro", "base", "unit", "moments", "crowd", "compare", "woods"])
     parser.add_argument("folders", nargs="*", help="compare: the other mod folders; unit: the scenes")
     parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--only")
+    parser.add_argument("--only", help="micro, crowd: just what has this in its name")
     parser.add_argument("--with-mod", action="store_true", help="micro: load Solarpunk too, to see what it adds to building")
     parser.add_argument("--scale", type=float, default=1, help="base: how many times the usual number of buildings")
     parser.add_argument("--first", type=int, default=600, help="base: the first tick measured, once things have settled")
@@ -507,6 +508,7 @@ if __name__ == "__main__":
     parser.add_argument("--tag", default="", help="base: a name for that folder's profile, so it keeps its own save")
     parser.add_argument("--space-age", action="store_true")
     parser.add_argument("--players", type=int, default=4, help="base: how many stand-in players walk about")
+    parser.add_argument("--newer", action="store_true", help="base: what came after 0.17 as well")
     parser.add_argument("--fresh", action="store_true", help="base: build the base again")
     args = parser.parse_args()
     {"micro": micro, "base": base, "unit": unit, "moments": moments, "crowd": crowd, "compare": compare, "woods": compare}[args.what](args)

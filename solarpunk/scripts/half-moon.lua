@@ -160,7 +160,7 @@ function lib.on_configuration_changed()
   for id, picture in pairs(storage.half_moon_growth or {}) do if not picture.valid then storage.half_moon_growth[id] = nil end end
 end
 
-lib.on_nth_tick = own_turn(UPDATE, 0, function(event)
+lib.on_nth_tick = own_turn.add(UPDATE, 0, function(event)
   local all = storage.half_moons
   if not all or not all.list[1] then return end
   queue.step(all, queue.part(all, event.tick / UPDATE, EVERY / UPDATE), look)

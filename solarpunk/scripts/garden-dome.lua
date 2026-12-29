@@ -122,7 +122,7 @@ return
   on_init = rebuild,
   on_configuration_changed = rebuild,
   events = events,
-  on_nth_tick = own_turn(UPDATE_TICKS, TURN, function(event)
+  on_nth_tick = own_turn.add(UPDATE_TICKS, TURN, function(event)
     local all = storage.garden_domes
     if not (all and all.list[1]) then return end
     queue.step(all, queue.part(all, math.floor(event.tick / UPDATE_TICKS), ROUND / UPDATE_TICKS), visit)

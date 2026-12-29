@@ -71,6 +71,35 @@ for name, character in pairs(data.raw["character"]) do
   end
 end
 
+-- Pictures cut into pieces (`dice`), which keeps empty space out of video memory. With more than one picture and `repeat_count` the game draws only
+-- the first round and then nothing. One that is cut in one place and whole in another lies in video memory twice. And of what a script draws
+-- with a first layer in pieces, the game shows nothing once the point it hangs on is a little out of view, so there the first layer has to be whole.
+do
+  local cut, whole = {}, {}
+  local function look(value, seen)
+    if seen[value] then return end
+    seen[value] = true
+    local file = value.filename or type(value.filenames) == "table" and value.filenames[1]
+    file = type(file) == "string" and file:find("^__solarpunk__/graphics/") and file .. " at " .. (value.x or 0) .. ", " .. (value.y or 0)
+    if file and value.dice then
+      assert((value.repeat_count or 1) == 1 or (value.frame_count or 1) == 1, file .. " is cut into pieces and repeated")
+      cut[file] = true
+    elseif file then whole[file] = true end
+    for _, inner in pairs(value) do if type(inner) == "table" then look(inner, seen) end end
+  end
+  for kind, prototypes in pairs(data.raw) do
+    local drawn = kind == "animation" or kind == "sprite" or kind == "rotated-animation"
+    for name, prototype in pairs(prototypes) do
+      if name:find("^solarpunk%-") then
+        look(prototype, {})
+        assert(not (drawn and (prototype.layers and prototype.layers[1] or prototype).dice), name .. " vanishes at the edge of the screen")
+      end
+    end
+  end
+  assert(next(cut), "nothing is cut into pieces")
+  for file in pairs(cut) do assert(not whole[file], file .. " is cut into pieces in one place and whole in another") end
+end
+
 -- The journey tree: a string of every light there is, on every look with flowers, and what each lights at night. While it gives, its five crowns shine too.
 do
   local tree, lights = data.raw["simple-entity-with-owner"]["solarpunk-journey-tree"], 0

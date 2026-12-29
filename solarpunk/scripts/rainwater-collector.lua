@@ -123,7 +123,7 @@ lib.events = built.events(NAME, function(entity)
   if storage.rainwater then add(entity) else rebuild() end
 end)
 
-lib.on_nth_tick = own_turn(UPDATE_TICKS, 1, function(event)
+lib.on_nth_tick = own_turn.add(UPDATE_TICKS, 1, function(event)
   if not storage.rainwater then return rebuild() end
   local part = queue.part(storage.rainwater, math.floor(event.tick / UPDATE_TICKS), ROUND)
   queue.step(storage.rainwater, math.min(part, PER_UPDATE), visit, event.tick)

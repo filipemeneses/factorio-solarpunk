@@ -73,6 +73,7 @@ local function falling(sequence)
   return {
     filename = path .. "rain.png", width = 448, height = 480, line_length = 7, frame_count = 33, shift = {0, -0.5},
     frame_sequence = sequence, animation_speed = SPEED,
+    dice = 4, -- packed as 4x4 pieces: the empty space round the rain stays out of video memory
   }
 end
 
