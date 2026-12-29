@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.26.2
+Date: 2026-12-29
+  Locale:
+    - All fourteen translations were read again from beginning to end, and 493 lines are corrected: wrong meanings, wrong grammar, names that differ from the game's own, and phrases translated word for word. French changes most.
+---------------------------------------------------------------------------------------------------
 Version: 0.26.1
 Date: 2026-12-29
   Graphics:
