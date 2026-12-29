@@ -1,149 +1,196 @@
-![SOLARPUNK in reclaimed steel, standing in a garden among solar furnaces, wind turbines, beehives and planter boxes. Hedges and topiaries, clipped into a locomotive, a spidertron and a gear, stand behind it. In front of it a solar locomotive charges at a timber station, and a solar rover and a cyclist pass each other on a mossy road. Below it a sprinkler rains over planter boxes, behind a painted fence, between a flagstone court and a pond with a pier. At the bottom, a line by Ruskin: “There is no wealth but life.”](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk-world.gif)
+![SOLARPUNK in reclaimed steel, standing in a garden among solar furnaces, wind turbines, beehives and planter boxes. Hedges and topiaries, clipped into a locomotive, a spidertron and a gear, stand behind it. In front of it a solar locomotive charges at a timber station, and a solar rover and a cyclist pass each other on a mossy road. Below it a sprinkler rains over planter boxes, behind a painted fence, between a flagstone court and a pond with a pier. At the bottom, a line by Ruskin: “There is no wealth but life.”](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk-world.webp)
 
-Solarpunk only adds to the game. The game's own recipes, machines and technologies stay as they are, and you can skip any of ours. You can add it to a base you already have.
+**Solarpunk is a Factorio mod about a hopeful future, where technology and nature grow together.** Your factory still grows, and the land comes alive around it. Energy is clean, old things are repaired and reused, and beauty is part of the reward. You decide what kind of engineer to be: the mod adds new ways to build, and never punishes you for the old ones. Everything is drawn to belong in Factorio, sturdy and industrial.
 
-Click an item for its numbers and recipe, or see how it [compares with Factorio's own items](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md). Some pictures still show how an item was unlocked before 0.22.0: most cost science packs now, and [this is how it works](https://github.com/filipemeneses/factorio-solarpunk#research).
+It only adds to the game. Recipes, machines and technologies of the game stay as they are, you can skip any of ours, and you can add it to a base you already have.
 
-## Terraform
+Click a name for its numbers and recipe, or see how it [compares with Factorio's own items](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md).
 
-[![Restoration port. Its drones turn desert into grassland and replace dead trees. What you built stays. Area: 110×110 tiles; full desert: about 50 min; water: up to 8.3/s; power draw: 200 kW at work; footprint: 4×4; in Space Age: works on Nauvis; unlock: Land restoration. Recipe: 10 flying robot frame + 20 steel plate + 10 pipe + 20 garden grass → 1 restoration port (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-restoration-port.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-restoration-port.gif)
-[![Half-moon. Dug by hand, it holds the rain, and the desert around it turns green. Greens: 88 tiles, for good; takes: 30 min; water and power: none; footprint: 4×2, walk over it; in Space Age: Nauvis; unlock: Half-moon, after Gardening. Recipe: 10 stone + 1 garden grass → 1 half-moon (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-half-moon.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-half-moon.gif)
-[![Sapling. Blueprints and copies take trees along. Each one is a sapling to plant. Planted by: you or construction robots; becomes: the same kind of tree; takes root: in natural ground and gardens; shortcuts: copy only trees, or leave them out; unlock: Gardening; in Space Age: also from 2 tree seeds, with Tree seeding. Recipe: 4 wood + 1 garden grass → 1 sapling (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-sapling.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sapling.gif)
-[![Pocket forest. Plant saplings close together, and they become a small wood of their own. Takes: 9 trees within 5×5 tiles; comes up: in 10 min of clean air; in it: moss, ferns, flowers, birds; it is there: to look at; unlock: saplings. Recipe: 4 wood + 1 garden grass → 1 sapling (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-pocket-forest.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-pocket-forest.gif)
-[![Soil sprayer. Sprays water that turns desert green and puts out fires. It harms nobody. Grass comes up: in 10 to 30 s; one canister: 5 s, up to 150 tiles; range: 15 tiles; in Space Age: greens Nauvis only; unlock: Soil sprayer, after Landfill. Recipe: 10 copper plate + 5 iron gear wheel + 5 pipe → 1 soil sprayer (10 s); 1 landfill + 4 iron plate + 400 water → 2 soil tonic (3 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-soil-sprayer.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-soil-sprayer.gif)
-[![Seed bomb. Throw it on Nauvis to revive dead trees or plant new ones. New trees: fully grown; unlock: Seed bomb, after Gardening; in Space Age: needs Tree seeding and seeds; seedlings: grow in 10 min. Recipe: 10 wood + 5 garden grass → 1 seed bomb (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-seed-bomb.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-seed-bomb.gif)
-[![Rainwater collector. Water far from any lake, without power. Power draw: none; footprint: 2×2; in Space Age: Nauvis and Gleba; unlock: Rainwater collector, red science; water by quality, from normal to legendary: Water/s 10/13/16/19/25, Planters 10/13/16/19/25. Recipe: 6 iron plate + 4 copper plate + 2 pipe + 4 stone brick → 1 rainwater collector (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-rainwater-collector.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-rainwater-collector.gif)
+Most of the buildings are based on real machines, from a flower of solar panels to a tower built of wood. See [the real thing behind each one](https://github.com/filipemeneses/factorio-solarpunk/blob/main/SOURCES.md), with every source: news articles, Wikipedia pages and scientific papers.
 
-## Gardens
+&nbsp;
 
-[![Planter box. Give it water and a garden grows around it. Dirty air only slows it down. Garden: within 6 tiles, in 10 min; water: 1/s; from: a sprinkler or collector beside it; click it: to choose from 6 plantings; absorbs: 0.5 pollution/min; footprint: 2×2; unlock: from the start. Recipe: 8 wood + 4 stone brick → 1 planter box (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-planter-box.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-planter-box.gif)
-[![Garden tiles. Garden grass spreads from planter boxes, and in clean air it grows into flowers, tier by tier. Flower meadow: ½ hour; cottage garden: 2 hours; flower garden: 5 hours; flower carpet: 13 hours; clean air: up to 60 pollution; when mined: keeps its tier; unlock: Gardening. Recipe: 1 wood → 10 garden grass (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-garden-tiles.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-tiles.gif)
-[![Sprinkler. Waters the planter boxes around it with bursts of rain. Reach: 6.5 tiles; water: 5/s, however many boxes; power draw: none; bamboo tube: fills, tips and lets it rain; footprint: 1×1; unlock: Gardening. Recipe: 4 wood + 4 pipe + 4 copper plate + 4 stone brick → 1 sprinkler (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-sprinkler.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sprinkler.gif)
-[![Garden pond. Waters the planter boxes around it. Once it has lilies, the garden blooms faster. Reach: 8 tiles, without a pipe; garden growth: +50% with lilies; shapes: three, click to choose; first lily pads: after 10 min; fully grown: after 2 h; made in: an assembling machine; footprint: 6×4; in Space Age: not on Aquilo or platforms; unlock: Garden pond, after Concrete. Recipe: 10 concrete + 5 garden grass + 1000 water → 1 garden pond (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-garden-pond.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-pond.gif)
-[![Fertilizer. Throw a bag at a garden to speed up its growth. Feeds: one 16×16 plot; growth: 10 min in 3 to 4 min; made by: the biogas digester; unlock: Biogas.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-fertilizer.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-fertilizer.gif)
-[![Beehive. Wild bees move in where flowers grow in clean air. They make honey. Beeswax: 1 for every 20 honey; gardens within 12 tiles: 1.5× as fast; a swarm comes: in 2 to 4 min; in Space Age: works on Nauvis; unlock: Beehive, after Gardening; most honey by day, by quality, from normal to legendary: Honey/min 1/1.3/1.6/1.9/2.5. Recipe: 10 wood + 2 iron plate → 1 beehive (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-beehive.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beehive.gif)
-[![Honey and beeswax. Take them from a hive by hand or with inserters. Eat honey: heals 120 health in 30 s; honey in a digester: 30 biogas; beeswax in an empty hive: lures a swarm; beeswax in a chemical plant: 80 lubricant; made by: the beehive.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-honey.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-honey.gif)
-[![Ambient life. Visitors to your gardens on Nauvis. Only there to look at. By day: butterflies and bees; by night: fireflies; songbirds: on poles and timber furniture; in healthy woods: birds fly up; switch it off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ambient-life.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ambient-life.gif)
-[![Pets. A stray cat or dog comes to your garden. Click it to make it yours. Comes to: 25 garden tiles; each player: has one; choose: cat or dog, 8 coats, a name; it: follows you or wanders; rides along: on the bicycle, rover and car; switch it off: any time, just for you.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-pets.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-pets.gif)
+## Terraforming: heal the land
 
-## Energy
+Desert turns green, dead trees come back, and polluted ground recovers.
 
-[![Sunflower tracker. Full power from first light to last. Footprint: 3×3, open to walk under; room it needs: 3 tiles east and west; unlock: Sunflower tracker, after Solar energy; power by quality (kW), from normal to legendary: Average 53/69/85/101/134, Peak 60/78/96/114/150. Recipe: 1 solar panel + 4 steel plate + 5 iron gear wheel + 2 electronic circuit → 1 sunflower tracker (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-sunflower-tracker.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sunflower-tracker.gif)
-[![Sun lily. A flower of solar panels that rides the waves, so it takes up no land. To connect them all: one pole on the shore; footprint: 6×4; in Space Age: Nauvis and Gleba; unlock: Sun lily, after Solar energy; power by quality (kW), from normal to legendary: Average 126/164/202/239/315, Peak 180/234/288/342/450. Recipe: 3 solar panel + 8 steel plate + 8 copper cable + 10 wood → 1 sun lily (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-sun-lily.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-lily.gif)
-[![Solar canopy. Solar panels over ground you already use, on a single post. Roof: 6×6 tiles; fits under it: belts, trains, machines, gardens; to connect it: a pole anywhere under the roof; in Space Age: not on Aquilo or platforms; unlock: Solar canopy, after Timber canopy; power by quality (kW), from normal to legendary: Average 126/164/202/239/315, Peak 180/234/288/342/450. Recipe: 1 timber canopy + 3 solar panel → 1 solar canopy (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-solar-canopy.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-canopy.gif)
-[![Wind turbine. Power day and night, rising and falling with the wind. Footprint: 3×3; unlock: Wind turbine; power by quality (kW), from normal to legendary: In a calm 30/39/48/57/75, Average 165/215/264/314/413, Full wind 300/390/480/570/750. Recipe: 20 steel plate + 15 iron gear wheel + 20 copper cable + 5 electronic circuit + 10 concrete → 1 wind turbine (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-wind-turbine.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-wind-turbine.gif)
-[![Timber wind turbine. As strong as the steel one, but built mostly of wood. Footprint: 3×3; unlock: Wind turbine; power by quality (kW), from normal to legendary: In a calm 30/39/48/57/75, Average 165/215/264/314/413, Full wind 300/390/480/570/750. Recipe: 60 wood + 5 steel plate + 15 iron gear wheel + 20 copper cable + 5 electronic circuit + 10 stone brick → 1 timber wind turbine (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-wind-turbine.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-wind-turbine.gif)
-[![Whale-fin wind turbine. Broad blades with bumps like a whale's fins on a tall concrete tower. Footprint: 4×4; unlock: Whale-fin wind turbine; power by quality (kW), from normal to legendary: In a calm 100/130/160/190/250, Average 550/715/880/1045/1375, Full wind 1000/1300/1600/1900/2500. Recipe: 30 steel plate + 20 iron gear wheel + 4 electric engine unit + 5 advanced circuit + 40 concrete → 1 whale-fin wind turbine (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-wind-turbine-2.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-wind-turbine-2.gif)
-[![Offshore wind turbine. The largest wind turbine. It stands in the water, where the wind is steadier. Needs: an offshore substation in reach; footprint: 8×8; in Space Age: Nauvis and Gleba; unlock: Offshore wind, purple and yellow science; power by quality (MW), from normal to legendary: In a calm 3.2/4.2/5.1/6.1/8, Average 5.6/7.3/9/10.6/14, Full wind 8/10.4/12.8/15.2/20. Recipe: 100 steel plate + 10 low density structure + 10 electric engine unit + 5 processing unit → 1 offshore wind turbine (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-offshore-wind-turbine.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-offshore-wind-turbine.gif)
-[![Offshore substation. Collects the power of all offshore wind turbines around it, by cables that lay themselves. To land: one copper wire; footprint: 6×6; in Space Age: Nauvis and Gleba; unlock: Offshore wind, purple and yellow science; reach by quality (tiles), from normal to legendary: Turbines 40/50/60/70/90, Copper wire 50/52/54/56/60. Recipe: 4 substation + 100 steel plate + 5 processing unit → 1 offshore substation (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-offshore-substation.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-offshore-substation.gif)
-[![Wind pole. A big electric pole that also makes power. Unlock: Wind pole, green science; power (kW) and wire reach (tiles) by quality, from normal to legendary: In a calm 3/3.9/4.8/5.7/7.5, Full wind 30/39/48/57/75, Reach 32/34/36/38/42. Recipe: 1 big electric pole + 5 iron gear wheel + 10 copper cable → 1 wind pole (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-wind-pole.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-wind-pole.gif)
-[![Lamp-post pole. A medium electric pole with a free lamp. Power draw: none; unlock: Lamp-post pole, green science; supply area and wire reach by quality, from normal to legendary: Area 7×7/9×9/11×11/13×13/17×17, Reach 9/11/13/15/19. Recipe: 4 wood + 2 steel plate + 1 small lamp + 2 copper cable → 1 lamp post pole (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-lamp-post-pole.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-lamp-post-pole.gif)
-[![Weather vane. Tells your circuits the wind, the daylight and the pollution. Wind: 10 to 100; on Gleba, Fulgora: up to 60, 40; daylight: 0 to 100; pollution: of its chunk; power draw: none; in Space Age: not on Aquilo or platforms; unlock: Circuit network. Recipe: 4 wood + 4 copper plate + 2 iron gear wheel + 2 electronic circuit → 1 weather vane (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-weather-vane.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-weather-vane.gif)
-[![Biogas digester. Turns wood, fish and honey into gas and fertilizer. The drum rises as your stock fills. Power draw: 30 kW, no pollution; footprint: 4×4; in Space Age: takes spoilage too; unlock: Biogas; output by quality, from normal to legendary: Biogas/s 3/3.9/4.8/5.7/7.5, Fertilizer/min 3.6/4.7/5.8/6.8/9. Recipe: 10 steel plate + 20 stone brick + 5 pipe + 5 iron gear wheel → 1 biogas digester (3 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-biogas-digester.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-biogas-digester.gif)
-[![Biogas generator. Burns biogas for power. Two digesters run one. Pollution: 2/min; water: none; footprint: 3×3; unlock: Biogas; power and biogas use by quality, from normal to legendary: Power, kW 600/780/960/1140/1500, Biogas/s 6/7.8/9.6/11.4/15. Recipe: 4 engine unit + 10 steel plate + 5 pipe + 5 electronic circuit → 1 biogas generator (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-biogas-generator.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-biogas-generator.gif)
-[![Hot springs. Rare steaming springs on Nauvis. An engine borrows their heat for power. Power: 900 kW a spring, forever; fuel and pollution: none; gives back: water at 40 °C, for a pool; unlock: Fluid handling, then walk up to one. Recipe: 10 steel plate + 10 stone brick + 10 pipe + 5 iron gear wheel → 1 spring tap (3 s); 8 engine unit + 10 steel plate + 20 copper plate + 10 pipe + 5 electronic circuit → 1 warm engine (5 s); 30 stone brick + 10 wood + 5 pipe → 1 warm pool (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-hot-springs.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-hot-springs.gif)
+[![Restoration port](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/restoration-port.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#restoration-port)
+[![Soil sprayer](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/soil-sprayer.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#soil-sprayer)
+[![Seed bomb](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/seed-bomb.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#seed-bomb)
 
-## Locomotion
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/restoration-port.webp) | **[Restoration port](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#restoration-port)** Its drones turn desert into grassland and replace dead trees. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/half-moon.webp) | **[Half-moon](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#half-moon)** Dug by hand, it holds the rain, and the desert around it turns green. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/soil-sprayer.webp) | **[Soil sprayer](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#soil-sprayer)** Sprays water that turns desert green and puts out fires. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/seed-bomb.webp) | **[Seed bomb](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#seed-bomb)** Throw it to revive dead trees or plant new ones. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/sapling.webp) | **[Sapling](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#sapling)** Blueprints and copies take trees along. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/pocket-forest.webp) | **[Pocket forest](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#pocket-forest)** Saplings planted close together become a small wood. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/rainwater-collector.webp) | **[Rainwater collector](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#rainwater-collector)** Water far from any lake, without power. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/abandoned-places.webp) | **[Abandoned places](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#abandoned-places)** Seven overgrown ruins to find and repair. |
 
-[![Bicycle. No fuel, and faster on a better path. Crashes hurt it, never your buildings. Cargo slots: 10; unlock: Cycling; speed by quality (km/h), from normal to legendary: Grass 39/46/53/59/73, Gravel 62/73/84/94/116, Concrete 79/92/106/119/147. Recipe: 5 iron gear wheel + 8 iron stick + 4 iron plate + 4 wood → 1 bicycle (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-bicycle.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-bicycle.gif)
-[![Solar rover. A car that runs on sunlight and greens the desert as you drive. Fuel: none; motor: 100 kW; when empty: half speed until sunrise; cargo slots: 40; sprays: soil tonic, 8 tiles wide; one canister: 10 s, up to 1,700 tiles; unlock: Solar rover. Recipe: 5 steel plate + 1 solar panel + 8 battery + 8 electric engine unit → 1 solar rover (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-solar-rover.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-rover.gif)
-[![Solar locomotive. A battery train that plugs itself in at every stop with a charging post. Fuel: none; when empty: crawls to the next post; upgrades: Electric traction 1–3; unlock: Solar locomotive; motor and top speed by quality, from normal to legendary: Motor, kW 400/480/560/640/800, Km/h 259/267/275/283/298. Recipe: 20 electric engine unit + 20 battery + 10 advanced circuit + 2 solar panel → 1 solar locomotive (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-solar-locomotive.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-locomotive.gif)
-[![Charging post. An electric pole that charges trains. Stop with the train's rear end in its supply area. Charging: up to 1 MW at any quality; from empty: 40 s; unlock: Solar locomotive; supply area and wire reach by quality, from normal to legendary: Area 7×7/9×9/11×11/13×13/17×17, Reach 9/11/13/15/19. Recipe: 1 medium electric pole + 5 plastic bar + 10 copper cable + 5 electronic circuit → 1 charging post (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-charging-post.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-charging-post.gif)
-[![Steam thruster. Pushes a platform with hot steam alone, half as hard as a thruster. It burns nothing. Push: 51 MN; steam: 20/s, at least 300 °C; footprint: 4×5, open space behind; works on: space platforms; unlock: Steam propulsion, after Aquilo. Recipe: 10 steel plate + 20 copper plate + 10 pipe + 5 engine unit + 10 lithium plate → 1 steam thruster (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-steam-thruster.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-steam-thruster.gif)
-[![Sun boiler. Boils water with sunlight. The nearer the sun, the faster. Footprint: 5×5; works on: space platforms; unlock: Steam propulsion, after Aquilo; steam at 315 °C, per second, from normal to legendary: Nauvis 10/13/16/19/25, Vulcanus 20/26/32/38/50, Aquilo 2/2.6/3.2/3.8/5. Recipe: 10 steel plate + 100 copper plate + 10 pipe + 10 electronic circuit + 10 lithium plate → 1 sun boiler (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-sun-boiler.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-sun-boiler.gif)
-[![Electric launcher. Throws small parcels to a ship, on electricity. One parcel: up to 200 kg; costs: a fifth of a rocket; energy: 10 GJ in place of 8 rocket fuel; time: 500 s; footprint: 7×7; stands on: every planet; on Fulgora: 1,000 scrap, 25 bolts a parcel; unlock: Electric launcher, after Rocket silo. Recipe: 100 steel plate + 200 concrete + 40 processing unit + 40 superconductor + 10 supercapacitor → 1 electric launcher (30 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-electric-launcher.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-electric-launcher.gif)
-[![Beetle suit. Flies on six fans under a beetle's wing covers. The largest grid of all armors. Protects: as the modular armor; equipment grid: 12×12; flies over: water, cliffs and buildings; unlock: Beetle suit, in Space Age; grid's width and height, and extra slots, from normal to legendary: Grid 12/13/14/15/17, Slots 50/65/80/95/125. Recipe: 1 mech armor + 200 carbon fiber + 100 processing unit + 50 superconductor + 50 wood → 1 beetle suit (60 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-beetle-suit.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beetle-suit.gif)
+&nbsp;
 
-## Production
+## Gardens, bees and pets
 
-[![Solar kiln. Smelts by daylight, with no fuel and no smoke. Rests at night. Energy: sunlight; pollution: none; footprint: 2×2; unlock: Solar kiln, after Lamp; crafting speed by quality, from normal to legendary: Speed 1/1.3/1.6/1.9/2.5. Recipe: 10 stone brick + 5 iron plate + 5 copper plate + 2 iron gear wheel → 1 solar kiln (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-solar-kiln.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-kiln.gif)
-[![Retrofit workbench. Gives outgrown machines a second life. From old furnaces: solar ones; from medium poles: lamp-post poles; power draw: 30 kW, no pollution; footprint: 2×2; in Space Age: not on Aquilo or platforms; unlock: Retrofit workbench, after Solar kiln. Recipe: 10 wood + 4 iron plate + 5 iron gear wheel → 1 retrofit workbench (0.5 s); 1 stone furnace + 5 stone brick + 5 iron plate + 5 copper plate + 2 iron gear wheel → 1 solar kiln (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-retrofit-workbench.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-retrofit-workbench.gif)
-[![Solar furnace. Smelts by daylight, twice as fast as the kiln. Rests at night. Energy: sunlight; pollution: none; module slots: 1, no beacons; footprint: 3×3; unlock: Solar furnace, after Solar energy; crafting speed by quality, from normal to legendary: Speed 2/2.6/3.2/3.8/5. Recipe: 10 steel plate + 10 stone brick + 10 copper plate + 5 iron gear wheel → 1 solar furnace (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-solar-furnace.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-furnace.gif)
-[![Solar foundry. Melts ore by sunlight, with no smoke. Energy: sunlight, or 2.5 MW at night; pollution: none; module slots: 2, no beacons; footprint: 5×5; unlock: Solar foundry, on Vulcanus; crafting speed by quality, from normal to legendary: Speed 4/5.2/6.4/7.6/10. Recipe: 50 tungsten carbide + 50 tungsten plate + 100 steel plate + 30 electronic circuit + 20 refined concrete + 20 lubricant → 1 solar foundry (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-solar-foundry.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-solar-foundry.gif)
-[![Daisugi grove. Six old cedars that are never felled. An arm takes their straight poles in turn. Wood: 2/min; each pole: grows back in 30 min; water: 5/s; power draw: 30 kW; footprint: 7×7; in Space Age: not on Aquilo or platforms; unlock: Daisugi grove, after Gardening. Recipe: 40 wood + 20 stone brick + 10 steel plate + 10 iron gear wheel → 1 daisugi grove (5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-daisugi-grove.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-daisugi-grove.gif)
-[![Feeding mycelium. Feeds the biochambers around it, without belts or inserters. Takes: nutrients, or spoilage; reaches: 7 tiles, 10 s a tile; keeps for itself: a tenth; footprint: 2×2; stands on: every planet; unlock: Feeding mycelium, after Spore garden. Recipe: 10 spore garden + 10 bioflux + 50 spoilage → 1 feeding mycelium (20 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-feeding-mycelium.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-feeding-mycelium.gif)
+Give a planter box water and a garden grows around it. In clean air it blooms, and life moves in.
 
-## Visuals
+[![Planter box](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/planter-box.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#planter-box)
+[![Beehive](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/beehive.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#beehive)
+[![Pets](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/pets.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#pets)
 
-[![Gravel path. A cheap path for walking, cycling and driving. Walking speed: +20%; by bicycle: 62 km/h; unlock: from the start. Recipe: 1 stone → 2 gravel path (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-gravel-path.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-gravel-path.gif)
-[![Flagstone lawn. Slabs laid in garden grass, which still cleans the air. Walking speed: +20%; pollution: absorbs as grass does; unlock: Garden paths, after Gardening. Recipe: 10 garden grass + 5 stone → 10 flagstone lawn (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-flagstone-lawn.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-flagstone-lawn.gif)
-[![Stone brick path. Stone bricks in herringbone, for paths and courtyards. Walking speed: +30%; unlock: Garden paths, after Gardening. Recipe: 10 stone brick + 1 garden grass → 10 stone brick path (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-stone-brick-path.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-stone-brick-path.gif)
-[![Grass pavers. Concrete blocks with the lawn growing through, for roads and parking. Walking speed: +40%; pollution: absorbs half as much as grass; unlock: Overgrown paving, after Concrete. Recipe: 10 concrete + 10 garden grass → 10 grass pavers (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-grass-pavers.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-grass-pavers.gif)
-[![Hexagon pavers. Concrete slabs with short grass in the joints. Six sides, so no long weak joints. Walking speed: +40%; unlock: Overgrown paving, after Concrete. Recipe: 10 concrete + 1 garden grass → 10 hexagon pavers (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-hexagon-pavers.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-hexagon-pavers.gif)
-[![Basalt paving. Slabs cast from lava. As good underfoot as concrete, and it takes no water. Walking speed: +40%; lies on: every planet; made in: a foundry; unlock: make a foundry. Recipe: 100 lava + 10 stone → 10 basalt paving (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-basalt-paving.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-basalt-paving.gif)
-[![Scrap mosaic. Scrap cast into concrete and ground flat. As good underfoot as concrete. Walking speed: +40%; lies on: every planet; unlock: Scrap art, after Concrete. Recipe: 10 concrete + 5 scrap → 10 scrap mosaic (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-scrap-mosaic.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-scrap-mosaic.gif)
-[![Lit ice path. One sheet of ice with light in it. Northern lights wake under every step. Walking speed: +40%; needs: no power; lies on: every planet, never under snow; carries: no machines, belts or pipes; unlock: 10 ice, after Lithium processing. Recipe: 10 ice + 1 small lamp → 10 ice path (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ice-path.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ice-path.gif)
-[![Timber boardwalk and pier. Planks for land, and a pier over water for people and vehicles. Walking speed: +30%; on the pier: nothing can be built; when mined: the water comes back; unlock: Timberwork, red science. Recipe: 1 wood → 2 boardwalk (0.5 s); 2 wood → 1 pier (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-boardwalk.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-boardwalk.gif)
-[![Timber fence and gate. A low fence for gardens and paths. It won't hold back an attack. Paint brush: 10 colours, one piece or many; gate: swings open for people and vehicles; unlock: from the start; gate with Timberwork. Recipe: 1 wood → 2 timber fence (0.5 s); 2 wood + 1 iron plate → 1 timber fence gate (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-fence.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-fence.gif)
-[![Timber wall and tall gate. A tall wall of old boards. It won't hold back an attack. Paint brush: 10 colours, one piece or many; gate: swings open for people and vehicles; unlock: Timberwork, red science. Recipe: 2 wood → 1 timber wall (0.5 s); 4 wood + 2 iron plate → 1 timber wall gate (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-wall.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-wall.gif)
-[![Living wall. A stone wall whose plants close its cracks. After an attack it mends by itself. Whole again: after 10 min of clean air; strength: as a stone wall; joins: stone walls and gates; in Space Age: Nauvis; unlock: Living wall, after Gardening. Recipe: 1 stone wall + 1 garden grass → 1 living wall (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-living-wall.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-living-wall.gif)
-[![Overgrown concrete. Concrete and refined concrete with moss and grass. Speed: as the plain floors; pollution: absorbs a little; unlock: Overgrown paving, after Concrete. Recipe: 10 concrete + 2 garden grass → 10 overgrown concrete (1 s); 10 refined concrete + 1 garden grass → 10 overgrown refined concrete (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-overgrown-concrete.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-overgrown-concrete.gif)
-[![Timber canopy. A see-through roof on one post. In clean air a vine climbs it by itself. Roof: 6×6 tiles; fits under it: trains, players, buildings; vines: on the roof in 10 min, full in 2 h; lamps: glow without power; unlock: Timber canopy, after Railway. Recipe: 12 wood + 4 steel plate + 2 stone brick + 2 small lamp → 1 timber canopy (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-canopy.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-canopy.gif)
-[![Timber bench. Sit down, alone or with a friend. Songbirds may join you. Looks: six, click to choose; faces: four ways; unlock: Garden furniture, after Timberwork. Recipe: 4 wood + 1 iron plate → 1 timber bench (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-bench.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-bench.gif)
-[![Timber signpost. Up to four boards on one post, to show the way in your factory. Each board: icon, text, direction, colour; colours: 10, in old paint; unlock: Garden furniture, after Timberwork. Recipe: 2 wood + 1 iron plate → 1 timber signpost (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-timber-signpost.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-timber-signpost.gif)
-[![Topiary. A bush you clip into a spidertron, a cat or a rocket, as often as you like. Shapes: 19, click to choose; dirty air: withers it to bare twigs; clean air: brings it back in 1 h; footprint: 2×2; in Space Age: not on Aquilo or platforms; unlock: Hedges, after Gardening. Recipe: 10 wood + 2 garden grass → 1 topiary (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-topiary.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-topiary.gif)
-[![Hedge. A clipped garden hedge. It stops people, but a car drives straight through. Shapes: flat, cloud and on stilts; feet: steel, stone or grown in; change them: with R and N; in Space Age: not on Aquilo or platforms; unlock: Hedges, after Gardening. Recipe: 2 wood → 1 hedge (0.5 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-hedge.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-hedge.gif)
-[![Hedge arch. The hedge trained over a path on a steel hoop. Its legs join your hedge. Way through: 2 tiles, for people and vehicles; footprint: 4×1; feet: steel, stone or grown in; in Space Age: not on Aquilo or platforms; unlock: Hedges, after Gardening. Recipe: 4 hedge + 1 iron plate → 1 hedge arch (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-hedge-arch.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-hedge-arch.gif)
-[![Green bridge. A planted hill over the rails, so the meadow on both sides is one again. Footprint: 14×6; under it: two tracks; now and then: a roe deer crosses; it is there: to look at; in Space Age: Nauvis; unlock: Green bridge, after Timber canopy. Recipe: 2 timber canopy + 20 stone brick + 20 garden grass → 1 green bridge (10 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-green-bridge.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-green-bridge.gif)
-[![Garden clutter. Things left standing about, so that a place looks lived in. Looks: 19, click to choose; turn it: with R; footprint: 1×1; in Space Age: not on Aquilo or platforms; unlock: Garden furniture, after Timberwork. Recipe: 4 wood + 1 iron plate → 1 garden clutter (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-garden-clutter.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-clutter.gif)
-[![Scrap figures. A small figure welded from scrap, for company. Click it to choose. Looks: 6, turned with R; stand on: every planet and space platforms; unlock: Scrap art, after Concrete. Recipe: 10 scrap → 1 scrap figures (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-scrap-figures.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-scrap-figures.gif)
-[![Ash hollow. One green plant that lives on Vulcanus without water. Only to look at. Plants: 6 kinds, one by surprise; footprint: 3×3; stands on: Vulcanus; unlock: Lava casting, after Basalt paving. Recipe: 1 garden grass + 10 stone + 1 calcite → 1 ash hollow (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ash-hollow.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ash-hollow.gif)
-[![Retired machines. Old machines that no longer work, as planters for your garden. Only for show. Machines: 32, or 36 with Space Age; size: as big as the real one; made of: the machine itself + 5 wood; where: a crafting tab of their own; unlock: make the real machine first. Recipe: 1 stone furnace + 5 wood → 1 retired stone furnace (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-retired-machines.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-retired-machines.gif)
-[![Abandoned places. Seven overgrown ruins on Nauvis, from a small workshop to a whole city. Where: on land nobody has explored; repair one: it runs again and is yours; or: take it apart for its parts; needed for: nothing; turn them off: in the map settings.](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-abandoned-places.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-abandoned-places.gif)
-[![Beeswax lantern. A candle that lights itself at dusk and never burns out. Power draw: none; light: warm, dimmer than a lamp; footprint: 1×1; in Space Age: any planet, no platforms; unlock: Beeswax lantern, after Beehive. Recipe: 1 beeswax + 8 wood + 4 iron plate → 8 beeswax lantern (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-beeswax-lantern.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-beeswax-lantern.gif)
-[![Ember lantern. A split stone with a heart that glows and never goes out. Needs: no power, no air, no heat; stands on: every planet and space platforms; made in: a foundry; unlock: Lava casting, after Basalt paving. Recipe: 100 lava + 1 calcite + 4 copper plate → 8 ember lantern (8 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ember-lantern.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ember-lantern.gif)
-[![Lava figures. A small figure cast from lava, for company. Click it to choose. Looks: 6, turned with R; at night: their cracks still glow; stand on: every planet and space platforms; made in: a foundry; unlock: Lava casting, after Basalt paving. Recipe: 100 lava + 5 stone → 1 lava figure (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-lava-figures.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-lava-figures.gif)
-[![Spore garden. A garden that lives on Gleba's spores, and glows at night. Grows: by itself, in three steps; spores: it takes none away; lies on: Gleba's dry ground; unlock: make 20 jelly. Recipe: 10 spoilage + 2 jelly → 10 spore garden (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-spore-garden.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-spore-garden.gif)
-[![Mycelium lamp. A small, cold glow that never goes out, to mark a way. Needs: no power; stands on: every planet; unlock: Fungus growing, after Spore garden. Recipe: 10 spoilage + 4 jelly + 4 iron stick → 8 mycelium lamp (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-mycelium-lamp.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-mycelium-lamp.gif)
-[![Lightning flowers. Flowers of melted glass that light up when lightning strikes close by. Draw lightning: no, nor guard from it; stand on: every planet and space platforms; unlock: make 10 holmium plates. Recipe: 10 stone + 1 holmium plate + 4 copper cable → 4 lightning flowers (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-lightning-flowers.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-lightning-flowers.gif)
-[![Root arch. Living roots led over a path. They close by themselves. Closed: after an hour; way through: 2 tiles wide; stands on: Gleba; unlock: Fungus growing, after Spore garden. Recipe: 4 jellynut seed + 20 spoilage → 1 root arch (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-root-arch.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-root-arch.gif)
-[![Fungus figures. A small figure of living fungus, for company. Click it to choose. Looks: 6, turned with R; mushrooms: after an hour; stand on: every planet and space platforms; unlock: Fungus growing, after Spore garden. Recipe: 10 spoilage + 1 jelly → 1 fungus figures (2 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-grown-figures.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-grown-figures.gif)
-[![Ice lantern. A candle in a shell of ice, warm at its heart, with a wide, cold blue glow. Needs: no power, no heat; burns: day and night; stands on: every planet; unlock: Ice carving, after Lit ice path. Recipe: 8 ice + 1 beeswax → 8 ice lantern (4 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ice-lantern.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ice-lantern.gif)
-[![Ice figures. A small figure carved from clear ice, for company. Click it to choose. Looks: 6, turned with R; at night: light runs in their edges; stand on: every planet and space platforms; unlock: Ice carving, after Lit ice path. Recipe: 10 ice → 1 ice figures (1 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-ice-figures.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-ice-figures.gif)
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/planter-box.webp) | **[Planter box](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#planter-box)** Give it water and a garden grows around it. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/garden-tiles.webp) | **[Garden tiles](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#garden-tiles)** Grass that grows into flowers in clean air. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/sprinkler.webp) | **[Sprinkler](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#sprinkler)** Waters the planter boxes around it with bursts of rain. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/garden-pond.webp) | **[Garden pond](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#garden-pond)** Waters planter boxes too. With lilies, the garden blooms faster. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/fertilizer.webp) | **[Fertilizer](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#fertilizer)** Throw a bag at a garden to speed up its growth. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/beehive.webp) | **[Beehive](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#beehive)** Wild bees move in where flowers grow, and make honey. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/honey.webp) | **[Honey and beeswax](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#honey-and-beeswax)** Honey heals you or makes biogas. Beeswax makes lanterns. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/ambient-life.webp) | **[Ambient life](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#ambient-life)** Butterflies and bees by day, fireflies by night, and songbirds. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/pets.webp) | **[Pets](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#pets)** A stray cat or dog comes to your garden. Click it to make it yours. | | |
+
+&nbsp;
+
+## Solar and wind power
+
+Clean electricity from first light to last, and through the night.
+
+[![Sunflower tracker](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/sunflower-tracker.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#sunflower-tracker)
+[![Sun lily](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/sun-lily.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#sun-lily)
+[![Offshore wind turbine](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/offshore-wind-turbine.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#offshore-wind-turbine)
+
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/sunflower-tracker.webp) | **[Sunflower tracker](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#sunflower-tracker)** A solar panel that follows the sun, at full power from first light to last. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/sun-lily.webp) | **[Sun lily](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#sun-lily)** Solar panels that float, so they take up no land. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/solar-canopy.webp) | **[Solar canopy](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-canopy)** Solar panels over ground you already use, on a single post. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/wind-turbine.webp) | **[Wind turbine](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#wind-turbine)** Power day and night, rising and falling with the wind. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/timber-wind-turbine.webp) | **[Timber wind turbine](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#timber-wind-turbine)** As strong as the steel one, but built mostly of wood. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/wind-turbine-2.webp) | **[Whale-fin wind turbine](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#whale-fin-wind-turbine)** Broad blades with bumps like a whale's fins. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/offshore-wind-turbine.webp) | **[Offshore wind turbine](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#offshore-wind-turbine)** The largest one. It stands in the water, in steadier wind. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/offshore-substation.webp) | **[Offshore substation](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#offshore-substation)** Brings the power of a wind farm to land. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/wind-pole.webp) | **[Wind pole](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#wind-pole)** A big electric pole that also makes power. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/lamp-post-pole.webp) | **[Lamp-post pole](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#lamp-post-pole)** A medium electric pole with a free lamp. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/weather-vane.webp) | **[Weather vane](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#weather-vane)** Tells your circuits the wind, the daylight and the pollution. | | |
+
+&nbsp;
+
+## Smelting, wood and biogas without coal
+
+Machines that run on sunlight, waste and warm springs.
+
+[![Solar furnace](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/solar-furnace.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-furnace)
+[![Daisugi grove](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/daisugi-grove.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#daisugi-grove)
+[![Hot springs](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/hot-springs.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#hot-springs)
+
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/solar-kiln.webp) | **[Solar kiln](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-kiln)** Smelts by daylight, with no fuel and no smoke. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/solar-furnace.webp) | **[Solar furnace](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-furnace)** Smelts by daylight, twice as fast as the kiln. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/retrofit-workbench.webp) | **[Retrofit workbench](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#retrofit-workbench)** Turns old furnaces into solar ones. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/daisugi-grove.webp) | **[Daisugi grove](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#daisugi-grove)** Wood from six old cedars that are never felled. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/biogas-digester.webp) | **[Biogas digester](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#biogas-digester)** Turns wood, fish and honey into gas and fertilizer. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/biogas-generator.webp) | **[Biogas generator](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#biogas-generator)** Burns biogas for power. Two digesters run one. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/hot-springs.webp) | **[Hot springs](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#hot-springs)** Heat from below for power, then a warm pool. | | |
+
+&nbsp;
+
+## Bicycle, solar car and electric train
+
+Get around without fuel.
+
+[![Bicycle](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/bicycle.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#bicycle)
+[![Solar rover](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/solar-rover.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-rover)
+[![Solar locomotive](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/solar-locomotive.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-locomotive)
+
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/bicycle.webp) | **[Bicycle](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#bicycle)** No fuel, and faster on a better path. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/solar-rover.webp) | **[Solar rover](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-rover)** A car that runs on sunlight and greens the desert as you drive. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/solar-locomotive.webp) | **[Solar locomotive](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-locomotive)** A battery train that charges at its stops. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/charging-post.webp) | **[Charging post](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#charging-post)** An electric pole that charges trains. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/green-bridge.webp) | **[Green bridge](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#green-bridge)** A planted hill over the rails, so the meadow is one again. | | |
+
+&nbsp;
+
+## Paths and floors
+
+From a cheap gravel path to a pier over the water. You walk faster on all of them.
+
+[![Timber boardwalk and pier](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/timber-boardwalk.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#timber-boardwalk-and-pier)
+[![Flagstone lawn](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/flagstone-lawn.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#flagstone-lawn)
+[![Grass pavers](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/grass-pavers.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#grass-pavers)
+
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/gravel-path.webp) | **[Gravel path](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#gravel-path)** A cheap path for walking, cycling and driving. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/flagstone-lawn.webp) | **[Flagstone lawn](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#flagstone-lawn)** Slabs laid in garden grass, which still cleans the air. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/stone-brick-path.webp) | **[Stone brick path](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#stone-brick-path)** Stone bricks in herringbone, for paths and courtyards. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/grass-pavers.webp) | **[Grass pavers](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#grass-pavers)** Concrete blocks with the lawn growing through. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/hexagon-pavers.webp) | **[Hexagon pavers](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#hexagon-pavers)** Concrete slabs with short grass in the joints. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/overgrown-concrete.webp) | **[Overgrown concrete](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#overgrown-concrete)** Concrete and refined concrete with moss and grass. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/timber-boardwalk.webp) | **[Timber boardwalk and pier](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#timber-boardwalk-and-pier)** Planks for land, and a pier over water. | | |
+
+&nbsp;
+
+## Decoration: fences, hedges and furniture
+
+Small things that make a factory feel lived in.
+
+[![Timber bench](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/timber-bench.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#timber-bench)
+[![Topiary](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/topiary.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#topiary)
+[![Garden clutter](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/garden-clutter.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#garden-clutter)
+
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/timber-fence.webp) | **[Timber fence and gate](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#timber-fence-and-gate)** A low fence for gardens and paths, in ten colours. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/timber-wall.webp) | **[Timber wall and tall gate](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#timber-wall-and-tall-gate)** A tall wall of old boards. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/living-wall.webp) | **[Living wall](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#living-wall)** A stone wall that mends itself after an attack. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/hedge.webp) | **[Hedge](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#hedge)** Stops people, but not a car. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/hedge-arch.webp) | **[Hedge arch](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#hedge-arch)** The hedge, trained over a path. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/topiary.webp) | **[Topiary](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#topiary)** Clip it into a rocket, a cat or a spidertron. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/timber-canopy.webp) | **[Timber canopy](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#timber-canopy)** A see-through roof on one post. Vines climb it. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/timber-bench.webp) | **[Timber bench](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#timber-bench)** Sit down, alone or with a friend. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/timber-signpost.webp) | **[Timber signpost](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#timber-signpost)** Up to four boards, to show the way. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/garden-clutter.webp) | **[Garden clutter](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#garden-clutter)** Little things for a lived-in garden. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/retired-machines.webp) | **[Retired machines](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#retired-machines)** Old machines as planters for your garden. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/beeswax-lantern.webp) | **[Beeswax lantern](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#beeswax-lantern)** Lights itself at dusk and never burns out. |
+
+&nbsp;
+
+## Space Age: Vulcanus, Gleba, Fulgora and Aquilo
+
+Every planet gets its own light, floor and small figures.
+
+[![Solar foundry](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/solar-foundry.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-foundry)
+[![Root arch](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/root-arch.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#root-arch)
+[![Lit ice path](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/ice-path.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#lit-ice-path)
+
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/solar-foundry.webp) | **[Solar foundry](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-foundry)** Vulcanus: melts ore by sunlight, with no smoke. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/basalt-paving.webp) | **[Basalt paving](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#basalt-paving)** Vulcanus: slabs cast from lava. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/ash-hollow.webp) | **[Ash hollow](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#ash-hollow)** Vulcanus: one green plant that lives without water. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/ember-lantern.webp) | **[Ember lantern](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#ember-lantern)** Vulcanus: a split stone that glows and never goes out. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/lava-figures.webp) | **[Lava figures](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#lava-figures)** Vulcanus: small figures cast from lava, for company. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/feeding-mycelium.webp) | **[Feeding mycelium](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#feeding-mycelium)** Gleba: feeds the biochambers around it, without belts or inserters. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/spore-garden.webp) | **[Spore garden](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#spore-garden)** Gleba: a garden that lives on spores and glows at night. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/mycelium-lamp.webp) | **[Mycelium lamp](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#mycelium-lamp)** Gleba: a small, cold glow, to mark a way. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/root-arch.webp) | **[Root arch](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#root-arch)** Gleba: living roots led over a path. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/grown-figures.webp) | **[Fungus figures](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#fungus-figures)** Gleba: small figures of living fungus, for company. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/scrap-mosaic.webp) | **[Scrap mosaic](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#scrap-mosaic)** Fulgora: scrap cast into concrete and ground flat. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/scrap-figures.webp) | **[Scrap figures](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#scrap-figures)** Fulgora: small figures welded from scrap, for company. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/lightning-flowers.webp) | **[Lightning flowers](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#lightning-flowers)** Fulgora: glass flowers that light up when lightning strikes close by. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/ice-path.webp) | **[Lit ice path](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#lit-ice-path)** Aquilo: northern lights wake under every step. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/ice-lantern.webp) | **[Ice lantern](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#ice-lantern)** Aquilo: a candle in a shell of ice. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/ice-figures.webp) | **[Ice figures](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#ice-figures)** Aquilo: small figures carved from clear ice, for company. |
+
+&nbsp;
+
+## Space Age: ships and a flying suit
+
+Sunlight and electricity in place of rocket fuel.
+
+[![Steam thruster](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/steam-thruster.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#steam-thruster)
+[![Electric launcher](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/electric-launcher.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#electric-launcher)
+[![Beetle suit](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/beetle-suit.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#beetle-suit)
+
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/steam-thruster.webp) | **[Steam thruster](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#steam-thruster)** Pushes a platform with hot steam alone. It burns nothing. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/sun-boiler.webp) | **[Sun boiler](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#sun-boiler)** Boils water with sunlight. The nearer the sun, the faster. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/electric-launcher.webp) | **[Electric launcher](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#electric-launcher)** Throws small parcels to a ship, on electricity. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/beetle-suit.webp) | **[Beetle suit](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#beetle-suit)** Flies on six fans under a beetle's wing covers. |
+
+&nbsp;
 
 ## The journey tree
 
-[![Garden dome. A glasshouse for your ship that grows one thing: the journey tree. Grows: one tree, in 10 minutes; power draw: 1 MW, only while it grows; footprint: 9×9; works on: space platforms; unlock: Garden dome, after space science. Recipe: 50 low density structure + 100 steel plate + 8 planter box + 20 small lamp + 20 pipe → 1 garden dome (30 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-garden-dome.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-garden-dome.gif)
-[![Journey tree. Grown past the edge of the solar system, planted at home. Gives: 10% more in machines and labs; reach: 8 tiles, in clean air; in flower: after 30 min, full-grown after 3 h; footprint: 9×9, on Nauvis; grown in: a garden dome, 10 min; unlock: Journey tree, after Solar system edge. Recipe: 1000 water + 1 sapling + 20 overgrowth yumako soil + 250 promethium asteroid chunk + 10 beeswax lantern + 10 ember lantern + 10 mycelium lamp + 10 lightning flowers + 10 ice lantern → 1 journey tree (600 s).](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tile-journey-tree.gif)](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/card-journey-tree.gif)
+The last thing to grow, with Space Age or without.
 
-- **Build the dome early** and fill it on your way: ten lights of every planet, a sapling, overgrowth soil, water, and promethium from past the edge of the solar system.
-- **Plant the tree on Nauvis.** In polluted air it closes its flowers and rests.
-- **Without Space Age,** a rocket takes the dome to orbit in place of a satellite, and the tree comes back. [The tree in numbers](https://github.com/filipemeneses/factorio-solarpunk#the-journey-tree-in-numbers)
+[![Garden dome](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/garden-dome.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#garden-dome)
+[![Journey tree](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/journey-tree.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#journey-tree)
 
-## With Space Age
+| | | | |
+|---|---|---|---|
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/garden-dome.webp) | **[Garden dome](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#garden-dome)** A glasshouse for your ship that grows one thing: the journey tree. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/journey-tree.webp) | **[Journey tree](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#journey-tree)** Planted at home, it helps the machines and labs around it. |
 
-- The sunflower tracker, solar kiln, furnace and foundry, biogas digester and generator work on every planet, but not on space platforms.
-- Under a weaker sun the solar kiln, furnace and foundry work less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo.
-- Wind turbines, planter boxes, sprinklers, garden ponds, topiaries, daisugi groves, timber canopies, timber benches, garden clutter, timber signposts, hedges and hedge arches don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
-- The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
-- Sun lilies, offshore wind turbines and offshore substations stand on Nauvis and Gleba only.
-- Half-moons hold rain on Nauvis only.
-- The solar foundry melts ore with sunlight. It works as fast as a foundry, gives as much metal and causes no pollution. At night electric coils glow red hot and keep it melting if it has power, and else it rests. It takes two modules, and beacons don't reach it. You make it on Vulcanus, or anywhere from a foundry at the retrofit workbench, and you research it with Vulcanus's science pack.
-- A foundry on Vulcanus makes basalt paving, ember lanterns and lava figures, for every planet. Lava figures are small, only to look at, and still glow at night. Click one to choose its look. Ash hollows stay on Vulcanus.
-- Living walls, green bridges and pocket forests grow on Nauvis only.
-- Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms. Fungus figures stand anywhere, on platforms too.
-- A feeding mycelium hands nutrients on to the biochambers within 7 tiles, through threads that creep over the ground, so they need no belt or inserter for them. It keeps a tenth for itself. Without nutrients it lives on spoilage and keeps the nearest four going. It works on every planet, but not on platforms, and is researched with Gleba's science pack.
-- Lightning flowers and scrap figures stand on every planet and on platforms, and scrap mosaic lies on every planet. Flowers and figures draw no lightning.
-- The electric launcher stands on every planet and throws to space platforms only. The five cells at its back show how far the next parcel is.
-- On Aquilo the solar kiln, furnace and foundry and both biogas buildings [need heat](https://github.com/filipemeneses/factorio-solarpunk#buildings-on-aquilo).
-- The lit ice path lies on every planet, and snow never covers it on Aquilo. Whoever walks on it leaves a trail of northern lights; wheels, pets and anyone who flies leave none. Machines, belts and pipes can't stand on it, as on Aquilo's own ice. The ice lantern burns on every planet, but not on platforms. Ice figures stand anywhere, on platforms too.
-- The steam thruster and the sun boiler work only on space platforms. They come after Aquilo: both are made with lithium.
+&nbsp;
 
-## With Alien Biomes
+## Works with
 
-- Sand and soil of every colour turn into green grass. Snow, ice and volcanic ground stay as they are.
-- New trees are the kinds that grow wild there. With Space Age they are seedlings, on sand, soil and grass only.
+- **Space Age**: solar machines and biogas work on every planet. Sun and wind are weaker on some. [All the details](https://github.com/filipemeneses/factorio-solarpunk/blob/main/README.md#with-space-age)
+- **Alien Biomes**: sand and soil of every colour turn green, and new trees are the kinds that grow wild there.
+- **Krastorio 2**: our solar, train, biogas and steam machines match its numbers, with and without Spaced Out.
 
-## With Krastorio 2
+&nbsp;
 
-- Our solar, train, biogas and steam machines match its numbers, with and without Spaced Out.
-- A solar locomotive with all its research reaches nine tenths of a locomotive on Krastorio's Fuel.
-- Solar kilns and furnaces smelt its recipes without pollution. You choose the recipe, as in its own furnaces.
-- Digesters make Krastorio's own fertilizer, and ports and gardens take it. You can research the daisugi grove right after the rainwater collector.
-- Our wind turbine is called steel wind turbine there.
-- With Spaced Out, tree seeds and seed bombs come with Gardening, and our wind machines follow its planets.
-
-**More** · [Recipes, research, options and inspirations](https://github.com/filipemeneses/factorio-solarpunk#more-detail)
+**More** · [Research, options and details](https://github.com/filipemeneses/factorio-solarpunk#more-detail)
 
 **License** · Code: GPLv3. Art and sounds: [CC BY-NC 4.0](https://github.com/filipemeneses/factorio-solarpunk#license).
 
@@ -158,6 +205,41 @@ Click an item for its numbers and recipe, or see how it [compares with Factorio'
 All eleven are in [art/preview/posters](art/preview/posters), at 1200×1800. Older ones, of small bases, are in [bases](art/preview/posters/bases).
 
 ## More detail
+
+Every item's numbers and recipe are in [ITEMS.md](ITEMS.md).
+
+### With Space Age
+
+- The sunflower tracker, solar kiln, furnace and foundry, biogas digester and generator work on every planet, but not on space platforms.
+- Under a weaker sun the solar kiln, furnace and foundry work less, as solar panels do: half as much on Gleba, a fifth on Fulgora and a hundredth on Aquilo.
+- Wind turbines, planter boxes, sprinklers, garden ponds, topiaries, daisugi groves, timber canopies, timber benches, garden clutter, timber signposts, hedges and hedge arches don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
+- The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
+- Sun lilies, offshore wind turbines and offshore substations stand on Nauvis and Gleba only.
+- Half-moons hold rain on Nauvis only.
+- The solar foundry melts ore with sunlight. It works as fast as a foundry, gives as much metal and causes no pollution. At night electric coils glow red hot and keep it melting if it has power, and else it rests. It takes two modules, and beacons don't reach it. You make it on Vulcanus, or anywhere from a foundry at the retrofit workbench, and you research it with Vulcanus's science pack.
+- A foundry on Vulcanus makes basalt paving, ember lanterns and lava figures, for every planet. Lava figures are small, only to look at, and still glow at night. Click one to choose its look. Ash hollows stay on Vulcanus.
+- Living walls, green bridges and pocket forests grow on Nauvis only.
+- Spore gardens and root arches grow on Gleba only. They take no spores away and leave spoilage and attacks as they are. The mycelium lamp shines on every planet, but not on platforms. Fungus figures stand anywhere, on platforms too.
+- A feeding mycelium hands nutrients on to the biochambers within 7 tiles, through threads that creep over the ground, so they need no belt or inserter for them. It keeps a tenth for itself. Without nutrients it lives on spoilage and keeps the nearest four going. It works on every planet, but not on platforms, and is researched with Gleba's science pack.
+- Lightning flowers and scrap figures stand on every planet and on platforms, and scrap mosaic lies on every planet. Flowers and figures draw no lightning.
+- The electric launcher stands on every planet and throws to space platforms only. The five cells at its back show how far the next parcel is.
+- On Aquilo the solar kiln, furnace and foundry and both biogas buildings [need heat](#buildings-on-aquilo).
+- The lit ice path lies on every planet, and snow never covers it on Aquilo. Whoever walks on it leaves a trail of northern lights; wheels, pets and anyone who flies leave none. Machines, belts and pipes can't stand on it, as on Aquilo's own ice. The ice lantern burns on every planet, but not on platforms. Ice figures stand anywhere, on platforms too.
+- The steam thruster and the sun boiler work only on space platforms. They come after Aquilo: both are made with lithium.
+
+### With Alien Biomes
+
+- Sand and soil of every colour turn into green grass. Snow, ice and volcanic ground stay as they are.
+- New trees are the kinds that grow wild there. With Space Age they are seedlings, on sand, soil and grass only.
+
+### With Krastorio 2
+
+- Our solar, train, biogas and steam machines match its numbers, with and without Spaced Out.
+- A solar locomotive with all its research reaches nine tenths of a locomotive on Krastorio's Fuel.
+- Solar kilns and furnaces smelt its recipes without pollution. You choose the recipe, as in its own furnaces.
+- Digesters make Krastorio's own fertilizer, and ports and gardens take it. You can research the daisugi grove right after the rainwater collector.
+- Our wind turbine is called steel wind turbine there.
+- With Spaced Out, tree seeds and seed bombs come with Gardening, and our wind machines follow its planets.
 
 ### Research
 
@@ -256,6 +338,10 @@ A locomotive takes 27 seconds for that trip on coal, 19 on rocket fuel and 17.5 
 
 ### The journey tree in numbers
 
+- **Build the dome early** and fill it on your way: ten lights of every planet, a sapling, overgrowth soil, water, and promethium from past the edge of the solar system.
+- **Plant the tree on Nauvis.** In polluted air it closes its flowers and rests.
+- **Without Space Age,** a rocket takes the dome to orbit in place of a satellite, and the tree comes back.
+
 | | With Space Age | Without |
 |---|---|---|
 | The dome's research | 200 red, green, blue and white | the same as the tree's |
@@ -325,33 +411,8 @@ Trees, floors and gardens stay. So does land restored before version 0.0.17.
 
 ### Inspirations and real counterparts
 
-- **Sunflower tracker**: [SmartFlower](https://smartflower.com/)
-- **Sun lily**: The flower-shaped [floating solar plant](https://en.wikipedia.org/wiki/Floating_solar) on Hapcheon Dam in South Korea, with the float pipes of [Ocean Sun's solar rafts](https://www.waterpowermagazine.com/analysis/a-bright-future-ahead-11580909/)
-- **Wind turbines**: Denmark's [Gedser](https://en.wikipedia.org/wiki/Gedser_wind_turbine), [Nibe](https://en.wind-turbine-models.com/turbines/99-elsam-nibe-nibe-b) and [Tvind](https://en.wikipedia.org/wiki/Tvind) turbines, the [wooden tower at Skara](https://www.dezeen.com/2024/01/29/first-full-height-timber-wind-turbine-opens-sweden-design-news/), and [whale-fin blades](https://www.technologyreview.com/2008/03/06/221447/whale-inspired-wind-turbines/)
-- **Offshore wind turbine and substation**: [Offshore wind farms](https://en.wikipedia.org/wiki/Offshore_wind_power), from Denmark's [Vindeby](https://en.wikipedia.org/wiki/Vindeby_Offshore_Wind_Farm) on. Suggested by a player who works on them
-- **Wind pole**: The [Gorlov turbine](https://en.wikipedia.org/wiki/Gorlov_helical_turbine)
-- **Biogas digester**: [Floating-drum biogas plants](https://energypedia.info/wiki/Floating_Drum_Biogas_Plants)
-- **Biogas generator**: [Gas engines](https://en.wikipedia.org/wiki/Gas_engine) and [renewable natural gas](https://afdc.energy.gov/fuels/natural-gas-renewable)
-- **Hot springs**: The small plant at [Chena Hot Springs](https://openei.org/wiki/Chena_Hot_Springs) in Alaska, and [Tsuchiyu](https://www.env.go.jp/nature/onsen/pdf/jirei/07_tsuchiyu_onsen.pdf) in Japan, whose spring water goes on to the baths
-- **Bicycle**: [Utility cycling](https://en.wikipedia.org/wiki/Utility_cycling)
-- **Solar rover**: [Solar vehicles](https://en.wikipedia.org/wiki/Solar_vehicle)
-- **Solar locomotive**: The [500 Series Shinkansen](https://en.wikipedia.org/wiki/500_Series_Shinkansen)
-- **Charging post**: [Battery trains](https://en.wikipedia.org/wiki/Battery_electric_multiple_unit)
-- **Steam thruster and sun boiler**: [Solar thermal rockets](https://en.wikipedia.org/wiki/Solar_thermal_rocket)
-- **Electric launcher**: [SpinLaunch](https://en.wikipedia.org/wiki/SpinLaunch), which throws with a whirling arm, and the [mass drivers](https://en.wikipedia.org/wiki/Mass_driver) of Gerard O'Neill and Henry Kolm
-- **Lightning flowers**: [Fulgurites](https://en.wikipedia.org/wiki/Fulgurite), glass that lightning melts from sand, [Lichtenberg figures](https://en.wikipedia.org/wiki/Lichtenberg_figure) and the [glass flowers](https://en.wikipedia.org/wiki/Glass_Flowers) of Leopold and Rudolf Blaschka
-- **Scrap mosaic**: [Terrazzo](https://en.wikipedia.org/wiki/Terrazzo), chips cast into a floor and ground flat
-- **Journey tree**: The [Moon trees](https://en.wikipedia.org/wiki/Moon_tree), grown from seeds that flew round the Moon with Apollo 14, and Sam Van Aken's [Tree of 40 Fruit](https://en.wikipedia.org/wiki/Tree_of_40_Fruit)
-- **Garden dome**: [EDEN ISS](https://en.wikipedia.org/wiki/EDEN_ISS), a greenhouse in Antarctica that lives on lamplight
-- **Solar furnace**: Jelle Seegers' [Solar Metal Smelter](https://www.thisiscolossal.com/2022/11/jelle-seegers-solar-metal-smelter/) and Markus Kayser's [Solar Sinter](https://www.dezeen.com/2011/06/28/the-solar-sinter-by-markus-kayser/)
-- **Daisugi grove**: [Daisugi](https://en.wikipedia.org/wiki/Daisugi), the Japanese way of growing straight poles on old cedars, and tree harvesters
-- **Beehive**: [Langstroth hives](https://en.wikipedia.org/wiki/Langstroth_hive)
-- **Garden tiles**: [Ecological succession](https://en.wikipedia.org/wiki/Ecological_succession)
-- **Fertilizer**: [Digestate](https://en.wikipedia.org/wiki/Digestate)
-- **Timber canopy**: Melbourne's [Anzac Station](https://www.woodsolutions.com.au/case-studies/anzac-station)
-- **Rainwater collector**: [Rainwater harvesting](https://en.wikipedia.org/wiki/Rainwater_harvesting)
-- **Restoration port**: [Drones that replant forests](https://www.engadget.com/dendra-systems-seedspitting-drones-rebuild-forests-from-the-air-170048595.html)
-- **Seed bomb**: [Seed balls](https://en.wikipedia.org/wiki/Seed_ball)
+Most of the buildings are based on real machines, crafts and plants. [SOURCES.md](SOURCES.md) shows the real thing behind each one, with
+news articles, Wikipedia pages and scientific papers.
 
 ## License
 
@@ -363,16 +424,43 @@ The bicycle's rider and the people on the bench are made from Wube's [player mod
 
 ## Developing
 
+### The mod page
+
+Down to its `---` line, this file is the page on the mod portal. The portal takes 35,000 characters of Markdown, shows HTML as text and
+needs whole addresses, with pictures on `main`. A line with only `&nbsp;` makes the space between two chapters. The portal plays films
+and GitHub doesn't, so each moving picture of the page is there twice: as WebP, which the links name, and as MP4, less than half as large,
+which the portal gets in its place.
+
+Each chapter has up to three moving tiles and a table of all its items: icon, name and one line. A name opens the item in
+[ITEMS.md](ITEMS.md), with its numbers and recipe. [SOURCES.md](SOURCES.md) has the real thing behind it. To add an item:
+
+1. Give it a place in its chapter's table, and under the same name in `ITEMS.md`. Check the numbers against `prototypes/base/` and the
+   base profile's data dump.
+2. If something real stands behind it, add that to `SOURCES.md`.
+3. If it stands in for one of Factorio's own items, compare them in [COMPARISONS.md](COMPARISONS.md).
+4. Make its small icon, and the light pictures of its tile if it has one. This also checks the length of the page, and every link between these files. It needs Pillow, which
+   factorio-art's Python has, and ffmpeg:
+
+```powershell
+python dev\page.py pictures ITEM
+```
+
+To check the pages alone:
+
+```powershell
+python dev\page.py
+```
+
 ### Item cards
 
-Above the `---` line, which ends the mod page, every item is a small tile that opens its card. The card is one 16:9 GIF: the
-item in use on the left, and a panel with its name, facts and recipe on the right. Neither has a header or text of its own.
-**Every card is 1094×615, edge to edge, with no transparent margins,** as wide as the picture at the top of the page. The
-scripts below film at that size and refuse any other. To add one, in the factorio-art repository:
+The items up to 0.26.0 have a card: one 16:9 GIF with the item in use on the left, and a panel with its name, facts and recipe on
+the right. Its tile, a small part of the same film, opens it from `ITEMS.md`. Newer items have words only.
+**Every card is 1094×615, edge to edge, with no transparent margins.** The scripts below film at that size and refuse any other.
+To film one again, in the factorio-art repository:
 
-1. Add a scene to `examples/solarpunk-gallery/page_scenes.lua`, and the item's facts to `ITEMS` in `page_gifs.py`. Check
-   the numbers against `prototypes/base/` and the base profile's data dump.
-2. Film it, build it, and print its README line, whose alt text repeats the panel:
+1. Change its scene in `examples/solarpunk-gallery/page_scenes.lua`, or its facts in `ITEMS` in `page_gifs.py`. Items for space
+   platforms are in `page_space.lua` and `page_space.py`, which take the same steps.
+2. Film it and build it:
 
 ```powershell
 .venv\Scripts\python examples\solarpunk-gallery\page_gifs.py capture --cache --mod PATH\solarpunk --only ITEM
@@ -382,21 +470,8 @@ scripts below film at that size and refuse any other. To add one, in the factori
 .venv\Scripts\python examples\solarpunk-gallery\page_gifs.py gifs --mod PATH\solarpunk --out PATH\art\preview --only ITEM
 ```
 
-```powershell
-.venv\Scripts\python examples\solarpunk-gallery\page_gifs.py markdown --mod PATH\solarpunk --only ITEM
-```
-
-3. Put that line in its chapter above, right under the last tile with no blank line between. Then make its tile, which also
-   turns the line into a tile that links to the card. Run this again whenever a card changes:
-
-```powershell
-.venv\Scripts\python examples\solarpunk-gallery\page_tiles.py PATH --only ITEM
-```
-
-Items for space platforms go in `page_space.lua` and `page_space.py`, which take the same steps.
-
-If it stands in for one of Factorio's own items, compare them in [COMPARISONS.md](COMPARISONS.md). Use absolute picture
-URLs on `main` above the `---` line.
+3. Make its tile, `tile-ITEM.gif`, with `page_tiles.py`. That script still looks for the item's name and line in the README, where they were up
+   to 0.26.1, so it has to learn to read `ITEMS.md` first. Then make the light tile with `dev\page.py pictures ITEM`.
 
 ### Recipe panels
 
@@ -418,7 +493,9 @@ crafting time in each image's alt text.
 ### Layout
 
 ```
+ITEMS.md                     every item's numbers and recipe
 COMPARISONS.md               the mod's items beside Factorio's own
+SOURCES.md                   the real thing behind each item, with links
 DESIGN.md                    philosophy, decisions, feature list, conventions
 art/README.md                art style and asset list (art is made in the factorio-art repo)
 art/preview/                 README previews: capture.py (in game), make_previews.py (sprites), recipes.cjs
@@ -439,6 +516,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   locale/                    English, and fourteen translations
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
 dev/check.py                 runs every test and check, with one table at the end
+dev/page.py                  makes the mod page's pictures and checks its pages
 dev/stand-ins/               small mods that change the game as Krastorio 2 and Spaced Out do, for the tests
 dev/krastorio_texts.py       makes locale/*/krastorio.cfg, the texts that differ with Krastorio 2
 ```

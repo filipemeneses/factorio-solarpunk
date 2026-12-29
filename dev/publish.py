@@ -15,8 +15,8 @@ bump and changelog first. Other work in progress in the checkout stays out of th
 script lists any uncommitted changes under solarpunk/ that it leaves out.
 
 The portal description is README.md down to its "---" line (the portal shows the title itself),
-which is why the README's image links are absolute. Pictures keep only the first sentence of
-their description there.
+which is why the README's links are absolute there. Pictures keep only the first sentence of
+their description. dev/page.py makes the page's pictures and checks it and the pages it links to.
 
 The slideshow becomes exactly the PNGs of art/preview/gallery: images already on the page are not
 sent again, and others are taken off it. The slides are built by examples/solarpunk-gallery in the
@@ -57,6 +57,7 @@ MOD = REPO / "solarpunk"
 DIST = REPO / "dist"
 PORTAL = "https://mods.factorio.com"
 SOURCE_URL = "https://github.com/filipemeneses/factorio-solarpunk"
+HOMEPAGE = "https://www.youtube.com/watch?v=W3Dbpmezv7g"  # the trailer
 CATEGORY = "content"
 # The code is GPL and the art is CC BY-NC (solarpunk/COPYRIGHT.md), so the portal needs a custom license.
 # Edit it at https://mods.factorio.com/licenses; this is "custom_" and the ID from its edit URL.
@@ -105,12 +106,19 @@ def build_zip(info):
 
 
 def portal_description():
-    text = committed("README.md").decode("utf-8").replace("\r\n", "\n").split("\n---\n", 1)[0]
+    return page_text(committed("README.md").decode("utf-8"))
+
+
+def page_text(readme):
+    """What the portal gets of README.md."""
+    text = readme.replace("\r\n", "\n").split("\n---\n", 1)[0]
     text = re.sub(r"^# .*\n", "", text, count=1, flags=re.M)  # the portal shows its own title
     text = re.sub(r"\)\n(?=\[!\[)", ") ", text)  # the portal breaks at each line end: keep a chapter's tiles side by side
     # The portal shows pictures without their descriptions (seen on the live page 2026-12-22 and 2026-12-27: 54 pictures, no alt text), yet
     # counts them against its 35,000 characters. So each keeps its first sentence, the item's name. GitHub shows the whole one.
     text = re.sub(r"!\[([^\].]*)[^\]]*\]\(", r"![\1](", text)
+    # The portal plays films and GitHub does not. The MP4 beside each moving WebP is less than half as large (dev/page.py makes both).
+    text = re.sub(r"(/art/preview/(?!icons/)[\w/-]+)\.webp\)", r"\1.mp4)", text)
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
@@ -259,10 +267,11 @@ def api_key():
 
 def update_details(info, key):
     details = [("mod", info["name"]), ("title", info["title"]), ("summary", info["description"]),
-               ("description", portal_description()), ("license", LICENSE), ("source_url", SOURCE_URL)] + [("tags", t) for t in TAGS]
+               ("description", portal_description()), ("license", LICENSE), ("source_url", SOURCE_URL),
+               ("homepage", HOMEPAGE)] + [("tags", t) for t in TAGS]
     status, reply = request(f"{PORTAL}/api/v2/mods/edit_details", details, key=key)
     if reply.get("success"):
-        print("details updated: title, summary, description, license, tags, source")
+        print("details updated: title, summary, description, license, tags, source, homepage")
         return True
     print(f"details not updated ({status}): {reply}. The key may lack 'ModPortal: Edit Mods'.")
     return False
@@ -360,7 +369,7 @@ def main():
     print(f"summary:     {info['description']}")
     print(f"description: {len(description)} characters from README.md")
     print(f"category:    {CATEGORY}, license {LICENSE or 'NOT SET'}, tags {', '.join(TAGS)}")
-    print(f"source:      {SOURCE_URL}")
+    print(f"source:      {SOURCE_URL}, homepage {HOMEPAGE}")
     if version in releases:
         sys.exit(f"{version} is already on the portal: raise the version in info.json and changelog.txt first.")
     if not args.publish:
