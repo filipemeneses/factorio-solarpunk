@@ -1,6 +1,6 @@
 # Where the mod's UPS goes
 
-Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out, and its fixes 8, 9 and 10 are made too. Part 9 is a **third**, which watched the game from outside and took another 17% off the tick. Part 12 is a **sixth**, of 29 December, on what was added from 0.18 to 0.26. Part 13 is a **seventh**, of the same day, on the start of a new game.
+Written on 25 December 2026 for version 0.17.0 (`0ac7c62`) and Factorio 2.1.28, **measured the same day** on an i7-8700 with 48 GB of memory. It builds on [lua-performance.md](lua-performance.md) and [mod-optimizations.md](mod-optimizations.md), and does not repeat them. Parts 2 to 4 describe 0.17.0 as it was released. **Fixes 1, 2, 3, 4 and 7 were made the same day** on this branch: see part 5. Part 8 is a **second round**, also of that day, on everything the first one had left out, and its fixes 8, 9 and 10 are made too. Part 9 is a **third**, which watched the game from outside and took another 17% off the tick. Part 12 is a **sixth**, of 29 December, on what was added from 0.18 to 0.26. Part 13 is a **seventh**, of the same day, on the start of a new game. Part 14 is an **eighth**, also of that day, on the colours round planter boxes and beehives.
 
 Every number is measured unless it says otherwise. *Estimated* means worked out from measured numbers.
 
@@ -558,7 +558,36 @@ python dev/bench/bench.py start FOLDER... --seeds 1,2,3
 - Two chunks every three ticks, asked again while they were still being made: the third place was never built within its time.
 - Searching as soon as the land was there: a place could be built while a player charted that very land. The search is back on its look every 67 ticks, and only the asking is spread.
 
-## 14. Limits
+## 14. Eighth round: pointing at a planter box or a beehive
+
+Measured on 29 December 2026, on `0de4779`, which colours the ground in reach of the planter box or beehive a player points at. The average is as before: 0.323 ms of scripts a tick in the large base, against 0.321 in 0.26.4 (`compare`, three runs each). But a base in a benchmark has nobody who points at anything, so this was timed in a test game, which has a player.
+
+### Made
+
+| | What | Why |
+|---|---|---|
+| 33 | Tiles are counted first. Which tile is which is only asked again when a number changed, and at every fourth look (`garden-overlay.lua`) | To count 676 tiles takes 10 µs, to get each of them with its place 570 |
+| 34 | Only the tiles of the two rarer colours are asked for | Most views have one colour that fills the most of them |
+| 35 | In a hive's grid, tiles of one colour that touch without a gap are one rectangle | Each rectangle takes about 3 µs. A garden in patches took 612 of them, now 207 |
+| 36 | From one building straight to the next, the rectangles are moved | Half as much as new ones |
+| 37 | Ore is only looked for tile by tile where there is any | It was asked for every free tile |
+| 38 | What waters a box comes from the box's own record (`planter-box.lua`) | The script knows it already |
+
+| µs | Before | Now |
+|---|---|---|
+| Pointing at a box on bare ground, and away | 980 | **490** |
+| Its view, twice a second | 477 | **35** |
+| Pointing at a hive in a grown garden, and away | 3,709 | **1,444** |
+| Its view, twice a second | 768 | **122** |
+| Pointing at a hive in a whole meadow, and away | 1,172 | **384** |
+| Its view, twice a second | 829 | **61** |
+
+- That is for each player who points at one. For everybody else it costs nothing.
+- The grid looks the same: photographed in the game before and after, no pixel out of 2.4 million has another colour.
+- A box still takes 112 rectangles, two thirds of its time, as each tile has its own gap. Dashed lines would take a ninth of that. Not made: half a millisecond, once, is nothing anybody feels, and the look would have to be judged again.
+- Not worth changing: a box's own visits. 300 boxes take 0.02 ms a tick.
+
+## 15. Limits
 
 - **A real megabase was not measured.** That needs a large save, either a download from [Factorio Bench](https://factoriobench.com) or one of your own.
 - Not measured: other planets' ground, other mods beside ours, and the time the graphics card takes. Our pictures were only counted.

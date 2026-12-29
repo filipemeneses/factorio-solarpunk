@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.27.0
+  Features:
+    - Planter boxes and beehives show on the ground what they reach, while you point at one. Around a planter box, green is garden, yellow is room to grow and orange is blocked, such as paving or ore. Around a beehive, green is flowers, yellow is garden grass that can still bloom and orange has no nectar. Only you see the colours.
+    - With a planter box or a beehive in your hand, press Rotate to see the same colours at that spot for five seconds, before you place it.
+    - While you point at a planter box, its tooltip tells how many tiles are still open, what waters it and how far your team is towards Gardening. That of a beehive counts the nectar in its reach, and how much a swarm needs. Both tell when the air is too dirty.
+    - A scout bee circles an empty beehive while a swarm is on its way.
+  Changes:
+    - A beehive that is full of honey now tells that it makes no more wax either until you take some honey out.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.26.4
 Date: 2026-12-29
   Optimizations:

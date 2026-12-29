@@ -221,10 +221,9 @@ local function use_soak(record, seconds)
 end
 
 local grows_on = {} -- by tile name. Worked out from prototypes, so it needs no saving.
-local function takes_grass(tile)
-  local name = tile.name
+local function takes_grass(name)
   if grows_on[name] == nil then
-    local prototype = tile.prototype
+    local prototype = prototypes.tile[name]
     grows_on[name] = name == LANDFILL
       or not KEPT[name]
       and not (prototype.items_to_place_this and prototype.items_to_place_this[1])
@@ -234,9 +233,8 @@ local function takes_grass(tile)
   return grows_on[name]
 end
 
-local function can_grow(surface, tile, x, y)
-  return tile.valid and takes_grass(tile)
-    and surface.count_entities_filtered{area = {{x, y}, {x + 1, y + 1}}, type = "resource", limit = 1} == 0
+local function on_ore(surface, x, y)
+  return surface.count_entities_filtered{area = {{x, y}, {x + 1, y + 1}}, type = "resource", limit = 1} > 0
 end
 
 -- Grows the garden for some seconds. A pass goes once through the tiles in reach; after one that found
@@ -254,7 +252,7 @@ local function grow(record, seconds)
     local offset = order[record.next]
     local x, y = left + offset.x, top + offset.y
     local tile = surface.get_tile(x, y)
-    if can_grow(surface, tile, x, y) then
+    if tile.valid and takes_grass(tile.name) and not on_ore(surface, x, y) then
       tiles[#tiles + 1] = {name = GRASS, position = {x, y}}
       record.growth = record.growth - TILE_SECONDS
       record.found, record.complete = true, nil
@@ -416,7 +414,35 @@ local function find_ponds()
   end
 end
 
-local lib = {can_grow = can_grow, offsets = ORDERS[1]}
+local lib = {on_ore = on_ore, offsets = ORDERS[1]}
+
+-- For the colours on the ground (scripts/garden-overlay.lua): the names of all tiles that a garden grows on.
+function lib.open_ground()
+  local names = {}
+  for name in pairs(prototypes.tile) do
+    if takes_grass(name) then names[#names + 1] = name end
+  end
+  return names
+end
+
+-- And what waters a box right now, by name. A box beside it only counts if it has water to pass on.
+function lib.sources(box)
+  local planters = storage.planters
+  local at = planters and planters.index[box.unit_number]
+  if not at then return {} end
+  local record, names, seen = planters.list[at], {}, {}
+  if by_pond(record) then names[1] = POND end
+  if rained_on(record) then names[#names + 1] = SPRINKLER end
+  local tank = record.tank
+  if not (tank and tank.valid) then return names end
+  for _, other in pairs(tank.fluidbox_neighbours[1] or {}) do
+    local name = other.name == TANK and BOX or other.name
+    if not seen[name] and (name ~= BOX or tank.get_fluid_count() > 0) then
+      seen[name], names[#names + 1] = true, name
+    end
+  end
+  return names
+end
 
 -- Water from the soil sprayer, as many drops as `drops`: wets every box it reaches a little more.
 function lib.soak(surface, center, radius, drops)
