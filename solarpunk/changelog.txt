@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.28.3
+Date: 2026-12-30
+  Bugfixes:
+    - Honey and beeswax were missing from the lists you pick items from, such as an inserter's filter and logistic requests. So were the flower meadow, cottage garden, flower garden and flower carpet, and on Gleba the moss garden and the mushroom garden. All of them are there now, also in a game that is under way.
+---------------------------------------------------------------------------------------------------
 Version: 0.28.2
 Date: 2026-12-30
   Bugfixes:

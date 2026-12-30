@@ -117,6 +117,7 @@ data:extend({
     name = honey,
     icon = icons .. "honey.png",
     icon_size = 64,
+    flags = {"always-show"}, -- no recipe makes it, so the game would leave it out of filters and requests
     subgroup = "raw-resource",
     order = "h[raw-fish]-b[solarpunk-honey]",
     capsule_action = spoonful,
@@ -127,6 +128,7 @@ data:extend({
     name = wax,
     icon = icons .. "beeswax.png",
     icon_size = 64,
+    flags = {"always-show"},
     subgroup = "raw-resource",
     order = "h[raw-fish]-c[solarpunk-beeswax]",
     stack_size = 50,

@@ -71,6 +71,18 @@ return function(say, expect)
         wood = wood + (i.name == "wood" and i.amount or i.name == "tree-seed" and 2 * i.amount or 0)
       end
       expect(wood == 10, "a seed bomb costs 10 wood, or as much in seeds:", wood)
+
+      -- With all of it researched, everything of the mod can be picked for an inserter's filter or a logistic request.
+      -- What no recipe makes needs the flag "always-show".
+      force.research_all_technologies(true)
+      local items = 0
+      for name, item in pairs(prototypes.item) do
+        if name:find("^solarpunk%-") and not name:find("^solarpunk%-tests%-") and not item.hidden then
+          items = items + 1
+          expect(force.is_visible{type = "item", name = name}, name, "is missing from the game's lists of items")
+        end
+      end
+      say(items, "items in the lists")
       return 1
     end,
   }}

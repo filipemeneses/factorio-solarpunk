@@ -97,6 +97,7 @@ for i, tier in ipairs(TIERS) do
       name = name,
       icon = icon,
       icon_size = 64,
+      flags = i > 1 and {"always-show"} or nil, -- only the first has a recipe: the game would leave the others out of filters and requests
       subgroup = "terrain",
       order = "c[landfill]-s[solarpunk]-g[gleba]-" .. i, -- after the gardens of Nauvis
       inventory_move_sound = copy(landfill_item.inventory_move_sound),
