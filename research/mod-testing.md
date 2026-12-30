@@ -131,7 +131,7 @@ Checked on 23 December 2026: saves of 0.0.25, 0.0.26 and 0.0.27, on the base gam
 - **Fast:** a release never changes, so its save is built once and kept. All six take about 20 seconds, side by side.
 - **It found a crash in the released 0.0.27:** in multiplayer, with a pet in sight, the game stopped when any player joined or left. The game refuses `players = nil` on a drawing, though its documentation allows it. No test had a player join. Fixed for 0.0.28.
 - **It can fail:** with the fix from before 0.0.26 taken out, the save of 0.0.25 crashes on opening as it did then. A renamed bicycle and planter boxes that skip their update are caught too. A hive that keeps its old drawing is **not**: looks are only checked for what is left over.
-- **Known and accepted:** restoration ports, collectors and sprinklers lose the water inside them on every update, which the game does. In saves of 0.0.25, a force that never made garden grass must earn Gardening before it can make it, and without Space Age the seed bomb too.
+- **Known and accepted:** restoration ports, collectors and sprinklers lose the water inside them on every update, which the game does.
 - **Not covered:** open windows, hand crafting, a queue of research, several real players at once, and other mods beside ours. Research queues and half-made crafts were tested by hand for 0.0.27.
 
 For 1, run once with a random seed now and then and print it: a fixed seed alone would hide faults that depend on the map. For 5, run it on this computer with other games closed. GitHub's shared computers are too uneven for timings.

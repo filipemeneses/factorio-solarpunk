@@ -55,6 +55,7 @@ end
 function lib.on_init() storage.steps = true end
 
 function lib.on_configuration_changed(change)
+  storage.gardening = nil -- until 0.27.0: the tiles grown round planter boxes, which earned Gardening
   -- Added to a game that is under way, the mod opens as in a new one.
   local ours = change.mod_changes["solarpunk"]
   if ours and not ours.old_version then return end
@@ -66,6 +67,17 @@ function lib.on_configuration_changed(change)
     if not stepless and before.kept and older("0.22.0") then return kept(force, before.kept) end
     return before.since and older(before.since) and earned(force, technology)
   end
+  -- Technologies that open what was there from the start.
+  local function start()
+    for name, before in pairs(prototypes.mod_data["solarpunk-steps"].data) do
+      if before.start and older(before.start) then
+        for _, force in pairs(game.forces) do
+          if force.technologies[name] then force.technologies[name].researched = true end
+        end
+      end
+    end
+  end
+  if older("0.0.26") then start() end -- until then all that waits for Gardening was there from the start too
   local more = true
   while more do -- one may wait for another
     more = false
@@ -79,6 +91,7 @@ function lib.on_configuration_changed(change)
       end
     end
   end
+  start() -- in later saves last: who hadn't earned Gardening doesn't get what waited for it
 end
 
 return lib

@@ -1,4 +1,4 @@
--- Planter boxes: they drink, wait when dry, turn the ground in reach into garden and so earn Gardening.
+-- Gardening opens planter boxes for red science. They drink, wait when dry and turn the ground in reach into garden.
 
 return function(say, expect, lab_surface)
   local P = {}
@@ -45,11 +45,28 @@ return function(say, expect, lab_surface)
       p.enabled, p.diffusion_ratio, p.ageing = true, 0, 0
 
       local force = game.forces.player
-      expect(force.recipes[BOX].enabled, "a planter box from the start")
-      expect(not force.recipes[GRASS].enabled, "garden grass waits")
-      expect(not force.recipes["solarpunk-seed-bomb"].enabled, "so does the seed bomb")
-      force.technologies["solarpunk-rainwater-collector"].researched = true -- how it opens is tested in steps
-      expect(force.recipes["solarpunk-rainwater-collector"].enabled, "the collector comes with its technology")
+      local SAPLING = "solarpunk-sapling" .. (script.active_mods["space-age"] and "-from-wood" or "")
+      local opens, COLLECTOR = {BOX, "solarpunk-sprinkler", GRASS, SAPLING}, "solarpunk-rainwater-collector"
+      for _, name in pairs(opens) do expect(not force.recipes[name].enabled, name, "waits for Gardening") end
+      for name, before in pairs{[TECH] = "automation-science-pack", [COLLECTOR] = TECH} do -- one after the other, at the same price
+        local technology = prototypes.technology[name]
+        local packs = technology.research_unit_ingredients
+        expect(table_size(technology.prerequisites) == 1 and technology.prerequisites[before], name, "comes right after", before)
+        expect(not technology.research_trigger and technology.research_unit_count == 10 and #packs == 1 and packs[1].name == "automation-science-pack"
+          and packs[1].amount == 1, name, "costs ten red packs")
+      end
+      force.technologies[TECH].researched = true
+      for _, name in pairs(opens) do expect(force.recipes[name].enabled, name, "comes with Gardening") end
+      for _, name in pairs{COLLECTOR, "solarpunk-seed-bomb"} do expect(not force.recipes[name].enabled, name, "has a technology of its own") end
+      -- Its first water: whoever has red science can build a pump and pipes for the sprinkler.
+      local known = {}
+      local function learn(technology) for name, first in pairs(technology.prerequisites) do known[name] = true learn(first) end end
+      learn(prototypes.technology[TECH])
+      for _, name in pairs{"offshore-pump", "pipe"} do
+        local open = prototypes.recipe[name].enabled
+        for first in pairs(known) do for _, effect in pairs(prototypes.technology[first].effects) do open = open or effect.recipe == name end end
+        expect(open, name, "is there before Gardening")
+      end
 
       -- What a garden meets on its way.
       lay("concrete", 3, -2, 5, 2)
@@ -87,8 +104,6 @@ return function(say, expect, lab_surface)
       status("watered", P.a, "growing")
       local grown = grass(0, 0, 10)
       expect(grown > 3 and grown < 15, "a young garden", grown)
-      local technology = game.forces.player.technologies[TECH]
-      expect(not technology.researched and technology.saved_progress > 0, "progress", technology.saved_progress)
       if P.hive then
         expect(P.hive.custom_status.label[1] == "solarpunk.beehive-empty", "boxes are no flowers to bees", P.hive.custom_status.label[1])
       end
@@ -96,8 +111,6 @@ return function(say, expect, lab_surface)
     end,
     function()
       local force = game.forces.player
-      expect(force.technologies[TECH].researched, "four boxes earned Gardening")
-      expect(force.recipes[GRASS].enabled, "garden grass can be crafted")
       for _, name in pairs{"solarpunk-beehive", "solarpunk-daisugi-grove"} do
         expect(not force.technologies[name].researched and force.technologies[name].saved_progress == 0, name, "takes science, not tiles")
       end

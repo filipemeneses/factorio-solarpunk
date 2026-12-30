@@ -168,7 +168,7 @@ end
 
 -- Tooltip rows belong to the entity. The last viewer removes them. 4201 and
 -- 4202 belong to the planter's permanent air-cleaning readout.
-local COUNT, GOAL, AIR, WATER = 4203, 4204, 4205, 4206
+local COUNT, PAUSED, AIR, WATER = 4203, 4204, 4205, 4206
 local function field(v, id, name, value)
   if v.fields[id] == value then return end
   if value then
@@ -197,11 +197,8 @@ local function clear(index)
   storage.garden_views[index] = nil
 end
 
-local function tell_planter(v, force)
+local function tell_planter(v)
   field(v, COUNT, "solarpunk.garden-space", tostring(v.open))
-  local tech = force.technologies["solarpunk-gardening"]
-  local grown = storage.gardening and storage.gardening[force.index] or 0
-  field(v, GOAL, "technology-name.solarpunk-gardening", tech and not tech.researched and (grown .. " / " .. garden.unlock_tiles) or nil)
   local icons = planters.sources(v.entity)
   for i, name in ipairs(icons) do icons[i] = "[img=item/" .. name .. "]" end
   field(v, WATER, "fluid-name.water", icons[1] and table.concat(icons, " "))
@@ -214,16 +211,16 @@ local function tell_hive(v)
   local settled = slot and storage.beehives.list[slot].settled
   field(v, COUNT, "solarpunk.garden-nectar", settled and tostring(total) or (total .. " / " .. forage.threshold))
   local paused = not settled and total < forage.threshold and settings.global["solarpunk-garden-growth-speed"].value == 0
-  field(v, GOAL, "solarpunk.fertilizer-growth-off", paused and "[img=item/solarpunk-garden-grass]" or nil)
+  field(v, PAUSED, "solarpunk.fertilizer-growth-off", paused and "[img=item/solarpunk-garden-grass]" or nil)
 end
 
-local function draw(v, force)
+local function draw(v)
   local round = v.name == BOX
   -- With one in the hand the ground has its colours already.
   if look(v, v.name, v.surface, round) and not hand_of(v.index) then
     paint(v, v.surface, v.index, v.left, v.top, v.width, rows_of(v.states, v.width, strong), round)
   end
-  if round then tell_planter(v, force) else tell_hive(v) end
+  if round then tell_planter(v) else tell_hive(v) end
   local pollution, limit = v.surface.get_pollution(v.position), clean_limit()
   field(v, AIR, "virtual-signal-name.solarpunk-signal-pollution", pollution > limit and (math.ceil(pollution) .. " > " .. limit) or nil)
 end
@@ -239,7 +236,7 @@ local function show(player, entity)
   }
   storage.garden_views = storage.garden_views or {}
   storage.garden_views[index] = v
-  draw(v, player.force)
+  draw(v)
 end
 
 local function point(player)
@@ -259,7 +256,7 @@ local function refresh()
       or player.selected ~= v.entity or v.entity.force ~= player.force then clear(index)
     else
       local pos = v.entity.position
-      if pos.x ~= v.position.x or pos.y ~= v.position.y then show(player, v.entity) else draw(v, player.force) end
+      if pos.x ~= v.position.x or pos.y ~= v.position.y then show(player, v.entity) else draw(v) end
     end
   end
 end

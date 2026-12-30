@@ -1,13 +1,14 @@
 -- How our things open: as the game's own do (the user, 2026-12-28; DESIGN.md).
 --
 -- What helps the factory costs science, about as much as the game's nearest neighbour. What is only nice to look at costs a little, and what belongs
--- together opens together. Free is what comes with a new place: the first garden (prototypes/base/gardening.lua), the first hot spring
+-- together opens together. Free is what comes with a new place: the first hot spring
 -- (prototypes/base/hot-springs.lua), the first thing made of a planet's own ground. All of that is on the research screen. Only the
 -- retired machines aren't, as they are too many: each opens once its machine has been made, and scripts/steps.lua tells the players.
 --
 -- A technology: {name, opens = its recipes, if not only the one it is named after, needs = technologies that come first, cost = {rounds, seconds, packs},
 --   words = true if it has a name and a text of its own, instead of those of its first item,
 --   was = the technologies that opened all of this until 0.16.0, none for what was there from the start,
+--   start = the version until which some of it was there from the start: a save from before has the technology,
 --   kept = what opened some of it from 0.17.0 to 0.21.2, where the game itself can't tell (migrations/solarpunk-0.22.0.json): `needs`, and `count` of `after` made}.
 --   A save that had any of it by then keeps it, and gets the rest of the technology with it: scripts/steps.lua. A technology without `was` is newer.
 local PACKS = {r = "automation", g = "logistic", b = "chemical", p = "production", y = "utility", w = "space", V = "metallurgic", G = "agricultural", F = "electromagnetic", A = "cryogenic"}
@@ -20,8 +21,11 @@ local TECHNOLOGIES =
   {"solarpunk-garden-furniture", words = true, needs = {"solarpunk-timberwork"}, cost = {10, 10, "r"},
    opens = {"solarpunk-timber-bench", "solarpunk-timber-signpost", "solarpunk-garden-clutter"}, was = {}},
 
-  -- The planter box's first water, then its garden, then all that grows from there.
-  {"solarpunk-rainwater-collector", needs = {"automation-science-pack"}, cost = {10, 10, "r"}, was = {"steam-power"}},
+  -- The planter box with what it takes to grow a garden, then all that grows from there. Whoever makes red science has a pump and pipes
+  -- already, so the sprinkler can be a box's first water. The collector is for where no lake is near.
+  {"solarpunk-gardening", words = true, needs = {"automation-science-pack"}, cost = {10, 10, "r"}, start = "0.28.0",
+   opens = {"solarpunk-planter-box", "solarpunk-sprinkler", "solarpunk-garden-grass", "solarpunk-sapling"}},
+  {"solarpunk-rainwater-collector", needs = {"solarpunk-gardening"}, cost = {10, 10, "r"}, was = {"steam-power"}},
   {"solarpunk-hedges", words = true, needs = {"solarpunk-gardening"}, cost = {20, 10, "r"},
    opens = {"solarpunk-hedge", "solarpunk-hedge-arch", "solarpunk-topiary"}, was = {}},
   {"solarpunk-garden-paths", words = true, needs = {"solarpunk-gardening"}, cost = {20, 10, "r"},
@@ -169,7 +173,7 @@ for _, technology in ipairs(TECHNOLOGIES) do
     effects = effects,
     unit = {count = technology.cost[1], time = technology.cost[2], ingredients = ingredients},
   }})
-  if technology.was or technology.kept then before[name] = {was = technology.was, kept = technology.kept} end
+  if technology.was or technology.kept or technology.start then before[name] = {was = technology.was, kept = technology.kept, start = technology.start} end
 end
 
 data:extend({{type = "mod-data", name = "solarpunk-steps", data = before}}) -- for scripts/steps.lua

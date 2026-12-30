@@ -30,7 +30,6 @@
 local built = require("scripts.built")
 local garden = require("prototypes.base.planter-garden")
 local garden_air = require("scripts.garden-air")
-local gardening = require("scripts.gardening")
 local own_tiles = require("scripts.own-tiles")
 local queue = require("scripts.queue")
 local planting = require("scripts.planting")
@@ -269,7 +268,6 @@ local function grow(record, seconds)
   end
   if not tiles[1] then return end
   own_tiles.set(surface, tiles, true)
-  for _ = 1, #tiles do gardening.grew(box.force) end
 end
 
 local LIGHTS = {["needs-water"] = "yellow", ["dirty-air"] = "yellow", ["no-water-yet"] = "yellow"}

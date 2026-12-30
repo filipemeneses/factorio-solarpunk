@@ -7,8 +7,6 @@ local LOSES_FLUID = -- the engine empties machines with a fixed recipe on any ch
 {
   [P .. "restoration-port"] = true, [P .. "rainwater-collector"] = true, [P .. "sprinkler"] = true,
 }
--- Until 0.0.25 everyone could make these from the start. Now they wait for Gardening, unless the force has made garden grass.
-local WAITS_FOR_GARDENING = {[P .. "garden-grass"] = true, [P .. "seed-bomb"] = true}
 -- The end of the journey, in a save from before 0.26.0: the first ship is the oldest that still flies, a dome aboard it grows a tree with
 -- whatever engines it has, and whoever sits under a tree gets a film of what the mod found.
 local TREE, DOME, BENCH = "solarpunk-journey-tree", "solarpunk-garden-dome", "solarpunk-timber-bench"
@@ -71,9 +69,6 @@ local _, swell = pcall(require, "__solarpunk__.prototypes.base.swell")
 local SWAPPED = P .. "solar-furnace"
 -- Until 0.25.0 steam thrusters had a fifth of the push they have now. Those that stand keep it, under another name.
 local ENGINE = "steam-thruster"
-local NEVER_MADE_GRASS = {newcomer = true, enemy = true, neutral = true, veteran = true, ["made fences"] = true, ["made refined concrete"] = true}
-
-local function waits(force, recipe) return NEVER_MADE_GRASS[force] and storage.saved_by == "0.0.25" and WAITS_FOR_GARDENING[recipe] end
 
 local function made(force, item)
   local count = 0
@@ -101,7 +96,7 @@ return function(t, look)
       for kind, list in pairs(force) do for k in pairs(list) do
         -- Since 0.22.0 five technologies open several things that had a step each. What counts is that all of those stay open.
         if kind == "techs" and not prototypes.technology[k] and prototypes.recipe[k] then goto continue end
-        if (prototypes.recipe[k] or prototypes.technology[k]) and not waits(name, k) then expect(now[name][kind][k], when .. ":", name, "lost", kind, k) end
+        if prototypes.recipe[k] or prototypes.technology[k] then expect(now[name][kind][k], when .. ":", name, "lost", kind, k) end
         if k:find("^solarpunk") then expect(prototypes.recipe[k] or prototypes.technology[k], when .. ": no longer exists:", k) end
         ::continue::
       end end
@@ -143,7 +138,7 @@ return function(t, look)
       if name:find("^solarpunk") and #technology.research_unit_ingredients > 0 then
         for _, force in pairs(game.forces) do
           local had, was = false, before.forces[force.name]
-          for _, effect in pairs(technology.effects) do had = had or effect.type == "unlock-recipe" and effect.recipe:find("^solarpunk") and was.recipes[effect.recipe] and not waits(force.name, effect.recipe) end
+          for _, effect in pairs(technology.effects) do had = had or effect.type == "unlock-recipe" and effect.recipe:find("^solarpunk") and was.recipes[effect.recipe] end
           local is = force.technologies[name].researched
           expect(is or not had, when .. ":", name, "was lost by", force.name)
           expect(had or stepless or not is or was.techs[name], when .. ":", name, "was given to", force.name, "for nothing")

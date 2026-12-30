@@ -246,8 +246,10 @@ Every item's numbers and recipe are in [ITEMS.md](ITEMS.md).
 What helps your factory costs science packs, about as many as the nearest thing in the game itself. What is only nice to look at
 costs a little, and opens in small groups: Timberwork, Garden furniture, Garden paths, Hedges, Overgrown paving, Lava casting, Fungus growing, Scrap art, Ice carving.
 
-Gardening takes no science packs. Grow 50 tiles of garden around planter boxes to earn it. A retired machine opens once you
-have made the real one.
+A garden starts with Gardening. For 10 automation science packs it opens the planter box, the sprinkler, garden grass and saplings.
+The rainwater collector comes after it, for another 10.
+
+A retired machine takes no science packs. It opens once you have made the real one.
 
 What an older save has already opened stays open.
 
@@ -261,8 +263,7 @@ or hive under the mouse would reach. Point at a placed one to see its own ground
 | Planter box | Existing garden | Room to grow | Blocked ground, such as paving or ore |
 | Beehive | Flowers with nectar | Garden grass that can bloom | Ground without nectar |
 
-A planter's tooltip shows open tiles, nearby water sources
-and the whole team's progress towards Gardening. A hive's tooltip counts nectar. A meadow tile counts for one,
+A planter's tooltip shows open tiles and nearby water sources. A hive's tooltip counts nectar. A meadow tile counts for one,
 a cottage garden for two, a flower garden for three and a flower carpet for four.
 
 At 25 nectar in clean air by day, a scout circles the entrance while the swarm is on its way. Turning off ambient
@@ -630,7 +631,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |
 | `ambient-woods`, `ambient-woods-train` | Birds that rise from healthy woods, and from no others; a passing train | `-Ticks 30000` |
 | `garden-overlay` | Private sector grids, placement previews, water connections, paving, pollution and nectar tooltips | `-Ticks 6000` |
-| `planter-garden` | Planter boxes drinking, growing a garden, earning Gardening and the Daisugi grove | `-Ticks 100000` |
+| `planter-garden` | What Gardening opens and costs, planter boxes drinking and growing a garden | `-Ticks 100000` |
 | `planter-chunk` | What planter boxes in one chunk absorb together | `-Ticks 60000` |
 | `planter-tooltip` | What a planter box says it absorbs, against what really leaves the air: wilting, dry, in dirty and in clean air, in a full chunk, copied and moved | `-Ticks 60000` |
 | `daisugi-grove` | A whole round of thirty poles and two more: water, power, wood, each pole's height, the arm, clones. `daisugi-grove-turned`: groves that face all four ways, and turning one while its arm is at work | `-Ticks 135000` |
@@ -667,7 +668,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
 | `dry-start` | The dry start on four maps: desert all round, enough wood at the first lake, no nest near it, half the pollution taken up, and nothing of it on an ordinary map. With Alien Biomes it isn't offered | `-Ticks 60000` |
 | `unlocks` | Every recipe of the mod can be made once its technology is researched, and the bomb's wood | |
-| `steps` | How everything opens (`prototypes/steps.lua`): three recipes at the start, science opens the rest and nothing else does, no technology asks for a pack before you can make it, and each free step opens as soon as its thing has been made, and never before | `-Setup space-age` for its retired machines and Vulcanus |
+| `steps` | How everything opens (`prototypes/steps.lua`): two recipes at the start, science opens the rest and nothing else does, no technology asks for a pack before you can make it, and each free step opens as soon as its thing has been made, and never before | `-Setup space-age` for its retired machines and Vulcanus |
 | `retrofit` | The retrofit workbench: exact parts in and one machine out, there and nowhere else, no modules or beacons, quality in gives quality out, and a recycler gives back the normal recipe's parts, never an old machine | `-Setup space-age` for quality and the recycler |
 | `solar-canopy` | The solar canopy: three panels' power, a pole anywhere under the roof, no two roofs over each other, what fits under it, and swapping it with the timber canopy, by hand and by robots | `-Setup space-age` for quality and where it can stand |
 | `pocket-forest` | Pocket forests: how close saplings have to stand, what comes up among them, how fast and on which ground, and that wild woods and grown ones are left alone | `-Ticks 100000` |

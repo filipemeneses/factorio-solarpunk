@@ -31,7 +31,7 @@ script.on_init(function()
   s.set_tiles(tiles)
 
   local f = game.forces.player
-  assert(f.recipes[NAME].enabled, "from the start")
+  assert(not f.recipes[NAME].enabled and f.technologies["solarpunk-gardening"], "waits for Gardening")
   for _, i in pairs(f.recipes[NAME].ingredients) do
     assert(i.type == "item" and (i.name == "wood" or i.name == "stone-brick"), "no pipes or circuits")
   end

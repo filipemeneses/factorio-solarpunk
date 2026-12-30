@@ -80,8 +80,8 @@ if petroleum then
 end
 
 -- Daisugi grove: 40% of what K2's greenhouse grows on the same 7x7, for a fifth of its power. That it needs no seeds is all it has
--- over the greenhouse, so it is there as early (the user, 2026-12-25): it comes right after the rainwater collector instead of
--- Gardening, and is built of iron beams, as the greenhouse, instead of steel.
+-- over the greenhouse, so it is there as early (the user, 2026-12-25): it comes right after the rainwater collector, and is
+-- built of iron beams, as the greenhouse, instead of steel.
 local grove, collector = "solarpunk-daisugi-grove", "solarpunk-rainwater-collector"
 raw["recipe"]["solarpunk-daisugi-cutting"].results[1].amount = 16
 swap(grove, "steel-plate", "kr-iron-beam")

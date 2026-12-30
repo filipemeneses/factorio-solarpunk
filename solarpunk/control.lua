@@ -21,7 +21,6 @@ local libraries =
   require("scripts.offshore-substation"),
   require("scripts.weather-vane"),
   require("scripts.overgrown-concrete"),
-  require("scripts.gardening"),
   require("scripts.steps"),
   require("scripts.planter-box"),
   require("scripts.planter-window"),

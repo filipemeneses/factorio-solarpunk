@@ -1,8 +1,8 @@
--- How our things open (prototypes/steps.lua): a new game starts with three of them. What costs science opens by research and by nothing else, all of it
+-- How our things open (prototypes/steps.lua): a new game starts with two of them. What costs science opens by research and by nothing else, all of it
 -- together. Each free step opens as soon as enough of what it waits for has been made, and never before: machines make all of it, two things by hand.
 
 return function(say, expect, lab_surface)
-  local START = {["solarpunk-gravel-path"] = true, ["solarpunk-timber-fence"] = true, ["solarpunk-planter-box"] = true}
+  local START = {["solarpunk-gravel-path"] = true, ["solarpunk-timber-fence"] = true}
   local TIMBERWORK = {["solarpunk-boardwalk"] = true, ["solarpunk-pier"] = true, ["solarpunk-timber-fence-gate"] = true, ["solarpunk-timber-wall"] = true,
     ["solarpunk-timber-wall-gate"] = true} -- all that Timberwork opens
   local force, player, surface, steps, machines, lab

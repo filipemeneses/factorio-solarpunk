@@ -9,7 +9,6 @@ require("prototypes.base.sapling")
 require("prototypes.base.pocket-forest")
 require("prototypes.base.planter-box")
 require("prototypes.base.sprinkler")
-require("prototypes.base.gardening")
 require("prototypes.base.daisugi-grove")
 require("prototypes.base.timber-canopy")
 require("prototypes.base.solar-canopy") -- after the timber one, which it copies

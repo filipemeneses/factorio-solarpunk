@@ -166,7 +166,7 @@ early base, and can't replace a power plant.
 ## Unlock and recipes for B (proposals)
 
 - **Hot springs**, a technology after Fluid handling, earned by **walking up to your first spring**, not with science
-  packs. It fits the wish for technologies by deeds, and the engine already allows it, as Gardening does.
+  packs. It fits the wish for technologies by deeds, and the engine already allows it, as Gardening did until 0.27.0.
 - **Spring tap:** 10 steel, 10 stone brick, 10 pipe, 5 gears.
 - **Warm engine:** 8 engine units, 10 steel, 20 copper plate, 10 pipe, 5 green circuits.
 - **Warm pool:** 30 stone brick, 10 wood, 5 pipe.

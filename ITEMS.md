@@ -114,7 +114,7 @@ Water far from any lake, without power.
 | Power draw | None |
 | Footprint | 2×2 |
 | In Space Age | Nauvis and Gleba |
-| Unlock | Rainwater collector, red science |
+| Unlock | Rainwater collector, after Gardening |
 | Recipe | 6 iron plate + 4 copper plate + 2 pipe + 4 stone brick → 1 rainwater collector (2 s) |
 
 | Water by quality | Normal | Uncommon | Rare | Epic | Legendary |
@@ -154,7 +154,7 @@ Give it water and a garden grows around it. Dirty air only slows it down.
 | Click it | To choose from 6 plantings |
 | Absorbs | 0.5 pollution/min |
 | Footprint | 2×2 |
-| Unlock | From the start |
+| Unlock | Gardening, red science |
 | Recipe | 8 wood + 4 stone brick → 1 planter box (2 s) |
 
 ### Garden tiles

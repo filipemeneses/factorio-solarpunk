@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.28.0
+  Changes:
+    - Gardening is now researched, with 10 automation science packs, instead of earned by growing 50 tiles around planter boxes. It opens the planter box, the sprinkler, garden grass and saplings.
+    - The planter box waits for Gardening too, and is no longer there from the start.
+    - The rainwater collector comes after Gardening, for 10 automation science packs as before. Your first garden doesn't need it any more: a sprinkler on a pipe will do.
+    - In a game that is under way you have Gardening as soon as you load it.
+  Locale:
+    - The changed texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.27.0
 Date: 2026-12-29
   Features:

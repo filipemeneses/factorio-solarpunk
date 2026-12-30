@@ -119,7 +119,7 @@ local function garden_tile(def)
     {
       type = "recipe",
       name = def.name,
-      enabled = false, -- until Gardening: prototypes/base/gardening.lua
+      enabled = false, -- until Gardening: prototypes/steps.lua
       energy_required = def.recipe.energy,
       ingredients = def.recipe.ingredients,
       results = {{type = "item", name = def.name, amount = def.recipe.count}},
