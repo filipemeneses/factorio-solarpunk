@@ -160,6 +160,7 @@ ridden.working_sound = -- tyres and chain: silent at rest, louder and quicker wi
 }
 
 local fallen = variant(fallen_name)
+fallen.deconstruction_alternative = name -- a planner that is to pick up bicycles picks up those that lie on their side too
 fallen.animation =
 {
   layers =

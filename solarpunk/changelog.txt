@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.28.1
+Date: 2026-12-30
+  Changes:
+    - A deconstruction planner that is set to pick up bicycles also picks up those lying on their side. Before, robots only took away the parked ones.
+    - A new map with the dry start keeps the formulas of its land. So the land you have yet to explore still fits the rest after an update of this mod changes the dry start, or if you remove the mod. Maps begun earlier stay as they are.
+    - The mod now asks for Factorio 2.1.28 or later, the stable version.
+---------------------------------------------------------------------------------------------------
 Version: 0.28.0
 Date: 2026-12-30
   Changes:

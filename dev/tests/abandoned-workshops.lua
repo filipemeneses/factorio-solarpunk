@@ -171,6 +171,7 @@ return function(say, expect, lab_surface)
           settings.starting_area = basic.starting_area
           for name, control in pairs(basic.autoplace_controls) do for key, value in pairs(control) do settings.autoplace_controls[name][key] = value end end
           for name, expression in pairs(basic.property_expression_names) do settings.property_expression_names[name] = expression end
+          settings.property_expressions = basic.property_expressions
         end)
         C.s.request_to_generate_chunks({0, 0}, 6)
         C.s.force_generate_chunk_requests()

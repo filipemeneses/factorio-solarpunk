@@ -141,6 +141,27 @@ return function(say, expect, lab_surface)
       for _, pack in pairs(technology.research_unit_ingredients) do -- Krastorio 2 puts its basic tech card beside every early science
         expect(pack.name == "automation-science-pack" or pack.name == "kr-basic-tech-card", "red science only, not", pack.name)
       end
+
+      -- A planner told to pick up bicycles takes those that lie on their side too, but not one that someone rides, and any other
+      -- planner leaves them all.
+      local surface = lab_surface("bicycle-planner")
+      local standing = surface.create_entity{name = PARKED, position = {0, 0}, force = "player", raise_built = true}
+      local lying = surface.create_entity{name = FALLEN, position = {5, 0}, force = "player", raise_built = true}
+      local ridden = surface.create_entity{name = RIDDEN, position = {10, 0}, force = "player"}
+      ridden.set_driver(surface.create_entity{name = "character", position = {10, 4}, force = "player"})
+      local inventory = game.create_inventory(1)
+      local planner = inventory[1]
+      planner.set_stack("deconstruction-planner")
+      local function marks()
+        planner.deconstruct_area{surface = surface, force = "player", area = {{-5, -5}, {15, 3}}}
+        return standing.to_be_deconstructed(), lying.to_be_deconstructed(), ridden.to_be_deconstructed()
+      end
+      local a, b, c = marks()
+      expect(not (a or b or c), "a planner with an empty list marks bicycles", a, b, c)
+      planner.set_entity_filter(1, PARKED)
+      a, b, c = marks()
+      expect(a and b and not c, "a planner for bicycles marks parked, fallen, ridden", a, b, c)
+      inventory.destroy()
       return 1
     end,
   }
