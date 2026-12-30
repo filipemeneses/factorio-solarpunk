@@ -187,6 +187,7 @@ The last thing to grow, with Space Age or without.
 - **Space Age**: solar machines and biogas work on every planet. Sun and wind are weaker on some. [All the details](https://github.com/filipemeneses/factorio-solarpunk/blob/main/README.md#with-space-age)
 - **Alien Biomes**: sand and soil of every colour turn green, and new trees are the kinds that grow wild there.
 - **Krastorio 2**: our solar, train, biogas and steam machines match its numbers, with and without Spaced Out.
+- **Electric Grid**, once it runs on today's Factorio: our poles are made of its own and follow its rules.
 
 &nbsp;
 
@@ -240,6 +241,16 @@ Every item's numbers and recipe are in [ITEMS.md](ITEMS.md).
 - Digesters make Krastorio's own fertilizer, and ports and gardens take it. You can research the daisugi grove right after the rainwater collector.
 - Our wind turbine is called steel wind turbine there.
 - With Spaced Out, tree seeds and seed bombs come with Gardening, and our wind machines follow its planets.
+
+### With Electric Grid
+
+Electric Grid 1.33.0 doesn't start on Factorio 2.1.22 or later, and Solarpunk needs 2.1.26. From the version of it that does:
+
+- What we make of the game's poles is made of its own.
+- The lamp-post pole and the charging post are wired like its small pole, the wind pole like its big one, and the offshore substation like its huge one. Tooltips tell.
+- Sun lilies wire themselves to small and medium poles only.
+- The wind pole reaches as far as its big pole and only carries power. Its rotor works as always.
+- Offshore wind comes after Transformators.
 
 ### Research
 
@@ -535,7 +546,7 @@ solarpunk/                   the mod itself (this folder is what ships)
 dev/run.ps1                  isolated test profiles (base / recycler / space-age)
 dev/check.py                 runs every test and check, with one table at the end
 dev/page.py                  makes the mod page's pictures and checks its pages
-dev/stand-ins/               small mods that change the game as Krastorio 2 and Spaced Out do, for the tests
+dev/stand-ins/               small mods that change the game as other mods do (Krastorio 2, Spaced Out, Electric Grid, Bob's Logistics), for the tests
 dev/krastorio_texts.py       makes locale/*/krastorio.cfg, the texts that differ with Krastorio 2
 ```
 
@@ -565,7 +576,7 @@ This needs Python and the game, on Windows or a Mac (`dev/bench/system.py` holds
 | `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, and sheets that could be stored smaller. The last needs Pillow: start it with the Python of factorio-art's `.venv` |
 | `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
 | `old-saves` | Saves of three releases (0.0.25, 0.16.0 and the newest), each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
-| `tests` | Every test and scenario below, on the base game and on Space Age. With stand-ins for Krastorio 2 and Spaced Out only the least: does it load, are our numbers right, can everything be made |
+| `tests` | Every test and scenario below, on the base game and on Space Age. With stand-ins for Krastorio 2, Spaced Out and Electric Grid only the least: does it load, are our numbers right, can everything be made |
 
 Run one part with `python dev\check.py reload`, and some tests with `python dev\check.py tests beehive`. All maps have the
 same seed. The long measurements `balance-cloud-*`, `balance-land-*`, `balance-drive`, `balance-garden-*` and `balance-port` check nothing, so they only run when named. Now and then use `tests --seed random`, as some faults depend on the map. A new test needs no entry anywhere:
@@ -692,6 +703,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `offshore-wind` | Offshore wind turbine and substation: which substation gathers which turbine, that its cables carry the power and nothing joins by itself, robots, blueprints, copies, undo, quality, two teams, landfill, and where they can stand | `-Setup space-age` for quality and planets |
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |
+| `electric-grid` | Electric Grid: nothing of ours needs a pole that can't be made, the wind pole's reach, and what sun lilies are wired to, whichever was built or taken away first | `python dev\check.py tests electric-grid`, or `-ExtraMods` with the mod itself |
 | `alien-biomes`, `alien-biomes-fade` | Alien Biomes: what grows on its ground, restoring, wearing out, the sprayer, layers; the desert's return | `-ExtraMods`, `-Ticks 200000`, `1300000` |
 | `krastorio-numbers`, `krastorio-kiln`, `krastorio-grove`, `krastorio-sun`, `krastorio-saplings`, `krastorio-wind`, `krastorio-retrofit` | Krastorio 2 and Spaced Out: names, energy from wood to petroleum, glass, the one fertilizer, how good the solar locomotive is at most, no pollution, what brings the grove, a day of sun, Gardening's saplings, and the wind of Vulcanus up to legendary turbines. The numbers that other tests expect with it are in `dev/tests/numbers.lua` | `-Setup space-age`, `-ExtraMods dev\stand-ins`, `-Ticks 100000` |
 | `rover-sprayer`, `rover-sprayer-sweep`, `rover-sprayer-tonic`, `rover-sprayer-jobs` | The solar rover's sprayer: the strip it greens at full speed, how tonic is loaded and how long it lasts, fires, planter boxes, no harm | |
@@ -710,7 +722,7 @@ them. `alien-biomes` and `alien-biomes-fade` need Alien Biomes and Alien Biomes 
 powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Test alien-biomes -Ticks 200000 -ProfileSuffix ab -ExtraMods C:\path\to\mods
 ```
 
-`dev/stand-ins` holds two small mods named `Krastorio2` and `Krastorio2-spaced-out`. They are not those mods: they only repeat
+`dev/stand-ins` holds small mods with the names of others, such as `Krastorio2` and `electric-grid`. They are not those mods: they only repeat
 what those change where it touches ours, from reading their source, so that the tests need no download. To test with the real
 ones, unpack them and what they need, and pass their folder as above.
 

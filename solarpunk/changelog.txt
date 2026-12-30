@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.28.1
+Date: 2026-12-30
+  Compatibility:
+    - Electric Grid, from the first version of it that runs on Factorio 2.1.26 or later. Its version 1.33.0 doesn't.
+    - What was made of the game's own poles is made of Electric Grid's there: the charging post, the wind pole, the offshore substation and the retrofitted lamp-post pole. Nobody could make them before, as Electric Grid switches off the game's poles.
+    - Sun lilies wire themselves only to small and medium poles there, so they don't join the two sides of a Transformator.
+    - The wind pole reaches as far as a big pole there, and like that it only carries power. Its rotor feeds the network as before.
+    - Offshore wind comes after Transformators there, as the offshore substation is wired to huge poles.
+    - Tooltips tell which of its poles each of ours is wired like.
+  Locale:
+    - The new text comes in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.28.0
 Date: 2026-12-30
   Changes:

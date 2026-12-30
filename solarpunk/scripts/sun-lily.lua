@@ -8,6 +8,61 @@ local swell = require("prototypes.base.swell")
 local LILY = "solarpunk-sun-lily"
 local POWER = "solarpunk-sun-lily-power"
 local POLE = "solarpunk-sun-lily-pole"
+local COPPER = defines.wire_connector_id.pole_copper
+
+-- With Electric Grid a lily is wired as its small pole is: to small and medium ones. The game knows nothing of such rules, so it leaves lilies alone
+-- then (prototypes/compat/electric-grid.lua), and all their wires are laid here. The game's own poles stand in abandoned places and older parts of a base.
+local SMALL, allowed = nil, {} -- their names, as a list and as keys
+if script.active_mods["electric-grid"] then
+  SMALL = {}
+  for _, name in pairs({
+    POLE, "solarpunk-lamp-post-pole", "solarpunk-charging-post", "eg-small-electric-pole", "eg-small-iron-electric-pole", "eg-ugp-small-electric-pole",
+    "eg-medium-electric-pole", "small-electric-pole", "small-iron-electric-pole", "medium-electric-pole",
+  }) do
+    if prototypes.entity[name] then SMALL[#SMALL + 1], allowed[name] = name, true end
+  end
+end
+
+-- storage.sun_lily_shore, only with Electric Grid: {surface, position} of each pole near a lily, by the pole's registration number
+local function remember(pole)
+  storage.sun_lily_shore = storage.sun_lily_shore or {}
+  storage.sun_lily_shore[script.register_on_object_destroyed(pole)] = {surface = pole.surface_index, position = pole.position}
+end
+
+-- Lays the wires that Electric Grid allows between a pole and those of `names` in reach, as the game does it: the nearest first, and none to a pole
+-- that a neighbour of this one is wired to already.
+local function wire(pole, names)
+  local at, from, others = pole.position, pole.get_wire_connector(COPPER, true), {}
+  for i, other in ipairs(pole.surface.find_entities_filtered{
+    name = names, force = pole.force, position = at, radius = pole.prototype.get_max_wire_distance(pole.quality),
+  }) do
+    local there = other.position
+    if other ~= pole then others[#others + 1] = {far = (there.x - at.x) ^ 2 + (there.y - at.y) ^ 2, i = i, to = other.get_wire_connector(COPPER, true)} end
+  end
+  table.sort(others, function(a, b) return a.far < b.far or a.far == b.far and a.i < b.i end)
+  for _, other in ipairs(others) do
+    if from.can_wire_reach(other.to) then
+      if not from.have_common_neighbour(other.to) then from.connect_to(other.to, true) end
+      for _, one in pairs({pole, other.to.owner}) do if one.name ~= POLE then remember(one) end end
+    end
+  end
+end
+
+-- Where Electric Grid was added to a game under way, a lily may still be wired to a big pole. Nobody can cut that by hand, as its pole is hidden.
+local function rewire(lily)
+  local from = lily.get_wire_connector(COPPER, true)
+  for _, old in pairs(from.connections) do
+    if not allowed[old.target.owner.name] then from.disconnect_from(old.target, old.origin) end
+  end
+  wire(lily, SMALL)
+end
+
+-- A lily or a pole near one is gone, and its wires with it. The game would wire its neighbours to each other, but for lilies.
+local function mend(surface, position)
+  for _, pole in ipairs(surface.find_entities_filtered{name = POLE, position = position, radius = prototypes.entity[POLE].get_max_wire_distance()}) do
+    rewire(pole)
+  end
+end
 
 -- storage.sun_lilies: {pole, power} of each lily, by the lily's registration number
 local function add_parts(lily)
@@ -24,6 +79,7 @@ local function add_parts(lily)
       parts[key] = part
     end
   end
+  if SMALL and parts.pole then rewire(parts.pole) end
   lily.graphics_variation = swell.variation(lily.position)
 end
 
@@ -38,14 +94,17 @@ end
 -- A pole from a blueprint only gets the wires drawn there, and hidden poles are never in one. So it is wired
 -- to the nearest lily here, unless they already share a network.
 local function reach_out(pole)
+  if SMALL then
+    if allowed[pole.name] then wire(pole, POLE) end
+    return
+  end
   local surface = pole.surface
   local lilies = surface.find_entities_filtered{
     name = POLE, force = pole.force, position = pole.position, radius = pole.prototype.get_max_wire_distance(pole.quality),
   }
   local lily = surface.get_closest(pole.position, lilies)
   if not lily or lily.electric_network_id == pole.electric_network_id then return end
-  local copper = defines.wire_connector_id.pole_copper
-  local from, to = pole.get_wire_connector(copper, true), lily.get_wire_connector(copper, true)
+  local from, to = pole.get_wire_connector(COPPER, true), lily.get_wire_connector(COPPER, true)
   if from.can_wire_reach(to) then from.connect_to(to, true) end
 end
 
@@ -76,11 +135,20 @@ lib.events[defines.events.script_raised_teleported] = function(event)
 end
 
 lib.events[defines.events.on_object_destroyed] = function(event)
-  local lilies = storage.sun_lilies
-  local parts = lilies and lilies[event.registration_number]
+  local lilies, shore, id = storage.sun_lilies, storage.sun_lily_shore, event.registration_number
+  local parts, gone = lilies and lilies[id], shore and shore[id]
+  if gone then
+    shore[id] = nil
+    local surface = game.get_surface(gone.surface)
+    if SMALL and surface then mend(surface, gone.position) end
+  end
   if not parts then return end
+  lilies[id] = nil
+  local pole = parts.pole
+  local surface, position = nil, nil
+  if SMALL and pole and pole.valid then surface, position = pole.surface, pole.position end
   for _, part in pairs(parts) do if part.valid then part.destroy() end end
-  lilies[event.registration_number] = nil
+  if surface then mend(surface, position) end
 end
 
 return lib

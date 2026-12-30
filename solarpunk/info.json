@@ -1,6 +1,6 @@
 {
   "name": "solarpunk",
-  "version": "0.28.0",
+  "version": "0.28.1",
   "title": "Solarpunk",
   "author": "Pseudonimo",
   "factorio_version": "2.1",
@@ -9,6 +9,7 @@
     "base >= 2.1.26",
     "(?) Krastorio2",
     "(?) Krastorio2-spaced-out",
+    "(?) electric-grid",
     "? alien-biomes >= 0.8.0",
     "? elevated-rails >= 2.1.0",
     "? recycler >= 2.1.0",

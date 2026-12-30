@@ -1,0 +1,9 @@
+{
+  "name": "electric-grid",
+  "version": "1.33.0",
+  "title": "Stand-in for Electric Grid",
+  "author": "Pseudonimo",
+  "factorio_version": "2.1",
+  "description": "Not Electric Grid. It makes the same changes to the game where they touch Solarpunk, for Solarpunk's own tests. Not for players.",
+  "dependencies": ["base", "? space-age", "? recycler", "? Krastorio2", "? Krastorio2-spaced-out"]
+}

@@ -1415,6 +1415,7 @@ for name, steps in pairs(require("planter-chunk")(say, expect, lab_surface)) do 
 for name, steps in pairs(require("planter-tooltip")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("balance")(say, expect, lab_surface)) do tests[name] = steps end
 if script.active_mods["Krastorio2"] then for name, steps in pairs(require("krastorio")(say, expect, lab_surface)) do tests[name] = steps end end
+if script.active_mods["electric-grid"] then for name, steps in pairs(require("electric-grid")(say, expect, lab_surface)) do tests[name] = steps end end
 if script.active_mods["alien-biomes"] then for name, steps in pairs(require("alien-biomes")(say, expect)) do tests[name] = steps end end
 for name, steps in pairs(require("nest-slime")(say, expect)) do tests[name] = steps end
 for name, steps in pairs(require("daisugi-grove")(say, expect, lab_surface)) do tests[name] = steps end
