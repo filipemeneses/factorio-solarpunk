@@ -1,12 +1,12 @@
 ![SOLARPUNK in reclaimed steel, standing in a garden among solar furnaces, wind turbines, beehives and planter boxes. Hedges and topiaries, clipped into a locomotive, a spidertron and a gear, stand behind it. In front of it a solar locomotive charges at a timber station, and a solar rover and a cyclist pass each other on a mossy road. Below it a sprinkler rains over planter boxes, behind a painted fence, between a flagstone court and a pond with a pier. At the bottom, a line by Ruskin: “There is no wealth but life.”](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/solarpunk-world.webp)
 
-**Solarpunk is a Factorio mod about a hopeful future, where technology and nature grow together.** Your factory still grows, and the land comes alive around it. Energy is clean, old things are repaired and reused, and beauty is part of the reward. You decide what kind of engineer to be: the mod adds new ways to build, and never punishes you for the old ones. Everything is drawn to belong in Factorio, sturdy and industrial.
+**Solarpunk is a Factorio mod about a hopeful tomorrow, where steel and soil grow together.**
 
-It only adds to the game. Recipes, machines and technologies of the game stay as they are, you can skip any of ours, and you can add it to a base you already have.
+It only adds, never replaces. Vanilla stays untouched, every new piece is optional, and it drops straight into an existing base.
 
-Click a name for its numbers and recipe, or see how it [compares with Factorio's own items](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md).
+Click any name for its numbers, recipe, and [comparison to Factorio’s originals](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md).
 
-Most of the buildings are based on real machines, from a flower of solar panels to a tower built of wood. See [the real thing behind each one](https://github.com/filipemeneses/factorio-solarpunk/blob/main/SOURCES.md), with every source: news articles, Wikipedia pages and scientific papers.
+Most buildings echo real machines, from blooming solar panels to wooden towers. [Look behind each one](https://github.com/filipemeneses/factorio-solarpunk/blob/main/SOURCES.md) to find its inspiration, backed by news articles, Wikipedia, and scientific papers.
 
 &nbsp;
 
