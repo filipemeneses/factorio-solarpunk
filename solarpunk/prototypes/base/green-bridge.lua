@@ -1,8 +1,9 @@
 -- Green bridge: a planted hill over the rails, 14 x 6 tiles, so that the green on both sides is one piece again. The ramps at its two ends are solid earth between
 -- walls of stone, and the 8 tiles between them are free: two tracks with their signals, and everything else that fits under a timber canopy.
 --
--- An entity has one collision box, so the bridge itself stops nothing but the posts of canopies. scripts/green-bridge.lua puts a hidden solid end under
--- each ramp. The ends also draw what has to lie over a train: the bridge as a whole is drawn among the buildings, so that people stand in front of
+-- An entity has one collision box, so the bridge itself stops nothing but the posts of canopies and, as the game's own tall buildings do, elevated rails
+-- with their ramps: its meadow is nearly as high as they are, and the game would draw them through it. scripts/green-bridge.lua puts a hidden solid end
+-- under each ramp. The ends also draw what has to lie over a train: the bridge as a whole is drawn among the buildings, so that people stand in front of
 -- its ramps and behind them, and an end draws the span again over it all, and the southern ramp in front of a train from west to east. The feet of the
 -- bow at the far, northern end stand behind such a train: only the northern end draws them, so a bridge in the hand or as a ghost is without them.
 --
@@ -15,6 +16,8 @@ local gfx = require(path .. name .. "-graphics")
 local icon = "__solarpunk__/graphics/icons/green-bridge.png"
 local rock, brick = data.raw["simple-entity"]["big-rock"], data.raw["item"]["stone-brick"]
 local canopy_mask = data.raw["simple-entity-with-owner"]["solarpunk-solar-canopy-edge-lying"].collision_mask
+local mask = table.deepcopy(canopy_mask)
+mask.layers.elevated_rail = true -- a layer of the base game, there without Elevated Rails too
 
 local function picture(key, x, y, extra)
   local sprite = {filename = not (extra and extra.filenames) and path .. key .. ".png" or nil, scale = 0.5, draw_as_shadow = key:find("%-shadow$") ~= nil}
@@ -43,7 +46,7 @@ data:extend({
     dying_trigger_effect = table.deepcopy(rock.dying_trigger_effect),
     impact_category = "stone",
     collision_box = {{-half_long + 0.1, -half_wide + 0.1}, {half_long - 0.1, half_wide - 0.1}},
-    collision_mask = table.deepcopy(canopy_mask),
+    collision_mask = mask,
     -- Its ends don't stand on water.
     tile_buildability_rules =
     {

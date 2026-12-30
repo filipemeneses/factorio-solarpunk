@@ -1,5 +1,5 @@
--- The green bridge: trains and people pass under it both ways and its ends are solid, what may stand under it and what sends it back, and its
--- hidden ends however it is built, turned, moved, copied, upgraded or destroyed.
+-- The green bridge: trains and people pass under it both ways and its ends are solid, what may stand under it and what sends it back, that no elevated
+-- track runs through it, and its hidden ends however it is built, turned, moved, copied, upgraded or destroyed.
 return function(say, expect, lab_surface)
   local BRIDGE, END = "solarpunk-green-bridge", "solarpunk-green-bridge-end-"
   local ENDS = {END .. "west", END .. "east", END .. "north", END .. "south"}
@@ -132,6 +132,46 @@ return function(say, expect, lab_surface)
       expect(s.can_place_entity{name = "straight-rail", position = {99, -1}, direction = E, force = "player"}, "rails go under it afterwards too")
       expect(not s.can_place_entity{name = "transport-belt", position = {5.5, 0.5}, force = "player"}, "nothing in its ends")
       expect(not s.can_place_entity{name = "solarpunk-timber-canopy", position = {0.5, 1.5}, force = "player"}, "nor a canopy under it")
+      -- Elevated tracks and their ramps go round it: each fits on the free ground, and only those beside it once it stands there. An elevated rail
+      -- fits only where it goes on from supported ones, so a track leads up to each place. For the bridge that lies the other way, x and y change places.
+      if script.active_mods["elevated-rails"] then
+        local RAIL, RAMP, W = "elevated-straight-rail", "rail-ramp", defines.direction.west
+        local TURNED = {[N] = E, [E] = N, [S] = W}
+        local through = {{RAIL, 1, 3, N}, {RAIL, -7, 1, E}, {RAMP, -1, -6, N}, {RAMP, -1, -6, S}}
+        local beside = {{RAIL, 9, 3, N}, {RAIL, -7, 5, E}, {RAIL, -7, -5, E}, {RAMP, -1, -12, N}, {RAMP, -1, -12, S}}
+        for middle, way in pairs{[60] = N, [120] = E} do
+          local function spot(x, y, direction)
+            if way == E then x, y, direction = y, x, TURNED[direction] end
+            return {middle + x, y - 70}, direction
+          end
+          local function stand(name, x, y, direction)
+            local position, turned = spot(x, y, direction)
+            return put(name, position[1], position[2], {direction = turned})
+          end
+          local function fits(one)
+            local position, turned = spot(one[2], one[3], one[4])
+            return s.can_place_entity{name = one[1], position = position, direction = turned, force = "player"}
+          end
+          local function bridge_fits() return s.can_place_entity{name = BRIDGE, position = {middle, -70}, direction = way, force = "player"} end
+          for _, list in pairs{through, beside} do
+            for _, one in pairs(list) do
+              if one[1] == RAIL then -- the track that leads to it, from the south or the west
+                local dx, dy = one[4] == E and -1 or 0, one[4] == N and 1 or 0
+                for far = 2, 6, 2 do stand(RAIL, one[2] + dx * far, one[3] + dy * far, one[4]) end
+                stand("rail-support", one[2] + dx * 7, one[3] + dy * 7, one[4])
+              end
+              expect(fits(one), "free ground takes", one[1], one[2], one[3], way)
+            end
+          end
+          expect(bridge_fits(), "a bridge fits between elevated tracks", way)
+          local bridge = put(BRIDGE, middle, -70, {direction = way})
+          for _, one in pairs(through) do expect(not fits(one), "nothing elevated goes through it", one[1], one[2], one[3], way) end
+          for _, one in pairs(beside) do expect(fits(one), "but beside it", one[1], one[2], one[3], way) end
+          bridge.destroy()
+          stand(RAIL, 1, 3, N)
+          expect(not bridge_fits(), "nor does it go under a standing one", way)
+        end
+      end
       C.trains = {}
       for i, at in pairs{{1, 30, N}, {130, 1, E}} do
         local loco = put("locomotive", at[1], at[2], {direction = at[3]})

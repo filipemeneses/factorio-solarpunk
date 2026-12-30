@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.28.2
+Date: 2026-12-30
+  Bugfixes:
+    - Elevated rails and their ramps no longer go through a green bridge, where the track was drawn cut off on the meadow. They can still run right beside it. A roboport doesn't fit under it any more either. Crossings that already stand stay as they are.
+---------------------------------------------------------------------------------------------------
 Version: 0.28.1
 Date: 2026-12-30
   Changes:

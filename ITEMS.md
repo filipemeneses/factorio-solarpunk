@@ -700,7 +700,8 @@ A planted hill over the rails, so the meadow on both sides is one again.
 | | |
 |---|---|
 | Footprint | 14×6 |
-| Under it | Two tracks |
+| Under it | Two tracks, but no rail ramps |
+| Over it | No elevated rails |
 | Now and then | A roe deer crosses |
 | It is there | To look at |
 | In Space Age | Nauvis |
