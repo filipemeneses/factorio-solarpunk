@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.28.0
+Date: 2026-12-30
   Changes:
     - Gardening is now researched, with 10 automation science packs, instead of earned by growing 50 tiles around planter boxes. It opens the planter box, the sprinkler, garden grass and saplings.
     - The planter box waits for Gardening too, and is no longer there from the start.
