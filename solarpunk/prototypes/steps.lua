@@ -86,6 +86,9 @@ if mods["space-age"] then
      cost = {500, 60, "rgbwF"}},
     {"solarpunk-quick-charging-post", needs = {"electromagnetic-science-pack", "solarpunk-solar-locomotive", "solarpunk-retrofit-workbench"},
      cost = {200, 60, "rgbwF"}}, -- compat/quick-charging-post.lua
+    -- What takes bioflux and carbon fiber as well: as dear as Carbon fiber, with the packs of both planets (compat/gathering-vat.lua).
+    {"solarpunk-gathering-vat", opens = {"solarpunk-gathering-vat", "solarpunk-holmium-gathering"}, needs = {"electromagnetic-science-pack", "carbon-fiber"},
+     cost = {500, 60, "rgbwGF"}},
     -- Aquilo: from the first ice the path that is sawn from it. With its science pack what is carved to stand along it (compat/aquilo.lua, compat/figures.lua),
     -- once there is wax for a candle.
     {"solarpunk-ice-carving", words = true, needs = {"cryogenic-science-pack", "solarpunk-ice-path", "solarpunk-beehive"}, cost = {50, 60, "rgbwA"},

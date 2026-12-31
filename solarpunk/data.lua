@@ -67,6 +67,7 @@ if mods["space-age"] then
   require("prototypes.compat.fulgora")
   require("prototypes.compat.electric-launcher")
   require("prototypes.compat.quick-charging-post")
+  require("prototypes.compat.gathering-vat")
   require("prototypes.compat.aquilo")
   require("prototypes.compat.figures")
 end

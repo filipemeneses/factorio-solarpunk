@@ -1,0 +1,113 @@
+-- Gathering vat (5x5): bacteria draw holmium out of the concrete that scrap leaves over, on bioflux from Gleba (loaded only with Space Age).
+--
+-- Why it is worth a ship from Gleba (the balance solver, 2026-12-31): on Fulgora concrete is worth nothing, and a third of what a late factory costs hangs on
+-- holmium. A thousand scrap give 10 holmium ore and 60 concrete. At 30 concrete an ore that is a fifth more holmium from the same scrap, and an ore
+-- 18% cheaper: as much as the game's own steps are worth. At 40 nobody would feel it, at 20 nobody could leave it out. It can't replace scrap, as it lives on what scrap leaves.
+--
+-- 3 concrete a second is what an express belt of scrap brings: one vat for a belt. Water costs a tenth of the ice that comes with the concrete.
+--
+-- Two module slots: with productivity modules it stays as fair as without. No script. A better one is faster, as every machine.
+local wires = require("prototypes.circuit-wires")
+local item_sounds = require("__base__.prototypes.item_sounds")
+
+local name, gathering = "solarpunk-gathering-vat", "solarpunk-holmium-gathering"
+local icon = "__solarpunk__/graphics/icons/gathering-vat.png"
+local FULGORA = {{property = "magnetic-field", min = 99}} -- as the game's own things of Fulgora
+
+local function item(what, amount) return {type = "item", name = what, amount = amount} end
+
+-- Stand-ins until the vat has pictures of its own: the game's foundry is as large.
+local foundry = data.raw["assembling-machine"]["foundry"]
+
+-- Water runs through from side to side, so vats stand in a row on one pipe, and it is the same from everywhere.
+local joins = {}
+for side, at in pairs({north = {0, -2}, east = {2, 0}, south = {0, 2}, west = {-2, 0}}) do
+  joins[#joins + 1] = {flow_direction = "input-output", direction = defines.direction[side], position = at}
+end
+
+data:extend(
+{
+  {type = "recipe-category", name = gathering},
+  {
+    type = "recipe",
+    name = gathering,
+    categories = {gathering},
+    icons =
+    {
+      {icon = "__space-age__/graphics/icons/holmium-ore.png", icon_size = 64},
+      {icon = "__base__/graphics/icons/concrete.png", icon_size = 64, scale = 0.25, shift = {-8, -8}, draw_background = true},
+    },
+    subgroup = "fulgora-processes",
+    order = "b[holmium]-a[holmium-ore]-b[gathering]",
+    enabled = false, -- prototypes/steps.lua opens both
+    allow_productivity = true,
+    auto_recycle = false, -- or a recycler would make concrete out of holmium ore
+    energy_required = 20,
+    ingredients = {item("concrete", 60), item("bioflux", 1), {type = "fluid", name = "water", amount = 100}},
+    results = {item("holmium-ore", 2)},
+  },
+  {
+    type = "assembling-machine",
+    name = name,
+    icon = icon,
+    icon_size = 64,
+    flags = {"placeable-neutral", "placeable-player", "player-creation"},
+    minable = {mining_time = 0.3, result = name},
+    max_health = 400,
+    corpse = name .. "-remnants",
+    dying_explosion = "foundry-explosion",
+    collision_box = {{-2.2, -2.2}, {2.2, 2.2}},
+    selection_box = {{-2.5, -2.5}, {2.5, 2.5}},
+    damaged_trigger_effect = foundry.damaged_trigger_effect,
+    surface_conditions = FULGORA,
+    crafting_categories = {gathering},
+    fixed_recipe = gathering,
+    crafting_speed = 1,
+    module_slots = 2,
+    allowed_effects = {"consumption", "speed", "productivity", "pollution", "quality"},
+    energy_usage = "500kW",
+    energy_source = {type = "electric", usage_priority = "secondary-input"},
+    -- Bioflux that spoils in here needs no place of its own: the game puts the spoilage among the products, as in a biochamber. The inserter that fetches the
+    -- ore fetches it as well, and until then the vat waits (measured in 2.1.28; `trash_inventory_size` changes nothing).
+    fluid_boxes =
+    {
+      {production_type = "input", filter = "water", volume = 300, pipe_covers = pipecoverspictures(), pipe_connections = joins},
+    },
+    rotated_sound = require("prototypes.quiet-turn"),
+    circuit_connector = wires{26, 62.5, 59, 8},
+    circuit_wire_max_distance = assembling_machine_circuit_wire_max_distance,
+    graphics_set = table.deepcopy(foundry.graphics_set),
+    open_sound = foundry.open_sound,
+    close_sound = foundry.close_sound,
+    impact_category = "stone",
+  },
+  {
+    type = "item",
+    name = name,
+    icon = icon,
+    icon_size = 64,
+    subgroup = "production-machine",
+    order = "g[electromagnetic-plant]-s[" .. name .. "]",
+    inventory_move_sound = item_sounds.steam_inventory_move,
+    pick_sound = item_sounds.steam_inventory_pickup,
+    drop_sound = item_sounds.steam_inventory_move,
+    place_result = name,
+    stack_size = 20,
+    default_import_location = "fulgora",
+  },
+  {
+    type = "recipe",
+    name = name,
+    enabled = false,
+    energy_required = 10,
+    ingredients = {item("steel-plate", 50), item("holmium-plate", 20), item("carbon-fiber", 20), item("processing-unit", 10), item("pipe", 20)},
+    results = {item(name, 1)},
+  },
+})
+
+local remnants = table.deepcopy(data.raw["corpse"][foundry.corpse])
+remnants.name = name .. "-remnants"
+remnants.localised_name = {"remnant-name", {"entity-name." .. name}}
+remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
+remnants.order = remnants.order .. "-b[" .. name .. "]"
+data:extend({remnants})

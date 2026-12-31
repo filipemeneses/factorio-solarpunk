@@ -133,6 +133,15 @@ for scene, daytime in pairs{noon = 0, switch = SWITCH} do
     return made
   end}
 end
+-- Gathering vats at work, only with --space-age, against the game's foundry with a recipe that also takes something solid and a fluid.
+SCENES["gathering-vats"] = {name = S .. "gathering-vat", power = true, each = both(function(m) m.insert{name = "concrete", count = 120}; m.insert{name = "bioflux", count = 2} end, water(300))}
+SCENES["foundries-casting"] = {name = "foundry", power = true, each = function(m)
+  m.force.recipes["casting-low-density-structure"].enabled = true
+  m.set_recipe("casting-low-density-structure")
+  m.insert{name = "plastic-bar", count = 100}
+  m.insert_fluid{name = "molten-iron", amount = 1e4}
+  m.insert_fluid{name = "molten-copper", amount = 1e4}
+end}
 -- Half-moons, each with a desert of its own to green: at work up to tick 108000, and finished after that (--first 109000).
 SCENES["half-moons"] = {name = S .. "half-moon", pitch = 12, ground = "sand-1"}
 -- Living walls in rows, as a wall stands: whole, against stone-walls; every one damaged and healing for ten minutes; and hit again and again.
