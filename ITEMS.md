@@ -1166,9 +1166,10 @@ Gathers holmium ore from the concrete that scrap leaves over. Microbes raised on
 |---|---|
 | In | 3 concrete/s, 5 water/s, 3 bioflux a minute |
 | Out | 6 holmium ore a minute |
-| Keeps up with | A full express belt of scrap, and adds about a fifth to its holmium |
+| Keeps up with | A full express belt of scrap while it holds no modules, and adds about a fifth to its holmium |
 | Energy | 500 kW |
-| Module slots | 2, and beacons reach it |
+| Module slots | 2, and beacons reach it. Two productivity modules 3 give 20% more ore, but it takes 2.1 concrete/s then |
+| Takes | Concrete and bioflux of normal quality only |
 | Pipes | Water runs through, on all four sides |
 | Stands on | Fulgora |
 | Needs | Space Age |
@@ -1180,6 +1181,8 @@ Gathers holmium ore from the concrete that scrap leaves over. Microbes raised on
 | More scrap | 10 electric mining drills, 4 recyclers and belts for 600 more scrap a minute |
 | Scrap recycling productivity | Two more levels, 750 and 1,125 packs of five kinds |
 | **One gathering vat** | 5×5 tiles, 500 kW and a ship with bioflux |
+
+From the second level of scrap recycling productivity on, a belt brings more concrete than one vat takes.
 
 It doesn't do away with recyclers: when the bioflux is late the vat stands still, so leave a recycler at the end of the belt for the concrete. Bioflux that spoils inside comes out beside the ore. An inserter without a filter takes both; one that is set to holmium ore leaves the spoilage, and then the vat stops.
 

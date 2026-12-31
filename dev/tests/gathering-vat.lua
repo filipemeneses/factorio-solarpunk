@@ -73,12 +73,21 @@ return function(say, expect, lab_surface)
         S.set_property("magnetic-field", 90)
         expect(not S.can_place_entity{name = VAT, position = {0, 0}, force = "player", build_check_type = defines.build_check_type.manual}, "stands in Nauvis's field")
         S.set_property("magnetic-field", 99)
+        expect(S.can_place_entity{name = VAT, position = {0, 0}, force = "player", build_check_type = defines.build_check_type.manual}, "doesn't stand in Fulgora's")
+        -- A recycler gives holmium ore back as itself, and "Total raw" counts ore, not concrete.
+        local back = prototypes.recipe["holmium-ore-recycling"].products
+        expect(#back == 1 and back[1].name == "holmium-ore", "a recycler makes", back[1].name, "of the ore")
+        expect(not recipe.allow_decomposition, "Total raw counts concrete")
 
         power(0, -8) put("substation", 14, -8)
         C.one = fed(put(VAT, 0, 0), CONCRETE * 2, 2, 300)
         C.dry = fed(put(VAT, 7, 0), CONCRETE, 1, 0)
         C.bare = fed(put(VAT, -7, 0), 0, 1, 300)
         C.hungry = fed(put(VAT, 14, 0), CONCRETE, 0, 300)
+        expect(C.hungry.insert{name = "bioflux", count = 1, quality = "rare"} == 0 and C.bare.insert{name = "concrete", count = 1, quality = "rare"} == 0, "takes better parts")
+        C.helped = fed(put(VAT, 21, 0), CONCRETE * 2, 2, 300) -- two productivity modules: +20% ore, 30% slower
+        put("substation", 21, 6) put("substation", 7, 6)
+        expect(C.helped.get_module_inventory().insert{name = "productivity-module-3", count = 2} == 2, "takes no two modules")
         expect(C.one.get_recipe() and C.one.get_recipe().name == RECIPE, "has to be told what to make")
         return CRAFT * 2 + 30
       end,
@@ -87,6 +96,8 @@ return function(say, expect, lab_surface)
         expect(inside(C.one, "concrete") == 0 and inside(C.one, "bioflux") == 0, "left:", inside(C.one, "concrete"), inside(C.one, "bioflux"))
         expect(math.abs(C.one.get_fluid_count("water") - (300 - 2 * WATER)) < 1, "water left", C.one.get_fluid_count("water"))
         for _, idle in pairs({"dry", "bare", "hungry"}) do expect(done(C[idle]) == 0, idle, "works") end
+        local much = 2 + 30 / CRAFT -- what a bare one would have done, had it had more to work with
+        expect(math.abs(done(C.helped) - 0.7 * much) < 0.02 and math.abs(C.helped.bonus_progress - 0.2 * 0.7 * much) < 0.02, "with modules:", done(C.helped), C.helped.bonus_progress)
         say("waiting: ", name_of(C.dry.status), ", ", name_of(C.bare.status), ", ", name_of(C.hungry.status))
         return 1
       end,

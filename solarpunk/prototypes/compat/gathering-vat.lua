@@ -2,11 +2,15 @@
 --
 -- Why it is worth a ship from Gleba (the balance solver, 2026-12-31): on Fulgora concrete is worth nothing, and a third of what a late factory costs hangs on
 -- holmium. A thousand scrap give 10 holmium ore and 60 concrete. At 30 concrete an ore that is a fifth more holmium from the same scrap, and an ore
--- 18% cheaper: as much as the game's own steps are worth. At 40 nobody would feel it, at 20 nobody could leave it out. It can't replace scrap, as it lives on what scrap leaves.
+-- 18% cheaper: as much as the game's own steps are worth. At 40 few would feel it, at 20 it would be more than those steps. It lives on what scrap leaves: concrete
+-- made for it, or flown in, never paid in any run of the solver.
 --
--- 3 concrete a second is what an express belt of scrap brings: one vat for a belt. Water costs a tenth of the ice that comes with the concrete.
+-- 3 concrete a second is what an express belt of scrap brings: one bare vat for a belt. Water costs a tenth of the ice that comes with the concrete.
 --
--- Two module slots: with productivity modules it stays as fair as without. No script. A better one is faster, as every machine.
+-- Two module slots: with the best productivity modules an ore comes 25% cheaper, with four slots it would be 31%. No script. A better one is faster, as every machine.
+--
+-- It makes one thing, so it needs no telling (`fixed_recipe`). The price: such a machine takes only parts of normal quality. Better concrete would ask for bioflux as
+-- good, and the ore ends in a fluid that knows no quality.
 local wires = require("prototypes.circuit-wires")
 local item_sounds = require("__base__.prototypes.item_sounds")
 
@@ -42,6 +46,7 @@ data:extend(
     enabled = false, -- prototypes/steps.lua opens both
     allow_productivity = true,
     auto_recycle = false, -- or a recycler would make concrete out of holmium ore
+    allow_decomposition = false, -- "Total raw" goes on counting ore, not concrete and bioflux
     energy_required = 20,
     ingredients = {item("concrete", 60), item("bioflux", 1), {type = "fluid", name = "water", amount = 100}},
     results = {item("holmium-ore", 2)},
@@ -76,6 +81,8 @@ data:extend(
     rotated_sound = require("prototypes.quiet-turn"),
     circuit_connector = wires{26, 62.5, 59, 8},
     circuit_wire_max_distance = assembling_machine_circuit_wire_max_distance,
+    icon_draw_specification = table.deepcopy(foundry.icon_draw_specification), -- as large as on the game's machines of this size
+    icons_positioning = table.deepcopy(foundry.icons_positioning),
     graphics_set = table.deepcopy(foundry.graphics_set),
     open_sound = foundry.open_sound,
     close_sound = foundry.close_sound,
