@@ -43,11 +43,13 @@ local TRACTION = "solarpunk-electric-traction-"
 --   hook    the cable on its hook, from the post, in tiles on screen: where it enters the plug in the holster, and the
 --           curve's two handles, which let it hang in a slack loop
 --   strong  the share of its power from which its gauge blinks twice as fast, so one can see whether the network gives it enough
+--   claw    pictures of its claw at work, and how many go by in a tick: "-ready" shows it held up, "-working" its blows. An entity's own
+--           pictures go by the game's clock, so the script draws them: the first blow falls, and is heard, when the charging starts
 local POSTS =
 {
   -- With Space Age: prototypes/compat/quick-charging-post.lua
-  {name = "solarpunk-quick-charging-post", top = 2.08, strong = 0.9,
-   hook = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}},
+  {name = "solarpunk-quick-charging-post", top = 2.745, strong = 0.9, claw = {pictures = 30, speed = 0.5},
+   hook = {b = {x = -0.499, y = -0.546}, c = {x = -0.911, y = -2.325}, d = {x = -0.525, y = 0.516}}},
   {name = "solarpunk-charging-post", top = 2.08,
    hook = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}},
 }
@@ -377,10 +379,28 @@ local function show_charge(record, joules, power)
   end
 end
 
+-- "ready": the claw held up. "working": its blows. Else it is down on its poles, as the post's own picture has it.
+local function set_claw(record, picture)
+  destroy(record.claw)
+  record.claw = nil
+  local entity = record.entity
+  local claw = picture and KINDS[entity.name].claw
+  if not claw then return end
+  local what = {surface = entity.surface, target = entity, render_layer = "object"}
+  if picture == "working" then
+    what.animation, what.animation_offset = entity.name .. "-working", -(game.tick * claw.speed) % claw.pictures
+    record.claw = rendering.draw_animation(what)
+  else
+    what.sprite = entity.name .. "-ready"
+    record.claw = rendering.draw_sprite(what)
+  end
+end
+
 -- The hum of power flowing: an entity that is there only while it does.
 local function set_hum(record, on)
   if on == (record.hum ~= nil and record.hum.valid) then return end
   destroy(record.hum)
+  set_claw(record, on and "working" or nil)
   record.hum = on and record.entity.surface.create_entity
   {
     name = record.entity.name .. "-hum", position = record.entity.position, create_build_effect_smoke = false,
@@ -394,6 +414,7 @@ end
 
 local function hang_cable(record)
   if record.cable and record.cable.valid then return end
+  set_claw(record, "ready")
   record.cable = rendering.draw_sprite
   {
     sprite = record.entity.name .. "-cable",
@@ -443,7 +464,7 @@ local function unplug(record)
   record.due = nil
   destroy(record.lights)
   destroy(record.gauge)
-  destroy(record.hum)
+  if record.hum then set_hum(record, false) end
   record.loco, record.lights, record.gauge, record.hum = nil, nil, nil, nil
   record.bars, record.blink = nil, nil
   if not record.entity.valid then return clear_cable(record) end
