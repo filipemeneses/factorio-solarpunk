@@ -382,11 +382,12 @@ end
 
 -- The claw at work, or held up by its spring. The post's own picture has it down on its poles.
 local function set_claw(record, working)
+  if not record.strong then return end -- only a quick post has one
   destroy(record.claw)
   record.claw = nil
   local entity = record.entity
-  local claw = entity.valid and KINDS[entity.name].claw
-  if not claw then return end
+  if not entity.valid then return end
+  local claw = KINDS[entity.name].claw
   local what = {surface = entity.surface, target = entity, render_layer = "object"}
   if working then
     what.animation, what.animation_offset = entity.name .. "-working", -(game.tick * claw.speed) % claw.pictures
