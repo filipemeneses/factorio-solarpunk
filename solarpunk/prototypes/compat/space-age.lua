@@ -245,6 +245,18 @@ if seeding then -- another mod may have removed it: then both ways to a sapling 
 end
 data.raw.capsule["solarpunk-seed-bomb"].localised_description = {"item-description.solarpunk-seed-bomb-seedlings"}
 
+-- The strongest wind power needs something from beyond Nauvis (the user, 2026-12-31): carbon fiber from Gleba in the long blades, and
+-- superconductors from Fulgora where all that power comes together. So the technology comes after both, and takes the packs of both. Whoever
+-- knows it already keeps it: a technology that is researched stays so, whatever it asks for now.
+for name, part in pairs({["solarpunk-offshore-wind-turbine"] = "carbon-fiber", ["solarpunk-offshore-substation"] = "superconductor"}) do
+  table.insert(data.raw["recipe"][name].ingredients, {type = "item", name = part, amount = 20})
+end
+local offshore = data.raw["technology"]["solarpunk-offshore-wind"]
+for _, first in ipairs({"carbon-fiber", "electromagnetic-science-pack"}) do -- another mod may have removed one
+  if data.raw["technology"][first] then table.insert(offshore.prerequisites, first) end
+end
+for _, planet in ipairs({"space", "electromagnetic", "agricultural"}) do table.insert(offshore.unit.ingredients, {planet .. "-science-pack", 1}) end
+
 -- A brief puff of loose soil marks each mound as the pollen disperses.
 local dust = table.deepcopy(data.raw["trivial-smoke"]["small-dust-particle-smoke"].animation)
 dust.tint = {1, 0.82, 0.55, 0.95}

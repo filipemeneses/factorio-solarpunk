@@ -50,7 +50,8 @@ local TECHNOLOGIES =
    opens = {"solarpunk-solar-furnace", "solarpunk-retrofit-solar-furnace-from-steel-furnace", "solarpunk-retrofit-solar-furnace-from-electric-furnace"}},
   {"solarpunk-sunflower-tracker", needs = {"solar-energy"}, cost = {50, 30, "rg"}, was = {"solar-energy"}}, -- half of its neighbours: it saves little (the user)
   {"solarpunk-sun-lily", needs = {"solar-energy"}, cost = {100, 30, "rg"}, was = {"solar-energy"}},
-  -- The turbine and the substation together, as neither is any use alone. In ore it asks for twice what nuclear power does.
+  -- The turbine and the substation together, as neither is any use alone. In ore it asks for twice what nuclear power does. With Space Age it
+  -- comes after Gleba and Fulgora too: compat/space-age.lua.
   {"solarpunk-offshore-wind", words = true, needs = {"solarpunk-wind-turbine-2", "production-science-pack", "utility-science-pack"}, cost = {300, 60, "rgbpy"},
    opens = {"solarpunk-offshore-wind-turbine", "solarpunk-offshore-substation"}},
 

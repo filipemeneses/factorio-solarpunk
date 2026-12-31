@@ -364,5 +364,43 @@ return function(say, expect, lab_surface)
       return 1
     end,
   }
-  return {["offshore-wind"] = steps}
+  -- What they are made of and what their technology takes: with Space Age something from Gleba and from Fulgora, without it nothing new.
+  local price =
+  {
+    function()
+      local sa = script.active_mods["space-age"] ~= nil
+      local function amounts(parts)
+        local all = {}
+        for _, part in pairs(parts) do all[part.name] = part.amount end
+        return all
+      end
+      local function same(what, is, want)
+        for name, count in pairs(want) do expect(is[name] == count, what, "wants", count, name, "and not", is[name]) end
+        for name in pairs(is) do expect(want[name], what, "also wants", name) end
+      end
+      same("a turbine", amounts(prototypes.recipe[TURBINE].ingredients),
+        {["steel-plate"] = 100, ["low-density-structure"] = 10, ["electric-engine-unit"] = 10, ["processing-unit"] = 5, ["carbon-fiber"] = sa and 20 or nil})
+      same("a substation", amounts(prototypes.recipe[SUBSTATION].ingredients),
+        {["substation"] = 4, ["steel-plate"] = 100, ["processing-unit"] = 5, ["superconductor"] = sa and 20 or nil})
+      local technology = prototypes.technology["solarpunk-offshore-wind"]
+      local packs = {["automation-science-pack"] = 1, ["logistic-science-pack"] = 1, ["chemical-science-pack"] = 1, ["production-science-pack"] = 1, ["utility-science-pack"] = 1}
+      local first = {["solarpunk-wind-turbine-2"] = true, ["production-science-pack"] = true, ["utility-science-pack"] = true}
+      if sa then
+        for _, planet in pairs({"space", "electromagnetic", "agricultural"}) do packs[planet .. "-science-pack"] = 1 end
+        first["carbon-fiber"], first["electromagnetic-science-pack"] = true, true
+      end
+      same("the technology", amounts(technology.research_unit_ingredients), packs)
+      expect(technology.research_unit_count == 300 and technology.research_unit_energy == 3600, "rounds", technology.research_unit_count, technology.research_unit_energy)
+      for name in pairs(first) do expect(technology.prerequisites[name], "it doesn't come after", name) end
+      expect(table_size(technology.prerequisites) == table_size(first), "it comes after something else too")
+      -- A rocket carries as many of each as before 0.29.0.
+      for _, name in pairs({TURBINE, SUBSTATION}) do
+        local weight = prototypes.item[name].weight
+        if sa then expect(math.floor(1e6 / weight) == 5, "a rocket carries", 1e6 / weight, name) end
+      end
+      return 1
+    end,
+  }
+
+  return {["offshore-wind"] = steps, ["offshore-price"] = price}
 end
