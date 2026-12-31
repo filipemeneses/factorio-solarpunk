@@ -45,7 +45,7 @@ raw["solar-panel"]["solarpunk-solar-canopy-power"].production = string.format("%
 -- K2 grades its fuels: on coal a locomotive has half its power and 60% of its speed, and all of both only on K2's own Fuel. With
 -- two thirds of the power, as without K2, ours overtook even that one once it had all its research, and made it pointless (a race
 -- with the user, 2026-12-25). So it starts about as good as a locomotive on coal. All of electric traction, which doubles the
--- power and adds 15% to the speed, takes it to nine tenths of one on Fuel. Its battery and its charging post follow its power, so
+-- power and adds 15% to the speed, takes it to nine tenths of one on Fuel. Its battery and its charging posts follow its power, so
 -- it runs as long on a charge, and charges as fast, as it does without K2.
 local POWER, SPEED = 0.45, 0.78
 local coal, train = raw["locomotive"]["locomotive"], raw["locomotive"]["solarpunk-solar-locomotive"]
@@ -57,9 +57,13 @@ for name, item in pairs(raw["item"]) do
     item.fuel_value = string.format("%.0fJ", util.parse_energy(item.fuel_value) * stronger)
   end
 end
-local plug = raw["electric-energy-interface"]["solarpunk-charging-post-power"].energy_source
-plug.input_flow_limit = string.format("%.0fW", watts(plug.input_flow_limit) * stronger)
-plug.buffer_capacity = string.format("%.0fJ", util.parse_energy(plug.buffer_capacity) * stronger)
+for _, name in pairs({"solarpunk-charging-post-power", "solarpunk-quick-charging-post-power"}) do
+  local plug = (raw["electric-energy-interface"][name] or {}).energy_source
+  if plug then
+    plug.input_flow_limit = string.format("%.0fW", watts(plug.input_flow_limit) * stronger)
+    plug.buffer_capacity = string.format("%.0fJ", util.parse_energy(plug.buffer_capacity) * stronger)
+  end
+end
 raw["mod-data"]["solarpunk-solar-locomotive"].data.roof = watts(panel) / 3
 
 -- Biogas ------------------------------------------------------------------------------------------
@@ -152,6 +156,7 @@ local RETOLD =
 {
   {"assembling-machine", "entity", "solarpunk-daisugi-grove"},
   {"electric-pole", "entity", "solarpunk-charging-post"},
+  {"electric-pole", "entity", "solarpunk-quick-charging-post"},
   {"assembling-machine", "entity", "solarpunk-sun-boiler"},
   {"thruster", "entity", "solarpunk-steam-thruster"},
   {"tips-and-tricks-item", "tips-and-tricks-item", "solarpunk-gardens-in-bloom"},

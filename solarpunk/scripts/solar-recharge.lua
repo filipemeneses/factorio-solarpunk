@@ -13,7 +13,8 @@
 -- The visit's stop needs no wait conditions either: the script gives the visit one of its own, IDLE seconds without
 -- activity, and counts charging as activity. If the mod goes, or the power, the train leaves by itself.
 
-local MARK = "solarpunk-charging-post" -- in the interrupt's name, as [item=...] or [entity=...], in any language
+-- In the interrupt's name, as [item=...] or [entity=...], in any language.
+local MARK, QUICK_MARK = "solarpunk-charging-post", "solarpunk-quick-charging-post"
 local LOW = 0.30           -- of capacity: 10 MJ above the crawl, some 900 tiles with three wagons (measured)
 local FULL = 0.99          -- of capacity
 local IDLE = 600           -- ticks without charging before a train leaves: no post in reach, or no power
@@ -28,7 +29,8 @@ local GIVE_UP = {[state.no_path] = true, [state.destination_full] = true}
 local function interrupt_of(schedule)
   if schedule.interrupt_count == 0 then return end
   for i, interrupt in ipairs(schedule.get_interrupts()) do
-    if interrupt.name:find(MARK, 1, true) then return interrupt, i end
+    local name = interrupt.name
+    if name:find(MARK, 1, true) or name:find(QUICK_MARK, 1, true) then return interrupt, i end
   end
 end
 

@@ -55,7 +55,7 @@ return function(say, expect, lab_surface)
         for _, kind in pairs({"entity", "item", "recipe", "technology"}) do readable(steel, prototypes[kind][ours], {"localised_name"}) end
         readable(steel, entity[ours .. "-remnants"], {"localised_name"})
       end
-      for _, name in pairs({"solarpunk-daisugi-grove", "solarpunk-charging-post"}) do
+      for _, name in pairs({"solarpunk-daisugi-grove", "solarpunk-charging-post", SPACED_OUT and "solarpunk-quick-charging-post" or nil}) do
         readable(name .. "-krastorio", entity[name], {"localised_description"})
       end
 

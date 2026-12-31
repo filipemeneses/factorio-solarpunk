@@ -24,6 +24,8 @@ return function(say, expect, lab_surface)
     ["solarpunk-wind-pole-rotor"] = "solarpunk-wind-pole",
     ["solarpunk-charging-post-power"] = "solarpunk-charging-post",
     ["solarpunk-charging-post-hum"] = "solarpunk-charging-post",
+    ["solarpunk-quick-charging-post-power"] = "solarpunk-quick-charging-post",
+    ["solarpunk-quick-charging-post-hum"] = "solarpunk-quick-charging-post",
     ["solarpunk-sunflower-tracker-power"] = "solarpunk-sunflower-tracker",
     ["solarpunk-sunflower-tracker-cone"] = "solarpunk-sunflower-tracker",
     ["solarpunk-planter-box-water"] = "solarpunk-planter-box",

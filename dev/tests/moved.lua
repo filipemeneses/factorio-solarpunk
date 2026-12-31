@@ -15,6 +15,7 @@ return function(say, expect, lab_surface)
     ["solarpunk-sun-lily"] = {"solarpunk-sun-lily-power", "solarpunk-sun-lily-pole"},
     ["solarpunk-solar-canopy"] = {"solarpunk-solar-canopy-power"},
   }
+  if script.active_mods["space-age"] then PARTS["solarpunk-quick-charging-post"] = {"solarpunk-quick-charging-post-power"} end
   local function check(label)
     for name, parts in pairs(PARTS) do
       for _, part in pairs(parts) do
@@ -51,6 +52,7 @@ return function(say, expect, lab_surface)
         put("solarpunk-solar-locomotive", -42, 1, defines.direction.east)
         all["solarpunk-charging-post"] = put("solarpunk-charging-post", -44.5, 3.5)
         put("electric-energy-interface", -44, 6)
+        if PARTS["solarpunk-quick-charging-post"] then all["solarpunk-quick-charging-post"] = put("solarpunk-quick-charging-post", -60.5, 0.5) end
         part("solarpunk-planter-box-water").set_fluid(1, {name = "water", amount = 20})
         expect(pool() > 0, "the port has a pool")
         tiles = pool()

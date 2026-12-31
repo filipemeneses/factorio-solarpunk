@@ -4,7 +4,7 @@
 -- the battery exactly as the train pulls and the fuel bar shows it. It gains charge three ways:
 --   the roof      a third of a solar panel in full sun, enough to slow the drain, not to run a busy line
 --   braking       RECOVERY of the energy the train loses when it brakes
---   a post        whatever the post's hidden interface drew from the network, up to 1 MW, or more with Krastorio 2
+--   a post        whatever the post's hidden interface drew from the network: up to 1 MW, 4 MW at a quick charging post, or more with Krastorio 2
 --
 -- A flat battery never strands a train: it is held at FLOOR and burns the "-flat" item, whose top
 -- speed multiplier brings it down to a crawl, until it is charged to FLAT_EXIT.
@@ -13,9 +13,9 @@
 -- Every update looks up the force's level, so undone research or merged forces need no events.
 --
 -- A post takes the nearest parked solar locomotive with a socket inside its supply area. One post
--- charges one locomotive and one locomotive uses one post. The script draws the cable: it swings from
--- its hook to the socket, the charging starts when the plug lands, and it swings back when the train
--- sets off, without holding the train up.
+-- charges one locomotive and one locomotive uses one post: a quick one, if there is a free one in reach.
+-- The script draws the cable: it swings from its hook to the socket, the charging starts when the plug
+-- lands, and it swings back when the train sets off, without holding the train up.
 --
 -- A train with the low battery interrupt goes to charge by itself: solar-recharge.lua.
 --
@@ -38,9 +38,25 @@ local sunlight = require("scripts.sunlight")
 local LOCO = "solarpunk-solar-locomotive"
 local CHARGE, FLAT = LOCO .. "-charge", LOCO .. "-flat"
 local TRACTION = "solarpunk-electric-traction-"
-local POST = "solarpunk-charging-post"
-local POWER = POST .. "-power"
-local HUM = POST .. "-hum"
+-- The posts, the best first, as a train takes them. Each has a hidden "-power" and "-hum" of its own, and pictures and sounds under its name.
+--   top     how high the cable leaves it, in metres
+--   hook    the cable on its hook, from the post, in tiles on screen: where it enters the plug in the holster, and the
+--           curve's two handles, which let it hang in a slack loop
+--   strong  the share of its power from which its gauge blinks twice as fast, so one can see whether the network gives it enough
+local POSTS =
+{
+  -- With Space Age: prototypes/compat/quick-charging-post.lua
+  {name = "solarpunk-quick-charging-post", top = 2.08, strong = 0.5,
+   hook = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}},
+  {name = "solarpunk-charging-post", top = 2.08,
+   hook = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}},
+}
+if not prototypes.entity[POSTS[1].name] then table.remove(POSTS, 1) end
+local KINDS, NAMES, HUMS = {}, {}, {} -- a post's kind by its name, and the names of them all
+for i, kind in ipairs(POSTS) do
+  kind.power, kind.hum = kind.name .. "-power", kind.name .. "-hum"
+  KINDS[kind.name], NAMES[i], HUMS[i] = kind, kind.name, kind.hum
+end
 
 local UPDATE_TICKS = 10
 local DRIVE_TICKS = 30       -- between two visits to a train on its way, or parked by hand
@@ -57,15 +73,11 @@ local TILT = math.sqrt(0.5)
 local SOCKET = {x = 0.836, y = -2.72}                  -- on the ground, for the reach
 local PLUG = {x = 1.208, y = -2.723, z = 1.784}        -- where the cable enters the plug
 local PLUG_AXIS = {x = 0.809, y = -0.007, z = 0.588}
-local POST_TOP = 2.08
 local LIFT = 0.2 -- tiles on screen, as in the prototype
 local CABLE_STEPS = 18       -- pieces of a cable at rest
 local SWING_STEPS = 10       -- and of a swinging one: moving a piece is most of the cost
 local REACH_TICKS = 36       -- the plug's way to the train
 local RETURN_TICKS = 24      -- and back to its hook
--- The cable on its hook, from the post, in tiles on screen: where it enters the plug in the holster,
--- and the curve's two handles, which let it hang in a slack loop.
-local HOOK = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}
 local CABLE = -- the hose: dark edge, body, highlight (width in px at zoom 1, shift in tiles)
 {
   {width = 2.8, shift = 0, color = {0.20, 0.15, 0.03}},
@@ -211,17 +223,17 @@ end
 -- The cable is a curve from `a` on the post to `b` at the plug, with the handles `c` and `d`. A path
 -- holds the curve at both ends of its swing: on the hook, and in the train's socket.
 local function cable_path(post, loco, side)
-  local orientation = loco.orientation
+  local kind, orientation = KINDS[post.name], loco.orientation
   -- The game draws a train up to half a tile from its position, unless it faces east or west.
   local at, from = loco.draw_data.position, post.position
   local px, py = plug_offset(side, orientation)
-  local a = {x = from.x, y = from.y - TILT * POST_TOP}
+  local a = {x = from.x, y = from.y - TILT * kind.top}
   local b = {x = at.x + px, y = at.y + py}
   local length = math.sqrt((b.x - a.x) ^ 2 + (b.y - a.y) ^ 2)
   local pull = 0.40 * math.min(length, 1.6)
   local east, north = turned(side * PLUG_AXIS.x, PLUG_AXIS.y, pictured(orientation))
   local hook = {}
-  for key, point in pairs(HOOK) do hook[key] = {x = from.x + point.x, y = from.y + point.y} end
+  for key, point in pairs(kind.hook) do hook[key] = {x = from.x + point.x, y = from.y + point.y} end
   return
   {
     a = a,
@@ -334,30 +346,30 @@ end
 
 -- Posts --------------------------------------------------------------------------------------------
 
--- The gauge shows the train's battery. It blinks while charging and is steady when full.
--- With no power it stays dark.
-local function show_charge(record, joules, powered)
+-- The gauge shows the train's battery. It blinks while charging and is steady when full. With no power it stays dark.
+-- `power` is what the train got in this turn, in joules.
+local function show_charge(record, joules, power)
   local share = joules / capacity()
-  if not powered and share < 1 then
+  if power <= 0 and share < 1 then
     destroy(record.gauge)
     record.gauge, record.bars, record.blink = nil, nil, nil
     if record.lights and record.lights.valid then record.lights.visible = false end
     return
   end
   local bars = math.max(1, math.min(4, math.ceil(share * 4)))
-  local blink = share < 1 and 30 or 0
+  local blink = share >= 1 and 0 or record.strong and power >= record.strong and 15 or 30
   if record.bars == bars and record.blink == blink then return end
   record.bars, record.blink = bars, blink
   if not (record.gauge and record.gauge.valid) then
     record.gauge = rendering.draw_sprite
     {
-      sprite = POST .. "-gauge-" .. bars,
+      sprite = record.entity.name .. "-gauge-" .. bars,
       surface = record.entity.surface,
       target = record.entity,
       render_layer = "object",
     }
   end
-  record.gauge.sprite = POST .. "-gauge-" .. bars
+  record.gauge.sprite = record.entity.name .. "-gauge-" .. bars
   record.gauge.blink_interval = blink
   if record.lights and record.lights.valid then
     record.lights.visible = true
@@ -371,20 +383,20 @@ local function set_hum(record, on)
   destroy(record.hum)
   record.hum = on and record.entity.surface.create_entity
   {
-    name = HUM, position = record.entity.position, create_build_effect_smoke = false,
+    name = record.entity.name .. "-hum", position = record.entity.position, create_build_effect_smoke = false,
   } or nil
   if record.hum then record.hum.destructible = false end
 end
 
 local function click(record, kind)
-  record.entity.surface.play_sound{path = POST .. "-" .. kind, position = record.entity.position}
+  record.entity.surface.play_sound{path = record.entity.name .. "-" .. kind, position = record.entity.position}
 end
 
 local function hang_cable(record)
   if record.cable and record.cable.valid then return end
   record.cable = rendering.draw_sprite
   {
-    sprite = POST .. "-cable",
+    sprite = record.entity.name .. "-cable",
     surface = record.entity.surface,
     target = record.entity,
     render_layer = "object",
@@ -475,7 +487,7 @@ local function land(record)
   swinging_cables()[record.entity.unit_number] = nil
   record.lights = draw_lights(loco)
   click(record, "plug")
-  show_charge(record, charge_of(loco), record.power.valid and record.power.energy > 0)
+  show_charge(record, charge_of(loco), record.power.valid and record.power.energy or 0)
 end
 
 -- Where a post looks for trains. Kept out of storage: it is worked out again after a load.
@@ -508,20 +520,19 @@ end
 local function charge(record, loco_record)
   local power, burner, full = record.power, loco_record.entity.burner, capacity()
   local before = burner.remaining_burning_fuel
-  local powered = false
+  local given = 0
   if before < full and power.valid then
     local held = power.energy
-    local moved = math.min(held, full - before)
-    if moved > 0 then
-      powered = true
-      power.energy = held - moved
-      set_charge(loco_record, before + moved, burner, before)
-      before = before + moved
+    given = math.min(held, full - before)
+    if given > 0 then
+      power.energy = held - given
+      set_charge(loco_record, before + given, burner, before)
+      before = before + given
     end
   end
-  if loco_record.charging then recharge.charged(loco_record, full, powered) end
-  show_charge(record, before, powered)
-  set_hum(record, powered and before < full)
+  if loco_record.charging then recharge.charged(loco_record, full, given > 0) end
+  show_charge(record, before, given)
+  set_hum(record, given > 0 and before < full)
   return before >= full
 end
 
@@ -557,12 +568,16 @@ local function add_post(entity, new)
   local record = storage.charging_posts[unit] or {entity = entity}
   storage.charging_posts[unit] = record
   storage.post_turns[unit % UPDATE_TICKS][unit] = record
+  local kind = KINDS[entity.name]
   if not (record.power and record.power.valid) then
-    record.power = not new and entity.surface.find_entity(POWER, entity.position) or entity.surface.create_entity
+    record.power = not new and entity.surface.find_entity(kind.power, entity.position) or entity.surface.create_entity
     {
-      name = POWER, position = entity.position, force = entity.force, create_build_effect_smoke = false,
+      name = kind.power, position = entity.position, force = entity.force, create_build_effect_smoke = false,
     }
     record.power.destructible = false
+  end
+  if kind.strong then
+    record.strong = kind.strong * prototypes.entity[kind.power].electric_energy_source_prototype.get_input_flow_limit() * UPDATE_TICKS
   end
   script.register_on_object_destroyed(entity)
   if not record.lines then hang_cable(record) end
@@ -628,22 +643,24 @@ local function rebuild()
   end
   for _, surface in pairs(game.surfaces) do
     -- Up to 0.14.0 a post cloned while it charged left a hum behind for good, even right over its own.
-    for _, hum in pairs(surface.find_entities_filtered{name = HUM}) do
+    for _, hum in pairs(surface.find_entities_filtered{name = HUMS}) do
       if hums[place(hum)] ~= hum then hum.destroy() end
     end
     for _, loco in pairs(surface.find_entities_filtered{name = LOCO}) do add_locomotive(loco) end
-    for _, post in pairs(surface.find_entities_filtered{name = POST}) do add_post(post, false) end
+    for _, post in pairs(surface.find_entities_filtered{name = NAMES}) do add_post(post, false) end
   end
 end
 
--- A train that stands tells the free posts round it to look for trains.
-local round = {name = POST, area = {{0, 0}, {0, 0}}}
+-- A train that stands tells the free posts round it to look for trains, the quick ones first.
+local round = {name = NAMES, area = {{0, 0}, {0, 0}}}
 local widest -- how far from a train's middle a post can reach it, at the best quality
 local function call_posts(loco_record)
   if not widest then
     widest = 0
-    for _, quality in pairs(prototypes.quality) do
-      widest = math.max(widest, prototypes.entity[POST].get_supply_area_distance(quality))
+    for _, name in ipairs(NAMES) do
+      for _, quality in pairs(prototypes.quality) do
+        widest = math.max(widest, prototypes.entity[name].get_supply_area_distance(quality))
+      end
     end
     widest = widest + 3 -- the sockets are 2.8 tiles from the middle
   end
@@ -651,12 +668,16 @@ local function call_posts(loco_record)
   local at, area = loco.position, round.area
   area[1][1], area[1][2], area[2][1], area[2][2] = at.x - widest, at.y - widest, at.x + widest, at.y + widest
   round.force = loco.force_index
-  for _, post in pairs(loco.surface.find_entities_filtered(round)) do
-    local unit = post.unit_number
-    local record = storage.charging_posts[unit]
-    if record and not record.loco and not record.lines then
-      look_for_train(record, unit)
-      if loco_record.post then return end
+  local posts = loco.surface.find_entities_filtered(round)
+  if not posts[1] then return end
+  for _, name in ipairs(NAMES) do
+    for _, post in ipairs(posts) do
+      local unit = post.unit_number
+      local record = storage.charging_posts[unit]
+      if record and not record.loco and not record.lines and (not NAMES[2] or post.name == name) then
+        look_for_train(record, unit)
+        if loco_record.post then return end
+      end
     end
   end
 end
@@ -787,10 +808,12 @@ local lib = {}
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild
 
-lib.events = built.events({LOCO, POST, POWER, HUM}, function(entity, event)
+local ours = {[LOCO] = true}
+for _, kind in ipairs(POSTS) do ours[kind.name], ours[kind.power], ours[kind.hum] = true, true, true end
+lib.events = built.events(ours, function(entity, event)
   if entity.name == LOCO then
     add_locomotive(entity)
-  elseif entity.name == POST then
+  elseif KINDS[entity.name] then
     add_post(entity, true)
   elseif event.name == defines.events.on_entity_cloned then
     entity.destroy() -- a hidden part of a post: the cloned post gets its own
@@ -815,7 +838,7 @@ end
 -- Another mod moved a post: its interface comes along, and it lets go of its train, which may be out of reach now.
 lib.events[defines.events.script_raised_teleported] = function(event)
   local post = event.entity
-  local record = post.name == POST and storage.charging_posts[post.unit_number]
+  local record = KINDS[post.name] and storage.charging_posts[post.unit_number]
   if not record then return end
   unplug(record)
   clear_cable(record) -- at once: its way back starts from the old place

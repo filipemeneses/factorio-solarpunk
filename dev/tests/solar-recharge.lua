@@ -15,7 +15,7 @@ return function(say, expect, lab_surface)
   end
 
   -- options: other = the locomotive at the west end (default: solar), charge = share, posts = false, power = false,
-  -- weak = watts of the network, limit = trains the charging stop takes, targets, plain = no interrupt, inside = may interrupt others
+  -- post = another kind of post, weak = watts of the network, limit = trains the charging stop takes, targets, plain = no interrupt, inside = may interrupt others
   local function line(name, y, options)
     options = options or {}
     for x = -151, 151, 2 do put("straight-rail", x, y, E) end
@@ -31,8 +31,8 @@ return function(say, expect, lab_surface)
       end
     end
     if options.posts ~= false then -- the train stands from -23 to 1
-      put(POST, -7.5, y - 2.5, nil, options.quality)
-      put(POST, -14.5, y + 2.5)
+      put(options.post or POST, -7.5, y - 2.5, nil, options.quality)
+      put(options.post or POST, -14.5, y + 2.5)
       if options.power ~= false then
         local source = put("electric-energy-interface", -10, y - 6)
         if options.weak then source.power_production, source.electric_buffer_size = options.weak / 60, options.weak end
@@ -127,11 +127,15 @@ return function(say, expect, lab_surface)
         line("mixed", 20, {other = "locomotive"})             -- with a coal locomotive at the other end
         line("timed", 40, {wait = {{type = "time", ticks = 120}}}) -- the player's own wait
         line("manual", 60, {manual = true})
+        if script.active_mods["space-age"] then -- the quick post's icon counts too, whichever post stands at the stop
+          line("quick", 80, {name = "[item=solarpunk-quick-charging-post] low", post = "solarpunk-quick-charging-post"})
+          line("quick icon", 100, {name = "[entity=solarpunk-quick-charging-post,quality=rare]"})
+        end
         return 1
       end,
       run_for(6000),
       function()
-        for _, name in pairs{"low", "both", "mixed"} do
+        for _, name in pairs{"low", "both", "mixed", runs.quick and "quick", runs.quick and "quick icon"} do
           local run = runs[name]
           starts(run, "C A B A")
           expect(run.left and run.left[1][1] > 0.98, name, "leaves C full", serpent.line(run.left))
@@ -139,6 +143,7 @@ return function(say, expect, lab_surface)
           route_is_whole(run)
           expect(run.train.get_schedule().get_record_count() == 2, name, "and leaves no visit behind")
         end
+        if runs.quick then expect(runs.quick.stays and runs.quick.stays[1] < 660, "a quick post is quick", serpent.line(runs.quick.stays)) end
         expect(runs.both.left and runs.both.left[1][2] > 0.98, "both full", serpent.line(runs.both.left))
         for _, name in pairs{"high", "plain", "other"} do starts(runs[name], "A B A") end
         starts(runs.timed, "C A C B")

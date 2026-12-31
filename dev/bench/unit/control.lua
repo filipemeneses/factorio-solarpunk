@@ -357,13 +357,23 @@ SCENES["ports-at-rest"] = {name = S .. "restoration-port", pitch = 110, each = S
 local EAST, WEST = defines.direction.east, defines.direction.west
 
 -- `count` locomotives: two a train, back and forth between two stops 200 tiles apart.
-local function driving(name, fuel)
+local function driving(name, fuel, post) -- with `post`, one of these for each locomotive at both stops
   return function(count)
+    if post then
+      for _, side in pairs{-1, 1} do
+        for y = 10, config.most * 3 + 28, 18 do make("substation", side * 94, y, {raise_built = false}) end
+        make("electric-energy-interface", side * 98, 4, {raise_built = false})
+        make("substation", side * 94, 4, {raise_built = false})
+      end
+    end
     for i = 1, config.most / 2 do
       local y = i * 6
       for x = -101, 101, 2 do make("straight-rail", x, y, {direction = EAST, raise_built = false}) end
       for _, stop in pairs{{x = 97, side = 2, direction = EAST}, {x = -97, side = -2, direction = WEST}} do
         make("train-stop", stop.x, y + stop.side, {direction = stop.direction}).backer_name = "bench-" .. i .. "-" .. stop.side
+      end
+      if post and i <= count / 2 then
+        for _, x in pairs{-90.5, 90.5} do for _, dy in pairs{-2.5, 2.5} do make(post, x, y + dy) end end
       end
       if i <= count / 2 then
         local wait, at = {{type = "time", ticks = 240 + i * 53 % 190}}, i * 37 % 60 * 2 - 60
@@ -405,6 +415,8 @@ local function parked(post, charge, by_hand)
 end
 
 SCENES["trains-solar"] = {build = driving(S .. "solar-locomotive")}
+SCENES["trains-posts"] = {build = driving(S .. "solar-locomotive", false, S .. "charging-post")} -- busy stops, with a cable that swings twice at each
+SCENES["trains-quick-posts"] = {build = driving(S .. "solar-locomotive", false, S .. "quick-charging-post")} -- with --space-age
 SCENES["trains-researched"] = {build = function(count) -- with every level of electric traction that has an end
   for name, technology in pairs(game.forces.player.technologies) do
     if name:find("^solarpunk%-electric%-traction") then technology.researched = true end

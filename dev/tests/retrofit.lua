@@ -30,7 +30,14 @@ return function(say, expect, lab_surface)
     WANT["solarpunk-retrofit-solar-foundry"] = {makes = FOUNDRY, seconds = 10, takes = {["foundry"] = 1, ["tungsten-plate"] = 50, ["steel-plate"] = 50}}
     PARTS[FOUNDRY] = {["tungsten-carbide"] = 50, ["tungsten-plate"] = 50, ["steel-plate"] = 100, ["electronic-circuit"] = 30, ["refined-concrete"] = 20, ["lubricant"] = 20}
   end
-  local LEAVES_OUT = {["iron-gear-wheel"] = true, ["wood"] = true, ["tungsten-plate"] = true} -- one of these, for the bench that gets too little
+  -- The quick charging post (compat/quick-charging-post.lua) is made here alone: its own recipe, and what a recycler gives a quarter of back.
+  local QUICK = "solarpunk-quick-charging-post"
+  local ONLY = {[QUICK] = true}
+  if script.active_mods["space-age"] then
+    WANT[QUICK] = {makes = QUICK, seconds = 2, takes = {["solarpunk-charging-post"] = 1, ["supercapacitor"] = 5}}
+    PARTS[QUICK] = WANT[QUICK].takes
+  end
+  local LEAVES_OUT = {["iron-gear-wheel"] = true, ["wood"] = true, ["tungsten-plate"] = true, ["supercapacitor"] = true} -- one of these, for the bench that gets too little
   local R = {}
 
   local function same(a, b)
@@ -48,7 +55,7 @@ return function(say, expect, lab_surface)
   end
   -- What a list is made of, down to plates and stone.
   local BASIC = {["iron-plate"] = true, ["copper-plate"] = true, ["steel-plate"] = true, ["stone"] = true, ["wood"] = true, ["plastic-bar"] = true,
-    ["tungsten-carbide"] = true, ["tungsten-plate"] = true, ["refined-concrete"] = true, ["lubricant"] = true}
+    ["tungsten-carbide"] = true, ["tungsten-plate"] = true, ["refined-concrete"] = true, ["lubricant"] = true, ["supercapacitor"] = true}
   local function raw(list, into)
     into = into or {}
     for name, count in pairs(list) do
@@ -106,6 +113,7 @@ return function(say, expect, lab_surface)
           expect(same({[want.makes] = 1}, amounts(recipe.products)), name, "makes", serpent.line(amounts(recipe.products)))
           expect(same(PARTS[want.makes], amounts(prototypes.recipe[want.makes].ingredients)), "the normal recipe of", want.makes)
           expect(recipe.energy == want.seconds and recipe.energy == prototypes.recipe[want.makes].energy, name, "takes as long as the normal one", recipe.energy)
+          expect(not ONLY[want.makes] or name == want.makes, name, "is a second way to it")
           expect(not recipe.enabled and R.force.recipes[name].enabled, name, "is shut at first and opened by a technology")
           expect(helpers.is_valid_sprite_path("recipe/" .. name), name, "has a picture for the line that announces it")
           expect(not recipe.allowed_effects or not recipe.allowed_effects.productivity, name, "allows productivity")
@@ -205,7 +213,7 @@ return function(say, expect, lab_surface)
         local back = amounts(prototypes.recipe[product .. "-recycling"].products)
         expect(same(quarter, back), product, "gives back", serpent.line(back))
         for name, want in pairs(WANT) do
-          expect(not prototypes.recipe[name .. "-recycling"], name, "has a recycling recipe of its own")
+          expect(not prototypes.recipe[name .. "-recycling"] or ONLY[name], name, "has a recycling recipe of its own")
           if want.makes == product and not K2 then
             local with, again = raw(want.takes), raw(back)
             for material, count in pairs(again) do
