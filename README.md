@@ -615,7 +615,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `nest-slime` | The restoration port clears the slime of destroyed nests on sand and grass, not near living ones | `-Ticks 300000` |
 | `biogas-aquilo` | Freezing and heating | `-Setup space-age` |
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |
-| `quick-post`, `quick-post-choice`, `quick-post-in-place`, `quick-post-missing` | The quick charging post: how fast it fills a locomotive, on a weak network too, which post a train takes, swapping one kind for the other by hand, robots and scripts, and that there is none without Space Age | `-Setup space-age`; without it for the last |
+| `quick-post`, `quick-post-claw`, `quick-post-choice`, `quick-post-in-place`, `quick-post-missing` | The quick charging post: how fast it fills a locomotive, on a weak network too, when its claw is up, strikes and rests, which post a train takes, swapping one kind for the other by hand, robots and scripts, and that there is none without Space Age | `-Setup space-age`; without it for the last |
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `flat-trains` | Trains of every length crawl on with a flat battery | |
 | `recharge-visit`, `recharge-trouble`, `recharge-weak`, `recharge-schedules` | Trains with the low battery interrupt charge by themselves and carry on; missing, full, closed or dead charging stops; groups and other interrupts | `-Ticks 12000` |

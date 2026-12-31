@@ -49,6 +49,19 @@ return function(say, expect, lab_surface)
     end
     return false
   end
+  local function claw(post) -- "ready", "working" or nothing, how many, and the picture it is on
+    local what, many, picture = nil, 0, nil
+    for _, object in pairs(rendering.get_all_objects("solarpunk")) do
+      local name = object.type == "sprite" and object.sprite or object.type == "animation" and object.animation
+      name = name and object.target.entity == post and name
+      name = name and (name:match("%-(ready)$") or name:match("%-(working)$"))
+      if name then
+        what, many = name, many + 1
+        if name == "working" then picture = (game.tick * object.animation_speed / 2 + object.animation_offset) % 30 end
+      end
+    end
+    return what, many, picture
+  end
   local function drawn()
     local all, lines = 0, 0
     for _, object in pairs(rendering.get_all_objects("solarpunk")) do
@@ -119,6 +132,53 @@ return function(say, expect, lab_surface)
         local all = drawn()
         expect(all == 0 and count(QUICK .. "-hum") == 0 and count(QUICK .. "-power") == 0, "nothing is left", all, count(QUICK .. "-hum"), count(QUICK .. "-power"))
         expect(s.count_entities_filtered{type = "corpse", name = QUICK .. "-remnants"} == 1, "but the wreck of one that was shot")
+        return 1
+      end,
+    },
+
+    -- The claw is held up while the hose hangs on its hook and while the plug is on its way, strikes while power flows, from its first picture
+    -- on, and rests on its poles otherwise. Never two pictures at once.
+    ["quick-post-claw"] =
+    {
+      function()
+        start("quick-post-claw")
+        T.post, T.old = put(QUICK, -2.5, 3.5), put(POST, -2.5, 23.5)
+        T.dark_loco, T.dark_post = train(41, 0.2), put(QUICK, -2.5, 43.5)
+        network(1) network(21)
+        return 20
+      end,
+      function()
+        expect(claw(T.post) == "ready" and select(2, claw(T.post)) == 1, "held up while it waits", claw(T.post))
+        expect(claw(T.dark_post) == "ready", "and while the plug swings over", claw(T.dark_post))
+        T.loco, T.old_loco, T.seen, T.tick = train(1, 0.9), train(21, 0.9), {}, game.tick
+        return 1
+      end,
+      function() -- until it is full, and a second more
+        local what, many, picture = claw(T.post)
+        local hum = s.count_entities_filtered{name = QUICK .. "-hum", position = T.post.position} == 1
+        if many > 1 then T.two = true end
+        if hum ~= (what == "working") then T.apart = true end
+        if what ~= T.last then
+          T.seen[#T.seen + 1] = what or "down"
+          if what == "working" then T.first = picture end
+          T.last = what
+        end
+        if charge(T.loco) < FULL then T.full = game.tick end
+        if game.tick - T.full < 60 and game.tick - T.tick < 1200 then return 1, true end
+        expect(table.concat(T.seen, " ") == "ready working down", "up, at work, down", table.concat(T.seen, " "))
+        expect(T.first and T.first <= 1, "it begins with the blow", T.first)
+        expect(not T.two and not T.apart, "one picture at a time, and the blows go with the hum", T.two, T.apart)
+        expect(claw(T.old) == nil, "the ordinary post has none", claw(T.old))
+        expect(claw(T.dark_post) == "ready", "without power it never falls", claw(T.dark_post))
+        T.loco.destroy()
+        return 5
+      end,
+      function()
+        expect(claw(T.post) == nil, "down while the hose swings back", claw(T.post))
+        return 60
+      end,
+      function()
+        expect(claw(T.post) == "ready" and select(2, claw(T.post)) == 1, "and up again with the hose on its hook", claw(T.post))
         return 1
       end,
     },
