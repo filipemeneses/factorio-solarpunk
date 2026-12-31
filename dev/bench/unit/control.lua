@@ -134,7 +134,7 @@ for scene, daytime in pairs{noon = 0, switch = SWITCH} do
   end}
 end
 -- Gathering vats at work, only with --space-age, against the game's foundry with a recipe that also takes something solid and a fluid.
-SCENES["gathering-vats"] = {name = S .. "gathering-vat", power = true, each = both(function(m) m.insert{name = "concrete", count = 120}; m.insert{name = "bioflux", count = 2} end, water(300))}
+SCENES["gathering-vats"] = {name = S .. "gathering-vat", power = true, magnetism = 99, each = both(function(m) m.insert{name = "concrete", count = 120}; m.insert{name = "bioflux", count = 2} end, water(300))}
 SCENES["foundries-casting"] = {name = "foundry", power = true, each = function(m)
   m.force.recipes["casting-low-density-structure"].enabled = true
   m.set_recipe("casting-low-density-structure")
@@ -513,6 +513,7 @@ script.on_init(function()
   surface.daytime = scene.daytime or 0
   surface.freeze_daytime = not scene.daytime
   if scene.pressure then surface.set_property("pressure", scene.pressure) end
+  if scene.magnetism then surface.set_property("magnetic-field", scene.magnetism) end
   local made = scene.build and (scene.build(config.count) or config.count) or rows(scene, config.count)
   log("BENCHUNIT " .. made)
   -- How many the game updates, by name: hidden parts and what goes with a building too.
