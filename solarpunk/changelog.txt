@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.30.0
+Date: 2026-12-31
+  Major Features:
+    - Gathering vat: turns the concrete that Fulgora's scrap leaves over into holmium ore. Microbes raised on Gleba's bioflux gather the metal in a vat of water: 60 concrete, 100 water and 1 bioflux give 2 holmium ore in 20 seconds. One vat takes the concrete of a full express belt of scrap and gets about a fifth more holmium out of it, for 3 bioflux and 300 water a minute. That is as much as 10 more electric mining drills on scrap and 4 more recyclers would bring. It has two module slots and stands on Fulgora only. Space Age only.
+    - The vat doesn't do away with your recyclers. When the bioflux is late it stands still, so leave a recycler at the end of the belt for the concrete. Bioflux that spoils inside comes out with the ore; an inserter without a filter takes both.
+    - It is made from 50 steel plates, 20 holmium plates, 20 carbon fiber, 10 processing units and 20 pipes, and researched after Gleba and Fulgora. Water runs through it on all four sides, so vats can stand in a row on one pipe. It takes circuit wires.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.29.0
 Date: 2026-12-31
   Major Features:

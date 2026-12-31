@@ -153,6 +153,17 @@ The other gear: 2 fusion reactors, 4 exoskeletons, 4 MK2 roboports and 4 MK3 bat
 
 Where nothing burns, as in a first factory on Vulcanus, a solar foundry is the cheaper one. Beside nuclear power a foundry with beacons is as cheap, on half the room.
 
+| Fulgora's left-over concrete | Gathering vat | Recycler |
+|---|---|---|
+| What becomes of it | **Holmium ore**, 1 for 30 concrete | Bricks and iron ore, and in the end nothing |
+| Concrete a second | 3 | **8** |
+| Needs besides power | Water, and 3 bioflux a minute from Gleba | **Nothing** |
+| Energy | 500 kW | **180 kW** |
+| Module slots | 2 | **4** |
+| Footprint | 5×5 | **2×4** |
+
+A vat and a recycler go together: the vat makes the holmium, and the recycler at the end of the belt keeps it moving when there is no bioflux.
+
 | Workshops | Retrofit workbench | Assembling machine 1 |
 |---|---|---|
 | Makes | Our machines, out of ones you have outgrown | **Almost everything** |

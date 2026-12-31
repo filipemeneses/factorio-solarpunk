@@ -1158,6 +1158,31 @@ A small figure of living fungus, for company. Click it to choose.
 | Unlock | Fungus growing, after Spore garden |
 | Recipe | 10 spoilage + 1 jelly → 1 fungus figures (2 s) |
 
+### Gathering vat
+
+Gathers holmium ore from the concrete that scrap leaves over. Microbes raised on Gleba's bioflux do it, in a vat of water.
+
+| | |
+|---|---|
+| In | 3 concrete/s, 5 water/s, 3 bioflux a minute |
+| Out | 6 holmium ore a minute |
+| Keeps up with | A full express belt of scrap, and adds about a fifth to its holmium |
+| Energy | 500 kW |
+| Module slots | 2, and beacons reach it |
+| Pipes | Water runs through, on all four sides |
+| Stands on | Fulgora |
+| Needs | Space Age |
+| Unlock | Gathering vat, after Electromagnetic science pack and Carbon fiber |
+| Recipe | 50 steel + 20 holmium plate + 20 carbon fiber + 10 processing unit + 20 pipe → 1 gathering vat (10 s) |
+
+| A fifth more holmium from the same belt | What it takes |
+|---|---|
+| More scrap | 10 electric mining drills, 4 recyclers and belts for 600 more scrap a minute |
+| Scrap recycling productivity | Two more levels, 750 and 1,125 packs of five kinds |
+| **One gathering vat** | 5×5 tiles, 500 kW and a ship with bioflux |
+
+It doesn't do away with recyclers: when the bioflux is late the vat stands still, so leave a recycler at the end of the belt for the concrete. Bioflux that spoils inside comes out beside the ore. An inserter without a filter takes both; one that is set to holmium ore leaves the spoilage, and then the vat stops.
+
 ### Scrap mosaic
 
 [![Scrap mosaic](art/preview/tiles/scrap-mosaic.webp)](art/preview/card-scrap-mosaic.gif)
