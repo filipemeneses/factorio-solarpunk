@@ -62,6 +62,12 @@ return function(say, expect, lab_surface)
     end
     return what, many, picture
   end
+  local function lit(post) -- the light of cans that hold something
+    for _, object in pairs(rendering.get_all_objects("solarpunk")) do
+      if object.type == "sprite" and object.sprite == post.name .. "-lit" and object.target.entity == post then return true end
+    end
+    return false
+  end
   local function drawn()
     local all, lines = 0, 0
     for _, object in pairs(rendering.get_all_objects("solarpunk")) do
@@ -136,20 +142,22 @@ return function(say, expect, lab_surface)
       end,
     },
 
-    -- The claw is held up while the hose hangs on its hook and while the plug is on its way, strikes while power flows, from its first picture
-    -- on, and rests on its poles otherwise. Never two pictures at once.
+    -- The claw strikes while power flows, from its first picture on, and is held up otherwise. Never two pictures at once. The cans are lit
+    -- while they hold something.
     ["quick-post-claw"] =
     {
       function()
         start("quick-post-claw")
         T.post, T.old = put(QUICK, -2.5, 3.5), put(POST, -2.5, 23.5)
         T.dark_loco, T.dark_post = train(41, 0.2), put(QUICK, -2.5, 43.5)
-        network(1) network(21)
-        return 20
+        T.source = network(1)
+        network(21)
+        return 70 -- a waiting post is visited once a second
       end,
       function()
         expect(claw(T.post) == "ready" and select(2, claw(T.post)) == 1, "held up while it waits", claw(T.post))
-        expect(claw(T.dark_post) == "ready", "and while the plug swings over", claw(T.dark_post))
+        expect(claw(T.dark_post) == "ready", "and where a train gets no power", claw(T.dark_post))
+        expect(lit(T.post) and not lit(T.dark_post) and not lit(T.old), "lit where there is power", lit(T.post), lit(T.dark_post), lit(T.old))
         T.loco, T.old_loco, T.seen, T.tick = train(1, 0.9), train(21, 0.9), {}, game.tick
         return 1
       end,
@@ -157,28 +165,35 @@ return function(say, expect, lab_surface)
         local what, many, picture = claw(T.post)
         local hum = s.count_entities_filtered{name = QUICK .. "-hum", position = T.post.position} == 1
         if many > 1 then T.two = true end
-        if hum ~= (what == "working") then T.apart = true end
+        if hum ~= (what == "working") or hum and lit(T.post) then T.apart = true end
         if what ~= T.last then
-          T.seen[#T.seen + 1] = what or "down"
+          T.seen[#T.seen + 1] = what or "none"
           if what == "working" then T.first = picture end
           T.last = what
         end
         if charge(T.loco) < FULL then T.full = game.tick end
         if game.tick - T.full < 60 and game.tick - T.tick < 1200 then return 1, true end
-        expect(table.concat(T.seen, " ") == "ready working down", "up, at work, down", table.concat(T.seen, " "))
+        expect(table.concat(T.seen, " ") == "ready working ready", "up, at work, up", table.concat(T.seen, " "))
         expect(T.first and T.first <= 1, "it begins with the blow", T.first)
         expect(not T.two and not T.apart, "one picture at a time, and the blows go with the hum", T.two, T.apart)
         expect(claw(T.old) == nil, "the ordinary post has none", claw(T.old))
-        expect(claw(T.dark_post) == "ready", "without power it never falls", claw(T.dark_post))
+        expect(claw(T.dark_post) == "ready" and not lit(T.dark_post), "without power it never falls", claw(T.dark_post))
+        expect(lit(T.post), "full again, and lit")
         T.loco.destroy()
         return 5
       end,
       function()
-        expect(claw(T.post) == nil, "down while the hose swings back", claw(T.post))
+        expect(claw(T.post) == "ready", "up while the hose swings back", claw(T.post))
         return 60
       end,
       function()
-        expect(claw(T.post) == "ready" and select(2, claw(T.post)) == 1, "and up again with the hose on its hook", claw(T.post))
+        expect(claw(T.post) == "ready" and select(2, claw(T.post)) == 1, "and with the hose on its hook", claw(T.post))
+        T.source.destroy()
+        s.find_entity(QUICK .. "-power", T.post.position).energy = 0
+        return 70
+      end,
+      function()
+        expect(not lit(T.post), "dark when the power fails")
         return 1
       end,
     },

@@ -59,7 +59,6 @@ local function charging_post(spec)
       picture("shadow", {direction_count = 1, draw_as_shadow = true}),
     },
   }
-  if gfx.active then post.active_picture = picture("active", {blend_mode = "additive", draw_as_glow = true}) end -- while its network has power
   post.connection_points = {spec.wires}
 
   local remnants = table.deepcopy(data.raw["corpse"]["medium-electric-pole-remnants"])
@@ -108,14 +107,14 @@ local function charging_post(spec)
   if gfx.sparks then
     sparks = picture("sparks", {frame_count = 24, animation_speed = 0.5, blend_mode = "additive", draw_as_glow = true})
     sparks.line_length = gfx.sparks.line_length
-  else -- it has a claw, which the script draws: up, and at work
+  else -- it has a claw, which the script draws: up, and at work, and the light of its cans while it rests
     sparks = util.empty_animation()
     local strikes = {}
     for i, extra in ipairs({{}, {blend_mode = "additive", draw_as_glow = true}}) do
       strikes[i] = picture("working-" .. i, extra)
       strikes[i].frame_count, strikes[i].animation_speed, strikes[i].line_length = 30, 0.5, gfx["working-" .. i].line_length
     end
-    data:extend({picture("ready", {type = "sprite", name = name .. "-ready"}), {type = "animation", name = name .. "-working", layers = strikes}})
+    data:extend({picture("ready", {type = "sprite", name = name .. "-ready"}), picture("lit", {type = "sprite", name = name .. "-lit", blend_mode = "additive", draw_as_glow = true}), {type = "animation", name = name .. "-working", layers = strikes}})
   end
 
   local hum =
