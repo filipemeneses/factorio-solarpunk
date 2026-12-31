@@ -167,7 +167,7 @@ return function(say, expect, lab_surface)
     end,
     function() -- no hidden part, and no pool, without its building
       for name, owner in pairs(PARTS) do
-        for _, s in pairs(surfaces) do
+        for _, s in pairs(prototypes.entity[name] and surfaces or {}) do -- some only exist with Space Age
           for _, part in pairs(s.valid and s.find_entities_filtered{name = name} or {}) do
             local at = {position = part.position, radius = 0.1} -- several may share a place, as a script may build on top of another
             at.name = owner
