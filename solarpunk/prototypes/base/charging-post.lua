@@ -108,7 +108,7 @@ local function charging_post(spec)
     sparks = picture("sparks", {frame_count = 24, animation_speed = 0.5, blend_mode = "additive", draw_as_glow = true})
     sparks.line_length = gfx.sparks.line_length
   else -- it has a claw, which the script draws: up, and at work, and the light of its cans while it rests
-    sparks = util.empty_animation()
+    sparks = {filename = "__core__/graphics/empty.png", size = 1}
     local strikes = {}
     for i, extra in ipairs({{}, {blend_mode = "additive", draw_as_glow = true}}) do
       strikes[i] = picture("working-" .. i, extra)
