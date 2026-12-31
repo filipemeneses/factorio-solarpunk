@@ -91,7 +91,7 @@ With Space Age, by planet:
 | Charging | **Up to 4 MW**, 10 s from empty | **Up to 1 MW**, 40 s from empty | None |
 | Made with | Fulgora's supercapacitors | A medium electric pole | Steel and copper |
 
-The quick one is for stops of a few seconds and for trains that come only to charge. Where trains load for 15 seconds or more, both do the same.
+The quick one is for stops of a few seconds and for trains that come only to charge. Where trains stand for 14 seconds or more anyway, both do the same.
 
 | Moving a platform | Steam thruster | Thruster |
 |---|---|---|

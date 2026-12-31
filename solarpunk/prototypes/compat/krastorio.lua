@@ -157,6 +157,7 @@ local RETOLD =
   {"assembling-machine", "entity", "solarpunk-daisugi-grove"},
   {"electric-pole", "entity", "solarpunk-charging-post"},
   {"electric-pole", "entity", "solarpunk-quick-charging-post"},
+  {"technology", "entity", "solarpunk-quick-charging-post"}, -- it tells what the post does
   {"assembling-machine", "entity", "solarpunk-sun-boiler"},
   {"thruster", "entity", "solarpunk-steam-thruster"},
   {"tips-and-tricks-item", "tips-and-tricks-item", "solarpunk-gardens-in-bloom"},

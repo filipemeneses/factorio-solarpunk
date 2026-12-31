@@ -46,7 +46,7 @@ local TRACTION = "solarpunk-electric-traction-"
 local POSTS =
 {
   -- With Space Age: prototypes/compat/quick-charging-post.lua
-  {name = "solarpunk-quick-charging-post", top = 2.08, strong = 0.5,
+  {name = "solarpunk-quick-charging-post", top = 2.08, strong = 0.9,
    hook = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}},
   {name = "solarpunk-charging-post", top = 2.08,
    hook = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}},

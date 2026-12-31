@@ -58,6 +58,7 @@ return function(say, expect, lab_surface)
       for _, name in pairs({"solarpunk-daisugi-grove", "solarpunk-charging-post", SPACED_OUT and "solarpunk-quick-charging-post" or nil}) do
         readable(name .. "-krastorio", entity[name], {"localised_description"})
       end
+      if SPACED_OUT then readable("solarpunk-quick-charging-post-krastorio", prototypes.technology["solarpunk-quick-charging-post"], {"localised_description"}) end
 
       -- Nothing gains energy on its way from wood to petroleum, and little is lost.
       local digest, refine = recipe["solarpunk-biogas-from-wood"], recipe["solarpunk-petroleum-gas-from-biogas"]
