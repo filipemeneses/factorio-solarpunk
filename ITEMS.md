@@ -704,6 +704,7 @@ A charging post with a bank of supercapacitors. It fills an empty locomotive whi
 | From empty | 10 s |
 | Worth it | At stops of a few seconds, and where trains come only to charge |
 | Not worth it | Where trains stand for 14 s or more anyway: a charging post does the same there |
+| To see | A copper claw strikes its five cans once a second while it charges. Waiting with its cans lit, it is ready. Dark cans: no power |
 | Placed over a charging post | Takes its place and keeps the wires |
 | Needs | Space Age |
 | Unlock | Quick charging post, after Fulgora |
