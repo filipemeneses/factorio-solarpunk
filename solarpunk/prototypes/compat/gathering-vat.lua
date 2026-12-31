@@ -107,7 +107,7 @@ data:extend(
 
 local remnants = table.deepcopy(data.raw["corpse"][foundry.corpse])
 remnants.name = name .. "-remnants"
-remnants.localised_name = {"remnant-name", {"entity-name." .. name}}
+remnants.localised_name = {"entity-name." .. remnants.name} -- the copy carries the foundry's
 remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
 remnants.order = remnants.order .. "-b[" .. name .. "]"
 data:extend({remnants})
