@@ -93,7 +93,7 @@ Get around without fuel.
 |---|---|---|---|
 | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/bicycle.webp) | **[Bicycle](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#bicycle)** No fuel, and faster on a better path. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/solar-rover.webp) | **[Solar rover](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-rover)** A car that runs on sunlight and greens the desert as you drive. |
 | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/solar-locomotive.webp) | **[Solar locomotive](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-locomotive)** A battery train that charges at its stops. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/charging-post.webp) | **[Charging post](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#charging-post)** An electric pole that charges trains. |
-| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/green-bridge.webp) | **[Green bridge](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#green-bridge)** A planted hill over the rails, so the meadow is one again. | | |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/quick-charging-post.webp) | **[Quick charging post](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#quick-charging-post)** Fills an empty locomotive in 10 seconds. From Fulgora, with Space Age. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/green-bridge.webp) | **[Green bridge](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#green-bridge)** A planted hill over the rails, so the meadow is one again. |
 
 &nbsp;
 
@@ -215,6 +215,8 @@ Every item's numbers and recipe are in [ITEMS.md](ITEMS.md).
 - Wind turbines, planter boxes, sprinklers, garden ponds, topiaries, daisugi groves, timber canopies, timber benches, garden clutter, timber signposts, hedges and hedge arches don't work on Aquilo or space platforms. Wind poles, timber fences, timber walls and beeswax lanterns don't work on space platforms. Bees live on Nauvis only.
 - The wind is weaker on some planets: 60% of Nauvis's on Gleba, 40% on Fulgora and 30% on Aquilo.
 - Sun lilies, offshore wind turbines and offshore substations stand on Nauvis and Gleba only.
+- Offshore wind comes after Gleba and Fulgora: turbine and substation each take 20 carbon fiber and 20 superconductors, and their research takes both planets' science packs. What you know and what stands already stays yours.
+- A quick charging post is made from a charging post and 5 of Fulgora's supercapacitors. It charges a solar locomotive in 10 seconds instead of 40. That helps where trains stop for a few seconds or come only to charge; where they load for 15 seconds or more, a charging post does the same.
 - Half-moons hold rain on Nauvis only.
 - The solar foundry melts ore with sunlight. It works as fast as a foundry, gives as much metal and causes no pollution. At night electric coils glow red hot and keep it melting if it has power, and else it rests. It takes two modules, and beacons don't reach it. You make it on Vulcanus, or anywhere from a foundry at the retrofit workbench, and you research it with Vulcanus's science pack.
 - A foundry on Vulcanus makes basalt paving, ember lanterns and lava figures, for every planet. Lava figures are small, only to look at, and still glow at night. Click one to choose its look. Ash hollows stay on Vulcanus.
@@ -613,6 +615,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `nest-slime` | The restoration port clears the slime of destroyed nests on sand and grass, not near living ones | `-Ticks 300000` |
 | `biogas-aquilo` | Freezing and heating | `-Setup space-age` |
 | `solar-locomotive`, `solar-locomotive-energy` | Charging posts; energy on a long trip | `-Ticks 14000` |
+| `quick-post`, `quick-post-choice`, `quick-post-in-place`, `quick-post-missing` | The quick charging post: how fast it fills a locomotive, on a weak network too, which post a train takes, swapping one kind for the other by hand, robots and scripts, and that there is none without Space Age | `-Setup space-age`; without it for the last |
 | `electric-traction`, `charging-cable` | The three levels; the cable's swing | |
 | `flat-trains` | Trains of every length crawl on with a flat battery | |
 | `recharge-visit`, `recharge-trouble`, `recharge-weak`, `recharge-schedules` | Trains with the low battery interrupt charge by themselves and carry on; missing, full, closed or dead charging stops; groups and other interrupts | `-Ticks 12000` |
@@ -690,6 +693,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `launcher-orders` | Who sends what when a rocket and a parcel both stand ready: light things go with the electric launcher, heavy ones and large orders with the rocket | `-Setup space-age` |
 | `quality-power` | What better wind turbines, wind poles and sunflower trackers deliver | `-Setup space-age` |
 | `offshore-wind` | Offshore wind turbine and substation: which substation gathers which turbine, that its cables carry the power and nothing joins by itself, robots, blueprints, copies, undo, quality, two teams, landfill, and where they can stand | `-Setup space-age` for quality and planets |
+| `offshore-price` | What offshore wind asks for with Space Age and without it | `-Setup space-age` |
 | `average-output` | The average power that the tooltips of wind and sun buildings tell, in every quality, against what they deliver | `-Ticks 60000`; `-Setup space-age` for the qualities and planets |
 | `planet-wind` | An hour of wind on every planet: what turbines and wind poles deliver, and what the weather vane tells | `-Ticks 240000`; `-Setup space-age` for the planets |
 | `alien-biomes`, `alien-biomes-fade` | Alien Biomes: what grows on its ground, restoring, wearing out, the sprayer, layers; the desert's return | `-ExtraMods`, `-Ticks 200000`, `1300000` |

@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.29.0
+Date: 2026-12-31
+  Major Features:
+    - Quick charging post: a charging post with a bank of Fulgora's supercapacitors. It fills an empty solar locomotive in about 10 seconds instead of 40, with up to 4 MW. That is worth it where trains stop only for a few seconds, and where they come just to charge. Where they load for 15 seconds or more, a charging post does the same. In our trials, ore trains between stops 2,000 tiles apart made 23 round trips an hour instead of 13. It is made on the retrofit workbench from 1 charging post and 5 supercapacitors, and researched with Fulgora's science pack after the Solar locomotive. Space Age only.
+  Features:
+    - A quick charging post goes over a charging post in place and keeps its wires, by hand or with an upgrade planner that you set to do so. A train that reaches both kinds takes the quick one.
+    - The low battery interrupt also works with the quick charging post's icon in its name.
+  Changes:
+    - With Space Age, offshore wind comes after Gleba and Fulgora. The offshore wind turbine and the offshore substation each take 20 carbon fiber and 20 superconductors as well, and their technology takes the science packs of space, Gleba and Fulgora too. Without Space Age nothing changes.
+    - If you know Offshore wind already, you keep it, and what you have built goes on working. The next turbine or substation needs the new parts. If you are researching it, you keep your progress, and the rest needs the new science packs.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.28.3
 Date: 2026-12-30
   Bugfixes:

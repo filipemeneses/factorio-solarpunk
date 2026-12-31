@@ -409,9 +409,10 @@ The largest wind turbine. It stands in the water, where the wind is steadier.
 |---|---|
 | Needs | An offshore substation in reach |
 | Footprint | 8×8 |
-| In Space Age | Nauvis and Gleba |
-| Unlock | Offshore wind, purple and yellow science |
+| In Space Age | Nauvis and Gleba, once you have been to Gleba and Fulgora |
+| Unlock | Offshore wind, purple and yellow science. In Space Age also white, green and pink: space, Gleba and Fulgora |
 | Recipe | 100 steel plate + 10 low density structure + 10 electric engine unit + 5 processing unit → 1 offshore wind turbine (10 s) |
+| Recipe in Space Age | The same + 20 carbon fiber + 20 superconductor |
 
 | Power by quality (MW) | Normal | Uncommon | Rare | Epic | Legendary |
 |---|---|---|---|---|---|
@@ -429,9 +430,10 @@ Collects the power of all offshore wind turbines around it, by cables that lay t
 |---|---|
 | To land | One copper wire |
 | Footprint | 6×6 |
-| In Space Age | Nauvis and Gleba |
-| Unlock | Offshore wind, purple and yellow science |
+| In Space Age | Nauvis and Gleba, once you have been to Gleba and Fulgora |
+| Unlock | Offshore wind, as the turbine |
 | Recipe | 4 substation + 100 steel plate + 5 processing unit → 1 offshore substation (10 s) |
+| Recipe in Space Age | The same + 20 carbon fiber + 20 superconductor |
 
 | Reach by quality (tiles) | Normal | Uncommon | Rare | Epic | Legendary |
 |---|---|---|---|---|---|
@@ -690,6 +692,31 @@ An electric pole that charges trains. Stop with the train's rear end in its supp
 |---|---|---|---|---|---|
 | Area | 7×7 | 9×9 | 11×11 | 13×13 | 17×17 |
 | Reach | 9 | 11 | 13 | 15 | 19 |
+
+### Quick charging post
+
+A charging post with a bank of supercapacitors. It fills an empty locomotive while a short stop lasts.
+
+| | |
+|---|---|
+| Charging | Up to 4 MW at any quality |
+| From empty | 10 s |
+| Worth it | At stops of a few seconds, and where trains come only to charge |
+| Not worth it | Where trains load for 15 seconds or more: a charging post does the same there |
+| Placed over a charging post | Takes its place and keeps the wires |
+| Needs | Space Age |
+| Unlock | Quick charging post, after Fulgora |
+| Recipe | 1 charging post + 5 supercapacitor → 1 quick charging post (2 s), on the retrofit workbench |
+
+Supply area and wires reach as far as a charging post's.
+
+| Round trips an hour, 2,000 tiles away | Charging post | Quick charging post |
+|---|---|---|
+| Ore, 6.5 s at each stop | 13.5 | **23.5** |
+| Plates, 13 s at each stop | 22 | 22 |
+| Charging at a stop of its own | 16.5 | **18.5** |
+
+Four wagons with a locomotive at each end, at night, and 12 bulk inserters at each wagon.
 
 ### Green bridge
 
