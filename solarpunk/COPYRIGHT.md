@@ -26,6 +26,6 @@ Releases up to 0.0.22 were published whole under the GPL, and those copies keep 
   `sound/retrofit-workbench-*.ogg`, `sound/feeding-mycelium-*.ogg`, `sound/electric-launcher-*.ogg` (its sparks, its
   discharge, the claw and the shutter; its whirl and its hum are calculated), and `sound/bicycle-*.ogg` but for the
   bell in `bicycle-getting-on.ogg`) were generated with ElevenLabs (https://elevenlabs.io), then edited. ElevenLabs'
-  terms apply to them too.
+  terms apply to them too. The hum of the quick charging post (`sound/quick-charging-post-charging.ogg`) is calculated.
 - **Factorio's own graphics and sounds**, which the mod shows and plays from the game, belong to Wube Software
   and are not covered by these licences. The same goes for game graphics in screenshots, previews and recipe panels.

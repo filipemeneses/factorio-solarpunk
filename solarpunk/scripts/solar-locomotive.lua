@@ -43,11 +43,14 @@ local TRACTION = "solarpunk-electric-traction-"
 --   hook    the cable on its hook, from the post, in tiles on screen: where it enters the plug in the holster, and the
 --           curve's two handles, which let it hang in a slack loop
 --   strong  the share of its power from which its gauge blinks twice as fast, so one can see whether the network gives it enough
+--   claw    pictures of its claw at work, and how many go by in a tick: "-ready" shows it held up, "-working" its blows, and "-lit" the
+--           light of its cans between the blows, while they hold something. An entity's own pictures go by the game's clock, so the
+--           script draws them: the first blow falls, and is heard, when the charging starts
 local POSTS =
 {
   -- With Space Age: prototypes/compat/quick-charging-post.lua
-  {name = "solarpunk-quick-charging-post", top = 2.08, strong = 0.9,
-   hook = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}},
+  {name = "solarpunk-quick-charging-post", top = 2.745, strong = 0.9, claw = {pictures = 30, speed = 0.5},
+   hook = {b = {x = -0.499, y = -0.546}, c = {x = -0.911, y = -2.325}, d = {x = -0.525, y = 0.516}}},
   {name = "solarpunk-charging-post", top = 2.08,
    hook = {b = {x = -0.345, y = -0.517}, c = {x = -0.774, y = -2.228}, d = {x = -0.375, y = 1.012}}},
 }
@@ -377,10 +380,40 @@ local function show_charge(record, joules, power)
   end
 end
 
+-- The claw at work, or held up by its spring. The post's own picture has it down on its poles.
+local function set_claw(record, working)
+  if not record.strong then return end -- only a quick post has one
+  destroy(record.claw)
+  record.claw = nil
+  local entity = record.entity
+  if not entity.valid then return end
+  local claw = KINDS[entity.name].claw
+  local what = {surface = entity.surface, target = entity, render_layer = "object"}
+  if working then
+    what.animation, what.animation_offset = entity.name .. "-working", -(game.tick * claw.speed) % claw.pictures
+    record.claw = rendering.draw_animation(what)
+  else
+    what.sprite = entity.name .. "-ready"
+    record.claw = rendering.draw_sprite(what)
+  end
+end
+
+-- The light of the cans under a claw that rests. The engine would light it in every network, also in one without power.
+local function set_light(record)
+  local on = not record.hum and record.power.valid and record.power.energy > 0
+  if on == (record.light ~= nil) then return end
+  destroy(record.light)
+  record.light = on and rendering.draw_sprite
+  {
+    sprite = record.entity.name .. "-lit", surface = record.entity.surface, target = record.entity, render_layer = "object",
+  } or nil
+end
+
 -- The hum of power flowing: an entity that is there only while it does.
 local function set_hum(record, on)
   if on == (record.hum ~= nil and record.hum.valid) then return end
   destroy(record.hum)
+  set_claw(record, on)
   record.hum = on and record.entity.surface.create_entity
   {
     name = record.entity.name .. "-hum", position = record.entity.position, create_build_effect_smoke = false,
@@ -394,6 +427,7 @@ end
 
 local function hang_cable(record)
   if record.cable and record.cable.valid then return end
+  if not record.claw then set_claw(record, false) end
   record.cable = rendering.draw_sprite
   {
     sprite = record.entity.name .. "-cable",
@@ -443,7 +477,7 @@ local function unplug(record)
   record.due = nil
   destroy(record.lights)
   destroy(record.gauge)
-  destroy(record.hum)
+  if record.hum then set_hum(record, false) end
   record.loco, record.lights, record.gauge, record.hum = nil, nil, nil, nil
   record.bars, record.blink = nil, nil
   if not record.entity.valid then return clear_cable(record) end
@@ -533,6 +567,7 @@ local function charge(record, loco_record)
   if loco_record.charging then recharge.charged(loco_record, full, given > 0) end
   show_charge(record, before, given)
   set_hum(record, given > 0 and before < full)
+  if record.strong then set_light(record) end
   return before >= full
 end
 
@@ -754,6 +789,7 @@ local function update_posts(turn, tick)
         end
       else
         record.due = next_visit(tick, unit, REST_TICKS) -- a free post has nothing to do: trains call it
+        if record.strong then set_light(record) end
       end
     end
   end

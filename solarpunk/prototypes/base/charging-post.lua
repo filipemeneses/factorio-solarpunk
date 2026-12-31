@@ -7,7 +7,7 @@
 --
 -- This file gives a function that makes such a post, for the quick one of Fulgora as well (compat/quick-charging-post.lua):
 --   name        of the post, its item, its pictures and its sprites
---   icon, sound the start of the names of its icon and its sounds
+--   icon, sound the start of the names of its icon and its sounds; hum: of the charging's, if it has its own
 --   power       it takes from the network while it charges
 --   buffer      holds more than the script takes at once, every 10 ticks, so it never runs full while charging
 --   wires       the insulators, and where their shadows fall (tiles, y down)
@@ -103,8 +103,19 @@ local function charging_post(spec)
 
   -- The hum of charging and the sparks at the insulators. The interface is always on, so they would never
   -- stop; this stands on the post only while power flows to a train. The engine plays both.
-  local sparks = picture("sparks", {frame_count = 24, animation_speed = 0.5, blend_mode = "additive", draw_as_glow = true})
-  sparks.line_length = gfx.sparks.line_length
+  local sparks
+  if gfx.sparks then
+    sparks = picture("sparks", {frame_count = 24, animation_speed = 0.5, blend_mode = "additive", draw_as_glow = true})
+    sparks.line_length = gfx.sparks.line_length
+  else -- it has a claw, which the script draws: up, and at work, and the light of its cans while it rests
+    sparks = {filename = "__core__/graphics/empty.png", size = 1}
+    local strikes = {}
+    for i, extra in ipairs({{}, {blend_mode = "additive", draw_as_glow = true}}) do
+      strikes[i] = picture("working-" .. i, extra)
+      strikes[i].frame_count, strikes[i].animation_speed, strikes[i].line_length = 30, 0.5, gfx["working-" .. i].line_length
+    end
+    data:extend({picture("ready", {type = "sprite", name = name .. "-ready"}), picture("lit", {type = "sprite", name = name .. "-lit", blend_mode = "additive", draw_as_glow = true}), {type = "animation", name = name .. "-working", layers = strikes}})
+  end
 
   local hum =
   {
@@ -123,7 +134,7 @@ local function charging_post(spec)
     secondary_draw_order = 1, -- over the post, which stands on the same spot
     working_sound =
     {
-      sound = {filename = "__solarpunk__/sound/" .. spec.sound .. "-charging.ogg", volume = spec.volumes.charging, audible_distance_modifier = 0.5},
+      sound = {filename = "__solarpunk__/sound/" .. (spec.hum or spec.sound) .. "-charging.ogg", volume = spec.volumes.charging, audible_distance_modifier = 0.5},
       fade_in_ticks = 20,
       fade_out_ticks = 20,
       max_sounds_per_prototype = 3,

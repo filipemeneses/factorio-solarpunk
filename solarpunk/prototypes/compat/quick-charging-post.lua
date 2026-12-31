@@ -10,15 +10,15 @@ local OLD, name = "solarpunk-charging-post", "solarpunk-quick-charging-post"
 
 require("prototypes.base.charging-post")
 {
-  name = name, icon = "quick-charging-post", sound = "charging-post",
+  name = name, icon = "quick-charging-post", sound = "charging-post", hum = "quick-charging-post", -- the same plug, so the same clicks
   power = "4MW", buffer = "800kJ",
   wires =
   {
-    wire = {copper = {0.30, -2.227}, red = {-0.30, -2.227}, green = {-0.22, -2.05}},
-    shadow = {copper = {2.70, -0.23}, red = {2.10, -0.23}, green = {2.10, -0.20}},
+    wire = {copper = {0.30, -2.436}, red = {-0.30, -2.436}, green = {-0.27, -2.213}},
+    shadow = {copper = {2.91, -0.33}, red = {2.31, -0.33}, green = {2.076, -0.32}},
   },
-  reflection = {width = 12, height = 24, shift = {0.000, 1.250}},
-  volumes = {charging = 0.6, plug = 0.5, unplug = 0.5},
+  reflection = {width = 16, height = 24, shift = {-0.156, 1.406}},
+  volumes = {charging = 0.56, plug = 0.5, unplug = 0.5},
 }
 
 -- One goes over the other in place, by hand or with an upgrade planner that says so, and keeps its wires. The charging post has no next
