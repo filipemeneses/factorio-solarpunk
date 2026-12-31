@@ -40,3 +40,7 @@ data:extend({{
   },
   results = {{type = "item", name = name, amount = 1}},
 }})
+
+-- The page about charging trains tells of it as well.
+local page = data.raw["tips-and-tricks-item"]["solarpunk-charging-trains"]
+page.localised_description = {"", {"tips-and-tricks-item-description.solarpunk-charging-trains"}, "\n", {"solarpunk.quick-charging-tip"}}

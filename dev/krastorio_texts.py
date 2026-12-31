@@ -147,12 +147,13 @@ def make(folder):
         if OURS not in text: raise ValueError(f"{folder.name} {key} doesn't show the fertilizer")
         add("tips-and-tricks-item-description", key + "-krastorio", text.replace(OURS, THEIRS))
 
-    # Numbers: wood of a cut, the charging post's megawatts, and the steam of the sun boiler (the last three numbers of its text
+    # Numbers: wood of a cut, the charging posts' megawatts, and the steam of the sun boiler (the last three numbers of its text
     # that are 10, 20 and 2) and of the thruster.
     alone = r"(?<![\d.,]){}(?![\d.,]*\d)".format
     add("entity-description", "solarpunk-daisugi-grove-krastorio", once(alone(2), "16", base["entity-description", "solarpunk-daisugi-grove"]))
     power = r"(?<!\d)1(?= ?(?:MW|МВт))"
     add("entity-description", "solarpunk-charging-post-krastorio", once(power, f"2{comma}25", base["entity-description", "solarpunk-charging-post"]))
+    add("entity-description", "solarpunk-quick-charging-post-krastorio", once(power.replace("1", "4"), "9", base["entity-description", "solarpunk-quick-charging-post"]))
     add("tips-and-tricks-item-description", "solarpunk-charging-trains-krastorio",
         once(power, f"2{comma}25", base["tips-and-tricks-item-description", "solarpunk-charging-trains"]))
     add("entity-description", "solarpunk-sun-boiler-krastorio",
