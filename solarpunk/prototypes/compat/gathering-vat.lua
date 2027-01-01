@@ -29,6 +29,25 @@ for side, at in pairs({north = {0, -2}, east = {2, 0}, south = {0, 2}, west = {-
   joins[#joins + 1] = {flow_direction = "input-output", direction = defines.direction[side], position = at}
 end
 
+-- The drum turns in the water, and under it, 5 dB quieter, slabs are ground. Made with ElevenLabs, cut and levelled by factorio-art's tools/sound.py, which also says
+-- how loud each is to play: examples/gathering-vat/sound/sounds.yaml. The lumps fall in time with the pictures; they have no edge, as one hears them all the time.
+local function sound(file, volume, count)
+  local variations = {}
+  for i = 1, count or 1 do
+    variations[i] = {filename = "__solarpunk__/sound/gathering-vat-" .. file .. (count and "-" .. i or "") .. ".ogg", volume = volume}
+  end
+  return {variations = variations, audible_distance_modifier = 0.6}
+end
+local working_sound =
+{
+  main_sounds =
+  {
+    {sound = sound("turn", 0.4), fade_in_ticks = 30, fade_out_ticks = 40},
+    {sound = sound("grind", 0.22), fade_in_ticks = 30, fade_out_ticks = 30},
+  },
+  max_sounds_per_prototype = 2, -- as the foundry
+}
+
 data:extend(
 {
   {type = "recipe-category", name = gathering},
@@ -84,6 +103,7 @@ data:extend(
     icon_draw_specification = table.deepcopy(foundry.icon_draw_specification), -- as large as on the game's machines of this size
     icons_positioning = table.deepcopy(foundry.icons_positioning),
     graphics_set = table.deepcopy(foundry.graphics_set),
+    working_sound = working_sound,
     open_sound = foundry.open_sound,
     close_sound = foundry.close_sound,
     impact_category = "stone",
