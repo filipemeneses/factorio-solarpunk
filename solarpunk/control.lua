@@ -69,6 +69,7 @@ local libraries =
   require("scripts.land-health"),
   require("scripts.tree-health"),
   require("scripts.pocket-forest"),
+  require("scripts.hardy-plants"),
   require("scripts.daisugi-grove"),
   require("scripts.tree-blueprints"),
   require("scripts.tree-drag").library,

@@ -75,8 +75,7 @@ end
 local function visit(record)
   local tree, tick = record.tree, game.tick
   if not tree.valid then return false end
-  local air, pollution = garden_air(tree.surface, tree.position)
-  local clean = air == 1
+  local air, pollution, clean = garden_air(tree.surface, tree.position)
 
   local pace = settings.global[SPEED].value
   if pace == 0 then pace = 1 end -- the setting is for the looks of gardens, and must not keep a tree from ever giving

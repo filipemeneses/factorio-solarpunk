@@ -42,7 +42,7 @@ Give a planter box water and a garden grows around it. In clean air it blooms, a
 | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/fertilizer.webp) | **[Fertilizer](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#fertilizer)** Throw a bag at a garden to speed up its growth. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/beehive.webp) | **[Beehive](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#beehive)** Wild bees move in where flowers grow, and make honey. |
 | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/honey.webp) | **[Honey and beeswax](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#honey-and-beeswax)** Honey heals you or makes biogas. Beeswax makes lanterns. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/ambient-life.webp) | **[Ambient life](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#ambient-life)** Butterflies and bees by day, fireflies by night, and songbirds. |
 | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/orchard-tree.webp) | **[Orchard tree](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#orchard-tree)** Bears apples, oranges or pears for ever, and twice as many with bees. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/orchard-fruit.webp) | **[Fruit](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#fruit)** Eat one to craft faster by hand, or feed it to machines. |
-| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/pets.webp) | **[Pets](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#pets)** A stray cat or dog comes to your garden. Click it to make it yours. | | |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/pets.webp) | **[Pets](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#pets)** A stray cat or dog comes to your garden. Click it to make it yours. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/hardy-plants.webp) | **[Hardy plants](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#hardy-plants)** A research without an end: gardens grow better in dirty air. |
 
 &nbsp;
 
@@ -277,6 +277,9 @@ life hides the bees. A full honey store stops wax production too, so leave room 
 
 Gardens grow in a factory too, only slower. Planter boxes, garden tiles, ponds and vines grow at full speed up to 60
 pollution, half as fast at 120, a quarter as fast at 240, and stop at 1,200.
+
+Each level of Hardy plants adds half of these figures again: full speed up to 90 with the first, and up to 120 with the second.
+It is a research without an end. With Space Age it takes Gleba's science from level 3 on.
 
 ### Biogas recipes
 
@@ -568,7 +571,7 @@ This needs Python and the game, on Windows or a Mac (`dev/bench/system.py` holds
 |---|---|
 | `fields` | Values in our prototypes that the game never reads, such as misspelled ones |
 | `locale` | Every language has all the lines of the English one, with their numbers, placeholders and pictures. Takes a second, without the game: run it after any change to a text. If it says so, run `python dev\krastorio_texts.py`, which makes the texts for Krastorio 2 from the others |
-| `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, and sheets that could be stored smaller. The last needs Pillow: start it with the Python of factorio-art's `.venv` |
+| `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, vehicles that are drawn beside their hitbox, and sheets that could be stored smaller. The last two need Pillow: start it with the Python of factorio-art's `.venv` |
 | `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
 | `old-saves` | Saves of three releases (0.0.25, 0.16.0 and the newest), each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
 | `tests` | Every test and scenario below, on the base game and on Space Age. With stand-ins for Krastorio 2 and Spaced Out only the least: does it load, are our numbers right, can everything be made |
@@ -683,6 +686,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `retrofit` | The retrofit workbench: exact parts in and one machine out, there and nowhere else, no modules or beacons, quality in gives quality out, and a recycler gives back the normal recipe's parts, never an old machine; only the quick charging post, which has no other recipe, gives back a quarter of a charging post | `-Setup space-age` for quality and the recycler |
 | `solar-canopy` | The solar canopy: three panels' power, a pole anywhere under the roof, no two roofs over each other, what fits under it, and swapping it with the timber canopy, by hand and by robots | `-Setup space-age` for quality and where it can stand |
 | `pocket-forest` | Pocket forests: how close saplings have to stand, what comes up among them, how fast and on which ground, and that wild woods and grown ones are left alone | `-Ticks 100000` |
+| `hardy-plants` | Hardy plants: what each level costs, that the best team's levels count, also when they are lost, and what they change in dirty air and what they mustn't | `-Ticks 60000` |
 | `green-bridge` | The green bridge: trains and people pass under it, its ends are solid and stay with it however it is built, turned, moved or destroyed, it comes back if one doesn't fit, and no elevated track runs through it | `-Setup space-age` for elevated rails and where it can stand |
 | `roe-deer` | The roe deer of the green bridge: it crosses both ways, stops on the top, hurries when someone comes near, and comes by itself only in clean air, with a free way and grass at both ends | `-Ticks 20000` |
 | `living-wall` | The living wall: a stone wall in all but that it heals, how fast in clean and dirty air, that it waits in a fight, and that whole walls and walls in a fire are left alone | `-Ticks 80000`; `-Setup space-age` for quality and where it can stand |

@@ -15,4 +15,6 @@ return
   pond_growth = 1.5, -- times as fast as a garden grows by itself
   soak = 300,       -- seconds that a box sprayed through and through goes without other water
   soak_steps = 30,  -- drops of the soil sprayer that takes: a second of spraying
+  hardy_packs = 100, -- of each science pack for the first level of Hardy plants, and so many more for each later one than for the one before
+  hardier = 0.5,     -- how much dirtier the air may be with each level, in parts of the clean air limit
 }

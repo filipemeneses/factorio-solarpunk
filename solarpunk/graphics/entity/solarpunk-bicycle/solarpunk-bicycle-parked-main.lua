@@ -2,7 +2,7 @@ return
 {
   width = 140,
   height = 134,
-  shift = util.by_pixel( -14.5, -6.5),
+  shift = util.by_pixel( 0.0, -6.5),
   line_length = 1,
   filenames = {
     "-1.png",
