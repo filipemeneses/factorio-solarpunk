@@ -271,6 +271,42 @@ Take them from a hive by hand or with inserters.
 | Beeswax in a chemical plant | 80 lubricant |
 | Made by | The beehive |
 
+### Orchard tree
+
+An apple, orange or pear tree that bears fruit for ever. It needs no water or power and is never felled. Put a beehive near: the bees double the fruit, and the blossom feeds the bees.
+
+| | |
+|---|---|
+| Fruit | 15 every 10 min, 30 with a beehive within 12 tiles |
+| First crop | After 10 min, as a sapling |
+| Holds | Up to 45 fruit, then it waits to be picked |
+| Picked | By hand or with inserters |
+| Kinds | Apple, orange or pear, click to choose. They differ in looks only |
+| In blossom | For the first third of a crop, on a tree picked empty. Worth 9 flower tiles to the bees |
+| Better quality | Ripens faster, 2.5× when legendary |
+| Footprint | 3×3, and you can walk between the trunks |
+| In Space Age | Grows on Nauvis |
+| Unlock | Orchard, after Gardening |
+| Recipe | 2 sapling → 1 orchard tree (2 s) |
+
+### Fruit
+
+Eat it, or feed it to machines. It never spoils.
+
+| | |
+|---|---|
+| Eat one | You craft 50% faster by hand for 10 min. Another one only restarts the time |
+| In a digester | 5 biogas |
+| In Space Age | 1 fruit → 1 nutrients (1 s), in an assembling machine or a biochamber |
+| Unlock the nutrients | Nutrients from fruit, after Orchard and Biochamber |
+| Made by | The orchard tree |
+
+| What nutrients feed | A minute | Trees with bees | Trees without |
+|---|---|---|---|
+| A biochamber at full speed | 15 | 5 | 10 |
+
+Send the fruit by belt and make the nutrients beside the machine that takes them, as nutrients rot after 5 minutes. Give each machine a second inserter, set to take out spoilage. Without it, a long pause can stop a machine for good.
+
 ### Ambient life
 
 [![Ambient life](art/preview/tiles/ambient-life.webp)](art/preview/card-ambient-life.gif)
@@ -586,7 +622,7 @@ Six old cedars that are never felled. An arm takes their straight poles in turn.
 
 [![Biogas digester](art/preview/tiles/biogas-digester.webp)](art/preview/card-biogas-digester.gif)
 
-Turns wood, fish and honey into gas and fertilizer. The drum rises as your stock fills.
+Turns wood, fish, honey and fruit into gas and fertilizer. The drum rises as your stock fills.
 
 | | |
 |---|---|

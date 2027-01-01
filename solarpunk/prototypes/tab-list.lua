@@ -37,13 +37,13 @@ local rows =
     "solar-kiln", "retrofit-solar-kiln", "solar-furnace", "retrofit-solar-furnace-from-steel-furnace", "retrofit-solar-furnace-from-electric-furnace",
     "solar-foundry", "retrofit-solar-foundry"},
   {"machines", -- agriculture, then production-machine
-    "beehive", "daisugi-grove", "feeding-mycelium", "retrofit-workbench", "biogas-digester"},
+    "beehive", "orchard-tree", "daisugi-grove", "feeding-mycelium", "retrofit-workbench", "biogas-digester"},
 
   -- Intermediate products.
   {"fluid-recipes", -- the more gas, the earlier
-    "biogas-from-raw-fish", "biogas-from-solarpunk-honey", "biogas-from-wood", "biogas-from-spoilage", "petroleum-gas-from-biogas", "lubricant-from-beeswax"},
+    "biogas-from-raw-fish", "biogas-from-solarpunk-honey", "biogas-from-wood", "biogas-from-solarpunk-fruit", "biogas-from-spoilage", "petroleum-gas-from-biogas", "lubricant-from-beeswax"},
   {"products", -- raw-resource
-    "honey", "beeswax"},
+    "honey", "beeswax", "fruit", "orchard-apple", "orchard-orange", "orchard-pear", "nutrients-from-fruit"},
 
   -- Space.
   {"space",

@@ -4,8 +4,15 @@ Version: 0.31.0
     - Hardy plants, a research without an end. Each level lets gardens, ponds, the vines on timber canopies, pocket forests, living walls and the journey tree grow at full speed in 30 more pollution, on top of the 60 of clean air. In dirtier air than that they grow slower, as before.
     - It follows Gardening. Level 1 takes automation and logistic science packs, level 2 chemical ones too, level 3 production and utility ones too, and from level 4 on it takes space science packs as well. Level 1 takes 100 of each, and every later level 100 more than the one before. Three levels bring gardens nearly to full speed in the air of a young factory.
     - With Space Age it needs the science of Gleba: level 3 takes space and agricultural science packs, and production and utility ones join them from level 4 on.
+    - Orchard tree: an apple, orange or pear tree that bears 15 fruit every 10 minutes for ever. It needs no water or power and is never felled. With a beehive within 12 tiles it bears twice as much. It starts out as a sapling, bears its first crop after 10 minutes and holds up to 45 fruit until you or an inserter picks them. Click it to choose the kind: they differ in looks only. It is made from 2 saplings, researched as Orchard after Gardening, and grows on Nauvis.
+    - Fruit: eat one and you craft 50% faster by hand for 10 minutes. It never spoils, and a biogas digester makes 5 biogas from it.
+    - Nutrients from fruit: one fruit becomes one nutrients in any assembling machine or a biochamber. So biochambers can work on Nauvis without anything shipped from Gleba once you have them: five trees with bees feed one at full speed. Researched after Orchard and Biochamber. Space Age only.
+  Features:
+    - An orchard tree that is picked empty comes into blossom, and bees take its blossom for flowers. A single tree is enough to draw a swarm to an empty beehive.
   Changes:
     - Planter boxes still clean only air with up to 60 pollution, whatever the level. Bees, butterflies, roe deer and wild trees still need clean air.
+  Locale:
+    - The new texts come in all fourteen translations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.30.3
 Date: 2027-01-01

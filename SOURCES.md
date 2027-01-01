@@ -52,7 +52,7 @@ Click a picture to go to the mod's page.
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/pets.webp" width="360" alt="Pets"></a><br><strong>Pets</strong><br>Many towns share their streets with free-ranging dogs and cats. Istanbul is known for looking after its own together.<br><br><a href="https://en.wikipedia.org/wiki/Free-ranging_dog">Wikipedia: Free-ranging dog</a> · <a href="https://en.wikipedia.org/wiki/Feral_cats_in_Istanbul">Wikipedia: Feral cats in Istanbul</a></td>
-<td width="50%"></td>
+<td width="50%" valign="top"><strong>Orchard tree</strong><br>An apple tree in an orchard is two trees in one: the roots of one and a twig of another, grafted together. It is pruned to an open goblet, so that light reaches every branch. Insects decide how much fruit sets: pear orchards in one study lacked about a third of the pollination they could use.<br><br><a href="https://en.wikipedia.org/wiki/Grafting">Wikipedia: Grafting</a> · <a href="https://en.wikipedia.org/wiki/Fruit_tree_pruning">Wikipedia: Fruit tree pruning</a><br><br>Papers: <a href="https://cris.unibo.it/retrieve/70afe7a5-ae10-48e2-b393-557808585f5f/Widespread%20pollination%20deficits%20in%20pear%20%28Pyrus%20communis%20L.%29%20orchards.pdf">Bologna: pollination deficits in pear orchards</a> · <a href="https://eprints.worc.ac.uk/14921/1/ashbrook.pdf">Worcester: insects and sweet cherry</a></td>
 </tr>
 </table>
 

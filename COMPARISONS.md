@@ -58,6 +58,20 @@ With Space Age, by planet:
 | Water | **None** | 30/s from a hot spring, given back | 3/s |
 | Footprint | 3×3 | 3×5, beside a hot spring | 3×5 |
 
+## Food and nutrients
+
+| Eaten | Fruit | Honey | Raw fish |
+|---|---|---|---|
+| What it does | **50% faster hand crafting** for 10 min | **120 health** over 30 s | 80 health at once |
+| Comes from | 15 to 30 in 10 min from a tree | Up to 1 a minute from a hive | Lakes |
+| In a digester | 5 biogas | 30 biogas | 50 biogas |
+
+| Nutrients on Nauvis, in Space Age | Fruit | Raw fish | Biter egg |
+|---|---|---|---|
+| From one | 1 | 20 | 20 |
+| Comes from | An orchard, 3 a minute from a tree with bees | Lakes | A captive nest, which eats bioflux from Gleba |
+| Spoils | **Never** | After about 2 h | After 30 min, and it hatches |
+
 ## Locomotion
 
 | Getting about | Bicycle | On foot |

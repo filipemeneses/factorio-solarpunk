@@ -6,4 +6,5 @@ local NECTAR =              -- by tile
   ["solarpunk-flower-garden"] = 3, ["solarpunk-flower-carpet"] = 4,
 }
 local SWARM_NECTAR = 25
-return {side = SIDE, nectar = NECTAR, threshold = SWARM_NECTAR}
+local BLOSSOM = 27          -- of an orchard tree in blossom: nine tiles of flower garden, so one is enough for a swarm and 30 for a full hive
+return {side = SIDE, nectar = NECTAR, blossom = BLOSSOM, threshold = SWARM_NECTAR}
