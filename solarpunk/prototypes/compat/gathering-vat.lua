@@ -41,13 +41,13 @@ local function sound(file, volume, count)
 end
 -- A lump lands in the tray in these pictures of the drum (3 ticks each): the five largest of eleven, and of those two that land together only one.
 local lands = {}
-for i, frame in ipairs{18, 31, 45, 54} do lands[i] = {sound = sound("lump", 0.13, 5), frame = frame} end
+for i, frame in ipairs{18, 31, 45, 54} do lands[i] = {sound = sound("lump", 0.32, 5), frame = frame} end
 local working_sound =
 {
   main_sounds =
   {
-    {sound = sound("turn", 0.4), fade_in_ticks = 30, fade_out_ticks = 40},
-    {sound = sound("grind", 0.22), fade_in_ticks = 30, fade_out_ticks = 30},
+    {sound = sound("turn", 0.63), fade_in_ticks = 30, fade_out_ticks = 40},
+    {sound = sound("grind", 0.35), fade_in_ticks = 30, fade_out_ticks = 30},
   },
   sound_accents = lands,
   max_sounds_per_prototype = 2, -- as the foundry
