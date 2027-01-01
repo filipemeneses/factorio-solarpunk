@@ -7,6 +7,11 @@ Version: 0.31.0
   Changes:
     - Planter boxes still clean only air with up to 60 pollution, whatever the level. Bees, butterflies, roe deer and wild trees still need clean air.
 ---------------------------------------------------------------------------------------------------
+Version: 0.30.3
+Date: 2027-01-01
+  Bugfixes:
+    - The bicycle now stands where it is drawn. Until now its picture was almost half a tile left of the place that you click and that hits things, which showed most when it faced north or south.
+---------------------------------------------------------------------------------------------------
 Version: 0.30.2
 Date: 2027-01-01
   Changes:
