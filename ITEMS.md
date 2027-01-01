@@ -1163,7 +1163,7 @@ A small figure of living fungus, for company. Click it to choose.
 
 ### Gathering vat
 
-Gathers holmium ore from the concrete that scrap leaves over. Microbes raised on Gleba's bioflux do it, in a vat of water.
+Gathers holmium ore from the concrete that scrap leaves over. Microbes raised on Gleba's bioflux do it, in a vat of water. They live as a rose skin on a big drum that turns through the rubble, and the ore grows on it until a comb takes it off. Slabs in the chute mean that it works. By night the skin glows.
 
 | | |
 |---|---|
