@@ -475,8 +475,8 @@ python dev\page.py
 
 ### Item cards
 
-The items up to 0.26.0 have a card: one 16:9 GIF with the item in use on the left, and a panel with its name, facts and recipe on
-the right. Its tile, a small part of the same film, opens it from `ITEMS.md`. Newer items have words only.
+Every item has a card: one 16:9 GIF with the item in use on the left, and a panel with its name, facts and recipe on
+the right. Its tile, a small part of the same film, opens it from `ITEMS.md`.
 **Every card is 1094×615, edge to edge, with no transparent margins.** The scripts below film at that size and refuse any other.
 To film one again, in the factorio-art repository:
 
@@ -492,8 +492,8 @@ To film one again, in the factorio-art repository:
 .venv\Scripts\python examples\solarpunk-gallery\page_gifs.py gifs --mod PATH\solarpunk --out PATH\art\preview --only ITEM
 ```
 
-3. Make its tile, `tile-ITEM.gif`, with `page_tiles.py`. That script still looks for the item's name and line in the README, where they were up
-   to 0.26.1, so it has to learn to read `ITEMS.md` first. Then make the light tile with `dev\page.py pictures ITEM`.
+3. Give the item its card's line in `ITEMS.md`, as the others have it. Then make its tile, `tile-ITEM.gif`, with `page_tiles.py PATH --only ITEM`,
+   and the light one with `dev\page.py pictures ITEM`.
 
 ### Recipe panels
 
