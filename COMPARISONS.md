@@ -70,7 +70,7 @@ With Space Age, by planet:
 |---|---|---|---|
 | From one | 1 | 20 | 20 |
 | Comes from | An orchard, 3 a minute from a tree with bees | Lakes | A captive nest, which eats bioflux from Gleba |
-| Spoils | **Never** | After about 2 h | After 30 min, and it hatches |
+| Spoils | **After 4 h**, and never on the tree | After about 2 h | After 30 min, and it hatches |
 
 ## Locomotion
 

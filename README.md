@@ -219,7 +219,7 @@ Every item's numbers and recipe are in [ITEMS.md](ITEMS.md).
 - Offshore wind comes after Gleba and Fulgora: a turbine takes 20 carbon fiber, a substation 20 superconductors, and their research both planets' science packs. What you know and what stands already stays yours.
 - A quick charging post is made from a charging post and 5 of Fulgora's supercapacitors. It charges a solar locomotive in 10 seconds instead of 40. That helps where trains stop for a few seconds or come only to charge; where they stand for 14 seconds or more anyway, a charging post does the same.
 - Half-moons hold rain on Nauvis only.
-- Fruit from an orchard becomes nutrients, one for one, in any assembling machine or a biochamber. So biochambers can work on Nauvis without anything shipped from Gleba once you have built them: five trees with bees feed one at full speed.
+- Fruit from an orchard becomes nutrients, one for one, in any assembling machine or a biochamber. So biochambers can work on Nauvis without anything shipped from Gleba: five trees with bees feed one at full speed. The recipe is researched with Gleba's science pack. Picked fruit keeps for 4 hours, and on the tree it stays fresh.
 - The solar foundry melts ore with sunlight. It works as fast as a foundry, gives as much metal and causes no pollution. At night electric coils glow red hot and keep it melting if it has power, and else it rests. It takes two modules, and beacons don't reach it. You make it on Vulcanus, or anywhere from a foundry at the retrofit workbench, and you research it with Vulcanus's science pack.
 - A foundry on Vulcanus makes basalt paving, ember lanterns and lava figures, for every planet. Lava figures are small, only to look at, and still glow at night. Click one to choose its look. Ash hollows stay on Vulcanus.
 - Living walls, green bridges and pocket forests grow on Nauvis only.
@@ -650,7 +650,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `sprinkler` | Rain on planter boxes, running dry, clones | `-Ticks 60000` |
 | `ambient-pole`, `ambient-bench`, `ambient-fence`, `ambient-gate`, `ambient-canopy`, `ambient-signpost`, `ambient-retired` | Songbirds on each perch: where they sit, what scares them | `-Ticks 120000` |
 | `beehive`, `beehive-lure`, `beehive-pollination`, `beeswax-lantern` | Swarms, honey and beeswax; the lure; faster gardens; the light | `-Ticks 400000` for `beehive`, `200000` for the next two |
-| `orchard`, `orchard-bees`, `orchard-copies`, `orchard-fruit` | Orchard trees: from sapling to full, what shows of it, picking a kind and the trunk; twice the fruit with bees, and a swarm lured by blossom; blueprints, copies, moves and better trees; fruit eaten, digested and made into nutrients | `-Ticks 400000`; nutrients and better trees only with `-Setup space-age` |
+| `orchard`, `orchard-bees`, `orchard-copies`, `orchard-fruit` | Orchard trees: from sapling to full, what shows of it, picking a kind and the trunk; twice the fruit with bees, and a swarm lured by blossom; blueprints, copies, moves and better trees; fruit eaten, digested, made into nutrients and grown old | `-Ticks 400000`; nutrients and better trees only with `-Setup space-age` |
 | `beehive-quality` | Honey by quality, and an upgraded hive that keeps its bees. Needs Space Age | `-Ticks 200000` |
 | `batches` | Scripts that work in batches | |
 | `garden-plots` | Gardens at the edge of the map and on cleared ground, and that the game's tile correction changes none of their tiles | |

@@ -80,7 +80,7 @@ if mods["space-age"] then
     {"solarpunk-fungus-growing", words = true, needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {50, 60, "rgbwG"},
      opens = {"solarpunk-mycelium-lamp", "solarpunk-root-arch", "solarpunk-grown-figures"}},
     {"solarpunk-feeding-mycelium", needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {200, 60, "rgbwG"}}, -- compat/feeding-mycelium.lua
-    {"solarpunk-fruit-nutrients", words = true, needs = {"solarpunk-orchard", "biochamber"}, cost = {100, 30, "rgb"}, opens = {"solarpunk-nutrients-from-fruit"}}, -- compat/orchard.lua
+    {"solarpunk-fruit-nutrients", words = true, needs = {"solarpunk-orchard", "agricultural-science-pack"}, cost = {100, 60, "rgbwG"}, opens = {"solarpunk-nutrients-from-fruit"}}, -- compat/orchard.lua
     -- Fulgora: from the first holmium its flowers. With its science pack what is made of scrap (compat/fulgora.lua, compat/figures.lua), and the launcher
     -- with the parcel it throws (compat/electric-launcher.lua).
     {"solarpunk-scrap-art", words = true, needs = {"electromagnetic-science-pack", "concrete"}, cost = {50, 60, "rgbwF"},

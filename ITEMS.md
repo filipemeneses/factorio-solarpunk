@@ -291,21 +291,22 @@ An apple, orange or pear tree that bears fruit for ever. It needs no water or po
 
 ### Fruit
 
-Eat it, or feed it to machines. It never spoils.
+Eat it, or feed it to machines.
 
 | | |
 |---|---|
 | Eat one | You craft 50% faster by hand for 10 min. Another one only restarts the time |
 | In a digester | 5 biogas |
 | In Space Age | 1 fruit → 1 nutrients (1 s), in an assembling machine or a biochamber |
-| Unlock the nutrients | Nutrients from fruit, after Orchard and Biochamber |
+| Keeps | 4 hours once picked, in Space Age. On the tree it stays fresh |
+| Unlock the nutrients | Nutrients from fruit, with Gleba's science pack |
 | Made by | The orchard tree |
 
 | What nutrients feed | A minute | Trees with bees | Trees without |
 |---|---|---|---|
 | A biochamber at full speed | 15 | 5 | 10 |
 
-Send the fruit by belt and make the nutrients beside the machine that takes them, as nutrients rot after 5 minutes. Give each machine a second inserter, set to take out spoilage. Without it, a long pause can stop a machine for good.
+Send the fruit by belt and make the nutrients beside the machine that takes them, as nutrients rot after 5 minutes. Give each machine a second inserter, set to take out spoilage. Without it, a long pause can stop a machine for good. A belt that hardly moves for hours needs such an inserter at its end too.
 
 ### Ambient life
 

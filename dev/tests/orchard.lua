@@ -337,10 +337,27 @@ return function(say, expect, lab_surface)
         S.digester.insert{name = FRUIT, count = 50}
         if script.active_mods["space-age"] then
           S.assembler = put("assembling-machine-1", 3.5, 4.5, {recipe = "solarpunk-nutrients-from-fruit"})
-          S.assembler.insert{name = FRUIT, count = 2}
+          S.assembler.insert{name = FRUIT, count = 2, spoil_percent = 0.9} -- old, but not rotten
           S.chamber = put("biochamber", 7.5, 4.5, {recipe = "solarpunk-nutrients-from-fruit"})
           S.chamber.insert{name = FRUIT, count = 2}
           S.chamber.insert{name = "nutrients", count = 1}
+          -- Fruit of which a thousandth of its time is left, 864 ticks: on a tree, in a chest, and in two machines that wait for power. One of these has an
+          -- inserter that takes spoilage out.
+          expect(prototypes.item[FRUIT].get_spoil_ticks() == 4 * 3600 * 60, "fruit keeps four hours", prototypes.item[FRUIT].get_spoil_ticks())
+          S.tree, S.ripe = grown(-20.5, 0.5, 0.5)
+          S.chest = put("steel-chest", -24.5, 0.5)
+          S.waits = {}
+          for i = 1, 2 do
+            S.waits[i] = put("assembling-machine-1", -40.5, 10 * i + 0.5, {recipe = "solarpunk-nutrients-from-fruit"})
+            S.waits[i].insert{name = FRUIT, count = 2, spoil_percent = 0.999}
+          end
+          put("inserter", -38.5, 10.5, {direction = defines.direction.west}).set_filter(1, "spoilage")
+          S.rot = put("steel-chest", -37.5, 10.5)
+          local needs = {}
+          for _, pack in pairs(prototypes.technology["solarpunk-fruit-nutrients"].research_unit_ingredients) do needs[pack.name] = true end
+          expect(needs["agricultural-science-pack"] and needs["space-science-pack"], "the recipe takes Gleba's science", serpent.line(needs))
+        else
+          expect(prototypes.item[FRUIT].get_spoil_ticks() == 0, "without Space Age nothing spoils")
         end
         return 400
       end,
@@ -350,7 +367,27 @@ return function(say, expect, lab_surface)
         if S.assembler then
           expect(S.assembler.get_output_inventory().get_item_count("nutrients") == 2, "a nutrient from a fruit", S.assembler.get_output_inventory().get_item_count("nutrients"))
           expect(S.chamber.get_output_inventory().get_item_count("nutrients") == 3, "half as many again in a biochamber", S.chamber.get_output_inventory().get_item_count("nutrients"))
+          local made = S.assembler.get_output_inventory()[1]
+          expect(made.spoil_percent < 0.1, "old fruit makes fresh nutrients", made.spoil_percent) -- six seconds of five minutes are 0.02
+          S.ripe()
+          S.tree.get_output_inventory().insert{name = FRUIT, count = 15, spoil_percent = 0.999}
+          S.chest.insert{name = FRUIT, count = 15, spoil_percent = 0.999}
         end
+        return 1000
+      end,
+      function()
+        if not S.tree then return 1 end
+        expect(fruit(S.tree) == 15 and S.tree.get_output_inventory()[1].spoil_percent < 0.001, "fruit on a tree stays fresh", fruit(S.tree), S.tree.get_output_inventory()[1].spoil_percent)
+        expect(S.chest.get_item_count(FRUIT) == 0 and S.chest.get_item_count("spoilage") == 15, "fruit in a chest doesn't", serpent.line(S.chest.get_inventory(1).get_contents()))
+        put("electric-energy-interface", -44, 16)
+        put("substation", -38, 16)
+        for i = 1, 2 do S.waits[i].insert{name = FRUIT, count = 2} end
+        return 600
+      end,
+      function()
+        if not S.tree then return 1 end
+        expect(S.waits[1].products_finished == 2 and S.rot.get_item_count("spoilage") == 2, "rotten fruit is taken out, and the machine goes on", S.waits[1].products_finished, S.rot.get_item_count("spoilage"))
+        expect(S.waits[2].products_finished == 0, "without that inserter it stands still, as the texts say", S.waits[2].products_finished)
         return 1
       end,
     },
