@@ -2,11 +2,11 @@
 
 **Solarpunk is a Factorio mod about a hopeful tomorrow, where steel and soil grow together.**
 
-It only adds, never replaces. Vanilla stays untouched, every new piece is optional, and it drops straight into an existing base.
+The mod only adds content, so everything is optional, and keeps vanilla as is.
 
-Click any name for its numbers, recipe, and [comparison to Factorio’s originals](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md).
+The intent is to add ecological alternatives with fair trade-offs, based on solvers that take Factorio’s balancing into account. Click any name for its numbers, recipe, and [comparison to Factorio’s originals](https://github.com/filipemeneses/factorio-solarpunk/blob/main/COMPARISONS.md).
 
-Most buildings echo real machines, from blooming solar panels to wooden towers. [Look behind each one](https://github.com/filipemeneses/factorio-solarpunk/blob/main/SOURCES.md) to find its inspiration, backed by news articles, Wikipedia, and scientific papers.
+Most buildings use real-life solutions. [SOURCES.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/SOURCES.md) lists all news articles, Wikipedia pages, and scientific papers behind the buildings.
 
 &nbsp;
 
