@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.31.0
+Date: 2027-01-01
   Major Features:
     - Hardy plants, a research without an end. Each level lets gardens, ponds, the vines on timber canopies, pocket forests, living walls and the journey tree grow at full speed in 30 more pollution, on top of the 60 of clean air. In dirtier air than that they grow slower, as before.
     - It follows Gardening. Level 1 takes automation and logistic science packs, level 2 chemical ones too, level 3 production and utility ones too, and from level 4 on it takes space science packs as well. Level 1 takes 100 of each, and every later level 100 more than the one before. Three levels bring gardens nearly to full speed in the air of a young factory.
