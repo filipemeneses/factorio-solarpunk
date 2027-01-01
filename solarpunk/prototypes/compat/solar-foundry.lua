@@ -91,7 +91,6 @@ foundry.graphics_set, foundry.graphics_set_flipped = graphics, nil
 local item = ours(table.deepcopy(data.raw["item"]["foundry"]))
 item.icon, item.icon_size = icon, 64
 item.place_result = name
-item.order = item.order .. "-s[" .. name .. "]"
 
 -- What a foundry is made of, and for the lenses and the coils 50 tungsten plates and 50 steel plates more. Steel costs next to nothing once there are foundries,
 -- the tungsten is what makes the price. Made where a foundry can be made: on Vulcanus.

@@ -13,8 +13,6 @@ data:extend({
     name = name,
     icon = "__solarpunk__/graphics/icons/garden-dome.png",
     icon_size = 64,
-    subgroup = "space-related",
-    order = "d[rocket-parts]-f[" .. name .. "]", -- after the satellite
     inventory_move_sound = sounds.inventory_move_sound,
     pick_sound = sounds.pick_sound,
     drop_sound = sounds.drop_sound,

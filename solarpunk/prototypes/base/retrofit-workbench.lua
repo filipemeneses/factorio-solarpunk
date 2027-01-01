@@ -113,8 +113,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "production-machine",
-    order = "a[assembling-machine-1]-s[" .. name .. "]", -- beside the assembling machines, far from the timber bench
     inventory_move_sound = wood.inventory_move_sound,
     pick_sound = wood.pick_sound,
     drop_sound = wood.drop_sound,

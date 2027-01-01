@@ -15,7 +15,6 @@ local path = "__solarpunk__/graphics/entity/" .. name .. "/sun-lily"
 local icon = "__solarpunk__/graphics/icons/sun-lily.png"
 local panel = data.raw["solar-panel"]["solar-panel"]
 local POWER = 180 -- kW at noon
-local order = "d[solar-panel]-b[sun-lily]"
 
 local pier = "solarpunk_pier"
 data:extend({{type = "collision-layer", name = pier}})
@@ -60,7 +59,6 @@ local item = table.deepcopy(data.raw["item"]["solar-panel"])
 item.name = name
 item.icon, item.icon_size, item.icons = icon, 64, nil
 item.place_result = name
-item.order = order
 item.stack_size = 10
 
 data:extend({

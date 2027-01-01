@@ -1,4 +1,4 @@
--- Every machine that has a retired twin, in the rows of the crafting tab. The names are the game's own.
+-- Every machine that has a retired twin, in rows as our crafting tab shows them, after everything else. The names are the game's own.
 -- To add one: its name here, and its layers in graphics/entity/retired-machines (factorio-art, examples/retired-machines-*).
 -- A machine that isn't in the game, as Space Age's without that mod, is left out.
 -- since: the version that brought a row, for those who had made such a machine before it (prototypes/steps.lua).

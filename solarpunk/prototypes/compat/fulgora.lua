@@ -122,8 +122,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-x[fulgora]-a[lightning-flowers]", -- after garden clutter
     inventory_move_sound = rod_item.inventory_move_sound,
     pick_sound = rod_item.pick_sound,
     drop_sound = rod_item.drop_sound,

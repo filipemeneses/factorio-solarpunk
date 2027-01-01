@@ -41,7 +41,6 @@ lantern.picture_on = -- the flame, and its light on the wax and the posts
 local item = table.deepcopy(data.raw["item"]["small-lamp"])
 item.name = name
 item.icon, item.icon_size, item.icons = icon, 64, nil
-item.order = "a[light]-b[" .. name .. "]"
 item.place_result = name
 
 data:extend({

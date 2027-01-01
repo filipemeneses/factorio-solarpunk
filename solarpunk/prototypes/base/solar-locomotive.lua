@@ -145,7 +145,6 @@ item.icon = icon
 item.icon_size = 64
 item.icons = nil
 item.place_result = name
-item.order = item.order .. "-s[" .. name .. "]"
 
 local function charge_item(suffix, acceleration, top_speed, label)
   return

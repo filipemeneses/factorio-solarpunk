@@ -1,11 +1,12 @@
--- Retired machines: the game's own machines, no longer working and planted, in a crafting tab of their own. Only for show.
+-- Retired machines: the game's own machines, no longer working and planted. Only for show. They are the last rows of our crafting tab
+-- (prototypes/tab-list.lua).
 -- Each is made of the machine itself and some wood, once such a machine has been made (prototypes/steps.lua), and has its size,
 -- health and wreck.
 -- The machine is the game's own picture at its own size, darkened; only the soot, rust, moss and plants are ours.
 -- Art: factorio-art, examples/retired-machines-* (each export.py writes one of the layers-*.lua).
 local rows = require("prototypes.base.retired-list")
 local wall = data.raw["wall"]["stone-wall"]
-local GROUP, WOOD, DARK = "solarpunk-retired-machines", 5, {0.8, 0.75, 0.7}
+local WOOD, DARK = 5, {0.8, 0.75, 0.7}
 local DESCRIPTION = {"solarpunk.retired-machine-description"}
 
 local layers = {}
@@ -48,31 +49,13 @@ local function picture_of(name)
   return picture, true
 end
 
-data:extend({
-  {
-    type = "item-group",
-    name = GROUP,
-    order = "e-b", -- after the game's own tabs for things to build
-    icons = -- the planted stone furnace
-    {
-      {icon = "__core__/graphics/empty.png", icon_size = 1, scale = 64},
-      {icon = "__base__/graphics/entity/stone-furnace/stone-furnace.png", icon_size = 146, scale = 0.45, shift = {-0.45, 2.7}, tint = DARK},
-      {icon = "__solarpunk__/graphics/icons/retired-machines-tab.png", icon_size = 160, scale = 0.45},
-    },
-  },
-})
-
-for i, row in ipairs(rows) do
-  local subgroup = GROUP .. "-" .. row.row
-  data:extend({{type = "item-subgroup", name = subgroup, group = GROUP, order = "" .. i}})
-
-  for place, machine in ipairs(row) do
+for _, row in ipairs(rows) do
+  for _, machine in ipairs(row) do
     local item, recipe = find(defines.prototypes.item, machine), data.raw["recipe"][machine]
     local entity = item and find(defines.prototypes.entity, machine)
     if entity and recipe then
       local name = "solarpunk-retired-" .. machine
       local title = {"solarpunk.retired-machine", entity.localised_name or {"entity-name." .. machine}}
-      local order = string.format("%02d", place)
       local icons = icons_of(item)
       local picture, turns = picture_of(machine)
 
@@ -83,8 +66,6 @@ for i, row in ipairs(rows) do
           localised_name = title,
           localised_description = DESCRIPTION,
           icons = icons,
-          subgroup = subgroup,
-          order = order,
           flags = (turns or square(entity)) and {"placeable-neutral", "player-creation"} or {"placeable-neutral", "player-creation", "not-rotatable"},
           rotated_sound = not turns and require("prototypes.quiet-turn") or nil,
           minable = {mining_time = 0.3, result = name},
@@ -107,8 +88,6 @@ for i, row in ipairs(rows) do
           localised_name = title,
           localised_description = DESCRIPTION,
           icons = icons,
-          subgroup = subgroup,
-          order = order,
           inventory_move_sound = item.inventory_move_sound,
           pick_sound = item.pick_sound,
           drop_sound = item.drop_sound,

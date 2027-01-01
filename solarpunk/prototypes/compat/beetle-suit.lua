@@ -14,7 +14,6 @@ for i = 1, 8 do moves[i] = {filename = "__solarpunk__/sound/beetle-suit-moves-" 
 local suit = table.deepcopy(mech) -- its 50 slots, so nothing falls out of the bag by the change
 suit.name = NAME
 suit.icon, suit.icons, suit.icon_size = "__solarpunk__/graphics/icons/beetle-suit.png", nil, 64
-suit.order = (mech.order or "f") .. "-b[beetle-suit]"
 suit.factoriopedia_simulation = nil
 suit.equipment_grid = NAME
 suit.resistances = -- the modular armor's: with the extra room full of shields the suit lasts about as long as the mech

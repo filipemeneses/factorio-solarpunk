@@ -35,7 +35,7 @@ return function(say, expect, lab_surface)
             count = count + 1
             expect(ours and recipe, name, "exists")
             expect(ours.tile_width == real.tile_width and ours.tile_height == real.tile_height, name, "is as big as the machine", ours.tile_width, ours.tile_height)
-            expect(ours.group.name == "solarpunk-retired-machines" and recipe.group.name == ours.group.name, name, "is in its tab", recipe.group.name)
+            expect(ours.group.name == "solarpunk" and recipe.group.name == ours.group.name, name, "is in its tab", recipe.group.name)
             local parts = recipe.ingredients
             local takes = {}
             for _, part in pairs(parts) do takes[part.name] = part.amount end

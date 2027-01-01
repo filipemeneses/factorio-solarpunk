@@ -9,7 +9,6 @@ gun.name = name
 gun.hidden = true
 gun.auto_recycle = false
 gun.stack_size = 1
-gun.order = gun.order .. "-r[" .. name .. "]"
 local attack = gun.attack_parameters
 attack.ammo_consumption_modifier = 0.5 -- a canister lasts ten seconds, twice as long as in the hand
 attack.movement_slow_down_factor = nil

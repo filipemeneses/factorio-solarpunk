@@ -98,8 +98,6 @@ for i, tier in ipairs(TIERS) do
       icon = icon,
       icon_size = 64,
       flags = i > 1 and {"always-show"} or nil, -- only the first has a recipe: the game would leave the others out of filters and requests
-      subgroup = "terrain",
-      order = "c[landfill]-s[solarpunk]-g[gleba]-" .. i, -- after the gardens of Nauvis
       inventory_move_sound = copy(landfill_item.inventory_move_sound),
       pick_sound = copy(landfill_item.pick_sound),
       drop_sound = copy(landfill_item.drop_sound),
@@ -158,7 +156,6 @@ remnants.animation = broken
 local lamp_item = copy(data.raw["item"]["small-lamp"])
 lamp_item.name = name
 lamp_item.icon, lamp_item.icon_size, lamp_item.icons = icon, 64, nil
-lamp_item.order = "a[light]-d[" .. name .. "]"
 lamp_item.place_result = name
 
 data:extend({
@@ -281,8 +278,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-w[solarpunk-hedge]-b[root-arch]", -- after the hedge arch
     inventory_move_sound = wood.inventory_move_sound,
     pick_sound = wood.pick_sound,
     drop_sound = wood.drop_sound,

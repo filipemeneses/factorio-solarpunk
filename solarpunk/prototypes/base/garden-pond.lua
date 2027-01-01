@@ -105,8 +105,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-v[" .. name .. "]",
     inventory_move_sound = concrete.inventory_move_sound,
     pick_sound = concrete.pick_sound,
     drop_sound = concrete.drop_sound,

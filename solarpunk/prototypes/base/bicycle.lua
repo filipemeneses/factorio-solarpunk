@@ -189,7 +189,6 @@ item.icon = icon
 item.icon_size = 64
 item.icons = nil
 item.place_result = name
-item.order = "b[personal-transport]-_[" .. name .. "]" -- before the car
 
 -- Recipe confirmed by the user (DESIGN.md): nothing beyond red science, so no steel and no engine.
 local recipe =

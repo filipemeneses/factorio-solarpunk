@@ -42,7 +42,6 @@ end
 turbine{
   name = TURBINE,
   size = 8, height = 13, health = 1000, power = "8MW",
-  order = "b[steam-power]-c[wind-turbine]-c[offshore]-a",
   ingredients =
   {
     {type = "item", name = "steel-plate", amount = 100},
@@ -58,7 +57,6 @@ ring(data.raw["electric-energy-interface"][TURBINE].stateless_visualisation)
 local path = "__solarpunk__/graphics/entity/" .. SUBSTATION .. "/"
 local icon = "__solarpunk__/graphics/icons/offshore-substation.png"
 local graphics = require(path .. SUBSTATION .. "-graphics")
-local order = "b[steam-power]-c[wind-turbine]-c[offshore]-b"
 local SUPPLY = 4
 
 local substation =
@@ -68,8 +66,6 @@ local substation =
   icon = icon,
   icon_size = 64,
   flags = {"placeable-neutral", "player-creation"},
-  subgroup = "energy",
-  order = order,
   minable = {mining_time = 0.5, result = SUBSTATION},
   max_health = 800,
   corpse = SUBSTATION .. "-remnants",
@@ -124,7 +120,6 @@ wreck.animation_overlay = nil
 local item = table.deepcopy(data.raw["item"]["substation"])
 item.name = SUBSTATION
 item.icon, item.icon_size, item.icons = icon, 64, nil
-item.subgroup, item.order = "energy", order
 item.place_result = SUBSTATION
 item.stack_size = 10
 

@@ -116,8 +116,6 @@ local function floor_pair(def)
       type = "item",
       name = def.name,
       icon = "__solarpunk__/graphics/icons/" .. def.art .. ".png",
-      subgroup = "terrain",
-      order = "c[landfill]-s[solarpunk]-f[path]-" .. def.order,
       inventory_move_sound = copy(wood.inventory_move_sound),
       pick_sound = copy(wood.pick_sound),
       drop_sound = copy(wood.drop_sound),

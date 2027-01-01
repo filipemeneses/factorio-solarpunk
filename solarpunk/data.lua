@@ -86,3 +86,5 @@ end
 if mods["BottleneckLite"] then
   require("prototypes.compat.bottleneck-lite")
 end
+
+require("prototypes.tab") -- last: it gives every item and recipe its place in our crafting tab

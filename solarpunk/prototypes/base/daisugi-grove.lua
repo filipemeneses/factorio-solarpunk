@@ -188,8 +188,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "production-machine",
-    order = "z[solarpunk-daisugi-grove]",
     place_result = name,
     stack_size = 10,
   },

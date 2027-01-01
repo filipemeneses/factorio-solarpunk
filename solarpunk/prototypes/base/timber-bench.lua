@@ -69,8 +69,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-v[" .. name .. "]", -- after the planter box and the timber canopy
     inventory_move_sound = wood.inventory_move_sound,
     pick_sound = wood.pick_sound,
     drop_sound = wood.drop_sound,

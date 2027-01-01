@@ -22,8 +22,6 @@ data:extend({
   {
     type = "gun", name = gun,
     icon = ICONS .. "soil-sprayer.png",
-    subgroup = "gun",
-    order = "e[flamethrower]-s[" .. gun .. "]",
     inventory_move_sound = item_sounds.flamethrower_inventory_move,
     pick_sound = item_sounds.weapon_large_inventory_pickup,
     drop_sound = item_sounds.flamethrower_inventory_move,
@@ -66,8 +64,6 @@ data:extend({
       },
     },
     magazine_size = 300, -- five seconds, some 150 tiles of desert
-    subgroup = "ammo",
-    order = "e[flamethrower]-s[" .. tonic .. "]",
     inventory_move_sound = item_sounds.mechanical_inventory_move,
     pick_sound = item_sounds.mechanical_inventory_pickup,
     drop_sound = item_sounds.mechanical_inventory_move,

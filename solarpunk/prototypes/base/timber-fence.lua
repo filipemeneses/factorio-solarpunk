@@ -168,15 +168,13 @@ for _, kind in ipairs(KINDS) do
     return out
   end
 
-  local function item(name, order, stack)
+  local function item(name, stack)
     return
     {
       type = "item",
       name = name,
       icon = "__solarpunk__/graphics/icons/" .. name:sub(#"solarpunk-" + 1) .. ".png",
       icon_size = 64,
-      subgroup = "terrain",
-      order = "c[landfill]-v[" .. FENCE .. "]-" .. order .. "[" .. name .. "]",
       inventory_move_sound = wood.inventory_move_sound,
       pick_sound = wood.pick_sound,
       drop_sound = wood.drop_sound,
@@ -190,8 +188,8 @@ for _, kind in ipairs(KINDS) do
     gate("", LEAVES[""]),
     remnants(FENCE, "wall-remnants", "wreck"),
     remnants(GATE, "gate-remnants", "gate-wreck"),
-    item(FENCE, "a", 100),
-    item(GATE, "b", 50),
+    item(FENCE, 100),
+    item(GATE, 50),
     {
       type = "recipe",
       name = FENCE,

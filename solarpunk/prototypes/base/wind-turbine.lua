@@ -18,8 +18,6 @@ local function turbine(spec)
   entity.icon, entity.icon_size, entity.icons = icon, 64, nil
   entity.hidden = nil
   entity.flags = {"placeable-neutral", "player-creation"}
-  entity.subgroup = "energy"
-  entity.order = spec.order
   entity.minable = {mining_time = 0.5, result = name}
   entity.next_upgrade = nil
   entity.max_health = spec.health
@@ -70,7 +68,6 @@ local function turbine(spec)
   item.name = name
   item.icon, item.icon_size, item.icons = icon, 64, nil
   item.place_result = name
-  item.order = spec.order
   item.stack_size = 10
 
   local recipe =
@@ -109,7 +106,6 @@ end
 turbine{
   name = "solarpunk-wind-turbine",
   size = 3, height = 6, health = 400, power = "300kW",
-  order = "b[steam-power]-c[wind-turbine]-a",
   ingredients =
   {
     {type = "item", name = "steel-plate", amount = 20},
@@ -126,7 +122,6 @@ turbine{
 turbine{
   name = "solarpunk-timber-wind-turbine",
   size = 3, height = 7, health = 400, power = "300kW", impact = "wood",
-  order = "b[steam-power]-c[wind-turbine]-a[timber]",
   ingredients =
   {
     {type = "item", name = "wood", amount = 60},
@@ -142,7 +137,6 @@ turbine{
 turbine{
   name = "solarpunk-wind-turbine-2",
   size = 4, height = 10, health = 500, power = "1MW",
-  order = "b[steam-power]-c[wind-turbine]-b",
   ingredients =
   {
     {type = "item", name = "steel-plate", amount = 30},

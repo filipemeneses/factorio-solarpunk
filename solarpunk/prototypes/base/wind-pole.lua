@@ -81,7 +81,6 @@ item.icon = icon
 item.icon_size = 64
 item.icons = nil
 item.place_result = name
-item.order = "a[energy]-c[big-electric-pole]-s[" .. name .. "]"
 
 -- Recipe confirmed by the user (DESIGN.md): a big pole, gears for the hub and copper for the generator.
 local recipe =

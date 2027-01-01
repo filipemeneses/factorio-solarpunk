@@ -121,7 +121,6 @@ lantern.dying_explosion = burst.name
 local held = table.deepcopy(data.raw["item"]["small-lamp"])
 held.name = name
 held.icon, held.icon_size, held.icons = icon, 64, nil
-held.order = "a[light]-e[" .. name .. "]"
 held.place_result = name
 
 data:extend({

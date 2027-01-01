@@ -73,8 +73,6 @@ data:extend({
     name = NAME,
     icon = icon,
     icon_size = 64,
-    subgroup = item.subgroup,
-    order = item.order .. "-v[" .. NAME .. "]",
     inventory_move_sound = item.inventory_move_sound,
     pick_sound = item.pick_sound,
     drop_sound = item.drop_sound,

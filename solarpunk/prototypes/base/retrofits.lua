@@ -19,8 +19,6 @@ local function retrofit(made, old, parts, suffix)
       {icon = product.icon, icon_size = product.icon_size},
       {icon = machine.icon, icon_size = machine.icon_size, scale = 0.25, shift = {-8, 8}, draw_background = true}, -- what it was
     },
-    subgroup = product.subgroup,
-    order = product.order .. "-r[retrofit]" .. (suffix or ""),
     categories = {"solarpunk-retrofitting"},
     enabled = false, -- prototypes/steps.lua opens it
     energy_required = plain.energy_required,

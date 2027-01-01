@@ -102,8 +102,6 @@ local function garden_tile(def)
       name = def.name,
       icon = "__solarpunk__/graphics/icons/" .. def.art .. ".png",
       flags = not def.recipe and {"always-show"} or nil, -- or the game would leave it out of filters and requests
-      subgroup = "terrain",
-      order = "c[landfill]-s[solarpunk]-" .. def.order,
       inventory_move_sound = copy(landfill_item.inventory_move_sound),
       pick_sound = copy(landfill_item.pick_sound),
       drop_sound = copy(landfill_item.drop_sound),

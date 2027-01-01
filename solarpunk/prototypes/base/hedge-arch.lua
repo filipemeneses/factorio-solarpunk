@@ -76,8 +76,6 @@ data:extend({
     type = "item",
     name = ARCH,
     icons = first,
-    subgroup = "terrain",
-    order = "c[landfill]-w[" .. HEDGE .. "]-a[arch]",
     inventory_move_sound = data.raw["item"][HEDGE].inventory_move_sound,
     pick_sound = data.raw["item"][HEDGE].pick_sound,
     drop_sound = data.raw["item"][HEDGE].drop_sound,

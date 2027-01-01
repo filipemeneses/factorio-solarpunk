@@ -84,8 +84,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-u[solarpunk-timber-canopy]-b[" .. name .. "]", -- after the timber canopy
     inventory_move_sound = brick.inventory_move_sound,
     pick_sound = brick.pick_sound,
     drop_sound = brick.drop_sound,

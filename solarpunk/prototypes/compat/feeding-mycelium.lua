@@ -85,8 +85,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "agriculture",
-    order = "b[biochamber]-s[" .. name .. "]",
     inventory_move_sound = copy(data.raw["item"]["spoilage"].inventory_move_sound),
     pick_sound = copy(data.raw["item"]["spoilage"].pick_sound),
     drop_sound = copy(data.raw["item"]["spoilage"].drop_sound),

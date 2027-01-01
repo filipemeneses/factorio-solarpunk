@@ -991,7 +991,7 @@ Old machines that no longer work, as planters for your garden. Only for show.
 | Machines | 32, or 36 with Space Age |
 | Size | As big as the real one |
 | Made of | The machine itself + 5 wood |
-| Where | A crafting tab of their own |
+| Where | At the end of the Solarpunk tab |
 | Unlock | Make the real machine first |
 | Recipe | 1 stone furnace + 5 wood → 1 retired stone furnace (1 s) |
 

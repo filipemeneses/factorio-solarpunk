@@ -199,8 +199,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-t[solarpunk-planter-box]-b[sprinkler]",
     place_result = name,
     stack_size = 50,
   },

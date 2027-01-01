@@ -530,6 +530,7 @@ solarpunk/                   the mod itself (this folder is what ships)
   prototypes/base/           one file per base-game feature
   prototypes/compat/         one file per other mod: recycler, space-age, alien-biomes, krastorio and more
   prototypes/steps.lua       how everything opens: the technologies, what they open and what they cost
+  prototypes/tab-list.lua    the Solarpunk crafting tab, row by row: every new item needs its place here
   prototypes/unlock.lua      adds a recipe to a vanilla technology
   scripts/                   runtime feature libraries (wind pole rotors, solar furnace daylight, garden growth, planter boxes, rainwater collector gauge, sunflower tracker power and petals, restoration port drones, soil sprayer, solar locomotive charging and swaps, beehives, ambient life)
   graphics/, sound/          sprites, icons, terrain and sounds
@@ -671,6 +672,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `garden-trees` | Tree seeds in gardens, by hand and by an agricultural tower, over landfill too | `-Setup space-age` |
 | `dry-start` | The dry start on four maps: desert all round, enough wood at the first lake, no nest near it, half the pollution taken up, and nothing of it on an ordinary map. A map begun before 0.28.1 gets the same land as a new one. With Alien Biomes it isn't offered | `-Ticks 60000` |
 | `unlocks` | Every recipe of the mod can be made once its technology is researched, every item of it can be picked for a filter then, and the bomb's wood | |
+| `tab` | Everything of the mod that a menu or a list shows is in the Solarpunk tab, where `prototypes/tab-list.lua` puts it, and nothing else is. A new item without its line there fails | |
 | `steps` | How everything opens (`prototypes/steps.lua`): two recipes at the start, science opens the rest and nothing else does, no technology asks for a pack before you can make it, and each free step opens as soon as its thing has been made, and never before | `-Setup space-age` for its retired machines and Vulcanus |
 | `retrofit` | The retrofit workbench: exact parts in and one machine out, there and nowhere else, no modules or beacons, quality in gives quality out, and a recycler gives back the normal recipe's parts, never an old machine; only the quick charging post, which has no other recipe, gives back a quarter of a charging post | `-Setup space-age` for quality and the recycler |
 | `solar-canopy` | The solar canopy: three panels' power, a pole anywhere under the roof, no two roofs over each other, what fits under it, and swapping it with the timber canopy, by hand and by robots | `-Setup space-age` for quality and where it can stand |

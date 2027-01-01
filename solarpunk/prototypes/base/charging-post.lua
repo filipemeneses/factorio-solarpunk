@@ -160,7 +160,6 @@ local function charging_post(spec)
   item.icon_size = 64
   item.icons = nil
   item.place_result = name
-  item.order = "a[energy]-b[medium-electric-pole]-t[" .. name .. "]"
 
   -- Script-drawn parts: the cable on its hook, and the gauge with 1 to 4 bars lit.
   data:extend({post, remnants, power, hum, item, click("plug"), click("unplug"), picture("cable", {type = "sprite", name = name .. "-cable"})})

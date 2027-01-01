@@ -290,8 +290,6 @@ data:extend({
     name = name,
     icon = ICON,
     icon_size = 64,
-    subgroup = "logistic-network",
-    order = "c[signal]-s[" .. name .. "]", -- after the roboport
     place_result = name,
     stack_size = 10,
   },

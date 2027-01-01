@@ -212,7 +212,6 @@ from_wood.icons =
   {icon = "__solarpunk__/graphics/icons/sapling.png", icon_size = 64},
   {icon = "__base__/graphics/icons/wood.png", icon_size = 64, scale = 0.25, shift = {-8, -8}},
 }
-from_wood.order = data.raw["item"]["solarpunk-sapling"].order .. "-w[wood]"
 from_wood.auto_recycle = false -- an item has one recycling recipe, and the sapling's gives seeds
 data:extend({from_wood})
 

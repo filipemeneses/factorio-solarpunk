@@ -61,8 +61,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-t[solarpunk-planter-box]-b[" .. name .. "]", -- after the planter box
     inventory_move_sound = stone.inventory_move_sound,
     pick_sound = stone.pick_sound,
     drop_sound = stone.drop_sound,

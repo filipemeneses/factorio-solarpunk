@@ -132,8 +132,6 @@ local function path_tile(def)
       type = "item",
       name = def.name,
       icon = "__solarpunk__/graphics/icons/" .. def.art .. ".png",
-      subgroup = "terrain",
-      order = "c[landfill]-s[solarpunk]-f[path]-" .. def.order,
       inventory_move_sound = copy(landfill_item.inventory_move_sound),
       pick_sound = copy(landfill_item.pick_sound),
       drop_sound = copy(landfill_item.drop_sound),

@@ -142,7 +142,6 @@ launcher.clamps_off_sound = {filename = ours .. "run-up.ogg", volume = 0.83, agg
 local part = copy(data.raw["item"]["rocket-part"])
 part.name = parcel
 part.icon, part.icon_size, part.icons = graphics .. "icons/launcher-parcel.png", 64, nil
-part.order = part.order .. "-b[" .. parcel .. "]"
 part.stack_size = 1
 part.weight = 200 * kg
 
@@ -168,8 +167,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = silo_item.subgroup,
-    order = silo_item.order .. "-b[" .. name .. "]", -- after the rocket silo
     flags = copy(silo_item.flags),
     inventory_move_sound = silo_item.inventory_move_sound,
     pick_sound = silo_item.pick_sound,

@@ -65,7 +65,6 @@ wall.custom_tooltip_fields = {{name = {"solarpunk.mends"}, value = {"solarpunk.i
 local item = table.deepcopy(data.raw["item"]["stone-wall"])
 item.name = name
 item.icon, item.icon_size, item.icons = icon, 64, nil
-item.order = "a[stone-wall]-a[stone-wall]-b[" .. name .. "]"
 item.place_result = name
 
 -- The stones the game's wall leaves, with the torn plants on them: four heaps, each seen from two sides.

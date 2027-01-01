@@ -87,7 +87,6 @@ item.icon = icon
 item.icon_size = 64
 item.icons = nil
 item.place_result = name
-item.order = item.order .. "-s[" .. name .. "]"
 
 -- The battery's charge, burnt by the rover's motor. Nobody can hold or craft it.
 local sunlight_category =

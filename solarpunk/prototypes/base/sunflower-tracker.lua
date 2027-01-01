@@ -119,7 +119,6 @@ item.icon = icon
 item.icon_size = 64
 item.icons = nil
 item.place_result = name
-item.order = item.order .. "-s[" .. name .. "]"
 
 -- Recipe confirmed by the user (DESIGN.md): a solar panel, steel for the cone, gears to fold the petals and circuits to
 -- tell them when.

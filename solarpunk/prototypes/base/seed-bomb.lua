@@ -4,7 +4,6 @@ local effects = "__solarpunk__/graphics/seed-bomb/"
 local capsule = table.deepcopy(data.raw.capsule.grenade)
 capsule.name = name
 capsule.icon = icon
-capsule.order = "s[solarpunk]-a[seed-bomb]"
 -- Keep the standard throw controls and sound. The projectile has no damage action.
 capsule.capsule_action.attack_parameters.ammo_type.action[1].action_delivery.projectile = name
 

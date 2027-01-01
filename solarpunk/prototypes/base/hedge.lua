@@ -131,8 +131,6 @@ data:extend({
     type = "item",
     name = HEDGE,
     icons = icons(STYLES.looks[1]),
-    subgroup = "terrain",
-    order = "c[landfill]-w[" .. HEDGE .. "]",
     inventory_move_sound = wood.inventory_move_sound,
     pick_sound = wood.pick_sound,
     drop_sound = wood.drop_sound,

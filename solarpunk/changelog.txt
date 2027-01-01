@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.30.0
+Date: ????
+  Changes:
+    - Everything of this mod now has a crafting tab of its own, Solarpunk, also where you pick items for filters and requests. Its rows follow the order of the game's own tabs: lights and floors, then power and machines, then space and equipment. The retired machines come last, instead of in a tab of their own. The game's tabs are as short again as without the mod.
+    - Biogas, hot spring water and biogas barrels stay with the game's fluids and barrels.
+---------------------------------------------------------------------------------------------------
 Version: 0.29.0
 Date: 2026-12-31
   Major Features:

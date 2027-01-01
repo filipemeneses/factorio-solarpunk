@@ -6,7 +6,7 @@
 local graphics = "__solarpunk__/graphics/"
 local copy = table.deepcopy
 
-for i, set in ipairs(require("prototypes.compat.figure-sets")) do
+for _, set in ipairs(require("prototypes.compat.figure-sets")) do
   local name = set.name
   local path = graphics .. "entity/" .. name .. "/"
   local sizes = require(path .. name .. "-graphics")
@@ -93,8 +93,6 @@ for i, set in ipairs(require("prototypes.compat.figure-sets")) do
       name = name,
       icon = icon,
       icon_size = 64,
-      subgroup = "terrain",
-      order = "c[landfill]-y[figures]-" .. string.char(96 + i) .. "[" .. name .. "]", -- side by side, after garden clutter
       inventory_move_sound = held.inventory_move_sound,
       pick_sound = held.pick_sound,
       drop_sound = held.drop_sound,

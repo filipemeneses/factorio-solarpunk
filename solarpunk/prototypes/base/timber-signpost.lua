@@ -132,8 +132,6 @@ data:extend({
     name = NAME,
     icon = icon,
     icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-v[" .. NAME .. "]",
     inventory_move_sound = wood.inventory_move_sound,
     pick_sound = wood.pick_sound,
     drop_sound = wood.drop_sound,

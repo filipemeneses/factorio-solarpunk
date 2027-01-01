@@ -84,7 +84,6 @@ item.icon = icon
 item.icon_size = 64
 item.icons = nil
 item.place_result = name
-item.order = "a[energy]-b[medium-electric-pole]-s[" .. name .. "]"
 
 -- Recipe confirmed by the user (DESIGN.md): timber, a lamp, some cable, and the medium pole's two steel plates.
 local recipe =

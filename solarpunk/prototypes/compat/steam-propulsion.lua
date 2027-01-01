@@ -262,12 +262,11 @@ pushes(early, 6.12)
 
 -- Items, recipes, research ---------------------------------------------------------------------------
 
-local function item(name, picture, like, order, weight)
+local function item(name, picture, like, weight)
   local source = data.raw["item"][like]
   return
   {
     type = "item", name = name, icon = icon(picture), icon_size = 64,
-    subgroup = "space-platform", order = order,
     inventory_move_sound = source.inventory_move_sound, pick_sound = source.pick_sound, drop_sound = source.drop_sound,
     place_result = name, stack_size = 10, weight = weight * kg,
   }
@@ -305,8 +304,8 @@ data:extend({
   },
   boiler_entity, wreck(boiler, "sun-boiler", "d-t", {5, 5}, boiler_entity.selection_box, 528, 450, 0, 0, {direction_count = 1}),
   engine, early, wreck(thruster, "steam-thruster", "d-s", {4, 5}, {{-2, -2.5}, {2, 5.5}}, 420, 418, 0, 20, {direction_count = 1}), -- the bell hangs over the edge, as it did
-  item(boiler, "sun-boiler", "thruster", "g[solarpunk-sun-boiler]", 100),
-  item(thruster, "steam-thruster", "thruster", "f[thruster]-b[solarpunk-steam-thruster]", 200),
+  item(boiler, "sun-boiler", "thruster", 100),
+  item(thruster, "steam-thruster", "thruster", 200),
   -- A heat exchanger, and the circuits that aim the mirrors: with a turbine it costs about what solar panels do.
   recipe(boiler, 100, {type = "item", name = "electronic-circuit", amount = 10}),
   recipe(thruster, 20, {type = "item", name = "engine-unit", amount = 5}),

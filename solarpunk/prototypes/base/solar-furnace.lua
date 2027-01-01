@@ -70,7 +70,6 @@ local function solar_furnace(spec)
   item.icon_size = 64
   item.icons = nil
   item.place_result = spec.name
-  item.order = item.order .. "-s[" .. spec.name .. "]"
 
   local recipe =
   {

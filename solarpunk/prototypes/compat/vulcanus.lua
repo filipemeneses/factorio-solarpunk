@@ -54,7 +54,6 @@ for key, value in pairs(gfx(path)) do lantern[key] = value end
 local lamp_item = table.deepcopy(data.raw["item"]["small-lamp"])
 lamp_item.name = name
 lamp_item.icon, lamp_item.icon_size, lamp_item.icons = icon, 64, nil
-lamp_item.order = "a[light]-c[" .. name .. "]"
 lamp_item.place_result = name
 
 data:extend({
@@ -111,8 +110,6 @@ data:extend({
     name = name,
     icon = icon,
     icon_size = 64,
-    subgroup = "terrain",
-    order = "c[landfill]-t[solarpunk-planter-box]-c[" .. name .. "]", -- after the half-moon
     inventory_move_sound = stone.inventory_move_sound,
     pick_sound = stone.pick_sound,
     drop_sound = stone.drop_sound,

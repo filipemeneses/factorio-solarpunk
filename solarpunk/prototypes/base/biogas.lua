@@ -211,8 +211,6 @@ data:extend({
     name = digester,
     icon = icons .. "biogas-digester.png",
     icon_size = 64,
-    subgroup = "production-machine",
-    order = "z[solarpunk-biogas-digester]",
     place_result = digester,
     stack_size = 20,
   },
@@ -247,8 +245,6 @@ local function digest(item, icon, gas)
       {icon = icon, icon_size = 64, scale = 0.25, shift = {-8, -8}},
     },
     categories = {digestion},
-    subgroup = "fluid-recipes",
-    order = "z[solarpunk-biogas]-" .. string.format("%03d", 100 - gas),
     enabled = false,
     hide_from_player_crafting = true,
     always_show_made_in = true,
@@ -286,8 +282,6 @@ data:extend({
       {icon = icons .. "biogas.png", icon_size = 64, scale = 0.25, shift = {-8, -8}},
     },
     categories = {"chemistry"},
-    subgroup = "fluid-recipes",
-    order = "z[solarpunk-biogas]-z[petroleum-gas]",
     enabled = false,
     allow_productivity = true, -- as cracking
     allow_decomposition = false, -- raw material totals keep counting petroleum gas as such
@@ -434,8 +428,6 @@ data:extend({
     name = generator,
     icon = icons .. "biogas-generator.png",
     icon_size = 64,
-    subgroup = "energy",
-    order = "b[steam-power]-d[biogas-generator]",
     place_result = generator,
     stack_size = 10,
   },
@@ -461,7 +453,6 @@ data:extend({
 local capsule = table.deepcopy(data.raw["capsule"]["grenade"])
 capsule.name = fertilizer
 capsule.icon = icons .. "fertilizer.png"
-capsule.order = "s[solarpunk]-b[fertilizer]"
 capsule.capsule_action.attack_parameters.ammo_type.action[1].action_delivery.projectile = fertilizer
 
 local function scatter(particle, count, speed, lift)

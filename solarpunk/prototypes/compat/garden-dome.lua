@@ -15,7 +15,6 @@ local sizes = require(path .. name .. "-graphics")
 local assembler = data.raw["assembling-machine"]["assembling-machine-3"]
 
 local item, making = data.raw["item"][name], data.raw["recipe"][name]
-item.subgroup, item.order = "space-platform", "h[" .. name .. "]" -- after the sun boiler
 item.place_result = name
 item.localised_description = {"entity-description." .. name}
 item.rocket_launch_products, item.send_to_orbit_mode = nil, nil

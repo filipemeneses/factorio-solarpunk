@@ -85,7 +85,6 @@ local item = table.deepcopy(data.raw["item"]["solar-panel"])
 item.name = name
 item.icon, item.icon_size, item.icons = icon, 64, nil
 item.place_result = name
-item.order = "d[solar-panel]-c[solar-canopy]" -- after the sun lily
 item.stack_size = 50
 
 data:extend({

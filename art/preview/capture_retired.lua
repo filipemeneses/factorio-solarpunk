@@ -1,4 +1,4 @@
--- The retired machines, a still: each row of the crafting tab, the game's own machines over the retired ones, and the machines
+-- The retired machines, a still: each of their rows in the crafting tab, the game's own machines over the retired ones, and the machines
 -- that turn, all four ways; then the tab itself. Run with capture.py in a fresh scenario.
 local rows = require("__solarpunk__/prototypes/base/retired-list")
 script.on_event(defines.events.on_tick, function(event)
@@ -47,8 +47,8 @@ script.on_event(defines.events.on_tick, function(event)
     end
     if player then
       -- the tab as the crafting menu lays it out
-      local window = player.gui.screen.add{type = "frame", direction = "vertical", caption = {"item-group-name.solarpunk-retired-machines"}}
-      window.add{type = "sprite-button", style = "filter_group_button_tab_slightly_larger", sprite = "item-group/solarpunk-retired-machines"}
+      local window = player.gui.screen.add{type = "frame", direction = "vertical", caption = {"item-group-name.solarpunk"}}
+      window.add{type = "sprite-button", style = "filter_group_button_tab_slightly_larger", sprite = "item-group/solarpunk"}
       local slots = window.add{type = "frame", style = "slot_button_deep_frame", direction = "vertical"}
       for _, row in ipairs(rows) do
         local line = slots.add{type = "table", column_count = 10, style = "filter_slot_table"}

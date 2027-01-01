@@ -159,8 +159,8 @@ nauvis.autoplace_settings.entity.settings[spring] = {}
 
 -- The buildings --------------------------------------------------------------------------------------
 
-local function item(name, icons, subgroup, order, stack)
-  return {type = "item", name = name, icons = icons, subgroup = subgroup, order = order, place_result = name, stack_size = stack}
+local function item(name, icons, stack)
+  return {type = "item", name = name, icons = icons, place_result = name, stack_size = stack}
 end
 local function recipe(name, seconds, ingredients)
   for i, ingredient in ipairs(ingredients) do ingredients[i] = {type = "item", name = ingredient[1], amount = ingredient[2]} end
@@ -208,7 +208,7 @@ data:extend({
     circuit_wire_max_distance = default_circuit_wire_max_distance,
   },
   wreck(tap, 3, 3, "extraction-machine-remnants", "a-c-b", {width = 254, height = 220}),
-  item(tap, tap_icons, "extraction-machine", "b[fluids]-b[" .. tap .. "]", 20),
+  item(tap, tap_icons, 20),
   recipe(tap, 3, {{"steel-plate", 10}, {"stone-brick", 10}, {"pipe", 10}, {"iron-gear-wheel", 5}}),
 })
 
@@ -268,7 +268,7 @@ data:extend({
     perceived_performance = {minimum = 0.25, performance_to_activity_rate = 2},
   },
   wreck(engine, 3, 5, "energy-remnants", "a-b-c", {width = 402, height = 420}, 2),
-  item(engine, engine_icons, "energy", "b[steam-power]-e[" .. engine .. "]", 10),
+  item(engine, engine_icons, 10),
   recipe(engine, 5, {{"engine-unit", 8}, {"steel-plate", 10}, {"copper-plate", 20}, {"pipe", 10}, {"electronic-circuit", 5}}),
 })
 
@@ -381,7 +381,7 @@ data:extend({
     custom_tooltip_fields = {{name = {"solarpunk.drinks-water"}, value = {"solarpunk.per-second", tostring(FLOW)}}},
   },
   wreck(pool, 7, 7, "production-machine-remnants", "z[" .. pool .. "]", {width = 536, height = 570, shift = util.by_pixel(-2, 1.5)}),
-  item(pool, pool_icons, "terrain", "c[landfill]-w[" .. pool .. "]", 10),
+  item(pool, pool_icons, 10),
   recipe(pool, 5, {{"stone-brick", 30}, {"wood", 10}, {"pipe", 5}}),
   {
     type = "technology",
