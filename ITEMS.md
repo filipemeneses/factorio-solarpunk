@@ -1194,8 +1194,9 @@ The bacteria for a [culture tank](#culture-tank). Each time its patch is emptied
 |---|---|
 | Unlock | Culture tank |
 | Made in | A biochamber, whose own 50% productivity comes on top |
-| Recipe | 5 iron bacteria + 5 copper bacteria + 5 bioflux → 1 mine culture (20 s). Better bacteria and bioflux make a better culture, but quality modules don't work on this recipe |
-| More of it | 1 mine culture + 100 water → 2 of the same quality (60 s) |
+| Recipe | 5 iron bacteria + 5 copper bacteria + 5 bioflux → 1 mine culture (20 s). Quality modules in the biochamber, or better bacteria and bioflux, make a better culture |
+| More of it | 1 mine culture + 100 water → 2 of the same quality (60 s). Takes no quality modules |
+| Recycler | Takes no culture |
 
 ### Spore garden
 

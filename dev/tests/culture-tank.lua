@@ -346,6 +346,47 @@ return function(say, expect, lab_surface)
         return 1
       end,
     },
+    -- Quality modules: they work where a biochamber makes a culture, and nowhere else. Dividing one costs next to nothing, and a recycler would roll the dice again and again.
+    ["culture-tank-quality"] =
+    {
+      function()
+        lab("culture-quality")
+        local force = game.forces.player
+        for _, name in pairs({"uncommon", "rare", "epic", "legendary"}) do force.unlock_quality(name) end
+        for name, recipe in pairs(force.recipes) do if name:find("-recycling", 1, true) or name:find(CULTURE, 1, true) then recipe.enabled = true end end
+        C.made = {}
+        for i = 0, 19 do
+          local b = put("biochamber", i % 10 * 5, math.floor(i / 10) * 5)
+          b.set_recipe(CULTURE)
+          expect(b.get_module_inventory().insert{name = "quality-module-3", quality = "legendary", count = 4} == 4, "takes no quality modules")
+          b.local_effect = {speed = 20}
+          for _, name in pairs({"iron-bacteria", "copper-bacteria", "bioflux"}) do b.insert{name = name, count = 50} end
+          b.insert{name = "nutrients", count = 50}
+          C.made[#C.made + 1] = b
+        end
+        local b = put("biochamber", 0, 15)
+        b.set_recipe(CULTURE .. "-division")
+        expect(b.get_module_inventory().insert{name = "quality-module-3", count = 4} == 0, "dividing takes quality modules")
+        expect(not prototypes.recipe[CULTURE .. "-recycling"], "a recycler takes it apart")
+        local r = put("recycler", 10, 15)
+        r.get_module_inventory().insert{name = "quality-module-3", count = 4}
+        expect(r.insert{name = CULTURE, count = 1} == 0, "a recycler takes it")
+        expect(r.insert{name = "iron-gear-wheel", count = 1} == 1, "the recycler of this test takes nothing at all")
+        return 1200
+      end,
+      function()
+        local all, better = 0, 0
+        for _, b in pairs(C.made) do
+          for _, one in pairs(b.get_output_inventory().get_contents()) do
+            expect(one.name == CULTURE, "made", one.name)
+            all, better = all + one.count, better + (one.quality ~= "normal" and one.count or 0)
+          end
+        end
+        say(all, "cultures,", better, "of them better")
+        expect(all >= 60 and better / all > 0.05 and better / all < 0.5, better, "of", all, "are better, with four modules of 6.2%")
+        return 1
+      end,
+    },
     ["culture-tank"] =
     {
       function()

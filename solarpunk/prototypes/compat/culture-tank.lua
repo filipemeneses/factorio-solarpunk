@@ -57,7 +57,7 @@ data:extend({
     tier = 1,
     effect = {},
     stack_size = 50,
-    auto_recycle = false, -- a recycler with quality modules would raise it
+    auto_recycle = false, -- one becomes two with water, so a recycler with quality modules would raise it for free
     inventory_move_sound = space_age_item_sounds.agriculture_inventory_move,
     pick_sound = space_age_item_sounds.agriculture_inventory_pickup,
     drop_sound = space_age_item_sounds.agriculture_inventory_move,
@@ -72,7 +72,6 @@ data:extend({
     energy_required = 20,
     ingredients = {item("iron-bacteria", 5), item("copper-bacteria", 5), item("bioflux", 5)},
     results = {item(culture, 1)},
-    allow_quality = false, -- quality modules do nothing here. Better bacteria and bioflux still make a better one, as with any recipe
     allow_productivity = false,
     auto_recycle = false,
     crafting_machine_tint = {primary = {0.82, 0.66, 0.36, 1}, secondary = {0.94, 0.85, 0.62, 1}},
@@ -92,7 +91,7 @@ data:extend({
     ingredients = {{type = "item", name = culture, amount = 1, ignored_by_stats = 1}, {type = "fluid", name = "water", amount = 100}},
     results = {{type = "item", name = culture, amount = 2, ignored_by_stats = 1, ignored_by_productivity = 1}}, -- as the pentapod egg: the one put in is no gain
     main_product = "",
-    allow_quality = false,
+    allow_quality = false, -- it costs next to nothing, so with quality modules cultures would get better for free
     allow_productivity = false,
     auto_recycle = false,
     allow_decomposition = false, -- "Total raw" counts bacteria and bioflux
