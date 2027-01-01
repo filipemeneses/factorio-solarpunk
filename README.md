@@ -277,7 +277,7 @@ Gardens grow in a factory too, only slower. Planter boxes, garden tiles, ponds a
 pollution, half as fast at 120, a quarter as fast at 240, and stop at 1,200.
 
 Each level of Hardy plants adds half of these figures again: full speed up to 90 with the first, and up to 120 with the second.
-It is a research without an end: the first three levels take the science packs of Nauvis, and all later ones space science too.
+It is a research without an end. With Space Age it takes Gleba's science from level 3 on.
 
 ### Biogas recipes
 

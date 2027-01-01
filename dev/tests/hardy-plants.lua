@@ -5,7 +5,15 @@ local garden_air = require("__solarpunk__/scripts/garden-air") -- with this test
 return function(say, expect, lab_surface)
   local NAME = "solarpunk-hardy-plants-"
   local WALL, BOX, TANK = "solarpunk-living-wall", "solarpunk-planter-box", "solarpunk-planter-box-water"
-  local PACKS = {"automation", "logistic", "chemical", "production", "utility", "space"}
+  local SPACE = script.active_mods["space-age"] ~= nil
+  local PACKS = {"automation", "logistic", "chemical", "production", "utility", "space", SPACE and "agricultural" or nil}
+  local KINDS = -- of each level, in the order of the game's own lists
+  {
+    {1, 2},
+    {1, 2, 3},
+    SPACE and {1, 2, 3, 6, 7} or {1, 2, 3, 4, 5},
+    SPACE and {1, 2, 3, 4, 5, 6, 7} or {1, 2, 3, 4, 5, 6},
+  }
   local S, C
 
   local function dirty(x, y, air) S.pollute({x, y}, air - S.get_pollution({x, y})) end
@@ -28,11 +36,17 @@ return function(say, expect, lab_surface)
       game.map_settings.pollution.diffusion_ratio, game.map_settings.pollution.ageing = 0, 0
 
       -- What it costs.
-      for level, packs in ipairs{2, 3, 5, 6} do
+      for level, kinds in ipairs(KINDS) do
         local one, count = prototypes.technology[NAME .. level], game.forces.player.technologies[NAME .. level].research_unit_count
         expect(one.level == level and count == 100 * level, "level", level, "takes", 100 * level, "packs", count)
-        expect(#one.research_unit_ingredients == packs, "level", level, "takes", packs, "kinds", #one.research_unit_ingredients)
-        for i, ingredient in ipairs(one.research_unit_ingredients) do expect(ingredient.name == PACKS[i] .. "-science-pack", "pack", i, "is", ingredient.name) end
+        expect(#one.research_unit_ingredients == #kinds, "level", level, "takes", #kinds, "kinds", #one.research_unit_ingredients)
+        local before = {[1] = true} -- Gardening comes after the first pack
+        for _, kind in ipairs(KINDS[level - 1] or {}) do before[kind] = true end
+        for i, kind in ipairs(kinds) do
+          local pack, ingredient = PACKS[kind] .. "-science-pack", one.research_unit_ingredients[i]
+          expect(ingredient and ingredient.name == pack, "level", level, "takes", pack, "not", ingredient and ingredient.name)
+          expect(before[kind] or one.prerequisites[pack], "level", level, "comes after", pack)
+        end
         expect((one.max_level > 1000000) == (level == 4), "only the last one goes on for ever", level, one.max_level)
       end
 

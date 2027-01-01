@@ -187,6 +187,7 @@ A research without an end. With every level, your gardens grow better in dirty a
 | Level 1 | 100 red and green science packs |
 | Each next one | 100 packs more than the last |
 | Packs | Blue at level 2, purple and yellow at 3, space science from 4 on |
+| In Space Age | Space and Gleba's science at level 3, purple and yellow from 4 on |
 | Unlock | Gardening |
 
 ### Sprinkler
