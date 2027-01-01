@@ -5,7 +5,7 @@ return function(say, expect)
   -- Mined, pumped, grown or gathered without a recipe.
   local FOUND = {"iron-ore", "copper-ore", "stone", "coal", "wood", "water", "crude-oil", "raw-fish", "steam", "spoilage",
     "solarpunk-garden-grass", "solarpunk-honey", "solarpunk-beeswax",
-    "scrap", "yumako", "jellynut", "carbonic-asteroid-chunk", "tungsten-ore", "calcite", "lava", -- from Fulgora, Gleba, space and Vulcanus
+    "scrap", "yumako", "jellynut", "pentapod-egg", "carbonic-asteroid-chunk", "tungsten-ore", "calcite", "lava", -- from Fulgora, Gleba, space and Vulcanus
     "ammoniacal-solution", "lithium-brine", "fluorine", -- from Aquilo
     "promethium-asteroid-chunk", "biter-egg", "space-science-pack"} -- from past the edge, a captive nest and, without Space Age, a satellite
 

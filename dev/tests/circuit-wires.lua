@@ -13,7 +13,7 @@ return function(say, expect, lab_surface)
     "solarpunk-solar-kiln", "solarpunk-solar-furnace", "solarpunk-rainwater-collector", "solarpunk-sprinkler", PORT,
     "solarpunk-daisugi-grove", "solarpunk-warm-pool", "solarpunk-biogas-digester", "solarpunk-spring-tap",
   }
-  for _, name in pairs{"solarpunk-sun-boiler", "solarpunk-solar-foundry"} do if prototypes.entity[name] then NAMES[#NAMES + 1] = name end end
+  for _, name in pairs{"solarpunk-sun-boiler", "solarpunk-solar-foundry", "solarpunk-culture-tank"} do if prototypes.entity[name] then NAMES[#NAMES + 1] = name end end
 
   local function put(name, x, y)
     return C.s.create_entity{name = name, position = {x, y}, force = "player", raise_built = true} or error(name)

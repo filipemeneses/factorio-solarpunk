@@ -1385,6 +1385,7 @@ for name, steps in pairs(require("living-wall")(say, expect, lab_surface)) do te
 for name, steps in pairs(require("vulcanus-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("gleba-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("feeding-mycelium")(say, expect, lab_surface)) do tests[name] = steps end
+for name, steps in pairs(require("culture-tank")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("journey-mycelium")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("aquilo-decor")(say, expect, lab_surface)) do tests[name] = steps end
 for name, steps in pairs(require("fulgora-decor")(say, expect, lab_surface)) do tests[name] = steps end

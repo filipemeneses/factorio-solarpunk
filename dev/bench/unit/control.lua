@@ -221,6 +221,31 @@ SCENES["feeding-mycelium"] = {build = function(count)
   remote.call("solarpunk-mycelium", "hurry", 1000)
   return count
 end}
+-- Culture tanks, with --space-age: each tends a patch of 48x48 tiles with a hundred drills on it, half of them where the ore has run out. All patches and drills are there
+-- without a tank too, so the difference is what the tanks cost.
+SCENES["culture-tank"] = {build = function(count)
+  surface = game.create_surface("bench-culture", {width = 1, height = 1})
+  local across = math.ceil(math.sqrt(config.most))
+  surface.request_to_generate_chunks({across * 32, across * 32}, across * 2 + 2)
+  surface.force_generate_chunk_requests()
+  fill("landfill", 0, 0, across * 64, across * 64)
+  for i = 0, config.most - 1 do
+    local x0, y0 = i % across * 64 + 8, math.floor(i / across) * 64 + 8
+    for x = 0, 47 do for y = 0, 47 do
+      if y < 24 then surface.create_entity{name = "iron-ore", position = {x0 + x + 0.5, y0 + y + 0.5}, amount = 3000} end
+    end end
+    for n = 0, 99 do
+      local drill = surface.create_entity{name = "burner-mining-drill", position = {x0 + 2 + n % 20 * 2.3, y0 + 2 + math.floor(n / 20) * 10}, force = "player"}
+      if drill then drill.insert{name = "coal", count = 50} end
+    end
+    if i < count then
+      local tank = make(S .. "culture-tank", x0 + 50, y0 + 20)
+      tank.get_module_inventory().insert(S .. "mine-culture")
+      tank.insert{name = "nutrients", count = 50}
+    end
+  end
+  return count
+end}
 -- With --space-age. People who run east side by side, each on a row of their own, over the lit ice path or over concrete: what the light of their steps costs. Nobody watches
 -- them here, so drawing it isn't measured.
 for scene, name in pairs{["walkers-ice"] = S .. "ice-path", ["walkers-concrete"] = "concrete"} do

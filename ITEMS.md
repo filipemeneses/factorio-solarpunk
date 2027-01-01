@@ -305,6 +305,7 @@ Eat it, or feed it to machines.
 | What nutrients feed | A minute | Trees with bees | Trees without |
 |---|---|---|---|
 | A biochamber at full speed | 15 | 5 | 10 |
+| A [culture tank](#culture-tank) | 3 | 1 | 2 |
 
 Send the fruit by belt and make the nutrients beside the machine that takes them, as nutrients rot after 5 minutes. Give each machine a second inserter, set to take out spoilage. Without it, a long pause can stop a machine for good. A belt that hardly moves for hours needs such an inserter at its end too.
 
@@ -1148,7 +1149,7 @@ A small figure cast from lava, for company. Click it to choose.
 
 [![Feeding mycelium](art/preview/tiles/feeding-mycelium.webp)](art/preview/card-feeding-mycelium.gif)
 
-Feeds the biochambers around it, without belts or inserters.
+Feeds the biochambers and [culture tanks](#culture-tank) around it, without belts or inserters.
 
 | | |
 |---|---|
@@ -1159,6 +1160,43 @@ Feeds the biochambers around it, without belts or inserters.
 | Stands on | Every planet |
 | Unlock | Feeding mycelium, after Spore garden |
 | Recipe | 10 spore garden + 10 bioflux + 50 spoilage → 1 feeding mycelium (20 s) |
+
+### Culture tank
+
+Empties a whole patch of ore through the drills you have on it. Bacteria spread from the tank over the patch in a web you can see. Where it lies, your drills dig faster, and ore moves under them from the far edges inwards, so no drill runs dry before the patch is empty. They make no ore: you get what lies there, sooner and with fewer drills.
+
+| | |
+|---|---|
+| Goes on | A patch of ore, or at most 2 tiles beside it, and nowhere else. Only one to a patch, however large |
+| Holds | One mine culture, in its module slot |
+| Burns | 3 nutrients a minute, as a biochamber does, from inserters or a [feeding mycelium](#feeding-mycelium) nearby. What spoils in it moves aside, and an inserter takes it out. With 200 pieces of spoilage set aside and more in its food slot it stops, says so, and is back once they are out |
+| Spreads | A tile in 4 seconds, with better cultures up to 2.5 times as fast. A patch 50 tiles long is covered in two to three minutes |
+| Your drills dig faster by | 40%, with better cultures 52, 64, 76 and 100%, and less while only a part of their ground is covered. They need no more power for it. It multiplies with mining productivity research and adds to speed modules |
+| Ores | All that a drill digs out as an item and that runs out, also those of other mods. No oil, brine or vents |
+| Each drill gets | Only ore it already digs, so a belt of iron stays pure |
+| Pollution | 10/min, as much as an electric mining drill. On Gleba 4 spores/min |
+| Energy | Only its nutrients |
+| Footprint | 3×3 |
+| Stands on | Every planet |
+| Needs | Space Age |
+| Unlock | Culture tank, after Agricultural science pack, Bacteria cultivation and Carbon fiber |
+| Recipe | 1 biochamber + 20 steel + 10 carbon fiber → 1 culture tank (10 s) |
+
+Take one in your hand, and every patch in sight that has no tank yet lights up, the whole of it. The tank can go wherever it touches that light. Point at a tank to see its patch.
+
+Without nutrients, or without a culture, the drills dig as they always did. The web waits where it is and goes on once the tank is fed again. Take the tank away, and it withers. Nutrients spoil in 5 minutes, so make them near the patch. On Nauvis one [orchard tree](#orchard-tree) with bees bears enough fruit for a tank. Put an inserter set to spoilage at the machine that makes them: after more than five minutes without power, a single rotten piece in there stops the line for good. At the tank it is only needed if the food comes old.
+
+### Mine culture
+
+The bacteria for a [culture tank](#culture-tank). Each time its patch is emptied, the culture gets one quality better, if it was there for at least half of the ore. Patches of less than 10,000 ore don't count. Take it along to the next patch.
+
+| | |
+|---|---|
+| Unlock | Culture tank |
+| Made in | A biochamber, whose own 50% productivity comes on top |
+| Recipe | 5 iron bacteria + 5 copper bacteria + 5 bioflux → 1 mine culture (20 s). Quality modules in the biochamber, or better bacteria and bioflux, make a better culture |
+| More of it | 1 mine culture + 100 water → 2 of the same quality (60 s). Takes no quality modules |
+| Recycler | Takes no culture |
 
 ### Spore garden
 

@@ -58,6 +58,7 @@ if mods["space-age"] then
   require("prototypes.final.launcher-parcel")
   require("prototypes.final.figures")
   require("prototypes.final.solar-foundry")
+  require("prototypes.final.culture-tank")
   require("prototypes.final.ice-path-steps") -- after every mod has made its characters
 end
 

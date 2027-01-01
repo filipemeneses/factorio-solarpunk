@@ -66,6 +66,7 @@ if mods["space-age"] then
   require("prototypes.compat.solar-foundry")
   require("prototypes.compat.gleba")
   require("prototypes.compat.feeding-mycelium")
+  require("prototypes.compat.culture-tank")
   require("prototypes.compat.orchard")
   require("prototypes.compat.fulgora")
   require("prototypes.compat.electric-launcher")
