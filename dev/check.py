@@ -8,7 +8,7 @@
   python dev/check.py old-saves 0.4.0  the saves of that release; `old-saves all` for those of every release
   python dev/check.py fields           values in our prototypes that the game never reads, such as misspelled ones
   python dev/check.py locale           translations: lines missing or left over, lost numbers, placeholders and pictures; takes a second
-  python dev/check.py art              files that nothing uses, pictures outside their sheet, sheets that could be smaller
+  python dev/check.py art              files that nothing uses, pictures outside their sheet, vehicles drawn beside their hitbox, sheets that could be smaller
 
 The first two, without names, are for preparing a release only: they keep the whole computer busy, everything for about seven minutes.
 For any other change, name the tests it touches. Only one of these long runs goes at a time, whichever worktree starts it;
@@ -518,6 +518,9 @@ def art(place, args, results):
         print(f"      Not checked if sheets could be smaller: {', '.join(save_space.pack_png.MISSING)} missing. Pillow and numpy are in "
               "factorio-art's .venv: start this with its Python")
         return
+    start = time.time()
+    found = save_space.beside(MOD, data)
+    results.add(not found, "both", "art places", time.time() - start, "vehicles stand on their hitbox", "\n".join(found), found)
     start = time.time()
     save_space.MOD = MOD
     found = [save_space.rows_advice(change) for change in save_space.plan(data, save_space.packed())]

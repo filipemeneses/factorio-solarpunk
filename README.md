@@ -566,7 +566,7 @@ This needs Python and the game, on Windows or a Mac (`dev/bench/system.py` holds
 |---|---|
 | `fields` | Values in our prototypes that the game never reads, such as misspelled ones |
 | `locale` | Every language has all the lines of the English one, with their numbers, placeholders and pictures. Takes a second, without the game: run it after any change to a text. If it says so, run `python dev\krastorio_texts.py`, which makes the texts for Krastorio 2 from the others |
-| `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, and sheets that could be stored smaller. The last needs Pillow: start it with the Python of factorio-art's `.venv` |
+| `art` | Pictures and sounds that nothing uses, pictures that lie outside their sheet, vehicles that are drawn beside their hitbox, and sheets that could be stored smaller. The last two need Pillow: start it with the Python of factorio-art's `.venv` |
 | `reload` | A busy base saved and loaded half way ends in the same state as one that ran straight on. If not, the mod would throw players out of multiplayer games |
 | `old-saves` | Saves of three releases (0.0.25, 0.16.0 and the newest), each a factory with everything at work, open in today's mod: nothing lost, all still working, nothing left behind when it is taken down |
 | `tests` | Every test and scenario below, on the base game and on Space Age. With stand-ins for Krastorio 2 and Spaced Out only the least: does it load, are our numbers right, can everything be made |

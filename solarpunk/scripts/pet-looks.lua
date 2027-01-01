@@ -20,7 +20,7 @@ return
   --   lift: how high the seat is drawn over the spot the pet is sorted by; high: the seat over the ground, for the shadow
   rides =
   {
-    ["solarpunk-bicycle-ridden"] = {clip = "rack", back = 0.64, side = -0.42, lift = 0.20, front = 0, high = 0.62, seats = {0}},
+    ["solarpunk-bicycle-ridden"] = {clip = "rack", back = 0.64, side = 0.03, lift = 0.20, front = 0, high = 0.62, seats = {0}},
     ["solarpunk-solar-rover"] = {clip = "bed", back = 0.90, side = 0, lift = 1.33, front = 0.9, high = 0.60, seats = {-0.32, 0.32}},
     ["car"] = {clip = "car", back = 0.68, side = 0, lift = 1.33, front = 0.88, high = 0.60, seats = {-0.25, 0.25}}, -- the game's own; only the pet is drawn, the car stays as it is
   },
