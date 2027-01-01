@@ -360,8 +360,6 @@ return function(say, expect, lab_surface)
           b.set_recipe(CULTURE)
           expect(b.get_module_inventory().insert{name = "quality-module-3", quality = "legendary", count = 4} == 4, "takes no quality modules")
           b.local_effect = {speed = 20}
-          for _, name in pairs({"iron-bacteria", "copper-bacteria", "bioflux"}) do b.insert{name = name, count = 50} end
-          b.insert{name = "nutrients", count = 50}
           C.made[#C.made + 1] = b
         end
         local b = put("biochamber", 0, 15)
@@ -372,18 +370,26 @@ return function(say, expect, lab_surface)
         r.get_module_inventory().insert{name = "quality-module-3", count = 4}
         expect(r.insert{name = CULTURE, count = 1} == 0, "a recycler takes it")
         expect(r.insert{name = "iron-gear-wheel", count = 1} == 1, "the recycler of this test takes nothing at all")
-        return 1200
+        C.step, C.all, C.better = 0, 0, 0
+        return 1
       end,
-      function()
-        local all, better = 0, 0
+      function() -- fed and emptied all the time: a full one stops, and then what lies in it is no fair sample
+        C.step = C.step + 1
         for _, b in pairs(C.made) do
-          for _, one in pairs(b.get_output_inventory().get_contents()) do
+          local out = b.get_output_inventory()
+          for _, one in pairs(out.get_contents()) do
             expect(one.name == CULTURE, "made", one.name)
-            all, better = all + one.count, better + (one.quality ~= "normal" and one.count or 0)
+            C.all, C.better = C.all + one.count, C.better + (one.quality ~= "normal" and one.count or 0)
+          end
+          out.clear()
+          for name, count in pairs({["iron-bacteria"] = 10, ["copper-bacteria"] = 10, bioflux = 10, nutrients = 20}) do
+            count = count - b.get_item_count(name)
+            if count > 0 then b.insert{name = name, count = count} end
           end
         end
-        say(all, "cultures,", better, "of them better")
-        expect(all >= 60 and better / all > 0.05 and better / all < 0.5, better, "of", all, "are better, with four modules of 6.2%")
+        if C.step < 120 then return 20, true end
+        say(C.all, "cultures,", C.better, "of them better")
+        expect(C.all > 1000 and math.abs(C.better / C.all - 0.25) < 0.06, C.better, "of", C.all, "are better, with four modules of 6.2%")
         return 1
       end,
     },
@@ -399,7 +405,8 @@ return function(say, expect, lab_surface)
         end
         learn(prototypes.technology[TANK])
         for _, name in pairs({"agricultural-science-pack", "biochamber", "bacteria-cultivation", "carbon-fiber"}) do expect(reach[name], "opens before", name) end
-        for _, name in pairs({CULTURE, CULTURE .. "-division"}) do expect(not prototypes.recipe[name].allowed_effects.quality, name, "can be raised by modules") end
+        expect(prototypes.recipe[CULTURE].allowed_effects.quality, "quality modules don't work on", CULTURE)
+        expect(not prototypes.recipe[CULTURE .. "-division"].allowed_effects.quality, "dividing can be raised by modules")
         expect(not prototypes.recipe[CULTURE .. "-recycling"], "a recycler can raise it")
 
         -- Two fields with two empty tiles between are one patch, and one with four is another. One drill in the corner.
