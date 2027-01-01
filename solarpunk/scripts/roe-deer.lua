@@ -104,7 +104,7 @@ function lib.look(life, view, reach, tick)
   if (crossed[id] or 0) > tick then return end
   for old, ends in pairs(crossed) do if ends <= tick then crossed[old] = nil end end
   crossed[id] = tick + 300 -- if nothing comes of it, look again soon
-  if garden_air(surface, bridge.position) < AIR or anyone(surface, bridge.position, QUIET) then return end
+  if garden_air(surface, bridge.position, true) < AIR or anyone(surface, bridge.position, QUIET) then return end
   -- The grass at both feet has to be free, and grass.
   local across = bridge.direction == defines.direction.north or bridge.direction == defines.direction.south
   local x, y = bridge.position.x, bridge.position.y

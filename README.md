@@ -24,6 +24,7 @@ Desert turns green, dead trees come back, and polluted ground recovers.
 | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/soil-sprayer.webp) | **[Soil sprayer](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#soil-sprayer)** Sprays water that turns desert green and puts out fires. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/seed-bomb.webp) | **[Seed bomb](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#seed-bomb)** Throw it to revive dead trees or plant new ones. |
 | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/sapling.webp) | **[Sapling](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#sapling)** Blueprints and copies can take trees along. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/pocket-forest.webp) | **[Pocket forest](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#pocket-forest)** Saplings planted close together become a small wood. |
 | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/rainwater-collector.webp) | **[Rainwater collector](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#rainwater-collector)** Water far from any lake, without power. | ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/abandoned-places.webp) | **[Abandoned places](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#abandoned-places)** Seven overgrown ruins to find and repair. |
+| ![](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/icons/hardy-plants.webp) | **[Hardy plants](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#hardy-plants)** Plant trees, and gardens grow better in dirty air, without end. | | |
 
 &nbsp;
 
@@ -275,6 +276,9 @@ life hides the bees. A full honey store stops wax production too, so leave room 
 
 Gardens grow in a factory too, only slower. Planter boxes, garden tiles, ponds and vines grow at full speed up to 60
 pollution, half as fast at 120, a quarter as fast at 240, and stop at 1,200.
+
+Each level of Hardy plants adds half of these figures again: full speed up to 90 with the first, and up to 120 with the second.
+Labs can't research it. You plant trees for it: 100 for the first level, and 100 more for each next one.
 
 ### Biogas recipes
 
@@ -680,6 +684,7 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `retrofit` | The retrofit workbench: exact parts in and one machine out, there and nowhere else, no modules or beacons, quality in gives quality out, and a recycler gives back the normal recipe's parts, never an old machine; only the quick charging post, which has no other recipe, gives back a quarter of a charging post | `-Setup space-age` for quality and the recycler |
 | `solar-canopy` | The solar canopy: three panels' power, a pole anywhere under the roof, no two roofs over each other, what fits under it, and swapping it with the timber canopy, by hand and by robots | `-Setup space-age` for quality and where it can stand |
 | `pocket-forest` | Pocket forests: how close saplings have to stand, what comes up among them, how fast and on which ground, and that wild woods and grown ones are left alone | `-Ticks 100000` |
+| `hardy-plants` | Hardy plants: which trees count, that felled ones are taken off, when a level is reached, that no lab or queue gets at it, and what a level changes in dirty air and what it mustn't | `-Setup space-age` for tree seeds |
 | `green-bridge` | The green bridge: trains and people pass under it, its ends are solid and stay with it however it is built, turned, moved or destroyed, it comes back if one doesn't fit, and no elevated track runs through it | `-Setup space-age` for elevated rails and where it can stand |
 | `roe-deer` | The roe deer of the green bridge: it crosses both ways, stops on the top, hurries when someone comes near, and comes by itself only in clean air, with a free way and grass at both ends | `-Ticks 20000` |
 | `living-wall` | The living wall: a stone wall in all but that it heals, how fast in clean and dirty air, that it waits in a fight, and that whole walls and walls in a fire are left alone | `-Ticks 80000`; `-Setup space-age` for quality and where it can stand |

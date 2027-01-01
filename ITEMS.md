@@ -103,6 +103,22 @@ Plant saplings close together, and they become a small wood of their own.
 | Unlock | Saplings |
 | Recipe | 4 wood + 1 garden grass → 1 sapling (2 s) |
 
+### Hardy plants
+
+![Hardy plants](solarpunk/graphics/technology/hardy-plants.png)
+
+A research without an end. Labs can't do it: plant trees, and your gardens grow better in dirty air.
+
+| | |
+|---|---|
+| Counts | Saplings, tree seeds and seed bombs |
+| While | The tree stands |
+| First level | 100 trees |
+| Each next one | 100 trees more than the last |
+| Each level | Full speed in 30 more pollution |
+| For | Gardens, ponds, vines, living walls |
+| Unlock | Gardening |
+
 ### Rainwater collector
 
 [![Rainwater collector](art/preview/tiles/rainwater-collector.webp)](art/preview/card-rainwater-collector.gif)
@@ -169,7 +185,7 @@ Garden grass spreads from planter boxes, and in clean air it grows into flowers,
 | Cottage garden | 2 hours |
 | Flower garden | 5 hours |
 | Flower carpet | 13 hours |
-| Clean air | Up to 60 pollution |
+| Full speed | Up to 60 pollution, more with Hardy plants |
 | When mined | Keeps its tier |
 | Unlock | Gardening |
 | Recipe | 1 wood → 10 garden grass (0.5 s) |
