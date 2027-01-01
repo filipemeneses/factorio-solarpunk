@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.30.3
+Date: 2027-01-01
   Bugfixes:
     - The bicycle now stands where it is drawn. Until now its picture was almost half a tile left of the place that you click and that hits things, which showed most when it faced north or south.
 ---------------------------------------------------------------------------------------------------
