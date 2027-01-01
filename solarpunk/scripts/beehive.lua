@@ -2,7 +2,8 @@
 -- least SWARM_NECTAR of flowers in reach, or within LURE_SECONDS if there is beeswax in it: the smell of an old
 -- hive draws swarms, and uses up one piece. From then on its bees forage by day:
 --   - they make honey, faster the more and the richer the flowers, and a beeswax to every WAX honey;
---   - the garden plots in reach bloom faster (scripts/garden-growth.lua).
+--   - the garden plots in reach bloom faster (scripts/garden-growth.lua);
+--   - the orchard trees in reach bear twice as much fruit (scripts/orchard.lua). In blossom they count as flowers.
 -- At night, in dirty air or without flowers they stay home, and nothing is ever lost. A full store only
 -- stops the honey.
 --
@@ -17,6 +18,7 @@ local achievements = require("scripts.achievements")
 local built = require("scripts.built")
 local clean_air_limit = require("scripts.clean-air")
 local gardens = require("scripts.garden-growth")
+local orchard = require("scripts.orchard")
 local queue = require("scripts.queue")
 
 local NAME, HONEY, BEESWAX = "solarpunk-beehive", "solarpunk-honey", "solarpunk-beeswax"
@@ -40,12 +42,13 @@ local function area_round(position)
   return {{position.x - SIDE, position.y - SIDE}, {position.x + SIDE, position.y + SIDE}}
 end
 
-local function nectar_near(hive)
-  local total, area = 0, area_round(hive.position)
+-- The nectar in an area, and the orchard trees there.
+local function nectar_in(surface, area)
+  local total, trees = orchard.forage(surface, area)
   for tile, worth in pairs(NECTAR) do
-    total = total + worth * hive.surface.count_tiles_filtered{area = area, name = tile}
+    total = total + worth * surface.count_tiles_filtered{area = area, name = tile}
   end
-  return total
+  return total, trees
 end
 
 local function changed()
@@ -160,7 +163,8 @@ local function work(record, seconds)
     tell(record, "yellow", record.settled and "dirty-air" or "empty-dirty-air")
     return false
   end
-  local nectar = nectar_near(hive)
+  local area = area_round(hive.position)
+  local nectar, trees = nectar_in(surface, area)
   if not record.settled then
     if nectar < SWARM_NECTAR then
       tell(record, "yellow", "empty")
@@ -184,7 +188,8 @@ local function work(record, seconds)
     return false
   end
   local rate = math.min(1, nectar / crowd(record) / FULL_NECTAR) * HONEY_PER_SECOND * hive.quality.default_multiplier
-  gardens.pollinate(surface, area_round(hive.position), game.tick + 2 * ROUND_TICKS)
+  gardens.pollinate(surface, area, game.tick + 2 * ROUND_TICKS)
+  orchard.pollinate(trees)
   if make_honey(record, seconds, rate) then
     tell(record, "green", "foraging", string.format("%.2f", rate * 60))
   else
@@ -275,6 +280,7 @@ end
 
 return {
   area_round = area_round,
+  nectar_in = nectar_in,
   on_init = find_hives,
   on_configuration_changed = find_hives,
   events = built.events(NAME, function(entity)

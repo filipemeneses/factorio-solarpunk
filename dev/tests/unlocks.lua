@@ -15,6 +15,8 @@ return function(say, expect)
       for _, i in pairs(recipe.ingredients) do have[i.name] = i.type == "item" and prototypes.item[i.name].place_result ~= nil or nil end
     end
     for _, name in pairs(FOUND) do have[name] = true end
+    -- A digester lists all it takes, as it does honey, whether or not there are trees to pick it from yet.
+    if recipe.name == "solarpunk-biogas-from-solarpunk-fruit" then have["solarpunk-fruit"] = true end
     local function lacks(r)
       for _, i in pairs(r.ingredients) do if not have[i.name] then return i.name end end
     end

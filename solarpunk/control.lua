@@ -39,6 +39,9 @@ local libraries =
   require("scripts.fertilizer"),
   require("scripts.hot-springs"),
   require("scripts.beehive"),
+  require("scripts.orchard").trunks,
+  require("scripts.orchard"), -- after their trunks
+  require("scripts.fruit"),
   require("scripts.garden-overlay"),
   require("scripts.ambient-life"),
   require("scripts.frogs"),

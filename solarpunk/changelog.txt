@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.31.0
+Date: ????
+  Major Features:
+    - Orchard tree: an apple, orange or pear tree that bears 15 fruit every 10 minutes for ever. It needs no water or power and is never felled. With a beehive within 12 tiles it bears twice as much. It starts out as a sapling, bears its first crop after 10 minutes and holds up to 45 fruit until you or an inserter picks them. Click it to choose the kind: they differ in looks only. It is made from 2 saplings, researched as Orchard after Gardening, and grows on Nauvis.
+    - Fruit: eat one and you craft 50% faster by hand for 10 minutes. It never spoils, and a biogas digester makes 5 biogas from it.
+    - Nutrients from fruit: one fruit becomes one nutrients in any assembling machine or a biochamber. So biochambers can work on Nauvis without anything shipped from Gleba once you have them: five trees with bees feed one at full speed. Researched after Orchard and Biochamber. Space Age only.
+  Features:
+    - An orchard tree that is picked empty comes into blossom, and bees take its blossom for flowers. A single tree is enough to draw a swarm to an empty beehive.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.30.2
 Date: 2027-01-01
   Changes:

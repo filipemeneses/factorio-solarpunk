@@ -133,6 +133,9 @@ for scene, daytime in pairs{noon = 0, switch = SWITCH} do
     return made
   end}
 end
+-- An orchard whose first crop is in from the start, against beehives.
+local function bearing(tree) tree.force.technologies["solarpunk-orchard"].researched, tree.crafting_progress = true, 0.9999 end
+SCENES["orchards"] = {name = S .. "orchard-tree", pitch = 3, each = bearing}
 -- Half-moons, each with a desert of its own to green: at work up to tick 108000, and finished after that (--first 109000).
 SCENES["half-moons"] = {name = S .. "half-moon", pitch = 12, ground = "sand-1"}
 -- Living walls in rows, as a wall stands: whole, against stone-walls; every one damaged and healing for ten minutes; and hit again and again.
