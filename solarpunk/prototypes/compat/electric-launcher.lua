@@ -1,9 +1,9 @@
 -- The electric launcher throws small parcels up to ships (loaded only with Space Age). To the game it is a rocket silo with a fifth of the lift, so ships are served by
 -- their own requests, in orders as small as what fits in a parcel. While it packs one, it stores the electricity for the throw; its arm turns only at the throw. It needs no script.
 --
--- A smaller rocket, not a cheaper one: 200 kg cost a fifth of the electronics and metal of the rocket's 1,000 kg, and electricity in place of most of the fuel. It takes no modules
--- and no beacons, as productivity would give every few parcels for nothing. Quality makes it faster and lifts no more. If another mod changes the rocket's price,
--- prototypes/final/launcher-parcel.lua changes the parcel's with it.
+-- A smaller rocket, not a cheaper one: 200 kg cost a fifth of the electronics and metal of the rocket's 1,000 kg, and electricity in place of most of the fuel. Modules, beacons and the
+-- endless research for rocket parts do for it what they do for the silo, or one of the two would become the cheaper way. They and quality only change the packing: it lifts no more, and the throw
+-- keeps its pace. If another mod changes the rocket's price or that research, prototypes/final/launcher-parcel.lua changes the parcel's with it.
 --
 -- It comes from Fulgora: the coils that turn its arm are superconductors, its store is five cells of two supercapacitors each. What a parcel takes lies in the scrap there.
 --
@@ -39,8 +39,8 @@ launcher.rocket_parts_storage_cap = 0 -- no second parcel while one waits
 launcher.rocket_entity = name .. "-parcel"
 launcher.launch_to_space_platforms = true
 launcher.can_launch_without_landing_pads = false -- it sends to ships only
-launcher.module_slots = 0
-launcher.allowed_effects = {}
+launcher.module_slots = 4 -- as many as the silo, for the same effects
+launcher.icons_positioning = {{inventory_index = defines.inventory.crafter_modules, shift = {0, 2.3}}}
 launcher.energy_usage = "20MW"
 launcher.active_energy_usage = "1kW" -- nothing for the throw: that is what it has stored. The game wants more than 0
 launcher.lamp_energy_usage = "0kW"
@@ -51,12 +51,14 @@ launcher.heating_energy = "200kW"
 launcher.alarm_sound, launcher.quick_alarm_sound, launcher.clamps_on_sound, launcher.clamps_off_sound = nil, nil, nil, nil
 launcher.doors_sound, launcher.raise_rocket_sound = nil, nil
 launcher.alarm_trigger, launcher.clamps_on_trigger, launcher.clamps_off_trigger, launcher.doors_trigger, launcher.raise_rocket_trigger = nil, nil, nil, nil, nil
+-- It waits for a second before the shutter opens and, what counts, before it shuts. With the research for rocket parts a second parcel may be left over, and the silo sets to it as soon as the shutter is shut.
+-- The first one must have flown off by then, 78 ticks after the silo begins to close, or the game stops with an error.
 launcher.times_to_blink = 1
-launcher.light_blinking_speed = 1
+launcher.light_blinking_speed = 1 / 60
 launcher.door_opening_speed = 1 / 30
 launcher.rocket_rising_delay = 1
 launcher.launch_wait_time = 1 -- the arm sets off as soon as a ship calls
--- At every quality the parcel is loaded and thrown at the same pace, or the arm would let go before the parcel flies. Only the packing gets faster.
+-- At every quality, and beside beacons, the parcel is loaded and thrown at the same pace, or the arm would let go before the parcel flies. Only the packing gets faster.
 launcher.arms_speed_modifier_per_quality_level, launcher.rocket_rising_speed_modifier_per_quality_level, launcher.rocket_engine_starting_speed_modifier_per_quality_level = 0, 0, 0
 
 local flight = copy(data.raw["rocket-silo-rocket"]["rocket-silo-rocket"])
@@ -158,7 +160,8 @@ data:extend({
     enabled = false, -- opened with the launcher
     hide_from_player_crafting = true,
     auto_recycle = false,
-    energy_required = 500, -- 10 GJ
+    energy_required = 60, -- 1.2 GJ. The store in the graphics file is timed to it
+    allow_productivity = true,
     ingredients = {item("processing-unit", 10), item("low-density-structure", 10), item("rocket-fuel", 2)},
     results = {item(parcel, 1)},
   },

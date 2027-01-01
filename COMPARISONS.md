@@ -194,17 +194,19 @@ Measured in the game with fresh nutrients. Food keeps its age on the way through
 |---|---|---|
 | Lifts | 200 kg | **1,000 kg** |
 | 2 inserters asked for: sent | **10** | 50 |
-| One load takes | 10 processing units, 10 low density structures, 2 rocket fuel, 10 GJ | 50 of each |
-| For 1,000 kg | 50, 50, 10 and 50 GJ | 50, 50 and 50 |
-| Time for one load, without modules | 500 s | **150 s and the launch** |
+| One load takes | 10 processing units, 10 low density structures, 2 rocket fuel, 1.2 GJ | 50 of each |
+| For 1,000 kg | 50, 50, 10 and 6 GJ | 50, 50 and 50 |
+| Time for one load, without modules | **60 s and the throw** | 150 s and the launch |
+| 1,000 kg after 1,000 kg, without modules | every 354 s | **every 150 s** |
 | Power while it builds | 20 MW | **0.25 MW** |
-| Modules and beacons | None | **4, productivity too** |
+| Modules and beacons | 4, productivity too | 4, productivity too |
+| Rocket part productivity, a level | +10% | +10% |
 | Footprint | **7×7** | 9×9 |
-| Opens | On Fulgora, after 10 supercapacitors | With Rocket silo |
+| Opens | After Rocket silo, with Fulgora's science pack | With Rocket silo |
 
-For ten inserters the launcher takes a fifth of what a rocket does. For a whole ship's foundation a silo is five times as fast and never dearer.
+For ten inserters the launcher takes a fifth of what a rocket does. For a whole ship's foundation a silo is 2.4 times as fast as one launcher. Three launchers are a little faster than a silo, on 60 MW.
 
-On Fulgora a parcel is what 1,000 scrap give (10 low density structures in them, 20 processing units and 70 solid fuel), so one recycler can feed a launcher, and 25 bolts into a lightning collector throw it.
+On Fulgora a parcel is what 1,000 scrap give (10 low density structures in them, 20 processing units and 70 solid fuel), so six recyclers keep a launcher busy, and 3 bolts into a lightning collector throw a parcel.
 
 ## Clean air
 

@@ -1,7 +1,7 @@
 -- The electric launcher's sprites (factorio-art examples/electric-launcher) and how they play together. No script: all of it hangs on what a silo shows and when.
 --
 -- Packing is charging. The arm rests; the store at the back fills bar by bar, five in each of its five cells, and the next bar pulses. The visual states do that, one for each bar. They run at the pace of the crafting,
--- so with little power and at every quality the store shows how far the parcel is. Without any power for 20 seconds the store runs empty and fills anew: a state can't wait.
+-- so with little power and at every quality the store shows how far the parcel is. Without any power for two or three seconds the store runs empty and fills anew: a state can't wait.
 -- Then the silo's arms make their way, once: the parcel rises into the claw. Their last picture stays for as long as it waits for a ship: the parcel in the claw and a full store.
 -- The doors are the shutter over the chute. They open when the parcel is done and shut when it has gone.
 --
@@ -25,8 +25,8 @@ local DISC = 4 -- ticks for each picture of the disc
 local COILS = 0.65 -- how bright the coils shine at full speed, of what glow-ring has
 
 local BARS = 25 -- in the store
-local CHARGE = 500 * 60 -- ticks for a parcel
-local PACE = 1 / 8 -- a state lasts a whole number up to 255, divided by this. A power of two: with others the engine gets out of step
+local CHARGE = 60 * 60 -- ticks for a parcel
+local PACE = 1 / 2 -- a state lasts a whole number up to 255, divided by this. A power of two: with others the engine gets out of step
 local PULSE = {8, 120} -- how many pictures a pulsing bar has, and in how many ticks it pulses once
 local RISE = 3 -- ticks for each picture of the parcel that rises into the claw
 
@@ -230,7 +230,7 @@ return function(launcher, parcel, remnants)
   remnants.animation = sheet("remnants", {direction_count = 1})
 
   -- `full`: the lights of the full store, from when the parcel is done until it is in the claw. `throw`: {tick, what is shown from then on}
-  local rising = 35 + #load
+  local rising = math.ceil(launcher.times_to_blink / launcher.light_blinking_speed + 1 / launcher.door_opening_speed) + 4 + #load
   return {
     full = {layers = {light("glow-cells", {frame = BARS + 1, frame_count = 1, repeat_count = rising}), light("glow-lamp", {frame = 1, frame_count = 1, repeat_count = rising})}},
     throw = {{0, throw(0, SHARP)}, {SHARP, throw(SHARP, MELTED)}, {MELTED, throw(MELTED, RUN + still)}},

@@ -16,3 +16,14 @@ for _, one in ipairs(part.ingredients) do
   end
 end
 if #ingredients > 0 then parcel.ingredients = ingredients end
+
+-- Research that gets more rocket parts out of the same things, as the game's endless one does, gets as many more parcels out of them.
+parcel.maximum_productivity = part.maximum_productivity
+for _, technology in pairs(data.raw["technology"]) do
+  for _, effect in pairs(table.deepcopy(technology.effects or {})) do -- a copy, as the list grows
+    if effect.type == "change-recipe-productivity" and effect.recipe == part.name then
+      effect.recipe = parcel.name
+      technology.effects[#technology.effects + 1] = effect
+    end
+  end
+end

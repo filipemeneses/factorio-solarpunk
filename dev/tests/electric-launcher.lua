@@ -1,12 +1,12 @@
 -- The electric launcher: a parcel costs what a rocket's weight costs, a ship's small order goes up in one, different things share it, what is too heavy waits, and nothing
--- makes it cheaper. A player can go up in one. The arm turns at the throw only. The orders are the game's own, so this watches a real one from the request to the hub.
+-- makes it cheaper. Beacons hurry the packing, never the throw. A player can go up in one. The arm turns at the throw only. The orders are the game's own, so this watches a real one from the request to the hub.
 return function(say, expect, lab_surface)
   if not script.active_mods["space-age"] then return {} end
   local LAUNCHER, PARCEL = "solarpunk-electric-launcher", "solarpunk-launcher-parcel"
   local MANUAL = defines.build_check_type.manual
   local READY = defines.rocket_silo_status.rocket_ready
   local LIFT = prototypes.entity[LAUNCHER].lift_weight
-  local s, ship, launcher, quick, grid, cold, waited, before, parcels
+  local s, ship, launcher, quick, grid, cold, waited, before, parcels, called, flown
 
   local function put(on, name, x, y, more)
     local spec = {name = name, position = {x, y}, force = "player", raise_built = true}
@@ -38,7 +38,7 @@ return function(say, expect, lab_surface)
     return sum
   end
   local function throws(piece) return s.count_entities_filtered{name = LAUNCHER .. "-throw-" .. piece} end -- the pieces of the throw that are to be seen now
-  local function hurry() -- a parcel takes over eight minutes
+  local function hurry() -- a parcel takes a minute
     if launcher.is_crafting() and launcher.crafting_progress < 0.99 then launcher.crafting_progress = 0.99 end
   end
 
@@ -58,11 +58,17 @@ return function(say, expect, lab_surface)
       local used = parcel.energy * 60 * prototypes.entity[LAUNCHER].get_max_energy_usage()
       say(string.format("a parcel takes %.1f GJ, for fuel of %.1f GJ", used / 1e9, energy / 1e9))
       expect(used >= energy, "and electricity for the fuel it saves")
-      expect(prototypes.entity[LAUNCHER].module_inventory_size == 0, "no modules")
-      for effect, allowed in pairs(prototypes.entity[LAUNCHER].allowed_effects or {}) do expect(not allowed, "no beacon changes its", effect) end
+      expect(parcel.energy == 60, "a minute for a parcel", parcel.energy)
+      expect(prototypes.entity[LAUNCHER].module_inventory_size == 4, "four modules, as in a silo")
+      for effect, allowed in pairs(silo.allowed_effects) do expect(prototypes.entity[LAUNCHER].allowed_effects[effect] == allowed, "with the same effects as there:", effect, allowed) end
       expect(prototypes.item[LAUNCHER].weight <= silo.lift_weight, "a rocket can carry one to another planet")
       expect(#prototypes.entity[LAUNCHER].items_to_place_this == 1, "placed by its item")
 
+      called, flown = {}, {} -- by unit number: when a parcel was called, and how many ticks later it flew
+      script.on_event(defines.events.on_rocket_launched, function(event)
+        local id = event.rocket_silo and event.rocket_silo.valid and event.rocket_silo.unit_number
+        if called[id] then flown[id] = game.tick - called[id] end
+      end)
       s = game.surfaces.nauvis
       clear(s, "concrete")
       s.freeze_daytime, s.daytime = true, 0
@@ -153,6 +159,8 @@ return function(say, expect, lab_surface)
       if not player.character then player.create_character() end
       player.clear_items_inside()
       expect(launcher.launch_rocket({type = defines.cargo_destination.station, station = ship.hub}, player.character), "a player gets in")
+      called[launcher.unit_number] = game.tick
+      before = launcher.unit_number -- it is destroyed later on
       waited = 0
       return 60
     end,
@@ -161,9 +169,12 @@ return function(say, expect, lab_surface)
       local player = game.players[1]
       if not player.hub and waited < 60 then return 60, true end
       expect(player.hub == ship.hub, "and arrives in the ship")
+      flown.plain, called[before] = flown[before], nil
 
-      -- The throw, at every quality at the same pace, and a power cut while it charges.
+      -- The throw, at every quality and beside a beacon at the same pace, and a power cut while it charges.
       quick = put(s, LAUNCHER, 22.5, 10.5, {quality = "legendary"})
+      put(s, "beacon", 22.5, 5.5).get_module_inventory().insert{name = "speed-module-3", count = 2} -- in reach of this one alone
+      expect(quick.get_module_inventory().insert{name = "productivity-module-3", count = 4} == 4, "it takes productivity modules")
       for _, one in ipairs{launcher, quick} do
         for _, part in pairs(prototypes.recipe[PARCEL].ingredients) do one.insert{name = part.name, count = part.amount} end
       end
@@ -171,6 +182,12 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect(launcher.is_crafting() and quick.is_crafting(), "both pack")
+      say(string.format("a beacon with two speed modules 3, and four productivity modules 3 in it: %+.0f%% speed, %+.0f%% power, %+.0f%% parcels", 100 * quick.speed_bonus, 100 * quick.consumption_bonus, 100 * quick.productivity_bonus))
+      expect(quick.speed_bonus > 0 and quick.consumption_bonus > 0, "the beacon makes it faster, for more power", quick.speed_bonus, quick.consumption_bonus)
+      expect(math.abs(quick.productivity_bonus - 0.4) < 1e-6, "and the modules in it give more parcels", quick.productivity_bonus)
+      expect(launcher.speed_bonus == 0 and launcher.consumption_bonus == 0, "the other one is out of its reach")
+      local rate, plain = quick.crafting_progress / launcher.crafting_progress, quick.crafting_speed / launcher.crafting_speed
+      expect(math.abs(rate / plain - 1) < 0.1 and plain > 2.5, "it packs as much faster as it says", rate, plain)
       grid.power_production, grid.energy, grid.electric_buffer_size = 0, 0, 0
       return 30
     end,
@@ -191,6 +208,7 @@ return function(say, expect, lab_surface)
       if (launcher.rocket_silo_status ~= READY or quick.rocket_silo_status ~= READY) and waited < 60 then return 60, true end
       expect(throws(1) + throws(2) + throws(3) == 0, "nothing moves while the parcels wait")
       expect(launcher.launch_rocket{type = defines.cargo_destination.orbit} and quick.launch_rocket{type = defines.cargo_destination.orbit}, "two throws at once")
+      called[quick.unit_number] = game.tick
       return 40
     end,
     function()
@@ -212,6 +230,8 @@ return function(say, expect, lab_surface)
     end,
     function()
       expect(throws(1) + throws(2) + throws(3) == 0 and quick.rocket_silo_status == defines.rocket_silo_status.building_rocket, "and comes to rest")
+      say("from the call to the flight:", flown.plain, "ticks, and", flown[quick.unit_number], "beside a beacon")
+      expect(flown.plain and flown.plain == flown[quick.unit_number], "beacons and quality leave the throw its pace", flown.plain, flown[quick.unit_number])
 
       -- Aquilo: it stands still without heat.
       local a = game.planets.aquilo.create_surface()
@@ -226,6 +246,51 @@ return function(say, expect, lab_surface)
         clear(on, "concrete")
         expect(on.can_place_entity{name = LAUNCHER, position = {0.5, 0.5}, force = "player", build_check_type = MANUAL}, "it stands on", planet)
       end
+    end,
+  },
+
+  -- The endless research for rocket parts gives parcels too: how many come of the parts for one, and that each of them has its throw.
+  ["electric-launcher-research"] = {
+    function()
+      local force = game.forces.player
+      force.research_all_technologies()
+      force.recipes[PARCEL].enabled = true
+      local research = force.technologies["rocket-part-productivity"]
+      local per_level = {}
+      for _, effect in pairs(research.prototype.effects) do if effect.type == "change-recipe-productivity" then per_level[effect.recipe] = effect.change end end
+      expect(per_level[PARCEL] and per_level[PARCEL] == per_level["rocket-part"], "a level gives as much for parcels as for rocket parts", serpent.line(per_level))
+      research.level = 21 -- 20 levels are known
+      local bonus = force.recipes[PARCEL].productivity_bonus
+      say("20 levels:", bonus, "for parcels and", force.recipes["rocket-part"].productivity_bonus, "for rocket parts")
+      expect(math.abs(bonus - 2) < 1e-6 and bonus == force.recipes["rocket-part"].productivity_bonus, "three parcels for the cost of one")
+
+      s = game.surfaces.nauvis
+      clear(s, "concrete")
+      s.freeze_daytime, s.daytime = true, 0
+      put(s, "electric-energy-interface", 0, 20).power_production = 1e11
+      for _, x in ipairs{-12, 12} do put(s, "substation", x, 0, {quality = "legendary"}) end
+      put(s, "substation", 0, 16, {quality = "legendary"})
+      launcher = put(s, LAUNCHER, 0.5, 0.5, {quality = "legendary"})
+      for _, at in ipairs{{-7, -7}, {-3.5, -7}, {0, -7}, {3.5, -7}, {7, -7}, {-7, 7}, {7, 7}, {-7, 0}, {7, 0}} do
+        put(s, "beacon", 0.5 + at[1], 0.5 + at[2], {quality = "legendary"}).get_module_inventory().insert{name = "speed-module-3", count = 2, quality = "legendary"}
+      end
+      for _, part in pairs(prototypes.recipe[PARCEL].ingredients) do launcher.insert{name = part.name, count = part.amount} end
+      flown, waited, called = 0, 0, nil
+      script.on_event(defines.events.on_rocket_launched, function()
+        flown = flown + 1
+        expect(game.tick - called == 466 and throws(3) == 1, "parcel", flown, "has the same throw as any other:", game.tick - called, "ticks") -- a spare one must not hurry the silo: the game would stop
+        called = nil
+      end)
+      return 60
+    end,
+    function()
+      waited = waited + 1
+      if not called and launcher.rocket_silo_status == READY then
+        expect(launcher.launch_rocket{type = defines.cargo_destination.orbit}, "a throw")
+        called = game.tick
+      end
+      if waited < 60 then return 60, true end
+      expect(flown == 3, "parts for one parcel give three", flown)
     end,
   }}
 end

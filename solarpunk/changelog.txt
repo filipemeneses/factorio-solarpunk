@@ -1,9 +1,13 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.30.0
-Date: ????
+Date: 2027-01-01
   Changes:
     - Everything of this mod now has a crafting tab of its own, Solarpunk, also where you pick items for filters and requests. Its rows follow the order of the game's own tabs: lights and floors, then power and machines, then space and equipment. The retired machines come last, instead of in a tab of their own. The game's tabs are as short again as without the mod.
     - Biogas, hot spring water and biogas barrels stay with the game's fluids and barrels.
+    - The electric launcher packs a parcel in 60 seconds instead of 500. It still draws 20 MW, so a parcel takes 1.2 GJ instead of 10.
+    - The electric launcher has four module slots and takes the same modules as the rocket silo, productivity modules too. Beacons work on it as well. They only change the packing: the throw takes as long as before.
+    - Rocket part productivity, the research without an end, counts for the electric launcher too: each level gives 10% more parcels from the same parts, as it gives 10% more rocket parts. Levels you already have count as soon as you load your game.
+    - The electric launcher's shutter opens and shuts a second later than before.
 ---------------------------------------------------------------------------------------------------
 Version: 0.29.0
 Date: 2026-12-31

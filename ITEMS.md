@@ -1291,13 +1291,27 @@ Throws small parcels to a ship, on electricity.
 |---|---|
 | One parcel | Up to 200 kg |
 | Costs | A fifth of a rocket |
-| Energy | 10 GJ in place of 8 rocket fuel |
-| Time | 500 s |
+| Energy | 1.2 GJ in place of 8 rocket fuel |
+| Time | 60 s |
 | Footprint | 7×7 |
 | Stands on | Every planet |
-| On Fulgora | 1,000 scrap, 25 bolts a parcel |
+| On Fulgora | 1,000 scrap, 3 bolts a parcel |
+| Module slots | 4, for the same modules as the rocket silo |
+| Research | Rocket part productivity gives 10% more parcels a level |
 | Unlock | Electric launcher, after Rocket silo |
 | Recipe | 100 steel plate + 200 concrete + 40 processing unit + 40 superconductor + 10 supercapacitor → 1 electric launcher (30 s) |
+
+| Without modules | Electric launcher | Vanilla rocket |
+|---|---|---|
+| One load | 200 kg | 1,000 kg |
+| 2 inserters asked for: sent | 10 | 50 |
+| One load takes | 10 processing units, 10 low density structures, 2 rocket fuel, 1.2 GJ | 50 processing units, 50 low density structures, 50 rocket fuel |
+| The same for 1,000 kg | 50, 50, 10 and 6 GJ | 50, 50 and 50 |
+| A load every | 71 s | 150 s |
+| 1,000 kg every | 354 s | 150 s |
+| Power while it packs | 20 MW | 0.25 MW |
+| Module slots | 4 | 4 |
+| Footprint | 7×7 | 9×9 |
 
 ### Beetle suit
 
