@@ -2,7 +2,8 @@
 --   - a tree just planted is a sapling for its first crop. It then has a recipe of its own, as only the recipe tells the game which picture to draw;
 --   - what hangs on a tree is laid over it: blossom for the first third of a crop on a tree picked empty, then only leaves, then fruit in three steps;
 --   - bees: a hive that is out foraging (scripts/beehive.lua) calls on every tree in its reach, and for the length of a crop that tree bears twice as much. The
---     bonus is a module in the trunk, which is a beacon that reaches only its own tree. A tree in blossom feeds the bees in turn.
+--     bonus is a module in the trunk, which is a beacon that reaches only its own tree. A tree in blossom feeds the bees in turn;
+--   - with Space Age picked fruit spoils, and this keeps fresh what still hangs on a tree.
 -- A player who picks another kind in the tree's window changes its looks and nothing else: the crop goes on where it was.
 --
 -- storage.orchard: a queue of {tree, kind, young, recipe, progress, bonus, made, bees, guest, look, picture, said}
@@ -20,6 +21,7 @@ local TRUNKS = "orchard_trunks" -- in storage, see scripts/hidden-parts.lua
 local EVERY, TURN, STEPS = 3, 1, 60 -- ticks, and looks at some trees until all had theirs: every three seconds
 local CROP, FULL = 15, 45 -- fruit of a crop without bees, and the most that hangs. The game stops there
 local CROP_TICKS = 600 * 60
+local SPOILS = script.active_mods["space-age"] -- prototypes/compat/orchard.lua
 local BLOSSOM, HALF_GROWN = 1 / 3, 1 / 2 -- of a crop
 
 local KIND_OF, YOUNG = {}, {} -- by recipe
@@ -103,6 +105,7 @@ local function visit(record)
   end
   record.progress, record.bonus = tree.crafting_progress, tree.bonus_progress
   local fruit = fruit_on(tree)
+  if SPOILS and fruit > 0 then tree.get_output_inventory()[1].spoil_percent = 0 end
   local busy = host(record, game.tick)
   show(record, look_of(record, fruit))
   if record.young then
