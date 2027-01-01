@@ -6,7 +6,8 @@
 -- 20, 3 gardens and 13 garden domes; of every 30, 5 timber canopies, 6 journey trees, 9 topiaries, 16 planter boxes and beehives
 -- that somebody points at, and 15 and 25 feeding mycelium. A few at a time, so on many ticks: of every 2, 0 half-moons and 1 rainwater
 -- collectors; of every 3, 2 biogas digesters; of every 5, 4 living walls. On every tick: abandoned places, while one is looked
--- for or built, and the ground round players with a planter box or beehive in the hand.
+-- for or built, culture tanks, their drills and patches a few at a time, and the ground round players with a planter box or beehive in
+-- the hand.
 --
 -- All of them share one schedule, so that nobody has to be asked on every tick whether it is their turn.
 local ROUND = 60 -- ticks until the schedule starts again: each `every` divides it

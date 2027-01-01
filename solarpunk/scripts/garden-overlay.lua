@@ -14,6 +14,7 @@ local forage = require("prototypes.base.forage")
 local planters = require("scripts.planter-box")
 local hives = require("scripts.beehive")
 local clean_limit = require("scripts.clean-air")
+local held = require("scripts.held")
 local own_turn = require("scripts.own-turn")
 
 local BOX, HIVE, GRASS = "solarpunk-planter-box", "solarpunk-beehive", "solarpunk-garden-grass"
@@ -262,14 +263,6 @@ local function refresh()
 end
 
 -- One in the hand ----------------------------------------------------------------------------------
-
-local function held(player)
-  local stack = player.cursor_stack
-  if stack and stack.valid_for_read then return stack.name end
-  local ghost = player.cursor_ghost
-  local name = ghost and ghost.name
-  return type(name) == "userdata" and name.name or name
-end
 
 local function let_go(index)
   local hand = hand_of(index)

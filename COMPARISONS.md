@@ -177,6 +177,17 @@ The workbench is no recycler: it takes nothing apart, and an old machine only co
 
 Measured in the game with fresh nutrients. Food keeps its age on the way through the threads.
 
+| One patch of copper, 361,620 ore | Culture tank | Without it |
+|---|---|---|
+| 45 electric mining drills all over it | **3.2 hours** | 10.1 hours |
+| 16 in two rows | **All of it**, in 9.1 hours | Leave what they don't reach |
+| One in a corner | **All of it** | A sixtieth |
+| Ore you get | As much as lies there | As much as lies there |
+| Takes | 3 nutrients a minute | **Nothing** |
+| Pollution besides the drills | 10/min | **None** |
+
+Measured in the game, with a culture of normal quality that already covers the patch, and no mining research.
+
 ## More out of the same
 
 | For the machines it reaches | Journey tree | Productivity module 3 |

@@ -142,12 +142,21 @@ local function melting(foundry)
   foundry.insert{name = "calcite", count = 2}
 end
 local function fed(mound) mound.insert{name = "nutrients", count = 50} end
+local function tended(tank) -- two ores that touch, and a few drills that have to be brought what lies out of their reach
+  local at, food = tank.position, {name = "nutrients", count = 50}
+  for x = -12, 11 do for y = -14, -3 do surface.create_entity{name = x < 0 and "iron-ore" or "copper-ore", position = {at.x + x + 0.5, at.y + y + 0.5}, amount = 300} end end
+  make("electric-energy-interface", at.x - 8, at.y)
+  make("substation", at.x - 5, at.y)
+  for x = -10.5, 10.5, 7 do make("burner-mining-drill", at.x + x, at.y - 3).insert{name = "coal", count = 50} end
+  tank.get_module_inventory().insert("solarpunk-mine-culture")
+  tank.insert(food)
+end
 local NEWER =
 {
   {"living-wall", 2000, 1}, {"living-wall", 300, 1, hurt}, {"solar-canopy", 200, 6}, {"timber-canopy", 100, 6}, {"topiary", 200, 3},
   {"half-moon", 40, 12}, {"green-bridge", 10, 16}, {"journey-tree", 10, 32}, {"hedge-arch", 40, 5},
   {"solar-foundry", 60, 6, melting}, {"electric-launcher", 10, 9}, {"feeding-mycelium", 40, 16, fed}, {"root-arch", 40, 6},
-  {"grown-figures", 200, 2}, {"lightning-flowers", 200, 2}, {"ember-lantern", 200, 3},
+  {"culture-tank", 20, 30, tended}, {"grown-figures", 200, 2}, {"lightning-flowers", 200, 2}, {"ember-lantern", 200, 3},
 }
 local function later_things(y)
   for _, kind in ipairs(NEWER) do

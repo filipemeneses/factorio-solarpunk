@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.32.0
+Date: 2027-01-01
+  Major Features:
+    - Culture tank: empties a whole patch of ore through the drills you have on it. Put it on the patch or right beside it, with a mine culture inside, and feed it nutrients, 3 a minute, as you feed a biochamber. A feeding mycelium nearby feeds it too. The bacteria spread from the tank over the patch, a tile every 4 seconds, in a web you can see. Where it lies, drills dig 40% faster for no more power, and ore moves under them from the far edges inwards, so no drill runs dry before the patch is empty, and even a single drill gets all of it. Without nutrients the web waits where it is. A tank full of spoilage stops and says so. No ore is made: you get what lies there, sooner and with fewer drills. In our trial 45 electric mining drills emptied a patch of 361,620 copper ore in 3.2 hours instead of 10.1. Space Age only.
+    - It works with every ore that a drill digs out as an item and that runs out, also those of other mods. Each drill gets only ore it already digs, so a belt of iron stays pure where iron and copper touch. It needs no power, but it pollutes as much as an electric mining drill, and on Gleba it gives off spores.
+    - Each patch takes only one tank, however large it is, and a tank goes nowhere else. With one in your hand, every patch in sight that is still without a tank lights up, the whole of it, and pointing at a tank shows its patch.
+    - Mine culture: the bacteria in the tank, made of iron bacteria, copper bacteria and bioflux. Each time its patch is emptied it gets one quality better, if it was there for at least half of the ore, and drills then dig up to 100% faster. Better cultures also spread up to 2.5 times as fast. Patches of less than 10,000 ore don't count. With water, one culture becomes two of the same quality.
+    - The tank is made from 1 biochamber, 20 steel plates and 10 carbon fiber, and researched after Bacteria cultivation and Carbon fiber. It takes circuit wires.
+  Locale:
+    - The new texts come in all fourteen translations.
+---------------------------------------------------------------------------------------------------
 Version: 0.30.0
 Date: 2027-01-01
   Changes:

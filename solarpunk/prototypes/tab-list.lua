@@ -32,7 +32,7 @@ local rows =
     "wind-turbine", "timber-wind-turbine", "wind-turbine-2", "offshore-wind-turbine", "offshore-substation", "biogas-generator", "warm-engine",
     "sunflower-tracker", "sun-lily", "solar-canopy"},
   {"extraction", -- extraction-machine
-    "rainwater-collector", "spring-tap"},
+    "rainwater-collector", "spring-tap", "culture-tank", "mine-culture", "mine-culture-division"},
   {"smelting", -- smelting-machine
     "solar-kiln", "retrofit-solar-kiln", "solar-furnace", "retrofit-solar-furnace-from-steel-furnace", "retrofit-solar-furnace-from-electric-furnace",
     "solar-foundry", "retrofit-solar-foundry"},

@@ -197,20 +197,24 @@ Click a picture to go to the mod's page.
 <td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/feeding-mycelium.webp" width="360" alt="Feeding mycelium"></a><br><strong>Feeding mycelium</strong><br>Fungi carry food through cords under the ground. They thicken those that carry much and give up the rest.<br><br>Papers: <a href="https://doi.org/10.1098/rspb.2007.0459">Proceedings of the Royal Society B: fungal transport networks</a> · <a href="https://doi.org/10.1038/41557">Nature: trees that share through fungi</a></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><strong>Culture tank</strong><br>Mines let bacteria dissolve copper out of ore that is too thin for the usual way. In the ground, metal dissolves near the top of a deposit and settles again deeper down, in a richer layer. Bacteria take part in that, and how much is still disputed.<br><br><a href="https://en.wikipedia.org/wiki/Biomining">Wikipedia: Biomining</a> · <a href="https://en.wikipedia.org/wiki/Supergene_(geology)">Wikipedia: Supergene</a><br><br>Paper: <a href="https://doi.org/10.1016/j.gca.2005.06.022">Geochimica et Cosmochimica Acta: copper in ore with and without bacteria</a></td>
 <td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/spore-garden.webp" width="360" alt="Spore garden"></a><br><strong>Spore garden</strong><br>Some fungi glow in the dark. Their light in rotting wood is called foxfire.<br><br><a href="https://askabiologist.asu.edu/plosable/mushroom-light">Ask A Biologist: mushroom light</a></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/mycelium-lamp.webp" width="360" alt="Mycelium lamp"></a><br><strong>Mycelium lamp</strong><br>Foxfire again: the cold glow of fungi, bright enough to mark a way.<br><br><a href="https://askabiologist.asu.edu/plosable/mushroom-light">Ask A Biologist: mushroom light</a><br><br>Paper: <a href="https://doi.org/10.1016/j.cub.2015.02.021">Current Biology: why mushrooms glow at night</a></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/root-arch.webp" width="360" alt="Root arch"></a><br><strong>Root arch</strong><br>In Meghalaya, India, people lead the roots of fig trees over rivers until they are bridges.<br><br><a href="https://www.undp.org/india/stories/conserving-living-root-bridges-meghalaya">UNDP: living root bridges of Meghalaya</a><br><br>Paper: <a href="https://doi.org/10.1038/s41598-019-48652-w">Scientific Reports: living bridges</a></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/grown-figures.webp" width="360" alt="Fungus figures"></a><br><strong>Fungus figures</strong><br>A student in Loughborough, England, grew sculptures from mycelium.<br><br><a href="https://www.lboro.ac.uk/media-centre/press-releases/2022/october/mycelium-student-sculptures/">Loughborough University: mycelium sculptures</a></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/scrap-mosaic.webp" width="360" alt="Scrap mosaic"></a><br><strong>Scrap mosaic</strong><br>It is a terrazzo floor: chips cast into it and ground flat.<br><br><a href="https://en.wikipedia.org/wiki/Terrazzo">Wikipedia: Terrazzo</a></td>
-<td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/scrap-figures.webp" width="360" alt="Scrap figures"></a><br><strong>Scrap figures</strong><br>Nek Chand built a garden of figures in Chandigarh, India, in secret, from the city's rubble.<br><br><a href="https://en.wikipedia.org/wiki/Nek_Chand">Wikipedia: Nek Chand</a></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/scrap-figures.webp" width="360" alt="Scrap figures"></a><br><strong>Scrap figures</strong><br>Nek Chand built a garden of figures in Chandigarh, India, in secret, from the city's rubble.<br><br><a href="https://en.wikipedia.org/wiki/Nek_Chand">Wikipedia: Nek Chand</a></td>
 <td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/lightning-flowers.webp" width="360" alt="Lightning flowers"></a><br><strong>Lightning flowers</strong><br>Lightning melts sand into glass, called fulgurite. The shapes follow Lichtenberg figures and the Blaschkas' glass flowers.<br><br><a href="https://geology.utah.gov/map-pub/survey-notes/glad-you-asked/what-are-fulgurites-and-where-can-they-be-found/">Utah Geological Survey: what are fulgurites?</a> · <a href="https://en.wikipedia.org/wiki/Fulgurite">Wikipedia: Fulgurite</a> · <a href="https://en.wikipedia.org/wiki/Lichtenberg_figure">Wikipedia: Lichtenberg figure</a> · <a href="https://en.wikipedia.org/wiki/Glass_Flowers">Wikipedia: Glass Flowers</a><br><br>Paper: <a href="https://doi.org/10.1007/s00410-012-0753-5">Contributions to Mineralogy and Petrology: kinds of fulgurite</a></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="https://mods.factorio.com/mod/solarpunk"><img src="art/preview/tiles/ice-lantern.webp" width="360" alt="Ice lantern"></a><br><strong>Ice lantern</strong><br>Finland's jäälyhty: water frozen in a bucket, with a candle in the hollow.<br><br><a href="https://www.kaleva.fi/jaalyhty-ehtii-viela-joulupaivaksi/1994803">Kaleva: jäälyhty (Finnish)</a></td>
+<td width="50%"></td>
 </tr>
 </table>
 
