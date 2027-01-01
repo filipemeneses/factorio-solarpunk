@@ -1,8 +1,8 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.31.0
   Major Features:
-    - Hardy plants, a research without an end that labs can't do: you plant trees for it. Each level lets gardens, ponds, the vines on timber canopies, pocket forests, living walls and the journey tree grow at full speed in 30 more pollution, on top of the 60 of clean air. In dirtier air than that they grow slower, as before. The first level takes 100 trees and each one after it 100 more than the last, so four levels take 1,000 trees and carry gardens through the air of a young factory.
-    - Trees count that you, your robots or your seed bombs plant once Gardening is researched, as long as they stand. What you fell is taken off again, but a level you have reached is never lost, and its trees may then be felled. Agricultural towers and restoration ports don't count.
+    - Hardy plants, a research without an end. Each level lets gardens, ponds, the vines on timber canopies, pocket forests, living walls and the journey tree grow at full speed in 30 more pollution, on top of the 60 of clean air. In dirtier air than that they grow slower, as before.
+    - It follows Gardening. Level 1 takes automation and logistic science packs, level 2 chemical ones too, level 3 production and utility ones too, and from level 4 on it takes space science packs as well. Level 1 takes 100 of each, and every later level 100 more than the one before. Three levels bring gardens nearly to full speed in the air of a young factory.
   Changes:
     - Planter boxes still clean only air with up to 60 pollution, whatever the level. Bees, butterflies, roe deer and wild trees still need clean air.
 ---------------------------------------------------------------------------------------------------

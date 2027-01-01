@@ -14,7 +14,7 @@ local WORST = 20
 return function(surface, position, wild)
   local pollution, limit = surface.get_pollution(position), clean_air_limit()
   local clean, hardy = pollution <= limit, storage.hardy
-  if hardy and not wild then limit = limit * (1 + garden.hardier * hardy.level) end
+  if hardy and not wild then limit = limit * (1 + garden.hardier * hardy) end
   if pollution <= limit then return 1, pollution, clean end
   if pollution >= limit * WORST then return 0, pollution, clean end
   return limit / pollution, pollution, clean

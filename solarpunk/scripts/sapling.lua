@@ -7,7 +7,6 @@
 -- This library has to be the last in control.lua: the others would be handed a sapling that is gone.
 local built = require("scripts.built")
 local dead_trees = require("scripts.dead-trees")
-local hardy_plants = require("scripts.hardy-plants")
 local pocket_forest = require("scripts.pocket-forest")
 
 local NAME, TAG, SEEDLING = "solarpunk-sapling", "solarpunk_tree", "tree-plant"
@@ -38,9 +37,8 @@ end
 return {events = built.events(NAME, function(sapling, event)
   if sapling.name == "entity-ghost" then return keep_standing(sapling) end
   if sapling.name ~= NAME then return end
-  local surface, position, force = sapling.surface, sapling.position, sapling.force
+  local surface, position = sapling.surface, sapling.position
   sapling.destroy()
-  local tree = surface.create_entity{name = kind_of(event.tags, surface, position), position = position, force = "neutral", raise_built = true}
-  if tree then hardy_plants.planted({tree}, force, event.player_index and game.get_player(event.player_index)) end
+  surface.create_entity{name = kind_of(event.tags, surface, position), position = position, force = "neutral", raise_built = true}
   if surface.valid then pocket_forest.planted(surface, position) end
 end, NAME)}

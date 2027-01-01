@@ -1,61 +1,46 @@
--- Hardy plants: a research without an end, earned by planting trees and not by science. Each level lets gardens grow at full speed in
--- dirtier air. scripts/hardy-plants.lua counts the trees and raises the level, as the game gives a research without an end no deeds.
+-- Hardy plants: a research without an end. Each level lets gardens grow at full speed in dirtier air: scripts/garden-air.lua.
 --
--- What it costs is shown as so many planted trees: a hidden item with a tree's picture, which nobody ever holds. The game wants a lab for it, so
--- there is one that nobody can have.
+-- It asks for the same packs at the same steps as the game's Mining productivity without Space Age, 100 of each times the level.
 local garden = require("prototypes.base.planter-garden")
 
-local name = "solarpunk-hardy-plants"
-local token = "solarpunk-planted-tree"
+local NAME = "solarpunk-hardy-plants"
+local STEPS = -- what each level asks for on top of the one before; the last goes on for ever
+{
+  {"automation-science-pack", "logistic-science-pack"},
+  {"chemical-science-pack"},
+  {"production-science-pack", "utility-science-pack"},
+  {"space-science-pack"},
+}
 local clean = data.raw["map-settings"]["map-settings"].pollution.min_pollution_to_damage_trees -- the clean air limit: scripts/clean-air.lua
 
-data:extend({
-  {
-    type = "tool",
-    name = token,
-    localised_description = {"technology-description.solarpunk-hardy-plants"},
-    icon = "__solarpunk__/graphics/icons/sapling.png",
-    icon_size = 64,
-    hidden = true,
-    auto_recycle = false,
-    stack_size = 1,
-    durability = 1,
-  },
-  {
-    type = "lab",
-    name = token .. "-lab",
-    localised_name = {"item-name." .. token},
-    icon = "__solarpunk__/graphics/icons/sapling.png",
-    icon_size = 64,
-    hidden = true,
-    flags = {"not-on-map", "not-blueprintable", "not-deconstructable"},
-    energy_usage = "1W",
-    energy_source = {type = "void"},
-    inputs = {token},
-  },
-  {
-    type = "technology",
-    name = name .. "-1",
-    icon = "__solarpunk__/graphics/technology/hardy-plants.png",
-    icon_size = 256,
-    effects =
+local ingredients = {}
+for level, packs in ipairs(STEPS) do
+  local prerequisites = {level == 1 and "solarpunk-gardening" or NAME .. "-" .. level - 1}
+  for _, pack in ipairs(packs) do
+    ingredients[#ingredients + 1] = {pack, 1}
+    if pack ~= "automation-science-pack" then prerequisites[#prerequisites + 1] = pack end -- Gardening follows that one
+  end
+  local unit = {time = 30, ingredients = table.deepcopy(ingredients)}
+  if level < #STEPS then unit.count = garden.hardy_packs * level else unit.count_formula = garden.hardy_packs .. " * L" end
+  data:extend({
     {
+      type = "technology",
+      name = NAME .. "-" .. level,
+      icon = "__solarpunk__/graphics/technology/hardy-plants.png",
+      icon_size = 256,
+      effects =
       {
-        type = "nothing",
-        effect_description = {"solarpunk.hardy-plants-effect", string.format("%.0f", clean * garden.hardier)},
-        icon = "__solarpunk__/graphics/icons/planter-box.png",
-        icon_size = 64,
+        {
+          type = "nothing",
+          effect_description = {"solarpunk.hardy-plants-effect", string.format("%.0f", clean * garden.hardier)},
+          icon = "__solarpunk__/graphics/icons/planter-box.png",
+          icon_size = 64,
+        },
       },
+      prerequisites = prerequisites,
+      unit = unit,
+      max_level = level == #STEPS and "infinite" or nil,
+      upgrade = true,
     },
-    prerequisites = {"solarpunk-gardening"},
-    unit =
-    {
-      count_formula = garden.hardy_trees .. " * L",
-      time = 1,
-      ingredients = {{token, 1}},
-    },
-    ignore_tech_cost_multiplier = true, -- trees are planted one by one, whatever a map asks for science
-    max_level = "infinite",
-    upgrade = true,
-  },
-})
+  })
+end
