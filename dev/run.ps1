@@ -185,7 +185,10 @@ switch ($Mode) {
     New-Item -ItemType Directory -Force (Split-Path $save) | Out-Null
     if (Test-Path $save) { Remove-Item $save }
 
-    & $Factorio @common --create $save | Out-Null
+    # Some tests need a map of their own: what the player would choose for it in the map generator.
+    $own = Join-Path $PSScriptRoot "tests\maps\$Test.json"
+    $chosen = if (Test-Path $own) { @('--map-gen-settings', $own) } else { @() }
+    & $Factorio @common --create $save @chosen | Out-Null
     if ($LASTEXITCODE -ne 0) { Show-LogErrors; throw "Map creation failed (exit $LASTEXITCODE). Log: $log" }
 
     & $Factorio @common --test-save $save --test-ticks $Ticks --test-arg $Test | Out-Null

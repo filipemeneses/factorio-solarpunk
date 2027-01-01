@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.30.1
+Date: 2027-01-01
+  Changes:
+    - Hot springs are now only for those who ask for them. A new game has them if you choose so in the map generator, under Terrain, and the mod no longer puts them into saves it is added to.
+    - There is a new map setting, Hot springs, to switch them on or off in a running game. Switched on, they appear on land that nobody has explored yet. Switched off, every spring without a spring tap leaves the map, and once none is left, their technology and buildings show in no menu. Switch it on again and they return.
+    - In saves from before this version, hot springs stay if your team has their technology or has built a spring tap. Otherwise they leave the map, and the setting brings them back.
+---------------------------------------------------------------------------------------------------
 Version: 0.30.0
 Date: 2027-01-01
   Changes:

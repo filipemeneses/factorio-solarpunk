@@ -262,8 +262,14 @@ def one_test(root, setup, name, seed, args, results):
         code, output = factorio(root, "--test-scenario", name, "--test-ticks", TICKS, timeout=args.timeout)
         passed = re.search(rf"\bPASS {re.escape(name)}\b(?!-)", output)
     else:
-        code, output = factorio(root, "--test-save", PROFILES / f"check-{setup}-0" / "saves" / "test.zip",
-                                "--test-ticks", TICKS, "--test-arg", name, timeout=args.timeout)
+        save, code, output = PROFILES / f"check-{setup}-0" / "saves" / "test.zip", 0, ""
+        own = TESTS / "maps" / f"{name}.json"  # what the player would choose in the map generator, for a test that needs a map of its own
+        if own.exists():
+            save = root / "saves" / f"{name}.zip"
+            save.unlink(missing_ok=True)
+            code, output = factorio(root, "--create", save, "--map-gen-seed", seed, "--map-gen-settings", own, timeout=args.timeout)
+        if code == 0:
+            code, output = factorio(root, "--test-save", save, "--test-ticks", TICKS, "--test-arg", name, timeout=args.timeout)
         passed = re.search(rf"TEST: PASS {re.escape(name)} (\(.*\))", output)
     # A test that runs out of ticks also exits with 0, so ask for its own word.
     ok = code == 0 and bool(passed)

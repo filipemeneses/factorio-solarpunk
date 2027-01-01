@@ -616,6 +616,7 @@ Rare steaming springs on Nauvis. An engine borrows their heat for power.
 | Fuel and pollution | None |
 | Gives back | Water at 40 °C, for a pool |
 | Unlock | Fluid handling, then walk up to one |
+| To have them | Choose them in the map generator, under Terrain, or switch on the map setting *Hot springs* |
 | Recipes | 10 steel plate + 10 stone brick + 10 pipe + 5 iron gear wheel → 1 spring tap (3 s)<br>8 engine unit + 10 steel plate + 20 copper plate + 10 pipe + 5 electronic circuit → 1 warm engine (5 s)<br>30 stone brick + 10 wood + 5 pipe → 1 warm pool (5 s) |
 
 ## Bicycle, solar car and electric train

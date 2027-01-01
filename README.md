@@ -317,6 +317,7 @@ A chemical plant melts beeswax into lubricant, once Lubricant is researched.
 - *Land wears out in dirty air* lets grass dry to soil under heavy pollution. It comes back by itself, and it is only a look: vanilla's soil slows nobody and absorbs as much pollution as its grass.
 - *Dry start* is a map to choose for a new game. Nauvis begins as a desert with one small wood at the first lake, and you turn it green. Wood, coal and water are scarce, and pollution drifts far. It isn't offered with Alien Biomes.
 - *Abandoned places* leaves seven ruins on the land of Nauvis that nobody has explored yet. Repair one and it is yours, or take it apart. You never need them.
+- *Hot springs* puts springs on land that nobody has explored yet. It is off unless you choose them for a new game in the map generator, under Terrain. Switch it off and those without a spring tap leave the map, and their technology and buildings show in no menu.
 
 ### Electric traction levels
 
@@ -629,7 +630,9 @@ powershell -ExecutionPolicy Bypass -File dev\run.ps1 -Setup base -Mode test -Tes
 | `pond-water` | Ponds water the planter boxes in reach: built before or after, clones, ponds that go | `-Ticks 20000` |
 | `pond-growth` | Gardens grow faster round a pond with lilies, not beyond its reach or round a bare one | `-Ticks 40000` |
 | `hot-springs`, `hot-springs-boiler` | The chain from spring to pool: power, water, what stops it, that nothing gets more out of a spring; warm water in a boiler | `-Setup space-age` for quality and the planets |
-| `hot-springs-map` | Springs as the map lays them: where they lie, that one runs an engine, and that walking up to one unlocks it all. Works with Alien Biomes too | `-Ticks 10000` |
+| `hot-springs-map` | Springs as the map lays them: where they lie, that one runs an engine, and that walking up to one unlocks it all. Works with Alien Biomes too. Its map comes from `dev/tests/maps/hot-springs-map.json` | `-Ticks 10000` |
+| `hot-springs-none` | A map whose player didn't ask for springs: no technology for anyone, not even a new team, until a spring turns up after all | |
+| `hot-springs-setting` | The map setting: switched on, springs come in new land only. Switched off, those without a tap leave. Switched on again, all are back | |
 | `sun-lily` | Where it floats, its waves, its power, the cables that wire themselves, landfill, wrecks | `-Setup space-age` for the planets and quality |
 | `night-sounds` | Frogs only where a garden meets water. To record what is heard: `dev/listen.py` | |
 | `ambient-life`, `ambient-birds` | Butterflies, bees and fireflies; songbirds | `-Ticks 60000`, `40000` |

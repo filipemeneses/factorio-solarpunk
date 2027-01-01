@@ -94,12 +94,20 @@ local placing = autoplace.resource_autoplace_settings
 }
 placing.richness_expression = tostring(STEADY)
 
+-- Springs are for whoever asks for them (the user, 2027-01-01). A box under Resources always begins ticked, whatever a mod says, so
+-- the map generator has a choice of its own for them under Terrain, which begins at "No". The map setting of scripts/hot-springs.lua turns the same switch.
+local choice = "solarpunk-hot-springs"
+placing.probability_expression = "(" .. placing.probability_expression .. ") * var('" .. choice .. "')"
+
 local pumpjack, oil = data.raw["mining-drill"]["pumpjack"], data.raw["resource"]["crude-oil"]
 
 data:extend({
+  {type = "noise-expression", name = choice, intended_property = choice, order = "a", expression = "0"},
+  {type = "noise-expression", name = choice .. "-some", intended_property = choice, order = "b", expression = "1"},
   {type = "resource-category", name = spring},
   {type = "recipe-category", name = seeping},
   {type = "autoplace-control", name = spring, category = "resource", order = "a-z[" .. spring .. "]", richness = false,
+   hidden = true, -- kept for maps of 0.30.0 and before, whose players had its sliders
    localised_name = {"", "[entity=" .. spring .. "] ", {"entity-name." .. spring}}},
   {
     type = "fluid",

@@ -43,4 +43,10 @@ data:extend({
     setting_type = "runtime-global",
     default_value = true,
   },
+  {
+    type = "bool-setting",
+    name = "solarpunk-hot-springs",
+    setting_type = "runtime-global",
+    default_value = false, -- they change a world: scripts/hot-springs.lua switches this on for a new map whose player chose them
+  },
 })
