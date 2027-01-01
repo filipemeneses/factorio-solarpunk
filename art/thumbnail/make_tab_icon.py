@@ -1,9 +1,10 @@
-"""Finish the crafting tab's picture: the painted gear at 128 px, with a dark contour, crisp edges and a short shadow.
+"""Finish the crafting tab's picture: the painted gear at 128 px, with crisp edges and a short shadow.
 
-    uv run --no-project --with pillow --with numpy python art/thumbnail/make_tab_icon.py FOLDER [--out solarpunk/graphics/icons/solarpunk-tab.png]
+    uv run --no-project --with pillow --with numpy python art/thumbnail/make_tab_icon.py FOLDER [--border] [--out solarpunk/graphics/icons/solarpunk-tab.png]
 
 FOLDER holds painted.png and shadow.png: build_tab_gear.py tells how they are made.
 The shadow is as dark as on the game's own tab icons (117 of 255, measured on four of them). The menu shows the picture at 64 px.
+--border draws a dark line round the gear. The user chose the icon without it: the steel stays lighter, and the game's icons have none.
 """
 import argparse
 from pathlib import Path
@@ -26,21 +27,22 @@ def blur(a, r):
     return np.asarray(Image.fromarray((a * 255).round().astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
 
 
-def icon(folder):
+def icon(folder, border=False):
     gear, shadow = small(Path(folder) / "painted.png"), small(Path(folder) / "shadow.png")
     alpha = gear[..., 3]; rgb = gear[..., :3] / np.maximum(alpha, 1e-4)[..., None]
     soft = np.stack([blur(rgb[..., c] * alpha, .8) / np.maximum(blur(alpha, .8), .02) for c in range(3)], -1)
     rgb = np.clip(rgb + .55 * (rgb - soft), 0, 1)
-    inside = np.clip((blur(alpha, 1.1) - .55) / .40, 0, 1)             # the contour: the last pixel darkens, and half a pixel more lies round it
-    rgb *= (.38 + .62 * inside)[..., None]
-    line = np.clip(blur(alpha, .7) * 1.5, 0, 1) * .70
-    under = np.maximum(line, np.minimum(shadow[..., 3], 1) * SHADOW)
+    under = np.minimum(shadow[..., 3], 1) * SHADOW
+    if border:                                                         # the last pixel darkens, and half a pixel more lies round it
+        rgb *= (.38 + .62 * np.clip((blur(alpha, 1.1) - .55) / .40, 0, 1))[..., None]
+        under = np.maximum(under, np.clip(blur(alpha, .7) * 1.5, 0, 1) * .70)
     out = alpha + under * (1 - alpha)
-    rgb = rgb * alpha[..., None] / np.maximum(out, 1e-4)[..., None]    # contour and shadow are black
+    rgb = rgb * alpha[..., None] / np.maximum(out, 1e-4)[..., None]    # border and shadow are black
     return Image.fromarray((np.clip(np.concatenate([rgb, out[..., None]], -1), 0, 1) * 255).round().astype(np.uint8), "RGBA")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("folder")
     ap.add_argument("--out", type=Path, default=ROOT / "solarpunk/graphics/icons/solarpunk-tab.png")
-    o = ap.parse_args(); im = icon(o.folder); im.save(o.out, optimize=True); print(o.out, im.size, im.getchannel("A").getbbox())
+    ap.add_argument("--border", action="store_true", help="a dark line round the gear")
+    o = ap.parse_args(); im = icon(o.folder, o.border); im.save(o.out, optimize=True); print(o.out, im.size, im.getchannel("A").getbbox())
