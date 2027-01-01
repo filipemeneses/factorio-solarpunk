@@ -696,6 +696,8 @@ An electric pole that charges trains. Stop with the train's rear end in its supp
 
 ### Quick charging post
 
+[![Quick charging post](art/preview/tiles/quick-charging-post.webp)](art/preview/card-quick-charging-post.gif)
+
 A charging post with a bank of supercapacitors. It fills an empty locomotive while a short stop lasts.
 
 | | |
@@ -1324,7 +1326,7 @@ The last thing to grow, with Space Age or without.
 
 [![Garden dome](art/preview/tiles/garden-dome.webp)](art/preview/card-garden-dome.gif)
 
-
+A glasshouse for your ship that grows one thing: the journey tree.
 
 | | |
 |---|---|
