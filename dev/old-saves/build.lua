@@ -134,8 +134,10 @@ local function veteran()
 end
 
 -- Two forces that made one thing each, as nobody else here: from 0.17.0 to 0.21.2 the gate opened without the boardwalk, and overgrown refined
--- concrete without the grass pavers. Each pair is one technology since 0.22.0, and whoever had one of a pair must keep it.
+-- concrete without the grass pavers. Each pair is one technology since 0.22.0, and whoever had one of a pair must keep it. Saves from then on
+-- have no such pairs, and need the room: with 0.29.0's technologies these two would go past the game's 64 forces.
 local function makers()
+  if helpers.compare_versions(script.active_mods.solarpunk, "0.22.0") >= 0 then return end
   local s = game.surfaces.workshop
   for i, maker in ipairs{{"made fences", P .. "timber-fence", 5, {}}, {"made refined concrete", "refined-concrete", 1, {"concrete", P .. "gardening"}}} do
     local force, x = game.create_force(maker[1]), 30 + i * 20
