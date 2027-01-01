@@ -1,8 +1,9 @@
--- Trees in blueprints: an area's trees go in as saplings in their right places, and a forced paste leaves the
--- trees that already stand. What needs a mouse (the events, the tool, the switch) is not tested here.
+-- Trees in blueprints: an area's trees go in as saplings in their right places, the switch takes them out of the copy in
+-- the hand and puts them back, trees light up during a drag, and a forced paste leaves the trees that already stand. What
+-- needs a mouse (the drag itself, the click on the switch) is not tested here.
 -- Used by control.lua.
 return function(say, expect)
-  local NAME = "solarpunk-sapling"
+  local NAME, COPY_TOOL = "solarpunk-sapling", "copy-paste-tool"
   local AREA = {{-10, -10}, {10, 10}}
   local FORCED = defines.build_mode.forced
   local S, player, kinds
@@ -20,7 +21,7 @@ return function(say, expect)
   local function drag()
     local blueprint = new_blueprint()
     local mapping = blueprint.create_blueprint{surface = S, force = "player", area = AREA}
-    return blueprint, remote.call("solarpunk-tree-blueprints", "capture", blueprint, S, AREA, mapping), mapping
+    return blueprint, remote.call("solarpunk-tree-blueprints", "capture", blueprint, S, AREA, mapping, true), mapping
   end
   local function plant_all()
     for _, e in ipairs(plan) do S.create_entity{name = e[1], position = {e[2], e[3]}, force = "neutral"} end
@@ -80,7 +81,7 @@ return function(say, expect)
       rest = {[1] = rest[2]}
       rest[1].entity_number, rest[1].wires = 1, nil
       odd.set_blueprint_entities(rest)
-      expect(remote.call("solarpunk-tree-blueprints", "capture", odd, S, AREA, odd_map) == 0, "a map that fits nothing adds no misplaced trees")
+      expect(remote.call("solarpunk-tree-blueprints", "capture", odd, S, AREA, odd_map, true) == 0, "a map that fits nothing adds no misplaced trees")
 
       -- Without trees, or with only trees about to be felled, the blueprint stays as it is, and the game's map, a list as long
       -- as the blueprint, is not asked for.
@@ -88,7 +89,7 @@ return function(say, expect)
       for _, what in ipairs{"trees about to be felled", "no trees"} do
         local bare = new_blueprint()
         bare.create_blueprint{surface = S, force = "player", area = AREA}
-        expect(remote.call("solarpunk-tree-blueprints", "capture", bare, S, AREA) == 0, what, "add nothing")
+        expect(remote.call("solarpunk-tree-blueprints", "capture", bare, S, AREA, nil, true) == 0, what, "add nothing")
         expect(serpent.line(bare.get_blueprint_entities()) == serpent.line(before), "and change nothing")
         for _, tree in pairs(S.find_entities_filtered{area = AREA, type = "tree"}) do tree.destroy() end
       end
@@ -98,6 +99,210 @@ return function(say, expect)
         if e.ghost_name == "steel-chest" then chest = e.position end
       end
       check_places("pasted:", chest.x - 0.5, chest.y - 0.5)
+      return 1
+    end,
+    function()
+      -- The switch starts off, and works on the copy in the hand. A copy here is a blueprint that is gone once the hand lets go.
+      local SWITCH = "solarpunk-trees-in-blueprints"
+      local function press() remote.call("solarpunk-tree-blueprints", "press", player.index) return player.is_shortcut_toggled(SWITCH) end
+      local function copy(take)
+        local blueprint = new_blueprint()
+        local mapping = blueprint.create_blueprint{surface = S, force = "player", area = AREA}
+        remote.call("solarpunk-tree-blueprints", "capture", blueprint, S, AREA, mapping, take, player.index)
+        player.cursor_stack.set_stack(blueprint)
+        player.cursor_stack_temporary = true
+      end
+      local function hand() return player.cursor_stack.get_blueprint_entities() or {} end
+      local function trees()
+        local n = 0
+        for _, e in ipairs(hand()) do if e.name == NAME then n = n + 1 end end
+        return n
+      end
+      -- Everything in the hand, in an order of its own, wires by what they join.
+      local function content()
+        local list, places = hand(), {}
+        for _, e in ipairs(list) do places[e.entity_number] = e.name .. " " .. e.position.x .. " " .. e.position.y end
+        local lines = {}
+        for _, e in ipairs(list) do
+          local wires = {}
+          for _, wire in ipairs(e.wires or {}) do wires[#wires + 1] = places[wire[1]] .. ":" .. wire[2] .. " " .. places[wire[3]] .. ":" .. wire[4] end
+          table.sort(wires)
+          lines[#lines + 1] = places[e.entity_number] .. " " .. serpent.line(e.tags) .. " " .. tostring(e.variation) .. " " .. table.concat(wires, ",")
+        end
+        table.sort(lines)
+        return table.concat(lines, "\n")
+      end
+
+      clear()
+      plant_all()
+      -- Wired, and with a tree's ghost between them, which the game copies like any other ghost.
+      local chest = S.create_entity{name = "steel-chest", position = {0.5, 0.5}, force = "player"}
+      S.create_entity{name = "entity-ghost", inner_name = NAME, position = {2.5, 0.5}, force = "player", tags = {solarpunk_tree = "tree-03"}}
+      local lamp = S.create_entity{name = "small-lamp", position = {6.5, 0.5}, force = "player"}
+      local red = defines.wire_connector_id.circuit_red
+      chest.get_wire_connector(red, true).connect_to(lamp.get_wire_connector(red, true))
+
+      expect(not player.is_shortcut_toggled(SWITCH), "trees stay out until the player switches them on")
+      copy(false)
+      expect(#hand() == 3 and trees() == 1, "a copy with the switch off is the game's own", #hand(), trees())
+      expect(press() == true and trees() == #plan + 1, "switched on, the copy in the hand gets its trees", trees())
+      local full = content()
+      expect(press() == false and trees() == 0 and #hand() == 2, "switched off, they go, the ghost among them too", trees(), #hand())
+      local _, ends = content():gsub(":1", "")
+      expect(ends == 4, "and the wire stays, told by both of its ends", content())
+      press()
+      expect(content() == full, "and back they come as they were", content())
+      copy(true)
+      expect(trees() == #plan + 1 and content() == full, "a copy with the switch on is the same one", content())
+      press() press()
+      expect(content() == full, "also after going and coming back", content())
+      -- The next paste brings what the hand held last.
+      player.clear_cursor()
+      player.activate_paste()
+      expect(trees() == #plan + 1, "the clipboard has the trees", trees())
+      press()
+      player.clear_cursor()
+      player.activate_paste()
+      expect(trees() == 0 and #hand() == 2, "and loses them with the hand", trees(), #hand())
+
+      -- Another copy gets no trees of this one.
+      local other = new_blueprint()
+      other.set_blueprint_entities{{entity_number = 1, name = "steel-chest", position = {0.5, 0.5}}}
+      player.cursor_stack.set_stack(other)
+      player.cursor_stack_temporary = true
+      press()
+      expect(trees() == 0 and #hand() == 1, "another copy stays as it is", trees(), #hand())
+      -- A blueprint the player keeps isn't touched.
+      copy(true)
+      local kept = new_blueprint()
+      kept.set_blueprint_entities(hand())
+      player.cursor_stack.set_stack(kept)
+      player.cursor_stack_temporary = false
+      press()
+      expect(trees() == #plan + 1, "a blueprint to keep keeps its trees", trees())
+      -- Nothing but trees: the switch leaves them.
+      press()
+      local only = {}
+      for i, e in ipairs(plan) do only[i] = {entity_number = i, name = NAME, position = {e[2], e[3]}, variation = kinds[e[1]], tags = {solarpunk_tree = e[1]}} end
+      local forest = new_blueprint()
+      forest.set_blueprint_entities(only, false)
+      player.cursor_stack.set_stack(forest)
+      player.cursor_stack_temporary = true
+      press()
+      expect(trees() == #plan, "a copy of trees alone keeps them", trees())
+      player.clear_cursor()
+
+      -- Floors and trees, without a building: the floors stay.
+      clear()
+      plant_all()
+      local floor = new_blueprint()
+      floor.set_blueprint_tiles{{name = "stone-path", position = {0, 0}}, {name = "stone-path", position = {1, 0}}}
+      remote.call("solarpunk-tree-blueprints", "capture", floor, S, AREA, {}, true, player.index)
+      player.cursor_stack.set_stack(floor)
+      player.cursor_stack_temporary = true
+      if not player.is_shortcut_toggled(SWITCH) then player.set_shortcut_toggled(SWITCH, true) end
+      expect(trees() == #plan, "floors take trees along", trees())
+      press()
+      expect(trees() == 0 and #player.cursor_stack.get_blueprint_tiles() == 2, "and lose them alone", trees())
+      press()
+      expect(trees() == #plan, "and get them back", trees())
+      press()
+      player.clear_cursor()
+      return 1
+    end,
+    function()
+      -- A drag, told step by step as the game does. One more tree waits to be felled, and a chest stands among them.
+      clear()
+      plant_all()
+      S.create_entity{name = "tree-03", position = {2, -1}, force = "neutral"}.order_deconstruction("player")
+      local chest = S.create_entity{name = "steel-chest", position = {0.5, 0.5}, force = "player"}
+      local function press() remote.call("solarpunk-tree-blueprints", "press", player.index) end
+      local function drag_to(item, entities, x0, y0, x1, y1)
+        remote.call("solarpunk-tree-blueprints", "drag", {player_index = player.index, tick = game.tick, item = item, surface = S,
+          area = {left_top = {x = x0, y = y0}, right_bottom = {x = x1, y = y1}}, entities = entities, tiles = {}})
+      end
+      -- The trees that are lit, by name.
+      local function lit()
+        local names = {}
+        for _, box in pairs(S.find_entities_filtered{type = "highlight-box"}) do
+          expect(box.highlight_box_type == "copy" and box.render_player == player, "the game's own box, for this player")
+          local name = "a box at " .. box.position.x .. " " .. box.position.y
+          for _, e in ipairs(plan) do if math.abs(box.position.x - e[2]) < 1 and math.abs(box.position.y - e[3]) < 1 then name = e[1] end end -- it gives whole tiles
+          names[#names + 1] = name
+        end
+        table.sort(names)
+        return table.concat(names, " ")
+      end
+      local ALL = "dry-tree tree-01 tree-02 tree-04"
+      local COPY, BLUEPRINT = COPY_TOOL, "blueprint"
+
+      if player.is_shortcut_toggled("solarpunk-trees-in-blueprints") then press() end
+      press()
+      drag_to(COPY, {chest}, -10, -10, 10, 10)
+      expect(lit() == "", "nothing lit before anybody can make saplings", lit())
+      player.force.recipes[NAME].enabled = true
+      drag_to(COPY, {chest}, -10, -10, -9, -9)
+      expect(lit() == "", "nothing lit over no trees", lit())
+      drag_to(COPY, {chest}, -10, -10, 10, 10)
+      expect(lit() == ALL, "all that come along, and not the one to be felled", lit())
+      local boxes = S.find_entities_filtered{type = "highlight-box"}
+      drag_to(COPY, {chest}, -10, -10, 10, 10)
+      for _, box in pairs(boxes) do expect(box.valid, "a tree that stays keeps its box") end
+      drag_to(COPY, {chest}, -10, -10, 0, 10)
+      expect(lit() == "dry-tree tree-01", "smaller: those outside go out", lit())
+      drag_to(COPY, {chest}, 0, -10, 10, 10)
+      expect(lit() == "tree-02 tree-04", "over to the other side", lit())
+      drag_to(COPY, {}, -10, -10, 10, 10)
+      expect(lit() == ALL, "the copy tool takes trees alone", lit())
+      for _, box in pairs(S.find_entities_filtered{type = "highlight-box"}) do box.destroy() end -- as after a minute
+      drag_to(COPY, {chest}, -10, -10, 0, 10)
+      drag_to("cut-paste-tool", {chest}, -10, -10, 0, 10)
+      expect(lit() == "", "boxes that are gone already do no harm", lit())
+      -- A tree that is felled meanwhile.
+      local felled = S.create_entity{name = "tree-01", position = {-7, -7}, force = "neutral"}
+      drag_to(COPY, {chest}, -10, -10, 10, 10)
+      felled.destroy()
+      drag_to(COPY, {chest}, -5, -10, 10, 10)
+      drag_to(BLUEPRINT, {chest}, -10, -10, 10, 10)
+      expect(lit() == ALL, "a blueprint takes them beside something else", lit())
+      drag_to(BLUEPRINT, {}, -10, -10, 10, 10)
+      expect(lit() == "", "but not alone", lit())
+      drag_to(COPY, {chest}, -10, -10, 10, 10)
+      drag_to("cut-paste-tool", {chest}, -10, -10, 10, 10)
+      expect(lit() == "", "a cut takes none", lit())
+      drag_to(COPY, {chest}, -10, -10, 10, 10)
+      press()
+      expect(lit() == "", "switched off, they go out", lit())
+      drag_to(COPY, {chest}, -10, -10, 10, 10)
+      expect(lit() == "", "and stay out", lit())
+      press()
+
+      -- The button goes up over trees alone: the hand is reported again, with the copy tool still in it.
+      player.clear_cursor()
+      chest.destroy()
+      drag_to(COPY, {}, -10, -10, 10, 10)
+      player.cursor_stack.set_stack(COPY)
+      return 1
+    end,
+    function()
+      expect(#S.find_entities_filtered{type = "highlight-box"} == 0, "the light ends with the drag")
+      local stack = player.cursor_stack
+      expect(stack.valid_for_read and stack.is_blueprint and player.cursor_stack_temporary, "trees alone are in the hand, as a copy")
+      local list = stack.valid_for_read and stack.is_blueprint and stack.get_blueprint_entities() or {}
+      expect(#list == #plan, "all of them", #list)
+      for _, e in ipairs(list) do expect(e.name == NAME and kinds[e.tags.solarpunk_tree] == e.variation, "as saplings of their kind", e.name) end
+      player.clear_cursor()
+      player.activate_paste()
+      expect(player.cursor_stack.valid_for_read and #(player.cursor_stack.get_blueprint_entities() or {}) == #plan, "and on the clipboard")
+      player.clear_cursor()
+      -- The same tool taken into the hand without a drag copies nothing.
+      player.cursor_stack.set_stack(COPY_TOOL)
+      return 1
+    end,
+    function()
+      expect(player.cursor_stack.valid_for_read and player.cursor_stack.name == COPY_TOOL, "the tool alone copies nothing")
+      player.clear_cursor()
+      remote.call("solarpunk-tree-blueprints", "press", player.index)
       return 1
     end,
     function()

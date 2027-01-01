@@ -43,9 +43,11 @@ ROOT = "__solarpunk__/"
 WIDEST = 8192               # the game's limit for a picture file
 LEAST, SHARE = 40_000, 0.05  # a sheet must save this many bytes, and this share, to be worth changing
 WASTE = 250_000             # pixels of haze or repeats in one sheet that are worth a word
+VEHICLES = ("car", "locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon")
+ASIDE = 0.1                 # tiles that a vehicle may be drawn beside its hitbox
 NOT_IN_PROTOTYPES = {"thumbnail.png"}  # the mod list's own picture
 
-Use = collections.namedtuple("Use", "path files width height x y per_row rows_per_file frames shadow")
+Use = collections.namedtuple("Use", "path files width height x y per_row rows_per_file frames shadow right scale")
 
 
 def dumps(mod, name):
@@ -80,7 +82,8 @@ def uses(data, path=""):
         at = as_list(data.get("position")) or (0, 0)
         yield Use(path, tuple(f[len(ROOT):] for f in files), int(width), int(height), int(data.get("x") or at[0]), int(data.get("y") or at[1]),
                   int(data.get("line_length") or 0) or length * turns, int(data.get("lines_per_file") or 0),
-                  tuple(turn * length + i - 1 for turn in range(turns) for i in order), bool(data.get("draw_as_shadow")))
+                  tuple(turn * length + i - 1 for turn in range(turns) for i in order), bool(data.get("draw_as_shadow")),
+                  float((as_list(data.get("shift")) or (0, 0))[0]), float(data.get("scale") or 1))
     for key, value in data.items(): yield from uses(value, f"{path}.{key}")
 
 
@@ -110,6 +113,26 @@ def faults(mod, data):
                 if file not in sizes: sizes[file] = png_size(mod / file)
                 if x + use.width > sizes[file][0] or y + use.height > sizes[file][1]:
                     found.append(f"{use.path}: a picture lies outside {file}"); break
+    return list(dict.fromkeys(found))
+
+
+def beside(mod, data):
+    """Vehicles that are drawn beside their hitbox. A vehicle turns about its position, so over a whole turn the middle of its picture
+    must come out there. Only sideways: how far a body stands above its position depends on how high it is."""
+    found, middles = [], {}
+    for setup in data.values():
+        for kind in VEHICLES:
+            for name, vehicle in setup.get(kind, {}).items():
+                for use in uses(vehicle, name):
+                    if use.shadow or "light" in use.path or len(set(use.frames)) < 16: continue
+                    key = use._replace(path="")
+                    if key not in middles:
+                        sheets, at = {file: rgba(mod / file)[..., 3] > 96 for file in use.files}, []
+                        for file, x, y in boxes(use):
+                            columns = np.flatnonzero(sheets[file][y:y + use.height, x:x + use.width].any(0))
+                            if len(columns): at.append((columns[0] + columns[-1] + 1 - use.width) / 2)
+                        middles[key] = use.right + sum(at) / len(at) * use.scale / 32 if at else 0
+                    if abs(middles[key]) > ASIDE: found.append(f"{use.path}: drawn {middles[key]:+.2f} tiles beside its hitbox")
     return list(dict.fromkeys(found))
 
 
@@ -347,7 +370,7 @@ def main():
     changes = plan(data, shipped)
     if args.apply: return apply(changes)
     report(data, shipped)
-    for fault in faults(MOD, data): print("fault:  ", fault)
+    for fault in faults(MOD, data) + beside(MOD, data): print("fault:  ", fault)
     for change in changes: print("rows:   ", rows_advice(change))
     print(f"\n{len(changes)} sheets are worth re-laying, for {sum(c[0] for c in changes) / 1e6:.1f} MB. --apply does those with a sidecar."
           if changes else "\nNothing left to gain from rows.")

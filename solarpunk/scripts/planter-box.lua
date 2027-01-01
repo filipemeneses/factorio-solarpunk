@@ -343,8 +343,8 @@ local function visit(record)
   record.tick = tick
 
   local surface, position = box.surface, box.position
-  local air, pollution = garden_air(surface, position)
-  absorb(record, seconds, air == 1)
+  local air, pollution, clean = garden_air(surface, position)
+  absorb(record, seconds, clean)
 
   local watered = by_pond(record) or rained_on(record) or drink(record, seconds) or use_soak(record, seconds)
   if watered then record.old = nil end
@@ -359,7 +359,7 @@ local function visit(record)
     record.look = look
     planting.set_look(box, look)
   end
-  show_cleaning(record, air == 1, pollution)
+  show_cleaning(record, clean, pollution)
 
   if air == 0 then return tell(record, "dirty-air") end
   if record.old then return tell(record, "no-water-yet") end

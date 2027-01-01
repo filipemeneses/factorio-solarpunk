@@ -76,14 +76,14 @@ Throw it on Nauvis to revive dead trees or plant new ones.
 
 [![Sapling](art/preview/tiles/sapling.webp)](art/preview/card-sapling.gif)
 
-Blueprints and copies take trees along. Each one is a sapling to plant.
+Blueprints and copies can take trees along. Each one is a sapling to plant.
 
 | | |
 |---|---|
 | Planted by | You or construction robots |
 | Becomes | The same kind of tree |
 | Takes root | In natural ground and gardens |
-| Shortcuts | Copy only trees, or leave them out |
+| Shortcut | Include trees in blueprints (off at first) |
 | Unlock | Gardening |
 | In Space Age | Also from 2 tree seeds, with Tree seeding |
 | Recipe | 4 wood + 1 garden grass → 1 sapling (2 s) |
@@ -169,10 +169,26 @@ Garden grass spreads from planter boxes, and in clean air it grows into flowers,
 | Cottage garden | 2 hours |
 | Flower garden | 5 hours |
 | Flower carpet | 13 hours |
-| Clean air | Up to 60 pollution |
+| Full speed | Up to 60 pollution, more with Hardy plants |
 | When mined | Keeps its tier |
 | Unlock | Gardening |
 | Recipe | 1 wood → 10 garden grass (0.5 s) |
+
+### Hardy plants
+
+![Hardy plants](solarpunk/graphics/technology/hardy-plants.png)
+
+A research without an end. With every level, your gardens grow better in dirty air.
+
+| | |
+|---|---|
+| Each level | Full speed in 30 more pollution |
+| For | Gardens, ponds, vines, living walls |
+| Level 1 | 100 red and green science packs |
+| Each next one | 100 packs more than the last |
+| Packs | Blue at level 2, purple and yellow at 3, space science from 4 on |
+| In Space Age | Space and Gleba's science at level 3, purple and yellow from 4 on |
+| Unlock | Gardening |
 
 ### Sprinkler
 
@@ -254,6 +270,44 @@ Take them from a hive by hand or with inserters.
 | Beeswax in an empty hive | Lures a swarm |
 | Beeswax in a chemical plant | 80 lubricant |
 | Made by | The beehive |
+
+### Orchard tree
+
+An apple, orange or pear tree that bears fruit for ever. It needs no water or power and is never felled. Put a beehive near: the bees double the fruit, and the blossom feeds the bees.
+
+| | |
+|---|---|
+| Fruit | 15 every 10 min, 30 with a beehive within 12 tiles |
+| First crop | After 10 min, as a sapling |
+| Holds | Up to 45 fruit, then it waits to be picked |
+| Picked | By hand or with inserters |
+| Kinds | Apple, orange or pear, click to choose. They differ in looks only |
+| In blossom | For the first third of a crop, on a tree picked empty. Worth 9 flower tiles to the bees |
+| Better quality | Ripens faster, 2.5× when legendary |
+| Footprint | 3×3, and you can walk between the trunks |
+| In Space Age | Grows on Nauvis |
+| Unlock | Orchard, after Gardening |
+| Recipe | 2 sapling → 1 orchard tree (2 s) |
+
+### Fruit
+
+Eat it, or feed it to machines.
+
+| | |
+|---|---|
+| Eat one | You craft 50% faster by hand for 10 min. Another one only restarts the time |
+| In a digester | 5 biogas |
+| In Space Age | 1 fruit → 1 nutrients (1 s), in an assembling machine or a biochamber |
+| Keeps | 4 hours once picked, in Space Age. On the tree it stays fresh |
+| Unlock the nutrients | Nutrients from fruit, with Gleba's science pack |
+| Made by | The orchard tree |
+
+| What nutrients feed | A minute | Trees with bees | Trees without |
+|---|---|---|---|
+| A biochamber at full speed | 15 | 5 | 10 |
+| A [culture tank](#culture-tank) | 3 | 1 | 2 |
+
+Send the fruit by belt and make the nutrients beside the machine that takes them, as nutrients rot after 5 minutes. Give each machine a second inserter, set to take out spoilage. Without it, a long pause can stop a machine for good. A belt that hardly moves for hours needs such an inserter at its end too.
 
 ### Ambient life
 
@@ -570,7 +624,7 @@ Six old cedars that are never felled. An arm takes their straight poles in turn.
 
 [![Biogas digester](art/preview/tiles/biogas-digester.webp)](art/preview/card-biogas-digester.gif)
 
-Turns wood, fish and honey into gas and fertilizer. The drum rises as your stock fills.
+Turns wood, fish, honey and fruit into gas and fertilizer. The drum rises as your stock fills.
 
 | | |
 |---|---|
@@ -616,6 +670,7 @@ Rare steaming springs on Nauvis. An engine borrows their heat for power.
 | Fuel and pollution | None |
 | Gives back | Water at 40 °C, for a pool |
 | Unlock | Fluid handling, then walk up to one |
+| To have them | Choose them in the map generator, under Terrain, or switch on the map setting *Hot springs* |
 | Recipes | 10 steel plate + 10 stone brick + 10 pipe + 5 iron gear wheel → 1 spring tap (3 s)<br>8 engine unit + 10 steel plate + 20 copper plate + 10 pipe + 5 electronic circuit → 1 warm engine (5 s)<br>30 stone brick + 10 wood + 5 pipe → 1 warm pool (5 s) |
 
 ## Bicycle, solar car and electric train
@@ -1129,7 +1184,7 @@ Empties a whole patch of ore through the drills you have on it. Bacteria spread 
 
 Take one in your hand, and every patch in sight that has no tank yet lights up, the whole of it. The tank can go wherever it touches that light. Point at a tank to see its patch.
 
-Without nutrients, or without a culture, the drills dig as they always did. The web waits where it is and goes on once the tank is fed again. Take the tank away, and it withers. Nutrients spoil in 5 minutes, so make them near the patch. Put an inserter set to spoilage at the machine that makes them: after more than five minutes without power, a single rotten piece in there stops the line for good. At the tank it is only needed if the food comes old.
+Without nutrients, or without a culture, the drills dig as they always did. The web waits where it is and goes on once the tank is fed again. Take the tank away, and it withers. Nutrients spoil in 5 minutes, so make them near the patch. On Nauvis one [orchard tree](#orchard-tree) with bees bears enough fruit for a tank. Put an inserter set to spoilage at the machine that makes them: after more than five minutes without power, a single rotten piece in there stops the line for good. At the tank it is only needed if the food comes old.
 
 ### Mine culture
 
@@ -1139,7 +1194,7 @@ The bacteria for a [culture tank](#culture-tank). Each time its patch is emptied
 |---|---|
 | Unlock | Culture tank |
 | Made in | A biochamber, whose own 50% productivity comes on top |
-| Recipe | 5 iron bacteria + 5 copper bacteria + 5 bioflux → 1 mine culture (20 s) |
+| Recipe | 5 iron bacteria + 5 copper bacteria + 5 bioflux → 1 mine culture (20 s). Better bacteria and bioflux make a better culture, but quality modules don't work on this recipe |
 | More of it | 1 mine culture + 100 water → 2 of the same quality (60 s) |
 
 ### Spore garden

@@ -72,7 +72,7 @@ data:extend({
     energy_required = 20,
     ingredients = {item("iron-bacteria", 5), item("copper-bacteria", 5), item("bioflux", 5)},
     results = {item(culture, 1)},
-    allow_quality = false, -- it gets better by emptying patches and in no other way
+    allow_quality = false, -- quality modules do nothing here. Better bacteria and bioflux still make a better one, as with any recipe
     allow_productivity = false,
     auto_recycle = false,
     crafting_machine_tint = {primary = {0.82, 0.66, 0.36, 1}, secondary = {0.94, 0.85, 0.62, 1}},

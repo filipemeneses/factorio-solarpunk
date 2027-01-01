@@ -1,6 +1,7 @@
 -- Hot springs: tap, warm engine and warm pool in one chain, what stops them, what they are used before, and that
 -- nothing gets more out of a spring. Then springs as the map lays them (hot-springs-map): where they lie, that a chain
 -- runs on one, and that walking up to one unlocks it all. It works with Alien Biomes too: dev/run.ps1 -ExtraMods.
+-- Last, a map whose player didn't ask for any (hot-springs-none), and the setting for them (hot-springs-setting).
 return function(say, expect, lab_surface)
   local SPRING, WATER = "solarpunk-hot-spring", "solarpunk-hot-spring-water"
   local TAP, ENGINE, POOL = "solarpunk-spring-tap", "solarpunk-warm-engine", "solarpunk-warm-pool"
@@ -40,6 +41,7 @@ return function(say, expect, lab_surface)
   {
     function()
       surface = lab_surface("hot-springs")
+      remote.call("solarpunk-hot-springs", "allow", true)
       local force = game.forces.player
       local technology = force.technologies["solarpunk-hot-springs"]
       expect(technology.prerequisites["fluid-handling"], "comes after Fluid handling")
@@ -176,6 +178,7 @@ local water = (c.pool.products_finished - c.before) * 30 / ((game.tick - c.tick)
     function()
       surface = game.surfaces["nauvis"]
       surface.peaceful_mode = true
+      expect(settings.global["solarpunk-hot-springs"].value, "a map whose player chose springs switches the setting on") -- dev/tests/maps
       for _, reach in ipairs{29, 38, 47} do
         surface.request_to_generate_chunks({0, 0}, reach)
         surface.force_generate_chunk_requests()
@@ -258,5 +261,110 @@ local water = (c.pool.products_finished - c.before) * 30 / ((game.tick - c.tick)
       return 1
     end,
   }
-  return {["hot-springs"] = steps, ["hot-springs-boiler"] = boiler, ["hot-springs-map"] = map}
+
+  -- A map whose player didn't ask for springs, as every map is unless told otherwise.
+  local N = {}
+  local function technology(force) return game.forces[force].technologies["solarpunk-hot-springs"] end
+  local function locked(force)
+    for _, name in pairs{TAP, ENGINE, POOL} do if game.forces[force].recipes[name].enabled then return false end end
+    return true
+  end
+  local none = {
+    function()
+      surface = game.surfaces["nauvis"]
+      expect(not settings.global["solarpunk-hot-springs"].value, "the setting is off")
+      surface.request_to_generate_chunks({0, 0}, 29)
+      surface.force_generate_chunk_requests()
+      expect(surface.count_entities_filtered{name = SPRING} == 0, "there are no springs")
+      expect(surface.count_entities_filtered{name = "iron-ore"} > 0, "but there is ore")
+      expect(not technology("player").enabled and not technology("player").visible_when_disabled, "the technology is away")
+      game.forces.player.technologies["fluid-handling"].research_recursive()
+      game.forces.player.script_trigger_research("solarpunk-hot-springs")
+      expect(not technology("player").researched and locked("player"), "and nothing gives it, or what it opens")
+      game.create_force("newcomers")
+      expect(not technology("newcomers").enabled, "nor does a new force have it")
+      game.forces.newcomers.reset()
+      expect(not technology("newcomers").enabled, "nor one that begins anew")
+      game.forces.player.reset()
+      game.forces.player.technologies["fluid-handling"].research_recursive()
+      expect(not technology("player").enabled, "nor the player's own")
+      -- A spring comes to the map after all, by another mod or by hand.
+      N.player = game.players[1]
+      if N.player.controller_type == defines.controllers.cutscene then N.player.exit_cutscene() end
+      local pad = lab_surface("hot-springs-none")
+      pad.create_entity{name = SPRING, position = {0, 0}, amount = 300000}
+      N.player.teleport({6, 6}, pad)
+      if not N.player.character then
+        N.player.set_controller{type = defines.controllers.character, character = pad.create_entity{name = "character", position = {6, 6}, force = "player"}}
+      end
+      return 200
+    end,
+    function()
+      expect(technology("player").enabled and technology("player").researched and not locked("player"), "whoever walks up to one has it all the same")
+      expect(technology("newcomers").enabled, "and everyone else can")
+      return 1
+    end,
+  }
+
+  local A = {}
+  local function spots()
+    local list = {}
+    for _, spring in pairs(surface.find_entities_filtered{name = SPRING}) do list[#list + 1] = spring.position.x .. "," .. spring.position.y end
+    table.sort(list)
+    return table.concat(list, " "), #list
+  end
+  local function explore(reach)
+    surface.request_to_generate_chunks({0, 0}, reach)
+    surface.force_generate_chunk_requests()
+  end
+  local function allow(on) remote.call("solarpunk-hot-springs", "allow", on) end
+  local setting = {
+    function()
+      surface = game.surfaces["nauvis"]
+      explore(8)
+      local iron = surface.count_entities_filtered{name = "iron-ore"}
+      allow(true)
+      expect(technology("player").enabled, "switched on, the technology can be had")
+      expect(select(2, spots()) == 0 and surface.count_entities_filtered{name = "iron-ore"} == iron, "and land already there stays as it is")
+      for _, reach in ipairs{29, 38, 47} do
+        explore(reach)
+        A.all, A.count = spots()
+        A.reach = reach
+        if A.count > 1 then break end
+      end
+      expect(A.count > 1, "new land has springs:", A.count, "within", A.reach * 32, "tiles")
+      game.forces.player.technologies["fluid-handling"].research_recursive()
+      game.forces.player.script_trigger_research("solarpunk-hot-springs")
+      expect(technology("player").researched and not locked("player"), "and the technology can be earned")
+
+      local spring = surface.find_entities_filtered{name = SPRING, limit = 1}[1]
+      A.at = spring.position
+      for _, thing in pairs(surface.find_entities_filtered{position = A.at, radius = 4, type = {"tree", "simple-entity", "cliff"}}) do thing.destroy() end
+      A.tap = put(TAP, A.at.x, A.at.y)
+      allow(false)
+      local left, count = spots()
+      expect(count == 1 and left == A.at.x .. "," .. A.at.y, "switched off, only the one with a tap stays:", left)
+      expect(technology("player").researched and not locked("player"), "with its technology")
+      explore(A.reach + 6)
+      expect(select(2, spots()) == 1, "and new land has none")
+      allow(true)
+      expect(spots() == A.all, "switched on again, all are back where they were:", spots(), "not", A.all)
+      expect(surface.find_entity(SPRING, A.at).amount == 300000, "as strong as before")
+
+      A.tap.destroy()
+      surface.create_entity{name = "entity-ghost", inner_name = TAP, position = A.at, force = "player"}
+      allow(false)
+      expect(select(2, spots()) == 1, "the ghost of a tap keeps one too")
+      surface.find_entities_filtered{type = "entity-ghost", position = A.at}[1].destroy()
+      allow(true)
+      allow(false)
+      expect(select(2, spots()) == 0, "without taps all of them leave")
+      expect(not technology("player").enabled and not technology("player").researched and locked("player"), "and the technology with them")
+      allow(false)
+      allow(true)
+      expect(spots() == A.all and technology("player").researched and not locked("player"), "switched on again, whoever had the technology has it")
+      return 1
+    end,
+  }
+  return {["hot-springs-setting"] = setting, ["hot-springs"] = steps, ["hot-springs-boiler"] = boiler, ["hot-springs-map"] = map, ["hot-springs-none"] = none}
 end

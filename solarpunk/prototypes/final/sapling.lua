@@ -97,33 +97,24 @@ end
 if pictures[1] then sapling.picture, sapling.pictures = nil, pictures end
 data:extend({{type = "mod-data", name = "solarpunk-sapling-variations", data = variations}})
 
--- The tool that copies trees, and the switch that leaves them out of blueprints (scripts/tree-blueprints.lua).
--- They come with the technology that unlocks saplings: before it nobody can plant what they copy.
+-- The switch that takes trees along in blueprints (scripts/tree-blueprints.lua). It comes with the technology that unlocks
+-- saplings: before it nobody can plant what they copy.
 local unlock
 for _, name in ipairs({"solarpunk-gardening", "tree-seeding"}) do
   for _, effect in pairs((data.raw["technology"][name] or {}).effects or {}) do
     if effect.recipe == "solarpunk-sapling" or effect.recipe == "solarpunk-sapling-from-wood" then unlock = unlock or name end
   end
 end
-local icons = "__solarpunk__/graphics/icons/shortcuts/"
-local COPIER, green = "solarpunk-tree-copier", {0.3, 0.9, 0.3}
-local selects = {border_color = green, cursor_box_type = "copy", mode = {"trees"}}
-local function shortcut(name, order, icon, extra)
-  local s =
-  {
-    type = "shortcut", name = name, order = "b[blueprints]-" .. order,
-    icon = icons .. icon .. "-x56.png", icon_size = 56, small_icon = icons .. icon .. "-x24.png", small_icon_size = 24,
-    technology_to_unlock = unlock, unavailable_until_unlocked = unlock and true,
-  }
-  for key, value in pairs(extra) do s[key] = value end
-  return s
+local icon = "__solarpunk__/graphics/icons/shortcuts/trees-in-blueprints"
+data:extend({{
+  type = "shortcut", name = "solarpunk-trees-in-blueprints", order = "b[blueprints]-c[copy]-u[trees-in-blueprints]",
+  icon = icon .. "-x56.png", icon_size = 56, small_icon = icon .. "-x24.png", small_icon_size = 24,
+  technology_to_unlock = unlock, unavailable_until_unlocked = unlock and true,
+  action = "lua", toggleable = true,
+}})
+
+-- The game's own copy tool and blueprint report every step of a drag, so that the trees in it can light up
+-- (scripts/tree-drag.lua). Nothing else about them changes.
+for _, tool in pairs({data.raw["copy-paste-tool"]["copy-paste-tool"], data.raw["blueprint"]["blueprint"]}) do
+  tool.send_pre_selection_events = true
 end
-data:extend({
-  {
-    type = "selection-tool", name = COPIER, icon = icons .. "copy-trees-tool.png", icon_size = 64,
-    flags = {"only-in-cursor", "not-stackable", "spawnable"}, hidden = true, stack_size = 1,
-    select = selects, alt_select = table.deepcopy(selects),
-  },
-  shortcut(COPIER, "c[copy]-t[trees]", "copy-trees", {action = "spawn-item", item_to_spawn = COPIER}),
-  shortcut("solarpunk-leave-trees-out", "c[copy]-u[leave-trees-out]", "leave-trees-out", {action = "lua", toggleable = true}),
-})

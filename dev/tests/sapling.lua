@@ -69,10 +69,8 @@ return function(say, expect)
       local force = game.forces.player
       local recipe, tech = force.recipes[seedlings and NAME .. "-from-wood" or NAME], force.technologies["solarpunk-gardening"]
       expect(not recipe.enabled, "saplings wait for", tech.name)
-      for _, shortcut in pairs{"solarpunk-tree-copier", "solarpunk-leave-trees-out"} do
-        local lock = prototypes.shortcut[shortcut].technology_to_unlock
-        expect(lock and lock.name == tech.name, shortcut, "waits for it too")
-      end
+      local lock = prototypes.shortcut["solarpunk-trees-in-blueprints"].technology_to_unlock
+      expect(lock and lock.name == tech.name, "the switch for blueprints waits for it too")
       tech.researched = true
       expect(recipe.enabled, tech.name, "unlocks saplings")
       expect(recipe.ingredients[1].name == "wood" and recipe.ingredients[1].amount == 4, "price", serpent.line(recipe.ingredients))

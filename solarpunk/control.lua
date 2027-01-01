@@ -39,6 +39,9 @@ local libraries =
   require("scripts.fertilizer"),
   require("scripts.hot-springs"),
   require("scripts.beehive"),
+  require("scripts.orchard").trunks,
+  require("scripts.orchard"), -- after their trunks
+  require("scripts.fruit"),
   require("scripts.garden-overlay"),
   require("scripts.ambient-life"),
   require("scripts.frogs"),
@@ -66,8 +69,10 @@ local libraries =
   require("scripts.land-health"),
   require("scripts.tree-health"),
   require("scripts.pocket-forest"),
+  require("scripts.hardy-plants"),
   require("scripts.daisugi-grove"),
   require("scripts.tree-blueprints"),
+  require("scripts.tree-drag").library,
   require("scripts.abandoned-workshops"),
   require("scripts.achievements"), -- after the features it looks back at
   require("scripts.own-turn").library, -- gives those of the above that asked for one their turn

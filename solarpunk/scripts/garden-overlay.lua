@@ -206,8 +206,7 @@ local function tell_planter(v)
 end
 
 local function tell_hive(v)
-  local total, area = 0, hives.area_round(v.position)
-  for name, worth in pairs(forage.nectar) do total = total + worth * v.surface.count_tiles_filtered{area = area, name = name} end
+  local total = hives.nectar_in(v.surface, hives.area_round(v.position))
   local slot = storage.beehives and storage.beehives.index[v.entity.unit_number]
   local settled = slot and storage.beehives.list[slot].settled
   field(v, COUNT, "solarpunk.garden-nectar", settled and tostring(total) or (total .. " / " .. forage.threshold))

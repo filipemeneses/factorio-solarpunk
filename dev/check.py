@@ -8,7 +8,7 @@
   python dev/check.py old-saves 0.4.0  the saves of that release; `old-saves all` for those of every release
   python dev/check.py fields           values in our prototypes that the game never reads, such as misspelled ones
   python dev/check.py locale           translations: lines missing or left over, lost numbers, placeholders and pictures; takes a second
-  python dev/check.py art              files that nothing uses, pictures outside their sheet, sheets that could be smaller
+  python dev/check.py art              files that nothing uses, pictures outside their sheet, vehicles drawn beside their hitbox, sheets that could be smaller
 
 The first two, without names, are for preparing a release only: they keep the whole computer busy, everything for about seven minutes.
 For any other change, name the tests it touches. Only one of these long runs goes at a time, whichever worktree starts it;
@@ -48,7 +48,7 @@ STAND_INS = {"recycler": ("boblogistics",), "k2": ("Krastorio2",), "k2so": ("Kra
 # These setups only get the tests named here, unless --setup asks for one. Krastorio 2 is no priority: does the mod load with it, are our
 # numbers set against its own, can everything be made?
 FEW = {"recycler": ("unlocks",), "k2": ("krastorio-numbers",), "k2so": ("krastorio-numbers", "unlocks")}
-RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0", "0.17.1": "0.17.1", "0.17.2": "0.17.2", "0.18.0": "0.18.0", "0.19.0": "0.19.0", "0.20.0": "0.20.0", "0.21.0": "0.21.0", "0.21.1": "0.21.1", "0.21.2": "b7694a33", "0.22.0": "0.22.0", "0.23.0": "0.23.0", "0.24.0": "0.24.0", "0.25.0": "0.25.0", "0.26.0": "0.26.0", "0.26.1": "0.26.1", "0.26.2": "0.26.2", "0.26.3": "0.26.3", "0.26.4": "0.26.4", "0.27.0": "0.27.0", "0.28.0": "0.28.0", "0.28.1": "0.28.1", "0.28.2": "0.28.2", "0.28.3": "0.28.3", "0.29.0": "0.29.0"}  # whose saves must open: version, tag or commit
+RELEASES = {"0.0.25": "0.0.25", "0.0.26": "c69cce6", "0.0.27": "0.0.27", "0.0.28": "0.0.28", "0.0.29": "0.0.29", "0.0.30": "0.0.30", "0.1.0": "0.1.0", "0.2.0": "0.2.0", "0.3.0": "0.3.0", "0.4.0": "0.4.0", "0.5.0": "0.5.0", "0.6.0": "0.6.0", "0.7.0": "0.7.0", "0.8.0": "0.8.0", "0.9.0": "0.9.0", "0.10.0": "0.10.0", "0.11.0": "0.11.0", "0.12.0": "0.12.0", "0.13.0": "0.13.0", "0.14.0": "0.14.0", "0.15.0": "0.15.0", "0.15.1": "0.15.1", "0.15.2": "0.15.2", "0.16.0": "0.16.0", "0.17.0": "0.17.0", "0.17.1": "0.17.1", "0.17.2": "0.17.2", "0.18.0": "0.18.0", "0.19.0": "0.19.0", "0.20.0": "0.20.0", "0.21.0": "0.21.0", "0.21.1": "0.21.1", "0.21.2": "b7694a33", "0.22.0": "0.22.0", "0.23.0": "0.23.0", "0.24.0": "0.24.0", "0.25.0": "0.25.0", "0.26.0": "0.26.0", "0.26.1": "0.26.1", "0.26.2": "0.26.2", "0.26.3": "0.26.3", "0.26.4": "0.26.4", "0.27.0": "0.27.0", "0.28.0": "0.28.0", "0.28.1": "0.28.1", "0.28.2": "0.28.2", "0.28.3": "0.28.3", "0.29.0": "0.29.0", "0.30.0": "0.30.0", "0.30.1": "0.30.1", "0.30.2": "0.30.2", "0.30.3": "0.30.3"}  # whose saves must open: version, tag or commit
 # Opened unless others are named: the oldest, the last before recipes were unlocked step by step, with the most checks, and the newest.
 OPENED = ("0.0.25", "0.16.0", list(RELEASES)[-1])
 SCENARIOS = ("planter", "gardens", "restoration", "restoration-fade", "seed-bomb")
@@ -262,8 +262,14 @@ def one_test(root, setup, name, seed, args, results):
         code, output = factorio(root, "--test-scenario", name, "--test-ticks", TICKS, timeout=args.timeout)
         passed = re.search(rf"\bPASS {re.escape(name)}\b(?!-)", output)
     else:
-        code, output = factorio(root, "--test-save", PROFILES / f"check-{setup}-0" / "saves" / "test.zip",
-                                "--test-ticks", TICKS, "--test-arg", name, timeout=args.timeout)
+        save, code, output = PROFILES / f"check-{setup}-0" / "saves" / "test.zip", 0, ""
+        own = TESTS / "maps" / f"{name}.json"  # what the player would choose in the map generator, for a test that needs a map of its own
+        if own.exists():
+            save = root / "saves" / f"{name}.zip"
+            save.unlink(missing_ok=True)
+            code, output = factorio(root, "--create", save, "--map-gen-seed", seed, "--map-gen-settings", own, timeout=args.timeout)
+        if code == 0:
+            code, output = factorio(root, "--test-save", save, "--test-ticks", TICKS, "--test-arg", name, timeout=args.timeout)
         passed = re.search(rf"TEST: PASS {re.escape(name)} (\(.*\))", output)
     # A test that runs out of ticks also exits with 0, so ask for its own word.
     ok = code == 0 and bool(passed)
@@ -512,6 +518,9 @@ def art(place, args, results):
         print(f"      Not checked if sheets could be smaller: {', '.join(save_space.pack_png.MISSING)} missing. Pillow and numpy are in "
               "factorio-art's .venv: start this with its Python")
         return
+    start = time.time()
+    found = save_space.beside(MOD, data)
+    results.add(not found, "both", "art places", time.time() - start, "vehicles stand on their hitbox", "\n".join(found), found)
     start = time.time()
     save_space.MOD = MOD
     found = [save_space.rows_advice(change) for change in save_space.plan(data, save_space.packed())]

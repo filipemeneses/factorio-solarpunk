@@ -34,6 +34,8 @@ local TECHNOLOGIES =
   {"solarpunk-living-wall", needs = {"stone-wall", "solarpunk-gardening"}, cost = {25, 10, "r"}},
   {"solarpunk-beehive", needs = {"solarpunk-gardening"}, cost = {20, 10, "r"}, was = {}},
   {"solarpunk-beeswax-lantern", needs = {"solarpunk-beehive"}, cost = {10, 15, "r"}, was = {}},
+  {"solarpunk-orchard", words = true, needs = {"solarpunk-gardening"}, cost = {20, 10, "r"},
+   opens = {"solarpunk-orchard-tree", "solarpunk-orchard-apple", "solarpunk-orchard-orange", "solarpunk-orchard-pear"}},
   {"solarpunk-daisugi-grove", words = true, needs = {"solarpunk-gardening", "steel-processing"}, cost = {50, 10, "r"}}, -- it is built of steel
   {"solarpunk-overgrown-paving", words = true, needs = {"concrete", "solarpunk-gardening"}, cost = {50, 30, "rg"},
    opens = {"solarpunk-grass-pavers", "solarpunk-hexagon-pavers", "solarpunk-overgrown-concrete", "solarpunk-overgrown-refined-concrete"},
@@ -78,6 +80,7 @@ if mods["space-age"] then
     {"solarpunk-fungus-growing", words = true, needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {50, 60, "rgbwG"},
      opens = {"solarpunk-mycelium-lamp", "solarpunk-root-arch", "solarpunk-grown-figures"}},
     {"solarpunk-feeding-mycelium", needs = {"agricultural-science-pack", "solarpunk-spore-garden"}, cost = {200, 60, "rgbwG"}}, -- compat/feeding-mycelium.lua
+    {"solarpunk-fruit-nutrients", words = true, needs = {"solarpunk-orchard", "agricultural-science-pack"}, cost = {100, 60, "rgbwG"}, opens = {"solarpunk-nutrients-from-fruit"}}, -- compat/orchard.lua
     {"solarpunk-culture-tank", needs = {"agricultural-science-pack", "bacteria-cultivation", "carbon-fiber"}, cost = {500, 60, "rgbwG"},
      opens = {"solarpunk-culture-tank", "solarpunk-mine-culture", "solarpunk-mine-culture-division"}}, -- compat/culture-tank.lua
     -- Fulgora: from the first holmium its flowers. With its science pack what is made of scrap (compat/fulgora.lua, compat/figures.lua), and the launcher
