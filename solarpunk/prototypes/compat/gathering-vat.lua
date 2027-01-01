@@ -20,7 +20,8 @@ local FULGORA = {{property = "magnetic-field", min = 99}} -- as the game's own t
 
 local function item(what, amount) return {type = "item", name = what, amount = amount} end
 
--- Stand-ins until the vat has pictures of its own: the game's foundry is as large.
+local graphics = require("graphics.entity.solarpunk-gathering-vat.solarpunk-gathering-vat-graphics")
+-- As large as the game's foundry: icons on it, its wreck's time and its noises when hit are the foundry's.
 local foundry = data.raw["assembling-machine"]["foundry"]
 
 -- Water runs through from side to side, so vats stand in a row on one pipe, and it is the same from everywhere.
@@ -38,6 +39,9 @@ local function sound(file, volume, count)
   end
   return {variations = variations, audible_distance_modifier = 0.6}
 end
+-- A lump lands in the tray in these pictures of the drum (3 ticks each): the five largest of eleven, and of those two that land together only one.
+local lands = {}
+for i, frame in ipairs{18, 31, 45, 54} do lands[i] = {sound = sound("lump", 0.13, 5), frame = frame} end
 local working_sound =
 {
   main_sounds =
@@ -45,6 +49,7 @@ local working_sound =
     {sound = sound("turn", 0.4), fade_in_ticks = 30, fade_out_ticks = 40},
     {sound = sound("grind", 0.22), fade_in_ticks = 30, fade_out_ticks = 30},
   },
+  sound_accents = lands,
   max_sounds_per_prototype = 2, -- as the foundry
 }
 
@@ -87,6 +92,7 @@ data:extend(
     crafting_categories = {gathering},
     fixed_recipe = gathering,
     crafting_speed = 1,
+    perceived_performance = {minimum = 0.25, maximum = 4}, -- past five times its pace the breaker's rolls would seem to stand still
     module_slots = 2,
     allowed_effects = {"consumption", "speed", "productivity", "pollution", "quality"},
     energy_usage = "500kW",
@@ -98,11 +104,12 @@ data:extend(
       {production_type = "input", filter = "water", volume = 300, pipe_covers = pipecoverspictures(), pipe_connections = joins},
     },
     rotated_sound = require("prototypes.quiet-turn"),
-    circuit_connector = wires{26, 62.5, 59, 8},
+    circuit_connector = wires{26, 58, 59.5, 8}, -- on the foot of the ore's tray
     circuit_wire_max_distance = assembling_machine_circuit_wire_max_distance,
     icon_draw_specification = table.deepcopy(foundry.icon_draw_specification), -- as large as on the game's machines of this size
     icons_positioning = table.deepcopy(foundry.icons_positioning),
-    graphics_set = table.deepcopy(foundry.graphics_set),
+    graphics_set = graphics.graphics_set,
+    drawing_box_vertical_extension = 1, -- the breaker and the jar stand out over the back
     working_sound = working_sound,
     open_sound = foundry.open_sound,
     close_sound = foundry.close_sound,
@@ -136,5 +143,6 @@ local remnants = table.deepcopy(data.raw["corpse"][foundry.corpse])
 remnants.name = name .. "-remnants"
 remnants.localised_name = {"entity-name." .. remnants.name} -- the copy carries the foundry's
 remnants.icon, remnants.icon_size, remnants.icons = icon, 64, nil
+remnants.animation = graphics.remnants
 remnants.order = remnants.order .. "-b[" .. name .. "]"
 data:extend({remnants})
