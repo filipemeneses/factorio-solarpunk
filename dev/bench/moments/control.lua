@@ -46,7 +46,7 @@ local function blueprint(name, left, count, trees)
     -- Our script looks at one source that is still there. Handing all of them over would take longer than its work.
     mapping = {mapping[1]}
     if OURS then
-      timed("ours: " .. name, 1, function() remote.call("solarpunk-tree-blueprints", "capture", stack, s, area, mapping) end)
+      timed("ours: " .. name, 1, function() remote.call("solarpunk-tree-blueprints", "capture", stack, s, area, mapping, true) end)
     end
     inventory.destroy()
   end

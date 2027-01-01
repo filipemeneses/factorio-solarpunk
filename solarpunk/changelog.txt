@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.30.2
+Date: 2027-01-01
+  Changes:
+    - Blueprints and copies leave trees out now, as without the mod, until you switch them on with the shortcut Include trees in blueprints. It takes the place of Leave trees out of blueprints, and starts switched off in every save. With trees in a copy, a plain paste fails as a whole as soon as one tree has no room, such as on concrete or among other trees. Blueprints you already have keep their trees.
+    - While they are switched on, the trees that will come along light up as you drag over them, like everything else.
+    - The shortcut Copy trees is gone. With trees switched on, the game's own copy tool copies an area of trees alone.
+  Bugfixes:
+    - The shortcut now also changes the copy in your hand: its trees go or come back at once. Until now it only worked on the next copy you made.
+---------------------------------------------------------------------------------------------------
 Version: 0.30.1
 Date: 2027-01-01
   Changes:

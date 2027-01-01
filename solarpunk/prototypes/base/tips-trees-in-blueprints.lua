@@ -25,7 +25,8 @@ simulation.camera_position = {0, 0}
 simulation.camera_zoom = 1.4
 simulation.camera_player_cursor_position = player.position
 
-force.recipes[SAPLING].enabled = true -- blueprints take trees along only then
+force.recipes[SAPLING].enabled = true -- blueprints can take trees along only then
+remote.call("solarpunk-tree-blueprints", "press", player.index)
 force.worker_robots_speed_modifier = 3
 
 local function build(name, x, y)

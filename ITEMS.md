@@ -76,14 +76,14 @@ Throw it on Nauvis to revive dead trees or plant new ones.
 
 [![Sapling](art/preview/tiles/sapling.webp)](art/preview/card-sapling.gif)
 
-Blueprints and copies take trees along. Each one is a sapling to plant.
+Blueprints and copies can take trees along. Each one is a sapling to plant.
 
 | | |
 |---|---|
 | Planted by | You or construction robots |
 | Becomes | The same kind of tree |
 | Takes root | In natural ground and gardens |
-| Shortcuts | Copy only trees, or leave them out |
+| Shortcut | Include trees in blueprints (off at first) |
 | Unlock | Gardening |
 | In Space Age | Also from 2 tree seeds, with Tree seeding |
 | Recipe | 4 wood + 1 garden grass → 1 sapling (2 s) |

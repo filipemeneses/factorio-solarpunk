@@ -68,6 +68,7 @@ local libraries =
   require("scripts.pocket-forest"),
   require("scripts.daisugi-grove"),
   require("scripts.tree-blueprints"),
+  require("scripts.tree-drag").library,
   require("scripts.abandoned-workshops"),
   require("scripts.achievements"), -- after the features it looks back at
   require("scripts.own-turn").library, -- gives those of the above that asked for one their turn

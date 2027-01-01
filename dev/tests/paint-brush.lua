@@ -133,7 +133,7 @@ local function test(say, expect, lab_surface, KIND)
       local function row(expected) for i, name in ipairs(expected) do is(43.5 + i, 3.5, WALL .. (name == "" and "" or "-paint-" .. name)) end end
       local function pick(colour) events[e.on_gui_click]{player_index = player.index, element = {valid = true, tags = {["solarpunk-paint-brush"] = colour}}} end
       pick("blue")
-      mark(e.on_player_selected_area, 44, 3, 50, 4, "solarpunk-tree-copier")
+      mark(e.on_player_selected_area, 44, 3, 50, 4, "copy-paste-tool")
       row{"", "", "", "", "", ""}
       mark(e.on_player_selected_area, 44, 3, 50, 4)
       row{"blue", "blue", "blue", "blue", "blue", ""}

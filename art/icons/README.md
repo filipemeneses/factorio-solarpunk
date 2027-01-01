@@ -93,5 +93,5 @@ Vanilla doesn't shrink a building for its icon, it redraws it: squat, with a few
 
 ## Shortcuts
 
-`graphics/icons/shortcuts` holds the two tree shortcuts and the tool's cursor icon, flat like the game's own. They are drawn
-by `examples/solarpunk-shortcuts/build.py` in the factorio-art repo.
+`graphics/icons/shortcuts` holds the shortcuts' icons and the tools' cursor icons, flat like the game's own. Include trees
+in blueprints is drawn by `trees_in_blueprints.py` here.

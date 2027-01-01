@@ -180,7 +180,7 @@ return function(say, expect)
       local x = -57
       for name in pairs(wanted) do S.create_entity{name = name, position = {x, -50}} x = x + 5 end
       local mapping = stack[1].create_blueprint{surface = S, force = "player", area = plot}
-      remote.call("solarpunk-tree-blueprints", "capture", stack[1], S, plot, mapping)
+      remote.call("solarpunk-tree-blueprints", "capture", stack[1], S, plot, mapping, true)
       for _, e in pairs(stack[1].get_blueprint_entities() or {}) do wanted[e.tags and e.tags.solarpunk_tree or ""] = nil end
       expect(not next(wanted), "a blueprint takes its trees along, but not", serpent.line(wanted))
       return 120
