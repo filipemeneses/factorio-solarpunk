@@ -97,20 +97,27 @@ local function research(force, technology)
 end
 
 -- One force for each technology of ours, with only what that needs, and one that has done nothing. The hidden steps of 0.17.0 and
--- later (prototypes/steps.lua) get none: the game stops at 64 forces. The player's force has them all.
+-- later (prototypes/steps.lua) get none: the game stops at 64 forces. Since 0.29.0 there are more technologies than that leaves room for,
+-- and the last ones share a force with the first. The player's force has them all.
+local LATER = 4 -- forces made further down: the newcomer, the veteran and the two makers
 local function forces(s)
-  local steps = prototypes.mod_data["solarpunk-steps"]
+  local steps, known = prototypes.mod_data["solarpunk-steps"], {}
   for name, t in pairs(game.forces.player.technologies) do
     local mine = name:find("^solarpunk") ~= nil
     for _, effect in pairs(t.prototype.effects) do
       if effect.type == "unlock-recipe" and effect.recipe:find("^solarpunk") and not effect.recipe:find("barrel") then mine = true end
     end
     if mine and t.enabled and not (steps and t.prototype.hidden) then
-      local force = game.create_force("knows " .. name)
-      research(force, force.technologies[name])
-      force.get_item_production_statistics(s).on_flow(P .. "garden-grass", 5)
+      known[#known + 1] = name
     end
   end
+  local room, made = 64 - #game.forces - LATER, {}
+  for i, name in ipairs(known) do
+    local k = (i - 1) % room + 1
+    made[k] = made[k] or game.create_force("knows " .. name)
+    research(made[k], made[k].technologies[name])
+  end
+  for _, force in ipairs(made) do force.get_item_production_statistics(s).on_flow(P .. "garden-grass", 5) end
   game.create_force("newcomer")
   for _, t in pairs(game.forces.player.technologies) do t.researched = true end
   game.forces.player.get_item_production_statistics(s).on_flow(P .. "garden-grass", 5)
