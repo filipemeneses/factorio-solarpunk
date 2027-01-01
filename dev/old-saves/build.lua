@@ -98,14 +98,27 @@ end
 
 -- One force for each technology of ours, with only what that needs, and one that has done nothing. The hidden steps of 0.17.0 and
 -- later (prototypes/steps.lua) get none: the game stops at 64 forces. The player's force has them all.
+-- Since 0.31.0 there are still too many. Then those that another of ours needs go without, as few as will do: that one's force knows them too.
+local MOST, LATER = 64, 2 -- forces, and how many more come after these: the newcomer and the veteran
 local function forces(s)
   local steps = prototypes.mod_data["solarpunk-steps"]
+  local names, needed = {}, {}
   for name, t in pairs(game.forces.player.technologies) do
     local mine = name:find("^solarpunk") ~= nil
     for _, effect in pairs(t.prototype.effects) do
       if effect.type == "unlock-recipe" and effect.recipe:find("^solarpunk") and not effect.recipe:find("barrel") then mine = true end
     end
     if mine and t.enabled and not (steps and t.prototype.hidden) then
+      names[#names + 1] = name
+      for before in pairs(t.prerequisites) do needed[before] = true end
+    end
+  end
+  local makers = helpers.compare_versions(script.active_mods.solarpunk, "0.22.0") < 0 and 2 or 0
+  local over = #names - (MOST - LATER - makers - #game.forces)
+  for _, name in ipairs(names) do
+    if over > 0 and needed[name] then
+      over = over - 1
+    else
       local force = game.create_force("knows " .. name)
       research(force, force.technologies[name])
       force.get_item_production_statistics(s).on_flow(P .. "garden-grass", 5)
