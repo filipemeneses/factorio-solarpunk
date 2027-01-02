@@ -839,7 +839,7 @@ local function train_created(event)
   end
 end
 
-local lib = {}
+local lib = {traction_of = traction_of} -- for scripts/bonuses.lua
 
 lib.on_init = rebuild
 lib.on_configuration_changed = rebuild

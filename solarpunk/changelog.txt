@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.32.1
+Date: 2027-01-01
+  Bugfixes:
+    - The Bonuses window left out Hardy plants and Electric traction. The game lists only the bonuses it gives itself, so a panel beside the window now shows what all your levels of these two add up to.
+---------------------------------------------------------------------------------------------------
 Version: 0.32.0
 Date: 2027-01-01
   Major Features:

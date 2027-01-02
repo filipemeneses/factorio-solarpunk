@@ -70,6 +70,7 @@ local libraries =
   require("scripts.tree-health"),
   require("scripts.pocket-forest"),
   require("scripts.hardy-plants"),
+  require("scripts.bonuses"), -- after Hardy plants, which counts its levels first
   require("scripts.daisugi-grove"),
   require("scripts.tree-blueprints"),
   require("scripts.tree-drag").library,
