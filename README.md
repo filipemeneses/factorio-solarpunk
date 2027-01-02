@@ -8,6 +8,22 @@ The intent is to add ecological alternatives with fair trade-offs, based on solv
 
 Most buildings use real-life solutions. [SOURCES.md](https://github.com/filipemeneses/factorio-solarpunk/blob/main/SOURCES.md) lists all news articles, Wikipedia pages, and scientific papers behind the buildings.
 
+## Special Thanks
+
+This mod grows with the ideas of the people who play it. Thank you to:
+
+- **Kerzenmacher**, for offshore wind turbines and their substation, straight diagonal edges on every floor, wind turbines without red alerts, and a solar locomotive that tilts on ramps
+- **MANi_727**, for faster solar trains, the option that lets the desert return, and rainwater collectors you can turn
+- **Fatmice**, for the mod's own crafting tab, modules and beacons on the electric launcher, a better button for trees in blueprints, and the report on Hardy plants missing from the bonuses window
+- **enges44**, for the hot springs setting and the bicycle hitbox report
+- **KnyaZZ**, for tracking down crashes with Renai Transportation, Bob's Logistics and Space Age Railway Expansion
+- **Omerta_thug**, for asking for Krastorio 2 support, and **VitaCoke**, for word from a desert start with more pollution
+- **Zalthareus**, for the idea of a wind-powered miner for remote outposts
+- **Rayzonic**, for honey and beeswax in inserter filters
+- **lol10096** and **Zoteryannyy-toaster**, for reporting errors that are now fixed
+
+Do you have an idea too? Share it in the [discussion](https://mods.factorio.com/mod/solarpunk/discussion).
+
 &nbsp;
 
 ## Terraforming: heal the land
@@ -139,7 +155,7 @@ Small things that make a factory feel lived in.
 Every planet gets its own light, floor and small figures.
 
 [![Solar foundry](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/solar-foundry.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#solar-foundry)
-[![Root arch](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/root-arch.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#root-arch)
+[![Culture tank](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/culture-tank.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#culture-tank)
 [![Lit ice path](https://raw.githubusercontent.com/filipemeneses/factorio-solarpunk/main/art/preview/tiles/ice-path.webp)](https://github.com/filipemeneses/factorio-solarpunk/blob/main/ITEMS.md#lit-ice-path)
 
 | | | | |

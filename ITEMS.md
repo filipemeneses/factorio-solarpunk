@@ -1163,6 +1163,8 @@ Feeds the biochambers and [culture tanks](#culture-tank) around it, without belt
 
 ### Culture tank
 
+[![Culture tank](art/preview/tiles/culture-tank.webp)](art/preview/card-culture-tank.gif)
+
 Empties a whole patch of ore through the drills you have on it. Bacteria spread from the tank over the patch in a web you can see. Where it lies, your drills dig faster, and ore moves under them from the far edges inwards, so no drill runs dry before the patch is empty. They make no ore: you get what lies there, sooner and with fewer drills.
 
 | | |
