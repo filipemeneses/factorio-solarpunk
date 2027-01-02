@@ -102,6 +102,66 @@ return function(say, expect)
       return 1
     end,
     function()
+      -- Trees and floors in one blueprint. The game places nothing of it if a floor lies under a sapling that can't stand there.
+      clear()
+      local IN_PAVING = "solarpunk-sapling-in-paving"
+      local wanted = { -- a tree, where it stands, the floor laid round it, and the sapling it needs
+        {"tree-01", -6.5, 0.5, "concrete", {{-7, 0}, {-6, 0}, {-7, 1}}, IN_PAVING},
+        {"tree-02", -2.3, 0.5, "stone-path", {{-2, 0}}, IN_PAVING}, -- with its edge only
+        {"tree-03", 1.5, 0.5, "solarpunk-stone-brick-path", {{2, 0}, {0, 0}, {1, 1}}, NAME}, -- beside it, clear of it
+        {"tree-04", 5.5, 0.5, "solarpunk-garden-grass", {{5, 0}, {6, 0}}, NAME},
+        {"tree-05", 5.5, 4.5, nil, {}, NAME},
+      }
+      local floors, laid = {}, 0
+      for _, w in ipairs(wanted) do
+        S.create_entity{name = w[1], position = {w[2], w[3]}, force = "neutral"}
+        for _, at in ipairs(w[5]) do floors[#floors + 1] = {name = w[4], position = at} laid = laid + 1 end
+      end
+      S.set_tiles(floors, true, false)
+      S.create_entity{name = "tree-06", position = {-6.5, 4.5}, force = "neutral"}
+      S.create_entity{name = "tile-ghost", inner_name = "concrete", position = {-6.5, 4.5}, force = "player"} -- planned, not laid yet
+      wanted[#wanted + 1], laid = {"tree-06", -6.5, 4.5, "concrete", {{-7, 4}}, IN_PAVING}, laid + 1
+      S.create_entity{name = "steel-chest", position = {0.5, -5.5}, force = "player"}
+      expect(count{type = "tree"} == #wanted, "floors go under trees that stand", count{type = "tree"})
+
+      local blueprint = new_blueprint()
+      local mapping = blueprint.create_blueprint{surface = S, force = "player", area = AREA, always_include_tiles = true}
+      expect(remote.call("solarpunk-tree-blueprints", "capture", blueprint, S, AREA, mapping, true) == #wanted, "all trees come along")
+      expect(#blueprint.get_blueprint_tiles() == laid, "and all floors", #blueprint.get_blueprint_tiles(), "of", laid)
+      local names = {}
+      for _, e in ipairs(blueprint.get_blueprint_entities()) do if e.tags then names[e.tags.solarpunk_tree] = e.name end end
+      for _, w in ipairs(wanted) do expect(names[w[1]] == w[6], w[1], "on", w[4], "is", names[w[1]]) end
+
+      -- On bare ground, each way round: the floor first, then the saplings, and the other way.
+      for turn, floor_first in ipairs{true, false} do
+        local spot = {40, turn * 30 - 45}
+        local ghosts, trees, chest = blueprint.build_blueprint{surface = S, force = "player", position = spot}, {}
+        expect(#ghosts == #wanted + laid + 1, "everything is placed", #ghosts, "of", #wanted + laid + 1)
+        for _, g in pairs(ghosts) do if g.ghost_name == "steel-chest" then chest = g.position end end
+        table.sort(ghosts, function(a, b) return (a.type == "tile-ghost") == floor_first and (b.type == "tile-ghost") ~= floor_first end)
+        for _, g in ipairs(ghosts) do
+          if g.valid then
+            expect(g.type == "tile-ghost" or g.ghost_name == "steel-chest" or prototypes.entity[g.ghost_name].items_to_place_this[1].name == NAME, "made of a sapling", g.ghost_name)
+            expect(g.revive{raise_revive = true}, "and can be built", g.valid and g.ghost_name)
+          end
+        end
+        for _, w in ipairs(chest and wanted or {}) do
+          local x, y = w[2] + chest.x - 0.5, w[3] + chest.y + 5.5
+          expect(S.count_entities_filtered{name = w[1], position = {x, y}, radius = 0.05} == 1, w[1], "grows at its place")
+          for _, at in ipairs(w[5]) do
+            local tile = S.get_tile(at[1] + chest.x - 0.5, at[2] + chest.y + 5.5).name
+            expect(tile == w[4], "on its floor", tile, "want", w[4])
+          end
+        end
+        expect(S.count_entities_filtered{name = {NAME, IN_PAVING}} == 0, "no sapling stays")
+      end
+
+      local grass = {}
+      for x = -64, 63 do for y = -64, 63 do grass[#grass + 1] = {name = "grass-1", position = {x, y}} end end
+      S.set_tiles(grass, true)
+      return 1
+    end,
+    function()
       -- The switch starts off, and works on the copy in the hand. A copy here is a blueprint that is gone once the hand lets go.
       local SWITCH = "solarpunk-trees-in-blueprints"
       local function press() remote.call("solarpunk-tree-blueprints", "press", player.index) return player.is_shortcut_toggled(SWITCH) end

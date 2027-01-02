@@ -97,6 +97,18 @@ end
 if pictures[1] then sapling.picture, sapling.pictures = nil, pictures end
 data:extend({{type = "mod-data", name = "solarpunk-sapling-variations", data = variations}})
 
+-- The same for a tree that is copied out of paving, where players leave one standing and pave round it. It asks for no ground:
+-- the game refuses a whole blueprint in which a floor lies under something that can't stand on it. Only blueprints hold
+-- it (scripts/tree-blueprints.lua), so by hand a sapling still wants natural ground or a garden.
+local in_paving = table.deepcopy(sapling)
+in_paving.name = "solarpunk-sapling-in-paving"
+in_paving.localised_name = {"entity-name.solarpunk-sapling"}
+in_paving.localised_description = {"entity-description.solarpunk-sapling"}
+in_paving.tile_buildability_rules = nil
+in_paving.placeable_by = {item = "solarpunk-sapling", count = 1}
+in_paving.hidden = true
+data:extend({in_paving})
+
 -- The switch that takes trees along in blueprints (scripts/tree-blueprints.lua). It comes with the technology that unlocks
 -- saplings: before it nobody can plant what they copy.
 local unlock

@@ -9,7 +9,8 @@ local built = require("scripts.built")
 local dead_trees = require("scripts.dead-trees")
 local pocket_forest = require("scripts.pocket-forest")
 
-local NAME, TAG, SEEDLING = "solarpunk-sapling", "solarpunk_tree", "tree-plant"
+local NAMES = {["solarpunk-sapling"] = true, ["solarpunk-sapling-in-paving"] = true} -- the second from blueprints only
+local TAG, SEEDLING = "solarpunk_tree", "tree-plant"
 
 -- The tag is free text: only the kinds in prototypes/final/sapling.lua count, which are Nauvis's.
 local function kind_of(tags, surface, position)
@@ -34,11 +35,11 @@ local function keep_standing(ghost)
   end
 end
 
-return {events = built.events(NAME, function(sapling, event)
+return {events = built.events(NAMES, function(sapling, event)
   if sapling.name == "entity-ghost" then return keep_standing(sapling) end
-  if sapling.name ~= NAME then return end
+  if not NAMES[sapling.name] then return end
   local surface, position = sapling.surface, sapling.position
   sapling.destroy()
   surface.create_entity{name = kind_of(event.tags, surface, position), position = position, force = "neutral", raise_built = true}
   if surface.valid then pocket_forest.planted(surface, position) end
-end, NAME)}
+end, NAMES)}

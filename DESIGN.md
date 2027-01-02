@@ -143,6 +143,9 @@ still only suggested stands under [Not confirmed yet](#not-confirmed-yet).
   forest trees count. *(2026-12-25)*
 - **They stay out of blueprints until a player switches them on.** On by default, one tree without room stopped a
   whole paste. The Copy trees button went, as the switch makes it needless. *(2027-01-01)*
+- **A tree copied out of paving grows back in paving,** though no sapling can be planted there by hand. The game makes no
+  blueprint in which a floor lies under something that can't stand on it, and leaving those trees out would spoil the copy.
+  *(2027-01-02)*
 - **The pocket forest** is Akira Miyawaki's: trees planted close together make a wood sooner. Only a planted sapling
   starts one, so wild woods never change. *(2026-12-27)*
 - **The half-moon** is the demi-lune of the Sahel, the first way to green a desert. It is slow and dear enough that

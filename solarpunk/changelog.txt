@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.32.2
+Date: 2027-01-02
+  Bugfixes:
+    - A blueprint with both trees and tiles could not be made if a tree stood in paving, such as concrete, or touched it: the game said "The blueprint has a tile buildability rule inconsistency". Now both come along, and the trees grow back in the paving where they stood. Planted by hand, a sapling still needs natural ground or a garden.
+---------------------------------------------------------------------------------------------------
 Version: 0.32.1
 Date: 2027-01-01
   Bugfixes:

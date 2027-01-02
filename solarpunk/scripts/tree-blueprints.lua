@@ -9,13 +9,44 @@
 -- The game says nothing when an area holds only trees. scripts/tree-drag.lua notices it for the copy tool, and lights up
 -- the trees during the drag.
 --
+-- A tree in paving goes in as a sapling that can stand there (solarpunk-sapling-in-paving, prototypes/final/sapling.lua): the game
+-- makes no blueprint in which a floor lies under one that can't.
+--
 -- All of this waits until the force can make saplings: ghosts nobody can fill would only be in the way.
 
 local tree_drag = require("scripts.tree-drag")
 
-local NAME, TAG = "solarpunk-sapling", "solarpunk_tree"
+local NAME, IN_PAVING, TAG = "solarpunk-sapling", "solarpunk-sapling-in-paving", "solarpunk_tree"
 local SWITCH = "solarpunk-trees-in-blueprints"
 local COPY, CUT = "copy-paste-tool", "cut-paste-tool"
+
+-- Floors that go into blueprints and take no sapling: [tile's name] = true. Only what players build can be mined again.
+local paving = {}
+for name, tile in pairs(prototypes.tile) do
+  if tile.mineable_properties.minable and not tile.collision_mask.layers["solarpunk-takes-saplings"] then paving[name] = true end
+end
+
+local function is_paved(tile)
+  if paving[tile.name] then return true end
+  if tile.has_tile_ghost() then
+    for _, ghost in pairs(tile.get_tile_ghosts()) do
+      if paving[ghost.ghost_name] then return true end
+    end
+  end
+  return false
+end
+
+-- Whether a sapling at this place would stand in paving, built or planned, if only with its edge.
+local reach = prototypes.entity[NAME].collision_box.right_bottom.x
+local function in_paving(surface, position)
+  local right, bottom = math.floor(position.x + reach), math.floor(position.y + reach)
+  for x = math.floor(position.x - reach), right do
+    for y = math.floor(position.y - reach), bottom do
+      if is_paved(surface.get_tile(x, y)) then return true end
+    end
+  end
+  return false
+end
 
 -- A sapling for each tree of an area, where the tree stands on the map.
 local function saplings_for(surface, area)
@@ -23,7 +54,9 @@ local function saplings_for(surface, area)
   for _, tree in pairs(tree_drag.trees(surface, area)) do
     local variation = tree_drag.variation(tree)
     if variation then
-      saplings[#saplings + 1] = {name = NAME, position = tree.position, variation = variation, tags = {[TAG] = tree.name}}
+      local position = tree.position
+      local name = in_paving(surface, position) and IN_PAVING or NAME
+      saplings[#saplings + 1] = {name = name, position = position, variation = variation, tags = {[TAG] = tree.name}}
     end
   end
   return saplings
@@ -48,7 +81,7 @@ end
 local function split(entities)
   local others, saplings = {}, {}
   for _, entity in ipairs(entities) do
-    local list = entity.name == NAME and saplings or others
+    local list = (entity.name == NAME or entity.name == IN_PAVING) and saplings or others
     list[#list + 1] = entity
   end
   return others, saplings

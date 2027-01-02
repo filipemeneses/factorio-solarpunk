@@ -14,7 +14,7 @@ This mod grows with the ideas of the people who play it. Thank you to:
 
 - **Kerzenmacher**, for offshore wind turbines and their substation, straight diagonal edges on every floor, wind turbines without red alerts, and a solar locomotive that tilts on ramps
 - **MANi_727**, for faster solar trains, the option that lets the desert return, and rainwater collectors you can turn
-- **Fatmice**, for the mod's own crafting tab, modules and beacons on the electric launcher, a better button for trees in blueprints, and the report on Hardy plants missing from the bonuses window
+- **Fatmice**, for the mod's own crafting tab, modules and beacons on the electric launcher, a better button for trees in blueprints, and the reports on Hardy plants missing from the bonuses window and on blueprints with both trees and tiles
 - **enges44**, for the hot springs setting and the bicycle hitbox report
 - **KnyaZZ**, for tracking down crashes with Renai Transportation, Bob's Logistics and Space Age Railway Expansion
 - **Omerta_thug**, for asking for Krastorio 2 support, and **VitaCoke**, for word from a desert start with more pollution
