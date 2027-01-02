@@ -524,7 +524,8 @@ crafting time in each image's alt text.
 ITEMS.md                     every item's numbers and recipe
 COMPARISONS.md               the mod's items beside Factorio's own
 SOURCES.md                   the real thing behind each item, with links
-DESIGN.md                    philosophy, decisions, feature list, conventions
+DESIGN.md                    philosophy, decisions and why, what is still open, ideas, conventions
+research/                    studies and measurements; how-it-works.md is what we found out about the game
 art/README.md                art style and asset list (art is made in the factorio-art repo)
 art/preview/                 README previews: capture.py (in game), make_previews.py (sprites), recipes.cjs
 solarpunk/                   the mod itself (this folder is what ships)

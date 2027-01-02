@@ -13,7 +13,7 @@ local sheets = require(path .. "sheets")
 
 local sound = "__solarpunk__/sound/daisugi-grove-"
 
--- Nine groves run a biogas generator, and with its digesters they draw 330 kW of its 600 kW (DESIGN.md).
+-- Nine groves run a biogas generator, and with its digesters they draw 330 kW of its 600 kW (research/how-it-works.md).
 local SECONDS, WATER, WOOD = 60, 5, 2 -- of one cut, a second, a cut
 
 -- Not packed in pieces (`dice`), although that would save some 20 MB of video memory: the script draws trees and arm, and of what a script draws in

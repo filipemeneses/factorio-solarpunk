@@ -198,7 +198,7 @@ return function(say, expect)
     end,
   }
 
-  -- A whole area of desert, with and without: the numbers in DESIGN.md.
+  -- A whole area of desert, with and without: the numbers in research/how-it-works.md.
   local full = {
     function()
       S = game.surfaces[1]

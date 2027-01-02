@@ -1,6 +1,6 @@
 -- The garden dome with Space Age: a building for space platforms that grows the journey tree and nothing else. It can stand
 -- there from the first flight, and the journey fills it: every planet has a part in the recipe, and promethium is only found past
--- the edge of the solar system. scripts/garden-dome.lua shows what hangs and grows in it. Numbers and reasons are in DESIGN.md.
+-- the edge of the solar system. scripts/garden-dome.lua shows what hangs and grows in it. Reasons are in DESIGN.md.
 --
 -- Art: factorio-art examples/garden-dome (run.sh, then export.py, which writes the -graphics.lua). A ring of lamps hangs under the glass and
 -- climbs with the tree. In the empty dome it lies in a slot round the bare earth, so nothing is drawn there but the bed.

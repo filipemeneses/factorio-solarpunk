@@ -179,4 +179,4 @@ Measured with the stand-ins, and the same with the mods themselves.
 
 - [K2SO source](https://github.com/Polka37/Krastorio2-spaced-out), [K2 source](https://codeberg.org/raiguard/Krastorio2)
 - [K2SO on the portal](https://mods.factorio.com/mod/Krastorio2-spaced-out), [K2 on the portal](https://mods.factorio.com/mod/Krastorio2)
-- Our numbers: [balance.md](balance.md), [DESIGN.md](../DESIGN.md)
+- Our numbers: [balance.md](balance.md), [how-it-works.md](how-it-works.md), [ITEMS.md](../ITEMS.md)

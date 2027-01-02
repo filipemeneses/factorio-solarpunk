@@ -1,6 +1,6 @@
 -- Dry start: a choice in the new game window, where Nauvis is a desert to turn green. Map generation alone makes it, with no
 -- script, so the window's preview shows it, and whoever doesn't pick it gets the map they always had. The reasons for the
--- numbers are in DESIGN.md.
+-- numbers are in research/how-it-works.md.
 --
 -- A map that chose it keeps the formulas themselves (`property_expressions`, new in 2.1.28). So they can be changed here, and
 -- the mod can be removed, and the land that such a map has yet to explore still fits what is there.
