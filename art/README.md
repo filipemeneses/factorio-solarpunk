@@ -4,7 +4,7 @@ The mod uses **custom art from the start** (decided 2026-12-19). This folder is 
 and source files (Blender scenes, paint files), which don't ship with the mod. Exported sprites
 go in `solarpunk/graphics/`.
 
-See [DESIGN.md](../DESIGN.md) for the features these assets belong to.
+See [ITEMS.md](../ITEMS.md) for the things these assets belong to, and [DESIGN.md](../DESIGN.md) for why they look as they do.
 
 ## Style
 

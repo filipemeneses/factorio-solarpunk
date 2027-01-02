@@ -1,5 +1,5 @@
 -- Steam propulsion (Space Age): the sun boiler boils water with mirrors, and the steam thruster pushes
--- a platform with nothing but that steam. Numbers and their reasons are in DESIGN.md.
+-- a platform with nothing but that steam. What the numbers rest on is in research/how-it-works.md.
 local wires = require("prototypes.circuit-wires")
 local technology = "solarpunk-steam-propulsion"
 local boiler, thruster = "solarpunk-sun-boiler", "solarpunk-steam-thruster"

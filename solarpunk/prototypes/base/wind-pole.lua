@@ -16,7 +16,7 @@ local graphics = require("__solarpunk__/graphics/entity/solarpunk-wind-pole/sola
 local name = "solarpunk-wind-pole"
 local icon = "__solarpunk__/graphics/icons/wind-pole.png"
 
--- Most a rotor gives in full wind. Placeholder, balanced in DESIGN.md later.
+-- Most a rotor gives in full wind.
 local max_power = "30kW"
 
 local pole = table.deepcopy(data.raw["electric-pole"]["big-electric-pole"])

@@ -1,7 +1,7 @@
 -- What Space Age adds to the orchard (prototypes/base/orchard.lua): fruit as food for the machines that run on nutrients, and fruit that spoils.
 --
 -- One nutrient from a fruit, and no more: a machine that feeds a single tank makes as many as it eats. With two or three from a fruit some always lie waiting and rot
--- (tried in the game, see DESIGN.md).
+-- (tried in the game, see research/how-it-works.md).
 
 local tree, fruit = "solarpunk-orchard-tree", "solarpunk-fruit"
 
